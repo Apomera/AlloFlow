@@ -12,15 +12,20 @@
   th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
   thead th { background: #eef2ff; color: #0b2545; }
   code { font-family: ui-monospace, Consolas, monospace; font-size: 0.88em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #ffffff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; outline: 3px solid #ffd166; outline-offset: 2px; }
+  caption { text-align: left; font-weight: 700; color: #0b2545; margin-bottom: 0.4rem; }
 </style>
 </head>
 <body>
-  <main>
+  <nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
+  <main id="main-content">
     <h1>Accessibility Validation Summary (Unsigned Working Draft)</h1>
     <p><strong>Document:</strong> <em>COS 280: Discrete Mathematics II Syllabus (Fall 2024)</em> (Dr. James Quinlan, University of Southern Maine)</p>
     <div class="card">
       <h2>Before vs. After Verification</h2>
       <table>
+        <caption>Before-and-after accessibility verification metrics</caption>
         <thead>
           <tr>
             <th scope="col">Check</th>

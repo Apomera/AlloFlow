@@ -108,6 +108,33 @@
     factor: { strand: 'algebra', unit: 'ms_alg_u5', title: 'Line-by-Line 1- & 2-Step Equation Solver' },
   };
 
+  var LIVE_TEACH_STUDIOS = [
+    { id: 'coord', title: 'Coordinate Plane, Slope & Linear Functions Studio', href: 'packets-coord-teach.html', strands: ['Algebra', 'Pre-algebra', 'Ratios and proportions'] },
+    { id: 'ratio', title: 'Ratios, Unit Rates & Double Number Line Studio', href: 'packets-ratio-teach.html', strands: ['Ratios and proportions', 'Decimals and percents'] },
+    { id: 'geom', title: 'Geometry — Angles, Area, Volume & Pythagorean Studio', href: 'packets-geom-teach.html', strands: ['Geometry', 'Measurement'] },
+    { id: 'data', title: 'Data, Statistics & Probability Studio', href: 'packets-data-teach.html', strands: ['Data and statistics', 'Probability', 'Decimals and percents'] },
+    { id: 'balance', title: 'Balance-Scale Equations Studio', href: 'packets-balance-teach.html', strands: ['Pre-algebra'] },
+    { id: 'number_line', title: 'Open Number Lines & Signed Integers Studio', href: 'packets-number-line-teach.html', strands: ['Number sense'] },
+    { id: 'fraction', title: 'Fraction Comparison & Operations Studio', href: 'packets-fraction-teach.html', strands: ['Fractions'] },
+    { id: 'area_model', title: 'Multiplication Area Models Studio', href: 'packets-area-model-teach.html', strands: ['Multiplication'] },
+    { id: 'place_value', title: 'Place Value & Regrouping Studio', href: 'packets-place-value-teach.html', strands: ['Place value'] },
+    { id: 'time', title: 'Clocks & Elapsed Time Studio', href: 'packets-time-teach.html', strands: ['Measurement'] },
+    { id: 'word_problem', title: 'Word-Problem & Ratio Schemas Studio', href: 'packets-word-problem-teach.html', strands: ['Word problems', 'Ratios and proportions'] },
+    { id: 'math_facts', title: 'Math Facts Direct Instruction Studio', href: 'packets-math-teach.html', strands: ['Addition', 'Subtraction', 'Multiplication', 'Division'] },
+  ];
+
+  var HS_SECONDARY_BRIDGES = [
+    { id: 'ms_rat_u9', strand: 'rational', title: 'Exponents & Scientific Notation', href: 'packets-math-secondary.html#strand=rational&unit=ms_rat_u9' },
+    { id: 'ms_rat_u10', strand: 'rational', title: 'Radicals & Rational Exponents', href: 'packets-math-secondary.html#strand=rational&unit=ms_rat_u10' },
+    { id: 'ms_rat_u11', strand: 'rational', title: 'Exponentials, Logarithms & Growth/Decay (Alg 2)', href: 'packets-math-secondary.html#strand=rational&unit=ms_rat_u11' },
+    { id: 'ms_alg_u9', strand: 'algebra', title: 'Systems of Linear Equations', href: 'packets-math-secondary.html#strand=algebra&unit=ms_alg_u9', studioHref: 'packets-coord-teach.html' },
+    { id: 'ms_alg_u10', strand: 'algebra', title: 'Quadratics, Factoring & Function Notation f(x)', href: 'packets-math-secondary.html#strand=algebra&unit=ms_alg_u10' },
+    { id: 'ms_alg_u11', strand: 'algebra', title: 'Polynomials, Rational Expressions & Domain (Alg 2)', href: 'packets-math-secondary.html#strand=algebra&unit=ms_alg_u11' },
+    { id: 'ms_geo_u9', strand: 'geometry', title: 'Similarity & Right-Triangle Trigonometry', href: 'packets-math-secondary.html#strand=geometry&unit=ms_geo_u9', studioHref: 'packets-geom-teach.html' },
+    { id: 'ms_geo_u10', strand: 'geometry', title: 'Circles, 3D Volume & Two-Way / Spread Data', href: 'packets-math-secondary.html#strand=geometry&unit=ms_geo_u10', studioHref: 'packets-geom-teach.html' },
+    { id: 'ms_geo_u11', strand: 'geometry', title: 'Normal Distribution, Z-Scores & Conditional Probability (Stats)', href: 'packets-math-secondary.html#strand=geometry&unit=ms_geo_u11', studioHref: 'packets-data-teach.html' },
+  ];
+
   var STRANDS = [
     'Number sense',
     'Place value',
@@ -484,12 +511,40 @@
     var skill = parsed && parsed.skill;
     var sid = skill ? encodeURIComponent(skill.id) : '';
     var wid = skill ? encodeURIComponent(skill.worksheetId) : '';
+    var students = Array.isArray(parsed && parsed.students) ? parsed.students.slice(0, 6) : [];
+    var studentParam = students.length ? ('learners=' + encodeURIComponent(students.join(','))) : '';
     return {
       start: skill ? ('math-studio/Start.html#' + sid) : 'math-studio/Start.html',
       worksheets: skill ? ('math-studio/Worksheets.html#' + wid) : 'math-studio/Worksheets.html',
-      groups: skill ? ('math-studio/Groups.html#' + sid) : 'math-studio/Groups.html',
+      groups: skill
+        ? ('math-studio/Groups.html#' + sid + (studentParam ? ('&' + studentParam) : ''))
+        : (studentParam ? ('math-studio/Groups.html#' + studentParam) : 'math-studio/Groups.html'),
       board: skill ? ('math-studio/Board.html#' + sid) : 'math-studio/Board.html',
     };
+  }
+
+  function scrubStudentsFromHash() {
+    if (typeof location === 'undefined' || !location || !location.hash) return;
+    if (typeof history === 'undefined' || !history || typeof history.replaceState !== 'function') return;
+    var raw = String(location.hash || '').replace(/^#/, '');
+    if (!raw) return;
+    var kept = [];
+    var changed = false;
+    raw.split('&').forEach(function (seg) {
+      if (!seg) return;
+      var eq = seg.indexOf('=');
+      var k = eq >= 0 ? safeDecode(seg.slice(0, eq)).trim().toLowerCase() : '';
+      if (k === 'learners' || k === 'students' || k === 'student') {
+        changed = true;
+        return;
+      }
+      kept.push(seg);
+    });
+    if (!changed) return;
+    try {
+      var nextUrl = location.pathname + (location.search || '') + (kept.length ? ('#' + kept.join('&')) : '');
+      history.replaceState(null, '', nextUrl);
+    } catch (_) {}
   }
 
   function applyHashToPage() {
@@ -501,6 +556,7 @@
     if (lead) lead.hidden = false;
 
     var parsed = parseHash(typeof location !== 'undefined' ? location.hash : '');
+    if (parsed.students.length) scrubStudentsFromHash();
     var links = buildLinks(parsed);
     finderState.students = parsed.students.slice();
     mountSkillFinder();
@@ -584,6 +640,8 @@
           location.hash = '';
         }
       } catch (_) {}
+      finderState.students = [];
+      renderSkillFinder();
       banner.hidden = true;
       banner.replaceChildren();
       if (startLink) startLink.setAttribute('href', 'math-studio/Start.html');
@@ -605,6 +663,8 @@
     SKILL_CATALOG: SKILL_CATALOG,
     STRANDS: STRANDS,
     SECONDARY_BRIDGES: SECONDARY_BRIDGES,
+    LIVE_TEACH_STUDIOS: LIVE_TEACH_STUDIOS,
+    HS_SECONDARY_BRIDGES: HS_SECONDARY_BRIDGES,
     CORE_SKILLS: CORE_SKILLS,
     WORKSHEET_SKILLS: WORKSHEET_SKILLS,
   };

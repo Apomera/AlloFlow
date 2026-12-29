@@ -5,7 +5,7 @@
   "office": "USM Institutional Accreditation (NECHE / NEASC)",
   "pages": 63,
   "sourceUrl": "https://usm.maine.edu/accreditation/wp-content/uploads/sites/535/2022/12/NECHE_2019-Progress-Report.pdf",
-  "generatedAt": "2026-12-18T23:39:19.579Z",
+  "generatedAt": "2026-12-26T16:03:23.095Z",
   "baseline": {
     "bytes": 3178110,
     "compliant": false,
@@ -15,26 +15,26 @@
     "passedChecks": 141002
   },
   "remediated": {
-    "htmlBytes": 55844,
-    "pdfBytes": 195810,
+    "htmlBytes": 57233,
+    "pdfBytes": 266607,
     "mathMlAfCount": 0,
     "verapdf": {
       "compliant": true,
       "failedRules": 0,
       "failedChecks": 0,
       "passedRules": 1727,
-      "passedChecks": 33827,
+      "passedChecks": 49014,
       "ruleSummaries": []
     },
     "axe": {
       "violations": 0,
-      "passes": 24,
-      "incomplete": 1,
+      "passes": 25,
+      "incomplete": 0,
       "violationIds": []
     },
     "axe320": {
       "violations": 0,
-      "passes": 25,
+      "passes": 26,
       "violationIds": [],
       "overflowPx": 0
     },
@@ -48,5 +48,7 @@
       "warnCount": 0,
       "findings": []
     }
-  }
+  },
+  "humanReviewed": false,
+  "unsignedReviewDraft": true
 }

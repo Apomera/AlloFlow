@@ -203,7 +203,18 @@ window.StemLab = window.StemLab || {
         setTimeout(function() { clearInterval(t); resolve(!!window.jStat); }, 5000);
       });
     }
-    if (typeof window !== 'undefined' && window._isDesktopBundledApp === true) return Promise.resolve(false);
+    if (typeof window !== 'undefined') {
+      if (window._isDesktopBundledApp === true || window.ALLO_PACKETS_ZERO_AI === true || window.__alloStudentAiDisabled === true || (window.ALLOFLOW_MANAGED_AI_POLICY && window.ALLOFLOW_MANAGED_AI_POLICY.mode === 'standalone-zero-ai')) {
+        return Promise.resolve(false);
+      }
+      try {
+        var cspMeta = document.querySelector && document.querySelector('meta[http-equiv="Content-Security-Policy"]');
+        var cspContent = cspMeta ? String(cspMeta.getAttribute('content') || '') : '';
+        if (cspContent && /script-src\b[^;]*'self'/i.test(cspContent) && !/cdn\.jsdelivr\.net/i.test(cspContent)) {
+          return Promise.resolve(false);
+        }
+      } catch (_) {}
+    }
     return new Promise(function(resolve) {
       var s = document.createElement('script');
       s.id = 'jstat-cdn';
@@ -4137,7 +4148,7 @@ window.StemLab = window.StemLab || {
           h('div', { className: 'absolute -right-6 -top-8 text-8xl opacity-[0.06]', 'aria-hidden': 'true' }, '📊'),
           h('div', { className: 'relative grid gap-4 lg:grid-cols-[1.15fr_.85fr]' },
             h('div', { style: { minWidth: 0 } },
-              h('div', { className: 'text-[0.625rem] font-black uppercase tracking-[0.15em] text-indigo-300' }, 'Research analysis command · Stage ' + analysisStage + '/4'),
+              h('div', { className: 'text-[0.625rem] font-black uppercase tracking-[0.15em] text-indigo-300', style: { color: '#c7d2fe' } }, 'Research analysis command · Stage ' + analysisStage + '/4'),
               h('h2', { id: 'statslab-command-title', className: 'mt-2 text-xl sm:text-2xl font-black text-white' }, analysisMission.icon + ' ' + analysisMission.title),
               h('p', { className: 'mt-1 text-xs sm:text-sm text-slate-300 leading-relaxed' }, analysisMission.detail),
               h('div', { className: 'mt-4 grid grid-cols-3 gap-2', 'aria-label': __alloSLT('stem.statslab.a11y_statistics_workflow_status', 'Statistics workflow status') },
@@ -4145,7 +4156,7 @@ window.StemLab = window.StemLab || {
               )
             ),
             h('aside', { className: 'rounded-xl border border-cyan-500/20 bg-black/20 p-4', 'aria-label': __alloSLT('stem.statslab.a11y_statistics_evidence_route', 'Statistics evidence route') },
-              h('div', { className: 'flex items-center justify-between gap-3' }, h('span', { className: 'text-[0.625rem] font-black uppercase tracking-wide text-cyan-300' }, 'Evidence route'), h('span', { className: 'text-lg font-black text-white' }, analysisStage + '/4')),
+              h('div', { className: 'flex items-center justify-between gap-3' }, h('span', { className: 'text-[0.625rem] font-black uppercase tracking-wide text-cyan-300', style: { color: '#67e8f9' } }, 'Evidence route'), h('span', { className: 'text-lg font-black text-white' }, analysisStage + '/4')),
               h('svg', { viewBox: '0 0 260 66', width: '100%', style: { display: 'block', marginTop: 8, height: 'auto' }, 'aria-hidden': 'true', focusable: 'false' },
                 _slRich() && h('defs', null,
                   h('linearGradient', { id: 'sl-mini-bell', x1: '0%', y1: '0%', x2: '0%', y2: '100%' },

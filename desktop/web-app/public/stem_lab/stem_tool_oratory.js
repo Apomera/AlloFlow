@@ -72,7 +72,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('oratory'))) {
       '[data-stem-tool-shell="oratory"], [data-stem-tool-shell="oratory"] :is(main, section, article, div, label, form, fieldset) { box-sizing: border-box; min-width: 0; max-width: 100%; }',
       '[data-stem-tool-shell="oratory"] :is(select, input, textarea) { box-sizing: border-box; max-width: 100%; min-width: 0; }',
       '@media screen and (max-width: 480px) { [data-stem-tool-shell="oratory"] .flex { flex-wrap: wrap; } [data-stem-tool-shell="oratory"] .grid { grid-template-columns: minmax(0, 1fr); } [data-stem-tool-shell="oratory"] :is(h1, h2, h3, h4, p, span, button, a, [role="tab"], .oratory-pill) { max-width: 100%; overflow-wrap: anywhere; } [data-stem-tool-shell="oratory"] :is(button, a, [role="tab"], .oratory-pill) { white-space: normal; } }',
-      '@media (forced-colors: active) { [data-stem-tool-shell="oratory"] [role="tab"], [id^="oratory-tab-"] { border: 1px solid ButtonText !important; background: ButtonFace !important; color: ButtonText !important; } [data-stem-tool-shell="oratory"] :is([role="tab"][aria-selected="true"], button[aria-pressed="true"]), [id^="oratory-tab-"][aria-selected="true"] { background: Highlight !important; color: HighlightText !important; border: 2px solid Highlight !important; outline: 2px solid Highlight !important; outline-offset: 2px !important; forced-color-adjust: auto; } }'
+      '@media (forced-colors: active) { [data-stem-tool-shell="oratory"] [role="tab"], [id^="oratory-tab-"] { border: 1px solid ButtonText !important; background: ButtonFace !important; color: ButtonText !important; } [data-stem-tool-shell="oratory"] :is([role="tab"][aria-selected="true"], button[aria-pressed="true"]), [id^="oratory-tab-"][aria-selected="true"] { background: Highlight !important; color: HighlightText !important; border: 2px solid Highlight !important; outline: 2px solid Highlight !important; outline-offset: 2px !important; forced-color-adjust: auto; } }',
+      '@media print { [data-stem-tool-shell="oratory"] :is(button, [role="tablist"], input[type="range"], audio) { display: none !important; } [data-stem-tool-shell="oratory"], [data-stem-tool-shell="oratory"] * { background: #fff !important; background-image: none !important; color: #000 !important; box-shadow: none !important; } [data-stem-tool-shell="oratory"] :is(canvas, svg, table) { break-inside: avoid; max-width: 100%; } }'
     ].join('\n');
     document.head.appendChild(st);
   })();
@@ -4771,6 +4772,71 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('oratory'))) {
       };
     }
 
+    function _orCsvCell(v) {
+      var s = String(v == null ? '' : v);
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    }
+
+    function rhetoricAnalysisToCsv(rawText, wpmTarget, title) {
+      var wpm = Math.max(60, Math.min(260, Number(wpmTarget) || 140));
+      var analysis = analyzeSpeechRhetoric(rawText, wpm);
+      var coach = coachSpeechDraft(rawText, analysis);
+      var label = String(title || 'Speech Draft');
+      var lines = [['Draft', 'Metric', 'Value'].map(_orCsvCell).join(',')];
+      var rows = [
+        ['Word Count', analysis.wordCount],
+        ['Target WPM', wpm],
+        ['Estimated Duration (s)', analysis.estimatedSeconds != null ? analysis.estimatedSeconds : Math.round((analysis.wordCount / wpm) * 60)],
+        ['Ethos Score (/100)', analysis.appeals && analysis.appeals.ethos ? analysis.appeals.ethos.score : 0],
+        ['Pathos Score (/100)', analysis.appeals && analysis.appeals.pathos ? analysis.appeals.pathos.score : 0],
+        ['Logos Score (/100)', analysis.appeals && analysis.appeals.logos ? analysis.appeals.logos.score : 0],
+        ['Filler Word Count', analysis.fillers ? analysis.fillers.totalCount : 0],
+        ['Hook Score (/100)', coach.hookScore],
+        ['Overall Readiness (/100)', coach.overallReadiness],
+        ['Call to Action Present', coach.ctaPresent ? 'Yes' : 'No']
+      ];
+      rows.forEach(function(r) {
+        lines.push([label, r[0], r[1]].map(_orCsvCell).join(','));
+      });
+      (analysis.devices || []).forEach(function(dev) {
+        if (dev && dev.count > 0) {
+          lines.push([label, 'Device: ' + (dev.name || dev.id || 'Rhetorical'), dev.count].map(_orCsvCell).join(','));
+        }
+      });
+      return lines.join('\r\n') + '\r\n';
+    }
+
+    function rhetoricReportToMarkdown(rawText, wpmTarget, title) {
+      var wpm = Math.max(60, Math.min(260, Number(wpmTarget) || 140));
+      var analysis = analyzeSpeechRhetoric(rawText, wpm);
+      var coach = coachSpeechDraft(rawText, analysis);
+      var heading = String(title || 'Oratory & Rhetoric Speech Report');
+      var estSec = analysis.estimatedSeconds != null ? analysis.estimatedSeconds : Math.round((analysis.wordCount / wpm) * 60);
+      var md = [
+        '# ' + heading,
+        '',
+        '- **Words:** ' + analysis.wordCount + ' (~' + estSec + 's at ' + wpm + ' WPM)',
+        '- **Persuasion Triad:** Ethos ' + analysis.appeals.ethos.score + '/100 | Pathos ' + analysis.appeals.pathos.score + '/100 | Logos ' + analysis.appeals.logos.score + '/100',
+        '- **Hook Score:** ' + coach.hookScore + '/100 | **Readiness:** ' + coach.overallReadiness + '/100 | **Fillers:** ' + analysis.fillers.totalCount,
+        ''
+      ];
+      if (coach.strengths && coach.strengths.length) {
+        md.push('## Strengths');
+        coach.strengths.forEach(function(s) { md.push('- ' + s); });
+        md.push('');
+      }
+      if (coach.revisionMoves && coach.revisionMoves.length) {
+        md.push('## Revision Moves');
+        coach.revisionMoves.forEach(function(m) {
+          md.push('- **' + m.dimension + ':** ' + m.diagnosis);
+          if (m.socraticPrompt) md.push('  - *Prompt:* ' + m.socraticPrompt);
+        });
+        md.push('');
+      }
+      return md.join('\n');
+    }
+
     return _orDeepFreeze({
       LANGUAGES: LANGUAGES,
       LANGUAGE_PHRASE_BANK: LANGUAGE_PHRASE_BANK,
@@ -4799,6 +4865,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('oratory'))) {
       evaluateChallengeAnswer: evaluateChallengeAnswer,
       analyzeSpeechRhetoric: analyzeSpeechRhetoric,
       coachSpeechDraft: coachSpeechDraft,
+      rhetoricAnalysisToCsv: rhetoricAnalysisToCsv,
+      rhetoricReportToMarkdown: rhetoricReportToMarkdown,
       getRebuttalScenarioById: getRebuttalScenarioById,
       evaluateRebuttalChoice: evaluateRebuttalChoice,
       evaluateSteelmanDraft: evaluateSteelmanDraft,
@@ -6109,6 +6177,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('oratory'))) {
             return;
           }
           if (!callTTS) {
+            if (typeof window !== 'undefined' && window.StemListen && typeof window.StemListen.speak === 'function') {
+              try { window.StemListen.speak(String(text || '')); return; } catch (_) {}
+            }
             if (addToast) addToast(t('stem.oratory.toast_tts_unavailable', 'TTS not available.'), 'error');
             return;
           }
@@ -6500,6 +6571,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('oratory'))) {
               isDark
             );
             if (audio && !audio.paused && !audio.ended) {
+              if (typeof document !== 'undefined' && document.hidden) {
+                document.addEventListener('visibilitychange', function() {
+                  if (!document.hidden && playbackAudioRef.current === audio && !audio.paused && !audio.ended) {
+                    playbackRafRef.current = requestAnimationFrame(updateProgress);
+                  }
+                }, { once: true });
+                return;
+              }
               playbackRafRef.current = requestAnimationFrame(updateProgress);
             }
           }
@@ -6540,6 +6619,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('oratory'))) {
                 );
               }
               if (audio && !audio.paused && !audio.ended) {
+                if (typeof document !== 'undefined' && document.hidden) {
+                  document.addEventListener('visibilitychange', function() {
+                    if (!document.hidden && playbackAudioRef.current === audio && !audio.paused && !audio.ended) {
+                      playbackRafRef.current = requestAnimationFrame(updateProgress);
+                    }
+                  }, { once: true });
+                  return;
+                }
                 playbackRafRef.current = requestAnimationFrame(updateProgress);
               }
             }

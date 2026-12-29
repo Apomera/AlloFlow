@@ -44,7 +44,7 @@
     if (!document.getElementById('allo-areaperimeter-a11y-css')) {
       var apA11yStyle = document.createElement('style');
       apA11yStyle.id = 'allo-areaperimeter-a11y-css';
-      apA11yStyle.textContent = '@media (forced-colors:active){[data-stem-tool-shell="areaPerimeter"] :is(button,input,select,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}';
+      apA11yStyle.textContent = '@media (forced-colors:active){[data-stem-tool-shell="areaPerimeter"] :is(button,input,select,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}@media print{[data-stem-tool-shell="areaPerimeter"] :is(button,[role="tablist"],input[type="range"]){display:none!important}[data-stem-tool-shell="areaPerimeter"],[data-stem-tool-shell="areaPerimeter"] *{background:#fff!important;background-image:none!important;color:#000!important;box-shadow:none!important}[data-stem-tool-shell="areaPerimeter"] :is(canvas,svg,table){break-inside:avoid;max-width:100%}}';
       document.head.appendChild(apA11yStyle);
     }
     if (!document.getElementById('allo-ap-motion-css')) {
@@ -1527,9 +1527,27 @@
       cells: cells
     };
   }
+  function _apCsvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function fixedPerimeterTableToCsv(fixedP, label) {
+    var analysis = analyzeFixedPerimeterRectangles(fixedP);
+    var title = String(label || ('Fixed Perimeter P = ' + analysis.perimeter));
+    var lines = [['Study', 'Width', 'Height', 'Perimeter', 'Area', 'Is Optimal Square'].map(_apCsvCell).join(',')];
+    (analysis.integerRectangles || []).forEach(function (c) {
+      var isOpt = !!c.isSquare || (c.width === analysis.optimalSquare.width && c.height === analysis.optimalSquare.height);
+      lines.push([title, c.width, c.height, analysis.perimeter, c.area, isOpt ? 'Yes' : 'No'].map(_apCsvCell).join(','));
+    });
+    return lines.join('\r\n');
+  }
+
   global.__alloAreaPerimPure = Object.freeze({
     analyzeFixedPerimeterRectangles: analyzeFixedPerimeterRectangles,
-    computeCompositeShapeMetrics: computeCompositeShapeMetrics
+    computeCompositeShapeMetrics: computeCompositeShapeMetrics,
+    fixedPerimeterTableToCsv: fixedPerimeterTableToCsv
   });
 
   // ── Wave 8 HiDPI Canvas2D: Unit-Grid & Area-vs-Width Parabola Optimizer ──
@@ -1826,7 +1844,23 @@
             h('button', { key: 'mode', type: 'button', 'data-ap-opt-mode-toggle': 'true', 'aria-pressed': viewMode === 'notch' ? 'true' : 'false', onClick: function() { setViewMode(viewMode === 'notch' ? 'parabola' : 'notch'); }, style: btnStyle }, viewMode === 'notch' ? 'Show fixed-P grid' : 'Show L-shape notch'),
             h('button', { key: 'desc', type: 'button', 'data-ap-ga-describe': 'true', onClick: handleDescribe, style: btnStyle }, 'Describe curve'),
             h('button', { key: 'son', type: 'button', 'data-ap-ga-sonify': 'true', 'aria-pressed': gaPlaying ? 'true' : 'false', onClick: handleSonify, style: btnStyle }, gaPlaying ? 'Stop sound' : 'Sonify curve'),
-            h('button', { key: 'step', type: 'button', 'data-ap-ga-step': 'true', onClick: handleStepClick, onKeyDown: handleStepKey, style: btnStyle }, 'Step parabola')
+            h('button', { key: 'step', type: 'button', 'data-ap-ga-step': 'true', onClick: handleStepClick, onKeyDown: handleStepKey, style: btnStyle }, 'Step parabola'),
+            h('button', { key: 'csv', type: 'button', 'data-ap-export-csv': 'true', onClick: function () {
+              try {
+                var csv = fixedPerimeterTableToCsv(fixedP);
+                var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+                var url = URL.createObjectURL(blob);
+                var a = document.createElement('a');
+                a.href = url;
+                a.download = 'area-perimeter-P' + fixedP + '-optimization.csv';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+                announceToSR('Area and perimeter optimization CSV exported.');
+              } catch (_) {}
+            }, style: btnStyle }, '📊 Export CSV'),
+            h('button', { key: 'print', type: 'button', 'data-ap-print': 'true', onClick: function () { if (typeof window !== 'undefined' && typeof window.print === 'function') window.print(); }, style: btnStyle }, '🖨️ Print')
           ])
         ]),
         h('div', { key: 'wrap', ref: wrapRef, style: { width: '100%', minWidth: 0 } },
@@ -2055,6 +2089,7 @@
         }
         try {
           if (typeof ctx.handleSpeak === 'function') { ctx.handleSpeak(text); return; }
+          if (typeof window !== 'undefined' && window.StemListen && typeof window.StemListen.speak === 'function') { window.StemListen.speak(text); return; }
           if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(text); return; }
           if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') {
             window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));

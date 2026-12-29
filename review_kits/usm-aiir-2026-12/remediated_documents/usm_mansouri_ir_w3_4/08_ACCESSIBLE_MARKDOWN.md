@@ -1,26 +1,39 @@
-# Introduction to Information Retrieval: Session 16 - Ranking and Ranx (Fall 2022)
+University of Southern Maine · Introduction to Information Retrieval (Fall 2022) · AlloFlow Accessible Rebuild (Unsigned Draft)
+
+# Session 16: Ranking and Ranx
+
+Instructor: Dr. Behrooz Mansouri · Department of Computer Science, University of Southern Maine · 35 Slides
+
+## Contents
+
+1. 1. Pairwise & Listwise Learning to Rank Review
+2. 2. Unsupervised Fusion Methods (CombSUM, CombMNZ, RRF)
+3. 3. Evaluation, Statistical Testing & Fusion with ranx
+4. 4. Summary & Next Session Preview
 
 ## 1. Pairwise & Listwise Learning to Rank Review
 
-Continuing from Session 15, pairwise rankers optimize relative document order f \to \text{partial order} \to \text{order} \to \text{metric ParseError: Unexpected end of input in a macro argument, expected '}' at end of input: …to \text{metric} to minimize inversions.
+Continuing from Session 15, pairwise rankers optimize relative document order $f \to \text{partial order} \to \text{order} \to \text{metric}$ to minimize inversions.
 
-- **SVMRank (Joachims, 2002):** Finds the maximum-margin hyperplane (an open paren n minus 1 close paren-dimensional flat subset of r-n) separating preference pairs psi sub i minus psi sub j with hinge-loss slack variables xi sub i is greater than or equal to 0 and regularization constant C (see the [SVMRank Homepage](https://www.cs.cornell.edu/people/tj/svm_light/svm_rank.html) and [University of Toronto SVM Handout](http://www.cs.toronto.edu/~mbrubake/teaching/C11/Handouts/SupportVectorMachines.pdf)): min over w comma xi of one half the metric of w squared plus C the sum over i of xi sub i subject to w times open paren psi of open paren d sub i comma q close paren minus psi of open paren d sub j comma q close paren close paren is greater than or equal to 1 minus xi sub i
-- **RankNet & LambdaRank:** Neural pairwise cross-entropy optimization using gradients lamda directly (Burges et al., 2006, 2010).
-- **Listwise (AdaRank & LambdaMART):** Directly optimizes top-heavy IR metrics over the entire query list; LambdaMART combines LambdaRank gradients with gradient-boosted regression trees (MART) and consistently leads on LETOR benchmarks.
+- SVMRank (Joachims, 2002): Finds the maximum-margin hyperplane (an $(n-1)$-dimensional flat subset of $\mathbb{R}^n$) separating preference pairs $\psi_i - \psi_j$ with hinge-loss slack variables $\xi_i \ge 0$ and regularization constant $C$ (see the SVMRank Homepage and University of Toronto SVM Handout): minw,ξ⁡12‖w‖2+C∑iξisubject to w⋅(ψ(di,q)−ψ(dj,q))≥1−ξi
+- RankNet & LambdaRank: Neural pairwise cross-entropy optimization using gradients $\lambda$ directly (Burges et al., 2006, 2010).
+- Listwise (AdaRank & LambdaMART): Directly optimizes top-heavy IR metrics over the entire query list; LambdaMART combines LambdaRank gradients with gradient-boosted regression trees (MART) and consistently leads on LETOR benchmarks.
 
 ## 2. Unsupervised Fusion Methods
 
-When labeled training data is unavailable, unsupervised fusion combines multiple ranked retrieval lists by score, rank, or both (supported by [ranx on GitHub](https://github.com/AmenRa/ranx) and [PyRanker on GitHub](https://github.com/diegoches/PyRanker)).
+When labeled training data is unavailable, unsupervised fusion combines multiple ranked retrieval lists by score, rank, or both (supported by ranx on GitHub and PyRanker on GitHub).
+
+**Table 1. Unsupervised Rank and Score Fusion Formulas across $m$ Retrieval Runs.**
 
 | Method | Formula | Key Behavior |
 | --- | --- | --- |
-| CombSUM | CombSUM d equals the sum from i equals 1 to m of s sub i of d | Sums Retrieval Status Values s sub i of d across runs (used by Lucene for multi-field queries; sensitive to score normalization) |
-| CombMNZ | CombMNZ d equals the absolute value of script R sub d times the sum from i equals 1 to m of s sub i of d | Multiplies the sum of normalized scores by the number of runs the absolute value of script R sub d retrieving document d; highly competitive with rank-based methods |
-| Reciprocal Rank Fusion (RRF) | \text{RRF}(d) = \sum_{i=1}^{m} \frac{1}{k + r_i(d) ParseError: Unexpected end of input in a macro argument, expected '}' at end of input: …c{1}{k + r_i(d)} | Rank-based fusion weighting each document by inverse rank r sub i of d (with smoothing constant k, typically k equals 60); strongly favors top-ranked hits |
+| CombSUM | $\text{CombSUM}(d) = \sum_{i=1}^{m} s_i(d)$ | Sums Retrieval Status Values $s_i(d)$ across runs (used by Lucene for multi-field queries; sensitive to score normalization) |
+| CombMNZ | $\text{CombMNZ}(d) = \|\mathcal{R}_d\| \sum_{i=1}^{m} s_i(d)$ | Multiplies the sum of normalized scores by the number of runs $\|\mathcal{R}_d\|$ retrieving document $d$; highly competitive with rank-based methods |
+| Reciprocal Rank Fusion (RRF) | $\text{RRF}(d) = \sum_{i=1}^{m} \frac{1}{k + r_i(d)}$ | Rank-based fusion weighting each document by inverse rank $r_i(d)$ (with smoothing constant $k$, typically $k = 60$); strongly favors top-ranked hits |
 
 ## 3. Evaluation, Statistical Testing & Fusion with ranx
 
-**ranx** is a Python library for fast ranking evaluation, statistical comparison, and rank fusion powered by Numba vectorization and automatic parallelization. See the [ranx Tutorial Notebooks](https://github.com/AmenRa/ranx/tree/master/notebooks), including the [Evaluation Notebook](https://github.com/AmenRa/ranx/blob/master/notebooks/3_evaluation.ipynb) and [Fusion Notebook](https://github.com/AmenRa/ranx/blob/master/notebooks/5_fusion.ipynb).
+ranx is a Python library for fast ranking evaluation, statistical comparison, and rank fusion powered by Numba vectorization and automatic parallelization. See the ranx Tutorial Notebooks, including the Evaluation Notebook and Fusion Notebook.
 
 ### Installation and TREC Evaluation
 
@@ -41,7 +54,7 @@ per_query = evaluate(qrels, run, ["map@100", "mrr@10", "ndcg@10"], return_mean=F
 
 ### Statistical Significance Testing (Paired Student’s t-Test)
 
-When comparing two retrieval models, always report statistical significance (here with threshold p is less than 0.05):
+When comparing two retrieval models, always report statistical significance (here with threshold $p < 0.05$):
 
 ```
 from ranx import compare
@@ -74,5 +87,5 @@ combined_run.save("combMNZ.tsv", kind="trec")
 
 ## 4. Summary & Next Session Preview
 
-- **Covered Today:** Pointwise, Pairwise, and Listwise Learning to Rank; SVMRank; Unsupervised Fusion Methods (CombSUM, CombMNZ, RRF); Evaluation, Significance Testing, and Fusion with `ranx`.
-- **Next Session:** Classification and Clustering (Reading: Chapter 15 of Manning, Raghavan, & Schütze; continue Project Part 2).
+- Covered Today: Pointwise, Pairwise, and Listwise Learning to Rank; SVMRank; Unsupervised Fusion Methods (CombSUM, CombMNZ, RRF); Evaluation, Significance Testing, and Fusion with ranx.
+- Next Session: Classification and Clustering (Reading: Chapter 15 of Manning, Raghavan, & Schütze; continue Project Part 2).

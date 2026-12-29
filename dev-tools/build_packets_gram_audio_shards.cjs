@@ -16,7 +16,7 @@ const { execFileSync } = require('node:child_process');
 const ROOT = path.resolve(__dirname, '..');
 const OUT_DIR_REL = 'packets_gram_audio_shards';
 const OUT_DIR = path.join(ROOT, OUT_DIR_REL);
-const ZONES = ['bridge', 'builder', 'advanced'];
+const ZONES = ['elem', 'bridge', 'builder', 'advanced'];
 
 function buildShardPayloads() {
   const bank = require(path.join(ROOT, 'packets_grammar_bank.js'));

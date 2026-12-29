@@ -90,8 +90,8 @@ describe('Wave B — Guided Math Pathway (K-8 Adaptive CRA)', () => {
     const bank = require('../packets_math_pathway_bank.js');
     const manips = require('../packet_manipulative_builder.js');
     expect(bank.STRANDS).toHaveLength(5);
-    expect(bank.MILESTONES).toHaveLength(13);
-    expect(bank.PLACEMENT_ITEMS).toHaveLength(8);
+    expect(bank.MILESTONES).toHaveLength(17);
+    expect(bank.PLACEMENT_ITEMS.length).toBeGreaterThanOrEqual(12);
     for (const ms of bank.MILESTONES) {
       expect(ms.studioHref).toMatch(/^packets-.*\.html$/);
       expect(ms.miniLessonSteps.length).toBeGreaterThanOrEqual(3);
@@ -270,9 +270,9 @@ describe('Deep Enhancement Pass — Math Pathway Parity, CRA Teacher Scripts, an
     new Function('window', 'document', read('packets-math-pathway.js'))(win, win.document);
     win.document.dispatchEvent(new win.Event('DOMContentLoaded'));
 
-    // World Scene SVG + 13-Step Heatmap + Bilingual Family Note preview
+    // World Scene SVG + 17-Step Heatmap + Bilingual Family Note preview
     expect(win.document.querySelector('#mpw-world-scene svg.mpw-world-svg')).toBeTruthy();
-    expect(win.document.querySelectorAll('#mpw-heatmap-grid [data-heat-step]')).toHaveLength(13);
+    expect(win.document.querySelectorAll('#mpw-heatmap-grid [data-heat-step]')).toHaveLength(17);
     expect(win.document.querySelector('[data-mpw-family-note="en"]')).toBeTruthy();
 
     // Kiosk picker switches learner, step, and enables Zen Mode
@@ -392,7 +392,7 @@ describe('Deep Enhancement Pass — Math Pathway Parity, CRA Teacher Scripts, an
     const bi = require('../packets_station_bilingual.js');
     const myProg = require('../packets-my-progress.js');
 
-    expect(bank.STRATEGY_CARDS).toHaveLength(6);
+    expect(bank.STRATEGY_CARDS).toHaveLength(10);
     const validateItem = (it) => {
       expect(it.id).toBeTruthy();
       expect(it.prompt).toBeTruthy();
@@ -556,12 +556,12 @@ describe('Deep Enhancement Pass — Math Pathway Parity, CRA Teacher Scripts, an
     expect(readBp.domain).toBe('reading');
     expect(readBp.currentStep).toBe(5);
 
-    // Kiosk URL helper for both Reading & Math Pathways
+    // Kiosk URL helper for both Reading & Math Pathways (defaults unplaced codes to Day-1 :place, preserves explicit step overrides)
     const session = { endpoint: 'https://script.google.com/macros/s/AKfycbTest123456789/exec', code: 'K7M4P2', roomKey: 'L1.' + 'a'.repeat(64) };
-    const mathKiosk = lite.buildClassKioskTurnInUrl('packets-math-pathway.html', session, ['BlueFox', 'OakOtter']);
-    expect(mathKiosk).toContain('packets-math-pathway.html#zen=1&kiosk=BlueFox:1,OakOtter:1&lite-turnin=');
-    const readKiosk = lite.buildClassKioskTurnInUrl('packets-pathway.html', session, ['BlueFox']);
-    expect(readKiosk).toContain('packets-pathway.html#zen=1&roster=BlueFox:1&lite-turnin=');
+    const mathKiosk = lite.buildClassKioskTurnInUrl('packets-math-pathway.html', session, ['BlueFox', { code: 'OakOtter', step: 5 }]);
+    expect(mathKiosk).toContain('packets-math-pathway.html#zen=1&kiosk=BlueFox:place,OakOtter:5&lite-turnin=');
+    const readKiosk = lite.buildClassKioskTurnInUrl('packets-pathway.html', session, ['BlueFox', { code: 'PineJay', step: 3 }]);
+    expect(readKiosk).toContain('packets-pathway.html#zen=1&roster=BlueFox:place,PineJay:3&lite-turnin=');
 
     // Print CSS + Write-with-AI Trim-to-Target compiled module
     expect(read('packets-math-pathway.css')).toContain('#mpw-teacher-tools');

@@ -71,7 +71,8 @@
       '[data-baking-reduced-motion="true"] .bk-co2-float, [data-baking-reduced-motion="true"] .bk-micro-bubble, [data-baking-reduced-motion="true"] .bk-convection, [data-baking-reduced-motion="true"] .bk-steam-drift, [data-baking-reduced-motion="true"] .bk-oven-glow, [data-baking-reduced-motion="true"] .bk-crust-sheen, [data-baking-reduced-motion="true"] .bk-gluten-tensile, [data-baking-reduced-motion="true"] .bk-crosslink-pulse, [data-baking-reduced-motion="true"] .bk-beacon, [data-baking-reduced-motion="true"] .bk-droplet-float, [data-baking-reduced-motion="true"] .bk-lecithin-dash, [data-baking-reduced-motion="true"] .bk-kinetic-trace, [data-baking-reduced-motion="true"] .bk-bar-sheen, [data-baking-reduced-motion="true"] .bk-gel-wave, [data-baking-reduced-motion="true"] .bk-skillet-sheen::after { animation: none !important; transition: none !important; }',
       '[data-baking-reduced-motion="true"] .bk-crust-sheen, [data-baking-reduced-motion="true"] .bk-skillet-sheen::after { opacity: 0 !important; }',
       '.theme-contrast [data-baking-theme] .bk-co2-float, .theme-contrast [data-baking-theme] .bk-micro-bubble, .theme-contrast [data-baking-theme] .bk-convection, .theme-contrast [data-baking-theme] .bk-steam-drift, .theme-contrast [data-baking-theme] .bk-oven-glow, .theme-contrast [data-baking-theme] .bk-crust-sheen, .theme-contrast [data-baking-theme] .bk-gluten-tensile, .theme-contrast [data-baking-theme] .bk-crosslink-pulse, .theme-contrast [data-baking-theme] .bk-beacon, .theme-contrast [data-baking-theme] .bk-droplet-float, .theme-contrast [data-baking-theme] .bk-lecithin-dash, .theme-contrast [data-baking-theme] .bk-kinetic-trace, .theme-contrast [data-baking-theme] .bk-bar-sheen, .theme-contrast [data-baking-theme] .bk-gel-wave, .theme-contrast [data-baking-theme] .bk-skillet-sheen::after, [data-baking-theme="contrast"] .bk-co2-float, [data-baking-theme="contrast"] .bk-micro-bubble, [data-baking-theme="contrast"] .bk-convection, [data-baking-theme="contrast"] .bk-steam-drift, [data-baking-theme="contrast"] .bk-oven-glow, [data-baking-theme="contrast"] .bk-crust-sheen, [data-baking-theme="contrast"] .bk-gluten-tensile, [data-baking-theme="contrast"] .bk-crosslink-pulse, [data-baking-theme="contrast"] .bk-beacon, [data-baking-theme="contrast"] .bk-droplet-float, [data-baking-theme="contrast"] .bk-lecithin-dash, [data-baking-theme="contrast"] .bk-kinetic-trace, [data-baking-theme="contrast"] .bk-bar-sheen, [data-baking-theme="contrast"] .bk-gel-wave, [data-baking-theme="contrast"] .bk-skillet-sheen::after { animation: none !important; }',
-      '.theme-contrast [data-baking-theme] .bk-motion-deco, [data-baking-theme="contrast"] .bk-motion-deco, .theme-contrast [data-baking-theme] .bk-skillet-sheen::after, [data-baking-theme="contrast"] .bk-skillet-sheen::after { opacity: 0 !important; display: none !important; }'
+      '.theme-contrast [data-baking-theme] .bk-motion-deco, [data-baking-theme="contrast"] .bk-motion-deco, .theme-contrast [data-baking-theme] .bk-skillet-sheen::after, [data-baking-theme="contrast"] .bk-skillet-sheen::after { opacity: 0 !important; display: none !important; }',
+      '@media print { [data-baking-theme] :is(button,[role="tablist"],input[type="range"]) { display: none !important; } [data-baking-theme], [data-baking-theme] * { background: #fff !important; background-image: none !important; color: #000 !important; box-shadow: none !important; } [data-baking-theme] :is(canvas,svg,table) { break-inside: avoid; max-width: 100%; } }'
     ].join('\n');
     document.head.appendChild(st);
   })();
@@ -4353,16 +4354,109 @@
       }),
       h('div', { 'data-bk-graph-access': 'true', className: 'mt-3 flex flex-wrap items-center gap-2' },
         h('button', { type: 'button', 'data-bk-graph-describe': 'true', onClick: handleDescribeCurve, style: gaBtnStyle }, 'Describe thermal curve'),
-        h('button', { type: 'button', 'data-bk-graph-sonify': 'true', 'aria-pressed': sonifying ? 'true' : 'false', onClick: handleSonifyCurve, style: gaBtnStyle }, sonifying ? 'Stop curve audio' : 'Hear thermal curve')
+        h('button', { type: 'button', 'data-bk-graph-sonify': 'true', 'aria-pressed': sonifying ? 'true' : 'false', onClick: handleSonifyCurve, style: gaBtnStyle }, sonifying ? 'Stop curve audio' : 'Hear thermal curve'),
+        h('button', { type: 'button', 'data-bk-export-csv': 'true', onClick: function () {
+          try {
+            var csv = bkRadialBakeToCsv(profile);
+            var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'baking-thermal-curve-' + Math.round(profile.ovenTempF || 375) + 'F.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          } catch (_) {}
+        }, style: gaBtnStyle }, '📊 Export thermal CSV'),
+        h('button', { type: 'button', 'data-bk-print': 'true', onClick: function () { if (typeof window !== 'undefined' && typeof window.print === 'function') window.print(); }, style: gaBtnStyle }, '🖨️ Print lab sheet')
       ),
-      descText ? h('p', { 'data-bk-graph-description': 'true', role: 'status', 'aria-live': 'polite', className: 'mt-2 text-xs leading-relaxed', style: { color: props.themeInk } }, descText) : null
+      descText ? h('p', { 'data-bk-graph-description': 'true', role: 'status', 'aria-live': 'polite', className: 'mt-2 text-xs leading-relaxed', style: { color: props.themeInk } }, descText) : null,
+      (function () {
+        var formula = bkComputeBakersFormula({ flourGrams: 500, hydrationPct: 68, saltPct: 2, leaveningPct: 1.5, fatPct: 4, sugarPct: 3 });
+        return h('details', { 'data-bk-bakers-scaler': 'true', className: 'mt-3 rounded-xl border p-2.5 text-xs', style: { borderColor: isContrast ? '#ffff00' : '#cbd5e1', color: props.themeInk } },
+          h('summary', { className: 'cursor-pointer font-bold' }, '⚖️ Reference Baker\'s Percentage Table (500 g Flour = 100% · ' + formula.hydrationClass + ')'),
+          h('table', { className: 'w-full mt-2', style: { borderCollapse: 'collapse' } },
+            h('thead', null, h('tr', null,
+              ['Ingredient', 'Baker\'s %', 'Weight (g)'].map(function (col) { return h('th', { key: col, scope: 'col', style: { textAlign: 'left', padding: '4px 6px', borderBottom: '1px solid currentColor' } }, col); })
+            )),
+            h('tbody', null, formula.ingredients.map(function (ing) {
+              return h('tr', { key: ing.id },
+                h('th', { scope: 'row', style: { textAlign: 'left', padding: '4px 6px' } }, ing.label),
+                h('td', { style: { padding: '4px 6px', fontFamily: 'monospace' } }, ing.pct + '%'),
+                h('td', { style: { padding: '4px 6px', fontFamily: 'monospace' } }, ing.grams.toFixed(1) + ' g')
+              );
+            }))
+          ),
+          h('p', { className: 'mt-1.5 mb-0 font-bold' }, 'Total dough mass: ' + formula.totalGrams.toFixed(1) + ' g (' + formula.totalPct.toFixed(1) + '% total baker\'s ratio)')
+        );
+      })()
     );
+  }
+
+  function _bkCsvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function bkComputeBakersFormula(opts) {
+    opts = opts || {};
+    var scale = Math.max(0.1, Math.min(20, Number(opts.scaleFactor) || 1));
+    var flour = Math.max(10, Math.min(50000, Number(opts.flourGrams) || 500)) * scale;
+    var hyd = Math.max(0, Math.min(200, opts.hydrationPct != null ? Number(opts.hydrationPct) : 68));
+    var salt = Math.max(0, Math.min(10, opts.saltPct != null ? Number(opts.saltPct) : 2));
+    var leav = Math.max(0, Math.min(15, opts.leaveningPct != null ? Number(opts.leaveningPct) : 1.5));
+    var fat = Math.max(0, Math.min(100, opts.fatPct != null ? Number(opts.fatPct) : 0));
+    var sugar = Math.max(0, Math.min(120, opts.sugarPct != null ? Number(opts.sugarPct) : 0));
+    var mk = function (id, label, pct) {
+      return { id: id, label: label, pct: Math.round(pct * 10) / 10, grams: Math.round((flour * pct / 100) * 10) / 10 };
+    };
+    var ingredients = [
+      mk('flour', 'Flour (base)', 100),
+      mk('water', 'Water / Liquid', hyd),
+      mk('salt', 'Salt', salt),
+      mk('leavening', 'Yeast / Leavening', leav)
+    ];
+    if (fat > 0) ingredients.push(mk('fat', 'Butter / Oil', fat));
+    if (sugar > 0) ingredients.push(mk('sugar', 'Sugar / Honey', sugar));
+    var totalGrams = ingredients.reduce(function (acc, it) { return acc + it.grams; }, 0);
+    var totalPct = ingredients.reduce(function (acc, it) { return acc + it.pct; }, 0);
+    var hydrationClass = hyd < 55 ? 'Stiff Dough (pasta / bagels)'
+      : hyd <= 72 ? 'Standard Artisan Bread Dough'
+      : hyd <= 88 ? 'High-Hydration Open-Crumb (ciabatta / focaccia)'
+      : 'Pourable Batter (pancakes / cake)';
+    return {
+      scaleFactor: scale,
+      flourGrams: Math.round(flour * 10) / 10,
+      hydrationPct: hyd,
+      hydrationClass: hydrationClass,
+      totalGrams: Math.round(totalGrams * 10) / 10,
+      totalPct: Math.round(totalPct * 10) / 10,
+      ingredients: ingredients
+    };
+  }
+
+  function bkRadialBakeToCsv(profile) {
+    var p = profile && Array.isArray(profile.points) ? profile : BAKING_SCIENCE_ENGINE.simulateRadialBake({ ovenTempF: 375, bakeMinutes: 35 });
+    var pts = Array.isArray(p.points) ? p.points : (Array.isArray(p.series) ? p.series : []);
+    var lines = [['Minute', 'Crust Temp (F)', 'Crumb Temp (F)', 'Browning (%)', 'Oven Temp (F)'].map(_bkCsvCell).join(',')];
+    pts.forEach(function (pt) {
+      var minVal = pt.minute != null ? pt.minute : (pt.t != null ? pt.t : 0);
+      var crustVal = pt.crustF != null ? pt.crustF : (pt.crust != null ? pt.crust : 0);
+      var crumbVal = pt.crumbF != null ? pt.crumbF : (pt.crumb != null ? pt.crumb : 0);
+      var brownVal = pt.browningPct != null ? pt.browningPct : (pt.browning != null ? pt.browning : 0);
+      lines.push([Number(minVal).toFixed(1), Number(crustVal).toFixed(1), Number(crumbVal).toFixed(1), Number(brownVal).toFixed(1), Math.round(Number(p.ovenTempF || 375))].map(_bkCsvCell).join(','));
+    });
+    return lines.join('\r\n');
   }
 
   try {
     window.__alloBakingSciencePure = Object.assign(window.__alloBakingSciencePure || {}, {
       describeWave12Graph: describeWave12Graph,
       simulateRadialBake: BAKING_SCIENCE_ENGINE.simulateRadialBake,
+      computeBakersFormula: bkComputeBakersFormula,
+      radialBakeToCsv: bkRadialBakeToCsv,
       OvenRadialThermalCurveCanvas: OvenRadialThermalCurveCanvas,
       engine: BAKING_SCIENCE_ENGINE
     });

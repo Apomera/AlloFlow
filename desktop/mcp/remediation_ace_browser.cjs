@@ -17,14 +17,14 @@ function install(puppeteer, { epubRoot, trustedScriptRoot }) {
   const root = fs.realpathSync(epubRoot), scripts = fs.realpathSync(trustedScriptRoot);
   const launch = puppeteer.launch;
   if (typeof launch !== 'function') throw Error('Ace browser launch policy is unavailable.');
-  const BLOCKED_FILE_TYPES = new Set(['script', 'xhr', 'fetch', 'websocket', 'eventsource', 'media', 'ping']);
+  const ALLOWED_FILE_TYPES = new Set(['document', 'stylesheet', 'image', 'font']);
   const MAX_DOC_BYTES = 32 * 1024 * 1024;
   const MAX_SCRIPT_BYTES = 16 * 1024 * 1024;
   const allowed = (value, type) => {
     try {
       const url = new URL(value);
       if (url.protocol === 'file:') {
-        if (BLOCKED_FILE_TYPES.has(String(type || '').toLowerCase())) return false;
+        if (!ALLOWED_FILE_TYPES.has(String(type || '').toLowerCase())) return false;
         return !url.hostname && !!containedFile(root, fileURLToPath(url));
       }
       if (value === 'about:blank') return true;

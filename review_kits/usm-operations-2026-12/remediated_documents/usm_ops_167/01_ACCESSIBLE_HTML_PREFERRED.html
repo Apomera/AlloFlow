@@ -67,10 +67,13 @@ footer { margin-top: 2.25rem; padding-top: 1rem; border-top: 1px solid var(--bor
   .skip-link { display: none; }
   .table-wrap { overflow: visible; border: none; }
 }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) { a:focus-visible { outline: 3px solid Highlight; } th, td { border: 1px solid CanvasText; } }
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 <header>
   <p class="doc-kicker">USM Institutional Accreditation | Official Correspondence</p>
   <h1>NEASC CIHE Acceptance of 2013 Progress Report (November 18, 2013)</h1>
@@ -87,7 +90,7 @@ footer { margin-top: 2.25rem; padding-top: 1rem; border-top: 1px solid var(--bor
 <section aria-labelledby="sec-1"><h2 id="sec-1">Commission Commendations on Data Governance and Assessment</h2><p>The Commission accepted USM's 2013 report as generally responsive to the November 29, 2011 letter and commended USM's thoughtful, comprehensive evidence of systematic data collection and campus-wide assessment engagement.</p><p>The Commission noted with approval the establishment of the Office of Institutional Research, the adoption of official census data, routine data review by the President's Council for budgeting and hiring, and annual progress reviews by the provost and deans.</p><p>The Commission also welcomed the creation of the University-wide assessment committee, the seven-year academic program review cycle with external review teams, and ongoing assessment studies facilitated by the Office of Academic Assessment.</p></section>
 <section aria-labelledby="sec-2"><h2 id="sec-2">Spring 2016 Fifth-Year Interim Report Priorities</h2><p>Under Commission policy on Periodic Review, USM's fifth-year interim report in Spring 2016 was asked to update progress on two areas tied to Planning and Evaluation and The Academic Program.</p><p>First, USM's commitment to a shared understanding of University data and participation in the system-wide data warehouse aligns with Planning and Evaluation Standard 2.2 (sufficient institutional research systematically collected and used to support planning and effectiveness).</p><p>Second, USM's planned initiatives to align Core and degree-program assessment, implement Core assessment blueprints, assess capstones annually, expand faculty professional development, and strengthen departmental support align with The Academic Program Standards 4.49 and 4.54 (multi-level, trustworthy quantitative and qualitative learning assessment used to improve student learning).</p><p>The decennial comprehensive evaluation was confirmed for Spring 2021. Copy furnished to Mr. Samuel W. Collins (governing board chair).</p></section>
 <section aria-labelledby="standards-cited"><h2 id="standards-cited">NEASC Accreditation Standards Cited</h2>
-<div class="table-wrap" role="region" tabindex="0" aria-label="NEASC Accreditation Standards Cited in Commission Letter">
+<div class="table-wrap" tabindex="0">
 <table>
 <caption>NEASC Accreditation Standards Referenced</caption>
 <thead><tr><th scope="col">Standard Reference</th><th scope="col">Summary of Guidance</th></tr></thead>

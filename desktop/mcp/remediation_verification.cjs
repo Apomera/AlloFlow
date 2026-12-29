@@ -113,6 +113,15 @@ function parsePdfUaCliReport(parsed, exitCode, options) {
   const expectedProfile = resolveExpectedPdfUaProfile(options);
   return parseVerapdfCliReport(parsed, exitCode, { profile: expectedProfile });
 }
+function _normPathKey(p) {
+  const s = String(p || '').trim().replace(/\\/g, '/').replace(/\/+/g, '/');
+  return process.platform === 'win32' ? s.toLowerCase() : s;
+}
+function _parseStrictNonNegInt(raw) {
+  if (typeof raw !== 'string' || !/^\d+$/.test(raw.trim())) return NaN;
+  const n = Number(raw.trim());
+  return Number.isSafeInteger(n) && n >= 0 ? n : NaN;
+}
 function _baseNameAnySep(p) {
   const s = String(p || '').trim();
   const idx = Math.max(s.lastIndexOf('/'), s.lastIndexOf('\\'));
@@ -212,22 +221,37 @@ function parseVerapdfCliBatchReport(parsed, exitCode, expectedItems, options) {
 
   let ordered = parsedJobs;
   if (hasExpected) {
-    const byBase = new Map();
+    const expPaths = expectedItems.map((exp) => (typeof exp === 'string' ? exp : (exp && (exp.immutablePath || exp.filePath || exp.name)) || ''));
+    const byFullPath = new Map();
+    let fullPathsUnique = true;
     for (const item of parsedJobs) {
-      if (!item.itemBaseName || byBase.has(item.itemBaseName)) {
-        // Fall back to strict positional mapping only if itemDetails.name is absent on every job.
-        if (parsedJobs.every((j) => !j.itemBaseName)) break;
-        invalidPdfEvidence('batch report contains missing or duplicate itemDetails.name entries');
+      const fk = _normPathKey(item.itemName);
+      if (!fk || byFullPath.has(fk)) {
+        fullPathsUnique = false;
+        break;
       }
-      byBase.set(item.itemBaseName, item);
+      byFullPath.set(fk, item);
     }
-    if (byBase.size === expectedItems.length) {
-      ordered = expectedItems.map((exp, idx) => {
-        const expectedName = typeof exp === 'string' ? _baseNameAnySep(exp) : _baseNameAnySep(exp && (exp.immutablePath || exp.name || exp.filePath));
-        const hit = byBase.get(expectedName);
-        if (!hit) invalidPdfEvidence('batch report is missing expected job #' + (idx + 1) + ' (' + expectedName + ')');
-        return hit;
-      });
+    if (fullPathsUnique && expPaths.every((p) => byFullPath.has(_normPathKey(p)))) {
+      ordered = expPaths.map((p) => byFullPath.get(_normPathKey(p)));
+    } else {
+      const byBase = new Map();
+      for (const item of parsedJobs) {
+        if (!item.itemBaseName || byBase.has(item.itemBaseName)) {
+          // Fall back to strict positional mapping only if itemDetails.name is absent on every job.
+          if (parsedJobs.every((j) => !j.itemBaseName)) break;
+          invalidPdfEvidence('batch report contains missing or duplicate itemDetails.name entries');
+        }
+        byBase.set(item.itemBaseName, item);
+      }
+      if (byBase.size === expectedItems.length) {
+        ordered = expectedItems.map((exp, idx) => {
+          const expectedName = typeof exp === 'string' ? _baseNameAnySep(exp) : _baseNameAnySep(exp && (exp.immutablePath || exp.name || exp.filePath));
+          const hit = byBase.get(expectedName);
+          if (!hit) invalidPdfEvidence('batch report is missing expected job #' + (idx + 1) + ' (' + expectedName + ')');
+          return hit;
+        });
+      }
     }
   }
 
@@ -271,10 +295,10 @@ function parseVerapdfMrrBatchXml(xmlText, options) {
     const jobEndStatus = attr(vrAttrs, 'jobEndStatus');
     const rawCompliant = attr(vrAttrs, 'isCompliant');
     const profileName = attr(vrAttrs, 'profileName');
-    const passedRules = Number(attr(detAttrs, 'passedRules'));
-    const failedRules = Number(attr(detAttrs, 'failedRules'));
-    const passedChecks = Number(attr(detAttrs, 'passedChecks'));
-    const failedChecks = Number(attr(detAttrs, 'failedChecks'));
+    const passedRules = _parseStrictNonNegInt(attr(detAttrs, 'passedRules'));
+    const failedRules = _parseStrictNonNegInt(attr(detAttrs, 'failedRules'));
+    const passedChecks = _parseStrictNonNegInt(attr(detAttrs, 'passedChecks'));
+    const failedChecks = _parseStrictNonNegInt(attr(detAttrs, 'failedChecks'));
     if (jobEndStatus !== undefined && jobEndStatus !== 'normal') {
       partialPdfEvidence({ jobEndStatus, details: { passedChecks, failedChecks } }, expectedFlavour);
     }
@@ -375,8 +399,10 @@ function pdfUaEvidence(raw, options) {
   const counts=['failedChecks','failedRuleCount'];
   const badPassed=raw.passedChecks!==undefined&&(!Number.isSafeInteger(raw.passedChecks)||raw.passedChecks<0||(Number.isSafeInteger(raw.failedChecks)&&raw.passedChecks+raw.failedChecks<=0));
   const rawFailedRules=Array.isArray(raw.failedRules)?raw.failedRules.slice(0,100):[];
-  if(!bound||typeof raw.compliant!=='boolean'||counts.some(k=>!Number.isSafeInteger(raw[k])||raw[k]<0)||badPassed)
-    return {...base,status:'unavailable',reason:bound?'Incomplete validator result.':'Validator evidence does not match the emitted PDF bytes and profile.'};
+  const contradictoryFailCounts=Number.isSafeInteger(raw.failedChecks)&&Number.isSafeInteger(raw.failedRuleCount)
+    &&((raw.failedChecks===0)!==(raw.failedRuleCount===0));
+  if(!bound||typeof raw.compliant!=='boolean'||counts.some(k=>!Number.isSafeInteger(raw[k])||raw[k]<0)||badPassed||contradictoryFailCounts)
+    return {...base,status:'unavailable',reason:bound?'Incomplete or contradictory validator result.':'Validator evidence does not match the emitted PDF bytes and profile.'};
   const passed=raw.compliant===true&&raw.failedChecks===0&&raw.failedRuleCount===0&&rawFailedRules.length===0;
   const safeVersion=typeof raw.validatorVersion==='string'?raw.validatorVersion.slice(0,64):null;
   const safeValidatedAt=typeof raw.validatedAt==='string'&&Number.isFinite(Date.parse(raw.validatedAt))?raw.validatedAt.slice(0,64):null;
@@ -472,7 +498,7 @@ function normalizeDecisionGuides(value){
 // skipped. Corpus (~60 delivered outputs): only the newsletter's calendar text and key match. Returns [{match, quote}].
 function colourMeaningCues(html,limit){
   const stripAlloChrome=(src)=>{
-    const openRe=/<(div|nav|section|aside)\b[^>]*\bdata-allo-(?:review-chrome|low-vision-bar|lang-switcher|bilingual-review|bi-en-pane)\b[^>]*>/gi;
+    const openRe=/<(div|nav|section|aside)\b[^>]*\b(?:data-allo-(?:review-chrome|low-vision-bar|udl-bar|udl-mask|karaoke|hotspot-overlay|lang-switcher|bilingual-review|bi-en-pane)|id\s*=\s*(?:"allo-(?:reader-bar|reader-ruler|lv-bar|udl-mask)"|'allo-(?:reader-bar|reader-ruler|lv-bar|udl-mask)'))\b[^>]*>/gi;
     let out='',pos=0,m;
     while((m=openRe.exec(src))!==null){
       if(m.index<pos)continue;
@@ -491,6 +517,7 @@ function colourMeaningCues(html,limit){
     return out+src.slice(pos);
   };
   const text=stripAlloChrome(String(html||'').slice(0,2*1024*1024)
+    .replace(/<!--[\s\S]*?-->/g,' ')
     .replace(/<(script|style|head|template|noscript|details|figcaption)\b[\s\S]*?<\/\1\s*>/gi,' '))
     .replace(/<br\s*\/?>/gi,' ').replace(/<\/(p|li|dt|dd|td|th|h[1-6]|div|caption|summary)>/gi,' \n ').replace(/<[^>]+>/g,' ')
     .replace(/&nbsp;|&#160;|&#x0*a0;/gi,' ')
@@ -936,14 +963,15 @@ function compactVerificationEvidence(source) {
     // the evidence shape is unchanged otherwise. Accepts the pipeline's object or this compact form.
     const lay = axe.layoutChecks !== undefined ? axe.layoutChecks : axe.wcag22LayoutChecks;
     if (lay && typeof lay === 'object' && !Array.isArray(lay)) {
-      const ran = lay.skipped === false || lay.status === 'passed' || lay.status === 'failed';
       const flag = (p) => (p && p.passed === true ? true : p && p.passed === false ? false : null);
+      const probes = [flag(lay.reflow320), flag(lay.textSpacing), flag(lay.targetSize)];
+      const hasProbeResult = probes.some((v) => v !== null);
+      const ran = lay.skipped === false || lay.status === 'passed' || lay.status === 'failed' || (lay.skipped !== true && lay.status !== 'not-run' && hasProbeResult);
       const px = (v) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.round(v) : null);
       const samples = (p, extra) => list(p && p.samples, 5).map((sm) => Object.assign({ tag: str(sm.tag, 20), label: prose(sm.label, 60) }, extra(sm)));
       if (!ran) {
         out.axe.layoutChecks = { status: 'not-run', reason: str(lay.reason != null ? lay.reason : 'skipped', 40) };
       } else {
-        const probes = [flag(lay.reflow320), flag(lay.textSpacing), flag(lay.targetSize)];
         out.axe.layoutChecks = {
           status: probes.includes(false) ? 'failed' : probes.includes(null) ? 'not-run' : 'passed',
           reflow320: { criterion: '1.4.10', passed: probes[0], overflowPx: px(lay.reflow320 && lay.reflow320.overflowPx) },

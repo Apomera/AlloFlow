@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; media-src 'self'; object-src 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1JWkOdUhzdI/kQM0NV4y/mVZPM8hEEL5Nqfa8tVLsa8=' 'sha256-WioeAkImTSSvt2sUg/GFT3s57+6VqlAak9a8Sb7W/vw='; style-src 'unsafe-inline'; img-src data:; media-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none';">
 <title>AlloFlow USM portfolio | 358 document drafts</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
@@ -110,17 +110,39 @@
   table th,table td{border:1px solid CanvasText}
   :focus-visible{outline:3px solid Highlight!important;outline-offset:3px}
 }
+
+  .copy-link-btn { cursor: pointer; background: #f8fafc; color: #0b2545; border: 1px solid #64748b; }
+  .copy-link-btn:hover { background: #eff6ff; border-color: #0b2545; }
+  .kit-card.doc-highlighted { outline: 3px solid #005a8d; outline-offset: 2px; background: #eff6ff; }
+  .doc-details { margin-top: 10px; border-top: 1px solid #e2e8f0; padding-top: 8px; font-size: 0.84rem; color: #334155; }
+  .doc-details summary { cursor: pointer; font-weight: 700; color: #0b2545; display: inline-flex; align-items: center; min-height: 28px; }
+  .doc-details summary:focus-visible { outline: 3px solid #005a8d; outline-offset: 2px; border-radius: 4px; }
+  .doc-details-body { margin-top: 6px; padding: 8px 10px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; }
+  .doc-details-list { margin: 0; padding-left: 1.15rem; }
+  .doc-details-list li { margin: 2px 0; }
+  .print-exec-note { display: none; }
+  @media print {
+    @page { margin: 0.6in; }
+    .skip-nav, .skip-link, .portfolio-links, .hero-actions, #portfolio-quick-filter, .copy-link-btn, audio { display: none !important; }
+    body { background: #ffffff; color: #000000; font-size: 10pt; line-height: 1.4; }
+    header.hero { background: #ffffff !important; color: #000000 !important; border-bottom: 2px solid #000000; padding: 12px 0; }
+    header.hero *, .kpi-val, .kpi-lbl { color: #000000 !important; }
+    .print-exec-note { display: block; margin: 0 0 14px; padding: 8px 10px; border: 1px solid #000000; font-size: 9.2pt; }
+    .kit-card, .kpi, tr { break-inside: avoid; }
+    .kit-card, .kpi { border: 1px solid #000000; box-shadow: none; }
+  }
+  
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 
 <details class="portfolio-links"><summary>USM collections and reports</summary>
 <nav class="kit-bar" aria-label="USM Accessibility Showcases">
   <div class="inner">
       <a href="./index.html" aria-current="page">USM Executive Hub (358 Docs)</a>
-      <a href="../usm-portfolio-2026-12/executive_analytics.html">Verification Brief &amp; Analytics</a>
-      <a href="./stem_math_index.html">Master STEM Catalog (68 Docs)</a>
+      <a href="./executive_analytics.html">Verification Brief &amp; Analytics</a>
+      <a href="./stem_math_index.html">Master STEM Catalog (62 Docs)</a>
       <a href="./all_documents_index.html">All 358 Docs Directory</a>
       <a href="../usm-aiir-2026-12/index.html">AIIR Lab &amp; CS/STEM (59 Docs)</a>
       <a href="../usm-cutler-2026-12/index.html">Catherine Cutler Institute (88 Docs)</a>
@@ -163,10 +185,10 @@
   <div class="kpi-row" role="region" aria-label="Portfolio verification highlights">
     <div class="kpi">
       <div class="kpi-val">358 PDF drafts</div>
-      <div class="kpi-lbl">23,330,860 passed checks and zero failures recorded under the veraPDF PDF/UA-2 profile</div>
+      <div class="kpi-lbl">26,561,467 passed checks and 0 failures recorded under the veraPDF PDF/UA-2 profile</div>
     </div>
     <div class="kpi">
-      <div class="kpi-val">1,242 MathML /AF</div>
+      <div class="kpi-val">1,225 MathML /AF</div>
       <div class="kpi-lbl">Local Temml 0.14.1 + SRE 4.1.5 formulas embedded as ISO 14289-2 /Formula /AF with ClearSpeak speech</div>
     </div>
     <div class="kpi">
@@ -174,8 +196,8 @@
       <div class="kpi-lbl">Automated web checks and a simulated reading pass cannot establish task success.</div>
     </div>
     <div class="kpi">
-      <div class="kpi-val">583 Spotlight Exports</div>
-      <div class="kpi-lbl">Word (.docx), EPUB 3, Markdown, Grade-1/Nemeth Braille .brf, and 28h 20m local Piper TTS MP3 audio across 111 players (118 flagship docs; 100% AIIR &amp; 100% math docs)</div>
+      <div class="kpi-val">587 Spotlight Exports</div>
+      <div class="kpi-lbl">Word (.docx), EPUB 3, Markdown, Grade-1/Nemeth Braille .brf, and 28h 20m local Piper TTS MP3 audio across 111 players (120 flagship docs; 100% AIIR &amp; 100% math docs; 591 incl. 4 summary excerpts)</div>
     </div>
   </div>
 
@@ -185,7 +207,7 @@
       <a class="btn primary" href="./USM_Portfolio_Executive_Summary.pdf">Archived executive summary (PDF, 2 pages, prior totals)</a>
       <a class="btn" href="./usm_portfolio_audit_ledger.csv">Download audit ledger (CSV)</a>
       <a class="btn" href="./usm_portfolio_manifest.json">Download portfolio manifest (JSON)</a>
-      <a class="btn" href="./SHA256SUMS.txt">Checksums (716 hashes)</a>
+      <a class="btn" href="./SHA256SUMS.txt">Portfolio SHA256SUMS.txt</a>
       <a class="btn" href="./executive_analytics.html">Open Verification Brief &amp; Analytics</a>
       <a class="btn" href="./all_documents_index.html">Browse All 358 Docs Directory</a>
       <a class="btn" href="./verapdf_batch_certificate.json">veraPDF results (JSON)</a>
@@ -193,16 +215,41 @@
     </div>
   </div>
 
+
+  <p class="print-exec-note"><strong>Executive Summary Print Edition</strong> &mdash; University of Southern Maine Accessibility Portfolio (358 documents, 6,669 source pages; 556,524 &rarr; 0 failed PDF/UA-2 checks; 26,561,467 passed; 62 genuine math docs / 1,225 MathML /AF; 15 live AcroForm PDF/UA-2 forms [479 widgets]; 62 Large Print 18pt editions; 0/358 human reviews recorded).</p>
+  <section id="portfolio-quick-filter" class="notice" aria-label="Quick filter USM portfolio collections">
+    <h2 style="margin-top:0;font-size:1.12rem;border-left:4px solid #005a8d;padding-left:10px;">Quick-Filter Portfolio Collections (press / to search)</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:8px;">
+      <div style="flex:2 1 220px;min-width:0;">
+        <label for="pf-hub-search" style="display:block;font-size:0.78rem;font-weight:700;color:#334155;text-transform:uppercase;">Search Collections</label>
+        <input id="pf-hub-search" type="search" placeholder="e.g., AIIR, Cutler, Transfer, Clery, MathML..." style="width:100%;padding:7px 10px;border:1px solid #64748b;border-radius:6px;font-size:0.9rem;min-height:38px;">
+      </div>
+      <div style="flex:1 1 180px;min-width:0;">
+        <label for="doc-sort" style="display:block;font-size:0.78rem;font-weight:700;color:#334155;text-transform:uppercase;">Sort Showcases</label>
+        <select id="doc-sort" style="width:100%;padding:7px 10px;border:1px solid #64748b;border-radius:6px;font-size:0.9rem;min-height:38px;background:#fff;">
+          <option value="default">Default Order (1&ndash;3)</option>
+          <option value="docs-desc">Most Documents</option>
+          <option value="before-desc">Most Baseline Failures Fixed</option>
+          <option value="passed-desc">Most Passed PDF/UA-2 Checks</option>
+        </select>
+      </div>
+      <button type="button" id="reset-filters-btn" class="btn" style="min-height:38px;cursor:pointer;">Reset</button>
+    </div>
+    <p id="pf-hub-status" role="status" aria-live="polite" style="margin:8px 0 0;font-size:0.84rem;color:#334155;">Showing all 3 primary USM showcases (358 documents total). For per-document filtering, open <a href="./all_documents_index.html">All 358 Docs Directory</a>.</p>
+    <span id="copy-link-status" class="sr-only" role="status" aria-live="polite"></span>
+    <p id="empty-state-row" role="status" hidden style="margin:8px 0 0;padding:8px 10px;background:#fffbeb;border:1px solid #f59e0b;border-radius:6px;color:#78350f;font-size:0.86rem;">No portfolio collections match your search. Select <strong>Reset</strong> to restore all 3 showcases.</p>
+  </section>
+
   <section id="showcases" aria-labelledby="showcases-heading">
     <div class="sec-head"><h2 id="showcases-heading">1. Three Primary USM Accessibility Showcases (358 Documents)</h2><a class="back-top" href="#top">Top<span class="sr-only"> (return to portfolio navigation)</span></a></div>
     <div class="hub-grid">
-      <article class="kit-card">
-        <div class="badge-row"><span class="badge green">Showcase 1 &middot; 59 Documents</span><span class="badge">1,184 MathML /AF</span></div>
+      <article class="kit-card" id="doc-usm-aiir-2026-12" data-pf-card="1" data-order="1" data-docs="59" data-before="124533" data-passed="3833830">
+        <div class="badge-row"><span class="badge green">Showcase 1 &middot; 59 Documents</span><span class="badge">1,193 MathML /AF</span></div>
         <h3>USM Computer Science, Mathematics, Dubyak Center &amp; AIIR Lab</h3>
         <div class="ba-strip">
           <div class="ba-before"><span>Original PDFs (UA-2)</span><strong>124,533 failed</strong></div>
           <div class="ba-divider" aria-hidden="true"></div>
-          <div class="ba-after"><span>Draft PDF/UA-2</span><strong>0 failed (3,822,682 passed)</strong></div>
+          <div class="ba-after"><span>Draft PDF/UA-2</span><strong>0 failed (3,833,830 passed)</strong></div>
         </div>
         <ul class="kit-list">
           <li><strong>37 of Dr. Behrooz Mansouri's USM course slide decks</strong> (COS 160, COS 285, COS 457, Research Methods, Information Retrieval, and NLP)</li>
@@ -211,16 +258,17 @@
         </ul>
         <div class="btn-row">
           <a class="btn primary" href="../usm-aiir-2026-12/index.html">Open USM CS &amp; AIIR Lab Showcase (59 Docs)</a>
-        </div>
-      </article>
+         <button type="button" class="btn copy-link-btn" data-copy-anchor="doc-usm-aiir-2026-12">Copy Link<span class="sr-only">: AIIR Lab &amp; CS/STEM</span></button></div>
+      
+      <details class="doc-details"><summary>Deep QA &amp; Verification Breakdown<span class="sr-only">: AIIR Lab &amp; CS/STEM</span></summary><div class="doc-details-body"><ul class="doc-details-list"><li><strong>PDF/UA-2 (veraPDF 1.30.2):</strong> 124,533 baseline failed &rarr; <strong>0 failed</strong> (3,833,830 passed across 59 docs)</li><li><strong>Static &amp; Mobile QA:</strong> Stage 1 QA 0 fails &middot; axe-core WCAG 2.2 AA 0 violations &middot; 320px overflow 0px</li><li><strong>Authentic MathML /AF:</strong> 1,193 embedded expressions</li><li><strong>Large Print 18pt HTML:</strong> 12 flagship APH/ACB 18pt editions</li><li><strong>Human Review:</strong> 0/59 signed off (all drafts held unsigned for AT/SME verification)</li></ul></div></details></article>
 
-      <article class="kit-card">
+      <article class="kit-card" id="doc-usm-cutler-2026-12" data-pf-card="1" data-order="2" data-docs="88" data-before="301469" data-passed="14085251">
         <div class="badge-row"><span class="badge green">Showcase 2 &middot; 88 Documents</span><span class="badge">2,408 Source Pages</span></div>
         <h3>Cutler collection and Maine research</h3>
         <div class="ba-strip">
           <div class="ba-before"><span>Original PDFs (UA-2)</span><strong>301,469 failed</strong></div>
           <div class="ba-divider" aria-hidden="true"></div>
-          <div class="ba-after"><span>Draft PDF/UA-2</span><strong>0 failed (12,553,205 passed)</strong></div>
+          <div class="ba-after"><span>Draft PDF/UA-2</span><strong>0 failed (14,085,251 passed)</strong></div>
         </div>
         <ul class="kit-list">
           <li>27 source links use the USM web host. The other 61 include legislative and multi-institutional research reports.</li>
@@ -230,32 +278,34 @@
         <div class="btn-row">
           <a class="btn primary" href="../usm-cutler-2026-12/index.html">Open the Cutler collection</a>
           <a class="btn" href="../usm-cutler-2026-12/caregiver-pilot.html">Review the pilot</a>
-        </div>
-      </article>
+         <button type="button" class="btn copy-link-btn" data-copy-anchor="doc-usm-cutler-2026-12">Copy Link<span class="sr-only">: Catherine Cutler Institute</span></button></div>
+      
+      <details class="doc-details"><summary>Deep QA &amp; Verification Breakdown<span class="sr-only">: Catherine Cutler Institute</span></summary><div class="doc-details-body"><ul class="doc-details-list"><li><strong>PDF/UA-2 (veraPDF 1.30.2):</strong> 301,469 baseline failed &rarr; <strong>0 failed</strong> (14,085,251 passed across 88 docs)</li><li><strong>Static &amp; Mobile QA:</strong> Stage 1 QA 0 fails &middot; axe-core WCAG 2.2 AA 0 violations &middot; 320px overflow 0px</li><li><strong>Authentic MathML /AF:</strong> 30 embedded expressions</li><li><strong>Large Print 18pt HTML:</strong> 12 flagship APH/ACB 18pt editions</li><li><strong>Human Review:</strong> 0/88 signed off (all drafts held unsigned for AT/SME verification)</li></ul></div></details></article>
 
-      <article class="kit-card">
+      <article class="kit-card" id="doc-usm-operations-2026-12" data-pf-card="1" data-order="3" data-docs="211" data-before="130522" data-passed="8642386">
         <div class="badge-row"><span class="badge green">Showcase 3 &middot; 211 Documents</span><span class="badge">188 Spotlight Exports</span></div>
         <h3>USM Public Operational, Early College &amp; Maine Transfer PDFs</h3>
         <div class="ba-strip">
           <div class="ba-before"><span>Original PDFs (UA-2)</span><strong>130,522 failed</strong></div>
           <div class="ba-divider" aria-hidden="true"></div>
-          <div class="ba-after"><span>Draft PDF/UA-2</span><strong>0 failed (6,954,973 passed)</strong></div>
+          <div class="ba-after"><span>Draft PDF/UA-2</span><strong>0 failed (8,642,386 passed)</strong></div>
         </div>
         <ul class="kit-list">
           <li><strong>100% of USM Disability Services Center PDFs</strong> (all 3 Campus Accessibility Maps with full 5-format + audio bundles) &amp; <strong>100% of SFS, FERPA &amp; Residency PDFs</strong></li>
-          <li><strong>100% (6/6 Years) Clery Act ASRs (2020-2025)</strong> &amp; <strong>22 Public Safety Guides</strong> + <strong>100% (4/4) 2025 Residence Hall Floor Plans</strong> + <strong>Registration &amp; Conduct Code</strong></li>
+          <li><strong>100% (6/6 Years) Clery Act ASRs (2020-2025, Structured Reference Editions)</strong> &amp; <strong>22 Public Safety Guides</strong> + <strong>100% (4/4) 2025 Residence Hall Floor Plans</strong> + <strong>Registration &amp; Conduct Code</strong></li>
           <li><strong>100% (59/59) Maine Transfer Maps</strong> + <strong>100% NECHE (14/14) &amp; AACSB (4/4)</strong> + UMS OCR Accessibility Agreement + President, Health, Nursing, Business, Social Work (13) + <strong>188 spotlight exports</strong> (100% math docs; 5h 48m Piper TTS across 36 players)</li>
         </ul>
         <div class="btn-row">
           <a class="btn primary" href="../usm-operations-2026-12/index.html">Open USM Operations &amp; Transfer Showcase (211 Docs)</a>
-        </div>
-      </article>
+         <button type="button" class="btn copy-link-btn" data-copy-anchor="doc-usm-operations-2026-12">Copy Link<span class="sr-only">: Public Operations &amp; Transfer</span></button></div>
+      
+      <details class="doc-details"><summary>Deep QA &amp; Verification Breakdown<span class="sr-only">: Public Operations &amp; Transfer</span></summary><div class="doc-details-body"><ul class="doc-details-list"><li><strong>PDF/UA-2 (veraPDF 1.30.2):</strong> 130,522 baseline failed &rarr; <strong>0 failed</strong> (8,642,386 passed across 211 docs)</li><li><strong>Static &amp; Mobile QA:</strong> Stage 1 QA 0 fails &middot; axe-core WCAG 2.2 AA 0 violations &middot; 320px overflow 0px</li><li><strong>Authentic MathML /AF:</strong> 2 embedded expressions</li><li><strong>Live Interactive AcroForm PDF/UA-2:</strong> 15/15 forms (479 live tagged widgets)</li><li><strong>Large Print 18pt HTML:</strong> 38 flagship APH/ACB 18pt editions</li><li><strong>Human Review:</strong> 0/211 signed off (all drafts held unsigned for AT/SME verification)</li></ul></div></details></article>
     </div>
   </section>
 
   <section id="verification-table" aria-labelledby="table-heading">
     <div class="sec-head"><h2 id="table-heading">2. Automated checks across 358 drafts</h2><a class="back-top" href="#top">Top<span class="sr-only"> (return to portfolio navigation)</span></a></div>
-    <div class="table-wrap" role="region" tabindex="0" aria-label="Automated checks table across all 358 USM documents">
+    <div class="table-wrap" data-scroll-label="Automated checks table across all 358 USM documents">
       <table class="summary-table">
         <caption>Recorded checks for PDF, math and web drafts. The December 19 veraPDF run was updated December 26 for three corrected Cutler PDFs and one Operations PDF. Other results retain their original dates.</caption>
         <thead>
@@ -273,33 +323,33 @@
             <th scope="row">USM CS, Math, Dubyak &amp; AIIR Lab</th>
             <td>59</td>
             <td>124,533 &rarr; 0</td>
-            <td>3,822,682</td>
-            <td>1,184</td>
+            <td>3,833,830</td>
+            <td>1,193</td>
             <td>291</td>
           </tr>
           <tr>
             <th scope="row">USM Catherine Cutler Institute &amp; MRHRC</th>
             <td>88</td>
             <td>301,469 &rarr; 0</td>
-            <td>12,553,205</td>
-            <td>37</td>
-            <td>104</td>
+            <td>14,085,251</td>
+            <td>30</td>
+            <td>108</td>
           </tr>
           <tr>
             <th scope="row">USM Public Operational, Academic &amp; Transfer PDFs</th>
             <td>211</td>
             <td>130,522 &rarr; 0</td>
-            <td>6,954,973</td>
-            <td>21</td>
+            <td>8,642,386</td>
+            <td>2</td>
             <td>188</td>
           </tr>
           <tr>
             <th scope="row">Portfolio Grand Total (3 Showcases; 0 axe / 0 QA fails)</th>
             <td>358</td>
             <td>556,524 &rarr; 0</td>
-            <td>23,330,860</td>
-            <td>1,242</td>
-            <td>583</td>
+            <td>26,561,467</td>
+            <td>1,225</td>
+            <td>587</td>
           </tr>
         </tbody>
       </table>
@@ -309,7 +359,7 @@
 
   <section id="defect-classes" aria-labelledby="defects-heading">
     <div class="sec-head"><h2 id="defects-heading">3. Key ADA Title II Defect Classes Resolved Across 358 USM Documents</h2><a class="back-top" href="#top">Top<span class="sr-only"> (return to portfolio navigation)</span></a></div>
-    <div class="table-wrap" role="region" tabindex="0" aria-label="Key ADA Title II defect classes resolved across 358 USM documents">
+    <div class="table-wrap" data-scroll-label="Key ADA Title II defect classes resolved across 358 USM documents">
       <table>
         <caption>Examples of original barriers, changes to review and the limits of automated testing</caption>
         <thead>
@@ -323,7 +373,7 @@
           <tr>
             <th scope="row">Untagged Raster Math</th>
             <td>Equations embedded as unlabelled images or broken symbol glyphs</td>
-            <td><strong>1,242 embedded MathML <code>/Formula /AF</code> streams</strong> (local Temml 0.14.1 + SRE 4.1.5 ClearSpeak)</td>
+            <td><strong>1,225 embedded MathML <code>/Formula /AF</code> streams</strong> (local Temml 0.14.1 + SRE 4.1.5 ClearSpeak)</td>
           </tr>
           <tr>
             <th scope="row">Visual Campus &amp; AED Maps</th>
@@ -353,7 +403,7 @@
           <tr>
             <th scope="row">Multi-Format Student Access</th>
             <td>Single static PDF without tactile, reflowable, or spoken alternatives</td>
-            <td><strong>583 spotlight exports</strong> across 118 flagship docs (100% [59/59] AIIR &amp; 100% math docs; Word <code>.docx</code>, EPUB 3, Markdown, Nemeth/Grade-1 Braille <code>.brf</code>, and 28h 20m local Piper TTS <code>.mp3</code> across 111 players)</td>
+            <td><strong>587 spotlight exports</strong> across 120 flagship docs (100% [59/59] AIIR &amp; 100% math docs; Word <code>.docx</code>, EPUB 3, Markdown, Nemeth/Grade-1 Braille <code>.brf</code>, and 28h 20m local Piper TTS <code>.mp3</code> across 111 players)</td>
           </tr>
           <tr>
             <th scope="row">Mobile Reflow, Table Landmarks &amp; PUA Glyphs</th>
@@ -368,7 +418,7 @@
   <section id="accessible-baseline-audit" aria-labelledby="accessible-audit-heading">
     <div class="sec-head"><h2 id="accessible-audit-heading">4. Empirical Evidence: "-Accessible" Filenames vs. ISO 14289-2 (PDF/UA-2) Baseline Audit (11/11 Failed &rarr; 0)</h2><a class="back-top" href="#top">Top<span class="sr-only"> (return to portfolio navigation)</span></a></div>
     <p>Across the 211 public operational PDFs audited in Showcase 3, eleven source files explicitly carry <code>accessible</code> or <code>Accessible</code> in their public filename. Independent validation with local veraPDF 1.30.2 against ISO 14289-2 (PDF/UA-2) showed that <strong>11 of 11 failed baseline validation (416 total failed checks &rarr; 0 after clean rebuild)</strong>. Older documents may have been checked against legacy PDF/UA-1 or Acrobat heuristics rather than modern ISO 14289-2; this collegial finding underscores why automated PDF/UA-2 verification combined with human assistive-technology review is essential before publication.</p>
-    <div class="table-wrap" role="region" tabindex="0" aria-label="Empirical baseline audit of 11 public PDFs labeled Accessible">
+    <div class="table-wrap" data-scroll-label="Empirical baseline audit of 11 public PDFs labeled Accessible">
       <table class="summary-table">
         <caption>All 11 publicly posted source PDFs with "accessible" in filename (local veraPDF 1.30.2 PDF/UA-2)</caption>
         <thead>
@@ -380,18 +430,18 @@
           </tr>
         </thead>
         <tbody>
-          <tr><th scope="row"><code>usm_ops_05</code></th><td><code>partners-accessible-presentations013025-1.pdf</code></td><td>41 (6 rules)</td><td>0 / 26,323</td></tr>
+          <tr><th scope="row"><code>usm_ops_05</code></th><td><code>partners-accessible-presentations013025-1.pdf</code></td><td>41 (6 rules)</td><td>0 / 26,056</td></tr>
           <tr><th scope="row"><code>usm_ops_06</code></th><td><code>Campus-Map-2024_Accessible_Portland.pdf</code></td><td>8 (3 rules)</td><td>0 / 38,774</td></tr>
           <tr><th scope="row"><code>usm_ops_07</code></th><td><code>Campus-Map-2024_Accessible_Gorham.pdf</code></td><td>8 (3 rules)</td><td>0 / 46,595</td></tr>
           <tr><th scope="row"><code>usm_ops_08</code></th><td><code>Campus-Map-2024_Accessible_LAC.pdf</code></td><td>4 (3 rules)</td><td>0 / 27,896</td></tr>
           <tr><th scope="row"><code>usm_ops_53</code></th><td><code>EC_Application_Status_Flow_Accessible.pdf</code></td><td>40 (9 rules)</td><td>0 / 22,046</td></tr>
-          <tr><th scope="row"><code>usm_ops_139</code></th><td><code>USM-Economic-contribution-study_103125_accessible-Updated-9_10_26.pdf</code></td><td>139 (9 rules)</td><td>0 / 97,098</td></tr>
+          <tr><th scope="row"><code>usm_ops_139</code></th><td><code>USM-Economic-contribution-study_103125_accessible-Updated-9_10_26.pdf</code></td><td>139 (9 rules)</td><td>0 / 207,870</td></tr>
           <tr><th scope="row"><code>usm_ops_182</code></th><td><code>FINAL-UMS-Student-Activation-and-Mobilization-Policy-11_01_2019-Accessible.pdf</code></td><td>17 (8 rules)</td><td>0 / 11,466</td></tr>
           <tr><th scope="row"><code>usm_ops_195</code></th><td><code>OCR-2357428-v1-Alt_WAC_RA_-_UMaine_Syst_01-17-2245-Accessible.pdf</code></td><td>7 (5 rules)</td><td>0 / 9,616</td></tr>
-          <tr><th scope="row"><code>usm_ops_198</code></th><td><code>216-Opportunity-Maine-2025-Accessible-signed.pdf</code></td><td>26 (11 rules)</td><td>0 / 8,893</td></tr>
-          <tr><th scope="row"><code>usm_ops_200</code></th><td><code>216-Opportunity-Maine-2023-Accessible.pdf</code></td><td>26 (11 rules)</td><td>0 / 8,857</td></tr>
-          <tr><th scope="row"><code>usm_ops_209</code></th><td><code>PATFA_Availablilty_Form_Fillable_Accessible2_June_2022-1.pdf</code></td><td>100 (10 rules)</td><td>0 / 11,390</td></tr>
-          <tr><th scope="row">Empirical Audit Total (11/11)</th><td>11 publicly posted <code>-Accessible</code> PDFs</td><td>416 &rarr; 0 Failed</td><td>0 / 308,954 Passed</td></tr>
+          <tr><th scope="row"><code>usm_ops_198</code></th><td><code>216-Opportunity-Maine-2025-Accessible-signed.pdf</code></td><td>26 (11 rules)</td><td>0 / 8,489</td></tr>
+          <tr><th scope="row"><code>usm_ops_200</code></th><td><code>216-Opportunity-Maine-2023-Accessible.pdf</code></td><td>26 (11 rules)</td><td>0 / 8,453</td></tr>
+          <tr><th scope="row"><code>usm_ops_209</code></th><td><code>PATFA_Availablilty_Form_Fillable_Accessible2_June_2022-1.pdf</code></td><td>100 (10 rules)</td><td>0 / 19,763</td></tr>
+          <tr><th scope="row">Empirical Audit Total (11/11)</th><td>11 publicly posted <code>-Accessible</code> PDFs</td><td>416 &rarr; 0 Failed</td><td>0 / 427,024 Passed</td></tr>
         </tbody>
       </table>
     </div>
@@ -440,5 +490,96 @@
     <p>Software checks alone cannot measure user outcomes. All drafts remain unsigned and await independent content and accessibility review.</p>
   </div>
 </footer>
+
+<script>
+(function () {
+  var qEl = document.getElementById('pf-hub-search');
+  var sortEl = document.getElementById('doc-sort');
+  var resetBtn = document.getElementById('reset-filters-btn');
+  var statusEl = document.getElementById('pf-hub-status');
+  var emptyEl = document.getElementById('empty-state-row');
+  var grid = document.querySelector('#showcases .hub-grid');
+  var cards = Array.prototype.slice.call(document.querySelectorAll('article.kit-card[data-pf-card="1"]'));
+  function apply() {
+    var q = (qEl ? qEl.value : '').trim().toLowerCase();
+    var mode = sortEl ? sortEl.value : 'default';
+    var ordered = cards.slice().sort(function (a, b) {
+      if (mode === 'docs-desc') return Number(b.getAttribute('data-docs')) - Number(a.getAttribute('data-docs'));
+      if (mode === 'before-desc') return Number(b.getAttribute('data-before')) - Number(a.getAttribute('data-before'));
+      if (mode === 'passed-desc') return Number(b.getAttribute('data-passed')) - Number(a.getAttribute('data-passed'));
+      return Number(a.getAttribute('data-order')) - Number(b.getAttribute('data-order'));
+    });
+    var shown = 0;
+    ordered.forEach(function (c) {
+      var vis = !q || (c.textContent || '').toLowerCase().indexOf(q) !== -1;
+      c.hidden = !vis;
+      if (vis) shown += 1;
+      if (grid) grid.appendChild(c);
+    });
+    if (emptyEl) emptyEl.hidden = shown > 0;
+    if (statusEl) statusEl.textContent = 'Showing ' + shown + ' of ' + cards.length + ' primary USM showcases.';
+  }
+  if (qEl) qEl.addEventListener('input', apply);
+  if (sortEl) sortEl.addEventListener('change', apply);
+  if (resetBtn) {
+    resetBtn.addEventListener('click', function () {
+      if (qEl) qEl.value = '';
+      if (sortEl) sortEl.value = 'default';
+      apply();
+      if (qEl) qEl.focus();
+    });
+  }
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    var tag = (ev.target && ev.target.tagName) ? ev.target.tagName.toLowerCase() : '';
+    if (tag === 'input' || tag === 'textarea' || tag === 'select' || (ev.target && ev.target.isContentEditable)) return;
+    if (qEl) { ev.preventDefault(); qEl.focus(); qEl.select(); }
+  });
+  var copyStatus = document.getElementById('copy-link-status');
+  function highlightHash() {
+    var h = (window.location.hash || '').replace(/^#/, '');
+    cards.forEach(function (c) { c.classList.remove('doc-highlighted'); });
+    if (!h) return;
+    var t = document.getElementById(h);
+    if (t && t.classList.contains('kit-card')) { t.classList.add('doc-highlighted'); t.scrollIntoView({ block: 'center' }); }
+  }
+  document.addEventListener('click', function (ev) {
+    var btn = ev.target && ev.target.closest ? ev.target.closest('.copy-link-btn') : null;
+    if (!btn) return;
+    var a = btn.getAttribute('data-copy-anchor') || '';
+    var u = window.location.href.split('#')[0] + '#' + a;
+    if (window.history && window.history.replaceState) window.history.replaceState(null, '', '#' + a);
+    highlightHash();
+    var done = function () { if (copyStatus) copyStatus.textContent = 'Copied direct link for ' + a; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(done, done);
+    else done();
+  });
+  window.addEventListener('hashchange', highlightHash);
+  highlightHash();
+})();
+</script>
+<script data-allo-scroll-tabindex="1">
+(function () {
+  function sync() {
+    var els = document.querySelectorAll('.table-wrap[data-scroll-label]');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.scrollWidth > el.clientWidth) {
+        el.setAttribute('tabindex', '0');
+        el.setAttribute('role', 'group');
+        el.setAttribute('aria-label', el.getAttribute('data-scroll-label') || 'Scrollable table');
+      } else {
+        el.removeAttribute('tabindex');
+        el.removeAttribute('role');
+        el.removeAttribute('aria-label');
+      }
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sync);
+  else sync();
+  window.addEventListener('load', sync);
+  window.addEventListener('resize', sync);
+})();
+</script>
 </body>
 </html>

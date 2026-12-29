@@ -766,7 +766,7 @@ window.StemLab = window.StemLab || {
     { id: 'ribosomePro', icon: '\uD83D\uDD2C', label: 'Ribosome Pro', desc: 'Complete translation' },
     { id: 'mutantMaker', icon: '\uD83E\uDDA0', label: 'Mutant Maker', desc: 'Apply 5 mutations' },
     { id: 'geneEditor', icon: '\u2702\uFE0F', label: 'Gene Editor', desc: 'Complete CRISPR edit' },
-    { id: 'proteinSci', icon: '\uD83E\uDDEA', label: 'Protein Scientist', desc: 'AI-analyze a protein' },
+    { id: 'proteinSci', icon: '\uD83E\uDDEA', label: 'Protein Scientist', desc: 'AI-analyze a protein', offlineDesc: 'Explore a protein trace in the offline lab' },
     { id: 'csiGenetics', icon: '\uD83D\uDD0D', label: 'CSI Genetics', desc: 'Solve a forensics case' },
     { id: 'quizWhiz', icon: '\uD83C\uDFAF', label: 'Quiz Whiz', desc: 'Score 50+ in challenges' },
     { id: 'streakMaster', icon: '\uD83D\uDD25', label: 'Streak Master', desc: '5-question streak' },
@@ -10010,7 +10010,7 @@ window.StemLab = window.StemLab || {
                 h("span", { className: "dna-badge-icon", "aria-hidden": "true" }, b.icon),
                 h("span", null,
                   h("strong", null, b.label + (earned ? " · Earned" : " · Locked")),
-                  h("small", null, b.desc)
+                  h("small", null, (!dnaAiAllowed && b.offlineDesc) ? b.offlineDesc : b.desc)
                 )
               );
             })

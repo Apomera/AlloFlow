@@ -355,4 +355,142 @@ test('installed document tools', { timeout: 480000 }, async t => {
     assert.ok(!report.files.taggedPdf);
     assert.ok(report.files.heldTaggedPdf);
   });
+
+  await t.test('Wave 2-3 QA, math-error, AcroForm, and batch-index format coverage checks', async () => {
+    const batchDir = file('wave3-batch');
+    const docDir = path.join(batchDir, 'algebra');
+    fs.mkdirSync(docDir, { recursive: true });
+    const sampleHtml = '<!doctype html><html lang="en"><head><title>Algebra Form</title></head><body>' +
+      '<main><h1>Algebra Form</h1><p>Check formula: <span class="temml-error">\\frac{1}{</span></p>' +
+      '<img src="chart.png"><form><label for="student_name">Student Name</label>' +
+      '<input id="student_name" name="student_name" type="text"></form></main></body></html>';
+    const htmlPath = path.join(docDir, 'algebra_ACCESSIBLE.html');
+    fs.writeFileSync(htmlPath, sampleHtml, 'utf8');
+    fs.writeFileSync(path.join(docDir, 'algebra_LARGE_PRINT_18PT.html'), sampleHtml, 'utf8');
+    fs.writeFileSync(path.join(docDir, 'algebra_BEFORE_AFTER_TRANSCRIPT.html'), sampleHtml, 'utf8');
+    fs.writeFileSync(path.join(docDir, 'algebra-remediation-report.json'), JSON.stringify({
+      title: 'Algebra Form',
+      sourcePdf: 'algebra.pdf',
+      status: 'needs_human_review',
+      axeViolations: 1,
+      axeMobile320Violations: 0,
+      overflow320Px: 0,
+      comprehensiveQa: {
+        stage1: { failCount: 1, warnCount: 2 },
+        stage2: { failCount: 0, warnCount: 0 },
+        stage3: { failCount: 0, warnCount: 0 },
+      },
+      pdfUaVerification: { profile: 'ua2', status: 'passed', passedChecks: 42, failedChecks: 0 },
+    }), 'utf8');
+
+    const batchRes = await call('pdf_remediate_build_batch_index', {
+      dir_path: batchDir,
+      title: 'Wave 3 Verification Batch',
+    });
+    assert.ok(batchRes && batchRes.summary);
+    assert.ok(batchRes.summary.formatCounts && batchRes.summary.formatCounts.largePrint >= 1);
+    assert.ok(batchRes.summary.formatCounts.beforeAfter >= 1);
+    assert.ok(batchRes.summary.formatCounts.html >= 1);
+    assert.ok(batchRes.summary.qaSummary && batchRes.summary.qaSummary.stage1FailDocs >= 1);
+    assert.ok(Array.isArray(batchRes.documentQaSummary) && batchRes.documentQaSummary.length >= 1);
+
+    const qaRes = await call('check_document_structure', { file_path: htmlPath });
+    assert.ok(qaRes && typeof qaRes === 'object');
+    const serializedQa = JSON.stringify(qaRes).toLowerCase();
+    assert.match(serializedQa, /alt|math|temml|review|issue|error/);
+  });
+
+  await t.test('Wave 5 packaged DOCX and PPTX intake end-to-end', async () => {
+    const officeDir = fs.mkdtempSync(path.join(data, 'office-w5-'));
+    try {
+      const docxZip = new Zip();
+      docxZip.file('[Content_Types].xml',
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+        '<Default Extension="xml" ContentType="application/xml"/>' +
+        '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+        '</Types>');
+      docxZip.file('_rels/.rels',
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>' +
+        '</Relationships>');
+      docxZip.file('word/document.xml',
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' +
+        '<w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>Geometry Seminar Syllabus</w:t></w:r></w:p>' +
+        '<w:p><w:r><w:t>Our geometry seminar meets every Wednesday at 10:00 AM in Room 204.</w:t></w:r></w:p>' +
+        '<w:tbl><w:tr><w:tc><w:p><w:r><w:t>Week</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>Topic</w:t></w:r></w:p></w:tc></w:tr>' +
+        '<w:tr><w:tc><w:p><w:r><w:t>1</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>Euclidean Proofs</w:t></w:r></w:p></w:tc></w:tr></w:tbl>' +
+        '</w:body></w:document>');
+      const docxPath = path.join(officeDir, 'syllabus.docx');
+      fs.writeFileSync(docxPath, await docxZip.generateAsync({ type: 'nodebuffer' }));
+
+      const pptxZip = new Zip();
+      pptxZip.file('[Content_Types].xml',
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+        '<Default Extension="xml" ContentType="application/xml"/>' +
+        '<Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>' +
+        '<Override PartName="/ppt/slides/slide1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>' +
+        '</Types>');
+      pptxZip.file('_rels/.rels',
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/>' +
+        '</Relationships>');
+      pptxZip.file('ppt/presentation.xml',
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+        '<p:sldIdLst><p:sldId id="256" r:id="rId1"/></p:sldIdLst></p:presentation>');
+      pptxZip.file('ppt/_rels/presentation.xml.rels',
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide1.xml"/>' +
+        '</Relationships>');
+      pptxZip.file('ppt/slides/slide1.xml',
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">' +
+        '<p:cSld><p:spTree><p:sp><p:txBody><a:p><a:r><a:t>Unit 4: Watershed Ecology</a:t></a:r></a:p>' +
+        '<a:p><a:r><a:t>Field trip departs Friday at 8:30 AM from the Science Annex.</a:t></a:r></a:p></p:txBody></p:sp></p:spTree></p:cSld></p:sld>');
+      const pptxPath = path.join(officeDir, 'slides.pptx');
+      fs.writeFileSync(pptxPath, await pptxZip.generateAsync({ type: 'nodebuffer' }));
+
+      const docxRes = await call('extract_document_text', { file_path: docxPath });
+      assert.match(String(docxRes.text || ''), /Geometry Seminar Syllabus/);
+      assert.match(String(docxRes.text || ''), /Wednesday at 10:00 AM/);
+      assert.match(String(docxRes.text || ''), /Euclidean Proofs/);
+
+      const pptxRes = await call('extract_document_text', { file_path: pptxPath });
+      assert.match(String(pptxRes.text || ''), /Watershed Ecology/);
+      assert.match(String(pptxRes.text || ''), /Friday at 8:30 AM/);
+
+      // Verify both Office formats also start cleanly in agent remediation intake and cancel cleanly
+      for (const [officePath, needle] of [[docxPath, /Wednesday/], [pptxPath, /Watershed Ecology/]]) {
+        const { runId: run_id } = await call('pdf_remediate_agent_start', {
+          file_path: officePath, output_dir: path.join(officeDir, 'out'), fix_passes: 0, max_run_minutes: 2,
+        });
+        try {
+          let sawPrompt = false;
+          for (let attempt = 0; attempt < 10; attempt++) {
+            const reply = await request('remediation_agent_requests', { run_id, wait_seconds: 8, include_images: false });
+            const pending = reply.structuredContent && reply.structuredContent.pendingRequests;
+            if (Array.isArray(pending) && pending.length) {
+              const combined = pending.map((item) => item.prompt).join(' ');
+              assert.match(combined, needle);
+              sawPrompt = true;
+              break;
+            }
+          }
+          assert.ok(sawPrompt, 'Expected agent prompt for ' + path.basename(officePath));
+        } finally {
+          await call('remediation_agent_cancel', { run_id }).catch(() => {});
+        }
+      }
+    } finally {
+      await fs.promises.rm(officeDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 150 });
+    }
+  });
 });

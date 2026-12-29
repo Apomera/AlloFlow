@@ -3,10 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';">
 <title>For BSW Students: Getting the LSW in Maine</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
-  html, body { max-width: 100%; overflow-x: hidden; }
+  html, body { max-width: 100%;  }
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 58rem; padding: 1.5rem 1rem 3rem; line-height: 1.6; overflow-wrap: break-word; word-wrap: break-word; }
   a { color: #1e3a8a; text-underline-offset: 2px; }
   .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #ffffff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
@@ -37,10 +39,13 @@
     table { font-size: 8pt; }
     tr { page-break-inside: avoid; }
   }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) { a:focus-visible { outline: 3px solid Highlight; } th, td { border: 1px solid CanvasText; } }
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 <header class="doc-header">
   <p class="kicker">University of Southern Maine · School of Social Work · AlloFlow Accessible Rebuild (Unsigned Draft)</p>
   <h1>For BSW Students: Getting the LSW in Maine</h1>
@@ -81,7 +86,7 @@
       <li>Documentation of successful passage of the required examination (Basic / Bachelors)</li>
       <li>Three current letters of professional recommendation (within the past year), two of which must be from licensed social workers at any level of licensure from any state</li>
     </ul>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="LSW licensing board and ASWB examination fees">
+    <div class="table-wrap" tabindex="0">
       <table>
         <caption>Table 1. LSW Licensure and ASWB Examination Fees</caption>
         <thead><tr><th scope="col">Fee Recipient</th><th scope="col">Fee Item</th><th scope="col">Amount</th></tr></thead>

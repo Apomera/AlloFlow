@@ -39,15 +39,15 @@
     "passedChecks": 46874
   },
   "remediated": {
-    "htmlBytes": 512106,
-    "pdfBytes": 6013608,
+    "htmlBytes": 948063,
+    "pdfBytes": 6805347,
     "mathMlAfCount": 0,
     "verapdf": {
       "compliant": true,
       "failedRules": 0,
       "failedChecks": 0,
       "passedRules": 1727,
-      "passedChecks": 1676220,
+      "passedChecks": 1676933,
       "ruleSummaries": []
     },
     "axe": {
@@ -96,5 +96,9 @@
         }
       ]
     }
-  }
+  },
+  "humanReviewRequired": true,
+  "humanReviewed": false,
+  "lastPdfUa2VerifiedAt": "2026-12-26T16:32:28.139Z",
+  "verapdfVersion": "1.30.2"
 }

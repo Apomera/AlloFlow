@@ -2786,10 +2786,22 @@
         : undefined;
     }
     function cloneCognate(wRec) {
-      if (isCheck || !bank || typeof bank.getCognateBridge !== 'function') return undefined;
-      var rawC = bank.getCognateBridge(wRec);
-      if (!rawC || !rawC.root) return undefined;
-      return { root: String(rawC.root), meaning: String(rawC.meaning || ''), es: String(rawC.es || ''), fr: String(rawC.fr || ''), pt: String(rawC.pt || '') };
+      if (isCheck) return undefined;
+      if (bank && typeof bank.getCognateBridge === 'function') {
+        var rawC = bank.getCognateBridge(wRec);
+        if (rawC && rawC.root) {
+          return { root: String(rawC.root), meaning: String(rawC.meaning || ''), es: String(rawC.es || ''), fr: String(rawC.fr || ''), pt: String(rawC.pt || '') };
+        }
+      }
+      var cBridge = opts.cognateBridge || (typeof globalThis !== 'undefined' && globalThis.AlloPacketCognateBridge) || null;
+      if (cBridge && Array.isArray(cBridge.COGNATES) && wRec && wRec.word) {
+        var wLow = String(wRec.word).toLowerCase().trim();
+        var hit = cBridge.COGNATES.find(function (c) { return c && c.en === wLow; });
+        if (hit) {
+          return { root: String(hit.root || hit.en), meaning: String(hit.def || ''), es: String(hit.es || ''), fr: String(hit.fr || ''), pt: String(hit.pt || '') };
+        }
+      }
+      return undefined;
     }
     function attachMorphRescue(itObj) {
       if (wantSprint) itObj.fluencySprint = true;
@@ -3189,11 +3201,17 @@
         ],
       },
     ];
-    if (bank && typeof bank.getCognateBridge === 'function') {
+    var cBridgeDocx = opts.cognateBridge || (typeof globalThis !== 'undefined' && globalThis.AlloPacketCognateBridge) || null;
+    if ((bank && typeof bank.getCognateBridge === 'function') || (cBridgeDocx && Array.isArray(cBridgeDocx.COGNATES))) {
       var cogRows = [];
       var seenRoot = Object.create(null);
       words.forEach(function (w) {
-        var cg = bank.getCognateBridge(w);
+        var cg = (bank && typeof bank.getCognateBridge === 'function') ? bank.getCognateBridge(w) : null;
+        if (!cg && cBridgeDocx && Array.isArray(cBridgeDocx.COGNATES) && w && w.word) {
+          var wl = String(w.word).toLowerCase().trim();
+          var hit = cBridgeDocx.COGNATES.find(function (c) { return c && c.en === wl; });
+          if (hit) cg = { root: String(hit.root || hit.en), meaning: String(hit.def || ''), es: String(hit.es || ''), fr: String(hit.fr || ''), pt: String(hit.pt || '') };
+        }
         if (cg && cg.root && !seenRoot[cg.root]) {
           seenRoot[cg.root] = true;
           cogRows.push({

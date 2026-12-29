@@ -1981,6 +1981,32 @@
       }, normalizeGrade(gradeLevel) || String(gradeLevel || 'Unknown'), readMazeLifetime(), new Date());
     }
 
+    function exportTeacherReportToMathPacket() {
+      try {
+        var report = getTeacherReport();
+        var targets = Array.isArray(report && report.suggestedTargets) ? report.suggestedTargets : [];
+        var fallbackProbs = targets.length ? targets : (Array.isArray(results) && results.length ? results : problems);
+        var res = exportFluencyToMathPacket({
+          grade: report && report.grade ? report.grade : (normalizeGrade(gradeLevel) || String(gradeLevel || '')),
+          operation: reportOperation && reportOperation !== 'all' ? reportOperation : operation,
+          title: 'Grade ' + (report && report.grade ? report.grade : String(gradeLevel || '')) + ' Math Fluency Practice',
+          suggestedTargets: targets,
+          problems: fallbackProbs,
+          udl: {
+            reduceMotion: !!reducedMotion,
+            highContrast: !!highContrast,
+            readAloud: !!readAloud,
+            calmDisplay: !!calmDisplay
+          }
+        }, { addToast: addToast, t: tt });
+        if (res && !res.ok) {
+          addToast(tt('math_fluency.packet_export_empty', 'Complete practice or select targets before exporting a Math Packet.'), 'warning');
+        }
+      } catch (e) {
+        addToast(tt('math_fluency.packet_export_failed', 'Could not open Math Packet from fluency report.'), 'warning');
+      }
+    }
+
     function exportTeacherReport() {
       try {
         var report = getTeacherReport();
@@ -3473,6 +3499,7 @@
             ),
             h('div', { className: 'mf-teacher-report-actions' },
               h('button', { type: 'button', onClick: exportTeacherReport }, 'CSV'),
+              h('button', { type: 'button', 'data-testid': 'mf-export-math-packet', onClick: exportTeacherReportToMathPacket }, tt('math_fluency.export_math_packet', 'Math Packet')),
               h('button', { type: 'button', onClick: printTeacherReport }, 'Print'),
               h('button', { type: 'button', autoFocus: true, className: 'mf-teacher-report-close', onClick: closeTeacherReport }, tt('math_fluency.close_report', 'Close report'))
             )
@@ -11167,6 +11194,232 @@
     );
   }
 
+  // ── Fluency -> Standalone Math Packets Bridge (Wave 15B) ──
+  function _mfResolveLocalFirstPacketUrl(pageFile, hashFragment, locOverride) {
+    var cleanPage = String(pageFile || 'packets-math-practice.html').replace(/^\/+/, '');
+    var hash = hashFragment ? (hashFragment.charAt(0) === '#' ? hashFragment : ('#' + hashFragment)) : '';
+    var loc = locOverride || (typeof window !== 'undefined' && window.location) || null;
+    var proto = loc && loc.protocol ? String(loc.protocol).toLowerCase() : '';
+    var host = loc && loc.hostname ? String(loc.hostname).toLowerCase() : '';
+    var isLocal = !proto || proto === 'file:' || proto === 'app:' || proto === 'capacitor:'
+      || host === 'localhost' || host === '127.0.0.1' || host === '0.0.0.0' || host === ''
+      || /\.local$/.test(host) || /^staging\./.test(host) || /staging/.test(host);
+    if (isLocal) return './' + cleanPage + hash;
+    return 'https://alloflow-packets.pages.dev/' + cleanPage + hash;
+  }
+
+  function _mfOpSymbol(op, fallbackSym) {
+    if (fallbackSym) return String(fallbackSym);
+    var k = String(op || '').toLowerCase();
+    if (k === 'add' || k === '+') return '+';
+    if (k === 'sub' || k === '-') return '\u2212';
+    if (k === 'mul' || k === 'x' || k === '*') return '\u00d7';
+    if (k === 'div' || k === '/') return '\u00f7';
+    return '+';
+  }
+
+  function _mfInferFluencyPacketRoute(grade, operation, strand, items) {
+    var gStr = String(grade == null ? '' : grade).trim().toLowerCase();
+    var gMatch = /\d+/.exec(gStr);
+    var gNum = gMatch ? Number(gMatch[0]) : NaN;
+    var combined = [
+      String(strand || ''),
+      String(operation || ''),
+      gStr,
+      (items || []).slice(0, 6).map(function (it) { return (it.prompt || '') + ' ' + (it.skill || ''); }).join(' ')
+    ].join(' ').toLowerCase();
+    var hasSecondaryTopic = /\b(algebra|equation|linear|slope|inequalit|quadratic|system|function|polynomial|ratio|proportion|percent|integer|signed|negative|rational|exponent|radical|trig|sin|cos|tan|geometry|angle|volume|pythagorean|surface area|median|iqr|histogram|coordinate)\b/.test(combined);
+    var isSecondary = hasSecondaryTopic || (Number.isFinite(gNum) && gNum >= 6) || /^(hs|high|middle|6-8|9-12|6-12)$/.test(gStr);
+    var inferredStrand = 'rational_ops';
+    if (/\b(geometry|angle|triangle|circle|volume|surface|pythagorean|slope|coordinate|graph|median|mean|iqr|box|dot|trig|sin|cos|tan|similar)\b/.test(combined)) {
+      inferredStrand = 'geometry_data';
+    } else if (/\b(algebra|equation|variable|inequalit|quadratic|system|function|ratio|proportion|unit rate|scale|like terms|distribut)\b/.test(combined)) {
+      inferredStrand = 'proportions_algebra';
+    } else if (strand && /^(rational_ops|proportions_algebra|geometry_data)$/i.test(String(strand).trim())) {
+      inferredStrand = String(strand).trim().toLowerCase();
+    }
+    return {
+      route: isSecondary ? 'secondary' : 'practice',
+      targetPage: isSecondary ? 'packets-math-secondary.html' : 'packets-math-practice.html',
+      strand: inferredStrand
+    };
+  }
+
+  function _mfNormalizeFluencyBridgeItems(input) {
+    var src = input && typeof input === 'object' ? input : {};
+    var rawList = [];
+    if (Array.isArray(input)) {
+      rawList = input;
+    } else {
+      var missed = [];
+      if (Array.isArray(src.missedProblems) && src.missedProblems.length) missed = missed.concat(src.missedProblems);
+      if (Array.isArray(src.missedFacts) && src.missedFacts.length) missed = missed.concat(src.missedFacts);
+      if (Array.isArray(src.suggestedTargets) && src.suggestedTargets.length) missed = missed.concat(src.suggestedTargets);
+      if (Array.isArray(src.results) && src.results.length) {
+        var wrong = src.results.filter(function (r) { return r && (r.correct === false || r.isCorrect === false); });
+        missed = missed.concat(wrong.length ? wrong : src.results);
+      }
+      if (!missed.length && Array.isArray(src.problems) && src.problems.length) missed = src.problems;
+      if (!missed.length && Array.isArray(src.items) && src.items.length) missed = src.items;
+      rawList = missed;
+    }
+    var seen = Object.create(null);
+    var out = [];
+    rawList.forEach(function (entry) {
+      if (!entry || out.length >= 24) return;
+      var p = entry.problem && typeof entry.problem === 'object' ? entry.problem : entry;
+      var prompt = '';
+      var answer = p.answer != null ? String(p.answer).trim() : (entry.expected != null ? String(entry.expected).trim() : '');
+      var op = p.op || entry.op || src.operation || '';
+      if (typeof p === 'string') {
+        prompt = p.trim();
+      } else if (typeof p.prompt === 'string' && p.prompt.trim()) {
+        prompt = p.prompt.trim();
+      } else if (typeof p.question === 'string' && p.question.trim()) {
+        prompt = p.question.trim();
+      } else if (typeof p.display === 'string' && p.display.trim()) {
+        prompt = p.display.trim();
+      } else if (p.a != null && p.b != null) {
+        var sym = _mfOpSymbol(op, p.symbol);
+        prompt = p.a + ' ' + sym + ' ' + p.b;
+        if (!answer) {
+          var aN = Number(p.a), bN = Number(p.b);
+          if (Number.isFinite(aN) && Number.isFinite(bN)) {
+            if (sym === '+') answer = String(aN + bN);
+            else if (sym === '\u2212' || sym === '-') answer = String(aN - bN);
+            else if (sym === '\u00d7' || sym === 'x' || sym === '*') answer = String(aN * bN);
+            else if ((sym === '\u00f7' || sym === '/') && bN !== 0) answer = String(aN / bN);
+          }
+        }
+      }
+      if (!prompt) return;
+      var dedupKey = prompt.toLowerCase().replace(/\s+/g, '');
+      if (seen[dedupKey]) return;
+      seen[dedupKey] = true;
+      var hint = typeof p.hint === 'string' && p.hint.trim() ? p.hint.trim() : '';
+      if (!hint && typeof getStrategyHint === 'function' && p.a != null && p.b != null) {
+        try {
+          var sh = getStrategyHint({ a: Number(p.a), b: Number(p.b), op: op || 'add', answer: Number(answer) });
+          if (typeof sh === 'string') hint = sh;
+          else if (sh && typeof sh === 'object') hint = String(sh.tip || sh.hint || sh.strategy || sh.label || '').trim();
+        } catch (_) {}
+      }
+      out.push({
+        prompt: prompt,
+        answer: answer,
+        skill: String(p.skill || p.factFamily || op || src.operation || 'fluency').trim(),
+        hint: hint,
+        steps: Array.isArray(p.steps) ? p.steps.slice() : (hint ? [hint] : [])
+      });
+    });
+    return out;
+  }
+
+  function exportFluencyToMathPacket(input, opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var src = (input && typeof input === 'object' && !Array.isArray(input)) ? input : {};
+    var items = _mfNormalizeFluencyBridgeItems(input);
+    var grade = String(src.grade || o.grade || '').trim();
+    var operation = String(src.operation || o.operation || '').trim();
+    var strand = String(src.strand || o.strand || '').trim();
+    var title = String(src.title || o.title || (grade ? ('Grade ' + grade + ' Math Fluency Practice') : 'Math Fluency Practice')).trim().slice(0, 140);
+    var lang = String(src.lang || o.lang || 'en').trim();
+    var udl = Object.assign({}, src.udl || {}, o.udl || {});
+    var routeInfo = _mfInferFluencyPacketRoute(grade, operation, strand, items);
+
+    if (!items.length) {
+      return {
+        ok: false,
+        reason: 'no-problems',
+        route: routeInfo.route,
+        targetPage: routeInfo.targetPage,
+        strand: routeInfo.strand,
+        title: title,
+        grade: grade,
+        itemCount: 0,
+        items: [],
+        payload: null,
+        delegated: false,
+        url: ''
+      };
+    }
+
+    var payload = {
+      title: title,
+      grade: grade,
+      strand: routeInfo.strand,
+      lang: lang,
+      udl: udl,
+      items: items,
+      problems: items
+    };
+
+    var hashParts = [];
+    if (routeInfo.route === 'secondary') hashParts.push('strand=' + encodeURIComponent(routeInfo.strand));
+    hashParts.push('from=alloflow');
+    hashParts.push('import-draft=1');
+    var probLines = items.slice(0, 16).map(function (it) {
+      return routeInfo.route === 'secondary' && it.answer ? (it.prompt + ' | ' + it.answer) : it.prompt;
+    });
+    if (probLines.length) hashParts.push('problems=' + encodeURIComponent(probLines.join('\n')));
+    if (title) hashParts.push('title=' + encodeURIComponent(title));
+    if (lang && lang !== 'en') hashParts.push('lang=' + encodeURIComponent(lang));
+    var fallbackUrl = _mfResolveLocalFirstPacketUrl(routeInfo.targetPage, hashParts.join('&'), o.location);
+
+    var methodName = routeInfo.route === 'secondary'
+      ? 'handleSendToSecondaryMathPacket'
+      : 'handleSendToMathPracticePacket';
+
+    var pe = o.packetExports
+      || (typeof window !== 'undefined' && (window.AlloPacketExports || (window.AlloModules && window.AlloModules.PacketExports)))
+      || null;
+    var handlerObj = null;
+    if (pe && typeof pe[methodName] === 'function') {
+      handlerObj = pe;
+    } else if (pe && typeof pe.createHandlers === 'function') {
+      try {
+        handlerObj = pe.createHandlers({
+          addToast: typeof o.addToast === 'function' ? o.addToast : function () {},
+          t: typeof o.t === 'function' ? o.t : function (k) { return k; },
+          generatedContent: { title: title, grade: grade, strand: routeInfo.strand, language: lang, problems: items },
+          sourceTopic: title,
+          currentUiLanguage: lang
+        });
+      } catch (_) {
+        handlerObj = null;
+      }
+    }
+
+    var delegated = false;
+    var resultPromise = null;
+    if (!o.dryRun && handlerObj && typeof handlerObj[methodName] === 'function') {
+      delegated = true;
+      resultPromise = handlerObj[methodName](payload);
+    } else if (!o.dryRun) {
+      var openerFn = typeof o.openWindow === 'function'
+        ? o.openWindow
+        : (typeof window !== 'undefined' && typeof window.open === 'function' ? function (u) { return window.open(u, '_blank', 'noopener'); } : null);
+      if (openerFn) {
+        try { openerFn(fallbackUrl, '_blank', 'noopener'); } catch (_) {}
+      }
+    }
+
+    return {
+      ok: true,
+      route: routeInfo.route,
+      targetPage: routeInfo.targetPage,
+      strand: routeInfo.strand,
+      title: title,
+      grade: grade,
+      itemCount: items.length,
+      items: items,
+      payload: payload,
+      delegated: delegated,
+      promise: resultPromise,
+      url: fallbackUrl
+    };
+  }
+
   // ── Register modules ──
 
   // A keyed session owns all state and storage for exactly one learner.
@@ -11291,6 +11544,7 @@
       || 'All items were finished early, so the rate was prorated to a full minute.') : '');
   };
 
+  MathFluencyPanel.exportFluencyToMathPacket = exportFluencyToMathPacket;
   window.AlloModules.MathFluency = MathFluencyPanel;
   window.AlloModules.FluencyMaze = FluencyMazePanel;
   window.AlloModules.SymbolRunner = SymbolRunnerPanel;
@@ -11298,6 +11552,8 @@
   // tests (tests/math_fluency.test.js). Read-only pure fns + the benchmark table;
   // zero behavior change (mirrors the symbol_studio initialTab seam pattern).
   window.AlloModules.MathFluencyInternals = {
+    exportFluencyToMathPacket: exportFluencyToMathPacket,
+    _mfResolveLocalFirstPacketUrl: _mfResolveLocalFirstPacketUrl,
     _srAssetBases: _srAssetBases, _srFetchJson: _srFetchJson, _srBetterRun: _srBetterRun, _srRoundRecord: _srRoundRecord, _srHistory: _srHistory, _srTricky: _srTricky, _srSettings: _srSettings,
     getBenchmark: getBenchmark, getBenchmarkLabel: getBenchmarkLabel,
     analyzeErrors: analyzeErrors, getSeason: getSeason, BENCHMARKS: BENCHMARKS,

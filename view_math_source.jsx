@@ -2047,7 +2047,70 @@ function MathView(props) {
                                             type="button"
                                             data-math-open-packets="true"
                                             onClick={() => {
-                                                const sampleText = [mathTitle || '', ...(Array.isArray(mathProblems) ? mathProblems.slice(0, 6).map(p => (p && (p.question || p.prompt || p.problem || '')) || '') : [])].join(' ');
+                                                const probsList = Array.isArray(mathProblems) ? mathProblems : [];
+                                                const sampleText = [mathTitle || '', ...probsList.slice(0, 8).map(p => (p && (p.question || p.prompt || p.problem || '')) || '')].join(' ');
+                                                const gradeRaw = String((generatedContent && (generatedContent.grade || generatedContent.gradeLevel)) || (props && (props.gradeLevel || props.grade)) || '').trim();
+                                                const gradeMatch = /\b(?:grade\s*)?(6|7|8|9|10|11|12)\b/i.exec(gradeRaw + ' ' + (mathTitle || ''));
+                                                const isSecondaryGeo = /slope|intercept|pythag|hypotenuse|triangle|circle|cylinder|prism|volume|surface\s*area|coordinate|quadrant|angle|median|mean|iqr|interquartile|box\s*plot|scatter|probability|statistic|data\s*plot/i.test(sampleText);
+                                                const isSecondaryAlg = /inequalit|ratio|proportion|unit\s*rate|percent|scale\s*factor|distributive|binomial|quadratic|polynomial|scientific\s*notation|absolute\s*value|system\s+of\s+equations|two[- ]?step|linear\s+equation|function|\b\d*[a-z]\s*[+\-\u2212]\s*\d+\s*=/i.test(sampleText);
+                                                const isSecondaryRat = /signed\s+integer|rational\s+number|order\s+of\s+operations|exponent|\^[2-9]|[²³]|negative\s+(?:integer|fraction|decimal)/i.test(sampleText);
+                                                const isSecondary = !!(gradeMatch || isSecondaryGeo || isSecondaryAlg || isSecondaryRat);
+                                                const secStrand = isSecondaryGeo ? 'geometry' : (isSecondaryAlg ? 'algebra' : 'rational');
+                                                const resolvePacketHref = (relHref) => {
+                                                    const cleanRel = String(relHref || '').replace(/^\.?\//, '');
+                                                    if (props && typeof props.resolvePacketsPageUrl === 'function') {
+                                                        try {
+                                                            const r = props.resolvePacketsPageUrl(cleanRel);
+                                                            if (r && typeof r === 'string') return r;
+                                                        } catch (_) {}
+                                                    }
+                                                    const proto = String((typeof window !== 'undefined' && window.location && window.location.protocol) || '').toLowerCase();
+                                                    const host = String((typeof window !== 'undefined' && window.location && window.location.hostname) || '').toLowerCase();
+                                                    const isLocalOrElectron = proto === 'file:' || proto === 'app:' || !host
+                                                        || /^(?:localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/i.test(host)
+                                                        || /(?:^|\.)(?:local|localhost)$|staging/i.test(host)
+                                                        || !!(typeof window !== 'undefined' && (window.electronAPI || window.__alloElectron));
+                                                    return (isLocalOrElectron ? './' : 'https://alloflow-cdn.pages.dev/') + cleanRel;
+                                                };
+                                                const bridgeItems = probsList.slice(0, 18).map(p => ({
+                                                    prompt: formatMathQuestion(p),
+                                                    answer: p && p.answer != null ? String(p.answer).trim() : '',
+                                                    hint: p && (p.hint || (Array.isArray(p.hints) && p.hints[0])) ? String(p.hint || p.hints[0]).trim() : '',
+                                                    steps: Array.isArray(p && p.steps) ? p.steps.map(st => typeof st === 'string' ? st : String((st && (st.text || st.step || st.explanation)) || '')).filter(Boolean).slice(0, 6) : [],
+                                                    diag: p && (p.diag || p.diagnosticCode) ? String(p.diag || p.diagnosticCode).trim() : ''
+                                                })).filter(it => it.prompt);
+                                                const problemLines = [];
+                                                let lineChars = 0;
+                                                for (let i = 0; i < bridgeItems.length; i++) {
+                                                    const it = bridgeItems[i];
+                                                    const ln = (isSecondary && it.answer && !it.prompt.includes('|')) ? (it.prompt + ' | ' + it.answer) : it.prompt;
+                                                    if (lineChars + ln.length + 1 > 1100) break;
+                                                    problemLines.push(ln);
+                                                    lineChars += ln.length + 1;
+                                                }
+                                                const diagCodes = [...new Set(bridgeItems.map(it => it.diag).filter(Boolean))].slice(0, 6);
+                                                const langRaw = String(mathKaraokeLang || 'en').trim();
+                                                const langCode = /^[a-z]{2,3}(?:[-_][a-z0-9]{2,4})?$/i.test(langRaw) ? langRaw.split(/[-_]/)[0].toLowerCase() : '';
+                                                if (isSecondary) {
+                                                    if (props && typeof props.handleSendToSecondaryMathPacket === 'function') {
+                                                        props.handleSendToSecondaryMathPacket({ title: mathTitle || 'Secondary Math Practice', grade: gradeRaw, strand: secStrand, problems: bridgeItems, lang: langRaw });
+                                                        announceMath(_mathT(t, 'math.packets_opened_secondary_sr', 'Opened Grades 6–12 Secondary Math Studio (' + secStrand + ') in a new tab.'));
+                                                        return;
+                                                    }
+                                                    const parts = ['strand=' + encodeURIComponent(secStrand), 'from=alloflow'];
+                                                    if (problemLines.length) parts.push('problems=' + encodeURIComponent(problemLines.join('\n')));
+                                                    if (mathTitle) parts.push('title=' + encodeURIComponent(String(mathTitle).slice(0, 120)));
+                                                    if (diagCodes.length) parts.push('diag=' + encodeURIComponent(diagCodes.join(',')));
+                                                    if (langCode && langCode !== 'en') parts.push('lang=' + encodeURIComponent(langCode));
+                                                    const handoff = typeof window !== 'undefined' && window.AlloPacketHandoff;
+                                                    if (handoff && typeof handoff.putDraft === 'function') {
+                                                        try { handoff.putDraft({ kind: 'math_secondary', title: mathTitle || 'Secondary Math Practice', grade: gradeRaw, strand: secStrand, items: bridgeItems, problems: problemLines }); } catch (_) {}
+                                                    }
+                                                    const url = resolvePacketHref('packets-math-secondary.html#' + parts.join('&'));
+                                                    if (typeof window !== 'undefined' && typeof window.open === 'function') window.open(url, '_blank', 'noopener,noreferrer');
+                                                    announceMath(_mathT(t, 'math.packets_opened_secondary_sr', 'Opened Grades 6–12 Secondary Math Studio (' + secStrand + ') in a new tab.'));
+                                                    return;
+                                                }
                                                 const smartStep = /fraction|numerator|denominator|\b\d+\s*\/\s*\d+\b/i.test(sampleText) ? 7
                                                     : /clock|elapsed|minute|hour|\b\d{1,2}:\d{2}\b/i.test(sampleText) ? 9
                                                     : /equation|solve|algebra|variable|\b\d*x\s*[+\-=]/i.test(sampleText) ? 10
@@ -2055,8 +2118,16 @@ function MathView(props) {
                                                     : /area|array|multipl|product|factor|[×*]/i.test(sampleText) ? 5
                                                     : /place\s*value|regroup|hundred|tens|base.?ten/i.test(sampleText) ? 2
                                                     : 1;
-                                                const base = (typeof window !== 'undefined' && /^(?:localhost|127\.0\.0\.1)$/i.test(window.location?.hostname || '')) ? './packets-math-pathway.html' : 'https://alloflow-cdn.pages.dev/packets-math-pathway.html';
-                                                const url = base + '#step=' + smartStep + '&from=alloflow';
+                                                const k5Extra = [];
+                                                if (problemLines.length) k5Extra.push('problems=' + encodeURIComponent(problemLines.join('\n')));
+                                                if (mathTitle) k5Extra.push('title=' + encodeURIComponent(String(mathTitle).slice(0, 120)));
+                                                if (diagCodes.length) k5Extra.push('diag=' + encodeURIComponent(diagCodes.join(',')));
+                                                if (langCode && langCode !== 'en') k5Extra.push('lang=' + encodeURIComponent(langCode));
+                                                const handoffK5 = typeof window !== 'undefined' && window.AlloPacketHandoff;
+                                                if (handoffK5 && typeof handoffK5.putDraft === 'function') {
+                                                    try { handoffK5.putDraft({ kind: 'math_practice', title: mathTitle || 'Math Practice', grade: gradeRaw, step: smartStep, items: bridgeItems, problems: problemLines }); } catch (_) {}
+                                                }
+                                                const url = resolvePacketHref('packets-math-pathway.html#step=' + smartStep + '&from=alloflow' + (k5Extra.length ? ('&' + k5Extra.join('&')) : ''));
                                                 if (typeof window !== 'undefined' && typeof window.open === 'function') window.open(url, '_blank', 'noopener,noreferrer');
                                                 announceMath(_mathT(t, 'math.packets_opened_sr', 'Opened Guided Math Pathway Step ' + smartStep + ' in a new tab.'));
                                             }}

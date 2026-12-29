@@ -97,6 +97,7 @@
   --st-warm: #d49642;
   --st-border: #80694e;
   --st-line: #d6c9ad;
+  --st-paper: #f8f3e6;
   --st-type: system-ui, -apple-system, sans-serif;
   font: 1rem/1.5 var(--st-type);
   color: var(--st-ink);
@@ -1526,6 +1527,11 @@ details[open] > .st-shelf-summary::before {
 .st-bilingual-line[lang="zh"],
 .st-bilingual-line[lang="hi"] {
   font-style: normal;
+}
+
+.st-bilingual-line[dir="rtl"] {
+  direction: rtl;
+  unicode-bidi: isolate;
 }
 
 .st-chapter-pill {
@@ -9446,6 +9452,7 @@ button.st-sound-tile.st-audio-playing {
   --st-warm: #e8b55d;
   --st-border: #7ea392;
   --st-line: #3a544a;
+  --st-paper: #1a2a25;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), 0 2px 0 #0e1815;
 }
 .st-shell[data-st-dusk="1"] :is(button, input, select, summary, a, [tabindex]:not([tabindex="-1"])):focus-visible,
@@ -12055,150 +12062,6 @@ body.st-page:has(.st-shell[data-st-dusk="1"]) .st-quick-starters .btn[aria-press
   }
 }
 
-@media print {
-  [class*="st-anim-"],
-  .st-math-solved-burst,
-  .st-companion-hop {
-    animation: none !important;
-    transition: none !important;
-  }
-  .st-page,
-  .st-student {
-    background: #fff !important;
-    color: #000 !important;
-  }
-  .top,
-  .proof,
-  .foot,
-  #st-open-setup,
-  #st-teacher-setup,
-  .st-hud-toggles,
-  .st-customize-bar,
-  .st-home-tools,
-  .st-back-row,
-  .st-foot-row,
-  .st-sa-keys,
-  .st-audio-btn,
-  .st-choice-key,
-  .st-greet-tag,
-  .st-map-ribbon-action,
-  .st-map-ribbon-btn,
-  .st-world-open-btn,
-  .st-world-launch-btn,
-  .st-world-island-btn,
-  .st-world-passport-btn,
-  .st-world-portfolio-shortcut,
-  .st-world-mode-tabs,
-  .st-map-portfolio-btn,
-  .st-map-next-passage-btn,
-  .st-echo-word-help-btn,
-  .st-echo-word-tray,
-  .st-print-anthology-btn,
-  .st-print-pack-btn,
-  .st-keys-btn,
-  .st-pathway-next-btn,
-  .st-pathway-ledger-go,
-  .st-next-adventure-btn,
-  .st-plank-controls,
-  .st-fork-panel,
-  .st-traveler-choice,
-  .st-keepsake-switch {
-    display: none !important;
-  }
-  .st-page .maker,
-  .st-page .maker .wrap,
-  .st-student main {
-    width: 100% !important;
-    max-width: none !important;
-    padding: 0 !important;
-    margin: 0 !important;
-  }
-  .st-shell,
-  .st-shell[data-st-dusk="1"] {
-    --st-bg: #fff;
-    --st-card: #fff;
-    --st-ink: #11241e;
-    --st-muted: #2d3c34;
-    --st-accent: #146153;
-    --st-accent-ink: #ffffff;
-    --st-warm: #7c5b28;
-    --st-border: #55665d;
-    --st-line: #aab6af;
-    border: 0 !important;
-    box-shadow: none !important;
-    padding: 0 !important;
-    background: #fff !important;
-    color: #11241e !important;
-  }
-  body.st-page:has(.st-shell[data-st-dusk="1"]),
-  body.st-student[data-st-dusk="1"],
-  body.st-student:has(.st-shell[data-st-dusk="1"]) {
-    background: #fff !important;
-    color: #11241e !important;
-  }
-  body.st-page:has(.st-shell[data-st-dusk="1"]) .st-intro h1,
-  body.st-page:has(.st-shell[data-st-dusk="1"]) .st-intro .lead,
-  body.st-student[data-st-dusk="1"] h1,
-  body.st-student:has(.st-shell[data-st-dusk="1"]) h1,
-  body.st-student[data-st-dusk="1"] .sub,
-  body.st-student:has(.st-shell[data-st-dusk="1"]) .sub,
-  .st-shell[data-st-dusk="1"] :is(h2, h3, strong, p, span, small, .st-title, .st-prompt, .st-copy, .st-progress-label, .st-errand-note, .st-map-stop, .st-world-card-title, .st-world-meter, .st-world-detail-title, .st-world-detail-lore, .st-world-detail-fun, .st-world-detail-route, .st-world-detail-stars, .st-world-detail-best, .st-plank-deck-label, .st-pathway-ledger-name, .st-pathway-ledger-stops, .st-next-adventure-text) {
-    color: #11241e !important;
-  }
-  .st-shell[data-st-dusk="1"] :is(.st-cottage-header, .st-dialog, .st-choice, .st-btn, .st-pill, .st-room-tab, .st-reward-box, .st-plaque, .st-journal, .st-album, .st-model, .st-feedback, .st-vocab-scaffold, .st-math-visual, .st-trail-map, .st-chapter-bar, .st-unlock-banner, .st-companion-quip, .st-visitor-tip, .st-clock-note, .st-crate-card, .st-masked-word, .st-bilingual-line, .st-bilingual-greet, .st-companion-greet-btn, .st-mastered-box, .st-tricky-box, .st-home-tricky-strip, .st-mastered-chip, .st-tricky-chip, .st-badge-chip, .st-badge-btn, .st-friend-btn, .st-word-chip, .st-mini-pill, .st-interlude-box, .st-listen-progress, .st-cover-done, .st-door-count, .st-story-done-chip, .st-world-card, .st-world-summary, .st-world-detail, .st-world-detail-visits, .st-world-island-card, .st-world-island-count, .st-world-mini-island, .st-world-landmark-btn, .st-plank-builder, .st-plank-slots, .st-plank-slot, .st-meadow-anchor, .st-beacon-card, .st-world-subj-stamp, .st-world-draft-chip, .st-world-new-badge, .st-pathway-ledger, .st-pathway-ledger-col, .st-pathway-ledger-item, .st-next-adventure, .st-companion-biome-note, .st-echo-word-line, .st-echo-slash-tip, .st-map-reading-card, .st-map-smooth-pill, .st-map-band-badge, .st-map-all-read-badge, .st-book-stepper, .st-book-step-btn, .st-shortcuts-card, .st-kbd) {
-    background: #fff !important;
-    color: #11241e !important;
-    border-color: #55665d !important;
-    box-shadow: none !important;
-  }
-  .st-shell[data-st-dusk="1"] .st-progress-bar,
-  .st-shell[data-st-dusk="1"] .st-progress-bar::-webkit-progress-bar,
-  .st-shell[data-st-dusk="1"] .st-world-progress-bar,
-  .st-shell[data-st-dusk="1"] .st-world-progress-bar::-webkit-progress-bar {
-    background: #eef2ee !important;
-    border-color: #55665d !important;
-  }
-  .st-shell[data-st-dusk="1"] .st-progress-bar::-webkit-progress-value,
-  .st-shell[data-st-dusk="1"] .st-world-progress-bar::-webkit-progress-value {
-    background: #146153 !important;
-  }
-  .st-shell[data-st-dusk="1"] .st-progress-bar::-moz-progress-bar,
-  .st-shell[data-st-dusk="1"] .st-world-progress-bar::-moz-progress-bar {
-    background: #146153 !important;
-  }
-  .st-shell[data-st-dusk="1"] :is(.st-btn-primary, .st-room-tab[aria-pressed="true"], .st-map-stop[aria-current="step"]) {
-    background: #eef5f1 !important;
-    color: #11241e !important;
-    border: 2px solid #11241e !important;
-    font-weight: 700 !important;
-  }
-  .st-shell[data-st-dusk="1"] .st-svg-wrap,
-  .st-shell[data-st-dusk="1"] .st-world-mini-wrap,
-  .st-shell[data-st-dusk="1"] .st-world-svg-frame {
-    background: #fff !important;
-    box-shadow: none !important;
-  }
-  .st-svg-wrap,
-  .st-dialog,
-  .st-choices,
-  .st-reward-box,
-  .st-plaque,
-  .st-journal,
-  .st-album,
-  .st-world-card,
-  .st-world-detail,
-  .st-world-svg-frame,
-  .st-map-reading-card,
-  .st-bilingual-greet {
-    break-inside: avoid;
-    box-shadow: none !important;
-  }
-  .st-lite-bar,
-  .st-mailbox-panel {
-    display: none !important;
-  }
-}
-
 .st-lite-bar {
   display: flex;
   flex-wrap: wrap;
@@ -12509,12 +12372,6 @@ body.st-student[data-st-font="friendly"] {
   transition: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  .st-stargazer-svg * {
-    animation: none !important;
-    transition: none !important;
-  }
-}
-@media print {
   .st-stargazer-svg * {
     animation: none !important;
     transition: none !important;
@@ -14014,10 +13871,10 @@ body.st-page:has(.st-shell[data-st-dusk="1"]) .st-adv-editor {
 .st-shell[data-st-style="field"] { border-radius:.7em; box-shadow:none; --st-accent:#174e68; }
 .st-shell[data-st-style="field"] :is(.st-title, .st-prompt) { font-family:var(--st-type); font-weight:700; }
 .st-shell[data-st-style="field"]:not([data-st-dusk="1"]) {
-  --st-bg:#f6f8f7; --st-card:#fff; --st-line:#b5c5cd; --st-ink:#173244; --st-muted:#374f5b; --st-border:#546c79;
+  --st-bg:#f6f8f7; --st-card:#fff; --st-line:#b5c5cd; --st-ink:#173244; --st-muted:#374f5b; --st-border:#546c79; --st-paper:#eef3f5;
 }
 .st-shell[data-st-style="field"] :is(.st-companion-biome-note,.st-pip-host) { display:none; }
-.st-field-observation:not([hidden]) { margin-block:.6em; padding:.75em 1em; border-inline-start:4px solid currentColor; background:var(--st-paper); }
+.st-field-observation:not([hidden]) { margin-block:.6em; padding:.75em 1em; border-inline-start:4px solid currentColor; background:var(--st-paper, var(--st-bg)); }
 .st-field-observation .st-copy { margin:.25em 0 0; }
 .st-fraction-adjust { display:flex; flex-wrap:wrap; gap:.5em; }
 .st-shell .st-fraction-adjust .st-btn { min-height:44px; min-width:6em; }
@@ -14226,4 +14083,197 @@ body.st-page:has(.st-shell[data-st-dusk="1"]) .st-adv-editor {
 }
 @media (forced-colors: active) {
   .st-shell ::highlight(st-spoken-story) { background-color: Highlight; color: HighlightText; }
+}
+
+@media print {
+  [class*="st-anim-"],
+  .st-math-solved-burst,
+  .st-companion-hop,
+  .st-stargazer-svg * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .st-page,
+  .st-student {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  .top,
+  .proof,
+  .foot,
+  #st-open-setup,
+  #st-teacher-setup,
+  .st-hud-toggles,
+  .st-customize-bar,
+  .st-home-tools,
+  .st-back-row,
+  .st-foot-row,
+  .st-sa-keys,
+  .st-audio-btn,
+  .st-choice-key,
+  .st-map-ribbon-action,
+  .st-map-ribbon-btn,
+  .st-world-open-btn,
+  .st-world-launch-btn,
+  .st-world-island-btn,
+  .st-world-passport-btn,
+  .st-world-portfolio-shortcut,
+  .st-world-mode-tabs,
+  .st-map-portfolio-btn,
+  .st-map-next-passage-btn,
+  .st-echo-word-help-btn,
+  .st-echo-word-tray,
+  .st-print-anthology-btn,
+  .st-print-pack-btn,
+  .st-keys-btn,
+  .st-pathway-next-btn,
+  .st-pathway-ledger-go,
+  .st-next-adventure-btn,
+  .st-plank-controls,
+  .st-fork-panel,
+  .st-traveler-choice,
+  .st-keepsake-switch,
+  .st-greet-tag {
+    display: none !important;
+  }
+  .st-page .maker,
+  .st-page .maker .wrap,
+  .st-student main {
+    width: 100% !important;
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .st-shell,
+  .st-shell[data-st-dusk="1"] {
+    --st-bg: #fff;
+    --st-card: #fff;
+    --st-ink: #11241e;
+    --st-muted: #2d3c34;
+    --st-accent: #146153;
+    --st-accent-ink: #ffffff;
+    --st-warm: #7c5b28;
+    --st-border: #55665d;
+    --st-line: #aab6af;
+    --st-paper: #fff;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    background: #fff !important;
+    color: #11241e !important;
+  }
+  body.st-page:has(.st-shell[data-st-dusk="1"]),
+  body.st-student[data-st-dusk="1"],
+  body.st-student:has(.st-shell[data-st-dusk="1"]) {
+    background: #fff !important;
+    color: #11241e !important;
+  }
+  body.st-page:has(.st-shell[data-st-dusk="1"]) .st-intro h1,
+  body.st-page:has(.st-shell[data-st-dusk="1"]) .st-intro .lead,
+  body.st-student[data-st-dusk="1"] h1,
+  body.st-student:has(.st-shell[data-st-dusk="1"]) h1,
+  body.st-student[data-st-dusk="1"] .sub,
+  body.st-student:has(.st-shell[data-st-dusk="1"]) .sub,
+  .st-shell[data-st-dusk="1"] :is(h2, h3, strong, p, span, small, .st-title, .st-prompt, .st-copy, .st-progress-label, .st-errand-note, .st-map-stop, .st-world-card-title, .st-world-meter, .st-world-detail-title, .st-world-detail-lore, .st-world-detail-fun, .st-world-detail-route, .st-world-detail-stars, .st-world-detail-best, .st-plank-deck-label, .st-pathway-ledger-name, .st-pathway-ledger-stops, .st-next-adventure-text, .st-word-meaning-text, .st-udl-seg-label, .st-micro-clue, .st-daily-goals-title, .st-daily-goals-sub, .st-flashcard-word, .st-flashcard-sent, .st-ww-match-num, .st-ww-match-back-lbl, .st-ww-match-tag, .st-wordwall-prints-lbl) {
+    color: #11241e !important;
+  }
+  body.st-page:has(.st-shell[data-st-dusk="1"]) .st-adv-editor,
+  .st-shell[data-st-dusk="1"] :is(.st-cottage-header, .st-dialog, .st-choice, .st-btn, .st-pill, .st-room-tab, .st-reward-box, .st-plaque, .st-journal, .st-album, .st-model, .st-feedback, .st-vocab-scaffold, .st-math-visual, .st-trail-map, .st-chapter-bar, .st-unlock-banner, .st-companion-quip, .st-visitor-tip, .st-clock-note, .st-crate-card, .st-masked-word, .st-bilingual-line, .st-bilingual-greet, .st-companion-greet-btn, .st-mastered-box, .st-tricky-box, .st-home-tricky-strip, .st-mastered-chip, .st-tricky-chip, .st-badge-chip, .st-badge-btn, .st-friend-btn, .st-word-chip, .st-mini-pill, .st-interlude-box, .st-listen-progress, .st-cover-done, .st-door-count, .st-story-done-chip, .st-world-card, .st-world-summary, .st-world-detail, .st-world-detail-visits, .st-world-island-card, .st-world-island-count, .st-world-mini-island, .st-world-landmark-btn, .st-plank-builder, .st-plank-slots, .st-plank-slot, .st-meadow-anchor, .st-beacon-card, .st-world-subj-stamp, .st-world-draft-chip, .st-world-new-badge, .st-pathway-ledger, .st-pathway-ledger-col, .st-pathway-ledger-item, .st-next-adventure, .st-companion-biome-note, .st-echo-word-line, .st-echo-slash-tip, .st-map-reading-card, .st-map-smooth-pill, .st-map-band-badge, .st-map-all-read-badge, .st-book-stepper, .st-book-step-btn, .st-shortcuts-card, .st-kbd, .st-word-helper-meaning, .st-udl-seg-row, .st-tried-tag, .st-clue-mark, .st-stargazer-detail, .st-stargazer-chip, .st-daily-goals, .st-daily-complete-pill, .st-daily-goal-btn, .st-map-wing-pill, .st-math-helper-pad, .st-math-jump-chip, .st-ww-filter-btn, .st-flashcard, .st-fc-mastered, .st-fc-tricky, .st-ww-session-pill, .st-ww-gotit-btn, .st-ww-again-btn, .st-listen-search, .st-listen-unread-btn, .st-listen-empty, .st-ww-mode-btn, .st-ww-quiz-clue, .st-ww-quiz-opt, .st-ww-quiz-feedback, .st-listen-surprise-btn, .st-ww-match-card, .st-ww-match-footer, .st-ww-build-slots, .st-ww-build-slot, .st-ww-tile-btn, .st-wordwall-prints, .st-field-observation) {
+    background: #fff !important;
+    color: #11241e !important;
+    border-color: #55665d !important;
+    box-shadow: none !important;
+  }
+  .st-shell[data-st-dusk="1"] .st-progress-bar,
+  .st-shell[data-st-dusk="1"] .st-progress-bar::-webkit-progress-bar,
+  .st-shell[data-st-dusk="1"] .st-world-progress-bar,
+  .st-shell[data-st-dusk="1"] .st-world-progress-bar::-webkit-progress-bar {
+    background: #eef2ee !important;
+    border-color: #55665d !important;
+  }
+  .st-shell[data-st-dusk="1"] .st-progress-bar::-webkit-progress-value,
+  .st-shell[data-st-dusk="1"] .st-world-progress-bar::-webkit-progress-value {
+    background: #146153 !important;
+  }
+  .st-shell[data-st-dusk="1"] .st-progress-bar::-moz-progress-bar,
+  .st-shell[data-st-dusk="1"] .st-world-progress-bar::-moz-progress-bar {
+    background: #146153 !important;
+  }
+  .st-shell[data-st-dusk="1"] :is(.st-btn-primary, .st-room-tab[aria-pressed="true"], .st-map-stop[aria-current="step"]) {
+    background: #eef5f1 !important;
+    color: #11241e !important;
+    border: 2px solid #11241e !important;
+    font-weight: 700 !important;
+  }
+  .st-shell[data-st-dusk="1"] .st-svg-wrap,
+  .st-shell[data-st-dusk="1"] .st-world-mini-wrap,
+  .st-shell[data-st-dusk="1"] .st-world-svg-frame {
+    background: #fff !important;
+    box-shadow: none !important;
+  }
+  .st-svg-wrap,
+  .st-dialog,
+  .st-choices,
+  .st-reward-box,
+  .st-plaque,
+  .st-journal,
+  .st-album,
+  .st-world-card,
+  .st-world-detail,
+  .st-world-svg-frame,
+  .st-map-reading-card,
+  .st-bilingual-greet {
+    break-inside: avoid;
+    box-shadow: none !important;
+  }
+  .st-lite-bar,
+  .st-mailbox-panel {
+    display: none !important;
+  }
+}
+
+/* Guided Pathway notice and action links inside Story Trail */
+#st-pathway-notice {
+  margin-bottom: 0.85rem;
+  display: grid;
+  gap: 0.45rem;
+}
+#st-pathway-notice p {
+  margin: 0;
+}
+#st-pathway-notice details {
+  margin-top: 0.25rem;
+}
+#st-pathway-notice summary {
+  cursor: pointer;
+  font-weight: 650;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+#st-pathway-notice .st-pathway-actions,
+.st-pathway-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+}
+#st-pathway-notice .st-pathway-actions > .btn,
+.st-pathway-actions > .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+}
+@media (max-width: 480px) {
+  #st-pathway-notice .st-pathway-actions > .btn,
+  .st-pathway-actions > .btn {
+    flex: 1 1 100%;
+    width: 100%;
+    min-height: 44px;
+  }
 }

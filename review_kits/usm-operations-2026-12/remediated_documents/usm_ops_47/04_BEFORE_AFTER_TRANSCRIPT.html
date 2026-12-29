@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Simulated reading preview — USM 2026-2027 Academic Year Calendar</title>
+<style>
+  :root{--navy:#0f2942;--red:#991b1b;--red-bg:#fef2f2;--green:#166534;--green-bg:#f0fdf4;--warn:#78350f;--warn-bg:#fef3c7;--border:#cbd5e1;--bg:#f8fafc;--text:#0f172a;--focus:#0b57d0}
+  *{box-sizing:border-box}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:var(--bg);color:var(--text);line-height:1.55}
+  nav.skip-nav{position:relative}
+  .skip-link{position:absolute;left:-9999px;top:0;background:#fff;color:var(--navy);padding:0.6rem 1rem;font-weight:700;z-index:10}
+  .skip-link:focus{left:0.5rem;top:0.5rem;outline:3px solid var(--focus);outline-offset:2px}
+  a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  .delta-card{display:flex;flex-wrap:wrap;gap:0.5rem 1.25rem;align-items:center;background:#fff;border:1px solid var(--border);border-radius:10px;padding:0.75rem 1rem;margin:0 0 1.1rem;font-size:0.88rem}
+  .delta-card strong{color:var(--navy)}
+  .delta-warn{color:var(--warn);background:var(--warn-bg);border:1px solid #d97706;padding:0.15rem 0.55rem;border-radius:999px;font-weight:700;font-size:0.8rem}
+  .chip-bar{display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center;margin:0 0 0.9rem}
+  .chip-btn{padding:0.3rem 0.75rem;min-height:26px;border-radius:999px;border:1px solid #64748b;background:#fff;color:var(--text);font-size:0.82rem;font-weight:600;cursor:pointer}
+  .chip-btn[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .chip-tools{display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;margin:0 0 0.75rem}
+  .chip-tools input[type="search"]{flex:1 1 180px;min-width:0;max-width:100%;min-height:34px;padding:0.3rem 0.65rem;border:1px solid #64748b;border-radius:8px;font-size:0.86rem;background:#fff;color:var(--text)}
+  .chip-status{font-size:0.82rem;color:#475569;margin-inline-start:auto}
+  ul.transcript li[hidden]{display:none}
+  ul.transcript li[data-kind="warning"]{background:var(--warn-bg);border-color:#d97706;color:var(--warn);font-weight:600}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+  @media (forced-colors:active){.panel,.badge,.chip-btn,.delta-card,ul.transcript li{border:1px solid CanvasText}a:focus-visible,button:focus-visible,input:focus-visible,.skip-link:focus{outline:3px solid Highlight}}
+  @media print{body{background:#fff}.skip-nav,.chip-bar,.chip-tools{display:none!important}.panel{break-inside:avoid;border-color:#000}header{background:#fff;color:#000;border-bottom:2px solid #000}.stat-pill{background:#f1f5f9;color:#000;border:1px solid #94a3b8}}
+  header{background:var(--navy);color:#fff;padding:1.5rem 1.25rem}
+  main{max-width:1100px;margin:1.5rem auto 2.5rem;padding:0 1.25rem}
+  .stats{display:flex;flex-wrap:wrap;gap:0.45rem;margin-top:0.75rem}
+  .stat-pill{display:inline-block;padding:0.18rem 0.6rem;border-radius:999px;background:rgba(255,255,255,0.16);color:#fff;font-size:0.8rem;font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1.25rem}
+  .panel{background:#fff;border:1px solid var(--border);border-radius:10px;padding:1.25rem;min-width:0}
+  .panel.before{border-top:5px solid var(--red)}
+  .panel.after{border-top:5px solid var(--green)}
+  h1{margin:0 0 0.25rem;font-size:1.5rem}
+  h2{margin:0 0 0.75rem;font-size:1.1rem}
+  .badge{display:inline-block;padding:0.2rem 0.6rem;border-radius:999px;font-size:0.8rem;font-weight:700;margin-bottom:0.75rem}
+  .before .badge{background:var(--red-bg);color:var(--red)}
+  .after .badge.pass{background:var(--green-bg);color:var(--green)}
+  .after .badge.fail{background:var(--red-bg);color:var(--red)}
+  .after .badge.unverified{background:var(--warn-bg);color:var(--warn);border:1px solid #b45309}
+  ul.transcript{list-style:none;padding:0;margin:0;font-family:ui-monospace,Consolas,monospace;font-size:0.86rem}
+  ul.transcript li{padding:0.45rem 0.65rem;margin-bottom:0.4rem;border-radius:6px;background:#f8fafc;border:1px solid #e2e8f0;word-break:break-word}
+  .after ul.transcript li{background:var(--green-bg);border-color:#bbf7d0}
+  .before ul.transcript li{background:var(--red-bg);border-color:#fecaca}
+</style>
+</head>
+<body>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#comparison-main">Skip to comparison</a></nav>
+<header>
+  <h1>Before and after · Simulated reading preview</h1>
+  <p style="margin:0;opacity:0.9">USM 2026-2027 Academic Year Calendar</p>
+  <div class="stats" aria-label="Remediated semantic structure counts">
+    <span class="stat-pill">7 Headings</span>
+    <span class="stat-pill">4 Tables</span>
+    <span class="stat-pill">0 Described Graphics</span>
+    <span class="stat-pill">13 Links</span>
+    <span class="stat-pill">5 Landmarks</span>
+  </div>
+</header>
+<main id="comparison-main">
+  <p>This preview uses extracted text and HTML structure. Actual announcements vary by reader and settings. Test the files with assistive technology before sharing.</p>
+  <section class="delta-card" aria-label="Before to after semantic delta summary">
+    <span><strong>Source preview:</strong> readable (13 lines)</span>
+    <span><strong>Remediated cues:</strong> 157 structured announcements (7 headings, 4 tables, 5 landmarks)</span>
+    
+  </section>
+  <div class="grid">
+    <section class="panel before" aria-labelledby="before-h">
+      <span class="badge">Original Document (Before)</span>
+      <h2 id="before-h">Original text preview</h2>
+      <ul class="transcript">
+        <li>[Reported findings] Baseline veraPDF 1.30.2 PDF/UA-2 failed 2 check(s) across multiple ISO 14289-2 rule(s).</li>
+        <li>[Source text] Office of Registration &amp; Scheduling Services</li>
+        <li>[Source text] 140 Luther Bonney, Portland Campus</li>
+        <li>[Source text] 107 Bailey Hall, Gorham Campus</li>
+        <li>[Source text] TEL (207) 780-5230</li>
+        <li>[Source text] TTY 711</li>
+        <li>[Source text] FAX (207) 780-5517</li>
+        <li>[Source text] registerusm@maine.edu</li>
+        <li>[Source text] usm.maine.edu/reg</li>
+        <li>[Source text] 2026 – 2027 ACADEMIC YEAR CALENDAR</li>
+        <li>[Source text] Fall Semester 2026: August 31 – December 18, 2026*</li>
+        <li>[Source text] Classes begin August 31, 2026</li>
+        <li>[Preview truncated] 69 additional line(s) omitted (showing first 11 of 80).</li>
+      </ul>
+    </section>
+    <section class="panel after" aria-labelledby="after-h">
+      <span class="badge unverified">PDF/UA-2: 0 failed checks (38,562 passed; baseline 2 failed)</span>
+      <h2 id="after-h">Simulated reading after remediation</h2>
+      <div class="chip-tools">
+        <label for="after-search" style="font-size:0.84rem;font-weight:700">Search:</label>
+        <input id="after-search" type="search" placeholder="Filter announcements..." autocomplete="off">
+        <button type="button" class="chip-btn" id="copy-transcript-btn">Copy Transcript</button>
+      </div>
+      <div class="chip-bar" role="group" aria-label="Filter remediated announcements by element type">
+        <button type="button" class="chip-btn" data-kind="all" aria-pressed="true">All (157)</button>
+        <button type="button" class="chip-btn" data-kind="heading" aria-pressed="false">Headings (7)</button>
+        <button type="button" class="chip-btn" data-kind="table" aria-pressed="false">Tables (4)</button>
+        <button type="button" class="chip-btn" data-kind="link" aria-pressed="false">Links (13)</button>
+        <button type="button" class="chip-btn" data-kind="landmark" aria-pressed="false">Landmarks (5)</button>
+        <span id="after-filter-status" class="chip-status" role="status" aria-live="polite">Showing 157 of 157</span>
+      </div>
+      <ul class="transcript" id="after-transcript">
+        <li data-kind="landmark">[Landmark: Banner]</li>
+        <li data-kind="text">[Paragraph] University of Southern Maine · Office of Registration &amp; Scheduling Services · AlloFlow Accessible Rebuild (Unsigned Draft)</li>
+        <li data-kind="heading">[Heading Level 1] USM 2026-2027 Academic Year Calendar</li>
+        <li data-kind="text">[Paragraph] Fall 2026, Winter 2026-27, Spring 2027, and Summer 2027 Term Dates &amp; Deadlines (2 Pages)</li>
+        <li data-kind="text">[Paragraph] Original Source: USM 2026-2027 Academic Year Calendar (9.17.26-Academic-Calendar-26-27-v2-pdf-xport.pdf)</li>
+        <li data-kind="link">[Link] USM 2026-2027 Academic Year Calendar (9.17.26-Academic-Calendar-26-27-v2-pdf-xport.pdf)</li>
+        <li data-kind="landmark">[Landmark: Navigation — Table of contents]</li>
+        <li data-kind="heading">[Heading Level 2] Contents</li>
+        <li data-kind="list">[List item] 1. Office of Registration &amp; Scheduling Services</li>
+        <li data-kind="link">[Link] 1. Office of Registration &amp; Scheduling Services</li>
+        <li data-kind="list">[List item] 2. Fall Semester 2026</li>
+        <li data-kind="link">[Link] 2. Fall Semester 2026</li>
+        <li data-kind="list">[List item] 3. Winter Session 2026-27</li>
+        <li data-kind="link">[Link] 3. Winter Session 2026-27</li>
+        <li data-kind="list">[List item] 4. Spring Semester 2027</li>
+        <li data-kind="link">[Link] 4. Spring Semester 2027</li>
+        <li data-kind="list">[List item] 5. Summer Session 2027 &amp; Holiday Observance</li>
+        <li data-kind="link">[Link] 5. Summer Session 2027 &amp; Holiday Observance</li>
+        <li data-kind="landmark">[Landmark: Main Content]</li>
+        <li data-kind="heading">[Heading Level 2] 1. Office of Registration &amp; Scheduling Services</li>
+        <li data-kind="landmark">[Landmark: Complementary — Office of Registration and Scheduling Services contact information]</li>
+        <li data-kind="text">[Paragraph] Office of Registration &amp; Scheduling Services: 140 Luther Bonney, Portland Campus | 107 Bailey Hall, Gorham Campus | Tel: (207) 780-5230 | TTY: 711 | F</li>
+        <li data-kind="link">[Link] (207) 780-5230</li>
+        <li data-kind="link">[Link] 711</li>
+        <li data-kind="link">[Link] (207) 780-5517</li>
+        <li data-kind="link">[Link] registerusm@maine.edu</li>
+        <li data-kind="link">[Link] USM Registration &amp; Scheduling Services</li>
+        <li data-kind="heading">[Heading Level 2] 2. Fall Semester 2026 (August 31 to December 18, 2026*)</li>
+        <li data-kind="table">[Table &quot;Table 1. USM Fall Semester 2026 Key Dates and Deadlines&quot;: 18 rows, headers: Academic Event / Milestone | Date(s) | Classes begin | Labor Day (no classes; university closed) | Deadline to drop for no penalty (classes 12 weeks or longer) | Indigenous Peoples&#39; Day (no classes; university closed)]</li>
+        <li data-kind="table">[Table header] Academic Event / Milestone</li>
+        <li data-kind="table">[Table header] Date(s)</li>
+        <li data-kind="table">[Table header] Classes begin</li>
+        <li data-kind="table">[Table cell] August 31, 2026</li>
+        <li data-kind="table">[Table header] Labor Day (no classes; university closed)</li>
+        <li data-kind="table">[Table cell] September 7, 2026</li>
+        <li data-kind="table">[Table header] Deadline to drop for no penalty (classes 12 weeks or longer)</li>
+        <li data-kind="table">[Table cell] September 14, 2026</li>
+        <li data-kind="table">[Table header] Indigenous Peoples&#39; Day (no classes; university closed)</li>
+        <li data-kind="table">[Table cell] October 12, 2026</li>
+        <li data-kind="table">[Table header] Fall Break (no classes)</li>
+        <li data-kind="table">[Table cell] October 12 - 13, 2026</li>
+        <li data-kind="table">[Table header] Classes resume</li>
+        <li data-kind="table">[Table cell] October 14, 2026</li>
+        <li data-kind="table">[Table header] Registration for Winter Session 2026-27 opens to all</li>
+        <li data-kind="table">[Table cell] October 14, 2026</li>
+        <li data-kind="table">[Table header] Deadline to drop for a grade of &#39;W&#39; (classes 12 weeks or longer)</li>
+        <li data-kind="table">[Table cell] October 29, 2026</li>
+        <li data-kind="table">[Table header] Registration Week for Spring 2027 (matriculated** students)</li>
+        <li data-kind="table">[Table cell] November 2 - 6, 2026</li>
+        <li data-kind="table">[Table header] Veterans Day (no classes; university closed)</li>
+        <li data-kind="table">[Table cell] November 11, 2026</li>
+        <li data-kind="table">[Table header] Spring 2027 Registration opens to all</li>
+        <li data-kind="table">[Table cell] November 23, 2026</li>
+        <li data-kind="table">[Table header] Thanksgiving Break (no classes)</li>
+        <li data-kind="table">[Table cell] November 25 - 29, 2026</li>
+        <li data-kind="table">[Table header] Classes resume</li>
+        <li data-kind="table">[Table cell] November 30, 2026</li>
+        <li data-kind="table">[Table header] Last day of classes</li>
+        <li data-kind="table">[Table cell] December 11, 2026</li>
+        <li data-kind="table">[Table header] Final Exams</li>
+        <li data-kind="table">[Table cell] December 12 - 18, 2026</li>
+        <li data-kind="table">[Table header] Deadline to apply for Fall graduation/completion</li>
+        <li data-kind="table">[Table cell] December 18, 2026</li>
+        <li data-kind="table">[Table header] Grade submission deadline</li>
+        <li data-kind="table">[Table cell] December 28, 2026</li>
+        <li data-kind="heading">[Heading Level 2] 3. Winter Session 2026-27 (December 21, 2026 to January 15, 2027)</li>
+        <li data-kind="table">[Table &quot;Table 2. USM Winter Session 2026-27 Key Dates and Deadlines&quot;: 8 rows, headers: Academic Event / Milestone | Date(s) | Winter Session classes begin | Deadline to drop for no penalty | Christmas Day (no classes; university closed) | New Year&#39;s Day (no classes; university closed)]</li>
+        <li data-kind="table">[Table header] Academic Event / Milestone</li>
+        <li data-kind="table">[Table header] Date(s)</li>
+        <li data-kind="table">[Table header] Winter Session classes begin</li>
+        <li data-kind="table">[Table cell] December 21, 2026</li>
+        <li data-kind="table">[Table header] Deadline to drop for no penalty</li>
+        <li data-kind="table">[Table cell] December 24, 2026</li>
+        <li data-kind="table">[Table header] Christmas Day (no classes; university closed)</li>
+        <li data-kind="table">[Table cell] December 25, 2026</li>
+        <li data-kind="table">[Table header] New Year&#39;s Day (no classes; university closed)</li>
+        <li data-kind="table">[Table cell] January 1, 2027</li>
+        <li data-kind="table">[Table header] Deadline to drop for a grade of &#39;W&#39;</li>
+        <li data-kind="table">[Table cell] January 6, 2027</li>
+        <li data-kind="table">[Table header] Last day of Winter Session classes</li>
+        <li data-kind="table">[Table cell] January 15, 2027</li>
+        <li data-kind="table">[Table header] Grade submission deadline</li>
+        <li data-kind="table">[Table cell] January 25, 2027</li>
+        <li data-kind="heading">[Heading Level 2] 4. Spring Semester 2027 (January 19 to May 7, 2027*)</li>
+        <li data-kind="table">[Table &quot;Table 3. USM Spring Semester 2027 Key Dates and Deadlines&quot;: 19 rows, headers: Academic Event / Milestone | Date(s) | Martin Luther King Jr. Day (no classes; university closed) | Classes begin | Deadline to drop for no penalty (classes 12 weeks or longer) | Presidents&#39; Day (no classes; university closed)]</li>
+        <li data-kind="table">[Table header] Academic Event / Milestone</li>
+        <li data-kind="table">[Table header] Date(s)</li>
+        <li data-kind="table">[Table header] Martin Luther King Jr. Day (no classes; university closed)</li>
+        <li data-kind="table">[Table cell] Monday, January 18, 2027</li>
+        <li data-kind="table">[Table header] Classes begin</li>
+        <li data-kind="table">[Table cell] Tuesday, January 19, 2027</li>
+        <li data-kind="table">[Table header] Deadline to drop for no penalty (classes 12 weeks or longer)</li>
+        <li data-kind="table">[Table cell] February 1, 2027</li>
+        <li data-kind="table">[Table header] Presidents&#39; Day (no classes; university closed)</li>
+        <li data-kind="table">[Table cell] February 15, 2027</li>
+        <li data-kind="table">[Table header] Deadline to apply for May Commencement Ceremony participation</li>
+        <li data-kind="table">[Table cell] March 1, 2027</li>
+        <li data-kind="table">[Table header] Summer 2027 Registration begins for matriculated** students</li>
+        <li data-kind="table">[Table cell] March 1, 2027</li>
+        <li data-kind="table">[Table header] Summer 2027 Registration opens to all</li>
+        <li data-kind="table">[Table cell] March 3, 2027</li>
+        <li data-kind="table">[Table header] Spring Break (no classes)</li>
+        <li data-kind="table">[Table cell] March 15 - 21, 2027</li>
+        <li data-kind="table">[Table header] Classes resume</li>
+        <li data-kind="table">[Table cell] March 22, 2027</li>
+        <li data-kind="table">[Table header] Deadline to drop for a grade of &#39;W&#39; (classes 12 weeks or longer)</li>
+        <li data-kind="table">[Table cell] March 24, 2027</li>
+        <li data-kind="table">[Table header] Registration Week for Fall 2027 (matriculated** students)</li>
+        <li data-kind="table">[Table cell] April 5 - 9, 2027</li>
+        <li data-kind="table">[Table header] Patriot&#39;s Day (classes in session, some university offices closed)</li>
+        <li data-kind="table">[Table cell] April 19, 2027</li>
+        <li data-kind="table">[Table header] Fall 2027 Registration opens to all</li>
+        <li data-kind="table">[Table cell] April 26, 2027</li>
+        <li data-kind="table">[Table header] Last day of classes</li>
+        <li data-kind="table">[Table cell] April 30, 2027</li>
+        <li data-kind="table">[Table header] Final Exams</li>
+        <li data-kind="table">[Table cell] May 1 - 7, 2027</li>
+        <li data-kind="table">[Table header] Deadline to apply for Spring graduation/completion</li>
+        <li data-kind="table">[Table cell] May 7, 2027</li>
+        <li data-kind="table">[Table header] 2027 Commencement Ceremony</li>
+        <li data-kind="table">[Table cell] May 8, 2027</li>
+        <li data-kind="table">[Table header] Grade submission deadline</li>
+        <li data-kind="table">[Table cell] May 17, 2027</li>
+        <li data-kind="heading">[Heading Level 2] 5. Summer Session 2027 (May 17 to August 20, 2027*) &amp; Holiday Observance</li>
+        <li data-kind="table">[Table &quot;Table 4. USM Summer Session 2027 Key Dates and Deadlines&quot;: 13 rows, headers: Academic Event / Milestone | Date(s) | Summer Session I begins (4-week, 7-week, &amp; 14-week) | Memorial Day (no classes; university closed) | Last day of 4-week Session I | Juneteenth (no classes; university closed)]</li>
+        <li data-kind="table">[Table header] Academic Event / Milestone</li>
+        <li data-kind="table">[Table header] Date(s)</li>
+        <li data-kind="table">[Table header] Summer Session I begins (4-week, 7-week, &amp; 14-week)</li>
+        <li data-kind="table">[Table cell] May 17, 2027</li>
+        <li data-kind="table">[Table header] Memorial Day (no classes; university closed)</li>
+        <li data-kind="table">[Table cell] May 31, 2027</li>
+        <li data-kind="table">[Table header] Last day of 4-week Session I</li>
+        <li data-kind="table">[Table cell] June 11, 2027</li>
+        <li data-kind="table">[Table header] Juneteenth (no classes; university closed)</li>
+        <li data-kind="table">[Table cell] June 19, 2027</li>
+        <li data-kind="table">[Table header] Last day of 7-week Session I</li>
+        <li data-kind="table">[Table cell] July 2, 2027</li>
+        <li data-kind="table">[Table header] Independence Day Observance (no classes; university closed)</li>
+        <li data-kind="table">[Table cell] July 5, 2027</li>
+        <li data-kind="table">[Table header] Summer Session II begins (4-week &amp; 7-week)</li>
+        <li data-kind="table">[Table cell] July 6, 2027</li>
+        <li data-kind="table">[Table header] Last day of 4-week Session II</li>
+        <li data-kind="table">[Table cell] July 30, 2027</li>
+        <li data-kind="table">[Table header] Last day of 7-week Session II</li>
+        <li data-kind="table">[Table cell] August 20, 2027</li>
+        <li data-kind="table">[Table header] Last day of 14-week Session</li>
+        <li data-kind="table">[Table cell] August 20, 2027</li>
+        <li data-kind="table">[Table header] Deadline to apply for Summer graduation/completion</li>
+        <li data-kind="table">[Table cell] August 20, 2027</li>
+        <li data-kind="table">[Table header] FINAL Grade submission deadline (rolling deadlines in summer)</li>
+        <li data-kind="table">[Table cell] August 30, 2027</li>
+        <li data-kind="text">[Paragraph] Calendar Notes: *Class information is based on full semester classes; MaineStreet provides information on non-standard dated classes. **Matriculated s</li>
+        <li data-kind="text">[Paragraph] Religious &amp; Cultural Holidays: Faculty, staff, and students come from varied religious and cultural backgrounds. Please avoid scheduling important mee</li>
+        <li data-kind="link">[Link] UMS Human Resources Holiday Schedule</li>
+        <li data-kind="link">[Link] Interfaith Calendar</li>
+        <li data-kind="landmark">[Landmark: Footer]</li>
+        <li data-kind="text">[Paragraph] Accessible HTML and PDF/UA-2 rebuild generated by AlloFlow from University of Maine System and University of Southern Maine public operational documen</li>
+      </ul>
+    </section>
+  </div>
+</main>
+<script>
+(function () {
+  var btns = Array.prototype.slice.call(document.querySelectorAll('.chip-btn[data-kind]'));
+  var items = Array.prototype.slice.call(document.querySelectorAll('#after-transcript li'));
+  var searchEl = document.getElementById('after-search');
+  var copyBtn = document.getElementById('copy-transcript-btn');
+  var status = document.getElementById('after-filter-status');
+  var activeKind = 'all';
+  var activeLabel = 'total';
+  function applyFilter() {
+    var q = (searchEl ? searchEl.value : '').trim().toLowerCase();
+    var shown = 0;
+    items.forEach(function (li) {
+      var kindOk = activeKind === 'all' || li.getAttribute('data-kind') === activeKind;
+      var qOk = !q || (li.textContent || '').toLowerCase().indexOf(q) !== -1;
+      var vis = kindOk && qOk;
+      li.hidden = !vis;
+      if (vis) shown += 1;
+    });
+    if (status) {
+      status.textContent = 'Showing ' + shown + ' ' + (activeKind === 'all' ? 'total' : activeLabel.toLowerCase()) + ' of ' + items.length + ' announcements' + (q ? ' matching "' + q + '"' : '');
+    }
+  }
+  btns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      activeKind = btn.getAttribute('data-kind') || 'all';
+      activeLabel = (btn.textContent || activeKind).replace(/\s*\(\d+\)\s*$/, '').trim();
+      btns.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+      applyFilter();
+    });
+  });
+  if (searchEl) {
+    searchEl.addEventListener('input', applyFilter);
+    searchEl.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && !ev.isComposing && searchEl.value) {
+        searchEl.value = '';
+        applyFilter();
+      }
+    });
+  }
+  if (copyBtn) {
+    copyBtn.addEventListener('click', function () {
+      var text = items.filter(function (li) { return !li.hidden; }).map(function (li) { return li.textContent || ''; }).join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          if (status) status.textContent = 'Copied ' + items.filter(function (li) { return !li.hidden; }).length + ' visible announcement(s) to clipboard.';
+        }).catch(function () {
+          if (status) status.textContent = 'Clipboard unavailable in this browser context.';
+        });
+      } else if (status) {
+        status.textContent = 'Clipboard API unavailable; select and copy from the transcript list.';
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

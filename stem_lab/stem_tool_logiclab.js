@@ -1714,6 +1714,68 @@ window.StemLab = window.StemLab || {
       };
     }
 
+    function _llCsvCell(v) {
+      var s = String(v == null ? '' : v);
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    }
+
+    function deriveCanonicalForms(exprStr, tableArg) {
+      var tbl = (tableArg && Array.isArray(tableArg.rows) && Array.isArray(tableArg.vars)) ? tableArg : genTable(String(exprStr || ''));
+      if (!tbl || !Array.isArray(tbl.rows) || !tbl.rows.length) return null;
+      var vars = tbl.vars || [];
+      var minterms = [];
+      var maxterms = [];
+      var dnfTerms = [];
+      var cnfTerms = [];
+      for (var i = 0; i < tbl.rows.length; i++) {
+        var row = tbl.rows[i];
+        var assign = row.assignment || row.env || row;
+        var outVal = !!(row.result != null ? row.result : row.out);
+        if (outVal) {
+          minterms.push(i);
+          if (vars.length) {
+            var lits = vars.map(function (v) { return assign[v] ? v : ('¬' + v); });
+            dnfTerms.push(lits.length > 1 ? '(' + lits.join(' ∧ ') + ')' : lits[0]);
+          }
+        } else {
+          maxterms.push(i);
+          if (vars.length) {
+            var cl = vars.map(function (v) { return assign[v] ? ('¬' + v) : v; });
+            cnfTerms.push(cl.length > 1 ? '(' + cl.join(' ∨ ') + ')' : cl[0]);
+          }
+        }
+      }
+      var total = tbl.rows.length;
+      return {
+        vars: vars.slice(),
+        rowCount: total,
+        trueCount: minterms.length,
+        falseCount: maxterms.length,
+        satRatioPct: Math.round((minterms.length / Math.max(1, total)) * 1000) / 10,
+        classification: minterms.length === total ? 'tautology' : (minterms.length === 0 ? 'contradiction' : 'contingency'),
+        minterms: minterms,
+        maxterms: maxterms,
+        dnf: dnfTerms.length ? dnfTerms.join(' ∨ ') : '⊥ (Contradiction)',
+        cnf: cnfTerms.length ? cnfTerms.join(' ∧ ') : '⊤ (Tautology)'
+      };
+    }
+
+    function truthTableToCsv(exprStr, tableArg) {
+      var tbl = (tableArg && Array.isArray(tableArg.rows) && Array.isArray(tableArg.vars)) ? tableArg : genTable(String(exprStr || ''));
+      if (!tbl || !Array.isArray(tbl.rows)) return '';
+      var vars = tbl.vars || [];
+      var headers = ['Row'].concat(vars).concat([String(exprStr || 'Output')]);
+      var lines = [headers.map(_llCsvCell).join(',')];
+      tbl.rows.forEach(function (row, idx) {
+        var assign = row.assignment || row.env || row;
+        var outVal = !!(row.result != null ? row.result : row.out);
+        var cells = [idx].concat(vars.map(function (v) { return assign[v] ? 'T' : 'F'; })).concat([outVal ? 'T' : 'F']);
+        lines.push(cells.map(_llCsvCell).join(','));
+      });
+      return lines.join('\r\n');
+    }
+
     return deepFreeze({
       CONN: E_CONN,
       deepFreeze: deepFreeze,
@@ -1730,6 +1792,8 @@ window.StemLab = window.StemLab || {
       getVars: getVars,
       uniqueVars: uniqueVars,
       genTable: genTable,
+      deriveCanonicalForms: deriveCanonicalForms,
+      truthTableToCsv: truthTableToCsv,
       evalGate: evalGate,
       areEquivalent: areEquivalent,
       identifyEquivalences: identifyEquivalences,
@@ -3618,9 +3682,13 @@ window.StemLab = window.StemLab || {
             try { stemBeep(freq, dur); } catch (e) {}
           };
 
-          // User-triggered Read Aloud via host ctx.callTTS (respects global mute, never calls speechSynthesis.cancel or new Audio).
+          // User-triggered Read Aloud via StemListen or host ctx.callTTS (respects global mute, never calls speechSynthesis.cancel or new Audio).
           var readAloud = function(text) {
-            if (!text || typeof callTTS !== 'function' || isLogicGlobalMuted()) return;
+            if (!text || isLogicGlobalMuted()) return;
+            if (typeof window !== 'undefined' && window.StemListen && typeof window.StemListen.speak === 'function') {
+              try { window.StemListen.speak(String(text)); return; } catch (e) {}
+            }
+            if (typeof callTTS !== 'function') return;
             try { callTTS(String(text), undefined, undefined, { force: true }); } catch (e) {}
           };
 
@@ -5122,6 +5190,7 @@ window.StemLab = window.StemLab || {
               '[data-logiclab-root] [data-ll-rows] button:focus-visible{outline-offset:-5px;outline-color:' + (isDark || isContrast ? '#000000' : '#ffffff') + '!important}' +
               '[data-logiclab-root] [data-ll-rows] button[aria-pressed=false]:focus-visible{outline-color:' + llVP.hi + '!important}' +
               '@media(forced-colors:active){[data-logiclab-root] [data-ll-rows] button:focus-visible{outline-color:Highlight!important}}' +
+              '@media print{[data-logiclab-root] :is(button,.ll-modes,.ll-tiles,.ll-editor){display:none!important}[data-logiclab-root],[data-logiclab-root] *{background:#fff!important;background-image:none!important;color:#000!important;box-shadow:none!important}[data-logiclab-root] :is(table,svg,canvas){break-inside:avoid;max-width:100%}}' +
               '[data-logiclab-root] .ll-editor button:disabled{opacity:.65;cursor:default}' +
               '[data-logiclab-root] [data-logic-predict-lab] button,[data-logiclab-root] .ll-analysis button{min-height:44px}' +
               '@container logiclab (min-width:820px){[data-logiclab-root] .ll-tiles{grid-template-columns:294px minmax(0,1fr)}}' +
@@ -5613,10 +5682,51 @@ window.StemLab = window.StemLab || {
                         className: "px-3 py-1 rounded-full text-xs font-bold border transition-all cursor-pointer " + (aiExplain ? "bg-purple-100 text-purple-700 border-purple-600" : "bg-violet-50 text-violet-600 border-violet-200 hover:bg-violet-100"),
                         disabled: aiLoading,
                         'aria-busy': aiLoading
-                      }, aiExplain ? t('stem.logiclab.hide_explain', "\u25B2 Hide") : t('stem.logiclab.explain_btn', "\uD83E\uDDE0 Explain"))
+                      }, aiExplain ? t('stem.logiclab.hide_explain', "\u25B2 Hide") : t('stem.logiclab.explain_btn', "\uD83E\uDDE0 Explain")),
+
+                      React.createElement("button", {
+                        type: "button",
+                        "data-logiclab-export-csv": "true",
+                        onClick: function() {
+                          try {
+                            var csv = LOGICLAB_ENGINE.truthTableToCsv(expr, table);
+                            var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+                            var url = URL.createObjectURL(blob);
+                            var a = document.createElement('a');
+                            a.href = url;
+                            a.download = 'logic-truth-table.csv';
+                            document.body.appendChild(a);
+                            a.click();
+                            document.body.removeChild(a);
+                            setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+                            if (typeof announceToSR === 'function') announceToSR('Truth table CSV exported.');
+                          } catch (_) {}
+                        },
+                        className: "px-3 py-1 rounded-full text-xs font-bold border cursor-pointer bg-slate-50 text-slate-800 border-slate-300 hover:bg-slate-100"
+                      }, "📊 Export CSV"),
+
+                      React.createElement("button", {
+                        type: "button",
+                        "data-logiclab-print": "true",
+                        onClick: function() { if (typeof window !== 'undefined' && typeof window.print === 'function') window.print(); },
+                        className: "px-3 py-1 rounded-full text-xs font-bold border cursor-pointer bg-slate-50 text-slate-800 border-slate-300 hover:bg-slate-100"
+                      }, "🖨️ Print")
                     )
 
                   ),
+
+                  !_llPredictLocked && (function() {
+                    var forms = LOGICLAB_ENGINE.deriveCanonicalForms(expr, table);
+                    if (!forms) return null;
+                    return React.createElement("details", { "data-logiclab-canonical-forms": "true", className: "mx-4 mb-2 rounded-xl border border-violet-200 bg-violet-50/50 px-3 py-2 text-xs" },
+                      React.createElement("summary", { className: "cursor-pointer font-bold text-violet-900" }, "⚡ Canonical Normal Forms (DNF / CNF · " + forms.trueCount + "/" + forms.rowCount + " true)"),
+                      React.createElement("div", { className: "mt-2 space-y-1 font-mono text-slate-800" },
+                        React.createElement("div", null, React.createElement("strong", null, "Minterms Σm: "), forms.minterms.length ? ("(" + forms.minterms.join(", ") + ")") : "none"),
+                        React.createElement("div", null, React.createElement("strong", null, "DNF (SOP): "), forms.dnf),
+                        React.createElement("div", null, React.createElement("strong", null, "CNF (POS): "), forms.cnf)
+                      )
+                    );
+                  })(),
 
                   crisisNotice && React.createElement("div", {
                     role: "alert",

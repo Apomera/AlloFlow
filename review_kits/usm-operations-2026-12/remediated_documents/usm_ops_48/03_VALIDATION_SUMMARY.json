@@ -17,9 +17,9 @@
   },
   "after": {
     "htmlFile": "01_ACCESSIBLE_HTML_PREFERRED.html",
-    "htmlBytes": 7615,
+    "htmlBytes": 13061,
     "pdfFile": "02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
-    "pdfBytes": 107291,
+    "pdfBytes": 284902,
     "veraPdf": {
       "isCompliant": true,
       "passedRules": 1727,
@@ -41,5 +41,21 @@
     "stage2Fails": 0,
     "stage2Warns": 0,
     "stage2Findings": []
-  }
+  },
+  "generatedAt": "2026-12-27T02:36:07.679Z",
+  "humanReviewed": false,
+  "unsignedReviewDraft": true,
+  "verapdfUa2": {
+    "after": {
+      "isCompliant": true,
+      "compliant": true,
+      "passedChecks": 15880,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "failedSummaries": []
+    }
+  },
+  "interactivePdfAcroFormFields": 12,
+  "interactivePdfAcroFormWidgets": 15
 }

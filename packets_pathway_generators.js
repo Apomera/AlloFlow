@@ -84,28 +84,114 @@
 
   // ==================== BUILT-IN TACTILE ITEMS (ALL STEPS 2-10) ====================
 
+  var VOWEL_GRAPHEME_RE = /^(?:a|e|i|o|u|ai|ay|ee|ea|oa|oo|ou|ow|oi|oy|aw|au|ar|er|ir|or|ur)$/i;
+
+  function buildSoundBoxFoils(word, boxes, distractors) {
+    var base = String(word || '').toLowerCase();
+    var list = Array.isArray(boxes) ? boxes.slice() : [];
+    var dists = Array.isArray(distractors) ? distractors.slice() : [];
+    var out = [];
+    var pushFoil = function (cand) {
+      var c = String(cand || '').trim();
+      if (!c || c.toLowerCase() === base || out.indexOf(c) >= 0) return;
+      out.push(c);
+    };
+    var findSwapSlots = function (dStr, dVowel) {
+      var slots = [];
+      for (var i = 0; i < list.length; i += 1) {
+        if (VOWEL_GRAPHEME_RE.test(list[i]) === dVowel && list[i].toLowerCase() !== dStr.toLowerCase()) {
+          slots.push(i);
+        }
+      }
+      if (!dVowel && slots.length >= 2 && list.length >= 4 && !VOWEL_GRAPHEME_RE.test(list[0]) && !VOWEL_GRAPHEME_RE.test(list[1]) && /^[lr]$/i.test(dStr)) {
+        var idx1 = slots.indexOf(1);
+        if (idx1 > 0) {
+          slots.splice(idx1, 1);
+          slots.unshift(1);
+        }
+      }
+      return slots;
+    };
+    dists.forEach(function (d) {
+      var dStr = String(d || '').trim();
+      if (!dStr) return;
+      var slots = findSwapSlots(dStr, VOWEL_GRAPHEME_RE.test(dStr));
+      if (slots.length) {
+        var swapped = list.slice();
+        swapped[slots[0]] = dStr;
+        pushFoil(swapped.join(''));
+      }
+    });
+    if (out.length < 3 && dists.length >= 2) {
+      var combo = list.slice();
+      var changed = 0;
+      for (var di = 0; di < dists.length; di += 1) {
+        var dVal = String(dists[di] || '').trim();
+        if (!dVal) continue;
+        var cSlots = findSwapSlots(dVal, VOWEL_GRAPHEME_RE.test(dVal));
+        if (cSlots.length) {
+          combo[cSlots[0]] = dVal;
+          changed += 1;
+        }
+      }
+      if (changed > 0) pushFoil(combo.join(''));
+    }
+    dists.forEach(function (d) {
+      if (out.length >= 3) return;
+      var dStr = String(d || '').trim();
+      if (!dStr) return;
+      var slots = findSwapSlots(dStr, VOWEL_GRAPHEME_RE.test(dStr));
+      for (var si = 1; si < slots.length && out.length < 3; si += 1) {
+        var swapped2 = list.slice();
+        swapped2[slots[si]] = dStr;
+        pushFoil(swapped2.join(''));
+      }
+    });
+    var backupVowels = ['a', 'e', 'i', 'o', 'u'];
+    for (var vi = 0; vi < backupVowels.length && out.length < 3; vi += 1) {
+      for (var k = 0; k < list.length && out.length < 3; k += 1) {
+        if (VOWEL_GRAPHEME_RE.test(list[k]) && list[k].toLowerCase() !== backupVowels[vi]) {
+          var vSwap = list.slice();
+          vSwap[k] = backupVowels[vi];
+          pushFoil(vSwap.join(''));
+        }
+      }
+    }
+    if (out.length < 3) pushFoil(base + 's');
+    if (out.length < 3) pushFoil(base + 'ed');
+    if (out.length < 3) pushFoil(base + 'er');
+    return out.slice(0, 3);
+  }
+
   function soundBoxItem(cfg) {
     var boxes = cfg.boxes.slice();
     var distractorTiles = (cfg.distractors || []).slice();
     var tray = deterministicShuffle(boxes.concat(distractorTiles), cfg.id + ':tray');
+    var foils = buildSoundBoxFoils(cfg.word, boxes, distractorTiles);
+    var alt1 = cfg.alt1 || foils[0];
+    var alt2 = cfg.alt2 || foils[1];
+    var alt3 = cfg.alt3 || foils[2];
     return {
       id: cfg.id,
       itemType: 'sound_box_map',
       step: cfg.step,
       strand: cfg.strand || 'phonics',
       skillCode: cfg.skillCode,
+      skillGroup: cfg.skillGroup || cfg.skillCode,
       skillName: cfg.skillName,
       targetWord: cfg.word,
-      prompt: cfg.prompt || ('Tap the sound tiles in order to build ' + cfg.word.toUpperCase() + '.'),
+      prompt: cfg.prompt || (cfg.audioDataUri
+        ? 'Listen to the word and map each sound into a box from left to right.'
+        : ('Tap ' + boxes.length + ' sound tiles in order to map each sound from left to right.')),
       stimulus: cfg.stimulus || (boxes.length + ' sound boxes'),
       boxes: boxes,
       tileTray: tray,
       guidedTiles: deterministicShuffle(boxes.concat(distractorTiles.slice(0, 1)), cfg.id + ':guided'),
-      visualCue: boxes.map(function (b) { return '[' + b + ']'; }).join(' · '),
+      visualCue: cfg.visualCue || ('Listen left to right: 1 sound per box (' + boxes.length + ' boxes).'),
       guidedHint: cfg.guidedHint,
-      choices: [cfg.word, cfg.alt1 || (cfg.word + 's'), cfg.alt2 || 'skip', cfg.alt3 || 'other'],
+      choices: [cfg.word, alt1, alt2, alt3],
       answer: 0,
-      guidedChoices: [cfg.word, cfg.alt1 || (cfg.word + 's')],
+      guidedChoices: [cfg.word, alt1],
       guidedAnswer: 0,
       microLesson: cfg.microLesson,
     };
@@ -118,6 +204,7 @@
       step: cfg.step,
       strand: cfg.strand || 'phonics',
       skillCode: cfg.skillCode,
+      skillGroup: cfg.skillGroup || cfg.skillCode,
       skillName: cfg.skillName,
       targetWord: cfg.sortCards[0] ? cfg.sortCards[0].word : cfg.id,
       prompt: cfg.prompt,
@@ -134,15 +221,105 @@
     };
   }
 
+  function formatWordSplits(word, indices) {
+    var w = String(word || '');
+    var clean = [];
+    for (var i = 0; i < indices.length; i += 1) {
+      var idx = indices[i];
+      if (idx > 0 && idx < w.length && clean.indexOf(idx) < 0) clean.push(idx);
+    }
+    clean.sort(function (a, b) { return a - b; });
+    if (!clean.length) return w;
+    var parts = [];
+    var prev = 0;
+    for (var j = 0; j < clean.length; j += 1) {
+      parts.push(w.slice(prev, clean[j]));
+      prev = clean[j];
+    }
+    parts.push(w.slice(prev));
+    return parts.join(' · ');
+  }
+
+  function buildSyllableSplitFoils(word, syllables, splits) {
+    var w = String(word || '');
+    var correct = (Array.isArray(syllables) ? syllables : []).join(' · ');
+    var seen = Object.create(null);
+    seen[correct.toLowerCase()] = true;
+    var out = [];
+    function pushCand(str) {
+      var s = String(str || '').trim();
+      var low = s.toLowerCase();
+      if (!s || seen[low]) return;
+      seen[low] = true;
+      out.push(s);
+    }
+
+    // 1. Shift real split points by ±1 first (closest plausible reading/chunking distractors)
+    if (Array.isArray(splits) && splits.length) {
+      for (var si = 0; si < splits.length; si += 1) {
+        var deltas = [1, -1];
+        for (var di = 0; di < deltas.length; di += 1) {
+          var candIdx = splits[si] + deltas[di];
+          if (candIdx > 0 && candIdx < w.length) {
+            var nextSplits = splits.slice();
+            nextSplits[si] = candIdx;
+            pushCand(formatWordSplits(w, nextSplits));
+          }
+        }
+      }
+    }
+
+    // 2. Unsplit whole word
+    if (w) pushCand(w);
+
+    // 3. Remaining single-split positions across 1..w.length-1 (preferring ±2 and central cuts)
+    if (Array.isArray(splits) && splits.length) {
+      for (var si2 = 0; si2 < splits.length; si2 += 1) {
+        var deltas2 = [2, -2];
+        for (var di2 = 0; di2 < deltas2.length; di2 += 1) {
+          var c2 = splits[si2] + deltas2[di2];
+          if (c2 > 0 && c2 < w.length) {
+            var ns2 = splits.slice();
+            ns2[si2] = c2;
+            pushCand(formatWordSplits(w, ns2));
+          }
+        }
+      }
+    }
+    var mid = Math.floor(w.length / 2);
+    for (var offset = 0; offset < w.length; offset += 1) {
+      if (mid + offset > 0 && mid + offset < w.length) pushCand(formatWordSplits(w, [mid + offset]));
+      if (offset > 0 && mid - offset > 0 && mid - offset < w.length) pushCand(formatWordSplits(w, [mid - offset]));
+    }
+
+    // 4. Multi-split perturbations if more unique distractors are still needed
+    for (var a = 1; a < w.length - 1 && out.length < 4; a += 1) {
+      for (var b = a + 1; b < w.length && out.length < 4; b += 1) {
+        pushCand(formatWordSplits(w, [a, b]));
+      }
+    }
+    if (out.length < 3 && w.length >= 2) {
+      pushCand(w.split('').join(' · '));
+      pushCand(w + ' · s');
+      pushCand(w + ' · ed');
+    }
+    return out;
+  }
+
   function syllableSplitItem(cfg) {
     var word = cfg.syllables.join('');
     var splits = computeSplitIndices(cfg.syllables);
+    var correctSplit = cfg.syllables.join(' · ');
+    var foils = buildSyllableSplitFoils(word, cfg.syllables, splits);
+    var choices = [correctSplit].concat(foils.slice(0, 3));
+    var guidedChoices = [correctSplit, foils[0] || word];
     return {
       id: cfg.id,
       itemType: 'syllable_tap_split',
       step: cfg.step,
       strand: cfg.strand || 'structural',
       skillCode: cfg.skillCode,
+      skillGroup: cfg.skillGroup || cfg.skillCode,
       skillName: cfg.skillName,
       targetWord: word,
       prompt: cfg.prompt || ('Tap between the letters to split ' + word.toUpperCase() + ' into parts.'),
@@ -150,11 +327,11 @@
       word: word,
       syllables: cfg.syllables.slice(),
       splitIndices: splits,
-      visualCue: cfg.syllables.map(function (p) { return '[' + p + ']'; }).join(' | '),
+      visualCue: cfg.visualCue || ('Find the ' + cfg.syllables.length + ' vowel chunks, then split between the pattern.'),
       guidedHint: cfg.guidedHint,
-      choices: [cfg.syllables.join(' · '), word, word.slice(0, 1) + ' · ' + word.slice(1), word.slice(0, -1) + ' · ' + word.slice(-1)],
+      choices: choices,
       answer: 0,
-      guidedChoices: [cfg.syllables.join(' · '), word.slice(0, 1) + ' · ' + word.slice(1)],
+      guidedChoices: guidedChoices,
       guidedAnswer: 0,
       microLesson: cfg.microLesson,
     };
@@ -163,9 +340,12 @@
   var BUILTIN_TACTILE_ITEMS = [
     // Step 2: Sound boxes (short vowels)
     soundBoxItem({
-      id: 'tac_s2_map', step: 2, skillCode: 'box_cvc_short', skillName: 'Sound-box mapping', word: 'map',
+      id: 'tac_s2_map', step: 2, skillCode: 'box_cvc_short', skillGroup: 'short_vowels', skillName: 'Sound-box mapping', word: 'map',
+      prompt: 'Read the clue and tap 3 sound tiles in order to map the missing word.',
+      stimulus: 'Follow the trail ___ to find the camp. (3 sound boxes)',
       boxes: ['m', 'a', 'p'], distractors: ['o', 'n'],
-      guidedHint: 'Tap each box left to right: /m/, short /a/, /p/.',
+      visualCue: 'Listen left to right: 1 sound per box (start consonant, short vowel, end consonant).',
+      guidedHint: 'Stretch the missing word slowly and check the middle short vowel sound.',
       microLesson: {
         ruleTitle: 'One Sound Per Box',
         ruleBody: 'Say the word slowly and drop one letter into each sound box from left to right.',
@@ -174,9 +354,12 @@
       },
     }),
     soundBoxItem({
-      id: 'tac_s2_sit', step: 2, skillCode: 'box_cvc_short', skillName: 'Sound-box mapping', word: 'sit',
+      id: 'tac_s2_sit', step: 2, skillCode: 'box_cvc_short', skillGroup: 'short_vowels', skillName: 'Sound-box mapping', word: 'sit',
+      prompt: 'Read the clue and tap 3 sound tiles in order to map the missing word.',
+      stimulus: 'Please ___ on the wooden bench. (3 sound boxes)',
       boxes: ['s', 'i', 't'], distractors: ['a', 'p'],
-      guidedHint: 'Short /i/ goes in the middle box between s and t.',
+      visualCue: 'Listen left to right: 1 sound per box (check the short middle vowel).',
+      guidedHint: 'Listen for the short vowel sound between the first and last consonants.',
       microLesson: {
         ruleTitle: 'Hear the Middle Vowel',
         ruleBody: 'Stretch /sss-iii-t/ to hear short /i/ in box 2.',
@@ -186,9 +369,12 @@
     }),
     // Step 3: Sound boxes (CVC)
     soundBoxItem({
-      id: 'tac_s3_hop', step: 3, skillCode: 'box_cvc', skillName: 'CVC sound boxes', word: 'hop',
+      id: 'tac_s3_hop', step: 3, skillCode: 'box_cvc', skillGroup: 'cvc_decoding', skillName: 'CVC sound boxes', word: 'hop',
+      prompt: 'Read the clue and tap 3 sound tiles in order to map the missing word.',
+      stimulus: 'Watch the rabbit ___ over the small log. (3 sound boxes)',
       boxes: ['h', 'o', 'p'], distractors: ['a', 't'],
-      guidedHint: 'Place /h/, short /o/, then /p/ into the three boxes.',
+      visualCue: 'Listen left to right: start consonant, short vowel, end consonant.',
+      guidedHint: 'Place one single sound in each box and verify the middle short vowel.',
       microLesson: {
         ruleTitle: 'Three Sounds in CVC Words',
         ruleBody: 'Every CVC word fills three sound boxes: start consonant, short vowel, end consonant.',
@@ -197,9 +383,12 @@
       },
     }),
     soundBoxItem({
-      id: 'tac_s3_web', step: 3, skillCode: 'box_cvc', skillName: 'CVC sound boxes', word: 'web',
+      id: 'tac_s3_web', step: 3, skillCode: 'box_cvc', skillGroup: 'cvc_decoding', skillName: 'CVC sound boxes', word: 'web',
+      prompt: 'Read the clue and tap 3 sound tiles in order to map the missing word.',
+      stimulus: 'A spider spun a shiny silk ___. (3 sound boxes)',
       boxes: ['w', 'e', 'b'], distractors: ['i', 't'],
-      guidedHint: 'Check the short /e/ vowel and the final /b/ sound.',
+      visualCue: 'Listen left to right: check box 2 (short vowel) and box 3 (final consonant).',
+      guidedHint: 'Say the word slowly and check both the middle short vowel and the very last sound.',
       microLesson: {
         ruleTitle: 'Check Box 2 and Box 3',
         ruleBody: 'Listen for short /e/ (edge) in box 2 and /b/ at the end.',
@@ -209,9 +398,12 @@
     }),
     // Step 4: Sound boxes (digraph shares 1 box!) + 2-bin sort
     soundBoxItem({
-      id: 'tac_s4_ship', step: 4, skillCode: 'box_digraph', skillName: 'Digraph sound boxes', word: 'ship',
+      id: 'tac_s4_ship', step: 4, skillCode: 'box_digraph', skillGroup: 'digraphs', skillName: 'Digraph sound boxes', word: 'ship',
+      prompt: 'Read the clue and tap 3 sound tiles in order to map the missing word.',
+      stimulus: 'The large cargo ___ sailed into the harbor. (3 sound boxes)',
       boxes: ['sh', 'i', 'p'], distractors: ['ch', 'a'],
-      guidedHint: 'Two letters (sh) make ONE sound, so sh goes together inside box 1.',
+      visualCue: 'Listen left to right: a two-letter digraph shares 1 sound box.',
+      guidedHint: 'Two letters that make ONE quiet blowing sound go together inside box 1.',
       microLesson: {
         ruleTitle: 'Digraphs Share One Sound Box',
         ruleBody: 'sh, ch, th, and ck are two letters spelling ONE sound — put both letters in a single box.',
@@ -220,7 +412,7 @@
       },
     }),
     patternSortItem({
-      id: 'tac_s4_sort', step: 4, skillCode: 'sort_sh_ch', skillName: 'Sort sh vs ch digraphs',
+      id: 'tac_s4_sort', step: 4, skillCode: 'sort_sh_ch', skillGroup: 'digraphs', skillName: 'Sort sh vs ch digraphs',
       prompt: 'Sort each word into the right digraph bucket (press 1 or 2).',
       bins: ['Starts or ends with SH', 'Starts or ends with CH'],
       sortCards: [
@@ -240,9 +432,12 @@
     }),
     // Step 5: Sound boxes (4-sound blends) + 2-bin sort
     soundBoxItem({
-      id: 'tac_s5_frog', step: 5, skillCode: 'box_blend', skillName: 'Blend sound boxes', word: 'frog',
+      id: 'tac_s5_frog', step: 5, skillCode: 'box_blend', skillGroup: 'blends', skillName: 'Blend sound boxes', word: 'frog',
+      prompt: 'Read the clue and tap 4 sound tiles in order to map the missing word.',
+      stimulus: 'A green ___ leaped onto the lily pad. (4 sound boxes)',
       boxes: ['f', 'r', 'o', 'g'], distractors: ['l', 'a'],
-      guidedHint: 'Each consonant in a blend gets its OWN sound box: [f] then [r].',
+      visualCue: 'Listen left to right: each consonant in a blend gets its OWN sound box.',
+      guidedHint: 'Unlike a digraph, each consonant in a starting blend makes its own sound and fills its own box.',
       microLesson: {
         ruleTitle: 'Blends Get Separate Sound Boxes',
         ruleBody: 'Unlike digraphs, each consonant in a blend keeps its own sound, so frog needs 4 boxes.',
@@ -251,7 +446,7 @@
       },
     }),
     patternSortItem({
-      id: 'tac_s5_sort', step: 5, skillCode: 'sort_blend_pos', skillName: 'Beginning vs ending blend sort',
+      id: 'tac_s5_sort', step: 5, skillCode: 'sort_blend_pos', skillGroup: 'blends', skillName: 'Beginning vs ending blend sort',
       prompt: 'Sort each word by where the consonant blend sits (press 1 or 2).',
       bins: ['Blend at the START', 'Blend at the END'],
       sortCards: [
@@ -260,7 +455,7 @@
         { word: 'slip', bin: 0 },
         { word: 'tent', bin: 1 },
       ],
-      visualCue: 'Start: [fr]og, [sl]ip  ·  End: la[mp], te[nt]',
+      visualCue: 'Find the vowel first: two consonants BEFORE it = start blend; AFTER it = end blend.',
       guidedHint: 'Find the two consonants sitting side by side: before the vowel or after the vowel?',
       microLesson: {
         ruleTitle: 'Find Where the Two Consonants Sit',
@@ -271,7 +466,7 @@
     }),
     // Step 6: 2-bin sort (Short CVC vs Silent-e)
     patternSortItem({
-      id: 'tac_s6_sort', step: 6, skillCode: 'sort_cvc_vce', skillName: 'Short vowel vs Silent-e sort',
+      id: 'tac_s6_sort', step: 6, skillCode: 'sort_cvc_vce', skillGroup: 'silent_e', skillName: 'Short vowel vs Silent-e sort',
       prompt: 'Sort each word into Short Vowel (CVC) or Long Vowel (Silent-e).',
       bins: ['Short Vowel (no silent e)', 'Long Vowel (final silent e)'],
       sortCards: [
@@ -280,7 +475,7 @@
         { word: 'kit', bin: 0 },
         { word: 'kite', bin: 1 },
       ],
-      visualCue: 'Short: c-[a]-p  ·  Long: c-[a]-p-[e]',
+      visualCue: 'Check the ending letter: no final e = short vowel; final silent e = long vowel.',
       guidedHint: 'Look at the end of the word: a final silent e signals a long vowel.',
       microLesson: {
         ruleTitle: 'Check the Final Letter First',
@@ -291,7 +486,7 @@
     }),
     // Step 7: 2-bin sort (Vowel team vs R-controlled)
     patternSortItem({
-      id: 'tac_s7_sort', step: 7, skillCode: 'sort_vt_rctrl', skillName: 'Vowel team vs R-controlled sort',
+      id: 'tac_s7_sort', step: 7, skillCode: 'sort_vt_rctrl', skillGroup: 'vowel_teams', skillName: 'Vowel team vs R-controlled sort',
       prompt: 'Sort each word into Vowel Team or R-Controlled Vowel.',
       bins: ['Vowel Team (ai, ea, oa, ee)', 'R-Controlled (ar, or, er, ur)'],
       sortCards: [
@@ -300,7 +495,7 @@
         { word: 'boat', bin: 0 },
         { word: 'horn', bin: 1 },
       ],
-      visualCue: 'Vowel Team: r-[ai]-n, b-[oa]-t  ·  R-Controlled: st-[ar], h-[or]-n',
+      visualCue: 'Two vowels side by side = vowel team; vowel followed by r = r-controlled.',
       guidedHint: 'Check whether the vowel teams up with another vowel OR with the letter r.',
       microLesson: {
         ruleTitle: 'Spot the Vowel Partner',
@@ -311,7 +506,7 @@
     }),
     // Step 8: 2-bin sort (Soft c/g vs Hard c/g)
     patternSortItem({
-      id: 'tac_s8_sort', step: 8, skillCode: 'sort_soft_hard_cg', skillName: 'Soft vs hard c and g sort',
+      id: 'tac_s8_sort', step: 8, skillCode: 'sort_soft_hard_cg', skillGroup: 'soft_cg', skillName: 'Soft vs hard c and g sort',
       prompt: 'Sort each word: does C or G make its SOFT sound (/s/ or /j/) or HARD sound (/k/ or /g/)?',
       bins: ['Soft C/G (before e, i, y)', 'Hard C/G (before a, o, u)'],
       sortCards: [
@@ -331,9 +526,10 @@
     }),
     // Step 9: Tap-to-split syllables
     syllableSplitItem({
-      id: 'tac_s9_rabbit', step: 9, skillCode: 'split_vccv', skillName: 'Tap-to-split VCCV syllables',
+      id: 'tac_s9_rabbit', step: 9, skillCode: 'split_vccv', skillGroup: 'two_syllable_split', skillName: 'Tap-to-split VCCV syllables',
       syllables: ['rab', 'bit'],
-      guidedHint: 'Spot the twin consonants bb between the vowels and tap right between them.',
+      visualCue: 'Find the two vowels, then split right between the paired middle consonants (VC | CV).',
+      guidedHint: 'Spot the twin consonants sitting between the two vowels and tap right between them.',
       microLesson: {
         ruleTitle: 'Divide Between Paired Consonants (VC|CV)',
         ruleBody: 'Tap the slot between the two middle consonants so both syllables stay closed with short vowels.',
@@ -342,9 +538,10 @@
       },
     }),
     syllableSplitItem({
-      id: 'tac_s9_candle', step: 9, skillCode: 'split_cle', skillName: 'Tap-to-split consonant-le',
+      id: 'tac_s9_candle', step: 9, skillCode: 'split_cle', skillGroup: 'two_syllable_split', skillName: 'Tap-to-split consonant-le',
       syllables: ['can', 'dle'],
-      guidedHint: 'Count back three letters from the end (d-l-e) and tap right before the d.',
+      visualCue: 'Count back three letters from the end for a Consonant-le ending.',
+      guidedHint: 'Keep the final consonant glued to -le by counting back three letters from the end.',
       microLesson: {
         ruleTitle: 'Count Back Three for Consonant-le',
         ruleBody: 'Keep the consonant glued to -le as the last syllable: can | dle, tur | tle, ma | ple.',
@@ -354,10 +551,11 @@
     }),
     // Step 10: Tap-to-split multisyllabic affixes
     syllableSplitItem({
-      id: 'tac_s10_unhelpful', step: 10, skillCode: 'split_affixes', skillName: 'Tap-to-split prefix + base + suffix',
+      id: 'tac_s10_unhelpful', step: 10, skillCode: 'split_affixes', skillGroup: 'affixes', skillName: 'Tap-to-split prefix + base + suffix',
       syllables: ['un', 'help', 'ful'],
       prompt: 'Tap TWO divider slots to peel prefix + base + suffix in UNHELPFUL.',
-      guidedHint: 'Peel un- off the front AND -ful off the back to isolate the base word help.',
+      visualCue: 'Peel the prefix off the front and the suffix off the back so the base word stays intact.',
+      guidedHint: 'Look for a 2-letter front prefix and a 3-letter ending suffix around the middle base word.',
       microLesson: {
         ruleTitle: 'Peel Front and Back to Reveal the Base',
         ruleBody: 'Tap after the prefix (un|) and before the suffix (|ful) to break long words into meaningful parts.',
@@ -464,6 +662,16 @@
       var guidedAnswer = guidedPair.indexOf(word);
       var graphemes = splitGraphemes(word);
       var checkAlt = shuffled.find(function (c) { return c !== word && c !== wrongAlt; }) || wrongAlt;
+      var transferRow = ordered.length > 1 ? ordered[(idx + 1) % ordered.length] : null;
+      var transferWord = transferRow ? String(transferRow.word || '').trim() : '';
+      var hasTransfer = Boolean(transferWord && transferWord !== word);
+      var checkTarget = hasTransfer ? transferWord : word;
+      var transferChoices = hasTransfer && Array.isArray(transferRow.choices) ? transferRow.choices : [];
+      var transferFoil = transferChoices.find(function (c) { return typeof c === 'string' && c.trim() && c.trim() !== checkTarget; })
+        || (checkAlt !== checkTarget ? checkAlt : (wrongAlt !== checkTarget ? wrongAlt : (checkTarget + 's')));
+      var checkPair = deterministicShuffle([checkTarget, transferFoil], seed + ':chk:' + row.id);
+      var checkAnswer = checkPair.indexOf(checkTarget);
+      var checkAudioUri = hasTransfer && typeof transferRow.audio === 'string' ? transferRow.audio : '';
 
       // Every 4th CAT item on Steps 3-5 with 3-5 graphemes becomes an interactive Elkonin sound-box builder!
       if (s >= 3 && s <= 5 && idx % 4 === 2 && graphemes.length >= 3 && graphemes.length <= 5) {
@@ -478,6 +686,7 @@
           step: s,
           strand: rule.strand,
           skillCode: rule.skillCode,
+          skillGroup: rule.skillCode,
           skillName: rule.skillName,
           targetWord: word,
           audioDataUri: typeof row.audio === 'string' ? row.audio : '',
@@ -486,7 +695,7 @@
           boxes: graphemes,
           tileTray: deterministicShuffle(graphemes.concat(extraTiles), seed + ':tray:' + row.id),
           guidedTiles: deterministicShuffle(graphemes.concat(extraTiles.slice(0, 1)), seed + ':gt:' + row.id),
-          visualCue: graphemes.map(function (g) { return '[' + g + ']'; }).join(' · '),
+          visualCue: 'Listen left to right: 1 sound per box (' + graphemes.length + ' sound boxes).',
           guidedHint: rule.body,
           choices: shuffled,
           answer: answer,
@@ -496,10 +705,13 @@
             ruleTitle: rule.title,
             ruleBody: rule.body,
             workedExamples: [{ word: word, breakdown: graphemes.map(function (g) { return '[' + g + ']'; }).join(' '), cue: graphemes.length + ' sound boxes.' }],
-            checkPrompt: 'Pick the matching spelling for the word you heard.',
-            checkStimulus: graphemes.join(' · '),
-            checkChoices: [word, checkAlt],
-            checkAnswer: 0,
+            checkPrompt: hasTransfer ? 'Listen to a new word from this pattern and pick its matching spelling.' : 'Pick the matching spelling for the word you heard.',
+            checkStimulus: hasTransfer ? 'Tap Listen and match each sound box for the new word.' : 'Listen carefully and match each sound box.',
+            checkAudioWord: checkTarget,
+            checkAudioDataUri: checkAudioUri,
+            checkChoices: checkPair,
+            checkAnswer: checkAnswer,
+            fresh: hasTransfer,
           },
         };
       }
@@ -512,16 +724,17 @@
         step: s,
         strand: rule.strand,
         skillCode: rule.skillCode,
+        skillGroup: rule.skillCode,
         skillName: rule.skillName,
         targetWord: word,
         audioDataUri: typeof row.audio === 'string' ? row.audio : '',
         prompt: 'Listen to the word and pick the exact spelling.',
-        stimulus: graphemes.map(function (g) { return '[' + g + ']'; }).join(' · '),
+        stimulus: 'Tap "Hear word" to listen carefully (' + graphemes.length + ' sounds).',
         choices: shuffled,
         answer: answer,
         guidedChoices: guidedPair,
         guidedAnswer: guidedAnswer,
-        visualCue: graphemes.map(function (g) { return '[' + g + ']'; }).join(' · '),
+        visualCue: rule.title + ' (' + graphemes.length + ' sound chunks)',
         guidedHint: rule.body,
         microLesson: {
           ruleTitle: rule.title,
@@ -529,29 +742,47 @@
           workedExamples: [
             { word: word, breakdown: graphemes.map(function (g) { return '[' + g + ']'; }).join(' '), cue: 'Check every sound chunk in order.' },
           ],
-          checkPrompt: 'Pick the exact spelling of this word.',
-          checkStimulus: graphemes.join(' · '),
-          checkChoices: [word, checkAlt],
-          checkAnswer: 0,
+          checkPrompt: hasTransfer ? 'Listen to a new word from this step and pick the exact spelling.' : 'Pick the exact spelling of this word.',
+          checkStimulus: hasTransfer ? 'Tap Listen and check each sound chunk in the new word.' : 'Listen carefully and check each sound chunk.',
+          checkAudioWord: checkTarget,
+          checkAudioDataUri: checkAudioUri,
+          checkChoices: checkPair,
+          checkAnswer: checkAnswer,
+          fresh: hasTransfer,
         },
       };
     });
   }
 
+  var ELEM_MORPH_STEP_SETS = {
+    6: { morph_elem_inflections: true, morph_elem_compounds: true },
+    7: { morph_elem_prefixes: true, morph_elem_suffixes: true },
+    8: { morph_elem_vccv: true, morph_elem_cle: true },
+  };
+
   function generateFromMorphologyBank(morphBank, step, options) {
     var opts = options || {};
     var s = Math.round(Number(step) || 10);
-    if (!morphBank || typeof morphBank.allWords !== 'function' || (s !== 9 && s !== 10)) return [];
+    if (!morphBank || typeof morphBank.allWords !== 'function' || s < 6 || s > 10) return [];
     var all = morphBank.allWords();
     var byWord = Object.create(null);
     all.forEach(function (entry) { byWord[entry.word] = entry; });
     var filtered = all.filter(function (entry) {
       var syls = Array.isArray(entry.syllables) ? entry.syllables : [];
-      if (opts.zone) return entry.zone === opts.zone && syls.length >= 2;
+      if (syls.length < 2) return false;
+      if (opts.zone) return entry.zone === opts.zone;
+      if (s >= 6 && s <= 8) {
+        if (entry.zone !== 'elem') return false;
+        var setMap = ELEM_MORPH_STEP_SETS[s] || {};
+        if (setMap[entry.setId]) return true;
+        return s === 8 && !ELEM_MORPH_STEP_SETS[6][entry.setId] && !ELEM_MORPH_STEP_SETS[7][entry.setId];
+      }
+      // Steps 9-10 stay cleanly on secondary morphology zones (never leak elem words when opts.zone is omitted)
+      if (entry.zone === 'elem') return false;
       if (s === 9) return syls.length === 2;
       return syls.length >= 3;
     });
-    var limit = Math.max(1, Math.min(60, Number(opts.limit) || 24));
+    var limit = Math.max(1, Math.min(200, Number(opts.limit) || 24));
     var picked = deterministicShuffle(filtered, String(opts.seed || 'morph') + ':step' + s).slice(0, limit);
     var out = [];
 
@@ -559,10 +790,14 @@
       var word = String(entry.word || '').trim();
       var syls = Array.isArray(entry.syllables) ? entry.syllables : [];
       if (!word || syls.length < 2) return;
-      var tip = entry.ruleTip || ('Break ' + word + ' into clear chunks: ' + syls.join(' · ') + '.');
+      var tip = entry.ruleTip || ('Break ' + word + ' into ' + syls.length + ' vowel-based chunks and check each word part.');
       // The morphology bank pairs each entry with a transfer word.
       var partner = byWord[entry.transferWord];
-      if (!partner || partner.word === word || (opts.zone && partner.zone !== opts.zone)) {
+      var partnerZoneBad = !partner || partner.word === word
+        || (opts.zone && partner.zone !== opts.zone)
+        || (!opts.zone && s >= 9 && partner.zone === 'elem')
+        || (!opts.zone && s <= 8 && partner.zone !== 'elem');
+      if (partnerZoneBad) {
         partner = filtered.find(function (w) { return w.word !== word && w.setId === entry.setId; }) ||
           filtered.find(function (w) { return w.word !== word; });
       }
@@ -584,6 +819,7 @@
           step: s,
           strand: 'structural',
           skillCode: 'morph_' + String(entry.pattern || 'split').toLowerCase().replace(/[^a-z0-9]+/g, '_'),
+          skillGroup: 'morph_split_s' + s,
           skillName: 'Syllable & word-part split (' + (entry.pattern || 'multisyllabic') + ')',
           syllables: syls,
           prompt: 'Tap between the letters to split ' + word.toUpperCase() + ' into ' + syls.length + ' syllables.',
@@ -611,6 +847,7 @@
           step: s,
           strand: 'vocabulary',
           skillCode: 'morph_meaning_' + String(entry.zone || 'bridge'),
+          skillGroup: 'morph_meaning_' + String(entry.zone || 'bridge'),
           skillName: 'Meaning from word parts',
           targetWord: word,
           prompt: 'What does ' + word.toUpperCase() + ' mean in this sentence?',
@@ -742,8 +979,9 @@
     });
   }
 
-  function getCapstonesForStep(step) {
+  function getCapstonesForStep(step, options) {
     var s = Math.round(Number(step) || 1);
+    var opts = options && typeof options === 'object' ? options : null;
     var out = [];
     if (MILESTONE_CAPSTONES[s]) out.push(MILESTONE_CAPSTONES[s]);
     var deep = getDeepBanks();
@@ -758,7 +996,7 @@
     }
     var pu = getPowerUp();
     if (pu && typeof pu.getPowerUpCapstones === 'function') {
-      out = out.concat(pu.getPowerUpCapstones(s));
+      out = out.concat(opts ? pu.getPowerUpCapstones(s, opts) : pu.getPowerUpCapstones(s));
     } else if (pu && typeof pu.getPowerUpCapstone === 'function') {
       var pc = pu.getPowerUpCapstone(s);
       if (pc) out.push(pc);
@@ -766,10 +1004,14 @@
     return out.map(prepareStory);
   }
 
-  function getCapstoneForStep(step, formIndex) {
-    var list = getCapstonesForStep(step);
+  function getCapstoneForStep(step, formIndex, options) {
+    var idxRaw = Math.max(0, Math.round(Number(formIndex) || 0));
+    var opts = options && typeof options === 'object'
+      ? options
+      : (idxRaw >= 3 ? { includeAlt: true } : undefined);
+    var list = getCapstonesForStep(step, opts);
     if (!list.length) return null;
-    var idx = Math.max(0, Math.round(Number(formIndex) || 0)) % list.length;
+    var idx = idxRaw % list.length;
     return list[idx];
   }
 

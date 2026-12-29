@@ -1,10 +1,12 @@
-# IEP Translation – Communication from OSEP regarding the Government’s Statement of Interest in R. v. The School District Philadelphia addressing the translation of IEPs pursuant to Title VI of the Civil Rights Act of 1964 (Title VI) and the Equal Educational Opportunities Act of 1974.
+# OSEP Dear Colleague Letter on IEP Translation (T.R. v. School District of Philadelphia)
+
+Subject: Communication from OSEP regarding the Government’s Statement of Interest in T.R. v. The School District of Philadelphia addressing the translation of IEPs pursuant to Title VI of the Civil Rights Act of 1964 (Title VI) and the Equal Educational Opportunities Act of 1974.
 
 June 14, 2016
 
 Dear Colleagues:
 
-I am writing today to make you aware of the attached Statement of Interest (“SOI”) filed by the U.S. Department of Justice (“DOJ”) and the U.S. Department of Education (“ED”) in *T.R. v. The School District of Philadelphia*.[1] The United States is not a party in that case, but, through DOJ and ED, filed the SOI to explain to the court its interpretation of the correct legal standard governing the language-based discrimination claims of these Limited English Proficient (“LEP”)[2] parents under Title VI of the Civil Rights Act of 1964 (“Title VI”) and the Equal Educational Opportunities Act of 1974 (“EEOA”). The SOI addresses, among other matters, the extent to which individualized education programs (“IEPs”) of children with disabilities must be translated for LEP parents under Title VI and the EEOA.
+I am writing today to make you aware of the attached Statement of Interest (“SOI”) filed by the U.S. Department of Justice (“DOJ”) and the U.S. Department of Education (“ED”) in T.R. v. The School District of Philadelphia.[1] The United States is not a party in that case, but, through DOJ and ED, filed the SOI to explain to the court its interpretation of the correct legal standard governing the language-based discrimination claims of these Limited English Proficient (“LEP”)[2] parents under Title VI of the Civil Rights Act of 1964 (“Title VI”) and the Equal Educational Opportunities Act of 1974 (“EEOA”). The SOI addresses, among other matters, the extent to which individualized education programs (“IEPs”) of children with disabilities must be translated for LEP parents under Title VI and the EEOA.
 
 Title VI is a civil rights law that prohibits discrimination on the basis of race, color, or national origin in any educational program or activity that receives Federal financial assistance. In the SOI, the United States explains that there is longstanding case law and guidance establishing that national origin discrimination under Title VI includes language-based discrimination; thus, under Title VI, federally-funded recipients (including state educational agencies and school districts) must provide language assistance to LEP persons to ensure meaningful access to the benefits of the recipient’s programs or activities. As further explained in the SOI, in 2002, DOJ issued guidance that clarifies how recipients could plan to meet their obligations to provide language access under Title VI.[3] The 2002 guidance indicates that an effective LEP plan includes the translation of “vital written materials” into the language of each frequently-encountered LEP group eligible to be served and/or likely to be affected by a recipient’s program.
 
@@ -18,7 +20,7 @@ The United States’ SOI is not explaining the requirements in the Individuals w
 
 Instead, the SOI reiterates and clarifies that under Title VI and the EEOA, state educational agencies and school districts have independent responsibilities to provide LEP parents of children with disabilities meaningful access through timely and complete translation and oral interpretation.
 
-If you have questions regarding this SOI, please contact Lisa Pagano at [Lisa.Pagano@ed.gov](mailto:Lisa.Pagano@ed.gov). If you have questions regarding Title VI obligations, you may also send an email to [OCR@ed.gov](mailto:OCR@ed.gov).
+If you have questions regarding this SOI, please contact Lisa Pagano at Lisa.Pagano@ed.gov. If you have questions regarding Title VI obligations, you may also send an email to OCR@ed.gov.
 
 Best
 
@@ -32,11 +34,11 @@ Office of Special Education Programs
 
 ## Notes
 
-[1] Case No. 15-04782 (E.D. Pa.). The SOI, which was filed on January 25, 2016, is available at [www.lep.gov/resources/EOS_SOI_Philly_012716.pdf](http://www.lep.gov/resources/EOS_SOI_Philly_012716.pdf).
+[1] Case No. 15-04782 (E.D. Pa.). The SOI, which was filed on January 25, 2016, is available at lep.gov — resources/EOS SOI Philly 012716.pdf.
 
 [2] The term “LEP” as used herein refers to individuals who are limited in their English proficiency on account of their national origin, including but not limited to their ancestry, foreign birth, or home languages other than English. LEP students are also commonly referred to as English learners or English language learners.
 
-[3] DOJ Guidance to Federal Financial Assistance Recipients Regarding Title VI Prohibition Against National Origin Discrimination Affecting Limited English Proficient Persons, 67 Fed. Reg. 41,455 (June 18, 2002), *available at* [https://www.justice.gov/crt/about/cor/lep/DOJFinLEPFRJun182002.pdf](https://www.justice.gov/crt/about/cor/lep/DOJFinLEPFRJun182002.pdf).
+[3] DOJ Guidance to Federal Financial Assistance Recipients Regarding Title VI Prohibition Against National Origin Discrimination Affecting Limited English Proficient Persons, 67 Fed. Reg. 41,455 (June 18, 2002), available at justice.gov — crt/about/cor/lep/DOJFinLEPFRJun182002.pdf.
 
 ## Remediation notes
 
@@ -50,7 +52,3 @@ The notes below were written during the accessible rebuild of this document. The
 6. Italic (emphasis) runs were confirmed against the source’s font usage (Times New Roman Italic): the case name “T.R. v. The School District of Philadelphia” and the phrase “available at” in footnote 3. Footnote 1’s “available at” is set in roman type in the source and is deliberately left unstyled.
 7. Hyperlink destinations were added only where the source carries them: two written-out URLs in the footnotes (kept with the exact scheme the source’s link annotations carry — the lep.gov link is http://, the justice.gov link https://), two written-out @ed.gov email addresses in the closing paragraph (as mailto links, matching the source’s mailto annotations), and the three internal footnote-marker links described above. No other destinations were invented.
 8. The source PDF is born-digital and already tagged with a declared language and title; this rebuild was requested as a corpus evidence run of the portable pathway rather than a rescue of an untagged scan.
-
----
-
-> _Markdown edition generated locally by AlloFlow from `01_ACCESSIBLE_HTML_PREFERRED.html`. Advisory alternative format — verify figures, spanning tables, and content accuracy with a human reviewer before public release._

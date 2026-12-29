@@ -67,10 +67,13 @@ footer { margin-top: 2.25rem; padding-top: 1rem; border-top: 1px solid var(--bor
   .skip-link { display: none; }
   .table-wrap { overflow: visible; border: none; }
 }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) { a:focus-visible { outline: 3px solid Highlight; } th, td { border: 1px solid CanvasText; } }
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 <header>
   <p class="doc-kicker">USM Institutional Accreditation | Official Correspondence</p>
   <h1>NEASC CIHE Acceptance of 2018 Progress Report (March 27, 2018)</h1>
@@ -90,7 +93,7 @@ footer { margin-top: 2.25rem; padding-top: 1rem; border-top: 1px solid var(--bor
 <section aria-labelledby="sec-4"><h2 id="sec-4">University of Maine System One University Initiative (Fall 2019 Emphasis)</h2><p>The Commission acknowledged USM's participation in system committees on Academic Transformation, Adult Degree Completion, Credit Transfer, and Strategic Resources Allocation, while noting USM's concern regarding the absence of a formal service agreement assigning accountability for centralized system-level services.</p><p>The Fall 2019 report is requested to evaluate the impact of the One University initiative on USM's mission and capacity under Standards on Organization and Governance (3.6) and Institutional Resources.</p></section>
 <section aria-labelledby="sec-5"><h2 id="sec-5">Spring 2021 Comprehensive Evaluation: Retention and Graduation Rates</h2><p>The Commission confirmed USM's decennial comprehensive evaluation for Spring 2021. USM established a 72% retention goal; Data First forms showed full-time undergraduate retention exceeding 60% over the preceding four years, part-time retention averaging 41%, and a flat six-year baccalaureate graduation rate between 32% and 34%.</p><p>Total credit hours rose 3.1% in Fall 2017 and 5% in Spring 2018, and the Summer Melt Committee reduced deposited-student attrition from 25% to 11%. The Spring 2021 self-study will evaluate the effectiveness of retention and graduation initiatives under Educational Effectiveness Standard 8.6.</p><p>Copy furnished to Mr. James R. Erwin (governing board chair), with enclosure on Public Disclosure of Information about Affiliated Institutions.</p></section>
 <section aria-labelledby="standards-cited"><h2 id="standards-cited">NEASC Accreditation Standards Cited</h2>
-<div class="table-wrap" role="region" tabindex="0" aria-label="NEASC Accreditation Standards Cited in Commission Letter">
+<div class="table-wrap" tabindex="0">
 <table>
 <caption>NEASC Accreditation Standards Referenced</caption>
 <thead><tr><th scope="col">Standard Reference</th><th scope="col">Summary of Guidance</th></tr></thead>

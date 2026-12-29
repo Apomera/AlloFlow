@@ -3,50 +3,107 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>USM Disability Services Center: Academic and Housing Documentation Provider Form (July 2023) (Accessible Rebuild)</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; object-src 'none';">
+<title>USM Disability Services Center: Academic and Housing Documentation Provider Form (July 2023)</title>
 <style>
+  :root {
+    --navy: #003366;
+    --gold: #c69214;
+    --accent: #0f766e;
+    --surface: #f4f7fb;
+    --ink: #111827;
+    --muted: #374151;
+    --border: #475569;
+    --border-light: #cbd5e1;
+  }
   *, *::before, *::after { box-sizing: border-box; }
-  body { font-family: Georgia, "Times New Roman", serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 54rem; padding: 2rem 1.25rem 3rem; line-height: 1.62; overflow-wrap: break-word; }
-  @media print { body { padding: 0; margin: 0; max-width: none; } }
-  a { color: #1e3a8a; text-underline-offset: 2px; }
-  a:focus-visible { outline: 3px solid #1e3a8a; outline-offset: 2px; }
-  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #fff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
-  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
-  .doc-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.5rem; }
-  .kicker { font-family: system-ui, -apple-system, sans-serif; font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
-  h1 { font-size: 1.65rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.75rem; }
-  h2 { font-size: 1.28rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin-top: 2rem; }
-  h3 { font-size: 1.06rem; color: #1e293b; margin-top: 1.25rem; }
-  .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 16px; font-family: system-ui, -apple-system, sans-serif; font-size: 0.9rem; color: #1e293b; margin: 0.5rem 0; }
-  .meta-grid p { margin: 0; }
-  .toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-family: system-ui, -apple-system, sans-serif; font-size: 0.92rem; }
-  .toc h2 { margin: 0 0 0.5rem; border: 0; font-size: 1rem; }
-  .toc ol { margin: 0; padding-left: 1.25rem; }
-  .table-wrap { overflow-x: auto; margin: 1.25rem 0; }
-  table { width: 100%; border-collapse: collapse; font-family: system-ui, -apple-system, sans-serif; font-size: 0.86rem; }
-  caption { text-align: left; font-size: 0.92rem; color: #0b2545; margin-bottom: 0.5rem; }
-  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
-  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
-  .doc-fig { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 1rem; margin: 1.25rem 0; }
-  .fig-box { font-family: system-ui, -apple-system, sans-serif; font-size: 0.9rem; color: #1e293b; margin-bottom: 0.5rem; }
-  figcaption { font-family: system-ui, -apple-system, sans-serif; font-size: 0.88rem; color: #334155; }
-  .eq-inline { white-space: normal; }
+  html { font-size: 16px; }
+  body { font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; color: var(--ink); background: #ffffff; margin: 0 auto; max-width: 58rem; padding: 1.5rem 1.25rem 3rem; line-height: 1.58; overflow-wrap: break-word; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  nav.skip-nav { position: relative; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: var(--navy); color: #ffffff; padding: 10px 16px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; outline: 3px solid #ffd166; outline-offset: 2px; }
+  a { color: #004488; text-underline-offset: 2px; }
+  a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; border-radius: 2px; }
+  header.doc-header { border-bottom: 4px solid var(--navy); padding-bottom: 1rem; margin-bottom: 1.4rem; }
+  .kicker { font-size: 0.82rem; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+  h1 { font-size: 1.65rem; line-height: 1.25; color: var(--navy); margin: 0 0 0.5rem; }
+  h2 { font-size: 1.24rem; color: var(--navy); border-bottom: 2px solid var(--gold); padding-bottom: 0.25rem; margin: 1.75rem 0 0.75rem; }
+  h3 { font-size: 1.05rem; color: #1e3a5f; margin: 1.2rem 0 0.45rem; }
+  .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 6px 16px; background: var(--surface); border: 1px solid var(--border-light); border-radius: 6px; padding: 0.8rem 1rem; font-size: 0.9rem; margin: 0.6rem 0; }
+  .meta-grid p, .meta { margin: 0.2rem 0; font-size: 0.91rem; color: var(--muted); }
+  nav.toc { background: #f8fafc; border: 1px solid var(--border-light); border-left: 4px solid var(--navy); border-radius: 6px; padding: 0.9rem 1.2rem; margin-bottom: 1.4rem; font-size: 0.91rem; }
+  nav.toc h2 { margin: 0 0 0.45rem; border: 0; padding: 0; font-size: 1rem; }
+  nav.toc ol { margin: 0; padding-left: 1.3rem; }
+  nav.toc li { margin-bottom: 0.3rem; }
+  .callout, .form-note { background: var(--surface); border: 1px solid var(--border-light); border-left: 4px solid var(--accent); border-radius: 0 6px 6px 0; padding: 0.85rem 1rem; margin: 1rem 0; font-size: 0.92rem; }
+  fieldset { border: 1.5px solid var(--border-light); border-radius: 6px; padding: 1rem 1.15rem; margin: 1rem 0 1.35rem; background: #ffffff; }
+  legend { font-weight: 700; color: var(--navy); padding: 0 0.4rem; font-size: 1rem; }
+  .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 0.85rem 1.1rem; }
+  .field-row { display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 0.75rem; break-inside: avoid; }
+  .field-grid .field-row { margin-bottom: 0; }
+  .field-row.full { grid-column: 1 / -1; }
+  label.field-label { font-weight: 600; color: var(--ink); font-size: 0.94rem; }
+  .hint { font-size: 0.83rem; color: var(--muted); }
+  input[type="text"], input[type="email"], input[type="tel"], input[type="date"], input[type="number"], textarea, select {
+    width: 100%; max-width: 100%; padding: 0.5rem 0.65rem; min-height: 2.5rem;
+    border: 1.5px solid var(--border); border-radius: 4px; background: #ffffff; color: var(--ink); font: inherit; line-height: 1.4;
+  }
+  textarea { resize: vertical; min-height: 4.5rem; }
+  .choice-list { list-style: none; padding: 0; margin: 0.4rem 0; display: flex; flex-direction: column; gap: 0.45rem; }
+  .choice-inline { flex-direction: row; flex-wrap: wrap; gap: 0.65rem 1.35rem; }
+  .choice-item { display: flex; align-items: flex-start; gap: 0.55rem; }
+  .choice-item input[type="checkbox"], .choice-item input[type="radio"] { width: 1.2rem; height: 1.2rem; margin-top: 0.2rem; flex-shrink: 0; accent-color: var(--navy); }
+  .table-wrap { position: relative; overflow-x: auto; max-width: 100%; margin: 1rem 0 1.35rem; border: 1px solid var(--border-light); border-radius: 6px; -webkit-overflow-scrolling: touch; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  caption { text-align: left; font-weight: 700; color: var(--navy); background: var(--surface); padding: 0.55rem 0.75rem; border-bottom: 1px solid var(--border-light); }
+  th, td { border-bottom: 1px solid var(--border-light); border-right: 1px solid #e2e8f0; padding: 0.5rem 0.65rem; text-align: left; vertical-align: middle; }
+  th:last-child, td:last-child { border-right: 0; }
+  thead th { background: #e9eff6; color: var(--navy); font-weight: 700; }
+  tbody tr:nth-child(even) { background: #f8fafc; }
+  td.center { text-align: center; }
+  td.center input[type="radio"], td.center input[type="checkbox"] { width: 1.25rem; height: 1.25rem; accent-color: var(--navy); cursor: pointer; }
+  td input[type="text"], td input[type="number"] { min-height: 2.15rem; padding: 0.3rem 0.45rem; font-size: 0.88rem; }
+  ul, ol { padding-left: 1.4rem; }
+  li { margin-bottom: 0.38rem; }
+  footer { margin-top: 2.25rem; padding-top: 0.9rem; border-top: 1px solid var(--border-light); font-size: 0.86rem; color: var(--muted); }
+  @media print {
+    body { padding: 0; margin: 0; max-width: none; font-size: 9.5pt; }
+    nav.skip-nav, .skip-link { display: none !important; }
+    .table-wrap { overflow: visible; border: none; }
+    tr, fieldset, .callout { break-inside: avoid; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+  @media (forced-colors: active) {
+    a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid Highlight; }
+    input, textarea, fieldset, th, td { border: 1px solid CanvasText; }
+  }
+
+  fieldset { min-width: 0; max-width: 100%; }
+  .table-wrap { max-width: 100%; min-width: 0; }
+  legend { max-width: 100%; overflow-wrap: break-word; }
+  table { table-layout: auto; }
+  form, section, main { max-width: 100%; min-width: 0; }
+  .field-grid { grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 560px) { .field-grid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); } }
+  .form-grid { grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 560px) { .form-grid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); } }
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
-
+<nav class="skip-nav" aria-label="Skip link">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+</nav>
 <header class="doc-header">
-  <p class="kicker">University of Southern Maine &middot; Disability Services Center &middot; AlloFlow Accessible Rebuild (Unsigned Draft for Practitioner Review)</p>
+  <p class="kicker">University of Southern Maine &middot; Disability Services Center &middot; Interactive Accessible Form Draft</p>
   <h1>Disability Services Center: Academic and Housing Documentation Provider Form</h1>
   <div class="meta-grid">
     <p><strong>Office:</strong> USM Disability Services Center, 242 Luther Bonney Hall, PO Box 9300, Portland, ME 04104</p>
     <p><strong>Phone &amp; Fax:</strong> Phone <a href="tel:+12077804706">207-780-4706</a> &middot; Fax <a href="tel:+12077804403">207-780-4403</a></p>
     <p><strong>Email:</strong> <a href="mailto:dsc-usm@maine.edu">dsc-usm@maine.edu</a></p>
-    <p><strong>Form Edition:</strong> July 2023 (3 pages)</p>
+    <p><strong>Form Edition:</strong> July 2023 (3 pages) &middot; <a href="00_ORIGINAL_SOURCE.pdf">Original Source PDF</a></p>
   </div>
 </header>
-
 <nav class="toc" aria-label="Table of contents">
   <h2>Contents</h2>
   <ol>
@@ -56,111 +113,129 @@
     <li><a href="#narrative">4. Presenting Concerns, Recommendations &amp; Provider Certification</a></li>
   </ol>
 </nav>
-
 <main id="main-content">
-<section id="purpose" aria-labelledby="purpose-h">
-  <h2 id="purpose-h">1. Purpose &amp; Instructions for Providers</h2>
-  <p>The Disability Services Center (DSC) invites students to request accommodations via the Accommodate Request Form on the DSC website. Students will then meet with a staff member either on Zoom or in person to discuss their past use of accommodations and any disability-related barriers they anticipate or are experiencing at the University.</p>
-  <p>The DSC requests that students submit documentation that supports the need for accommodations requested prior to this meeting whenever possible. Documentation can include psychoeducational testing, educational records such as an IEP or 504 plan, or previous medical or mental health documentation provided to support accommodations at another institution. Students and providers may also use this form to support an accommodation request.</p>
-  <p><strong>For Providers:</strong> Complete this form if you are the medical or mental healthcare provider who has knowledge of the student, the impact of their disability symptoms, and how those symptoms create barriers in the academic or housing setting. This information, along with the student's self-report, helps determine reasonable accommodations at the University of Southern Maine. Providers may also refer to the DSC general documentation handout if they prefer to write their own letter.</p>
-</section>
-
-<section id="info" aria-labelledby="info-h">
-  <h2 id="info-h">2. Student, Provider &amp; Professional Visit Information</h2>
-  <div class="table-wrap" role="region" tabindex="0" aria-label="Table 1. Student, Provider, and Professional Visit Summary Fields.">
-  <table id="tab-student-provider">
-    <caption><strong>Table 1.</strong> Student, Provider, and Professional Visit Summary Fields.</caption>
-    <thead>
-      <tr>
-        <th scope="col">Section</th>
-        <th scope="col">Field Name</th>
-        <th scope="col">Entry</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr><th scope="row">Student Information</th><td>Student Name</td><td>To be completed</td></tr>
-      <tr><th scope="row">Student Information</th><td>Date of Birth (DOB)</td><td>To be completed</td></tr>
-      <tr><th scope="row">Provider Information</th><td>Provider Name</td><td>To be completed</td></tr>
-      <tr><th scope="row">Provider Information</th><td>Title</td><td>To be completed</td></tr>
-      <tr><th scope="row">Provider Information</th><td>License / Certification Number and Issuing State</td><td>To be completed</td></tr>
-      <tr><th scope="row">Provider Information</th><td>Email</td><td>To be completed</td></tr>
-      <tr><th scope="row">Provider Information</th><td>Phone</td><td>To be completed</td></tr>
-      <tr><th scope="row">Provider Information</th><td>Address</td><td>To be completed</td></tr>
-      <tr><th scope="row">Visit Summary</th><td>Date of Initial Contact with Student</td><td>To be completed</td></tr>
-      <tr><th scope="row">Visit Summary</th><td>Date of Most Recent Contact</td><td>To be completed</td></tr>
-      <tr><th scope="row">Visit Summary</th><td>Frequency of Contact Since Initial Contact</td><td>To be completed</td></tr>
-    </tbody>
-  </table>
+  <div class="form-note" role="note" aria-label="Interactive accessible form draft notice">
+    <p><strong>Interactive Accessible HTML Form (Unsigned Draft):</strong> All fields, checkboxes, and radio groups below are native keyboard- and screen-reader-accessible controls matching the original PDF form (<a href="00_ORIGINAL_SOURCE.pdf">00_ORIGINAL_SOURCE.pdf</a>). Complete locally and print or save as PDF to submit per office instructions.</p>
   </div>
-</section>
+  <form aria-label="USM Disability Services Center Academic and Housing Documentation Provider Form">
+  <section id="purpose" aria-labelledby="purpose-h">
+    <h2 id="purpose-h">1. Purpose &amp; Instructions for Providers</h2>
+    <p>The Disability Services Center (DSC) invites students to request accommodations via the Accommodate Request Form on the DSC website. Students will then meet with a staff member either on Zoom or in person to discuss their past use of accommodations and any disability-related barriers they anticipate or are experiencing at the University.</p>
+    <p>The DSC requests that students submit documentation that supports the need for accommodations requested prior to this meeting whenever possible. Documentation can include psychoeducational testing, educational records such as an IEP or 504 plan, or previous medical or mental health documentation provided to support accommodations at another institution. Students and providers may also use this form to support an accommodation request.</p>
+    <p><strong>For Providers:</strong> Complete this form if you are the medical or mental healthcare provider who has knowledge of the student, the impact of their disability symptoms, and how those symptoms create barriers in the academic or housing setting. This information, along with the student's self-report, helps determine reasonable accommodations at the University of Southern Maine. Providers may also refer to the DSC general documentation handout if they prefer to write their own letter.</p>
+  </section>
 
-<section id="impact" aria-labelledby="impact-h">
-  <h2 id="impact-h">3. Student Disability Information &amp; Life Activity Impact Matrix</h2>
-  <p><strong>Student's Diagnosis(es):</strong> To be entered by provider.</p>
-  <p>Indicate which of the following life activities are affected by the student's disability and to what extent they create barriers in a higher education setting:</p>
-  <div class="table-wrap" role="region" tabindex="0" aria-label="Table 2. Higher Education Life Activity Functional Impact Checklist (20 Activities).">
-  <table id="tab-impact">
-    <caption><strong>Table 2.</strong> Higher Education Life Activity Functional Impact Checklist (20 Activities).</caption>
-    <thead>
-      <tr>
-        <th scope="col">Life Activity</th>
-        <th scope="col">No Impact</th>
-        <th scope="col">Mild Impact</th>
-        <th scope="col">Moderate Impact</th>
-        <th scope="col">Severe Impact</th>
-        <th scope="col">Don't Know</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr><th scope="row">Attending Class</th><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td></tr>
-<tr><th scope="row">Auditory Processing</th><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td></tr>
-<tr><th scope="row">Concentration</th><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td></tr>
-<tr><th scope="row">Eating</th><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td></tr>
-<tr><th scope="row">Executive Functioning</th><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td></tr>
-<tr><th scope="row">Hearing</th><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td></tr>
-<tr><th scope="row">Making and Keeping Appointments</th><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td></tr>
-<tr><th scope="row">Managing Internal Distractions</th><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td></tr>
-<tr><th scope="row">Managing External Distractions</th><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td></tr>
-<tr><th scope="row">Participation in On-Campus Living</th><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td></tr>
-<tr><th scope="row">Physical (walking, lifting, standing, sitting, etc.)</th><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td></tr>
-<tr><th scope="row">Reading</th><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td></tr>
-<tr><th scope="row">Self-Care</th><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td></tr>
-<tr><th scope="row">Sleeping</th><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td></tr>
-<tr><th scope="row">Social Interactions and Communication</th><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td></tr>
-<tr><th scope="row">Stress Management</th><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td></tr>
-<tr><th scope="row">Time Management / Organization</th><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td></tr>
-<tr><th scope="row">Timely Submission of Assignments</th><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td></tr>
-<tr><th scope="row">Verbal Communication</th><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td></tr>
-<tr><th scope="row">Writing</th><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td><td>Unchecked</td></tr>
-    </tbody>
-  </table>
-  </div>
-  <p><strong>Other Barriers:</strong> Please list any other barriers not listed above and their functional impact.</p>
-</section>
+  <section id="info" aria-labelledby="info-h">
+    <h2 id="info-h">2. Student, Provider &amp; Professional Visit Information</h2>
+    <fieldset>
+      <legend>Student Information</legend>
+      <div class="field-grid">
+        <div class="field-row"><label class="field-label" for="dsc_student_name">Student Name</label><input type="text" id="dsc_student_name" name="student_name" autocomplete="name"></div>
+        <div class="field-row"><label class="field-label" for="dsc_student_dob">Date of Birth (DOB)</label><input type="date" id="dsc_student_dob" name="student_dob" autocomplete="bday"></div>
+      </div>
+    </fieldset>
 
-<section id="narrative" aria-labelledby="narrative-h">
-  <h2 id="narrative-h">4. Presenting Concerns, Recommendations &amp; Provider Certification</h2>
-  <h3>Presenting Concerns, Symptoms, Severity &amp; Medication Effects</h3>
-  <ul>
-    <li>Provide information regarding the student's current presenting concerns and current symptoms, addressing academic concerns and, if needed, housing concerns.</li>
-    <li>Indicate the severity level (substantial, moderate, or mild), current treatment, and expected prognosis of the condition.</li>
-    <li>Note any side effects of prescribed medications that would impact the student's learning or campus experience.</li>
-  </ul>
+    <fieldset>
+      <legend>Provider Information</legend>
+      <div class="field-grid">
+        <div class="field-row"><label class="field-label" for="dsc_provider_name">Provider Name</label><input type="text" id="dsc_provider_name" name="provider_name"></div>
+        <div class="field-row"><label class="field-label" for="dsc_provider_title">Title</label><input type="text" id="dsc_provider_title" name="provider_title"></div>
+        <div class="field-row full"><label class="field-label" for="dsc_provider_license">License / Certification Number and Issuing State</label><input type="text" id="dsc_provider_license" name="provider_license"></div>
+        <div class="field-row"><label class="field-label" for="dsc_provider_email">Email</label><input type="email" id="dsc_provider_email" name="provider_email"></div>
+        <div class="field-row"><label class="field-label" for="dsc_provider_phone">Phone</label><input type="tel" id="dsc_provider_phone" name="provider_phone"></div>
+        <div class="field-row full"><label class="field-label" for="dsc_provider_address">Address</label><input type="text" id="dsc_provider_address" name="provider_address"></div>
+      </div>
+    </fieldset>
 
-  <h3>Provider Recommendations</h3>
-  <p>Provide any recommendations for academic and/or housing accommodations that you find appropriate based on the student's current disability-related barriers. Determination of reasonable academic or housing accommodations is based on the student's self-report, the disability representative professional's experience, and the documentation provided.</p>
+    <fieldset>
+      <legend>Professional Visit Summary</legend>
+      <div class="field-grid">
+        <div class="field-row"><label class="field-label" for="dsc_initial_contact">Date of Initial Contact with Student</label><input type="date" id="dsc_initial_contact" name="initial_contact"></div>
+        <div class="field-row"><label class="field-label" for="dsc_recent_contact">Date of Most Recent Contact</label><input type="date" id="dsc_recent_contact" name="recent_contact"></div>
+        <div class="field-row full"><label class="field-label" for="dsc_frequency">Frequency of Contact Since Initial Contact</label><input type="text" id="dsc_frequency" name="frequency"></div>
+      </div>
+    </fieldset>
+  </section>
 
-  <h3>Certification &amp; Submission</h3>
-  <ul>
-    <li><strong>Provider Signature:</strong> Required</li>
-    <li><strong>Date:</strong> Required</li>
-  </ul>
-  <p><strong>Please return completed form to:</strong><br>
-  University of Southern Maine, Disability Services Center<br>
-  PO Box 9300, 242 Luther Bonney Hall, Portland, ME 04104<br>
-  Phone: <a href="tel:+12077804706">207-780-4706</a> | Fax: <a href="tel:+12077804403">207-780-4403</a> | Email: <a href="mailto:dsc-usm@maine.edu">dsc-usm@maine.edu</a></p>
-</section>
+  <section id="impact" aria-labelledby="impact-h">
+    <h2 id="impact-h">3. Student Disability Information &amp; Life Activity Impact Matrix</h2>
+    <div class="field-row">
+      <label class="field-label" for="dsc_diagnoses">Student's Diagnosis(es)</label>
+      <textarea id="dsc_diagnoses" name="diagnoses" rows="3"></textarea>
+    </div>
+    <p>Indicate which of the following life activities are affected by the student's disability and to what extent they create barriers in a higher education setting (select one rating per activity):</p>
+    <div class="table-wrap" tabindex="0">
+      <table id="tab-impact">
+        <caption><strong>Table 1.</strong> Higher Education Life Activity Functional Impact Checklist (20 Activities, 100 Interactive Radio Controls)</caption>
+        <thead>
+          <tr>
+            <th scope="col">Life Activity</th>
+            <th scope="col">No Impact</th>
+            <th scope="col">Mild Impact</th>
+            <th scope="col">Moderate Impact</th>
+            <th scope="col">Severe Impact</th>
+            <th scope="col">Don't Know</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Attending Class</th><td class="center"><input type="radio" id="dsc_attending_class_0" name="impact_attending_class" value="no_impact"><label for="dsc_attending_class_0" class="sr-only">Attending Class: No Impact</label></td><td class="center"><input type="radio" id="dsc_attending_class_1" name="impact_attending_class" value="mild_impact"><label for="dsc_attending_class_1" class="sr-only">Attending Class: Mild Impact</label></td><td class="center"><input type="radio" id="dsc_attending_class_2" name="impact_attending_class" value="moderate_impact"><label for="dsc_attending_class_2" class="sr-only">Attending Class: Moderate Impact</label></td><td class="center"><input type="radio" id="dsc_attending_class_3" name="impact_attending_class" value="severe_impact"><label for="dsc_attending_class_3" class="sr-only">Attending Class: Severe Impact</label></td><td class="center"><input type="radio" id="dsc_attending_class_4" name="impact_attending_class" value="don_t_know"><label for="dsc_attending_class_4" class="sr-only">Attending Class: Don't Know</label></td></tr>
+          <tr><th scope="row">Auditory Processing</th><td class="center"><input type="radio" id="dsc_auditory_processing_0" name="impact_auditory_processing" value="no_impact"><label for="dsc_auditory_processing_0" class="sr-only">Auditory Processing: No Impact</label></td><td class="center"><input type="radio" id="dsc_auditory_processing_1" name="impact_auditory_processing" value="mild_impact"><label for="dsc_auditory_processing_1" class="sr-only">Auditory Processing: Mild Impact</label></td><td class="center"><input type="radio" id="dsc_auditory_processing_2" name="impact_auditory_processing" value="moderate_impact"><label for="dsc_auditory_processing_2" class="sr-only">Auditory Processing: Moderate Impact</label></td><td class="center"><input type="radio" id="dsc_auditory_processing_3" name="impact_auditory_processing" value="severe_impact"><label for="dsc_auditory_processing_3" class="sr-only">Auditory Processing: Severe Impact</label></td><td class="center"><input type="radio" id="dsc_auditory_processing_4" name="impact_auditory_processing" value="don_t_know"><label for="dsc_auditory_processing_4" class="sr-only">Auditory Processing: Don't Know</label></td></tr>
+          <tr><th scope="row">Concentration</th><td class="center"><input type="radio" id="dsc_concentration_0" name="impact_concentration" value="no_impact"><label for="dsc_concentration_0" class="sr-only">Concentration: No Impact</label></td><td class="center"><input type="radio" id="dsc_concentration_1" name="impact_concentration" value="mild_impact"><label for="dsc_concentration_1" class="sr-only">Concentration: Mild Impact</label></td><td class="center"><input type="radio" id="dsc_concentration_2" name="impact_concentration" value="moderate_impact"><label for="dsc_concentration_2" class="sr-only">Concentration: Moderate Impact</label></td><td class="center"><input type="radio" id="dsc_concentration_3" name="impact_concentration" value="severe_impact"><label for="dsc_concentration_3" class="sr-only">Concentration: Severe Impact</label></td><td class="center"><input type="radio" id="dsc_concentration_4" name="impact_concentration" value="don_t_know"><label for="dsc_concentration_4" class="sr-only">Concentration: Don't Know</label></td></tr>
+          <tr><th scope="row">Eating</th><td class="center"><input type="radio" id="dsc_eating_0" name="impact_eating" value="no_impact"><label for="dsc_eating_0" class="sr-only">Eating: No Impact</label></td><td class="center"><input type="radio" id="dsc_eating_1" name="impact_eating" value="mild_impact"><label for="dsc_eating_1" class="sr-only">Eating: Mild Impact</label></td><td class="center"><input type="radio" id="dsc_eating_2" name="impact_eating" value="moderate_impact"><label for="dsc_eating_2" class="sr-only">Eating: Moderate Impact</label></td><td class="center"><input type="radio" id="dsc_eating_3" name="impact_eating" value="severe_impact"><label for="dsc_eating_3" class="sr-only">Eating: Severe Impact</label></td><td class="center"><input type="radio" id="dsc_eating_4" name="impact_eating" value="don_t_know"><label for="dsc_eating_4" class="sr-only">Eating: Don't Know</label></td></tr>
+          <tr><th scope="row">Executive Functioning</th><td class="center"><input type="radio" id="dsc_executive_functioning_0" name="impact_executive_functioning" value="no_impact"><label for="dsc_executive_functioning_0" class="sr-only">Executive Functioning: No Impact</label></td><td class="center"><input type="radio" id="dsc_executive_functioning_1" name="impact_executive_functioning" value="mild_impact"><label for="dsc_executive_functioning_1" class="sr-only">Executive Functioning: Mild Impact</label></td><td class="center"><input type="radio" id="dsc_executive_functioning_2" name="impact_executive_functioning" value="moderate_impact"><label for="dsc_executive_functioning_2" class="sr-only">Executive Functioning: Moderate Impact</label></td><td class="center"><input type="radio" id="dsc_executive_functioning_3" name="impact_executive_functioning" value="severe_impact"><label for="dsc_executive_functioning_3" class="sr-only">Executive Functioning: Severe Impact</label></td><td class="center"><input type="radio" id="dsc_executive_functioning_4" name="impact_executive_functioning" value="don_t_know"><label for="dsc_executive_functioning_4" class="sr-only">Executive Functioning: Don't Know</label></td></tr>
+          <tr><th scope="row">Hearing</th><td class="center"><input type="radio" id="dsc_hearing_0" name="impact_hearing" value="no_impact"><label for="dsc_hearing_0" class="sr-only">Hearing: No Impact</label></td><td class="center"><input type="radio" id="dsc_hearing_1" name="impact_hearing" value="mild_impact"><label for="dsc_hearing_1" class="sr-only">Hearing: Mild Impact</label></td><td class="center"><input type="radio" id="dsc_hearing_2" name="impact_hearing" value="moderate_impact"><label for="dsc_hearing_2" class="sr-only">Hearing: Moderate Impact</label></td><td class="center"><input type="radio" id="dsc_hearing_3" name="impact_hearing" value="severe_impact"><label for="dsc_hearing_3" class="sr-only">Hearing: Severe Impact</label></td><td class="center"><input type="radio" id="dsc_hearing_4" name="impact_hearing" value="don_t_know"><label for="dsc_hearing_4" class="sr-only">Hearing: Don't Know</label></td></tr>
+          <tr><th scope="row">Making and Keeping Appointments</th><td class="center"><input type="radio" id="dsc_making_and_keeping_appointments_0" name="impact_making_and_keeping_appointments" value="no_impact"><label for="dsc_making_and_keeping_appointments_0" class="sr-only">Making and Keeping Appointments: No Impact</label></td><td class="center"><input type="radio" id="dsc_making_and_keeping_appointments_1" name="impact_making_and_keeping_appointments" value="mild_impact"><label for="dsc_making_and_keeping_appointments_1" class="sr-only">Making and Keeping Appointments: Mild Impact</label></td><td class="center"><input type="radio" id="dsc_making_and_keeping_appointments_2" name="impact_making_and_keeping_appointments" value="moderate_impact"><label for="dsc_making_and_keeping_appointments_2" class="sr-only">Making and Keeping Appointments: Moderate Impact</label></td><td class="center"><input type="radio" id="dsc_making_and_keeping_appointments_3" name="impact_making_and_keeping_appointments" value="severe_impact"><label for="dsc_making_and_keeping_appointments_3" class="sr-only">Making and Keeping Appointments: Severe Impact</label></td><td class="center"><input type="radio" id="dsc_making_and_keeping_appointments_4" name="impact_making_and_keeping_appointments" value="don_t_know"><label for="dsc_making_and_keeping_appointments_4" class="sr-only">Making and Keeping Appointments: Don't Know</label></td></tr>
+          <tr><th scope="row">Managing Internal Distractions</th><td class="center"><input type="radio" id="dsc_managing_internal_distractions_0" name="impact_managing_internal_distractions" value="no_impact"><label for="dsc_managing_internal_distractions_0" class="sr-only">Managing Internal Distractions: No Impact</label></td><td class="center"><input type="radio" id="dsc_managing_internal_distractions_1" name="impact_managing_internal_distractions" value="mild_impact"><label for="dsc_managing_internal_distractions_1" class="sr-only">Managing Internal Distractions: Mild Impact</label></td><td class="center"><input type="radio" id="dsc_managing_internal_distractions_2" name="impact_managing_internal_distractions" value="moderate_impact"><label for="dsc_managing_internal_distractions_2" class="sr-only">Managing Internal Distractions: Moderate Impact</label></td><td class="center"><input type="radio" id="dsc_managing_internal_distractions_3" name="impact_managing_internal_distractions" value="severe_impact"><label for="dsc_managing_internal_distractions_3" class="sr-only">Managing Internal Distractions: Severe Impact</label></td><td class="center"><input type="radio" id="dsc_managing_internal_distractions_4" name="impact_managing_internal_distractions" value="don_t_know"><label for="dsc_managing_internal_distractions_4" class="sr-only">Managing Internal Distractions: Don't Know</label></td></tr>
+          <tr><th scope="row">Managing External Distractions</th><td class="center"><input type="radio" id="dsc_managing_external_distractions_0" name="impact_managing_external_distractions" value="no_impact"><label for="dsc_managing_external_distractions_0" class="sr-only">Managing External Distractions: No Impact</label></td><td class="center"><input type="radio" id="dsc_managing_external_distractions_1" name="impact_managing_external_distractions" value="mild_impact"><label for="dsc_managing_external_distractions_1" class="sr-only">Managing External Distractions: Mild Impact</label></td><td class="center"><input type="radio" id="dsc_managing_external_distractions_2" name="impact_managing_external_distractions" value="moderate_impact"><label for="dsc_managing_external_distractions_2" class="sr-only">Managing External Distractions: Moderate Impact</label></td><td class="center"><input type="radio" id="dsc_managing_external_distractions_3" name="impact_managing_external_distractions" value="severe_impact"><label for="dsc_managing_external_distractions_3" class="sr-only">Managing External Distractions: Severe Impact</label></td><td class="center"><input type="radio" id="dsc_managing_external_distractions_4" name="impact_managing_external_distractions" value="don_t_know"><label for="dsc_managing_external_distractions_4" class="sr-only">Managing External Distractions: Don't Know</label></td></tr>
+          <tr><th scope="row">Participation in On-Campus Living</th><td class="center"><input type="radio" id="dsc_participation_in_on_campus_living_0" name="impact_participation_in_on_campus_living" value="no_impact"><label for="dsc_participation_in_on_campus_living_0" class="sr-only">Participation in On-Campus Living: No Impact</label></td><td class="center"><input type="radio" id="dsc_participation_in_on_campus_living_1" name="impact_participation_in_on_campus_living" value="mild_impact"><label for="dsc_participation_in_on_campus_living_1" class="sr-only">Participation in On-Campus Living: Mild Impact</label></td><td class="center"><input type="radio" id="dsc_participation_in_on_campus_living_2" name="impact_participation_in_on_campus_living" value="moderate_impact"><label for="dsc_participation_in_on_campus_living_2" class="sr-only">Participation in On-Campus Living: Moderate Impact</label></td><td class="center"><input type="radio" id="dsc_participation_in_on_campus_living_3" name="impact_participation_in_on_campus_living" value="severe_impact"><label for="dsc_participation_in_on_campus_living_3" class="sr-only">Participation in On-Campus Living: Severe Impact</label></td><td class="center"><input type="radio" id="dsc_participation_in_on_campus_living_4" name="impact_participation_in_on_campus_living" value="don_t_know"><label for="dsc_participation_in_on_campus_living_4" class="sr-only">Participation in On-Campus Living: Don't Know</label></td></tr>
+          <tr><th scope="row">Physical (walking, lifting, standing, sitting, etc.)</th><td class="center"><input type="radio" id="dsc_physical_walking_lifting_standing_sitting_etc_0" name="impact_physical_walking_lifting_standing_sitting_etc" value="no_impact"><label for="dsc_physical_walking_lifting_standing_sitting_etc_0" class="sr-only">Physical (walking, lifting, standing, sitting, etc.): No Impact</label></td><td class="center"><input type="radio" id="dsc_physical_walking_lifting_standing_sitting_etc_1" name="impact_physical_walking_lifting_standing_sitting_etc" value="mild_impact"><label for="dsc_physical_walking_lifting_standing_sitting_etc_1" class="sr-only">Physical (walking, lifting, standing, sitting, etc.): Mild Impact</label></td><td class="center"><input type="radio" id="dsc_physical_walking_lifting_standing_sitting_etc_2" name="impact_physical_walking_lifting_standing_sitting_etc" value="moderate_impact"><label for="dsc_physical_walking_lifting_standing_sitting_etc_2" class="sr-only">Physical (walking, lifting, standing, sitting, etc.): Moderate Impact</label></td><td class="center"><input type="radio" id="dsc_physical_walking_lifting_standing_sitting_etc_3" name="impact_physical_walking_lifting_standing_sitting_etc" value="severe_impact"><label for="dsc_physical_walking_lifting_standing_sitting_etc_3" class="sr-only">Physical (walking, lifting, standing, sitting, etc.): Severe Impact</label></td><td class="center"><input type="radio" id="dsc_physical_walking_lifting_standing_sitting_etc_4" name="impact_physical_walking_lifting_standing_sitting_etc" value="don_t_know"><label for="dsc_physical_walking_lifting_standing_sitting_etc_4" class="sr-only">Physical (walking, lifting, standing, sitting, etc.): Don't Know</label></td></tr>
+          <tr><th scope="row">Reading</th><td class="center"><input type="radio" id="dsc_reading_0" name="impact_reading" value="no_impact"><label for="dsc_reading_0" class="sr-only">Reading: No Impact</label></td><td class="center"><input type="radio" id="dsc_reading_1" name="impact_reading" value="mild_impact"><label for="dsc_reading_1" class="sr-only">Reading: Mild Impact</label></td><td class="center"><input type="radio" id="dsc_reading_2" name="impact_reading" value="moderate_impact"><label for="dsc_reading_2" class="sr-only">Reading: Moderate Impact</label></td><td class="center"><input type="radio" id="dsc_reading_3" name="impact_reading" value="severe_impact"><label for="dsc_reading_3" class="sr-only">Reading: Severe Impact</label></td><td class="center"><input type="radio" id="dsc_reading_4" name="impact_reading" value="don_t_know"><label for="dsc_reading_4" class="sr-only">Reading: Don't Know</label></td></tr>
+          <tr><th scope="row">Self-Care</th><td class="center"><input type="radio" id="dsc_self_care_0" name="impact_self_care" value="no_impact"><label for="dsc_self_care_0" class="sr-only">Self-Care: No Impact</label></td><td class="center"><input type="radio" id="dsc_self_care_1" name="impact_self_care" value="mild_impact"><label for="dsc_self_care_1" class="sr-only">Self-Care: Mild Impact</label></td><td class="center"><input type="radio" id="dsc_self_care_2" name="impact_self_care" value="moderate_impact"><label for="dsc_self_care_2" class="sr-only">Self-Care: Moderate Impact</label></td><td class="center"><input type="radio" id="dsc_self_care_3" name="impact_self_care" value="severe_impact"><label for="dsc_self_care_3" class="sr-only">Self-Care: Severe Impact</label></td><td class="center"><input type="radio" id="dsc_self_care_4" name="impact_self_care" value="don_t_know"><label for="dsc_self_care_4" class="sr-only">Self-Care: Don't Know</label></td></tr>
+          <tr><th scope="row">Sleeping</th><td class="center"><input type="radio" id="dsc_sleeping_0" name="impact_sleeping" value="no_impact"><label for="dsc_sleeping_0" class="sr-only">Sleeping: No Impact</label></td><td class="center"><input type="radio" id="dsc_sleeping_1" name="impact_sleeping" value="mild_impact"><label for="dsc_sleeping_1" class="sr-only">Sleeping: Mild Impact</label></td><td class="center"><input type="radio" id="dsc_sleeping_2" name="impact_sleeping" value="moderate_impact"><label for="dsc_sleeping_2" class="sr-only">Sleeping: Moderate Impact</label></td><td class="center"><input type="radio" id="dsc_sleeping_3" name="impact_sleeping" value="severe_impact"><label for="dsc_sleeping_3" class="sr-only">Sleeping: Severe Impact</label></td><td class="center"><input type="radio" id="dsc_sleeping_4" name="impact_sleeping" value="don_t_know"><label for="dsc_sleeping_4" class="sr-only">Sleeping: Don't Know</label></td></tr>
+          <tr><th scope="row">Social Interactions and Communication</th><td class="center"><input type="radio" id="dsc_social_interactions_and_communication_0" name="impact_social_interactions_and_communication" value="no_impact"><label for="dsc_social_interactions_and_communication_0" class="sr-only">Social Interactions and Communication: No Impact</label></td><td class="center"><input type="radio" id="dsc_social_interactions_and_communication_1" name="impact_social_interactions_and_communication" value="mild_impact"><label for="dsc_social_interactions_and_communication_1" class="sr-only">Social Interactions and Communication: Mild Impact</label></td><td class="center"><input type="radio" id="dsc_social_interactions_and_communication_2" name="impact_social_interactions_and_communication" value="moderate_impact"><label for="dsc_social_interactions_and_communication_2" class="sr-only">Social Interactions and Communication: Moderate Impact</label></td><td class="center"><input type="radio" id="dsc_social_interactions_and_communication_3" name="impact_social_interactions_and_communication" value="severe_impact"><label for="dsc_social_interactions_and_communication_3" class="sr-only">Social Interactions and Communication: Severe Impact</label></td><td class="center"><input type="radio" id="dsc_social_interactions_and_communication_4" name="impact_social_interactions_and_communication" value="don_t_know"><label for="dsc_social_interactions_and_communication_4" class="sr-only">Social Interactions and Communication: Don't Know</label></td></tr>
+          <tr><th scope="row">Stress Management</th><td class="center"><input type="radio" id="dsc_stress_management_0" name="impact_stress_management" value="no_impact"><label for="dsc_stress_management_0" class="sr-only">Stress Management: No Impact</label></td><td class="center"><input type="radio" id="dsc_stress_management_1" name="impact_stress_management" value="mild_impact"><label for="dsc_stress_management_1" class="sr-only">Stress Management: Mild Impact</label></td><td class="center"><input type="radio" id="dsc_stress_management_2" name="impact_stress_management" value="moderate_impact"><label for="dsc_stress_management_2" class="sr-only">Stress Management: Moderate Impact</label></td><td class="center"><input type="radio" id="dsc_stress_management_3" name="impact_stress_management" value="severe_impact"><label for="dsc_stress_management_3" class="sr-only">Stress Management: Severe Impact</label></td><td class="center"><input type="radio" id="dsc_stress_management_4" name="impact_stress_management" value="don_t_know"><label for="dsc_stress_management_4" class="sr-only">Stress Management: Don't Know</label></td></tr>
+          <tr><th scope="row">Time Management / Organization</th><td class="center"><input type="radio" id="dsc_time_management_organization_0" name="impact_time_management_organization" value="no_impact"><label for="dsc_time_management_organization_0" class="sr-only">Time Management / Organization: No Impact</label></td><td class="center"><input type="radio" id="dsc_time_management_organization_1" name="impact_time_management_organization" value="mild_impact"><label for="dsc_time_management_organization_1" class="sr-only">Time Management / Organization: Mild Impact</label></td><td class="center"><input type="radio" id="dsc_time_management_organization_2" name="impact_time_management_organization" value="moderate_impact"><label for="dsc_time_management_organization_2" class="sr-only">Time Management / Organization: Moderate Impact</label></td><td class="center"><input type="radio" id="dsc_time_management_organization_3" name="impact_time_management_organization" value="severe_impact"><label for="dsc_time_management_organization_3" class="sr-only">Time Management / Organization: Severe Impact</label></td><td class="center"><input type="radio" id="dsc_time_management_organization_4" name="impact_time_management_organization" value="don_t_know"><label for="dsc_time_management_organization_4" class="sr-only">Time Management / Organization: Don't Know</label></td></tr>
+          <tr><th scope="row">Timely Submission of Assignments</th><td class="center"><input type="radio" id="dsc_timely_submission_of_assignments_0" name="impact_timely_submission_of_assignments" value="no_impact"><label for="dsc_timely_submission_of_assignments_0" class="sr-only">Timely Submission of Assignments: No Impact</label></td><td class="center"><input type="radio" id="dsc_timely_submission_of_assignments_1" name="impact_timely_submission_of_assignments" value="mild_impact"><label for="dsc_timely_submission_of_assignments_1" class="sr-only">Timely Submission of Assignments: Mild Impact</label></td><td class="center"><input type="radio" id="dsc_timely_submission_of_assignments_2" name="impact_timely_submission_of_assignments" value="moderate_impact"><label for="dsc_timely_submission_of_assignments_2" class="sr-only">Timely Submission of Assignments: Moderate Impact</label></td><td class="center"><input type="radio" id="dsc_timely_submission_of_assignments_3" name="impact_timely_submission_of_assignments" value="severe_impact"><label for="dsc_timely_submission_of_assignments_3" class="sr-only">Timely Submission of Assignments: Severe Impact</label></td><td class="center"><input type="radio" id="dsc_timely_submission_of_assignments_4" name="impact_timely_submission_of_assignments" value="don_t_know"><label for="dsc_timely_submission_of_assignments_4" class="sr-only">Timely Submission of Assignments: Don't Know</label></td></tr>
+          <tr><th scope="row">Verbal Communication</th><td class="center"><input type="radio" id="dsc_verbal_communication_0" name="impact_verbal_communication" value="no_impact"><label for="dsc_verbal_communication_0" class="sr-only">Verbal Communication: No Impact</label></td><td class="center"><input type="radio" id="dsc_verbal_communication_1" name="impact_verbal_communication" value="mild_impact"><label for="dsc_verbal_communication_1" class="sr-only">Verbal Communication: Mild Impact</label></td><td class="center"><input type="radio" id="dsc_verbal_communication_2" name="impact_verbal_communication" value="moderate_impact"><label for="dsc_verbal_communication_2" class="sr-only">Verbal Communication: Moderate Impact</label></td><td class="center"><input type="radio" id="dsc_verbal_communication_3" name="impact_verbal_communication" value="severe_impact"><label for="dsc_verbal_communication_3" class="sr-only">Verbal Communication: Severe Impact</label></td><td class="center"><input type="radio" id="dsc_verbal_communication_4" name="impact_verbal_communication" value="don_t_know"><label for="dsc_verbal_communication_4" class="sr-only">Verbal Communication: Don't Know</label></td></tr>
+          <tr><th scope="row">Writing</th><td class="center"><input type="radio" id="dsc_writing_0" name="impact_writing" value="no_impact"><label for="dsc_writing_0" class="sr-only">Writing: No Impact</label></td><td class="center"><input type="radio" id="dsc_writing_1" name="impact_writing" value="mild_impact"><label for="dsc_writing_1" class="sr-only">Writing: Mild Impact</label></td><td class="center"><input type="radio" id="dsc_writing_2" name="impact_writing" value="moderate_impact"><label for="dsc_writing_2" class="sr-only">Writing: Moderate Impact</label></td><td class="center"><input type="radio" id="dsc_writing_3" name="impact_writing" value="severe_impact"><label for="dsc_writing_3" class="sr-only">Writing: Severe Impact</label></td><td class="center"><input type="radio" id="dsc_writing_4" name="impact_writing" value="don_t_know"><label for="dsc_writing_4" class="sr-only">Writing: Don't Know</label></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="field-row">
+      <label class="field-label" for="dsc_other_barriers">Other Barriers (list any other barriers not listed above and their functional impact)</label>
+      <textarea id="dsc_other_barriers" name="other_barriers" rows="3"></textarea>
+    </div>
+  </section>
+
+  <section id="narrative" aria-labelledby="narrative-h">
+    <h2 id="narrative-h">4. Presenting Concerns, Recommendations &amp; Provider Certification</h2>
+    <div class="field-row">
+      <label class="field-label" for="dsc_presenting">Presenting Concerns, Symptoms, Severity &amp; Medication Effects</label>
+      <span class="hint">Provide information regarding the student's current presenting concerns and current symptoms (academic and, if needed, housing), severity level (substantial, moderate, or mild), current treatment, expected prognosis, and any medication side effects impacting learning or campus experience.</span>
+      <textarea id="dsc_presenting" name="presenting_concerns" rows="5"></textarea>
+    </div>
+    <div class="field-row">
+      <label class="field-label" for="dsc_recommendations">Provider Recommendations</label>
+      <span class="hint">Provide any recommendations for academic and/or housing accommodations that you find appropriate based on the student's current disability-related barriers. Determination of reasonable academic or housing accommodations is based on the student's self-report, the disability representative professional's experience, and the documentation provided.</span>
+      <textarea id="dsc_recommendations" name="recommendations" rows="5"></textarea>
+    </div>
+
+    <fieldset>
+      <legend>Provider Certification &amp; Submission</legend>
+      <div class="field-grid">
+        <div class="field-row"><label class="field-label" for="dsc_signature">Provider Signature (Required)</label><input type="text" id="dsc_signature" name="provider_signature"></div>
+        <div class="field-row"><label class="field-label" for="dsc_sig_date">Date (Required)</label><input type="date" id="dsc_sig_date" name="signature_date"></div>
+      </div>
+    </fieldset>
+    <p><strong>Please return completed form to:</strong><br>
+    University of Southern Maine, Disability Services Center<br>
+    PO Box 9300, 242 Luther Bonney Hall, Portland, ME 04104<br>
+    Phone: <a href="tel:+12077804706">207-780-4706</a> | Fax: <a href="tel:+12077804403">207-780-4403</a> | Email: <a href="mailto:dsc-usm@maine.edu">dsc-usm@maine.edu</a></p>
+  </section>
+  </form>
 </main>
-
+<footer>
+  <p><strong>Unsigned Accessibility Working Draft:</strong> Rebuilt from the official USM Disability Services Center Provider Form (July 2023, <code>00_ORIGINAL_SOURCE.pdf</code>) for human assistive-technology review.</p>
+</footer>
 </body>
 </html>

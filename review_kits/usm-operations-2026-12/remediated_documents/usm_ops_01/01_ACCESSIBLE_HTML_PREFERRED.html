@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';">
 <title>University of Maine System Guidelines Regarding Service Animals</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
@@ -26,10 +28,13 @@
   ul, ol { padding-left: 1.35rem; }
   li { margin-bottom: 0.4rem; }
   @media print { body { padding: 0; margin: 0; max-width: none; } }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) { a:focus-visible { outline: 3px solid Highlight; } th, td { border: 1px solid CanvasText; } }
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 <header class="doc-header">
   <p class="kicker">University of Maine System &middot; Office of Human Resources &amp; Equal Opportunity &middot; OHR 5/12; Rev. 4/18 &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
   <h1>University of Maine System Guidelines Regarding Service Animals</h1>

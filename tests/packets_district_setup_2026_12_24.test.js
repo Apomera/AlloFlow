@@ -376,7 +376,7 @@ describe('5-Minute District Setup — Google Workspace $0/yr Deployment Helper (
       { orgsCsv, classesCsv, usersCsv, enrollmentsCsv },
       { pseudonymousOnly: true, salt: 'test-salt' }
     );
-    expect(parsedBundle.counts).toEqual({ schools: 1, classes: 2, students: 4 });
+    expect(parsedBundle.counts).toEqual({ schools: 1, classes: 3, students: 6 });
     expect(parsedBundle.roster.schools[0].id).toBe('sch_maple');
 
     // Formula-injection neutralization on adversarial district name
@@ -589,10 +589,12 @@ describe('5-Minute District Setup — Google Workspace $0/yr Deployment Helper (
     doc.getElementById('ds-gws-district-name').dispatchEvent(new win.Event('input'));
 
     const defBookmarks = JSON.parse(doc.getElementById('ds-chromebook-bookmarks-json').value);
-    expect(defBookmarks[0]).toEqual({ toplevel_name: 'Pinecrest USD Reading Packets' });
+    expect(defBookmarks[0]).toEqual({ toplevel_name: 'Pinecrest USD Reading & Math Packets' });
     const defUrls = defBookmarks.slice(1).map((b) => b.url);
     expect(defUrls).toEqual([
       'https://alloflow.dev/packets-pathway.html',
+      'https://alloflow.dev/packets-math-pathway.html',
+      'https://alloflow.dev/packets-my-progress.html',
       'https://alloflow.dev/packets-district-console.html',
       'https://alloflow.dev/packets-results.html',
       'https://alloflow.dev/packets.html',

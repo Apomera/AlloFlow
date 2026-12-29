@@ -472,7 +472,7 @@ describe('AlloFlow Remediation MCP Enhancements (2026-12-18)', () => {
     expect(srLines.some((l) => l.includes('[Math Formula /AF] x squared'))).toBe(true);
     const fullBa = BeforeAfter.generateBeforeAfterHtml({ title: 'Budget', remediatedHtml: srHtml });
     expect(fullBa).toContain('<meta name="robots" content="noindex, nofollow">');
-    expect(fullBa).toContain('1 Links');
+    expect(fullBa).toContain('1 Link');
 
     // 3. polishAccessibleHtml deterministically repairs unmarked RTL, duplicate IDs, plain-text contacts, and heading skips
     const rawHtml = `<!DOCTYPE html><html lang="en"><head><title>Notice</title></head><body><main>
@@ -860,12 +860,24 @@ describe('AlloFlow Remediation MCP Enhancements (2026-12-18)', () => {
       </tfoot>
     </table>`;
     const enriched = PdfCore.enrichComplexTableHeadersInHtml(complexTable);
-    // King's data cells should reference Enrollment + 2025/2026 + King, NOT "Middle Schools" as a column header
+    // Rowe (above "Middle Schools" panel banner) must NOT reference "Middle Schools";
+    // King (inside "Middle Schools" panel) DOES reference its row-group banner;
+    // District Summary in <tfoot> neither inherits "Middle Schools" nor leaks upward.
     const middleIdM = /<th\s+id="([^"]+)"[^>]*>Middle Schools<\/th>/.exec(enriched);
+    const tfootIdM = /<th\s+id="([^"]+)"[^>]*>District Summary<\/th>/.exec(enriched);
     expect(middleIdM).toBeTruthy();
+    expect(tfootIdM).toBeTruthy();
+    const roweRowM = /<tr><th[^>]*>Rowe<\/th>([\s\S]*?)<\/tr>/.exec(enriched);
     const kingRowM = /<tr><th[^>]*>King<\/th>([\s\S]*?)<\/tr>/.exec(enriched);
+    const tfootRowM = /<tfoot>[\s\S]*?(<tr>[\s\S]*?<\/tr>)[\s\S]*?<\/tfoot>/.exec(enriched);
+    expect(roweRowM).toBeTruthy();
     expect(kingRowM).toBeTruthy();
-    expect(kingRowM[1]).not.toContain(middleIdM[1]);
+    expect(tfootRowM).toBeTruthy();
+    expect(roweRowM[1]).not.toContain(middleIdM[1]);
+    expect(roweRowM[1]).not.toContain(tfootIdM[1]);
+    expect(kingRowM[1]).toContain(middleIdM[1]);
+    expect(kingRowM[1]).not.toContain(tfootIdM[1]);
+    expect(tfootRowM[1]).not.toContain(middleIdM[1]);
 
     // 2. extractAnchorTexts resolves aria-labelledby links
     const anchors = PdfCore.extractAnchorTexts(

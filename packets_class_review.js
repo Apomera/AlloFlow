@@ -519,8 +519,28 @@
       changes: changes.filter(settingChange)
         .map(c => ({ code: c.code, before: settings(c.before), after: settings(c.after) })) } };
   }
+  function buildConsoleHandoffPayload(group, sessions) {
+    const cleanStudents = Array.isArray(group && group.students)
+      ? group.students.map(s => ({
+        code: String((s && s.code) || '').trim().slice(0, 64),
+        profile: kit && typeof kit.resolve === 'function' ? kit.resolve(group, s) : (s && s.profile) || {}
+      })).filter(s => s.code)
+      : [];
+    const cleanSessions = Array.isArray(sessions)
+      ? sessions.filter(s => s && typeof s === 'object').slice(0, 500)
+      : [];
+    return {
+      kind: 'alloflow-packet-results-bundle',
+      version: 1,
+      source: 'packets-class-handoff',
+      className: String((group && (group.name || group.title)) || 'Classroom').trim().slice(0, 80),
+      exportedAt: new Date().toISOString(),
+      students: cleanStudents,
+      sessions: cleanSessions
+    };
+  }
   const api = { analyze, change, keep, settingChange, apply, settings, equal, practiceGroup, practiceItems, personalDraft, nextLesson, draftPlan,
-    criteria, differentList, mixedDraft, changedSelections };
+    criteria, differentList, mixedDraft, changedSelections, buildConsoleHandoffPayload };
   if (common) module.exports = api;
   else root.AlloPacketClassReview = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -51,10 +51,12 @@
 
   // Studio metadata matching packets_lesson_block.js STUDIO_CATALOG and packets_week_planner.js STUDIO_MAP.
   var STUDIO_INFO = {
-    phonics: { label: 'Phonics & Sounds Studio', href: 'packets-make.html#teach=1', supportsLearners: false, supportsWords: false, wordsParam: 'rehearse' },
+    phonics: { label: 'Phonics & Sounds Studio', href: 'packets-make.html#teach=1', supportsLearners: true, supportsWords: false, wordsParam: 'rehearse' },
     sound_check: { label: 'Sound Skills Check', href: 'packets-sound-check.html', supportsLearners: false, supportsWords: false },
     cat: { label: 'Word Reading Check', href: 'packets-cat.html', supportsLearners: false, supportsWords: false },
     maze: { label: 'Maze Reading', href: 'packets-maze.html', supportsLearners: false, supportsWords: false },
+    comprehension: { label: 'Guided Reading Comprehension', href: 'packets-comprehension.html', supportsLearners: false, supportsWords: false },
+    grammar: { label: 'Grammar & Academic Syntax', href: 'packets-grammar.html', supportsLearners: false, supportsWords: false },
     choice: { label: 'Choice, Sort & Write', href: 'packets-choice.html', supportsLearners: false, supportsWords: false },
     chain: { label: 'Word-Chain Studio', href: 'packets-chain-teach.html', supportsLearners: true, supportsWords: true },
     spelling: { label: 'Spelling & Dictation Studio', href: 'packets-spelling-teach.html', supportsLearners: true, supportsWords: true },
@@ -70,6 +72,10 @@
     number_line: { label: 'Open Number-Line & Integers Studio', href: 'packets-number-line-teach.html', supportsLearners: true, supportsWords: false, supportsProblems: true },
     word_problem: { label: 'Word-Problem Schema Studio', href: 'packets-word-problem-teach.html', supportsLearners: true, supportsWords: false, supportsProblems: true },
     fractions: { label: 'Fraction Comparison Studio', href: 'packets-fraction-teach.html', supportsLearners: true, supportsWords: false, supportsProblems: true },
+    coord: { label: 'Coordinate Plane & Linear Studio', href: 'packets-coord-teach.html', supportsLearners: true, supportsWords: false, supportsProblems: true },
+    ratio: { label: 'Ratios & Double Number Line Studio', href: 'packets-ratio-teach.html', supportsLearners: true, supportsWords: false, supportsProblems: true },
+    geom: { label: 'Geometry, Angles & Volume Studio', href: 'packets-geom-teach.html', supportsLearners: true, supportsWords: false, supportsProblems: true },
+    data: { label: 'Data, Statistics & Probability Studio', href: 'packets-data-teach.html', supportsLearners: true, supportsWords: false, supportsProblems: true },
     manipulatives: { label: 'Visual Math Manipulatives', href: 'packets-manipulatives.html', supportsLearners: false, supportsWords: false },
     visual_math: { label: 'Visual Math Lessons (20)', href: 'packets-math-routines.html', supportsLearners: true, supportsWords: false, supportsProblems: true },
     math_studio: { label: 'Math Intervention Studio', href: 'packets-math-studio.html', supportsLearners: true, supportsWords: false, supportsProblems: false },
@@ -282,7 +288,9 @@
         { minutes: 8, title: 'Visual Manipulatives Model', studio: 'manipulatives', note: 'See make-10 or equal-groups structure hands-on.' },
         { minutes: 6, title: '1-Minute Math Quick Check', studio: 'math_check', note: 'Track fluency progress on today’s set.' }
       ],
-      weekDays: ['math', 'manipulatives', 'math', 'math', 'math_check']
+      weekDays: ['math', 'manipulatives', 'math', 'math', 'math_check'],
+      studentPacketLink: { label: 'Make Math Fact Practice Packet', href: 'packets-math-practice.html' },
+      pathwayLink: { label: 'Open Guided Math Pathway', href: 'packets-math-pathway.html' }
     },
     {
       id: 'regrouping-place-value',
@@ -345,7 +353,10 @@
         { minutes: 4, title: 'Hands-On Fraction Bars', studio: 'manipulatives', note: 'Prove equivalence with movable bars.' },
         { minutes: 4, title: '1-Minute Math Quick Check', studio: 'math_check', note: 'Quick fluency wrap-up.' }
       ],
-      weekDays: ['fractions', 'manipulatives', 'number_line', 'fractions', 'block:fractions_mastery_20']
+      weekDays: ['fractions', 'manipulatives', 'number_line', 'fractions', 'block:fractions_mastery_20'],
+      liveStudioLinks: ['ratio'],
+      studentPacketLink: { label: 'Grades 6\u201312 Rational Operations Studio', href: 'packets-math-secondary.html#strand=rational_ops' },
+      pathwayLink: { label: 'Guided Math Pathway (Fractions)', href: 'packets-math-pathway.html#step=7' }
     },
     {
       id: 'number-line-integers',
@@ -366,7 +377,9 @@
         { minutes: 5, title: 'Hands-On Number-Line Transfer', studio: 'manipulatives', note: 'Test two problems with student-drawn arcs.' },
         { minutes: 4, title: '1-Minute Math Quick Check', studio: 'math_check', note: 'Quick check on core add/sub fluency.' }
       ],
-      weekDays: ['number_line', 'manipulatives', 'number_line', 'math', 'math_check']
+      weekDays: ['number_line', 'manipulatives', 'number_line', 'math', 'math_check'],
+      studentPacketLink: { label: 'Grades 6\u201312 Rational Operations Practice', href: 'packets-math-secondary.html#strand=rational_ops' },
+      pathwayLink: { label: 'Guided Math Pathway (Integers)', href: 'packets-math-pathway.html#step=11' }
     },
     {
       id: 'clocks-elapsed-time',
@@ -429,7 +442,56 @@
         { minutes: 4, title: 'Interactive Balance Scale Practice', studio: 'manipulatives', note: 'Students balance one target equation hands-on.' },
         { minutes: 4, title: 'Signed Check on Number Line', studio: 'number_line', note: 'Double-check negative solution steps visually.' }
       ],
-      weekDays: ['balance', 'manipulatives', 'number_line', 'balance', 'block:algebra_balance_20']
+      weekDays: ['balance', 'manipulatives', 'number_line', 'balance', 'block:algebra_balance_20'],
+      liveStudioLinks: ['ratio', 'coord'],
+      studentPacketLink: { label: 'Grades 6\u201312 Proportions & Algebra Practice', href: 'packets-math-secondary.html#strand=proportions_algebra' },
+      pathwayLink: { label: 'Grades 6\u201312 3-Strand Math Placement Check', href: 'packets-math-placement.html' }
+    },
+    {
+      id: 'ratios-proportions',
+      areaId: 'math',
+      label: 'Adds instead of scaling ratios, or loses track of unit rates and percents (Grades 6\u201312)',
+      shortName: 'Ratios & Proportions',
+      groupLabel: 'Triage \u00b7 Ratios & Proportions',
+      why: 'Aligned double number lines make multiplicative scaling and unit-rate hops visible so students stop adding the same constant to both quantities.',
+      contrastTip: 'Show scaling 2:3 by \u00d73 to get 6:9 on a double number line directly beside the additive trap (+4 to both -> 6:7) and ask which keeps the rate constant.',
+      suggestedWords: [],
+      quick10: [
+        { minutes: 6, title: 'Ratios & Double Number Line Model', studio: 'ratio', note: 'Anchor 0:0, find the unit rate (per 1), and scale both lines together.' },
+        { minutes: 4, title: '6\u201312 Proportions Practice', studio: 'math_secondary', note: 'Complete 2 parallel unit-rate or percent items.' }
+      ],
+      block20: [
+        { minutes: 8, title: 'Ratios & Double Number Line Model', studio: 'ratio', note: 'Model equivalent ratio jumps, unit rate, and percent benchmarks on aligned lines.' },
+        { minutes: 6, title: 'Visual Math Proportion Model', studio: 'visual_math', note: 'Connect double number lines to ratio tables and equations.' },
+        { minutes: 6, title: '6\u201312 Proportions Transfer Check', studio: 'math_secondary', note: 'Assign Bridge or Builder proportion items independently.' }
+      ],
+      weekDays: ['ratio', 'visual_math', 'ratio', 'math_secondary', 'math_check'],
+      liveStudioLinks: ['ratio', 'fractions', 'balance'],
+      studentPacketLink: { label: 'Grades 6\u201312 Proportions & Algebra Practice', href: 'packets-math-secondary.html#strand=proportions_algebra' },
+      pathwayLink: { label: 'Guided Math Pathway (Step 14 \u00b7 Ratios)', href: 'packets-math-pathway.html#step=14' }
+    },
+    {
+      id: 'secondary-geometry-data',
+      areaId: 'math',
+      label: 'Inverts slope (run/rise), swaps area vs. perimeter, or misses coordinate/data steps (Grades 6\u201312)',
+      shortName: 'Slope, Geometry & Data (6\u201312)',
+      groupLabel: 'Triage \u00b7 6\u201312 Geometry & Data',
+      why: 'Pairing visual slope triangles, labeled coordinate quadrants, and ordered dot/box plots locks formulas to meaning before symbolic practice.',
+      contrastTip: 'Sketch a rise-over-run staircase triangle (vertical rise \u0394y first, horizontal run \u0394x second) beside an inverted run/rise non-example, or contrast tiles covering inside area vs. fence lengths around perimeter.',
+      suggestedWords: [],
+      quick10: [
+        { minutes: 6, title: 'Coordinate Plane & Slope Studio', studio: 'coord', note: 'Model rise-over-run slope triangles and quadrant coordinates live on screen.' },
+        { minutes: 4, title: 'Geometry, Angles & Volume Studio', studio: 'geom', note: 'Contrast inside area vs. perimeter or angle/volume formulas visually.' }
+      ],
+      block20: [
+        { minutes: 7, title: 'Coordinate Plane & Slope Studio', studio: 'coord', note: 'Plot points, trace rise/run triangles, and connect linear rate to y = mx + b.' },
+        { minutes: 7, title: 'Geometry, Angles & Volume Studio', studio: 'geom', note: 'Model area, perimeter, right triangles, and 3D volume step by step.' },
+        { minutes: 6, title: '6\u201312 Geometry & Data Practice', studio: 'math_secondary', note: 'Assign Bridge or Core Builder parallel practice with Hint Ladder on.' }
+      ],
+      weekDays: ['coord', 'geom', 'data', 'math_secondary', 'math_studio'],
+      liveStudioLinks: ['coord', 'geom', 'data'],
+      studentPacketLink: { label: 'Open Grades 6\u201312 Geometry & Data Studio', href: 'packets-math-secondary.html#strand=geometry' },
+      pathwayLink: { label: 'Grades 6\u201312 3-Strand Math Placement Check', href: 'packets-math-placement.html' }
     }
   ];
 
@@ -475,7 +537,26 @@
   ACTIVITY_TO_TRIAGE.spelling_bee = { areaId: 'reading-phonics', signalId: 'encoding-dictation', intensityId: 'block-20' };
   ACTIVITY_TO_TRIAGE.orthography = { areaId: 'reading-phonics', signalId: 'encoding-dictation', intensityId: 'block-20' };
   ACTIVITY_TO_TRIAGE.syllable_blending = { areaId: 'reading-phonics', signalId: 'big-words', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.heart_words = { areaId: 'reading-phonics', signalId: 'single-sound-swap', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.heart_words_items = { areaId: 'reading-phonics', signalId: 'single-sound-swap', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.word_chain = { areaId: 'reading-phonics', signalId: 'single-sound-swap', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.word_chain_items = { areaId: 'reading-phonics', signalId: 'single-sound-swap', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.sound_box_dictation = { areaId: 'reading-phonics', signalId: 'encoding-dictation', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.sound_box_dictation_items = { areaId: 'reading-phonics', signalId: 'encoding-dictation', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.contrast_warmup = { areaId: 'reading-phonics', signalId: 'sound-blending', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.decodable_transfer = { areaId: 'fluency-comp', signalId: 'choppy-reading', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.decodable_minibook = { areaId: 'fluency-comp', signalId: 'choppy-reading', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.cognate_match = { areaId: 'vocab-writing', signalId: 'word-meaning', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.cognate_match_items = { areaId: 'vocab-writing', signalId: 'word-meaning', intensityId: 'block-20' };
   ACTIVITY_TO_TRIAGE.vocab_meaning = { areaId: 'vocab-writing', signalId: 'word-meaning', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.vocab_word = { areaId: 'vocab-writing', signalId: 'word-meaning', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.vocab_blank = { areaId: 'vocab-writing', signalId: 'word-meaning', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.vocab_picture = { areaId: 'vocab-writing', signalId: 'word-meaning', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.vocab_picture_word = { areaId: 'vocab-writing', signalId: 'word-meaning', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.vocab_example_sort = { areaId: 'vocab-writing', signalId: 'word-meaning', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.vocab_context_clue = { areaId: 'vocab-writing', signalId: 'word-meaning', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.vocab_word_parts = { areaId: 'reading-phonics', signalId: 'big-words', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.vocab_own_it = { areaId: 'vocab-writing', signalId: 'short-sentences', intensityId: 'block-20' };
   ACTIVITY_TO_TRIAGE.tiered_writing = { areaId: 'vocab-writing', signalId: 'short-sentences', intensityId: 'block-20' };
   ACTIVITY_TO_TRIAGE.read_along = { areaId: 'fluency-comp', signalId: 'choppy-reading', intensityId: 'block-20' };
   ACTIVITY_TO_TRIAGE.maze = { areaId: 'fluency-comp', signalId: 'comprehension-drift', intensityId: 'block-20' };
@@ -505,8 +586,120 @@
   ACTIVITY_TO_TRIAGE.hs_math_placement = { areaId: 'math', signalId: 'equations-balance', intensityId: 'block-20' };
   ACTIVITY_TO_TRIAGE.math_sec_rational = { areaId: 'math', signalId: 'number-line-integers', intensityId: 'block-20' };
   ACTIVITY_TO_TRIAGE.math_sec_algebra = { areaId: 'math', signalId: 'equations-balance', intensityId: 'block-20' };
-  ACTIVITY_TO_TRIAGE.math_sec_geometry = { areaId: 'math', signalId: 'multi-digit-multiply', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.math_sec_geometry = { areaId: 'math', signalId: 'secondary-geometry-data', intensityId: 'block-20' };
   ACTIVITY_TO_TRIAGE.math_secondary = { areaId: 'math', signalId: 'equations-balance', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.coord_teach = { areaId: 'math', signalId: 'secondary-geometry-data', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.ratio_teach = { areaId: 'math', signalId: 'ratios-proportions', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.geom_teach = { areaId: 'math', signalId: 'secondary-geometry-data', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.data_teach = { areaId: 'math', signalId: 'secondary-geometry-data', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.ratio = { areaId: 'math', signalId: 'ratios-proportions', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.coord = { areaId: 'math', signalId: 'secondary-geometry-data', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.geom = { areaId: 'math', signalId: 'secondary-geometry-data', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.data = { areaId: 'math', signalId: 'secondary-geometry-data', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.sentence_teach = { areaId: 'vocab-writing', signalId: 'short-sentences', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.spelling_teach = { areaId: 'reading-phonics', signalId: 'encoding-dictation', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.chain_teach = { areaId: 'reading-phonics', signalId: 'single-sound-swap', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.vocab_teach = { areaId: 'vocab-writing', signalId: 'word-meaning', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.fluency_teach = { areaId: 'fluency-comp', signalId: 'choppy-reading', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.morphology_teach = { areaId: 'reading-phonics', signalId: 'big-words', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.comp_model = { areaId: 'fluency-comp', signalId: 'comprehension-drift', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.comp_evidence_click = { areaId: 'fluency-comp', signalId: 'comprehension-drift', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.comp_passage_item = { areaId: 'fluency-comp', signalId: 'comprehension-drift', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.comp_organizer = { areaId: 'fluency-comp', signalId: 'comprehension-drift', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.comp_reflect = { areaId: 'fluency-comp', signalId: 'comprehension-drift', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.comprehension = { areaId: 'fluency-comp', signalId: 'comprehension-drift', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.comprehension_items = { areaId: 'fluency-comp', signalId: 'comprehension-drift', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.gram_spot = { areaId: 'vocab-writing', signalId: 'short-sentences', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.gram_clause_build = { areaId: 'vocab-writing', signalId: 'short-sentences', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.gram_sort = { areaId: 'vocab-writing', signalId: 'short-sentences', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.gram_paragraph_edit = { areaId: 'vocab-writing', signalId: 'short-sentences', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.gram_clause_tag = { areaId: 'vocab-writing', signalId: 'short-sentences', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.gram_choice = { areaId: 'vocab-writing', signalId: 'short-sentences', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.gram_model = { areaId: 'vocab-writing', signalId: 'short-sentences', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.grammar = { areaId: 'vocab-writing', signalId: 'short-sentences', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.grammar_items = { areaId: 'vocab-writing', signalId: 'short-sentences', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.morph_model = { areaId: 'reading-phonics', signalId: 'big-words', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.morph_peel = { areaId: 'reading-phonics', signalId: 'big-words', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.morph_meaning = { areaId: 'reading-phonics', signalId: 'big-words', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.morph_build = { areaId: 'reading-phonics', signalId: 'big-words', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.morph_context = { areaId: 'reading-phonics', signalId: 'big-words', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.morph_syllable_sort = { areaId: 'reading-phonics', signalId: 'big-words', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.morphology = { areaId: 'reading-phonics', signalId: 'big-words', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.morphology_items = { areaId: 'reading-phonics', signalId: 'big-words', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.hs_placement_item = { areaId: 'reading-phonics', signalId: 'big-words', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.hs_placement_summary = { areaId: 'reading-phonics', signalId: 'big-words', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.hs_reading_placement = { areaId: 'reading-phonics', signalId: 'big-words', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.pathway_step = { areaId: 'reading-phonics', signalId: 'single-sound-swap', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.pathway_needs_teacher = { areaId: 'reading-phonics', signalId: 'single-sound-swap', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.guided_math_pathway = { areaId: 'math', signalId: 'regrouping-place-value', intensityId: 'block-20' };
+
+  var SIGNAL_GUIDED_PATHWAY = {
+    'sound-blending': { studio: 'reading_pathway', step: 1 },
+    'single-sound-swap': { studio: 'reading_pathway', step: 4 },
+    'encoding-dictation': { studio: 'reading_pathway', step: 5 },
+    'big-words': { studio: 'reading_pathway', step: 9 },
+    'choppy-reading': { studio: 'reading_pathway', step: 8 },
+    'comprehension-drift': { studio: 'reading_pathway', step: 14 },
+    'word-meaning': { studio: 'reading_pathway', step: 11 },
+    'short-sentences': { studio: 'reading_pathway', step: 12 },
+    'math-facts-slow': { studio: 'math_pathway', step: 1 },
+    'regrouping-place-value': { studio: 'math_pathway', step: 2 },
+    'multi-digit-multiply': { studio: 'math_pathway', step: 5 },
+    'fractions-compare': { studio: 'math_pathway', step: 7 },
+    'number-line-integers': { studio: 'math_pathway', step: 3 },
+    'clocks-elapsed-time': { studio: 'math_pathway', step: 9 },
+    'word-problems-schemas': { studio: 'math_pathway', step: 6 },
+    'equations-balance': { studio: 'math_pathway', step: 10 },
+    'ratios-proportions': { studio: 'math_pathway', step: 14 },
+    'secondary-geometry-data': { studio: 'math_pathway', step: 15 }
+  };
+
+  function resolveReadingSignalFromContext(opts) {
+    var o = opts || {};
+    var hint = [cleanStr(o.topic || o.skillId || '', 80), cleanStr(o.strand || '', 60), cleanStr(o.studio || '', 60)].filter(Boolean).join(' ').toLowerCase();
+    var step = Number(o.step);
+    if (/spell|dictat|encod|elkonin|orthog/.test(hint)) return { areaId: 'reading-phonics', signalId: 'encoding-dictation' };
+    if (/morph|prefix|suffix|root|multisyllab/.test(hint)) return { areaId: 'reading-phonics', signalId: 'big-words' };
+    if (/fluen|wcpm|oral|prosod|echo/.test(hint)) return { areaId: 'fluency-comp', signalId: 'choppy-reading' };
+    if (/comp|main.?idea|infer|evidenc|claim|argument/.test(hint)) return { areaId: 'fluency-comp', signalId: 'comprehension-drift' };
+    if (/vocab|meaning|context.?clue/.test(hint)) return { areaId: 'vocab-writing', signalId: 'word-meaning' };
+    if (/gramm|syntax|sentenc|clause|conjunct/.test(hint)) return { areaId: 'vocab-writing', signalId: 'short-sentences' };
+    if (/phonem|blend|segment|rhyme|letter.?sound|initial/.test(hint)) return { areaId: 'reading-phonics', signalId: 'sound-blending' };
+    if (Number.isInteger(step) && step >= 1 && step <= 16) {
+      if (step <= 2) return { areaId: 'reading-phonics', signalId: 'sound-blending' };
+      if (step <= 7) return { areaId: 'reading-phonics', signalId: 'single-sound-swap' };
+      if (step === 8) return { areaId: 'reading-phonics', signalId: 'encoding-dictation' };
+      if (step <= 10 || step === 13) return { areaId: 'reading-phonics', signalId: 'big-words' };
+      if (step === 11) return { areaId: 'vocab-writing', signalId: 'word-meaning' };
+      if (step === 12 || step === 15) return { areaId: 'vocab-writing', signalId: 'short-sentences' };
+      return { areaId: 'fluency-comp', signalId: 'comprehension-drift' };
+    }
+    return null;
+  }
+
+  function buildGuidedPathwayLink(signalId, learners) {
+    var cfg = Object.prototype.hasOwnProperty.call(SIGNAL_GUIDED_PATHWAY, signalId) ? SIGNAL_GUIDED_PATHWAY[signalId] : null;
+    if (!cfg) return null;
+    var info = STUDIO_INFO[cfg.studio];
+    if (!info) return null;
+    var isMath = cfg.studio === 'math_pathway';
+    var list = Array.isArray(learners) ? learners : [];
+    var hash;
+    if (list.length > 1) {
+      var rosterVal = list.map(function (c) { return encodeURIComponent(c) + ':' + cfg.step; }).join(',');
+      hash = 'zen=1&' + (isMath ? 'kiosk' : 'roster') + '=' + rosterVal;
+    } else if (list.length === 1) {
+      hash = 'step=' + cfg.step + '&student=' + encodeURIComponent(list[0]) + '&zen=1';
+    } else {
+      hash = 'step=' + cfg.step + '&zen=1';
+    }
+    return {
+      studio: cfg.studio,
+      step: cfg.step,
+      label: 'Launch ' + info.label + ' (Step ' + cfg.step + ')',
+      href: info.href + '#' + hash
+    };
+  }
 
   function resolveMathSignalFromContext(activityKey, opts) {
     var o = opts || {};
@@ -514,6 +707,12 @@
     var matKind = cleanStr(o.matKind || '', 48).toLowerCase();
     var topic = cleanStr(o.topic || o.skillId || o.strand || o.studio || '', 80).toLowerCase();
     var hint = [form, matKind, topic].filter(Boolean).join(' ');
+    if (/ms_geo|geometry_data|geometry|geom|slope|pythag|coordinate|coord|volume|angle|trig|median|iqr|data.?plot/.test(hint)) {
+      return 'secondary-geometry-data';
+    }
+    if (/ratio|proportion|unit.?rate|double.?number|percent|pct_base/.test(hint)) {
+      return 'ratios-proportions';
+    }
     if (form === 'wordprob-teach' || form === 'wp-practice' || matKind === 'word_problem' || /word.?prob|schema|story|bar.?model|tape/.test(hint)) {
       return 'word-problems-schemas';
     }
@@ -523,7 +722,7 @@
     if (form === 'pv-practice' || form === 'place-value-studio' || matKind === 'place_value' || matKind === 'digit_columns' || /place.?val|base.?ten|regroup|borrow|carry|column/.test(hint)) {
       return 'regrouping-place-value';
     }
-    if (form === 'am-practice' || form === 'area-model-studio' || matKind === 'area_model' || matKind === 'equal_groups' || /area.?model|partial.?prod|multi.?digit|equal.?group|array|ms_geo/.test(hint)) {
+    if (form === 'am-practice' || form === 'area-model-studio' || matKind === 'area_model' || matKind === 'equal_groups' || /area.?model|partial.?prod|multi.?digit|equal.?group|array/.test(hint)) {
       return 'multi-digit-multiply';
     }
     if (form === 'tm-practice' || form === 'time-studio' || /clock|elapsed|time/.test(hint)) {
@@ -537,6 +736,18 @@
     }
     if (matKind === 'ten_frame' || /fact|ten.?frame|make.?10|double|subit/.test(hint)) {
       return 'math-facts-slow';
+    }
+    var step = Number(o.step);
+    if (Number.isInteger(step) && step >= 1 && step <= 17) {
+      if (step === 1) return 'math-facts-slow';
+      if (step === 2 || step === 4) return 'regrouping-place-value';
+      if (step === 3 || step === 11) return 'number-line-integers';
+      if (step === 5 || step === 6 || step === 12) return 'multi-digit-multiply';
+      if (step === 7 || step === 8) return 'fractions-compare';
+      if (step === 9) return 'clocks-elapsed-time';
+      if (step === 10 || step === 13) return 'equations-balance';
+      if (step === 14) return 'ratios-proportions';
+      return 'secondary-geometry-data';
     }
     return '';
   }
@@ -589,14 +800,27 @@
 
   function recommendFromActivity(activityId, opts) {
     var key = String(activityId || '').trim().toLowerCase();
-    if (!key || !Object.prototype.hasOwnProperty.call(ACTIVITY_TO_TRIAGE, key)) return null;
-    var entry = ACTIVITY_TO_TRIAGE[key];
+    if (!key) return null;
+    var entry = Object.prototype.hasOwnProperty.call(ACTIVITY_TO_TRIAGE, key) ? ACTIVITY_TO_TRIAGE[key] : null;
+    if (!entry) {
+      if (key.indexOf('comp_') === 0) entry = { areaId: 'fluency-comp', signalId: 'comprehension-drift', intensityId: 'block-20' };
+      else if (key.indexOf('gram_') === 0) entry = { areaId: 'vocab-writing', signalId: 'short-sentences', intensityId: 'block-20' };
+      else if (key.indexOf('morph_') === 0) entry = { areaId: 'reading-phonics', signalId: 'big-words', intensityId: 'block-20' };
+      else if (key.indexOf('hs_placement_') === 0) entry = { areaId: 'reading-phonics', signalId: 'big-words', intensityId: 'block-20' };
+    }
+    if (!entry) return null;
     var o = opts || {};
     var areaId = entry.areaId;
     var signalId = entry.signalId;
-    if (areaId === 'math' && (key === 'math_studio_worksheet' || key === 'math_visual_routine' || key === 'math_visual_practice' || key === 'math_placement_item' || key === 'math_placement_summary' || key === 'hs_math_placement' || key === 'math_secondary' || key === 'math_sec_rational' || key === 'math_sec_algebra' || key === 'math_sec_geometry')) {
+    if (areaId === 'math' && (key === 'guided_math_pathway' || key === 'math_studio_worksheet' || key === 'math_visual_routine' || key === 'math_visual_practice' || key === 'math_placement_item' || key === 'math_placement_summary' || key === 'hs_math_placement' || key === 'math_secondary' || key === 'math_sec_rational' || key === 'math_sec_algebra' || key === 'math_sec_geometry')) {
       var specific = resolveMathSignalFromContext(key, o);
       if (specific) signalId = specific;
+    } else if (key === 'pathway_step' || key === 'pathway_needs_teacher' || key === 'hs_reading_placement' || key.indexOf('hs_placement_') === 0) {
+      var readMatch = resolveReadingSignalFromContext(o);
+      if (readMatch) {
+        areaId = readMatch.areaId;
+        signalId = readMatch.signalId;
+      }
     }
     var inten = getIntensity(o.intensityId) ? o.intensityId : entry.intensityId;
     var learners = parseLearners(o.learners);
@@ -658,9 +882,10 @@
     return '<!doctype html>\n<html lang="en">\n<head>\n'
       + '<meta charset="utf-8">\n'
       + '<meta http-equiv="Content-Security-Policy" content="' + csp + '">\n'
-      + '<title>AlloFlow Packets — Intervention Decision-Tree &amp; DI Contrast Desk Card</title>\n'
+      + '<meta name="referrer" content="no-referrer">\n'
+      + '<title>AlloFlow — Intervention Decision-Tree &amp; DI Contrast Desk Card</title>\n'
       + '<style>' + css + '</style>\n</head>\n<body>\n'
-      + '<header><h1>AlloFlow Packets — Intervention Decision-Tree &amp; DI Contrast Desk Card</h1>'
+      + '<header><h1>AlloFlow — Intervention Decision-Tree &amp; DI Contrast Desk Card</h1>'
       + '<p class="scope">' + escHtml(SCOPE_NOTE) + '</p></header>\n'
       + '<div class="grid">' + sections + '</div>\n'
       + '<footer><span>Zero AI · Zero accounts · Code names only · Print landscape on 1 sheet</span>'
@@ -733,6 +958,9 @@
     if (info.rosterKiosk && learners.length) {
       parts.push('roster=' + encodeURIComponent(learners.join(',')));
     }
+    if (info.wordsParam && words.length) {
+      parts.push(info.wordsParam + '=' + encodeURIComponent(words.slice(0, 12).join(',')));
+    }
     if (info.supportsLearners && learners.length) {
       parts.push('learners=' + encodeURIComponent(learners.join(',')));
     }
@@ -741,9 +969,6 @@
     }
     if (info.supportsProblems && Array.isArray(problems) && problems.length) {
       parts.push('problems=' + encodeURIComponent(problems.slice(0, 12).join('\n')));
-    }
-    if (info.wordsParam && words.length) {
-      parts.push(info.wordsParam + '=' + encodeURIComponent(words.slice(0, 12).join(',')));
     }
     var sep = info.href.indexOf('#') >= 0 ? '&' : '#';
     return {
@@ -797,6 +1022,10 @@
       weekDays: signal.weekDays.slice(0, 5),
       suggestedWords: signal.suggestedWords.slice(),
       firstStudio: firstStudio,
+      liveStudioLinks: Array.isArray(signal.liveStudioLinks)
+        ? signal.liveStudioLinks.map(function (sk) { return buildStudioHref(sk, learners, effectiveWords, problems); })
+        : [],
+      guidedPathwayLink: buildGuidedPathwayLink(signal.id, learners),
       studentPacketLink: signal.studentPacketLink ? { label: signal.studentPacketLink.label, href: signal.studentPacketLink.href } : null,
       pathwayLink: signal.pathwayLink ? { label: signal.pathwayLink.label, href: signal.pathwayLink.href } : null
     };
@@ -870,7 +1099,7 @@
       var url = win.URL.createObjectURL(blob);
       var a = doc.createElement('a');
       a.href = url;
-      a.download = 'AlloFlow-Packets-Decision-Tree-Desk-Card.html';
+      a.download = 'AlloFlow-Decision-Tree-Desk-Card.html';
       var okDl = false;
       try {
         doc.body.appendChild(a);
@@ -1157,6 +1386,41 @@
         openStep1.addEventListener('focus', refreshStep1Href);
         ctaRow.appendChild(openStep1);
 
+        if (rec.guidedPathwayLink && rec.guidedPathwayLink.href) {
+          var gpLink = doc.createElement('a');
+          gpLink.className = 'btn';
+          gpLink.setAttribute('data-tr-action', 'open-guided-pathway');
+          gpLink.target = '_blank';
+          gpLink.rel = 'noopener noreferrer';
+          gpLink.href = rec.guidedPathwayLink.href;
+          gpLink.textContent = rec.guidedPathwayLink.label;
+          function refreshGuidedHref() {
+            var fresh = recommendPathway(state.areaId, state.signalId, state.intensityId, {
+              learners: liveLearners(),
+              words: liveWords()
+            });
+            if (fresh.guidedPathwayLink && fresh.guidedPathwayLink.href) {
+              gpLink.href = fresh.guidedPathwayLink.href;
+            }
+          }
+          gpLink.addEventListener('click', refreshGuidedHref);
+          gpLink.addEventListener('focus', refreshGuidedHref);
+          ctaRow.appendChild(gpLink);
+        }
+
+        if (Array.isArray(rec.liveStudioLinks) && rec.liveStudioLinks.length) {
+          rec.liveStudioLinks.forEach(function (ls) {
+            if (!ls || !ls.href) return;
+            var lsLink = doc.createElement('a');
+            lsLink.className = 'btn btn-small';
+            lsLink.setAttribute('data-tr-live-studio', ls.key || '');
+            lsLink.target = '_blank';
+            lsLink.rel = 'noopener noreferrer';
+            lsLink.href = ls.href;
+            lsLink.textContent = 'Open ' + ls.label;
+            ctaRow.appendChild(lsLink);
+          });
+        }
         if (rec.studentPacketLink && rec.studentPacketLink.href) {
           var pktLink = doc.createElement('a');
           pktLink.className = 'btn';
@@ -1202,15 +1466,36 @@
     };
   }
 
+  function studioForMathDiag(diagCode) {
+    var c = String(diagCode || '').trim().toLowerCase();
+    var key = 'math_secondary';
+    if (c === 'diag_slope_inverted_run_rise' || c === 'diag_slope_run_over_rise' || c === 'diag_slope_invert' || c === 'diag_coord_live_reteach') key = 'coord';
+    else if (c === 'diag_ratio_scale' || c === 'diag_ratio_add' || c === 'diag_pct_base' || c === 'diag_ratio_live_reteach') key = 'ratio';
+    else if (c === 'diag_area_perimeter_swap' || c === 'diag_geom_area_perim' || c === 'diag_geom_live_reteach') key = 'geom';
+    else if (c === 'diag_median_unsorted' || c === 'diag_data_measure' || c === 'diag_data_live_reteach') key = 'data';
+    else if (c === 'diag_one_side_only' || c === 'diag_wrong_inverse' || c === 'diag_eq_inverse' || c === 'diag_distribute_second_term' || c === 'diag_inequality_flip_sign' || c === 'diag_balance_live_reteach') key = 'balance';
+    else if (c === 'diag_sign_error' || c === 'diag_wrong_direction' || c === 'diag_tick_count' || c === 'diag_lost_jump_part' || c === 'diag_number_line_live_reteach') key = 'number_line';
+    else if (c === 'diag_frac_add_den' || c === 'diag_whole_num_bias' || c === 'diag_additive_equiv' || c === 'diag_fraction_live_reteach') key = 'fractions';
+    else if (c === 'diag_decimal_place' || c === 'diag_regroup_carry' || c === 'diag_regroup_borrow' || c === 'diag_regroup_trade' || c === 'diag_place_value_live_reteach') key = 'place_value';
+    else if (c === 'diag_area_partial' || c === 'diag_tens_zero' || c === 'diag_missed_box' || c === 'diag_like_terms' || c === 'diag_area_model_live_reteach') key = 'area_model';
+    else if (c === 'diag_clock_ampm' || c === 'diag_clock_drift' || c === 'diag_clock_hand_swap' || c === 'diag_clock_numeral_min' || c === 'diag_time_live_reteach') key = 'time';
+    else if (c === 'diag_keyword_trap' || c === 'diag_wrong_quantity') key = 'word_problem';
+    else if (c === 'diag_group_count' || c === 'diag_zero_rule' || c === 'diag_add_not_mul') key = 'math';
+    var info = Object.prototype.hasOwnProperty.call(STUDIO_INFO, key) ? STUDIO_INFO[key] : STUDIO_INFO.math_secondary;
+    return Object.assign({ key: key }, info);
+  }
+
   var api = {
     SCOPE_NOTE: SCOPE_NOTE,
     AREAS: AREAS,
     SIGNALS: SIGNALS,
     INTENSITIES: INTENSITIES,
     STUDIO_INFO: STUDIO_INFO,
+    ACTIVITY_TO_TRIAGE: ACTIVITY_TO_TRIAGE,
     getSignalsForArea: getSignalsForArea,
     parseTriageHash: parseTriageHash,
     recommendFromActivity: recommendFromActivity,
+    studioForMathDiag: studioForMathDiag,
     buildTriageReferenceCardHtml: buildTriageReferenceCardHtml,
     recommendPathway: recommendPathway,
     mountTriageTree: mountTriageTree

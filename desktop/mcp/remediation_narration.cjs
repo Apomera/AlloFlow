@@ -561,7 +561,7 @@ async function preflight(o) {
           html: bytes.toString('utf8'),
           mode: o.mode || 'accessible',
           language: Planner.normalizeLanguage(o.language),
-          labels: Planner.LABELS,
+          labels: Planner.ALL_LABELS || Planner.LABELS,
           repeatTableHeaders: Boolean(o.repeatTableHeaders || o.announceTableHeaders),
           assetsRoot: o.assetsRoot,
         });
@@ -617,7 +617,7 @@ async function preflight(o) {
       if(o.signal?.aborted)throw Error('Narration cancelled');
       try {
         const bytes=typeof o.readSource==='function'?o.readSource(file):readRegularBounded(file,MAX_SOURCE_HTML_BYTES);const sourceSha256=hash(bytes);
-        const plan=await page.evaluate(Planner.planDocument,{html:bytes.toString('utf8'),mode:o.mode||'accessible',language:Planner.normalizeLanguage(o.language),labels:Planner.LABELS,repeatTableHeaders:Boolean(o.repeatTableHeaders||o.announceTableHeaders)});
+        const plan=await page.evaluate(Planner.planDocument,{html:bytes.toString('utf8'),mode:o.mode||'accessible',language:Planner.normalizeLanguage(o.language),labels:Planner.ALL_LABELS||Planner.LABELS,repeatTableHeaders:Boolean(o.repeatTableHeaders||o.announceTableHeaders)});
         if(plan.contentCoverage.status==='blocked'){rows.push({file,ready:false,sourceSha256,contentCoverage:plan.contentCoverage,error:'Narration coverage is incomplete: '+plan.contentCoverage.missingUnits+' text units omitted; '+plan.contentCoverage.unresolvedVisuals+' visuals need spoken descriptions. Check contentCoverage.issues.',modelsTested:false});continue;}
         const routing=Planner.routePlan(plan,o,catalog,voices);
         const usesGemini=routing.voices.some(v=>v.provider==='gemini');
@@ -720,7 +720,8 @@ async function narrate(o) {
     try { const fd = fs.openSync(mp3Temp, 'wx', 0o600); try { for (const f of mp3s) writeAllSync(fd, readRegularBounded(f, MAX_CLIP_AUDIO_BYTES)); fs.fsyncSync(fd); } finally { fs.closeSync(fd); } fs.renameSync(mp3Temp, mp3Out); } catch (err) { try { fs.unlinkSync(mp3Temp); } catch (_) {} throw err; }
     const htmlOut = o.claimPath(title + '-' + mode + '-readalong.html');
     const langKey = String(plan.lang || '').split('-')[0];
-    const safeLabels = Object.prototype.hasOwnProperty.call(Planner.LABELS, langKey) ? Planner.LABELS[langKey] : undefined;
+    const allLabels = Planner.ALL_LABELS || Planner.LABELS;
+    const safeLabels = Object.prototype.hasOwnProperty.call(allLabels, langKey) ? allLabels[langKey] : undefined;
     const htmlRes = NodeExporters.assembleReadAlongHtmlNode({ html: plan.html, audio: encodeURIComponent(path.basename(mp3Out)), mode, labels: safeLabels, assetsRoot: o.assetsRoot });
     if (!htmlRes || !htmlRes.supported) throw Error('Node fast-path read-along HTML assembly unavailable');
     atomic(htmlOut, htmlRes.html);
@@ -735,7 +736,12 @@ async function narrate(o) {
     }
     const epubValidation = files.readalongEpub ? await EpubValidation.validate(files.readalongEpub, { stateDir: o.stateDir, resolveChromium: o.resolveChromium, claimPath: o.claimPath, onLog: o.onLog, signal: o.signal }) : undefined;
     if (epubValidation) Object.assign(files, epubValidation.files);
-    const result = { status: 'completed', executionEngine: 'node-fast', deliveryStatus: epubValidation?.status || 'complete-for-tested-scope', reviewRequired: epubValidation?.reviewRequired || false, audioAuditVerified: false, sourceCoverage: o.sourceCoverage || null, contentCoverage: plan.contentCoverage, reusedSections: coverage.length, generatedSections: 0, provider: provider === 'gemini' ? 'gemini-api' : (provider === 'mixed-local' ? (providers.includes('gemini') ? 'mixed-local-and-gemini' : provider) : provider + '-browser'), mode, voice, language: plan.lang, languages: plan.languages, voices: selected, sampleRate: 24000, coverage, warnings: plan.warnings, sourceSha256: sourceHash, totalSections: plan.segments.length, completedSections: completed.length, durationSeconds: duration, files, epubValidation };
+    const formattedProvider = provider === 'gemini'
+      ? 'gemini-api'
+      : ((provider === 'mixed-cloud-local' || (provider === 'mixed-local' && providers.includes('gemini')))
+        ? 'mixed-local-and-gemini'
+        : (provider === 'mixed-local' ? 'mixed-local' : provider + '-browser'));
+    const result = { status: 'completed', executionEngine: 'node-fast', deliveryStatus: epubValidation?.status || 'complete-for-tested-scope', reviewRequired: epubValidation?.reviewRequired || false, audioAuditVerified: false, sourceCoverage: o.sourceCoverage || null, contentCoverage: plan.contentCoverage, reusedSections: coverage.length, generatedSections: 0, provider: formattedProvider, mode, voice, language: plan.lang, languages: plan.languages, voices: selected, sampleRate: 24000, coverage, warnings: plan.warnings, sourceSha256: sourceHash, totalSections: plan.segments.length, completedSections: completed.length, durationSeconds: duration, files, epubValidation };
     files.narrationReport = o.claimPath(title + '-' + mode + '-narration.json');
     result.artifacts = Object.entries(files).filter(([role]) => role !== 'narrationReport').map(([role, file]) => { const info = hashFileWithSize(file); return { role, path: file, sizeBytes: info.sizeBytes, sha256: info.sha256 }; });
     atomic(files.narrationReport, JSON.stringify(result, null, 2));
@@ -966,7 +972,8 @@ async function narrate(o) {
     const htmlOut=o.claimPath(title+'-'+mode+'-readalong.html');
     await page.route('**/*',r=>(/^(?:about|blob|data):/i.test(r.request().url())?r.continue():r.abort()));
     const langKey=String(plan.lang||'').split('-')[0];
-    const safeLabels=Object.prototype.hasOwnProperty.call(Planner.LABELS,langKey)?Planner.LABELS[langKey]:undefined;
+    const allLabels=Planner.ALL_LABELS||Planner.LABELS;
+    const safeLabels=Object.prototype.hasOwnProperty.call(allLabels,langKey)?allLabels[langKey]:undefined;
     const player=await page.evaluate(({html,audio,mode,labels})=>{
       const doc=new DOMParser().parseFromString(html,'text/html');
       (window.AlloNarrationText||window.AlloModules.DocumentNarrationExports).prepareFields(doc,false);
@@ -981,7 +988,7 @@ async function narrate(o) {
           if((n==='href'||n==='src'||n==='poster'||n==='xlink:href'||n==='formaction'||n==='action')&&(/^(?:javascript|vbscript|file):/i.test(norm)||/^data:(?!image\/(?:png|jpeg|jpg|gif|webp|avif);)/i.test(norm)))el.removeAttribute(attr.name);
         }
       });
-      const section=doc.createElement('section');const label=doc.createElement('p');label.textContent=(mode==='accessible'?(labels?.playerAccessible||'Accessible narration'):(labels?.playerNatural||'Natural narration'))+' — '+(labels?.complete||'complete document');section.setAttribute('aria-label',label.textContent);if(!labels)section.lang='en';const player=doc.createElement('audio');player.controls=true;player.preload='none';player.src=audio;player.setAttribute('aria-label',label.textContent);section.append(label,player);doc.body.prepend(section);const csp=doc.createElement('meta');csp.httpEquiv='Content-Security-Policy';csp.content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; img-src data:; style-src 'unsafe-inline'; media-src 'self'; font-src data:";doc.head.prepend(csp);return '<!doctype html>\n'+doc.documentElement.outerHTML;
+      const section=doc.createElement('section');const label=doc.createElement('p');label.textContent=(mode==='accessible'?(labels?.playerAccessible||'Accessible narration'):(labels?.playerNatural||'Natural narration'))+' — '+(labels?.complete||'complete document');section.setAttribute('aria-label',label.textContent);if(!labels)section.lang='en';const player=doc.createElement('audio');player.controls=true;player.preload='none';player.src=audio;player.setAttribute('aria-label',label.textContent);section.append(label,player);doc.body.prepend(section);const csp=doc.createElement('meta');csp.httpEquiv='Content-Security-Policy';const mediaSrc=/^data:audio\//i.test(String(audio||''))?"'self' data:":"'self'";csp.content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; img-src data:; style-src 'unsafe-inline'; media-src "+mediaSrc+"; font-src data:";doc.head.prepend(csp);return '<!doctype html>\n'+doc.documentElement.outerHTML;
     },{html:plan.html,audio:encodeURIComponent(path.basename(mp3Out)),mode,labels:safeLabels});
     atomic(htmlOut,player);
     const files={audioWav:wavOut,audioMp3:mp3Out,narratedHtml:htmlOut};
@@ -1048,11 +1055,17 @@ async function narrate(o) {
         const heads=Array.from(bodyDoc.querySelectorAll('h1[id],h2[id],h3[id],h4[id],h5[id],h6[id]'));
         const isRtl=/<(?:html|body)\b[^>]*\bdir\s*=\s*['"]?rtl\b/i.test(plan.html)||/^(?:ar|fa|he|iw|ps|sd|ug|ur|yi)(?:-|$)/i.test(String(plan.lang||''));
         const navHeadings=heads.map(h=>({level:parseInt(String(h.tagName||'H1').slice(1),10)||1,id:h.getAttribute('id'),text:(h.textContent||'').replace(/\s+/g,' ').trim()||'Section'}));
+        const pageBreakEls=Array.from(bodyDoc.querySelectorAll('[role="doc-pagebreak"][id], [epub\\:type="pagebreak"][id], section[id^="page-"]')).filter(el=>/^(?:page-\d+|\S+)$/.test(el.getAttribute('id')||''));
+        const pageListNav=pageBreakEls.length>=2?'<nav epub:type="page-list" role="doc-pagelist" aria-labelledby="pagelist-heading"><h2 id="pagelist-heading" lang="en" dir="ltr">Page List</h2><ol>'+pageBreakEls.map((el,idx)=>{const pid=el.getAttribute('id');const pm=/^page-(\d+)$/i.exec(pid||'');const lbl=(el.getAttribute('aria-label')||el.getAttribute('title')||(pm?'Page '+pm[1]:'Page '+(idx+1))).replace(/\s+/g,' ').trim();return '<li><a href="content.xhtml#'+escXml(pid)+'">'+escXml(lbl)+'</a></li>';}).join('')+'</ol></nav>':'';
         if(typeof N.nav==='function'){
           pkg.files['OEBPS/nav.xhtml']=N.nav(plan.title,plan.lang,isRtl,navHeadings);
+          if(pageListNav&&!/epub:type\s*=\s*["']page-list["']/i.test(pkg.files['OEBPS/nav.xhtml'])){
+            pkg.files['OEBPS/nav.xhtml']=pkg.files['OEBPS/nav.xhtml'].replace(/<\/main>/i,()=>pageListNav+'</main>');
+          }
         }else{
           const navItems=heads.length?heads.map(h=>'<li><a href="content.xhtml#'+escXml(h.getAttribute('id'))+'">'+(escXml((h.textContent||'').replace(/\s+/g,' ').trim())||'Section')+'</a></li>').join('\n'):'<li><a href="content.xhtml">Document</a></li>';
-          pkg.files['OEBPS/nav.xhtml']='<?xml version="1.0" encoding="UTF-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="'+escXml(plan.lang)+'" xml:lang="'+escXml(plan.lang)+'"'+(isRtl?' dir="rtl"':'')+'>\n<head><title lang="en" dir="ltr">Navigation</title><style type="text/css">nav li{margin:0.5em 0}nav a{display:inline-block;min-width:24px;min-height:24px}</style></head>\n<body><main><nav epub:type="toc" role="doc-toc"><h1 lang="en" dir="ltr">Table of Contents</h1><ol>'+navItems+'</ol></nav></main></body>\n</html>';
+          const landmarksNav='<nav epub:type="landmarks" role="navigation" aria-labelledby="landmarks-heading"><h2 id="landmarks-heading" lang="en" dir="ltr">Landmarks</h2><ol><li><a epub:type="bodymatter" href="content.xhtml">Start of Content</a></li></ol></nav>';
+          pkg.files['OEBPS/nav.xhtml']='<?xml version="1.0" encoding="UTF-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="'+escXml(plan.lang)+'" xml:lang="'+escXml(plan.lang)+'"'+(isRtl?' dir="rtl"':'')+'>\n<head><title lang="en" dir="ltr">Navigation</title><style type="text/css">nav li{margin:0.5em 0}nav a{display:inline-block;min-width:24px;min-height:24px}</style></head>\n<body><main><nav epub:type="toc" role="doc-toc"><h1 lang="en" dir="ltr">Table of Contents</h1><ol>'+navItems+'</ol></nav>'+landmarksNav+pageListNav+'</main></body>\n</html>';
         }
         const present=plan.segments.map(()=>true);
         pkg.files['OEBPS/content.smil']=N.smil(plan.segments,durations,'mp3',present);

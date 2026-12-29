@@ -5,29 +5,36 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<title>Before &amp; After Screen-Reader Comparison — USGS — The Water Cycle Diagram &amp; Text</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Simulated reading preview — The Life Cycle of a Mineral Deposit—A Teacher’s Guide for Hands-On Mineral Education Activities</title>
 <style>
-  :root{--navy:#0f2942;--red:#991b1b;--red-bg:#fef2f2;--green:#166534;--green-bg:#f0fdf4;--border:#cbd5e1;--bg:#f8fafc;--text:#0f172a;--focus:#0b57d0}
+  :root{--navy:#0f2942;--red:#991b1b;--red-bg:#fef2f2;--green:#166534;--green-bg:#f0fdf4;--warn:#78350f;--warn-bg:#fef3c7;--border:#cbd5e1;--bg:#f8fafc;--text:#0f172a;--focus:#0b57d0}
   *{box-sizing:border-box}
   body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:var(--bg);color:var(--text);line-height:1.55}
+  nav.skip-nav{position:relative}
   .skip-link{position:absolute;left:-9999px;top:0;background:#fff;color:var(--navy);padding:0.6rem 1rem;font-weight:700;z-index:10}
   .skip-link:focus{left:0.5rem;top:0.5rem;outline:3px solid var(--focus);outline-offset:2px}
-  a:focus-visible,button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  .delta-card{display:flex;flex-wrap:wrap;gap:0.5rem 1.25rem;align-items:center;background:#fff;border:1px solid var(--border);border-radius:10px;padding:0.75rem 1rem;margin:0 0 1.1rem;font-size:0.88rem}
+  .delta-card strong{color:var(--navy)}
+  .delta-warn{color:var(--warn);background:var(--warn-bg);border:1px solid #d97706;padding:0.15rem 0.55rem;border-radius:999px;font-weight:700;font-size:0.8rem}
   .chip-bar{display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center;margin:0 0 0.9rem}
-  .chip-btn{padding:0.3rem 0.7rem;border-radius:999px;border:1px solid #64748b;background:#fff;color:var(--text);font-size:0.82rem;font-weight:600;cursor:pointer}
+  .chip-btn{padding:0.3rem 0.75rem;min-height:26px;border-radius:999px;border:1px solid #64748b;background:#fff;color:var(--text);font-size:0.82rem;font-weight:600;cursor:pointer}
   .chip-btn[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
-  .chip-status{font-size:0.82rem;color:#475569;margin-left:auto}
+  .chip-tools{display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;margin:0 0 0.75rem}
+  .chip-tools input[type="search"]{flex:1 1 180px;min-width:0;max-width:100%;min-height:34px;padding:0.3rem 0.65rem;border:1px solid #64748b;border-radius:8px;font-size:0.86rem;background:#fff;color:var(--text)}
+  .chip-status{font-size:0.82rem;color:#475569;margin-inline-start:auto}
   ul.transcript li[hidden]{display:none}
+  ul.transcript li[data-kind="warning"]{background:var(--warn-bg);border-color:#d97706;color:var(--warn);font-weight:600}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
-  @media (forced-colors:active){.panel,.badge,.chip-btn,ul.transcript li{border:1px solid CanvasText}a:focus-visible,button:focus-visible,.skip-link:focus{outline:3px solid Highlight}}
-  @media print{body{background:#fff}.skip-link,.chip-bar{display:none!important}.panel{break-inside:avoid;border-color:#000}header{background:#fff;color:#000;border-bottom:2px solid #000}.stat-pill{background:#f1f5f9;color:#000;border:1px solid #94a3b8}}
+  @media (forced-colors:active){.panel,.badge,.chip-btn,.delta-card,ul.transcript li{border:1px solid CanvasText}a:focus-visible,button:focus-visible,input:focus-visible,.skip-link:focus{outline:3px solid Highlight}}
+  @media print{body{background:#fff}.skip-nav,.chip-bar,.chip-tools{display:none!important}.panel{break-inside:avoid;border-color:#000}header{background:#fff;color:#000;border-bottom:2px solid #000}.stat-pill{background:#f1f5f9;color:#000;border:1px solid #94a3b8}}
   header{background:var(--navy);color:#fff;padding:1.5rem 1.25rem}
   main{max-width:1100px;margin:1.5rem auto 2.5rem;padding:0 1.25rem}
   .stats{display:flex;flex-wrap:wrap;gap:0.45rem;margin-top:0.75rem}
   .stat-pill{display:inline-block;padding:0.18rem 0.6rem;border-radius:999px;background:rgba(255,255,255,0.16);color:#fff;font-size:0.8rem;font-weight:600}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.25rem}
-  .panel{background:#fff;border:1px solid var(--border);border-radius:10px;padding:1.25rem}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1.25rem}
+  .panel{background:#fff;border:1px solid var(--border);border-radius:10px;padding:1.25rem;min-width:0}
   .panel.before{border-top:5px solid var(--red)}
   .panel.after{border-top:5px solid var(--green)}
   h1{margin:0 0 0.25rem;font-size:1.5rem}
@@ -36,7 +43,7 @@
   .before .badge{background:var(--red-bg);color:var(--red)}
   .after .badge.pass{background:var(--green-bg);color:var(--green)}
   .after .badge.fail{background:var(--red-bg);color:var(--red)}
-  .after .badge.unverified{background:#fef3c7;color:#78350f;border:1px solid #b45309}
+  .after .badge.unverified{background:var(--warn-bg);color:var(--warn);border:1px solid #b45309}
   ul.transcript{list-style:none;padding:0;margin:0;font-family:ui-monospace,Consolas,monospace;font-size:0.86rem}
   ul.transcript li{padding:0.45rem 0.65rem;margin-bottom:0.4rem;border-radius:6px;background:#f8fafc;border:1px solid #e2e8f0;word-break:break-word}
   .after ul.transcript li{background:var(--green-bg);border-color:#bbf7d0}
@@ -44,41 +51,56 @@
 </style>
 </head>
 <body>
-<a class="skip-link" href="#comparison-main">Skip to comparison</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#comparison-main">Skip to comparison</a></nav>
 <header>
-  <h1>Before &amp; After Screen-Reader Comparison</h1>
-  <p style="margin:0;opacity:0.9">USGS — The Water Cycle Diagram &amp; Text</p>
+  <h1>Before and after · Simulated reading preview</h1>
+  <p style="margin:0;opacity:0.9">The Life Cycle of a Mineral Deposit—A Teacher’s Guide for Hands-On Mineral Education Activities</p>
   <div class="stats" aria-label="Remediated semantic structure counts">
     <span class="stat-pill">38 Headings</span>
     <span class="stat-pill">8 Tables</span>
     <span class="stat-pill">17 Described Graphics</span>
-    <span class="stat-pill">23 Links</span>
-    <span class="stat-pill">1 Landmarks</span>
+    <span class="stat-pill">80 Links</span>
+    <span class="stat-pill">2 Landmarks</span>
     <span class="stat-pill">6 Structure Cues</span>
   </div>
 </header>
 <main id="comparison-main">
+  <p>This preview uses extracted text and HTML structure. Actual announcements vary by reader and settings. Test the files with assistive technology before sharing.</p>
+  <section class="delta-card" aria-label="Before to after semantic delta summary">
+    <span><strong>Source preview:</strong> readable (6 lines)</span>
+    <span><strong>Remediated cues:</strong> 1190 structured announcements (38 headings, 8 tables, 2 landmarks)</span>
+    
+  </section>
   <div class="grid">
     <section class="panel before" aria-labelledby="before-h">
       <span class="badge">Original Document (Before)</span>
-      <h2 id="before-h">What NVDA / VoiceOver Hears Before Remediation</h2>
+      <h2 id="before-h">Original text preview</h2>
       <ul class="transcript">
-        <li>[Document Warning] Baseline source PDF awaits direct check-count capture; portable PDF/UA-1 run verified rule count only.</li>
-        <li>[Blank / Image-Only Page] Screen reader announces: &quot;Empty page&quot; or &quot;Graphic, unlabelled&quot;.</li>
+        <li>[Reported findings] Original source PDF (00_ORIGINAL_SOURCE.pdf) prior to accessible HTML &amp; PDF/UA-1 remediation.</li>
+        <li>[Source text] Page 1: U.S. Department of the Interior U.S. Geological Survey The Life Cycle of a Mineral Deposit— A Teacher’s Guide for Hands-On Mineral E</li>
+        <li>[Source text] Page 2: General Information Product 17 U.S. Department of the Interior U.S. Geological Survey The Life Cycle of a Mineral Deposit—A Teacher’</li>
+        <li>[Source text] Page 3: U.S. Department of the Interior Gale A. Norton, Secretary U.S. Geological Survey P. Patrick Leahy , Acting Director U.S. Geological </li>
+        <li>[Source text] Page 4: iii Contents Preface ……………………………………………………………………………………… v Introduction …………………………………………………………………………………… 1 What is a Mineral Deposit? </li>
+        <li>[Source text] Page 5: iv 6. Every American born will need. ……………………………………………………………… 22 7. Worksheet 1 Activity 10—personal mineral consumption ……………………………</li>
       </ul>
     </section>
     <section class="panel after" aria-labelledby="after-h">
-      <span class="badge unverified">PDF/UA-2: PDF/UA-1: 0 failed rules (source recall 96.9% — review required)</span>
-      <h2 id="after-h">What NVDA / VoiceOver Hears After AlloFlow</h2>
+      <span class="badge unverified">Accessible Semantic HTML (Unverified — Human Review Required)</span>
+      <h2 id="after-h">Simulated reading after remediation</h2>
+      <div class="chip-tools">
+        <label for="after-search" style="font-size:0.84rem;font-weight:700">Search:</label>
+        <input id="after-search" type="search" placeholder="Filter announcements..." autocomplete="off">
+        <button type="button" class="chip-btn" id="copy-transcript-btn">Copy Transcript</button>
+      </div>
       <div class="chip-bar" role="group" aria-label="Filter remediated announcements by element type">
-        <button type="button" class="chip-btn" data-kind="all" aria-pressed="true">All (1114)</button>
+        <button type="button" class="chip-btn" data-kind="all" aria-pressed="true">All (1190)</button>
         <button type="button" class="chip-btn" data-kind="heading" aria-pressed="false">Headings (38)</button>
         <button type="button" class="chip-btn" data-kind="table" aria-pressed="false">Tables (8)</button>
         <button type="button" class="chip-btn" data-kind="graphic" aria-pressed="false">Graphics (17)</button>
-        <button type="button" class="chip-btn" data-kind="link" aria-pressed="false">Links (23)</button>
-        <button type="button" class="chip-btn" data-kind="landmark" aria-pressed="false">Landmarks (1)</button>
+        <button type="button" class="chip-btn" data-kind="link" aria-pressed="false">Links (80)</button>
+        <button type="button" class="chip-btn" data-kind="landmark" aria-pressed="false">Landmarks (2)</button>
         <button type="button" class="chip-btn" data-kind="structure" aria-pressed="false">Structure (6)</button>
-        <span id="after-filter-status" class="chip-status" role="status" aria-live="polite">Showing 1114 of 1114</span>
+        <span id="after-filter-status" class="chip-status" role="status" aria-live="polite">Showing 1190 of 1190</span>
       </div>
       <ul class="transcript" id="after-transcript">
         <li data-kind="landmark">[Landmark: Main Content]</li>
@@ -98,19 +120,56 @@
         <li data-kind="text">[Paragraph] P. Patrick Leahy , Acting Director</li>
         <li data-kind="text">[Paragraph] U.S. Geological Survey, Reston, Virginia: 2005</li>
         <li data-kind="text">[Paragraph] For sale by U.S. Geological Survey Information Services Box 25286, Denver Federal Center Denver, CO 80225</li>
-        <li data-kind="text">[Paragraph] This report and any updates to it are available online at: http://pubs.usgs.gov/gip/2005/17/</li>
-        <li data-kind="link">[Link] http://pubs.usgs.gov/gip/2005/17/</li>
+        <li data-kind="text">[Paragraph] This report and any updates to it are available online at: pubs.usgs.gov — gip/2005/17</li>
+        <li data-kind="link">[Link] pubs.usgs.gov — gip/2005/17</li>
         <li data-kind="text">[Paragraph] For additional information write to: U.S. Geological Survey Box 25046, Mail Stop 421, Denver Federal Center Denver, CO 80225-0046</li>
-        <li data-kind="text">[Paragraph] Additional USGS publications can be found at: http://geology.usgs.gov/products.html</li>
-        <li data-kind="link">[Link] http://geology.usgs.gov/products.html</li>
-        <li data-kind="text">[Paragraph] For more information about the USGS and its products: Telephone: 1–888–ASK–USGS (1–888–275–8747) World Wide Web: http://www.usgs.gov/</li>
-        <li data-kind="link">[Link] http://www.usgs.gov/</li>
+        <li data-kind="text">[Paragraph] Additional USGS publications can be found at: geology.usgs.gov — products</li>
+        <li data-kind="link">[Link] geology.usgs.gov — products</li>
+        <li data-kind="text">[Paragraph] For more information about the USGS and its products: Telephone: 1–888–ASK–USGS (1–888–275–8747) World Wide Web: usgs.gov website</li>
+        <li data-kind="link">[Link] usgs.gov website</li>
         <li data-kind="text">[Paragraph] Any use of trade, product, or firm names in this publication is for descriptive purposes only and does not imply endorsement of the U.S. Government.</li>
         <li data-kind="text">[Paragraph] Although this report is in the public domain, it contains copyrighted materials that are noted in the text. Permission to reproduce those items must b</li>
-        <li data-kind="text">[Paragraph] Cataloging-in-publication data are on file with the Library of Congress (URL http://www.loc.gov/).</li>
+        <li data-kind="text">[Paragraph] Cataloging-in-publication data are on file with the Library of Congress (URL loc.gov website ).</li>
+        <li data-kind="link">[Link] loc.gov website</li>
         <li data-kind="text">[Paragraph] Produced in the Western Region, Menlo Park, California</li>
         <li data-kind="text">[Paragraph] Manuscript approved for publication, Text edited by James W. Hendley II Layout and design by Judy Weathers and Susan Mayfield</li>
         <li data-kind="text">[Paragraph] Cover. A thin slice of an igneous rock viewed under a polarizing microscope. The colors and textures can be used to identify minerals and the rock typ</li>
+        <li data-kind="landmark">[Landmark: Navigation — Table of contents]</li>
+        <li data-kind="text">[Paragraph] Contents</li>
+        <li data-kind="list">[List item] Contents</li>
+        <li data-kind="link">[Link] Contents</li>
+        <li data-kind="list">[List item] Preface</li>
+        <li data-kind="link">[Link] Preface</li>
+        <li data-kind="list">[List item] Introduction</li>
+        <li data-kind="link">[Link] Introduction</li>
+        <li data-kind="list">[List item] What is a Mineral Deposit?</li>
+        <li data-kind="link">[Link] What is a Mineral Deposit?</li>
+        <li data-kind="list">[List item] Where and How Do Mineral Deposits Occur?</li>
+        <li data-kind="link">[Link] Where and How Do Mineral Deposits Occur?</li>
+        <li data-kind="list">[List item] Mineral Deposit Models</li>
+        <li data-kind="link">[Link] Mineral Deposit Models</li>
+        <li data-kind="list">[List item] How Are Mineral Deposits Found?</li>
+        <li data-kind="link">[Link] How Are Mineral Deposits Found?</li>
+        <li data-kind="list">[List item] How Big is the Deposit and How Much is it Worth?</li>
+        <li data-kind="link">[Link] How Big is the Deposit and How Much is it Worth?</li>
+        <li data-kind="list">[List item] Examples of Mining Methods</li>
+        <li data-kind="link">[Link] Examples of Mining Methods</li>
+        <li data-kind="list">[List item] Recovery Methods</li>
+        <li data-kind="link">[Link] Recovery Methods</li>
+        <li data-kind="list">[List item] Reclamation Processes</li>
+        <li data-kind="link">[Link] Reclamation Processes</li>
+        <li data-kind="list">[List item] Hands-On Activities</li>
+        <li data-kind="link">[Link] Hands-On Activities</li>
+        <li data-kind="list">[List item] How to Obtain Mineral Specimens</li>
+        <li data-kind="link">[Link] How to Obtain Mineral Specimens</li>
+        <li data-kind="list">[List item] Selected References</li>
+        <li data-kind="link">[Link] Selected References</li>
+        <li data-kind="list">[List item] Appendixes 1–2</li>
+        <li data-kind="link">[Link] Appendixes 1–2</li>
+        <li data-kind="list">[List item] Appendix 1.—Glossary</li>
+        <li data-kind="link">[Link] Appendix 1.—Glossary</li>
+        <li data-kind="list">[List item] Appendix 2.—Minerals and Their Uses</li>
+        <li data-kind="link">[Link] Appendix 2.—Minerals and Their Uses</li>
         <li data-kind="heading">[Heading Level 2] Contents</li>
         <li data-kind="list">[List item] Preface v</li>
         <li data-kind="list">[List item] Introduction 1</li>
@@ -254,6 +313,7 @@
         <li data-kind="text">[Paragraph] Geochemistry is the study of the distribution and amounts of elements in minerals, ores, rocks, soil, water, and the atmosphere and the study of the c</li>
         <li data-kind="heading">[Heading Level 3] Satellite Imagery</li>
         <li data-kind="text">[Paragraph] The use of satellite imagery has become a valuable tool for exploration geologists. Geologists are now able to perform large-scale surveys of remote u</li>
+        <li data-kind="link">[Link] rst.gsfc.nasa.gov — Homepage/Homepage</li>
         <li data-kind="heading">[Heading Level 2] How Big is the Deposit and How Much is it Worth?</li>
         <li data-kind="text">[Paragraph] The next step in the mining life-cycle is to identify and measure the known resources in order to determine if the mineral deposit has enough value to</li>
         <li data-kind="text">[Paragraph] For a nonmetallic commodity, such as sand and gravel or limestone, the resource is identified in terms of volume (cubic yards or meters) or weight (sh</li>
@@ -309,39 +369,39 @@
         <li data-kind="table">[Table header] Other Content Standards</li>
         <li data-kind="table">[Table header] Orange Peel Plate Tectonics</li>
         <li data-kind="table">[Table cell] +</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
+        <li data-kind="table">[Table cell]  </li>
+        <li data-kind="table">[Table cell]  </li>
         <li data-kind="table">[Table cell] +</li>
         <li data-kind="table">[Table cell] *</li>
         <li data-kind="table">[Table cell] *</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
+        <li data-kind="table">[Table cell]  </li>
+        <li data-kind="table">[Table cell]  </li>
         <li data-kind="table">[Table header] Peanut Butter and Jelly Geology</li>
         <li data-kind="table">[Table cell] +</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
+        <li data-kind="table">[Table cell]  </li>
+        <li data-kind="table">[Table cell]  </li>
         <li data-kind="table">[Table cell] +</li>
         <li data-kind="table">[Table cell] *</li>
         <li data-kind="table">[Table cell] *</li>
         <li data-kind="table">[Table cell] *</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
+        <li data-kind="table">[Table cell]  </li>
         <li data-kind="table">[Table header] Cupcake Core Sampling</li>
         <li data-kind="table">[Table cell] +</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
+        <li data-kind="table">[Table cell]  </li>
+        <li data-kind="table">[Table cell]  </li>
         <li data-kind="table">[Table cell] +</li>
         <li data-kind="table">[Table cell] *</li>
         <li data-kind="table">[Table cell] +</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
+        <li data-kind="table">[Table cell]  </li>
+        <li data-kind="table">[Table cell]  </li>
         <li data-kind="table">[Table header] Chocolate Chip Cookie Mining</li>
         <li data-kind="table">[Table cell] +</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
+        <li data-kind="table">[Table cell]  </li>
+        <li data-kind="table">[Table cell]  </li>
         <li data-kind="table">[Table cell] +</li>
         <li data-kind="table">[Table cell] *</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
+        <li data-kind="table">[Table cell]  </li>
+        <li data-kind="table">[Table cell]  </li>
         <li data-kind="table">[Table cell] Math</li>
         <li data-kind="table">[Table header] Extracting Metal (Copper) from a Rock</li>
         <li data-kind="table">[Table cell] +</li>
@@ -350,35 +410,35 @@
         <li data-kind="table">[Table cell] +</li>
         <li data-kind="table">[Table cell] +</li>
         <li data-kind="table">[Table cell] +</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
+        <li data-kind="table">[Table cell]  </li>
+        <li data-kind="table">[Table cell]  </li>
         <li data-kind="table">[Table header] Minerals in Your Body</li>
         <li data-kind="table">[Table cell] +</li>
         <li data-kind="table">[Table cell] +</li>
         <li data-kind="table">[Table cell] +</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
+        <li data-kind="table">[Table cell]  </li>
+        <li data-kind="table">[Table cell]  </li>
         <li data-kind="table">[Table cell] +</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
+        <li data-kind="table">[Table cell]  </li>
         <li data-kind="table">[Table cell] Life Science/English</li>
         <li data-kind="table">[Table header] The Mineral Talc or “Rocks on Your Face”</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
+        <li data-kind="table">[Table cell]  </li>
         <li data-kind="table">[Table cell] +</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
+        <li data-kind="table">[Table cell]  </li>
+        <li data-kind="table">[Table cell]  </li>
+        <li data-kind="table">[Table cell]  </li>
+        <li data-kind="table">[Table cell]  </li>
+        <li data-kind="table">[Table cell]  </li>
+        <li data-kind="table">[Table cell]  </li>
         <li data-kind="table">[Table header] Making your own Toothpaste</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
+        <li data-kind="table">[Table cell]  </li>
         <li data-kind="table">[Table cell] +</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
+        <li data-kind="table">[Table cell]  </li>
+        <li data-kind="table">[Table cell]  </li>
+        <li data-kind="table">[Table cell]  </li>
+        <li data-kind="table">[Table cell]  </li>
+        <li data-kind="table">[Table cell]  </li>
+        <li data-kind="table">[Table cell]  </li>
         <li data-kind="table">[Table header] Mineral Flash Cards</li>
         <li data-kind="table">[Table cell] +</li>
         <li data-kind="table">[Table cell] +</li>
@@ -386,14 +446,14 @@
         <li data-kind="table">[Table cell] *</li>
         <li data-kind="table">[Table cell] *</li>
         <li data-kind="table">[Table cell] +</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
+        <li data-kind="table">[Table cell]  </li>
         <li data-kind="table">[Table cell] Life Science/English</li>
         <li data-kind="table">[Table header] Personal Mineral Consumption</li>
         <li data-kind="table">[Table cell] +</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
+        <li data-kind="table">[Table cell]  </li>
+        <li data-kind="table">[Table cell]  </li>
         <li data-kind="table">[Table cell] +</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
+        <li data-kind="table">[Table cell]  </li>
         <li data-kind="table">[Table cell] +</li>
         <li data-kind="table">[Table cell] +</li>
         <li data-kind="table">[Table cell] Math/English/Economics</li>
@@ -441,8 +501,8 @@
         <li data-kind="list">[List item] 5. What is the relationship between plate boundaries and the distribution of earthquakes?</li>
         <li data-kind="list">[List item] 6. What is the relationship between plate boundaries and the distribution of volcanoes?</li>
         <li data-kind="text">[Paragraph] Answers to these questions and additional information on plate tectonics can be found in “This Dynamic Planet” (Simkin and others, 1994) a USGS map ( </li>
-        <li data-kind="link">[Link] http://pubs.usgs.gov/pdf/planet.html</li>
-        <li data-kind="link">[Link] http://pubs.usgs.gov/publications/text/dynamic.html</li>
+        <li data-kind="link">[Link] pubs.usgs.gov — pdf/planet</li>
+        <li data-kind="link">[Link] pubs.usgs.gov — publications/text/dynamic</li>
         <li data-kind="heading">[Heading Level 3] Activity 2—Peanut Butter and Jelly Geology</li>
         <li data-kind="text">[Paragraph] Suggested Grade Level: 5 through 8</li>
         <li data-kind="graphic">[Graphic] A three-layer sandwich seen from the side: a slice of white bread on the bottom, a layer of chunky peanut butter, a slice of whole wheat bre</li>
@@ -473,10 +533,10 @@
         <li data-kind="list">[List item] 4. If the middle layers of the sandwich layers bend downward, what type of structure do you have? (syncline)</li>
         <li data-kind="list">[List item] 5. If the sandwich is broken (cut), look at the relationship of the various layers to tell what type of fault movement you have.</li>
         <li data-kind="text">[Paragraph] Additional Resources:</li>
-        <li data-kind="text">[Paragraph] Alpha, T.A., and Lahr, J.C., 1990, Seven paper models that describe faulting in the Earth: U.S. Geological Survey Open-File Report 90-257 [URL: http:/</li>
-        <li data-kind="link">[Link] http://wrgis.wr.usgs.gov/docs/parks/deform/7modelsa.html</li>
-        <li data-kind="text">[Paragraph] U.S. Geological Survey, 2002, A Model of three faults: U.S. Geological Survey Learning Web [URL: http://interactive2.usgs.gov/learningweb/teachers/fau</li>
-        <li data-kind="link">[Link] http://interactive2.usgs.gov/learningweb/teachers/faults.htm</li>
+        <li data-kind="text">[Paragraph] Alpha, T.A., and Lahr, J.C., 1990, Seven paper models that describe faulting in the Earth: U.S. Geological Survey Open-File Report 90-257 [URL: wrgis.</li>
+        <li data-kind="link">[Link] wrgis.wr.usgs.gov — docs/parks/deform/7modelsa</li>
+        <li data-kind="text">[Paragraph] U.S. Geological Survey, 2002, A Model of three faults: U.S. Geological Survey Learning Web [URL: interactive2.usgs.gov — learningweb/teachers/faults ]</li>
+        <li data-kind="link">[Link] interactive2.usgs.gov — learningweb/teachers/faults</li>
         <li data-kind="heading">[Heading Level 3] Activity 3—Cupcake Core Sampling</li>
         <li data-kind="text">[Paragraph] Suggested Grade Level: 5 through 8</li>
         <li data-kind="graphic">[Graphic] A frosted cupcake in a foil baking cup with a clear plastic straw stuck into the top of the white frosting.</li>
@@ -590,12 +650,12 @@
         <li data-kind="list">[List item] 4. Think about the cost of finding, crushing, and transporting the ore to a processing plant and the cost of electricity.</li>
         <li data-kind="list">[List item] 5. How would our daily lives be affected if all the copper on Earth disappeared? (Hint: Copper is a good conductor of both heat an</li>
         <li data-kind="text">[Paragraph] Additional Resources:</li>
-        <li data-kind="text">[Paragraph] Brown, Phil, 2004, Extraction of Metals: [URL: http://www.wpbschoolhouse.btinternet.co.uk/page04/Mextract.htm#copper/ ].</li>
-        <li data-kind="link">[Link] http://www.wpbschoolhouse.btinternet.co.uk/page04/Mextract.htm#copper/</li>
-        <li data-kind="text">[Paragraph] University of California, 2000, Material Resources: The Regents of the University of California [URL: http://www.sepup.com/docs1/SnS_print_samples.pdf</li>
-        <li data-kind="link">[Link] http://www.sepup.com/docs1/SnS_print_samples.pdf/SnS_TG-24_Copier_Extraction.pdf</li>
-        <li data-kind="text">[Paragraph] U.S. Geological Survey, 2005a, Minerals Information: [URL: http://minerals.usgs.gov/minerals/ ].</li>
-        <li data-kind="link">[Link] http://minerals.usgs.gov/minerals/</li>
+        <li data-kind="text">[Paragraph] Brown, Phil, 2004, Extraction of Metals: [URL: wpbschoolhouse.btinternet.co.uk — page04/Mextract.htm#copper ].</li>
+        <li data-kind="link">[Link] wpbschoolhouse.btinternet.co.uk — page04/Mextract.htm#copper</li>
+        <li data-kind="text">[Paragraph] University of California, 2000, Material Resources: The Regents of the University of California [URL: sepup.com — docs1/SnS print samples.pdf/SnS TG 2</li>
+        <li data-kind="link">[Link] sepup.com — docs1/SnS print samples.pdf/SnS TG 24 Copier Extraction.pdf</li>
+        <li data-kind="text">[Paragraph] U.S. Geological Survey, 2005a, Minerals Information: [URL: minerals.usgs.gov — minerals ].</li>
+        <li data-kind="link">[Link] minerals.usgs.gov — minerals</li>
         <li data-kind="heading">[Heading Level 3] Activity 6—Minerals in Your Body</li>
         <li data-kind="text">[Paragraph] Suggested Grade Level: 5 through 8</li>
         <li data-kind="graphic">[Graphic] A cartoon tin man standing with hands on hips, drawn in shiny silver-gray metal with a small red heart on his chest, a funnel spout on his h</li>
@@ -615,12 +675,12 @@
         <li data-kind="list">[List item] 4. For Grades 9 to 12, have the students discuss the role of (certain elements)—Mg, Ca, Zn—as they are used by protein “enzymes” t</li>
         <li data-kind="list">[List item] 5. For Grades 9 to 12, have the students discuss the relation between minerals and vitamins.</li>
         <li data-kind="text">[Paragraph] Additional Resources:</li>
-        <li data-kind="text">[Paragraph] American Salt Institute: [URL: http://www.saltinstitute.org/15.html ].</li>
-        <li data-kind="link">[Link] http://www.saltinstitute.org/15.html</li>
-        <li data-kind="text">[Paragraph] Mineral Information Institute, 2004a, The role of elements in life processes: [URL: http://www.mii.org/periodic/LifeElement.html ].</li>
-        <li data-kind="link">[Link] http://www.mii.org/periodic/LifeElement.html</li>
-        <li data-kind="text">[Paragraph] Winter, Mark, 2005, WebElementsTM Periodic Table: [URL: http://www.webelements.com/ ].</li>
-        <li data-kind="link">[Link] http://www.webelements.com/</li>
+        <li data-kind="text">[Paragraph] American Salt Institute: [URL: saltinstitute.org — 15 ].</li>
+        <li data-kind="link">[Link] saltinstitute.org — 15</li>
+        <li data-kind="text">[Paragraph] Mineral Information Institute, 2004a, The role of elements in life processes: [URL: mii.org — periodic/LifeElement ].</li>
+        <li data-kind="link">[Link] mii.org — periodic/LifeElement</li>
+        <li data-kind="text">[Paragraph] Winter, Mark, 2005, WebElementsTM Periodic Table: [URL: webelements.com website ].</li>
+        <li data-kind="link">[Link] webelements.com website</li>
         <li data-kind="table">[Table &quot;Table 4. The most common elements in the human body (data derived from Winters, &quot;: 15 rows, headers: Element Name | Element Symbol | 30 kg person¹ (Grams) | 40 kg person² (Grams) | 50 kg person³ (Grams) | Oxygen]</li>
         <li data-kind="table">[Table header] Element Name</li>
         <li data-kind="table">[Table header] Element Symbol</li>
@@ -737,12 +797,12 @@
         <li data-kind="text">[Paragraph] Evaluation and Discussion:</li>
         <li data-kind="text">[Paragraph] Talc is an important industrial mineral. Its resistance to heat, electricity, and acids make it an ideal surface for laboratory counters tops, electri</li>
         <li data-kind="text">[Paragraph] Additional Resources:</li>
-        <li data-kind="text">[Paragraph] Plante, Alan, Peck, Donald, and von Bargen, Donald, 2003, Mineral Identification Key II: [URL: http://www.minsocam.org/MSA/collectors_corner/id/minera</li>
-        <li data-kind="link">[Link] http://www.minsocam.org/MSA/collectors_corner/id/mineral_id_keyi1.htm</li>
-        <li data-kind="text">[Paragraph] U.S. Geological Survey, 2005a, Minerals Information: [URL: http://minerals.usgs.gov/minerals/ ].</li>
-        <li data-kind="link">[Link] http://minerals.usgs.gov/minerals/</li>
-        <li data-kind="text">[Paragraph] Weisgarber, S.L., and Van Doren, Lisa, 2004, Rocks and minerals everywhere: Ohio Department of Natural Resources Hands on Earth Science No. 6 [URL: ht</li>
-        <li data-kind="link">[Link] http://www.dnr.state.oh.us/geosurvey/pdf/ho06.pdf</li>
+        <li data-kind="text">[Paragraph] Plante, Alan, Peck, Donald, and von Bargen, Donald, 2003, Mineral Identification Key II: [URL: minsocam.org — MSA/collectors corner/id/mineral id keyi</li>
+        <li data-kind="link">[Link] minsocam.org — MSA/collectors corner/id/mineral id keyi1</li>
+        <li data-kind="text">[Paragraph] U.S. Geological Survey, 2005a, Minerals Information: [URL: minerals.usgs.gov — minerals ].</li>
+        <li data-kind="link">[Link] minerals.usgs.gov — minerals</li>
+        <li data-kind="text">[Paragraph] Weisgarber, S.L., and Van Doren, Lisa, 2004, Rocks and minerals everywhere: Ohio Department of Natural Resources Hands on Earth Science No. 6 [URL: dn</li>
+        <li data-kind="link">[Link] dnr.state.oh.us — geosurvey/pdf/ho06.pdf</li>
         <li data-kind="heading">[Heading Level 3] Activity 8—Make Your Own Toothpaste</li>
         <li data-kind="text">[Paragraph] Suggested Grade Level: 5 through 8</li>
         <li data-kind="graphic">[Graphic] A small tan mortar and pestle heaped with pastel-colored antacid tablets in pink, yellow, green, and orange, with more tablets scattered aro</li>
@@ -768,9 +828,9 @@
         <li data-kind="list">[List item] 5. Was toothpaste always put into a tube container? Have student’s research antique toothpaste containers. Modern toothpaste was d</li>
         <li data-kind="text">[Paragraph] Additional Resources:</li>
         <li data-kind="text">[Paragraph] Prencipe, M., Masters, J.G., Thomas, K.P., and Novfleet, J., 1995, Squeezing out a better toothpaste: American Chemical Society, Chemtech, Dec. 1995 [</li>
-        <li data-kind="link">[Link] http://pubs.acs.org/hotartcl/chemtech/95/dec/dec.html</li>
-        <li data-kind="text">[Paragraph] Weisgarber, S.L., and Van Doren, Lisa, 2004, Rocks and minerals everywhere: Ohio Department of Natural Resources Hands on Earth Science No. 6 [URL: ht</li>
-        <li data-kind="link">[Link] http://www.dnr.state.oh.us/geosurvey/pdf/ho06.pdf</li>
+        <li data-kind="link">[Link] pubs.acs.org — hotartcl/chemtech/95/dec/dec</li>
+        <li data-kind="text">[Paragraph] Weisgarber, S.L., and Van Doren, Lisa, 2004, Rocks and minerals everywhere: Ohio Department of Natural Resources Hands on Earth Science No. 6 [URL: dn</li>
+        <li data-kind="link">[Link] dnr.state.oh.us — geosurvey/pdf/ho06.pdf</li>
         <li data-kind="heading">[Heading Level 3] Activity 9—Mineral Flash Cards</li>
         <li data-kind="text">[Paragraph] Suggested Grade Level: 5 through 8</li>
         <li data-kind="graphic">[Graphic] Three 5 by 7 inch flash cards fanned out in a pile. Two show an ornate orange sunburst card-back pattern around a photograph of a purple min</li>
@@ -797,13 +857,13 @@
         <li data-kind="text">[Paragraph] Evaluation and Discussion:</li>
         <li data-kind="text">[Paragraph] Each student (cards can be assigned to a group of students) should think about and answer the questions and be able to present the information to the </li>
         <li data-kind="text">[Paragraph] Additional Resources:</li>
-        <li data-kind="text">[Paragraph] Barthelmy, David, 2005, Mineralogy Database: [URL: http://webmineral.com/index.shtml ]. (This mineral database contains 4,442 individual mineral speci</li>
-        <li data-kind="link">[Link] http://webmineral.com/index.shtml</li>
-        <li data-kind="text">[Paragraph] Winter, Mark, 2005, WebElementsTM Periodic Table: [URL: http://www.webelements.com/ ].</li>
-        <li data-kind="link">[Link] http://www.webelements.com/</li>
+        <li data-kind="text">[Paragraph] Barthelmy, David, 2005, Mineralogy Database: [URL: webmineral.com — index.shtml ]. (This mineral database contains 4,442 individual mineral species de</li>
+        <li data-kind="link">[Link] webmineral.com — index.shtml</li>
+        <li data-kind="text">[Paragraph] Winter, Mark, 2005, WebElementsTM Periodic Table: [URL: webelements.com website ].</li>
+        <li data-kind="link">[Link] webelements.com website</li>
         <li data-kind="text">[Paragraph] Kesler, S.E., 1994, Mineral resources, economics, and the environment: New York, N.Y., MacMillan College Publishing Company, 391 p.</li>
-        <li data-kind="text">[Paragraph] U.S. Geological Survey, 2005a, Minerals Information: [URL: http://minerals.usgs.gov/minerals/ ].</li>
-        <li data-kind="link">[Link] http://minerals.usgs.gov/minerals/</li>
+        <li data-kind="text">[Paragraph] U.S. Geological Survey, 2005a, Minerals Information: [URL: minerals.usgs.gov — minerals ].</li>
+        <li data-kind="link">[Link] minerals.usgs.gov — minerals</li>
         <li data-kind="text">[Paragraph] Figure 5. Examples of flash cards used in activity 9. A, an example of questions to use for card 1 (grades 5-12); B, an example of questions to use fo</li>
         <li data-kind="structure">[Blockquote]</li>
         <li data-kind="text">[Paragraph] (A) CARD 1 Assigned mineral or commodity: 1. CHEMICAL COMPOSITION: 2. SOURCE: 3. HOW IS IT MINED? 4. WHERE IS IT FOUND? 5. NAME TWO USES. (a) (b) 6. S</li>
@@ -865,64 +925,64 @@
         <li data-kind="table">[Table header] Aluminum</li>
         <li data-kind="table">[Table cell] 4864</li>
         <li data-kind="table">[Table cell] 2.4</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
+        <li data-kind="table">[Table cell]  </li>
         <li data-kind="table">[Table cell] $</li>
         <li data-kind="table">[Table cell] $</li>
         <li data-kind="table">[Table cell] $</li>
         <li data-kind="table">[Table header] Cement</li>
         <li data-kind="table">[Table cell] 65,543</li>
         <li data-kind="table">[Table cell] 32.7</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
+        <li data-kind="table">[Table cell]  </li>
         <li data-kind="table">[Table cell] $</li>
         <li data-kind="table">[Table cell] $</li>
         <li data-kind="table">[Table cell] $</li>
         <li data-kind="table">[Table header] Copper</li>
         <li data-kind="table">[Table cell] 1390</li>
         <li data-kind="table">[Table cell] 0.69</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
+        <li data-kind="table">[Table cell]  </li>
         <li data-kind="table">[Table cell] $</li>
         <li data-kind="table">[Table cell] $</li>
         <li data-kind="table">[Table cell] $</li>
         <li data-kind="table">[Table header] Iron ore</li>
         <li data-kind="table">[Table cell] 32,810</li>
         <li data-kind="table">[Table cell] 16.4</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
+        <li data-kind="table">[Table cell]  </li>
         <li data-kind="table">[Table cell] $</li>
         <li data-kind="table">[Table cell] $</li>
         <li data-kind="table">[Table cell] $</li>
         <li data-kind="table">[Table header] Lead</li>
         <li data-kind="table">[Table cell] 849</li>
         <li data-kind="table">[Table cell] 0.42</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
+        <li data-kind="table">[Table cell]  </li>
         <li data-kind="table">[Table cell] $</li>
         <li data-kind="table">[Table cell] $</li>
         <li data-kind="table">[Table cell] $</li>
         <li data-kind="table">[Table header] Phosphate</li>
         <li data-kind="table">[Table cell] 21,848</li>
         <li data-kind="table">[Table cell] 10.92</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
+        <li data-kind="table">[Table cell]  </li>
         <li data-kind="table">[Table cell] $</li>
         <li data-kind="table">[Table cell] $</li>
         <li data-kind="table">[Table cell] $</li>
         <li data-kind="table">[Table header] Salt</li>
         <li data-kind="table">[Table cell] 32,061</li>
         <li data-kind="table">[Table cell] 16.03</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
+        <li data-kind="table">[Table cell]  </li>
         <li data-kind="table">[Table cell] $</li>
         <li data-kind="table">[Table cell] $</li>
         <li data-kind="table">[Table cell] $</li>
         <li data-kind="table">[Table header] Sand/gravel (construction)</li>
         <li data-kind="table">[Table cell] 1,550,000</li>
         <li data-kind="table">[Table cell] 775.00</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
+        <li data-kind="table">[Table cell]  </li>
         <li data-kind="table">[Table cell] $</li>
         <li data-kind="table">[Table cell] $</li>
         <li data-kind="table">[Table cell] $</li>
         <li data-kind="table">[Table header] TOTAL</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
+        <li data-kind="table">[Table cell]  </li>
+        <li data-kind="table">[Table cell]  </li>
+        <li data-kind="table">[Table cell]  </li>
+        <li data-kind="table">[Table cell]  </li>
         <li data-kind="table">[Table cell] $</li>
         <li data-kind="table">[Table cell] $</li>
         <li data-kind="table">[Table &quot;Figure 8. Worksheet 2 Activity 10—personal mineral consumption.&quot;: 5 rows, headers: A: Total $ Value used/year | B: Your age | C: Total $ Value used | D: Total future $ Value used | E: $ Value used in a lifetime]</li>
@@ -932,22 +992,22 @@
         <li data-kind="table">[Table header] D: Total future $ Value used</li>
         <li data-kind="table">[Table header] E: $ Value used in a lifetime</li>
         <li data-kind="table">[Table cell] $</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
+        <li data-kind="table">[Table cell]  </li>
         <li data-kind="table">[Table cell] $</li>
         <li data-kind="table">[Table cell] $</li>
         <li data-kind="table">[Table cell] $</li>
         <li data-kind="table">[Table cell] $</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
+        <li data-kind="table">[Table cell]  </li>
         <li data-kind="table">[Table cell] $</li>
         <li data-kind="table">[Table cell] $</li>
         <li data-kind="table">[Table cell] $</li>
         <li data-kind="table">[Table cell] $</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
+        <li data-kind="table">[Table cell]  </li>
         <li data-kind="table">[Table cell] $</li>
         <li data-kind="table">[Table cell] $</li>
         <li data-kind="table">[Table cell] $</li>
         <li data-kind="table">[Table cell] $</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
+        <li data-kind="table">[Table cell]  </li>
         <li data-kind="table">[Table cell] $</li>
         <li data-kind="table">[Table cell] $</li>
         <li data-kind="table">[Table cell] $</li>
@@ -963,64 +1023,64 @@
         <li data-kind="table">[Table header] Aluminum</li>
         <li data-kind="table">[Table cell] 4864</li>
         <li data-kind="table">[Table cell] 2.4</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
+        <li data-kind="table">[Table cell]  </li>
         <li data-kind="table">[Table cell] $1,550.00</li>
         <li data-kind="table">[Table cell] $3,720.00</li>
         <li data-kind="table">[Table cell] $49.60</li>
         <li data-kind="table">[Table header] Cement</li>
         <li data-kind="table">[Table cell] 65,543</li>
         <li data-kind="table">[Table cell] 32.7</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
+        <li data-kind="table">[Table cell]  </li>
         <li data-kind="table">[Table cell] $76.00</li>
         <li data-kind="table">[Table cell] $2,485.20</li>
         <li data-kind="table">[Table cell] $33.14</li>
         <li data-kind="table">[Table header] Copper</li>
         <li data-kind="table">[Table cell] 1390</li>
         <li data-kind="table">[Table cell] 0.69</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
+        <li data-kind="table">[Table cell]  </li>
         <li data-kind="table">[Table cell] $1,559.00</li>
         <li data-kind="table">[Table cell] $1,075.71</li>
         <li data-kind="table">[Table cell] $14.34</li>
         <li data-kind="table">[Table header] Iron ore</li>
         <li data-kind="table">[Table cell] 32,810</li>
         <li data-kind="table">[Table cell] 16.4</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
+        <li data-kind="table">[Table cell]  </li>
         <li data-kind="table">[Table cell] $25.83</li>
         <li data-kind="table">[Table cell] $423.61</li>
         <li data-kind="table">[Table cell] $5.65</li>
         <li data-kind="table">[Table header] Lead</li>
         <li data-kind="table">[Table cell] 849</li>
         <li data-kind="table">[Table cell] 0.42</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
+        <li data-kind="table">[Table cell]  </li>
         <li data-kind="table">[Table cell] $961.00</li>
         <li data-kind="table">[Table cell] $403.62</li>
         <li data-kind="table">[Table cell] $5.38</li>
         <li data-kind="table">[Table header] Phosphate</li>
         <li data-kind="table">[Table cell] 21,848</li>
         <li data-kind="table">[Table cell] 10.92</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
+        <li data-kind="table">[Table cell]  </li>
         <li data-kind="table">[Table cell] $28.75</li>
         <li data-kind="table">[Table cell] $313.95</li>
         <li data-kind="table">[Table cell] $4.19</li>
         <li data-kind="table">[Table header] Salt</li>
         <li data-kind="table">[Table cell] 32,061</li>
         <li data-kind="table">[Table cell] 16.03</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
+        <li data-kind="table">[Table cell]  </li>
         <li data-kind="table">[Table cell] $26.29</li>
         <li data-kind="table">[Table cell] $421.43</li>
         <li data-kind="table">[Table cell] $5.62</li>
         <li data-kind="table">[Table header] Sand/gravel (construction)</li>
         <li data-kind="table">[Table cell] 1,550,000</li>
         <li data-kind="table">[Table cell] 775.00</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
+        <li data-kind="table">[Table cell]  </li>
         <li data-kind="table">[Table cell] $5.07</li>
         <li data-kind="table">[Table cell] $3,929.25</li>
         <li data-kind="table">[Table cell] $52.39</li>
         <li data-kind="table">[Table header] TOTAL</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
-        <li data-kind="table">[Table cell] &amp;#160;</li>
+        <li data-kind="table">[Table cell]  </li>
+        <li data-kind="table">[Table cell]  </li>
+        <li data-kind="table">[Table cell]  </li>
+        <li data-kind="table">[Table cell]  </li>
         <li data-kind="table">[Table cell] $12,772.77</li>
         <li data-kind="table">[Table cell] $170.30</li>
         <li data-kind="text">[Paragraph] Worksheet 2</li>
@@ -1050,56 +1110,93 @@
         <li data-kind="table">[Table cell] $2,384.20</li>
         <li data-kind="table">[Table cell] $10,388.30</li>
         <li data-kind="table">[Table cell] $12,772.50</li>
-        <li data-kind="text">[Paragraph] Values set at 1992 prices. Current prices can be found at http://minerals.usgs.gov/minerals/pubs/mcs/.</li>
+        <li data-kind="text">[Paragraph] Values set at 1992 prices. Current prices can be found at minerals.usgs.gov — minerals/pubs/mcs .</li>
+        <li data-kind="link">[Link] minerals.usgs.gov — minerals/pubs/mcs</li>
         <li data-kind="text">[Paragraph] Figure 9. Examples of completed worksheets for Activity 10.</li>
         <li data-kind="heading">[Heading Level 2] How to Obtain Mineral Specimens</li>
         <li data-kind="text">[Paragraph] There are many sources for mineral specimens. Check your local yellow pages under lapidary, rock or gem shop, or mineral specimens. Many operating min</li>
-        <li data-kind="link">[Link] http://minerals.usgs.gov/minerals</li>
-        <li data-kind="link">[Link] http://www.stategeologists.org/</li>
+        <li data-kind="link">[Link] minerals.usgs.gov — minerals (minerals.usgs.gov/minerals)</li>
+        <li data-kind="link">[Link] stategeologists.org website</li>
         <li data-kind="heading">[Heading Level 2] Selected References</li>
-        <li data-kind="text">[Paragraph] Alpha, T.A., and Lahr, J.C., 1990, Seven paper models that describe faulting in the Earth: U.S. Geological Survey Open-File Report 90-257. [URL: http:</li>
-        <li data-kind="text">[Paragraph] American Geological Institute, 2005, Earth Science Week—Plan an activity for your class or group: [URL: http://www.earthsciweek.org/forteachers/index.</li>
-        <li data-kind="text">[Paragraph] Barthelmy, David, 2005, Mineralogy Database: [URL: http://webmineral.com/index.shtml].</li>
-        <li data-kind="text">[Paragraph] Bat Conservation International, 2004, Bat and Mines (Introduction) [To tour a mine click on “Idaho Mine Survey”]: [URL: http://www.batcon.org/mines/].</li>
-        <li data-kind="text">[Paragraph] Brown, Phil, 2004, Extraction of Metals: [URL: http://www.wpbschoolhouse.btinternet.co.uk/page04/Mextract.htm#copper/].</li>
-        <li data-kind="text">[Paragraph] Butterman, W.C., and Plachy, Jozef, 2004, Mineral commodity profiles—Cadmium: U.S. Geological Survey Open-File Report 02-238 [URL: http://pubs.usgs.go</li>
-        <li data-kind="text">[Paragraph] California Office of Mine Reclamation, 2004:[URL: http://www.consrv.ca.gov/omr/reclamation/index.htm].</li>
-        <li data-kind="text">[Paragraph] Cox, D.P., and Singer, D.A., eds., 1986, Mineral deposit models: U.S. Geological Survey Bulletin 1693, 379 p. [URL: http://pubs.usgs.gov/bul/b1693/htm</li>
+        <li data-kind="text">[Paragraph] Alpha, T.A., and Lahr, J.C., 1990, Seven paper models that describe faulting in the Earth: U.S. Geological Survey Open-File Report 90-257. [URL: wrgis</li>
+        <li data-kind="link">[Link] wrgis.wr.usgs.gov — docs/parks/deform/7modelsa</li>
+        <li data-kind="text">[Paragraph] American Geological Institute, 2005, Earth Science Week—Plan an activity for your class or group: [URL: earthsciweek.org — forteachers/index ].</li>
+        <li data-kind="link">[Link] earthsciweek.org — forteachers/index</li>
+        <li data-kind="text">[Paragraph] Barthelmy, David, 2005, Mineralogy Database: [URL: webmineral.com — index.shtml ].</li>
+        <li data-kind="link">[Link] webmineral.com — index.shtml</li>
+        <li data-kind="text">[Paragraph] Bat Conservation International, 2004, Bat and Mines (Introduction) [To tour a mine click on “Idaho Mine Survey”]: [URL: batcon.org — mines ].</li>
+        <li data-kind="link">[Link] batcon.org — mines</li>
+        <li data-kind="text">[Paragraph] Brown, Phil, 2004, Extraction of Metals: [URL: wpbschoolhouse.btinternet.co.uk — page04/Mextract.htm#copper ].</li>
+        <li data-kind="link">[Link] wpbschoolhouse.btinternet.co.uk — page04/Mextract.htm#copper</li>
+        <li data-kind="text">[Paragraph] Butterman, W.C., and Plachy, Jozef, 2004, Mineral commodity profiles—Cadmium: U.S. Geological Survey Open-File Report 02-238 [URL: pubs.usgs.gov — of/</li>
+        <li data-kind="link">[Link] pubs.usgs.gov — of/2002/of02 238</li>
+        <li data-kind="text">[Paragraph] California Office of Mine Reclamation, 2004:[URL: consrv.ca.gov — omr/reclamation/index ].</li>
+        <li data-kind="link">[Link] consrv.ca.gov — omr/reclamation/index</li>
+        <li data-kind="text">[Paragraph] Cox, D.P., and Singer, D.A., eds., 1986, Mineral deposit models: U.S. Geological Survey Bulletin 1693, 379 p. [URL: pubs.usgs.gov — bul/b1693/html/bul</li>
+        <li data-kind="link">[Link] pubs.usgs.gov — bul/b1693/html/bullfrms</li>
         <li data-kind="text">[Paragraph] Francek, M.A., and Winstanley, J.D.W., 2004, Using food to demonstrate earth science concepts—A review: Journal of Geoscience Education, v. 52, no. 2,</li>
         <li data-kind="text">[Paragraph] Frank, Dave, Weathers, Judy, and Galloway, John, 2001, Mineral resources out of the ground into our daily lives: U.S. Geological Survey Open-File Repo</li>
-        <li data-kind="text">[Paragraph] Goonan, T.G., 1999, Recycled aggregates—profitable resource conservation: U.S. Geological Survey, Fact Sheet FS-181-99 [URL: http://pubs.usgs.gov/fs/f</li>
+        <li data-kind="link">[Link] geopubs.wr.usgs.gov — open file/of01 360</li>
+        <li data-kind="text">[Paragraph] Goonan, T.G., 1999, Recycled aggregates—profitable resource conservation: U.S. Geological Survey, Fact Sheet FS-181-99 [URL: pubs.usgs.gov — fs/fs 018</li>
+        <li data-kind="link">[Link] pubs.usgs.gov — fs/fs 0181 99</li>
         <li data-kind="text">[Paragraph] Hudson, T.L., Fox, F.D., and Plumlee, G.S., 1999, Metal mining and the environment: Alexandria, Virginia, American Geological Institute, AGI Environme</li>
         <li data-kind="text">[Paragraph] Kelly, Thomas, Buckingham, David, DiFrancesco, Carl, Porter, Kenneth, Goonan, Thomas, Sznopek, John, Berry, Cyrus, and Crane, Melissa, 2004, Historica</li>
+        <li data-kind="link">[Link] minerals.usgs.gov — minerals/pubs/of01 006</li>
         <li data-kind="text">[Paragraph] Kesler, S.E., 1994, Mineral resources, economics, and the environment: New York, N.Y., MacMillan College Publishing Company, 391 p.</li>
-        <li data-kind="text">[Paragraph] Kious, W.J., and Tilling, R.I., 1996, This dynamic planet—The story of plate tectonics: U.S. Geological Survey, 77 p. [URL: http://pubs.usgs.gov/publi</li>
+        <li data-kind="text">[Paragraph] Kious, W.J., and Tilling, R.I., 1996, This dynamic planet—The story of plate tectonics: U.S. Geological Survey, 77 p. [URL: pubs.usgs.gov — publicatio</li>
+        <li data-kind="link">[Link] pubs.usgs.gov — publications/text/dynamic</li>
         <li data-kind="text">[Paragraph] MacLaren, D.C., and White, M.A., 2003, Cement—Its chemistry and properties: Journal of Chemical Education, v. 80, no. 6, p. 623-635.</li>
-        <li data-kind="text">[Paragraph] Mineral Information Institute, 2004a, The Role of Elements in Life Processes: [URL: http://www.mii.org/periodic/LifeElement.html].</li>
-        <li data-kind="text">[Paragraph] Mineral Information Institute, 2004b, Every American born will need...: [URL: http://www.mii.org/].</li>
-        <li data-kind="text">[Paragraph] Moyer, L.A., 2004, Mining activity in Nevada 1851-1995: [URL: http://pubs.usgs.gov/of/2004/1244/]</li>
-        <li data-kind="text">[Paragraph] National Research Council, 1996, National Science Education Standards: [URL: http://www.nap.edu/readingroom/books/nses/html/].</li>
-        <li data-kind="text">[Paragraph] Nave, C.R., 2000, HyperPhysics CD-ROM, Department of Physics and Astronomy, Georgia State University [URL: http://hyperphysics.phy-astr.gsu.edu/hbase/</li>
+        <li data-kind="text">[Paragraph] Mineral Information Institute, 2004a, The Role of Elements in Life Processes: [URL: mii.org — periodic/LifeElement ].</li>
+        <li data-kind="link">[Link] mii.org — periodic/LifeElement</li>
+        <li data-kind="text">[Paragraph] Mineral Information Institute, 2004b, Every American born will need...: [URL: mii.org website ].</li>
+        <li data-kind="link">[Link] mii.org website</li>
+        <li data-kind="text">[Paragraph] Moyer, L.A., 2004, Mining activity in Nevada 1851-1995: [URL: pubs.usgs.gov — of/2004/1244 ]</li>
+        <li data-kind="link">[Link] pubs.usgs.gov — of/2004/1244</li>
+        <li data-kind="text">[Paragraph] National Research Council, 1996, National Science Education Standards: [URL: nap.edu — readingroom/books/nses/html ].</li>
+        <li data-kind="link">[Link] nap.edu — readingroom/books/nses/html</li>
+        <li data-kind="text">[Paragraph] Nave, C.R., 2000, HyperPhysics CD-ROM, Department of Physics and Astronomy, Georgia State University [URL: hyperphysics.phy-astr.gsu.edu — hbase/hfram</li>
+        <li data-kind="link">[Link] hyperphysics.phy-astr.gsu.edu — hbase/hframe</li>
         <li data-kind="text">[Paragraph] Neuendorf, K.K.E., Mehl, J.P., Jr., and Jackson, J.A., eds., 1997, Glossary of Geology, 5th ed.: Washington, D.C., American Geological Institute, 800 </li>
-        <li data-kind="text">[Paragraph] Plachy, Jozef, 2003 Cadmium recycling in the United States in 2000: U.S. Geological Survey Circular 1196: Online only version 1.0 [URL: http://pubs.us</li>
-        <li data-kind="text">[Paragraph] Plante, Alan, Peck, Donald, and von Bargen, Donald, 2003, Mineral Identification Key II: [URL: http://www.minsocam.org/MSA/collectors_corner/id/minera</li>
+        <li data-kind="text">[Paragraph] Plachy, Jozef, 2003 Cadmium recycling in the United States in 2000: U.S. Geological Survey Circular 1196: Online only version 1.0 [URL: pubs.usgs.gov </li>
+        <li data-kind="link">[Link] pubs.usgs.gov — circ/c1196o</li>
+        <li data-kind="text">[Paragraph] Plante, Alan, Peck, Donald, and von Bargen, Donald, 2003, Mineral Identification Key II: [URL: minsocam.org — MSA/collectors corner/id/mineral id keyi</li>
+        <li data-kind="link">[Link] minsocam.org — MSA/collectors corner/id/mineral id keyi1</li>
         <li data-kind="text">[Paragraph] Prencipe, M., Masters, J.G., Thomas, K.P., and Novfleet, J., 1995, Squeezing out a better toothpaste: American Chemical Society, Chemtech, Dec. 1995 [</li>
-        <li data-kind="text">[Paragraph] Schneider, Mark, 2003, Cupcake core sample, Iowa 4-9 Science Project: [URL: http://www.aea10.k12.ia.us/curr/science/sci4-9/Geology/Geolo463.html].</li>
+        <li data-kind="link">[Link] pubs.acs.org — hotartcl/chemtech/95/dec/dec</li>
+        <li data-kind="text">[Paragraph] Schneider, Mark, 2003, Cupcake core sample, Iowa 4-9 Science Project: [URL: aea10.k12.ia.us — curr/science/sci4 9/Geology/Geolo463 ].</li>
+        <li data-kind="link">[Link] aea10.k12.ia.us — curr/science/sci4 9/Geology/Geolo463</li>
         <li data-kind="text">[Paragraph] Simkin, Tom, Unger, J.D., Tilling, R.I., Vogt, P.R., and Spall, Henry, 1994, This Dynamic Planet: World map of volcanoes, earthquakes, impact craters,</li>
+        <li data-kind="link">[Link] pubs.usgs.gov — pdf/planet</li>
         <li data-kind="text">[Paragraph] Singer, D.A., 1995, World-class base and precious metal deposits—A quantitative analysis: Economic Geology, v. 90, p. 88-104.</li>
         <li data-kind="text">[Paragraph] Skinner, B.J., 1976, A second Iron Age ahead?: American Scientists, v. 64, no. 3, p. 258-269.</li>
-        <li data-kind="text">[Paragraph] Stalter, Pam, 2003, Peanut Butter/Jelly Geology, Iowa 4-9 Science Project: [URL: http://www.aea10.k12.ia.us/curr/science/sci4-9/Landform/LANDF481.html</li>
-        <li data-kind="text">[Paragraph] Stoeser, D.B., and Heran, W.D., eds., 2000, USGS mineral deposit models: U.S. Geological Survey Digital Data Series DDS-64, CD-ROM [URL: http://minera</li>
-        <li data-kind="text">[Paragraph] Stoffer, Philip, 2002, Rocks and geology in the San Francisco Bay Region: U.S. Geological Survey Bulletin 2195 [URL http://geopubs.wr.usgs.gov/bulleti</li>
-        <li data-kind="text">[Paragraph] Tepordei, V.V., 1997, Natural aggregates—foundation of America’s future: U.S. Geological Survey, Fact Sheet FS-144-97 [URL: http://minerals.usgs.gov/m</li>
-        <li data-kind="text">[Paragraph] University of California, 2000, Material Resources: The Regents of the University of Californian [URL: http://www.sepup.com/docs1/SnS_print_samples.pd</li>
-        <li data-kind="text">[Paragraph] U.S. Geological Survey, 2002, A Model of three faults: U.S. Geological Survey Learning Web [URL: http://interactive2.usgs.gov/learningweb/teachers/fau</li>
-        <li data-kind="text">[Paragraph] U.S. Geological Survey, 2004, Metal Prices in the United States through 1998: [URL: http://minerals.usgs.gov/minerals/pubs/metal_prices/].</li>
-        <li data-kind="text">[Paragraph] U.S. Geological Survey, 2005a, Minerals Information: [URL: http://minerals.usgs.gov/minerals/].</li>
-        <li data-kind="text">[Paragraph] U.S. Geological Survey, 2005b, Events Affecting the U.S. Nonfuel Minerals Industry 1900-2000: [URL: http://minerals.usgs.gov/minerals/pubs/commodity/t</li>
-        <li data-kind="text">[Paragraph] U.S. Geological Survey, 2005c, Mineral commodities summaries: [URL: http://minerals.usgs.gov/minerals/pubs/mcs/].</li>
+        <li data-kind="text">[Paragraph] Stalter, Pam, 2003, Peanut Butter/Jelly Geology, Iowa 4-9 Science Project: [URL: aea10.k12.ia.us — curr/science/sci4 9/Landform/LANDF481 ].</li>
+        <li data-kind="link">[Link] aea10.k12.ia.us — curr/science/sci4 9/Landform/LANDF481</li>
+        <li data-kind="text">[Paragraph] Stoeser, D.B., and Heran, W.D., eds., 2000, USGS mineral deposit models: U.S. Geological Survey Digital Data Series DDS-64, CD-ROM [URL: minerals.cr.u</li>
+        <li data-kind="link">[Link] minerals.cr.usgs.gov — team/depmod</li>
+        <li data-kind="text">[Paragraph] Stoffer, Philip, 2002, Rocks and geology in the San Francisco Bay Region: U.S. Geological Survey Bulletin 2195 [URL geopubs.wr.usgs.gov — bulletin/b21</li>
+        <li data-kind="link">[Link] geopubs.wr.usgs.gov — bulletin/b2195</li>
+        <li data-kind="text">[Paragraph] Tepordei, V.V., 1997, Natural aggregates—foundation of America’s future: U.S. Geological Survey, Fact Sheet FS-144-97 [URL: minerals.usgs.gov — minera</li>
+        <li data-kind="link">[Link] minerals.usgs.gov — minerals/pubs/commodity/aggregates/fs14497.pdf</li>
+        <li data-kind="text">[Paragraph] University of California, 2000, Material Resources: The Regents of the University of Californian [URL: sepup.com — docs1/SnS print samples.pdf/SnS TG </li>
+        <li data-kind="link">[Link] sepup.com — docs1/SnS print samples.pdf/SnS TG 24 Copier Extraction.pdf</li>
+        <li data-kind="text">[Paragraph] U.S. Geological Survey, 2002, A Model of three faults: U.S. Geological Survey Learning Web [URL: interactive2.usgs.gov — learningweb/teachers/faults ]</li>
+        <li data-kind="link">[Link] interactive2.usgs.gov — learningweb/teachers/faults</li>
+        <li data-kind="text">[Paragraph] U.S. Geological Survey, 2004, Metal Prices in the United States through 1998: [URL: minerals.usgs.gov — minerals/pubs/metal prices ].</li>
+        <li data-kind="link">[Link] minerals.usgs.gov — minerals/pubs/metal prices</li>
+        <li data-kind="text">[Paragraph] U.S. Geological Survey, 2005a, Minerals Information: [URL: minerals.usgs.gov — minerals ].</li>
+        <li data-kind="link">[Link] minerals.usgs.gov — minerals</li>
+        <li data-kind="text">[Paragraph] U.S. Geological Survey, 2005b, Events Affecting the U.S. Nonfuel Minerals Industry 1900-2000: [URL: minerals.usgs.gov — minerals/pubs/commodity/timeli</li>
+        <li data-kind="link">[Link] minerals.usgs.gov — minerals/pubs/commodity/timeline</li>
+        <li data-kind="text">[Paragraph] U.S. Geological Survey, 2005c, Mineral commodities summaries: [URL: minerals.usgs.gov — minerals/pubs/mcs ].</li>
+        <li data-kind="link">[Link] minerals.usgs.gov — minerals/pubs/mcs</li>
         <li data-kind="text">[Paragraph] Weathers, Judy, Galloway, John, and Frank, Dave, 2001, Minerals in our environment: U.S. Geological Survey Open-File Report 00-144, print on demand ve</li>
-        <li data-kind="text">[Paragraph] Weisgarber, S.L., and Van Doren, Lisa, 2004, Rocks and minerals everywhere: Ohio Department of Natural Resources Hands on Earth Science No. 6 [URL: ht</li>
-        <li data-kind="text">[Paragraph] Winter, Mark, 2005, WebElementsTM Periodic Table: [URL: http://www.webelements.com/].</li>
-        <li data-kind="text">[Paragraph] Women in Mining Education Foundation, 2004, Classroom Activities: [URL: http://www.womeninmining.org/activity.htm]</li>
+        <li data-kind="link">[Link] geopubs.wr.usgs.gov — open file/of00 144</li>
+        <li data-kind="text">[Paragraph] Weisgarber, S.L., and Van Doren, Lisa, 2004, Rocks and minerals everywhere: Ohio Department of Natural Resources Hands on Earth Science No. 6 [URL: dn</li>
+        <li data-kind="link">[Link] dnr.state.oh.us — geosurvey/pdf/ho06.pdf</li>
+        <li data-kind="text">[Paragraph] Winter, Mark, 2005, WebElementsTM Periodic Table: [URL: webelements.com website ].</li>
+        <li data-kind="link">[Link] webelements.com website</li>
+        <li data-kind="text">[Paragraph] Women in Mining Education Foundation, 2004, Classroom Activities: [URL: womeninmining.org — activity ]</li>
+        <li data-kind="link">[Link] womeninmining.org — activity</li>
         <li data-kind="heading">[Heading Level 2] Appendixes 1–2</li>
         <li data-kind="heading">[Heading Level 2] Appendix 1.—Glossary</li>
         <li data-kind="text">[Paragraph] Aggregates Particles of rocks. Natural sand, gravel, and crushed rock are important aggregates used in the construction industry.</li>
@@ -1166,6 +1263,7 @@
         <li data-kind="text">[Paragraph] Graphite Graphite is the crystal form of carbon. Graphite is used as a dry lubricant and steel hardener and for brake linings and the production of “l</li>
         <li data-kind="text">[Paragraph] Gypsum Processed gypsum is used in industrial or building plaster, prefabricated wallboard, cement manufacture, and for agriculture.</li>
         <li data-kind="text">[Paragraph] Halite Halite (salt) is used in the human and animal diet, primarily as food seasoning and as a food preservation. It is also used to prepare sodium h</li>
+        <li data-kind="link">[Link] saltinstitute.org — 15</li>
         <li data-kind="text">[Paragraph] Industrial Diamond Industrial diamonds are those that can not be used as gems. Large diamonds are used in tools and drilling bits to cut rock and smal</li>
         <li data-kind="text">[Paragraph] Iron Ore Iron ore is used to manufacture steels of various types and other metallurgical products, such as magnets, auto parts, and catalysts. Most U.</li>
         <li data-kind="text">[Paragraph] Lead Lead is used in batteries, construction, ammunition, television tubes, nuclear shielding, ceramics, weights, and tubes or containers. The United </li>
@@ -1201,24 +1299,58 @@
 </main>
 <script>
 (function () {
-  var btns = Array.prototype.slice.call(document.querySelectorAll('.chip-btn'));
+  var btns = Array.prototype.slice.call(document.querySelectorAll('.chip-btn[data-kind]'));
   var items = Array.prototype.slice.call(document.querySelectorAll('#after-transcript li'));
+  var searchEl = document.getElementById('after-search');
+  var copyBtn = document.getElementById('copy-transcript-btn');
   var status = document.getElementById('after-filter-status');
-  if (!btns.length || !items.length) return;
+  var activeKind = 'all';
+  var activeLabel = 'total';
+  function applyFilter() {
+    var q = (searchEl ? searchEl.value : '').trim().toLowerCase();
+    var shown = 0;
+    items.forEach(function (li) {
+      var kindOk = activeKind === 'all' || li.getAttribute('data-kind') === activeKind;
+      var qOk = !q || (li.textContent || '').toLowerCase().indexOf(q) !== -1;
+      var vis = kindOk && qOk;
+      li.hidden = !vis;
+      if (vis) shown += 1;
+    });
+    if (status) {
+      status.textContent = 'Showing ' + shown + ' ' + (activeKind === 'all' ? 'total' : activeLabel.toLowerCase()) + ' of ' + items.length + ' announcements' + (q ? ' matching "' + q + '"' : '');
+    }
+  }
   btns.forEach(function (btn) {
     btn.addEventListener('click', function () {
-      var kind = btn.getAttribute('data-kind') || 'all';
-      var kindLabel = (btn.textContent || kind).replace(/s*(d+)s*$/, '').trim();
+      activeKind = btn.getAttribute('data-kind') || 'all';
+      activeLabel = (btn.textContent || activeKind).replace(/\s*\(\d+\)\s*$/, '').trim();
       btns.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
-      var shown = 0;
-      items.forEach(function (li) {
-        var vis = kind === 'all' || li.getAttribute('data-kind') === kind;
-        li.hidden = !vis;
-        if (vis) shown += 1;
-      });
-      if (status) status.textContent = 'Showing ' + shown + ' ' + (kind === 'all' ? 'total' : kindLabel.toLowerCase()) + ' of ' + items.length + ' announcements';
+      applyFilter();
     });
   });
+  if (searchEl) {
+    searchEl.addEventListener('input', applyFilter);
+    searchEl.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && !ev.isComposing && searchEl.value) {
+        searchEl.value = '';
+        applyFilter();
+      }
+    });
+  }
+  if (copyBtn) {
+    copyBtn.addEventListener('click', function () {
+      var text = items.filter(function (li) { return !li.hidden; }).map(function (li) { return li.textContent || ''; }).join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          if (status) status.textContent = 'Copied ' + items.filter(function (li) { return !li.hidden; }).length + ' visible announcement(s) to clipboard.';
+        }).catch(function () {
+          if (status) status.textContent = 'Clipboard unavailable in this browser context.';
+        });
+      } else if (status) {
+        status.textContent = 'Clipboard API unavailable; select and copy from the transcript list.';
+      }
+    });
+  }
 })();
 </script>
 </body>

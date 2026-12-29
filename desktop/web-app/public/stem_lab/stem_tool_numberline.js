@@ -849,6 +849,12 @@ window.StemLab = window.StemLab || {
         .nl-progress-ticks i.is-done{background:CanvasText!important}
         .nl-progress-ticks i.is-next{border-width:2px}
       }
+      @media print{
+        .nl-desk,.nl-stage-card{background:#fff!important;color:#000!important;box-shadow:none!important}
+        .nl-hero-deck{background:#fff!important;color:#000!important;border:1.5px solid #000!important;box-shadow:none!important}
+        .nl-hero-badge,.nl-telemetry-pill,.nl-telemetry-pill strong{background:#fff!important;color:#000!important;border-color:#000!important}
+        .nl-preset-bar,.nl-steps,.nl-navigation,.nl-toggle-steps{display:none!important}
+      }
       `,
       '.nl-hero-deck{position:relative;overflow:hidden;border-radius:18px;padding:12px 15px;border:1px solid rgba(56,189,248,.42);background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 56%,#0f766e 100%);box-shadow:0 14px 30px rgba(15,23,42,.22);color:#ffffff}',
       '.nl-hero-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}',
@@ -2322,6 +2328,75 @@ window.StemLab = window.StemLab || {
       return outGen.join('\n');
     }
 
+    function _nlCsvCell(val) {
+      var s = String(val == null ? '' : val);
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    }
+
+    function buildNumberLineBenchmarks(minVal, maxVal, steps) {
+      var lo = Number(minVal);
+      var hi = Number(maxVal);
+      if (!isFinite(lo)) lo = -2;
+      if (!isFinite(hi)) hi = 2;
+      if (lo > hi) { var tmp = lo; lo = hi; hi = tmp; }
+      var n = Math.max(1, Math.min(48, Math.round(Number(steps) || 8)));
+      var span = hi - lo;
+      var rows = [];
+      for (var i = 0; i <= n; i++) {
+        var val = clean(lo + (span * i) / n);
+        var absVal = clean(Math.abs(val));
+        var oppVal = clean(val === 0 ? 0 : -val);
+        var pct = clean(val * 100);
+        // Represent exact fraction when denominator divides nicely into n or small powers of 2/5/10
+        var frac = fmt(val);
+        var mixed = fmt(val);
+        if (Math.abs(val - Math.round(val)) > 1e-9) {
+          var candDen = [n, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 100];
+          for (var c = 0; c < candDen.length; c++) {
+            var q = candDen[c];
+            var p = Math.round(val * q);
+            if (Math.abs(val - p / q) < 1e-7) {
+              var g = gcd(Math.abs(p), q);
+              frac = fracStr(p / g, q / g);
+              mixed = mixedStr(val, q);
+              break;
+            }
+          }
+        }
+        rows.push({
+          step: i,
+          decimal: val,
+          fraction: frac,
+          mixed: mixed,
+          percent: pct,
+          absoluteValue: absVal,
+          opposite: oppVal
+        });
+      }
+      return rows;
+    }
+
+    function numberLineBenchmarksToCsv(rows, label) {
+      var list = Array.isArray(rows) ? rows : [];
+      var lines = [];
+      if (label) lines.push('# Number Line Benchmarks,' + _nlCsvCell(label));
+      lines.push('Step,Decimal,Fraction,Mixed Number,Percent (%),Absolute Value |x|,Opposite (-x)');
+      for (var i = 0; i < list.length; i++) {
+        var r = list[i];
+        lines.push([
+          _nlCsvCell(r.step),
+          _nlCsvCell(r.decimal),
+          _nlCsvCell(r.fraction),
+          _nlCsvCell(r.mixed),
+          _nlCsvCell(r.percent),
+          _nlCsvCell(r.absoluteValue),
+          _nlCsvCell(r.opposite)
+        ].join(','));
+      }
+      return lines.join('\r\n') + '\r\n';
+    }
+
     var api = {
       clean: clean, near: near, gcd: gcd, fill: fill, fmt: fmt, fracStr: fracStr, mixedStr: mixedStr, paren: paren, seeded: seeded,
       parseAnswer: parseAnswer, BANDS: BANDS, bandFor: bandFor, lineTicks: lineTicks, niceStep: niceStep,
@@ -2338,7 +2413,9 @@ window.StemLab = window.StemLab || {
       evaluateVectorFlipForecast: evaluateVectorFlipForecast,
       buildMisconceptionCoaching: buildMisconceptionCoaching,
       recoverySpecForMisconception: recoverySpecForMisconception,
-      answerNumberlineQuestionOffline: answerNumberlineQuestionOffline
+      answerNumberlineQuestionOffline: answerNumberlineQuestionOffline,
+      buildNumberLineBenchmarks: buildNumberLineBenchmarks,
+      numberLineBenchmarksToCsv: numberLineBenchmarksToCsv
     };
     return _nlDeepFreeze(api);
   })();
@@ -3532,12 +3609,20 @@ window.StemLab = window.StemLab || {
           // respects global mute, and falls back to device speechSynthesis only when !ctx.callTTS.
           var ttsNoteState = React.useState(false);
           var ttsNote = ttsNoteState[0], setTtsNote = ttsNoteState[1];
+          var hasStemListen = typeof window !== 'undefined' && !!(window.StemListen && typeof window.StemListen.speak === 'function');
           var hasHostTTS = typeof ctx.callTTS === 'function';
           var hasDeviceSpeech = typeof window !== 'undefined' && !!(window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function');
-          var canReadAloud = hasHostTTS || hasDeviceSpeech;
+          var canReadAloud = hasStemListen || hasHostTTS || hasDeviceSpeech;
           var speakText = function(text) {
             var msg = String(text || '').trim();
             if (!msg || isNlGlobalMuted()) return;
+            if (typeof window !== 'undefined' && window.StemListen && typeof window.StemListen.speak === 'function') {
+              try {
+                window.StemListen.speak(msg);
+                setTtsNote(false);
+                return;
+              } catch (e) {}
+            }
             if (hasHostTTS) {
               try {
                 ctx.callTTS(msg, undefined, undefined, { force: true });

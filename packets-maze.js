@@ -916,6 +916,8 @@
     $('try').hidden = true;
     if ($('download-docx')) $('download-docx').hidden = true;
     if ($('download-bundle')) $('download-bundle').hidden = true;
+    if ($('btn-maze-read-along')) $('btn-maze-read-along').hidden = true;
+    if ($('btn-maze-family-slip')) $('btn-maze-family-slip').hidden = true;
     if ($('print-maze-di-script')) $('print-maze-di-script').hidden = true;
     if ($('maze-preteach-links')) $('maze-preteach-links').hidden = true;
     $('after-save').hidden = true;
@@ -1420,6 +1422,8 @@
     syncMazePreteachLinks(showMazeDi ? gen : null, showMazeDi ? res : null);
     if ($('download-docx')) $('download-docx').hidden = false;
     if ($('download-bundle')) $('download-bundle').hidden = !(window.AlloPacketZip && typeof window.AlloPacketZip.create === 'function');
+    if ($('btn-maze-read-along')) $('btn-maze-read-along').hidden = false;
+    if ($('btn-maze-family-slip')) $('btn-maze-family-slip').hidden = false;
     var fold = $('paper-maze-fold');
     host.hidden = !(fold && fold.open);
   }
@@ -2535,6 +2539,121 @@
     if ($('download-bundle')) {
       $('download-bundle').addEventListener('click', function () { downloadMazeClassroomBundle(); });
     }
+    if ($('btn-maze-read-along')) {
+      $('btn-maze-read-along').addEventListener('click', function () {
+        var passageText = String((state && state.passage) || '').trim();
+        if (!passageText) { announce('Add a passage first before building a Read-Along file.'); return; }
+        var btn = $('btn-maze-read-along');
+        btn.disabled = true;
+        announce('Building Phrase-Cued Read-Along file...');
+        var loadRa = function () {
+          if (window.AlloPacketReadAlong && typeof window.AlloPacketReadAlong.buildReadAlongPacket === 'function') {
+            return Promise.resolve(window.AlloPacketReadAlong);
+          }
+          return new Promise(function (resolve, reject) {
+            var s = document.createElement('script');
+            s.src = 'packet_read_along_builder.js';
+            s.async = true;
+            s.onload = function () {
+              if (window.AlloPacketReadAlong && typeof window.AlloPacketReadAlong.buildReadAlongPacket === 'function') resolve(window.AlloPacketReadAlong);
+              else reject(new Error('Read-Along builder did not load.'));
+            };
+            s.onerror = function () { reject(new Error('Could not load packet_read_along_builder.js')); };
+            (document.head || document.body || document.documentElement).appendChild(s);
+          });
+        };
+        loadRa().then(function (ra) {
+          var rawTitle = String((state && state.title) || 'Maze Passage').trim();
+          var made = ra.lessonFromReadAlong({
+            loader: loader,
+            title: (rawTitle + ' — Fluency Read-Along').slice(0, 80),
+            text: passageText,
+            clips: {},
+            deviceVoice: true,
+            phraseCues: true,
+            fluencyPath: true,
+            echoRead: true,
+          });
+          var pkt = ra.buildReadAlongPacket({ made: made, loader: loader });
+          var slug = rawTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'maze-passage';
+          var fileName = slug + '__phrase-cued-read-along.html';
+          var blob = new Blob([pkt.html], { type: 'text/html;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+          announce('Saved Phrase-Cued Read-Along file: ' + fileName);
+        }).catch(function (err) {
+          announce('Could not build Read-Along file: ' + String((err && err.message) || err));
+        }).finally(function () {
+          btn.disabled = false;
+        });
+      });
+    }
+    if ($('btn-maze-family-slip')) {
+      $('btn-maze-family-slip').addEventListener('click', function () {
+        var btn = $('btn-maze-family-slip');
+        btn.disabled = true;
+        announce('Building Family Reading Conversation Slip...');
+        var loadFn = function () {
+          if (window.AlloPacketFamilyNote && typeof window.AlloPacketFamilyNote.buildFamilyPracticeNoteHtml === 'function') {
+            return Promise.resolve(window.AlloPacketFamilyNote);
+          }
+          return new Promise(function (resolve, reject) {
+            var s = document.createElement('script');
+            s.src = 'packets_family_note.js';
+            s.async = true;
+            s.onload = function () {
+              if (window.AlloPacketFamilyNote && typeof window.AlloPacketFamilyNote.buildFamilyPracticeNoteHtml === 'function') resolve(window.AlloPacketFamilyNote);
+              else reject(new Error('Family note builder did not load.'));
+            };
+            s.onerror = function () { reject(new Error('Could not load packets_family_note.js')); };
+            (document.head || document.body || document.documentElement).appendChild(s);
+          });
+        };
+        loadFn().then(function (fnApi) {
+          var rawTitle = String((state && state.title) || 'Maze Reading Passage').trim();
+          var genNow = currentGenerated();
+          var seen = Object.create(null);
+          var items = [];
+          if (genNow && Array.isArray(genNow.items)) {
+            genNow.items.forEach(function (it) {
+              var w = String((it && it.answer) || '').trim();
+              var k = w.toLowerCase();
+              if (w && w.length >= 4 && !seen[k] && items.length < 6) {
+                seen[k] = true;
+                items.push({ primary: w, secondary: 'Spot this word in the reading and tell what it means.' });
+              }
+            });
+          }
+          if (!items.length) items.push({ primary: rawTitle, secondary: 'Ask your student to retell the main idea in 1-2 sentences.' });
+          var hLang = (state && Array.isArray(state.homeLanguages) && state.homeLanguages[0]) || 'en';
+          var html = fnApi.buildFamilyPracticeNoteHtml({
+            title: rawTitle,
+            studioLabel: 'AlloFlow Maze Reading',
+            homeLang: hLang,
+            literacySkill: 'comprehension_talk',
+            items: items,
+            stationBilingual: window.AlloPacketStationBilingual,
+          });
+          var slug = rawTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'maze-reading';
+          var fileName = slug + '__family-reading-slip.html';
+          var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url; a.download = fileName;
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+          announce('Saved 2-up zero-script Family Reading Slip: ' + fileName);
+        }).catch(function (err) {
+          announce('Could not build Family Reading Slip: ' + String((err && err.message) || err));
+        }).finally(function () { btn.disabled = false; });
+      });
+    }
 
     function formatMazeExaminerDirections() {
       var isCheck = state && state.mode === 'probe';
@@ -2636,24 +2755,55 @@
     state = recall();
     // A specific choice on the home page takes precedence over the last mode.
     // Direct visits, files and follow-up drafts keep their own settings.
+    var MAZE_FROM_MAP = {
+      console: { label: 'District Console', href: 'packets-district-console.html' },
+      'district-console': { label: 'District Console', href: 'packets-district-console.html' },
+      'week-planner': { label: 'Weekly Rotation Planner', href: 'packets-week-planner.html' },
+      week: { label: 'Weekly Rotation Planner', href: 'packets-week-planner.html' },
+      'lesson-block': { label: 'Small-Group Lesson Block', href: 'packets-lesson-block.html' },
+      block: { label: 'Small-Group Lesson Block', href: 'packets-lesson-block.html' },
+      results: { label: 'Add up results', href: 'packets-results.html' },
+      progress: { label: 'My Reading & Math Progress', href: 'packets-my-progress.html' },
+      alloflow: { label: 'AlloFlow', href: 'packets.html' },
+    };
     var rawStartHash = String(window.location.hash || '');
-    var startKind = '', hasScriptFlag = false, startTitle = '', startPassage = '', startFrom = '';
-    if (rawStartHash && rawStartHash.charAt(0) === '#') {
+    var startKind = '', hasScriptFlag = false, startTitle = '', startPassage = '', startFrom = '', hasAnyHashParam = false;
+    var startLearners = [], startWords = [];
+    if (rawStartHash && rawStartHash.charAt(0) === '#' && rawStartHash !== '#import-draft' && rawStartHash !== '#open-file') {
       rawStartHash.slice(1).split('&').forEach(function (seg) {
         var trimmed = String(seg || '').trim();
         if (!trimmed) return;
         var low = trimmed.toLowerCase();
-        if (low === 'check-mode' || low === 'mode=check' || low === 'mode=probe') { startKind = 'check'; return; }
-        if ((low === 'practice-mode' || low === 'mode=practice') && startKind !== 'check') { startKind = 'practice'; return; }
-        if (low === 'script=1') { hasScriptFlag = true; return; }
+        if (low === 'check-mode' || low === 'mode=check' || low === 'mode=probe') { startKind = 'check'; hasAnyHashParam = true; return; }
+        if ((low === 'practice-mode' || low === 'mode=practice') && startKind !== 'check') { startKind = 'practice'; hasAnyHashParam = true; return; }
+        if (low === 'script=1') { hasScriptFlag = true; hasAnyHashParam = true; return; }
         var eq = trimmed.indexOf('=');
         if (eq <= 0) return;
         var k = trimmed.slice(0, eq).trim().toLowerCase();
         var decV = trimmed.slice(eq + 1);
         try { decV = decodeURIComponent(decV.replace(/\+/g, ' ')); } catch (_) {}
-        if (k === 'title') startTitle = decV.replace(/\s+/g, ' ').trim().slice(0, 80);
-        else if (k === 'passage' || k === 'text') startPassage = decV.trim().slice(0, 4500);
-        else if (k === 'from') startFrom = decV.trim().toLowerCase().slice(0, 40);
+        if (k === 'title') { startTitle = decV.replace(/\s+/g, ' ').trim().slice(0, 80); hasAnyHashParam = true; }
+        else if (k === 'passage' || k === 'text') { startPassage = decV.trim().slice(0, 4500); hasAnyHashParam = true; }
+        else if (k === 'from') { startFrom = decV.trim().toLowerCase().slice(0, 40); hasAnyHashParam = true; }
+        else if (k === 'learners' || k === 'learner') {
+          hasAnyHashParam = true;
+          var seenL = Object.create(null);
+          decV.split(/[\r\n,;]+/).forEach(function (tok) {
+            var clean = String(tok || '').replace(/[^\w .-]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
+            if (!clean || /^smallgroup$/i.test(clean) || seenL[clean.toLowerCase()] || startLearners.length >= MAX_STUDENTS) return;
+            seenL[clean.toLowerCase()] = true;
+            startLearners.push(clean);
+          });
+        } else if (k === 'words') {
+          hasAnyHashParam = true;
+          var seenW = Object.create(null);
+          decV.split(/[\r\n,;]+/).forEach(function (tok) {
+            var cw = String(tok || '').replace(/[^A-Za-z0-9' -]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 48);
+            if (!cw || seenW[cw.toLowerCase()] || startWords.length >= 16) return;
+            seenW[cw.toLowerCase()] = true;
+            startWords.push(cw);
+          });
+        }
       });
     }
     var loadedCustomPassage = false;
@@ -2665,14 +2815,18 @@
       activeBlankIdx = -1;
       loadedCustomPassage = true;
     }
+    if (startLearners.length && $('f-batch-names')) {
+      $('f-batch-names').value = startLearners.join('\n');
+      if ($('batch')) $('batch').open = true;
+    }
     var startWithScript = false;
-    if (startKind || hasScriptFlag || loadedCustomPassage) {
+    if (startKind || hasScriptFlag || loadedCustomPassage || hasAnyHashParam) {
       if (startKind || hasScriptFlag) {
         state.mode = startKind === 'check' ? 'probe' : 'practice';
         if (state.mode === 'practice' && hasScriptFlag) startWithScript = true;
       }
       remember(); // Keep the chosen mode/passage on reload after removing the fragment.
-      try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
+      try { window.history.replaceState(null, '', window.location.pathname + (window.location.search || '')); } catch (_) {}
     }
     wireEvents();
     window.addEventListener('pagehide', resetPreview);
@@ -2695,6 +2849,38 @@
       announce(msgM);
     } else {
       gotoStep(1, false);
+    }
+    if (startFrom || startLearners.length || startWords.length) {
+      var fromCtxM = Object.prototype.hasOwnProperty.call(MAZE_FROM_MAP, startFrom) ? MAZE_FROM_MAP[startFrom] : null;
+      var step1M = $('step-1');
+      if (step1M) {
+        var bM = $('maze-handoff-banner');
+        if (!bM) {
+          bM = el('div', 'note');
+          bM.id = 'maze-handoff-banner';
+          bM.setAttribute('data-handoff-banner', '');
+          bM.setAttribute('role', 'status');
+          bM.setAttribute('aria-live', 'polite');
+          var anc = $('step-1-title');
+          if (anc && anc.parentNode === step1M && anc.nextSibling) step1M.insertBefore(bM, anc.nextSibling);
+          else step1M.appendChild(bM);
+        }
+        bM.textContent = '';
+        var mParts = [];
+        if (fromCtxM) mParts.push('Launched from ' + fromCtxM.label + (startLearners.length ? (' for ' + startLearners.join(', ')) : '') + '.');
+        else if (startLearners.length) mParts.push('Loaded code name' + (startLearners.length === 1 ? '' : 's') + ': ' + startLearners.join(', ') + '.');
+        if (startWords.length) mParts.push('Focus words: ' + startWords.join(', ') + '.');
+        if (mParts.length) bM.appendChild(el('p', '', mParts.join(' ')));
+        if (fromCtxM) {
+          var rowM = el('div', 'actions');
+          var linkM = el('a', 'btn btn-small', 'Return to ' + fromCtxM.label);
+          linkM.href = fromCtxM.href;
+          linkM.setAttribute('data-return-context-link', startFrom);
+          rowM.appendChild(linkM);
+          bM.appendChild(rowM);
+        }
+        bM.hidden = false;
+      }
     }
     syncPaperControls();
     drawBilingualPills();

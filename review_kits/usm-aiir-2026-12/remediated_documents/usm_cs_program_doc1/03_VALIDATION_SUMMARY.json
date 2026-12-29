@@ -4,8 +4,8 @@
   "generatedAt": "2026-12-18T06:48:06.587Z",
   "unsignedReviewDraft": true,
   "originalPdfBytes": 45084,
-  "remediatedPdfBytes": 128523,
-  "accessibleHtmlBytes": 8161,
+  "remediatedPdfBytes": 126997,
+  "accessibleHtmlBytes": 8738,
   "verapdfPdfUa2": {
     "before": {
       "isCompliant": false,
@@ -16,10 +16,11 @@
     },
     "after": {
       "isCompliant": true,
-      "passedChecks": 13469,
+      "passedChecks": 13331,
       "failedChecks": 0,
       "passedRules": 1727,
-      "failedRules": 0
+      "failedRules": 0,
+      "compliant": true
     }
   },
   "axeCoreWcag22AA": {
@@ -30,9 +31,10 @@
   },
   "mathml": {
     "engine": "Local Temml 0.14.1 + Speech Rule Engine 4.1.5 (ClearSpeak)",
-    "renderedFormulas": 2,
+    "renderedFormulas": 1,
     "uniqueExpressions": 2,
-    "attachedPdfAfCount": 2
+    "attachedPdfAfCount": 1,
+    "parseErrors": 0
   },
   "tableSummary": "2 HTML/PDF tables (Suggested Core Courses, Elective Possibilities) with explicit scope=\"col\" and scope=\"row\"",
   "humanReviewNotes": "Reviewer spot-checks recommended: confirm repaired word spacing across all course descriptions (the original PDF lacked word spaces in text extraction) and verify placement test notes for MAT 108 and MAT 120.",
@@ -46,5 +48,9 @@
     "failCount": 0,
     "warnCount": 0,
     "findingCodes": []
-  }
+  },
+  "humanReviewRequired": true,
+  "humanReviewed": false,
+  "lastPdfUa2VerifiedAt": "2026-12-26T16:32:28.128Z",
+  "verapdfVersion": "1.30.2"
 }

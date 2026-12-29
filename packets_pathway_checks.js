@@ -273,6 +273,42 @@
       ['Choose the ending that concedes the objection and keeps the claim.', 'The new route costs more. It reaches twice as many homes.', 'Although it costs more, the route doubles our reach.', 'Because the route costs more, it reaches twice as many homes.'],
       ['Build a parallel conclusion from both findings.', 'The new filter not only reduced waste but also ___.', 'lowered costs', 'a drop in costs'],
       ['Connect the evidence to the recommendation.', 'Most injuries occurred after dark on unlit sections. ___', 'We recommend lighting those sections first.', 'We recommend repainting the picnic tables first.']
+    ],
+
+    gram_elem_complete: [
+      ['Which group of words is a complete sentence?', 'Check for both a naming part and a telling part.', 'The brown puppy chased the red ball.', 'Chased the red ball across the yard.'],
+      ['Which line tells a complete thought?', 'Read each choice aloud to hear if anything is missing.', 'Maya watered the bean sprouts.', 'Near the sunny classroom window.'],
+      ['Choose the ending that makes a complete sentence.', 'The yellow school bus ___', 'stopped beside the crosswalk.', 'along the quiet maple street.']
+    ],
+    gram_elem_parts_action: [
+      ['Which word describes the noun “blanket”?', 'Sam folded the ___ blanket.', 'soft', 'softly'],
+      ['Which word tells HOW the turtle walked?', 'The box turtle walked ___ across the trail.', 'slowly', 'slow'],
+      ['Which word names the action in this sentence?', 'Two robins built a small nest.', 'built', 'small']
+    ],
+    gram_elem_compound: [
+      ['Which joining word connects two matching ideas?', 'Leo packed a notebook, ___ Ava brought colored pencils.', 'and', 'but'],
+      ['Which joining word shows a contrast between the two thoughts?', 'The trail looked muddy, ___ our boots stayed dry.', 'but', 'so'],
+      ['Which joining word introduces a result?', 'The water pitcher was empty, ___ Noah refilled it.', 'so', 'or']
+    ],
+    gram_elem_subord: [
+      ['Which word tells WHY the class went indoors?', 'We went inside ___ thunder rumbled overhead.', 'because', 'if'],
+      ['Which opening word tells WHEN the seeds sprouted?', '___ warm rain fell, green shoots pushed through the soil.', 'After', 'Unless'],
+      ['Which sentence puts a comma after the opening clause?', 'When the whistle blew. Everyone lined up.', 'When the whistle blew, everyone lined up.', 'When the whistle blew everyone, lined up.']
+    ],
+    gram_elem_dialogue: [
+      ['Which sentence puts quotation marks around the spoken words?', 'Rosa asked where the compass was.', 'Rosa asked, “Where is the compass?”', '“Rosa asked,” Where is the compass?'],
+      ['The backpack belongs to one student, Eli. Which form shows ownership?', 'We found ___ blue backpack by the bench.', 'Eli’s', 'Elis'],
+      ['Which contraction joins “do” and “not” with an apostrophe in the right spot?', 'Please ___ step on the new seedlings.', 'don’t', 'do’nt']
+    ],
+    gram_elem_tense_agree: [
+      ['Which verb agrees with the singular subject “squirrel”?', 'The gray squirrel ___ acorns under the oak.', 'hides', 'hide'],
+      ['Keep both actions in the past.', 'Yesterday we raked the path and ___ the garden bed.', 'weeded', 'weed'],
+      ['Which verb agrees with the plural subject “lanterns”?', 'Bright paper lanterns ___ along the porch rail.', 'glow', 'glows']
+    ],
+    gram_elem_editing_polish: [
+      ['Which sentence fixes the run-on cleanly?', 'The bell rang we stacked our books.', 'The bell rang, and we stacked our books.', 'The bell rang, we stacked our books.'],
+      ['Which sentence uses capital letters and end punctuation correctly?', 'Check the start, proper noun, and ending mark.', 'On Friday, Omar visited the harbor.', 'on friday, omar visited the harbor'],
+      ['Which revision removes the repeated word cleanly?', 'The little creek ran down the hill slowly and slowly.', 'The little creek ran slowly down the hill.', 'The little creek ran down and down slowly.']
     ]
   };
 

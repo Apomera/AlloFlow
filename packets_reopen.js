@@ -28,10 +28,18 @@
 
   var PAGES = {
     words: { href: 'packets-make.html', name: 'Make phonics and sound practice' },
+    sor_phonics: { href: 'packets-make.html#sor-tools-fold', name: 'Science-of-Reading Phonics Studio' },
+    decodable_minibook: { href: 'packets-make.html#sor-tools-fold', name: 'Decodable Mini-Book Studio' },
+    cognate_bridge: { href: 'packets-vocab.html', name: 'Bilingual Cognate Detective' },
     sound_check: { href: 'packets-sound-check.html', name: 'Sound Skills Check' },
     word_reading_cat: { href: 'packets-cat.html', name: 'Word Reading Check' },
     check: { href: 'packets-check.html', name: 'Make a math check' },
     math: { href: 'packets-math-practice.html', name: 'Make math fact practice' },
+    math_secondary: { href: 'packets-math-secondary.html', name: 'Grades 6\u201312 Interactive Math Studio' },
+    math_placement: { href: 'packets-math-placement.html', name: 'Grades 6\u201312 Math Placement Check' },
+    math_routines: { href: 'packets-math-routines.html', name: 'Visual Math Lessons' },
+    math_visual_practice: { href: 'packets-math-pathway.html', name: 'Visual Math Practice' },
+    math_studio_check: { href: 'packets-math-studio.html', name: 'Math Intervention Studio' },
     vocab: { href: 'packets-vocab.html', name: 'Make vocabulary practice' },
     symbol: { href: 'packets-symbol-runner.html', name: 'Make quick-naming practice' },
     read: { href: 'packets-read-along.html', name: 'Make a read-along' },
@@ -47,12 +55,24 @@
     results: { href: 'packets-results.html', name: 'Add up results' },
     verify: { href: 'packets-verify.html', name: 'Look inside a file' },
   };
-  function extendedKind(blocks, manifest) {
+  function extendedKind(blocks, manifest, lesson) {
     if (!blocks.length) return '';
     var every = function (re) { return blocks.every(function (b) { return re.test(b.activity); }); };
     var some = function (re) { return blocks.some(function (b) { return re.test(b.activity); }); };
+    var lessonIdStr = String((isObject(lesson) && lesson.lessonId) || (isObject(manifest) && manifest.lessonId) || '');
+    var checkMeasure = isObject(manifest && manifest.check) ? String(manifest.check.measure || '') : '';
+    var hasSor = some(/^(?:heart_words|word_chain|sound_box_dictation|contrast_warmup|decodable_transfer)$/);
+    if (/^decodable-book-step-/i.test(lessonIdStr) || (some(/^read_along$/) && hasSor)) return 'decodable_minibook';
+    if (every(/^cognate_match$/) || checkMeasure === 'cognate_match_items') return 'cognate_bridge';
+    if (hasSor && every(/^(?:heart_words|word_chain|sound_box_dictation|contrast_warmup|decodable_transfer|read_along)$/)) return 'sor_phonics';
+    if (checkMeasure === 'heart_words_items' || checkMeasure === 'word_chain_items' || checkMeasure === 'sound_box_dictation_items') return 'sor_phonics';
     if (some(/^playlist_roadmap$/) || (isObject(manifest && manifest.builder) && /playlist/i.test(String(manifest.builder.name || '')))) return 'playlist';
-    if ((isObject(manifest && manifest.compiled) && manifest.compiled.sourceKind) || some(/^(?:compiled_quiz|compiled_cloze|branching_adventure|anchor_study)$/)) return 'compile';
+    if ((isObject(manifest && manifest.compiled) && manifest.compiled.sourceKind) || some(/^(?:compiled_quiz|compiled_math|compiled_cloze|branching_adventure|anchor_study)$/)) return 'compile';
+    if ((isObject(manifest && manifest.check) && manifest.check.measure === 'hs_math_placement') || (isObject(manifest && manifest.builder) && /math_placement/i.test(String(manifest.builder.name || ''))) || some(/^math_placement_(?:item|summary)$/)) return 'math_placement';
+    if ((isObject(manifest && manifest.builder) && /math_secondary/i.test(String(manifest.builder.name || ''))) || some(/^math_sec_(?:rational|algebra|geometry)$/)) return 'math_secondary';
+    if (every(/^math_visual_routine$/)) return 'math_routines';
+    if (every(/^math_visual_practice$/)) return 'math_visual_practice';
+    if (every(/^math_studio_check$/)) return 'math_studio_check';
     if (every(/^maze_reading$/)) return 'maze';
     if (every(/^sound_check$/)) return 'sound_check';
     if (every(/^word_reading_cat$/)) return 'word_reading_cat';
@@ -250,7 +270,7 @@
     var m = parts.manifest || {}, lesson = parts.lesson;
     var blocks = list(lesson.blocks).filter(function (block) { return isObject(block) && typeof block.activity === 'string' && Array.isArray(block.items); });
     var packet = isObject(m.packet) ? m.packet : {};
-    var ext = extendedKind(blocks, m);
+    var ext = extendedKind(blocks, m, lesson);
     if (ext) return elsewhere(ext, out);
     // Vocabulary practice and vocabulary checks (packet_vocab_builder.js) are made, and opened again, on their own page.
     if (blocks.length && blocks.every(function (block) { return /^vocab_/.test(block.activity); })) return no('vocab', 'This is vocabulary ' + (packet.mode === 'check' || lesson.mode === 'probe' ? 'check' : 'practice') + '. Make vocabulary practice makes it, and can open it again.', PAGES.vocab);
@@ -484,10 +504,10 @@
     var lesson = parts.lesson, m = parts.manifest || {}, packet = isObject(m.packet) ? m.packet : {};
     var blocks = list(lesson.blocks).filter(function (block) { return isObject(block) && typeof block.activity === 'string' && Array.isArray(block.items); });
     var check = packet.mode === 'check' || packet.mode === 'probe' || lesson.mode === 'probe';
-    var ext = extendedKind(blocks, m);
+    var ext = extendedKind(blocks, m, lesson);
     var kind = !blocks.length ? 'other'
       : ext ? ext
-      : blocks.every(function (block) { return /^vocab_/.test(block.activity); }) ? 'vocab'
+      : blocks.every(function (block) { return /^(?:vocab_|cognate_match$)/.test(block.activity); }) ? 'vocab'
       : blocks.every(function (block) { return block.activity === 'symbol_runner'; }) ? 'symbol'
       : blocks.every(function (block) { return block.activity === 'read_along'; }) ? 'read'
       : check ? 'check' : blocks.every(function (block) { return /^math_/.test(block.activity); }) ? 'math' : 'words';
@@ -499,7 +519,15 @@
       symbol: 'This is quick-naming practice or a quick-naming check (Symbol Runner). Make quick-naming practice makes it, and can open it again.',
       check: 'This is a math check. Make a math check makes it, and can open it again.',
       math: 'This is math fact practice. Make math fact practice makes it, and can open it again.',
+      math_secondary: 'This is a Grades 6\u201312 Interactive Math file. Grades 6\u201312 Interactive Math Studio makes it, and can open it again.',
+      math_placement: 'This is a Grades 6\u201312 Math Placement Check file. Grades 6\u201312 Math Placement Check makes it, and can open it again.',
+      math_routines: 'This is a Visual Math Lesson file. Open Visual Math Lessons to select or rebuild this lesson.',
+      math_visual_practice: 'This is a Visual Math Practice file. Open its Teach Studio or Guided Math Pathway to build a fresh set.',
+      math_studio_check: 'This is a Math Studio Exit Check file. Open Math Intervention Studio or its Teach Studio to build a fresh check.',
       words: 'This is phonics and sound practice. Make phonics and sound practice makes it, and can open it again.',
+      sor_phonics: 'This is a Science-of-Reading phonics file (Heart Words, Word Chaining, Sound-Box Dictation, or Decodable Transfer). Open Phonics & Sounds Studio to make a fresh set.',
+      decodable_minibook: 'This is a multi-stage Decodable Mini-Book packet. Open Phonics & Sounds Studio to make a fresh mini-book.',
+      cognate_bridge: 'This is a Bilingual Cognate Detective file. Open Make vocabulary practice to build a fresh cognate set.',
       sound_check: 'This is a Sound Skills Check file. Sound Skills Check makes it, and can open it again.',
       word_reading_cat: 'This is a Word Reading Check file. Word Reading Check makes it, and can open it again.',
       read: READ_ALONG,
@@ -678,6 +706,151 @@
     return out;
   }
 
+  function buildSecondaryReopenHref(cfg) {
+    var parts = [];
+    if (cfg.strand) parts.push('strand=' + encodeURIComponent(cfg.strand));
+    if (cfg.unitId && cfg.unitId !== 'custom') parts.push('unit=' + encodeURIComponent(cfg.unitId));
+    if (cfg.form && cfg.form !== 'A') parts.push('form=' + encodeURIComponent(cfg.form));
+    if (cfg.mode === 'check') parts.push('mode=check');
+    if (cfg.track) parts.push('track=' + encodeURIComponent(cfg.track));
+    if (cfg.homeLang) parts.push('lang=' + encodeURIComponent(cfg.homeLang));
+    if (cfg.learner) parts.push('learners=' + encodeURIComponent(cfg.learner));
+    if (Array.isArray(cfg.customProblems) && cfg.customProblems.length) {
+      parts.push('problems=' + encodeURIComponent(cfg.customProblems.slice(0, 16).join('\n')));
+    }
+    return 'packets-math-secondary.html' + (parts.length ? ('#' + parts.join('&')) : '');
+  }
+
+  function buildPlacementReopenHref(cfg) {
+    var parts = [];
+    if (cfg.strand && cfg.strand !== 'all') parts.push('strand=' + encodeURIComponent(cfg.strand));
+    if (cfg.adaptive) parts.push('adaptive=1');
+    if (cfg.homeLang) parts.push('lang=' + encodeURIComponent(cfg.homeLang));
+    if (cfg.learner) parts.push('learners=' + encodeURIComponent(cfg.learner));
+    return 'packets-math-placement.html' + (parts.length ? ('#' + parts.join('&')) : '');
+  }
+
+  function extractSecondaryConfig(got, e) {
+    var lesson = got.lesson || {};
+    var manifest = got.manifest || {};
+    var meta = isObject(lesson.meta) ? lesson.meta : {};
+    var block = got.blocks[0] || {};
+    var act = String(block.activity || '').toLowerCase();
+    var strand = String(meta.strand || (act === 'math_sec_rational' ? 'rational' : (act === 'math_sec_geometry' ? 'geometry' : 'algebra'))).trim().toLowerCase();
+    var unitId = String(meta.unitId || '').trim();
+    if (!unitId) {
+      var uM = /(ms_(?:rat|alg|geo)_u(?:10|[1-9]))/i.exec(String(lesson.lessonId || ''));
+      unitId = uM ? uM[1].toLowerCase() : 'custom';
+    }
+    var rawForm = String(meta.form || lesson.form || (isObject(manifest.packet) ? manifest.packet.form : '') || 'A').trim().toUpperCase();
+    var form = rawForm === 'B' ? 'B' : 'A';
+    var mode = (lesson.mode === 'probe' || (isObject(manifest.packet) && manifest.packet.mode === 'check')) ? 'check' : 'practice';
+    var track = String(meta.track || '').trim().toLowerCase();
+    var udl = extractUdlMeta(lesson, manifest);
+    var homeLang = udl.homeLanguages.length ? udl.homeLanguages[0] : '';
+    var title = String(lesson.title || manifest.title || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+    var learner = learnerOf(manifest, e) || (typeof lesson.learner === 'string' ? lesson.learner.slice(0, 40) : '');
+    var customProblems = [];
+    if (unitId === 'custom') {
+      list(block.items).forEach(function (it) {
+        if (!isObject(it) || it.practice) return;
+        var pr = String(it.prompt || it.word || '').replace(/\s+/g, ' ').trim();
+        var ans = it.target != null ? String(it.target).trim() : (it.answer != null ? String(it.answer).trim() : '');
+        if (pr) customProblems.push(ans ? (pr + ' | ' + ans) : pr);
+      });
+    }
+    var cfg = {
+      strand: strand,
+      unitId: unitId,
+      form: form,
+      mode: mode,
+      track: track,
+      homeLang: homeLang,
+      homeLanguages: udl.homeLanguages.slice(),
+      udl: udl,
+      customProblems: customProblems,
+      title: title,
+      learner: learner,
+    };
+    cfg.makerHref = buildSecondaryReopenHref(cfg);
+    return cfg;
+  }
+
+  function extractPlacementConfig(got, e) {
+    var lesson = got.lesson || {};
+    var manifest = got.manifest || {};
+    var meta = isObject(lesson.meta) ? lesson.meta : {};
+    var itemBlocks = got.blocks.filter(function (b) { return b.activity === 'math_placement_item'; });
+    var strandSet = Object.create(null);
+    var hasAdaptive = !!(lesson.adaptive === true || meta.adaptive === true || /adaptive|mst/i.test(String(lesson.form || '')));
+    itemBlocks.forEach(function (b) {
+      list(b.items).forEach(function (it) {
+        if (!isObject(it)) return;
+        if (it.mstRouting || it.hsCeiling || it.adaptive || /_(?:9|10)$/.test(String(it.id || ''))) hasAdaptive = true;
+        if (it.strand) strandSet[String(it.strand).toLowerCase()] = true;
+      });
+    });
+    var strandKeys = Object.keys(strandSet);
+    var strand = strandKeys.length === 1 ? strandKeys[0] : String(meta.strand || 'all').toLowerCase();
+    var mode = (lesson.mode === 'probe' || (isObject(manifest.packet) && manifest.packet.mode === 'check')) ? 'check' : 'practice';
+    var udl = extractUdlMeta(lesson, manifest);
+    var homeLang = udl.homeLanguages.length ? udl.homeLanguages[0] : '';
+    var title = String(lesson.title || manifest.title || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+    var learner = learnerOf(manifest, e) || (typeof lesson.learner === 'string' ? lesson.learner.slice(0, 40) : '');
+    var cfg = {
+      strand: strand,
+      adaptive: hasAdaptive,
+      mode: mode,
+      homeLang: homeLang,
+      homeLanguages: udl.homeLanguages.slice(),
+      udl: udl,
+      title: title,
+      learner: learner,
+    };
+    cfg.makerHref = buildPlacementReopenHref(cfg);
+    return cfg;
+  }
+
+  function readMathSecondary(input, env) {
+    var e = env || {};
+    var out = { ok: false, kind: 'other', why: '', page: null, reopens: false, makerHref: '', teacherCode: false, title: '', learner: '', notes: [], secondary: null };
+    var got = partsFor(input, e, out);
+    if (!got) return out;
+    if (got.kind !== 'math_secondary') return elsewhere(got.kind, out);
+    var cfg = extractSecondaryConfig(got, e);
+    out.ok = true;
+    out.kind = 'math_secondary';
+    out.page = PAGES.math_secondary;
+    out.reopens = true;
+    out.makerHref = cfg.makerHref;
+    out.title = cfg.title;
+    out.learner = cfg.learner;
+    out.homeLanguages = cfg.homeLanguages.slice();
+    out.stationMode = !!(cfg.udl && cfg.udl.stationMode);
+    out.secondary = cfg;
+    return out;
+  }
+
+  function readMathPlacement(input, env) {
+    var e = env || {};
+    var out = { ok: false, kind: 'other', why: '', page: null, reopens: false, makerHref: '', teacherCode: false, title: '', learner: '', notes: [], placement: null };
+    var got = partsFor(input, e, out);
+    if (!got) return out;
+    if (got.kind !== 'math_placement') return elsewhere(got.kind, out);
+    var cfg = extractPlacementConfig(got, e);
+    out.ok = true;
+    out.kind = 'math_placement';
+    out.page = PAGES.math_placement;
+    out.reopens = true;
+    out.makerHref = cfg.makerHref;
+    out.title = cfg.title;
+    out.learner = cfg.learner;
+    out.homeLanguages = cfg.homeLanguages.slice();
+    out.stationMode = !!(cfg.udl && cfg.udl.stationMode);
+    out.placement = cfg;
+    return out;
+  }
+
   // identify(input, env) -> { ok: false, kind, why, page } for routing a file dropped on the wrong maker.
   function identify(input, env) {
     var e = env || {};
@@ -685,6 +858,17 @@
     var got = partsFor(input, e, out);
     if (!got) return out;
     if (got.kind === 'check' && isObject(got.lesson.check) && isObject(got.lesson.check.lock)) out.teacherCode = true;
+    if (got.kind === 'math_secondary') {
+      var secCfg = extractSecondaryConfig(got, e);
+      out.reopens = true;
+      out.makerHref = secCfg.makerHref;
+      out.config = secCfg;
+    } else if (got.kind === 'math_placement') {
+      var plCfg = extractPlacementConfig(got, e);
+      out.reopens = true;
+      out.makerHref = plCfg.makerHref;
+      out.config = plCfg;
+    }
     return elsewhere(got.kind, out);
   }
 
@@ -889,7 +1073,7 @@
     return out;
   }
 
-  var api = { read: read, readCheck: readCheck, readMath: readMath, readVocab: readVocab, readReadAlong: readReadAlong, readSoundCheck: readSoundCheck, readCat: readCat, identify: identify, wordOrder: wordOrder, creditOf: creditOf, PAGES: PAGES };
+  var api = { read: read, readCheck: readCheck, readMath: readMath, readMathSecondary: readMathSecondary, readMathPlacement: readMathPlacement, readVocab: readVocab, readReadAlong: readReadAlong, readSoundCheck: readSoundCheck, readCat: readCat, identify: identify, extendedKind: extendedKind, wordOrder: wordOrder, creditOf: creditOf, PAGES: PAGES };
   root.AlloPacketReopen = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

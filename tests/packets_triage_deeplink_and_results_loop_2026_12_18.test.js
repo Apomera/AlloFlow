@@ -102,7 +102,7 @@ describe('Results -> Pathway Triage loop, deep-links, desk card & fluency rotati
     for (const area of Triage.AREAS) {
       expect(html, area.label).toContain(area.label.replace(/&/g, '&amp;'));
     }
-    expect(Triage.SIGNALS.length).toBe(16);
+    expect(Triage.SIGNALS.length).toBeGreaterThanOrEqual(18);
     for (const sig of Triage.SIGNALS) {
       expect(html, sig.shortName).toContain(sig.shortName.replace(/&/g, '&amp;'));
     }

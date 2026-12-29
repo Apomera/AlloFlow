@@ -135,6 +135,12 @@
     slope_two_points: { strand: 'geometry', unit: 'ms_geo_u2', unitTitle: 'Interactive Rise/Run Slope Triangle (m = \u0394y/\u0394x)', studioSkill: 'ratioRate', studioTitle: 'Ratios & unit rates' },
     linear_equation_model: { strand: 'geometry', unit: 'ms_geo_u3', unitTitle: 'Slope-Intercept (y = mx + b) Table, Graph & Equation', studioSkill: 'linearEq', studioTitle: '1-step & 2-step linear equations' },
     iqr_data_spread: { strand: 'geometry', unit: 'ms_geo_u8', unitTitle: 'Interactive Dot-Plot & Box-Plot (Mean, Median, IQR & Outliers)', studioSkill: 'line', studioTitle: 'Count on a number line' },
+    exponents_sci: { strand: 'rational', unit: 'ms_rat_u9', unitTitle: 'Exponents & Scientific Notation (HS 9\u201312)', studioSkill: 'splitTimes', studioTitle: 'Multiply by tens and ones (area model)' },
+    radicals_exp: { strand: 'rational', unit: 'ms_rat_u10', unitTitle: 'Radicals & Rational Exponents (HS 9\u201312)', studioSkill: 'areaTwoDigit', studioTitle: '2-digit \u00d7 2-digit area-model multiplication' },
+    systems_linear: { strand: 'algebra', unit: 'ms_alg_u9', unitTitle: 'Systems of Linear Equations (HS 9\u201312)', studioSkill: 'linearEq', studioTitle: '1-step & 2-step linear equations' },
+    quadratics_fn: { strand: 'algebra', unit: 'ms_alg_u10', unitTitle: 'Quadratics, Factoring & Function Notation f(x) (HS 9\u201312)', studioSkill: 'areaTwoDigit', studioTitle: '2-digit \u00d7 2-digit area-model multiplication' },
+    similarity_trig: { strand: 'geometry', unit: 'ms_geo_u9', unitTitle: 'Similarity & Right-Triangle Trigonometry (HS 9\u201312)', studioSkill: 'ratioRate', studioTitle: 'Ratios & unit rates' },
+    circles_vol_twoway: { strand: 'geometry', unit: 'ms_geo_u10', unitTitle: 'Circles, 3D Volume & Two-Way / Spread Data (HS 9\u201312)', studioSkill: 'areaTwoDigit', studioTitle: '2-digit \u00d7 2-digit area-model multiplication' },
   };
 
   var STRAND_TRACK_ROUTING = {
@@ -155,10 +161,37 @@
     },
   };
 
+  var CAPSTONE_ROUTING = {
+    rational_ops: {
+      strand: 'rational',
+      unit: 'ms_rat_u11',
+      unitTitle: 'Exponentials, Logarithms & Growth/Decay (Alg 2 / PreCalc Capstone)',
+      studioSkill: 'exponents_sci',
+      studioTitle: 'Exponents, Logs & Exponential Growth',
+    },
+    proportions_algebra: {
+      strand: 'algebra',
+      unit: 'ms_alg_u11',
+      unitTitle: 'Polynomials, Rational Expressions & Domain (Alg 2 / PreCalc Capstone)',
+      studioSkill: 'quadratics_fn',
+      studioTitle: 'Polynomials, Rationals & Domain',
+    },
+    geometry_data: {
+      strand: 'geometry',
+      unit: 'ms_geo_u11',
+      unitTitle: 'Normal Distribution, Z-Scores & Conditional Probability (Statistics Capstone)',
+      studioSkill: 'iqr_data_spread',
+      studioTitle: 'Normal Curve, Z-Scores & Probability',
+    },
+  };
+
   function placementItemById(id) {
     var key = String(id || '').trim();
     for (var i = 0; i < PLACEMENT_ITEMS.length; i++) {
       if (PLACEMENT_ITEMS[i].id === key) return PLACEMENT_ITEMS[i];
+    }
+    for (var j = 0; j < HS_CEILING_ITEMS.length; j++) {
+      if (HS_CEILING_ITEMS[j].id === key) return HS_CEILING_ITEMS[j];
     }
     return null;
   }
@@ -206,8 +239,47 @@
       foundationalStrands: [],
       strands: {},
       nextSteps: [],
+      diagCounts: {},
+      topDiagnostics: [],
+      adaptive: false,
+      hsTotal: 0,
+      hsCorrect: 0,
+      hsReady: false,
+      capstoneReady: false,
+      capstoneRoutes: [],
       overallTrack: 'builder',
     };
+
+    var diagMap = Object.create(null);
+    var hsTotalAll = 0;
+    var hsCorrectAll = 0;
+    var hasAdaptiveMarker = false;
+    rows.forEach(function (r) {
+      if (!r) return;
+      var rid = String(r.id || '');
+      if (r.mstPanel || r.adaptive || r.hsCeiling || /_(?:9|10)$/.test(rid)) hasAdaptiveMarker = true;
+      if (r.hsCeiling || /_(?:9|10)$/.test(rid)) {
+        hsTotalAll += 1;
+        if (r.correct) hsCorrectAll += 1;
+      }
+      if (r.correct) return;
+      var dCode = r.diag || '';
+      if (!dCode && r.id && r.response != null) {
+        var refIt = placementItemById(r.id);
+        if (refIt && refIt.distractorDiags && refIt.distractorDiags[String(r.response).trim()]) {
+          dCode = refIt.distractorDiags[String(r.response).trim()];
+        }
+      }
+      if (dCode) diagMap[dCode] = (diagMap[dCode] || 0) + 1;
+    });
+    out.adaptive = hasAdaptiveMarker || (rows.length > 0 && rows.length <= 18);
+    out.hsTotal = hsTotalAll;
+    out.hsCorrect = hsCorrectAll;
+    out.hsReady = hsTotalAll > 0 && (hsCorrectAll / hsTotalAll) >= 0.5;
+    out.diagCounts = diagMap;
+    out.topDiagnostics = Object.keys(diagMap)
+      .map(function (code) { return { code: code, count: diagMap[code] }; })
+      .sort(function (a, b) { return b.count - a.count || a.code.localeCompare(b.code); });
 
     strandIds.forEach(function (st) {
       var mine = rows.filter(function (r) { return r && r.strand === st; });
@@ -233,7 +305,25 @@
         out.foundationalStrands.push(st);
       }
       var missed = mine.filter(function (r) { return !r.correct; });
-      var nextStep = routeForPlacementStrand(st, track, missed);
+      var stHs = mine.filter(function (r) { return r.hsCeiling || /_(?:9|10)$/.test(String(r.id || '')); });
+      var stHsRight = stHs.filter(function (r) { return !!r.correct; }).length;
+      var stHsPerfect = out.hsReady && stHs.length >= 2 && stHsRight === stHs.length;
+      var capDef = stHsPerfect ? CAPSTONE_ROUTING[st] : null;
+      var capstoneStep = capDef ? {
+        secondaryStrand: capDef.strand,
+        unitId: capDef.unit,
+        unitTitle: capDef.unitTitle,
+        secondaryHref: 'packets-math-secondary.html#strand=' + capDef.strand + '&unit=' + capDef.unit + '&track=stretch',
+        studioSkill: capDef.studioSkill,
+        studioTitle: capDef.studioTitle,
+        studioHref: 'packets-math-studio.html#from=placement&skill=' + capDef.studioSkill,
+        capstone: true,
+      } : null;
+      if (capstoneStep) {
+        out.capstoneReady = true;
+        out.capstoneRoutes.push(Object.assign({ strand: st, strandLabel: STRAND_META[st].shortLabel }, capstoneStep));
+      }
+      var nextStep = (capstoneStep && missed.length === 0) ? capstoneStep : routeForPlacementStrand(st, track, missed);
       out.strands[st] = {
         strand: st,
         label: STRAND_META[st].label,
@@ -244,6 +334,11 @@
         zone1Pct: z1Pct,
         zone1Total: z1.length,
         zone3Pct: z3Pct,
+        hsTotal: stHs.length,
+        hsCorrect: stHsRight,
+        hsReady: stHs.length > 0 && (stHsRight / stHs.length) >= 0.5,
+        capstoneReady: stHsPerfect,
+        capstoneStep: capstoneStep,
         needsFoundationalBridge: needsBridge,
         track: track,
         trackLabel: TRACKS[track].label,
@@ -270,7 +365,7 @@
   }
 
   // 24 diagnostic items (8 per strand: 3 Zone 1 Bridge -> 3 Zone 2 Builder -> 2 Zone 3 Mastery).
-  // Verified answers; clear, student-respectful wording; zero grade labels.
+  // Verified answers; canonical distractorDiags mapped to packets_math_instruction.js MATH_DIAG_COACHING; zero grade labels.
   var PLACEMENT_ITEMS = [
     // STRAND 1: Rational Numbers & Integer Operations (ms_rat_1 .. ms_rat_8)
     {
@@ -279,6 +374,7 @@
       prompt: 'The morning temperature was \u22127\u00b0C and rose by 12\u00b0C by afternoon. What is \u22127 + 12?',
       choices: ['5', '\u221219', '\u22125', '19'],
       target: '5',
+      distractorDiags: { '\u221219': 'diag_sign_error', '\u22125': 'diag_sign_error', '19': 'diag_wrong_direction' },
     },
     {
       id: 'ms_rat_2', strand: 'rational_ops', strandLabel: 'Section A \u00b7 Rational & Integer Operations', zone: 1,
@@ -286,6 +382,7 @@
       prompt: 'Evaluate: 4 \u2212 (\u22126)',
       choices: ['10', '\u22122', '2', '\u221210'],
       target: '10',
+      distractorDiags: { '\u22122': 'diag_sign_error', '2': 'diag_smaller_from_larger', '\u221210': 'diag_sign_error' },
     },
     {
       id: 'ms_rat_3', strand: 'rational_ops', strandLabel: 'Section A \u00b7 Rational & Integer Operations', zone: 1,
@@ -293,6 +390,7 @@
       prompt: 'Which decimal is equivalent to 3/5?',
       choices: ['0.6', '0.35', '0.53', '0.06'],
       target: '0.6',
+      distractorDiags: { '0.35': 'diag_whole_num_bias', '0.53': 'diag_digit_swap', '0.06': 'diag_decimal_place' },
     },
     {
       id: 'ms_rat_4', strand: 'rational_ops', strandLabel: 'Section A \u00b7 Rational & Integer Operations', zone: 2,
@@ -300,6 +398,7 @@
       prompt: 'Compute in simplest form: 3/4 \u2212 1/6',
       choices: ['7/12', '2/2', '1/2', '5/12'],
       target: '7/12',
+      distractorDiags: { '2/2': 'diag_frac_add_den', '1/2': 'diag_frac_add_den', '5/12': 'diag_wrong_operation' },
     },
     {
       id: 'ms_rat_5', strand: 'rational_ops', strandLabel: 'Section A \u00b7 Rational & Integer Operations', zone: 2,
@@ -307,6 +406,7 @@
       prompt: 'Evaluate using order of operations: 24 \u00f7 6 + 3 \u00d7 2\u00b2',
       choices: ['16', '28', '40', '10'],
       target: '16',
+      distractorDiags: { '28': 'diag_order_ops_ltr', '40': 'diag_order_ops_ltr', '10': 'diag_add_not_mul' },
     },
     {
       id: 'ms_rat_6', strand: 'rational_ops', strandLabel: 'Section A \u00b7 Rational & Integer Operations', zone: 2,
@@ -314,6 +414,7 @@
       prompt: 'What is 15% of 80?',
       choices: ['12', '8', '15', '20'],
       target: '12',
+      distractorDiags: { '8': 'diag_pct_base', '15': 'diag_whole_num_bias', '20': 'diag_pct_base' },
     },
     {
       id: 'ms_rat_7', strand: 'rational_ops', strandLabel: 'Section A \u00b7 Rational & Integer Operations', zone: 3,
@@ -321,6 +422,7 @@
       prompt: 'Evaluate: (\u22123/4) \u00f7 (3/8)',
       choices: ['\u22122', '\u22129/32', '2', '\u22121/2'],
       target: '\u22122',
+      distractorDiags: { '\u22129/32': 'diag_wrong_inverse', '2': 'diag_sign_error', '\u22121/2': 'diag_wrong_inverse' },
     },
     {
       id: 'ms_rat_8', strand: 'rational_ops', strandLabel: 'Section A \u00b7 Rational & Integer Operations', zone: 3,
@@ -328,6 +430,7 @@
       prompt: 'A $60 jacket is discounted 20%. Then a 10% sales tax is added to the sale price. What is the final price?',
       choices: ['$52.80', '$54.00', '$42.00', '$50.40'],
       target: '$52.80',
+      distractorDiags: { '$54.00': 'diag_pct_base', '$42.00': 'diag_wrong_operation', '$50.40': 'diag_pct_base' },
     },
 
     // STRAND 2: Proportional Reasoning, Expressions & Equations (ms_alg_1 .. ms_alg_8)
@@ -337,6 +440,7 @@
       prompt: 'A cyclist rides 36 miles in 3 hours at a steady pace. At the same rate, how far will the cyclist ride in 5 hours?',
       choices: ['60 miles', '48 miles', '72 miles', '41 miles'],
       target: '60 miles',
+      distractorDiags: { '48 miles': 'diag_ratio_scale', '72 miles': 'diag_ratio_scale', '41 miles': 'diag_additive_equiv' },
     },
     {
       id: 'ms_alg_2', strand: 'proportions_algebra', strandLabel: 'Section B \u00b7 Proportions, Expressions & Equations', zone: 1,
@@ -344,6 +448,7 @@
       prompt: 'Solve for n: n + 14 = 31',
       choices: ['n = 17', 'n = 45', 'n = 16', 'n = 27'],
       target: 'n = 17',
+      distractorDiags: { 'n = 45': 'diag_eq_inverse', 'n = 16': 'diag_regroup_borrow', 'n = 27': 'diag_regroup_borrow' },
     },
     {
       id: 'ms_alg_3', strand: 'proportions_algebra', strandLabel: 'Section B \u00b7 Proportions, Expressions & Equations', zone: 1,
@@ -351,6 +456,7 @@
       prompt: 'Evaluate 3x \u2212 5 when x = 6.',
       choices: ['13', '31', '3', '23'],
       target: '13',
+      distractorDiags: { '31': 'diag_whole_num_bias', '3': 'diag_add_not_mul', '23': 'diag_wrong_operation' },
     },
     {
       id: 'ms_alg_4', strand: 'proportions_algebra', strandLabel: 'Section B \u00b7 Proportions, Expressions & Equations', zone: 2,
@@ -358,6 +464,7 @@
       prompt: 'Which expression is equivalent to 3(2x \u2212 4) + 5x?',
       choices: ['11x \u2212 12', '11x \u2212 4', '10x \u2212 12', '6x \u2212 7'],
       target: '11x \u2212 12',
+      distractorDiags: { '11x \u2212 4': 'diag_distribute_second_term', '10x \u2212 12': 'diag_like_terms', '6x \u2212 7': 'diag_like_terms' },
     },
     {
       id: 'ms_alg_5', strand: 'proportions_algebra', strandLabel: 'Section B \u00b7 Proportions, Expressions & Equations', zone: 2,
@@ -365,6 +472,7 @@
       prompt: 'Solve for x: 4x \u2212 7 = 21',
       choices: ['x = 7', 'x = 3.5', 'x = 14', 'x = 6'],
       target: 'x = 7',
+      distractorDiags: { 'x = 3.5': 'diag_eq_inverse', 'x = 14': 'diag_forgot_divide', 'x = 6': 'diag_one_side_only' },
     },
     {
       id: 'ms_alg_6', strand: 'proportions_algebra', strandLabel: 'Section B \u00b7 Proportions, Expressions & Equations', zone: 2,
@@ -372,6 +480,7 @@
       prompt: 'On a trail map, 2 cm represents 15 km. How many kilometers are represented by 7 cm?',
       choices: ['52.5 km', '45 km', '20 km', '105 km'],
       target: '52.5 km',
+      distractorDiags: { '45 km': 'diag_ratio_scale', '20 km': 'diag_additive_equiv', '105 km': 'diag_forgot_divide' },
     },
     {
       id: 'ms_alg_7', strand: 'proportions_algebra', strandLabel: 'Section B \u00b7 Proportions, Expressions & Equations', zone: 3,
@@ -379,6 +488,7 @@
       prompt: 'Solve for x: 5x \u2212 6 = 2x + 15',
       choices: ['x = 7', 'x = 3', 'x = 9', 'x = \u22123'],
       target: 'x = 7',
+      distractorDiags: { 'x = 3': 'diag_eq_inverse', 'x = 9': 'diag_wrong_inverse', 'x = \u22123': 'diag_sign_error' },
     },
     {
       id: 'ms_alg_8', strand: 'proportions_algebra', strandLabel: 'Section B \u00b7 Proportions, Expressions & Equations', zone: 3,
@@ -386,6 +496,7 @@
       prompt: 'Solve the inequality for x: \u22123x + 5 \u2264 17',
       choices: ['x \u2265 \u22124', 'x \u2264 \u22124', 'x \u2264 4', 'x \u2265 4'],
       target: 'x \u2265 \u22124',
+      distractorDiags: { 'x \u2264 \u22124': 'diag_inequality_flip_sign', 'x \u2264 4': 'diag_sign_error', 'x \u2265 4': 'diag_sign_error' },
     },
 
     // STRAND 3: Linear Relationships, Geometry & Data Reasoning (ms_geo_1 .. ms_geo_8)
@@ -395,6 +506,7 @@
       prompt: 'What is the distance between (2, \u22123) and (2, 5) on a coordinate plane?',
       choices: ['8 units', '2 units', '5 units', '10 units'],
       target: '8 units',
+      distractorDiags: { '2 units': 'diag_sign_error', '5 units': 'diag_wrong_quantity', '10 units': 'diag_wrong_operation' },
     },
     {
       id: 'ms_geo_2', strand: 'geometry_data', strandLabel: 'Section C \u00b7 Linear, Geometry & Data Reasoning', zone: 1,
@@ -402,6 +514,7 @@
       prompt: 'A triangle has a base of 10 cm and a height of 6 cm. What is its area?',
       choices: ['30 cm\u00b2', '60 cm\u00b2', '16 cm\u00b2', '32 cm\u00b2'],
       target: '30 cm\u00b2',
+      distractorDiags: { '60 cm\u00b2': 'diag_forgot_divide', '16 cm\u00b2': 'diag_area_perimeter_swap', '32 cm\u00b2': 'diag_area_perimeter_swap' },
     },
     {
       id: 'ms_geo_3', strand: 'geometry_data', strandLabel: 'Section C \u00b7 Linear, Geometry & Data Reasoning', zone: 1,
@@ -409,6 +522,7 @@
       prompt: 'What is the median of the data set: 12, 7, 15, 9, 22?',
       choices: ['12', '13', '15', '9'],
       target: '12',
+      distractorDiags: { '13': 'diag_data_measure', '15': 'diag_median_unsorted', '9': 'diag_median_unsorted' },
     },
     {
       id: 'ms_geo_4', strand: 'geometry_data', strandLabel: 'Section C \u00b7 Linear, Geometry & Data Reasoning', zone: 2,
@@ -416,6 +530,7 @@
       prompt: 'Two interior angles of a triangle measure 48\u00b0 and 67\u00b0. What is the measure of the third angle?',
       choices: ['65\u00b0', '115\u00b0', '75\u00b0', '55\u00b0'],
       target: '65\u00b0',
+      distractorDiags: { '115\u00b0': 'diag_wrong_quantity', '75\u00b0': 'diag_regroup_borrow', '55\u00b0': 'diag_regroup_borrow' },
     },
     {
       id: 'ms_geo_5', strand: 'geometry_data', strandLabel: 'Section C \u00b7 Linear, Geometry & Data Reasoning', zone: 2,
@@ -423,6 +538,7 @@
       prompt: 'A rectangular box is 5 in long, 4 in wide, and 3 in tall. What is its total surface area?',
       choices: ['94 sq in', '60 sq in', '47 sq in', '74 sq in'],
       target: '94 sq in',
+      distractorDiags: { '60 sq in': 'diag_area_perimeter_swap', '47 sq in': 'diag_area_partial', '74 sq in': 'diag_missed_box' },
     },
     {
       id: 'ms_geo_6', strand: 'geometry_data', strandLabel: 'Section C \u00b7 Linear, Geometry & Data Reasoning', zone: 2,
@@ -430,6 +546,7 @@
       prompt: 'What is the slope (rate of change) of the line passing through (1, 4) and (5, 16)?',
       choices: ['3', '4', '1/3', '12'],
       target: '3',
+      distractorDiags: { '4': 'diag_wrong_quantity', '1/3': 'diag_slope_inverted_run_rise', '12': 'diag_forgot_divide' },
     },
     {
       id: 'ms_geo_7', strand: 'geometry_data', strandLabel: 'Section C \u00b7 Linear, Geometry & Data Reasoning', zone: 3,
@@ -437,6 +554,7 @@
       prompt: 'A community fitness center charges a one-time $25 sign-up fee plus $15 per month. Which equation gives total cost C after m months?',
       choices: ['C = 15m + 25', 'C = 25m + 15', 'C = 40m', 'C = 15m \u2212 25'],
       target: 'C = 15m + 25',
+      distractorDiags: { 'C = 25m + 15': 'diag_slope_inverted_run_rise', 'C = 40m': 'diag_like_terms', 'C = 15m \u2212 25': 'diag_sign_error' },
     },
     {
       id: 'ms_geo_8', strand: 'geometry_data', strandLabel: 'Section C \u00b7 Linear, Geometry & Data Reasoning', zone: 3,
@@ -444,8 +562,108 @@
       prompt: 'For the ordered data set 4, 6, 8, 10, 12, 16, 20, what is the interquartile range (IQR = Q3 \u2212 Q1)?',
       choices: ['10', '16', '8', '12'],
       target: '10',
+      distractorDiags: { '16': 'diag_data_measure', '8': 'diag_data_measure', '12': 'diag_data_measure' },
     },
   ];
+
+  // 6 High-School Ceiling Items (Grades 9-12: Exponents/Radicals, Systems/Quadratics, Trig/Volume)
+  // Delivered dynamically in Computer-Adaptive MST mode (adaptive: true) for Stretch-routed learners.
+  var HS_CEILING_ITEMS = [
+    {
+      id: 'ms_rat_9', strand: 'rational_ops', strandLabel: 'Section A \u00b7 Rational & HS Exponents (Adaptive Stretch)', zone: 3, hsCeiling: true,
+      skill: 'exponents_sci',
+      prompt: 'Evaluate: (2\u00b3 \u00d7 2\u2074) \u00f7 2\u00b2',
+      choices: ['32', '10', '64', '16'],
+      target: '32',
+      distractorDiags: { '10': 'diag_add_not_mul', '64': 'diag_wrong_operation', '16': 'diag_order_ops_ltr' },
+    },
+    {
+      id: 'ms_rat_10', strand: 'rational_ops', strandLabel: 'Section A \u00b7 Rational & HS Radicals (Adaptive Stretch)', zone: 3, hsCeiling: true,
+      skill: 'radicals_exp',
+      prompt: 'Which expression equals \u221a75 in simplest radical form?',
+      choices: ['5\u221a3', '3\u221a5', '25\u221a3', '15\u221a5'],
+      target: '5\u221a3',
+      distractorDiags: { '3\u221a5': 'diag_digit_swap', '25\u221a3': 'diag_forgot_divide', '15\u221a5': 'diag_wrong_operation' },
+    },
+    {
+      id: 'ms_alg_9', strand: 'proportions_algebra', strandLabel: 'Section B \u00b7 HS Systems of Equations (Adaptive Stretch)', zone: 3, hsCeiling: true,
+      skill: 'systems_linear',
+      prompt: 'What is the solution (x, y) to the system x + y = 10 and x \u2212 y = 4?',
+      choices: ['(7, 3)', '(3, 7)', '(6, 4)', '(14, 6)'],
+      target: '(7, 3)',
+      distractorDiags: { '(3, 7)': 'diag_digit_swap', '(6, 4)': 'diag_wrong_operation', '(14, 6)': 'diag_forgot_divide' },
+    },
+    {
+      id: 'ms_alg_10', strand: 'proportions_algebra', strandLabel: 'Section B \u00b7 HS Quadratics & Factoring (Adaptive Stretch)', zone: 3, hsCeiling: true,
+      skill: 'quadratics_fn',
+      prompt: 'Which factored form is equivalent to x\u00b2 + 5x \u2212 14?',
+      choices: ['(x + 7)(x \u2212 2)', '(x \u2212 7)(x + 2)', '(x + 7)(x + 2)', '(x \u2212 14)(x + 1)'],
+      target: '(x + 7)(x \u2212 2)',
+      distractorDiags: { '(x \u2212 7)(x + 2)': 'diag_sign_error', '(x + 7)(x + 2)': 'diag_sign_error', '(x \u2212 14)(x + 1)': 'diag_like_terms' },
+    },
+    {
+      id: 'ms_geo_9', strand: 'geometry_data', strandLabel: 'Section C \u00b7 HS Right-Triangle Trig (Adaptive Stretch)', zone: 3, hsCeiling: true,
+      skill: 'similarity_trig',
+      prompt: 'In a right triangle with opposite side 6, adjacent side 8, and hypotenuse 10, what is sin(\u03b8)?',
+      choices: ['3/5', '4/5', '3/4', '5/3'],
+      target: '3/5',
+      distractorDiags: { '4/5': 'diag_wrong_quantity', '3/4': 'diag_wrong_operation', '5/3': 'diag_slope_inverted_run_rise' },
+    },
+    {
+      id: 'ms_geo_10', strand: 'geometry_data', strandLabel: 'Section C \u00b7 HS 3D Cylinder Volume (Adaptive Stretch)', zone: 3, hsCeiling: true,
+      skill: 'circles_vol_twoway',
+      prompt: 'A cylinder has radius 3 cm and height 10 cm. Using \u03c0 \u2248 3.14, what is its volume?',
+      choices: ['282.6 cm\u00b3', '94.2 cm\u00b3', '188.4 cm\u00b3', '90 cm\u00b3'],
+      target: '282.6 cm\u00b3',
+      distractorDiags: { '94.2 cm\u00b3': 'diag_add_not_mul', '188.4 cm\u00b3': 'diag_area_perimeter_swap', '90 cm\u00b3': 'diag_wrong_quantity' },
+    },
+  ];
+
+  var ALL_PLACEMENT_ITEMS = PLACEMENT_ITEMS.concat(HS_CEILING_ITEMS);
+
+  // Computer-Adaptive Multistage Testing (MST) blueprint: 3 routing items + 2 routed panel items per strand = 15 items total.
+  var MST_CONFIG = {
+    rational_ops: {
+      routing: ['ms_rat_1', 'ms_rat_4', 'ms_rat_7'],
+      panels: {
+        bridge: ['ms_rat_2', 'ms_rat_3'],
+        builder: ['ms_rat_5', 'ms_rat_6'],
+        stretch: ['ms_rat_9', 'ms_rat_10'],
+      },
+    },
+    proportions_algebra: {
+      routing: ['ms_alg_1', 'ms_alg_4', 'ms_alg_7'],
+      panels: {
+        bridge: ['ms_alg_2', 'ms_alg_3'],
+        builder: ['ms_alg_5', 'ms_alg_6'],
+        stretch: ['ms_alg_9', 'ms_alg_10'],
+      },
+    },
+    geometry_data: {
+      routing: ['ms_geo_1', 'ms_geo_4', 'ms_geo_7'],
+      panels: {
+        bridge: ['ms_geo_2', 'ms_geo_3'],
+        builder: ['ms_geo_5', 'ms_geo_6'],
+        stretch: ['ms_geo_9', 'ms_geo_10'],
+      },
+    },
+  };
+
+  function selectAdaptivePanel(strandId, routingScores) {
+    var cfg = MST_CONFIG[strandId];
+    if (!cfg) return { panelKey: 'builder', itemIds: [], items: [] };
+    var mine = (Array.isArray(routingScores) ? routingScores : []).filter(function (r) { return r && r.strand === strandId; });
+    var rightN = mine.filter(function (r) { return !!r.correct; }).length;
+    var z1Rows = mine.filter(function (r) { return Number(r.zone) === 1; });
+    var z1Missed = z1Rows.length > 0 && z1Rows.some(function (r) { return !r.correct; });
+    var panelKey = (rightN <= 1 || z1Missed) ? 'bridge' : (rightN >= 3 ? 'stretch' : 'builder');
+    var ids = (cfg.panels[panelKey] || cfg.panels.builder).slice();
+    return {
+      panelKey: panelKey,
+      itemIds: ids,
+      items: ids.map(placementItemById).filter(Boolean),
+    };
+  }
 
   // Deterministic choice permutation per item so the correct answer is distributed cleanly across A/B/C/D.
   function arrangeChoices(item) {
@@ -603,6 +821,8 @@
     '.mp-step{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--muted);font-size:.78rem;font-weight:700}',
     '.mp-step.is-active{border-color:var(--accent);background:var(--accent);color:var(--accent-ink);font-weight:800}',
     '.mp-prompt{margin:0;font-size:1.12rem;font-weight:700;line-height:1.5}',
+    '.mp-visual{margin:4px 0;text-align:center}',
+    '.mp-visual svg{max-width:100%;height:auto;display:block;margin:0 auto}',
     '.mp-speak-btn{min-height:44px;padding:6px 12px;border-radius:999px;border:1.5px solid var(--accent);background:var(--card);color:var(--ink);font:inherit;font-size:.86rem;font-weight:700;cursor:pointer}',
     '.mp-speak-btn:focus-visible,.mp-choice:focus-visible,.mp-goal-btn:focus-visible,.mp-hint-btn:focus-visible{outline:3px solid var(--focus,var(--accent));outline-offset:2px}',
     '.mp-choices{display:grid;gap:10px}',
@@ -635,12 +855,23 @@
     '@media print{.mp-actions,.mp-speak-btn{display:none!important}.mp-strand-card,.mp-bridge-callout{break-inside:avoid}}',
   ].join('\n');
 
-  // Self-contained item adapter for the 24-item 3-Strand Math Placement Check.
+  // Self-contained item adapter for the 24-item fixed OR 15-item adaptive MST 3-Strand Math Placement Check.
   // NOTE: Function body is serialized by word_sounds_take_home_loader.js, so all helpers live inside!
   function renderMathPlacementItem(item, ctx) {
     var el = ctx.el;
-    var choices = Array.isArray(item.choices) ? item.choices : [];
-    var expected = String(item.target || '').trim();
+    var activeItem = item;
+    var mstPanelUsed = '';
+    if (item && item.mstPanels && typeof item.mstPanels === 'object') {
+      var prevRows = (ctx.sessionCache && Array.isArray(ctx.sessionCache.mathPlacementScores))
+        ? ctx.sessionCache.mathPlacementScores.filter(function (r) { return r && r.strand === item.strand && r.mstRouting; })
+        : [];
+      var rRight = prevRows.filter(function (r) { return !!r.correct; }).length;
+      var z1Fail = prevRows.some(function (r) { return Number(r.zone) === 1 && !r.correct; });
+      mstPanelUsed = (rRight <= 1 || z1Fail) ? 'bridge' : (rRight >= 3 ? 'stretch' : 'builder');
+      activeItem = item.mstPanels[mstPanelUsed] || item.mstPanels.builder || item;
+    }
+    var choices = Array.isArray(activeItem.choices) ? activeItem.choices : [];
+    var expected = String(activeItem.target || '').trim();
     var letters = 'ABCDEFGH';
     var buttons = [];
     var locked = false;
@@ -684,24 +915,27 @@
         var tok = m[0];
         if (tok.indexOf('/') > 0) {
           var parts = tok.split('/');
-          var fSpan = el('span', { class: 'am-math', role: 'text', 'aria-label': parts[0] + ' over ' + parts[1] });
-          fSpan.appendChild(el('span', { class: 'am-frac', 'aria-hidden': 'true' }, [
+          var fSpan = el('span', { class: 'am-math', dir: 'ltr' });
+          fSpan.appendChild(el('span', { class: 'am-frac am-math-vis am-vis', 'aria-hidden': 'true' }, [
             el('span', { class: 'am-frac-num', text: parts[0] }),
             el('span', { class: 'am-frac-den', text: parts[1] }),
           ]));
+          fSpan.appendChild(el('span', { class: 'sr-only', text: parts[0] + ' over ' + parts[1] }));
           parent.appendChild(fSpan);
         } else if (tok.indexOf('^') > 0) {
           var ep = tok.split('^');
-          var eSpan = el('span', { class: 'am-math', role: 'text', 'aria-label': ep[0] + ' to the power of ' + ep[1] });
-          eSpan.appendChild(el('span', { class: 'am-math-vis', 'aria-hidden': 'true' }, [dRef.createTextNode(ep[0]), el('sup', { class: 'am-sup', text: ep[1] })]));
+          var eSpan = el('span', { class: 'am-math', dir: 'ltr' });
+          eSpan.appendChild(el('span', { class: 'am-math-vis am-vis', 'aria-hidden': 'true' }, [dRef.createTextNode(ep[0]), el('sup', { class: 'am-sup', text: ep[1] })]));
+          eSpan.appendChild(el('span', { class: 'sr-only', text: ep[0] + ' to the power of ' + ep[1] }));
           parent.appendChild(eSpan);
         } else if (tok.charAt(0) === '\u221a') {
           var rad = tok.slice(1);
-          var rSpan = el('span', { class: 'am-math', role: 'text', 'aria-label': 'square root of ' + rad });
-          rSpan.appendChild(el('span', { class: 'am-sqrt', 'aria-hidden': 'true' }, [
+          var rSpan = el('span', { class: 'am-math', dir: 'ltr' });
+          rSpan.appendChild(el('span', { class: 'am-sqrt am-math-vis am-vis', 'aria-hidden': 'true' }, [
             el('span', { class: 'am-sqrt-sign', text: '\u221a' }),
             el('span', { class: 'am-sqrt-rad', text: rad }),
           ]));
+          rSpan.appendChild(el('span', { class: 'sr-only', text: 'square root of ' + rad }));
           parent.appendChild(rSpan);
         }
         last = re.lastIndex;
@@ -724,9 +958,9 @@
     function speakLocalOnly(textToSpeak, btnEl) {
       try {
         var lang = activeLangCode();
-        var speechStr = (lang !== 'en' && item.spokenByLang && item.spokenByLang[lang])
-          ? item.spokenByLang[lang]
-          : (item.spokenPrompt || formatMathSpeech(textToSpeak));
+        var speechStr = (lang !== 'en' && activeItem.spokenByLang && activeItem.spokenByLang[lang])
+          ? activeItem.spokenByLang[lang]
+          : (activeItem.spokenPrompt || formatMathSpeech(textToSpeak));
         if (typeof ctx.speakText === 'function') {
           ctx.speakText(speechStr, btnEl || null);
           if (typeof ctx.support === 'function') ctx.support('readaloud');
@@ -793,19 +1027,81 @@
       text: 'Read question aloud (R)',
       on: {
         click: function () {
-          var ok = speakLocalOnly(item.prompt || '', speakBtn);
+          var ok = speakLocalOnly(activeItem.prompt || '', speakBtn);
           speechStatus.textContent = ok ? 'Reading aloud using an on-device voice.' : 'No on-device voice is available in this browser.';
         },
       },
     });
     wrap.appendChild(el('div', { class: 'mp-top-row' }, [
-      el('span', { class: 'mp-badge', text: item.strandLabel || 'Math Practice-Track Finder' }),
+      el('span', { class: 'mp-badge', text: activeItem.strandLabel || 'Math Practice-Track Finder' }),
       speakBtn,
     ]));
 
+    function appendStaticSvgDom(parent, svgMarkup) {
+      if (!parent || !svgMarkup || typeof svgMarkup !== 'string') return;
+      var dRef = ctx.root && ctx.root.ownerDocument ? ctx.root.ownerDocument : document;
+      var wRef = dRef && dRef.defaultView;
+      var Parser = (wRef && wRef.DOMParser) || (typeof DOMParser !== 'undefined' ? DOMParser : null);
+      if (!Parser || !dRef || typeof dRef.createElementNS !== 'function') return;
+      var svgNs = ['http:', '', 'www.w3.org', '2000', 'svg'].join('/');
+      var ALLOW_TAGS = { svg: 1, rect: 1, line: 1, circle: 1, ellipse: 1, polygon: 1, path: 1, text: 1 };
+      var ALLOW_ATTRS = {
+        viewbox: 'viewBox', width: 'width', height: 'height', d: 'd',
+        x: 'x', y: 'y', x1: 'x1', y1: 'y1', x2: 'x2', y2: 'y2',
+        cx: 'cx', cy: 'cy', r: 'r', rx: 'rx', ry: 'ry', points: 'points',
+        fill: 'fill', stroke: 'stroke', 'stroke-width': 'stroke-width',
+        'stroke-dasharray': 'stroke-dasharray', 'stroke-linecap': 'stroke-linecap',
+        'font-family': 'font-family', 'font-size': 'font-size', 'font-weight': 'font-weight',
+        'text-anchor': 'text-anchor', 'dominant-baseline': 'dominant-baseline',
+      };
+      try {
+        var xmlStr = /^\s*<svg\b(?![^>]*\bxmlns=)/i.test(svgMarkup)
+          ? svgMarkup.replace(/^\s*<svg\b/i, '<svg xmlns="' + svgNs + '"')
+          : svgMarkup;
+        var parsed = new Parser().parseFromString(xmlStr, 'image/svg+xml');
+        var srcSvg = parsed && parsed.querySelector ? parsed.querySelector('svg') : null;
+        if (!srcSvg || (parsed.querySelector && parsed.querySelector('parsererror'))) {
+          parsed = new Parser().parseFromString(svgMarkup, 'text/html');
+          srcSvg = parsed && parsed.querySelector ? parsed.querySelector('svg') : null;
+        }
+        if (!srcSvg) return;
+        var cloneSvgNode = function (node) {
+          if (!node) return null;
+          if (node.nodeType === 3) return dRef.createTextNode(node.nodeValue || '');
+          if (node.nodeType !== 1) return null;
+          var tag = String(node.localName || node.tagName || '').toLowerCase();
+          if (!ALLOW_TAGS[tag]) return null;
+          var out = dRef.createElementNS(svgNs, tag);
+          var attrs = node.attributes || [];
+          for (var ai = 0; ai < attrs.length; ai++) {
+            var aName = String(attrs[ai].name || '').toLowerCase();
+            var mapped = ALLOW_ATTRS[aName];
+            if (mapped) out.setAttribute(mapped, String(attrs[ai].value || ''));
+          }
+          if (tag === 'svg') {
+            out.setAttribute('role', 'img');
+            out.setAttribute('aria-label', 'Figure for question');
+          }
+          var kids = node.childNodes || [];
+          for (var ki = 0; ki < kids.length; ki++) {
+            var chNode = cloneSvgNode(kids[ki]);
+            if (chNode) out.appendChild(chNode);
+          }
+          return out;
+        };
+        var cleanSvg = cloneSvgNode(srcSvg);
+        if (cleanSvg) parent.appendChild(cleanSvg);
+      } catch (_) {}
+    }
+
     var promptNode = el('p', { class: 'mp-prompt' });
-    appendMathText(promptNode, item.prompt || 'Choose the best answer.');
+    appendMathText(promptNode, activeItem.prompt || 'Choose the best answer.');
     wrap.appendChild(promptNode);
+    if (activeItem.visualSvg) {
+      var visWrap = el('div', { class: 'mp-visual', 'data-mp-visual': '1' });
+      appendStaticSvgDom(visWrap, activeItem.visualSvg);
+      if (visWrap.childNodes.length) wrap.appendChild(visWrap);
+    }
     wrap.appendChild(speechStatus);
 
     var list = el('div', { class: 'mp-choices', role: 'group', 'aria-label': 'Answer choices' });
@@ -825,18 +1121,33 @@
             locked = true;
             cancelLocalSpeech();
             var isRight = String(ch).trim().toLowerCase() === expected.toLowerCase();
+            var chosenDiag = (!isRight && activeItem.distractorDiags && typeof activeItem.distractorDiags === 'object')
+              ? (activeItem.distractorDiags[String(ch)] || '')
+              : '';
             buttons.forEach(function (b, bi) {
               b.disabled = true;
               if (bi === idx) b.setAttribute('aria-pressed', 'true');
             });
+            if (item.mstRouting && typeof ctx.support === 'function') ctx.support('mst_adaptive');
+            if (mstPanelUsed && typeof ctx.support === 'function') {
+              ctx.support('mst_adaptive');
+              ctx.support('mst_panel_' + mstPanelUsed);
+              if (activeItem.hsCeiling) ctx.support('hs_ceiling_item');
+            }
+            if (chosenDiag && typeof ctx.support === 'function') ctx.support(chosenDiag);
             if (ctx.sessionCache) {
               if (!Array.isArray(ctx.sessionCache.mathPlacementScores)) ctx.sessionCache.mathPlacementScores = [];
               ctx.sessionCache.mathPlacementScores.push({
-                id: item.id,
-                skill: item.skill || '',
-                strand: item.strand,
-                zone: item.zone,
+                id: activeItem.id,
+                skill: activeItem.skill || '',
+                strand: activeItem.strand || item.strand,
+                zone: activeItem.zone,
+                hsCeiling: !!activeItem.hsCeiling,
+                mstRouting: !!item.mstRouting,
+                mstPanel: mstPanelUsed || undefined,
                 correct: isRight,
+                response: String(ch),
+                diag: chosenDiag || undefined,
               });
             }
             ctx.answer(String(ch), isRight, {
@@ -1009,12 +1320,100 @@
     });
     wrap.appendChild(grid);
 
+    var hsRowsAll = rows.filter(function (r) { return r && (r.hsCeiling || /_(?:9|10)$/.test(String(r.id || ''))); });
+    var hsRightAll = hsRowsAll.filter(function (r) { return !!r.correct; }).length;
+    if (hsRowsAll.length > 0) {
+      var hsReadyNow = (hsRightAll / hsRowsAll.length) >= 0.5;
+      summaryTokens.push('hs:' + (hsReadyNow ? 'ready' : 'building') + ':' + hsRightAll + '/' + hsRowsAll.length);
+      plainLines.push('Adaptive High-School Ceiling (' + hsRightAll + '/' + hsRowsAll.length + '): ' + (hsReadyNow ? 'HS Ready (Algebra 1 / Geometry / Algebra 2 stretch)' : 'Continue Core Secondary Stretch before HS Algebra 2'));
+      wrap.appendChild(el('div', { class: 'mp-next-box', 'data-math-hs-ready': hsReadyNow ? '1' : '0' }, [
+        el('strong', { text: hsReadyNow ? 'High-School Stretch Ready (Grades 9\u201312)' : 'Approaching High-School Stretch' }),
+        el('span', { text: 'Adaptive ceiling score: ' + hsRightAll + ' of ' + hsRowsAll.length + ' HS items right. Explore Secondary Units 9\u201310 (Exponents/Radicals, Systems/Quadratics, Trig/3D Volume).' }),
+      ]));
+      if (hsReadyNow) {
+        var capUnits = [];
+        [
+          ['rational_ops', 'ms_rat_u11', 'Rational Capstone: Exponentials & Logarithms (ms_rat_u11)'],
+          ['proportions_algebra', 'ms_alg_u11', 'Algebra 2 Capstone: Polynomials & Rational Domain (ms_alg_u11)'],
+          ['geometry_data', 'ms_geo_u11', 'Statistics Capstone: Normal Distribution & Z-Scores (ms_geo_u11)'],
+        ].forEach(function (spec) {
+          var stRows = hsRowsAll.filter(function (r) { return r.strand === spec[0]; });
+          if (stRows.length >= 2 && stRows.every(function (r) { return !!r.correct; })) {
+            capUnits.push(spec[2] + ' -> packets-math-secondary.html#strand=' + (spec[0] === 'rational_ops' ? 'rational' : (spec[0] === 'proportions_algebra' ? 'algebra' : 'geometry')) + '&unit=' + spec[1] + '&track=stretch');
+          }
+        });
+        if (capUnits.length) {
+          summaryTokens.push('capstone:' + capUnits.length);
+          plainLines.push('Algebra 2 / Statistics Capstone Ready: ' + capUnits.join(' | '));
+          wrap.appendChild(el('div', { class: 'mp-next-box', 'data-math-capstone': '1' }, [
+            el('strong', { text: 'Algebra 2 / Statistics Capstone Ready (100% on HS Ceiling)' }),
+            el('span', { text: 'Direct next-step Capstone units: ' + capUnits.join(' \u00b7 ') }),
+          ]));
+        }
+      }
+    }
+
     if (recommendBridge) {
       plainLines.push('Foundational Bridge Note: Zone 1 was below 60% in ' + bridgeStrandNames.join(', ') + ' \u2014 start with foundational Math Checks (packets-check.html), Math Fact Practice (packets-math-practice.html), or Visual Math Lessons (packets-math-routines.html).');
       wrap.appendChild(el('div', { class: 'mp-bridge-callout', 'data-foundational-bridge': '1', role: 'status' }, [
         el('strong', { text: 'Foundational Math Bridge Recommended' }),
         el('span', { text: 'Because foundational Zone 1 items were tricky today, pair your track with quick Visual Math Lessons (packets-math-routines.html), Math Fact Practice (packets-math-practice.html), or a short foundational Math Check (packets-check.html) to lock in core number operations with zero grade labels.' }),
       ]));
+    }
+
+    var diagCueMap = {
+      diag_sign_error: ['Signed-number direction', 'Model positives and negatives on a number line or two-color chips before combining signs.'],
+      diag_wrong_direction: ['Number-line direction', 'Move right when adding positive values and left when subtracting or adding negatives.'],
+      diag_smaller_from_larger: ['Subtracting a negative', 'Rewrite a \u2212 (\u2212b) as a + b instead of subtracting the smaller digit from the larger.'],
+      diag_whole_num_bias: ['Fraction & variable place value', 'Treat fractions as division (numerator \u00f7 denominator) and 3x as 3 \u00d7 x rather than joining digits.'],
+      diag_digit_swap: ['Fraction-to-decimal conversion', 'Divide the numerator by the denominator (3 \u00f7 5 = 0.6) instead of rearranging digits.'],
+      diag_decimal_place: ['Decimal place value', 'Align tenths and hundredths on a place-value chart when converting fractions or percents.'],
+      diag_frac_add_den: ['Common denominators', 'Build equal-size fraction pieces before adding or subtracting numerators\u2014never combine denominators.'],
+      diag_order_ops_ltr: ['Order of operations', 'Evaluate exponents and multiplication/division groups before adding or subtracting left to right.'],
+      diag_pct_base: ['Percent base & multi-step percents', 'Find 10% and 5% of the current base; apply tax to the discounted price, not the original price.'],
+      diag_wrong_inverse: ['Inverse operations & fraction division', 'Invert the divisor when dividing fractions (multiply by reciprocal) and use opposite operations on equations.'],
+      diag_eq_inverse: ['Equation inverse steps', 'Undo addition/subtraction with the opposite operation on both sides of the equals sign.'],
+      diag_one_side_only: ['Keep both sides balanced', 'Apply every operation to both sides of the equation to preserve equality.'],
+      diag_forgot_divide: ['Finish the final division step', 'After isolating ax or finding rise/base\u00d7height, finish dividing to find a single unit or area.'],
+      diag_distribute_second_term: ['Distribute to every term', 'Multiply the outside factor by every term inside the parentheses, including signed constants.'],
+      diag_like_terms: ['Combine like terms only', 'Group variable terms separately from constant terms before adding coefficients.'],
+      diag_inequality_flip_sign: ['Flip inequality on negative divide', 'When multiplying or dividing both sides by a negative number, reverse the inequality symbol.'],
+      diag_ratio_scale: ['Proportional scaling (unit rate)', 'Find the unit rate for 1 first, then multiply both quantities by the same scale factor.'],
+      diag_additive_equiv: ['Multiplicative vs. additive reasoning', 'Scale ratios by multiplying or dividing both quantities\u2014not by adding the same constant.'],
+      diag_area_perimeter_swap: ['Area vs. perimeter / surface area vs. volume', 'Match the formula to what is measured: area covers flat squares, surface area sums all faces, volume fills 3D space.'],
+      diag_area_partial: ['Count all faces of 3D prisms', 'A rectangular prism has 3 matching pairs of opposite faces (6 faces total).'],
+      diag_missed_box: ['Include every face pair', 'Check top/bottom, front/back, and left/right areas so no pair is left out.'],
+      diag_median_unsorted: ['Order data before finding median', 'Sort numbers from least to greatest before selecting the middle value.'],
+      diag_data_measure: ['Distinguish mean, median, range, and IQR', 'Median is the sorted center; IQR is Q3 \u2212 Q1 (middle 50% spread), not the full range.'],
+      diag_slope_inverted_run_rise: ['Slope is rise over run (\u0394y / \u0394x)', 'Put vertical change (\u0394y) in the numerator and horizontal change (\u0394x) in the denominator, and match rate to the variable term.'],
+      diag_wrong_operation: ['Match operation to context', 'Verify whether the problem combines, removes, scales, or compares quantities before computing.'],
+      diag_add_not_mul: ['Multiplication & powers vs. addition', 'Remember 3x means 3 \u00d7 x and 2\u00b2 means 2 \u00d7 2, not repeated addition of mismatched terms.'],
+      diag_regroup_borrow: ['Subtraction regrouping check', 'Verify borrowing across tens/hundreds by adding your answer back to the subtracted number.'],
+      diag_wrong_quantity: ['Answer the target question', 'Re-read the final question (e.g., remaining angle from 180\u00b0 or full distance across zero).'],
+    };
+    var diagTotals = Object.create(null);
+    rows.forEach(function (r) {
+      if (r && !r.correct && r.diag) diagTotals[r.diag] = (diagTotals[r.diag] || 0) + 1;
+    });
+    var topDiags = Object.keys(diagTotals)
+      .sort(function (a, b) { return diagTotals[b] - diagTotals[a] || a.localeCompare(b); })
+      .slice(0, 4);
+    if (topDiags.length) {
+      var dRef = ctx.root && ctx.root.ownerDocument ? ctx.root.ownerDocument : document;
+      var wRef = dRef && dRef.defaultView;
+      var miLib = wRef && wRef.AlloPacketMathInstruction;
+      var diagNodes = [el('strong', { text: 'Top Misconception Focus Cues' })];
+      plainLines.push('Top Misconception Focus Cues:');
+      topDiags.forEach(function (code) {
+        var resolved = (miLib && typeof miLib.resolveDiagCoaching === 'function') ? miLib.resolveDiagCoaching(code) : null;
+        var fbCue = diagCueMap[code];
+        var label = (resolved && (resolved.title || resolved.label)) || (fbCue ? fbCue[0] : code);
+        var cue = (resolved && (resolved.cue || resolved.concrete || resolved.coach)) || (fbCue ? fbCue[1] : 'Review this pattern with a visual model before timed practice.');
+        var cnt = diagTotals[code];
+        plainLines.push('- ' + label + ' (' + code + ', ' + cnt + 'x): ' + cue);
+        diagNodes.push(el('p', { class: 'mp-strand-meta', 'data-mp-diag-code': code, text: label + ' (' + cnt + (cnt === 1 ? ' item' : ' items') + '): ' + cue }));
+      });
+      wrap.appendChild(el('div', { class: 'mp-next-box', 'data-math-placement-diags': '1' }, diagNodes));
     }
 
     var chosenGoal = '';
@@ -1164,9 +1563,9 @@
     function speakLocalOnly(textToSpeak, btnEl) {
       try {
         var lang = activeLangCode();
-        var speechStr = (lang !== 'en' && item.spokenByLang && item.spokenByLang[lang])
-          ? item.spokenByLang[lang]
-          : (item.spokenPrompt || formatMathSpeech(textToSpeak));
+        var speechStr = (lang !== 'en' && activeItem.spokenByLang && activeItem.spokenByLang[lang])
+          ? activeItem.spokenByLang[lang]
+          : (activeItem.spokenPrompt || formatMathSpeech(textToSpeak));
         if (typeof ctx.speakText === 'function') {
           ctx.speakText(speechStr, btnEl || null);
           if (typeof ctx.support === 'function') ctx.support('readaloud');
@@ -1332,34 +1731,76 @@
 
   function buildLesson(options) {
     var opts = options && typeof options === 'object' ? options : {};
-    var items = PLACEMENT_ITEMS.map(function (it, idx) {
+    var isAdaptive = opts.adaptive === true;
+    var prepOneItem = function (it, extra) {
       var prefix = STRAND_META[it.strand] ? STRAND_META[it.strand].prefix : 'ms_rat_';
+      var rawVisSvg = buildPlacementItemSvg(it);
+      var visSvg = rawVisSvg ? rawVisSvg.replace(/\s+xmlns="[^"]*"/gi, '') : '';
       return Object.assign({}, it, {
         choices: arrangeChoices(it),
         word: prefix + 'z' + it.zone,
         maxAttempts: 1,
-        introNotice: idx === 0
-          ? 'Informal Math Practice-Track Finder (about 10\u201312 minutes, not a standardized test). Answer each question once to see your independent starting track across Rational & Integer Operations, Proportions & Algebra, and Linear, Geometry & Data.'
-          : undefined,
+        visualSvg: visSvg || undefined,
+      }, extra || {});
+    };
+    var items;
+    if (isAdaptive) {
+      items = [];
+      ['rational_ops', 'proportions_algebra', 'geometry_data'].forEach(function (stId, sIdx) {
+        var cfg = MST_CONFIG[stId];
+        cfg.routing.forEach(function (rid, rIdx) {
+          var baseIt = placementItemById(rid);
+          if (!baseIt) return;
+          items.push(prepOneItem(baseIt, {
+            mstRouting: true,
+            introNotice: (sIdx === 0 && rIdx === 0)
+              ? 'Adaptive 3-Strand Math Practice-Track Finder (15 items, ~6\u20138 minutes, not a standardized test). Each strand routes dynamically from Bridge through High-School Stretch.'
+              : undefined,
+          }));
+        });
+        for (var slot = 0; slot < 2; slot++) {
+          var bIt = placementItemById(cfg.panels.bridge[slot]);
+          var mIt = placementItemById(cfg.panels.builder[slot]);
+          var sIt = placementItemById(cfg.panels.stretch[slot]);
+          var fallbackIt = mIt || bIt || sIt;
+          items.push(Object.assign(prepOneItem(fallbackIt), {
+            id: STRAND_META[stId].prefix + 'mst_p' + (slot + 1),
+            mstSlot: slot + 1,
+            mstPanels: {
+              bridge: prepOneItem(bIt),
+              builder: prepOneItem(mIt),
+              stretch: prepOneItem(sIt),
+            },
+          }));
+        }
       });
-    });
-    var title = str(opts.title, 80) || '3-Strand Math Practice-Track Check';
+    } else {
+      items = PLACEMENT_ITEMS.map(function (it, idx) {
+        return prepOneItem(it, {
+          introNotice: idx === 0
+            ? 'Informal Math Practice-Track Finder (about 10\u201312 minutes, not a standardized test). Answer each question once to see your independent starting track across Rational & Integer Operations, Proportions & Algebra, and Linear, Geometry & Data.'
+            : undefined,
+        });
+      });
+    }
+    var title = str(opts.title, 80) || (isAdaptive ? 'Adaptive 3-Strand Math Practice-Track Check (15 Items)' : '3-Strand Math Practice-Track Check');
     var lesson = {
       schema: 'alloflow-take-home-lesson/v2',
-      lessonId: 'hs-math-placement-v1',
-      revision: 'm' + fnv1a(title + ':' + items.length),
+      lessonId: isAdaptive ? 'hs-math-placement-mst-v1' : 'hs-math-placement-v1',
+      revision: 'm' + fnv1a(title + ':' + items.length + ':' + (isAdaptive ? 'mst' : 'fix')),
       title: title,
       mode: 'practice',
       measure: MEASURE,
       learner: str(opts.learner || opts.codeName || '', 40) || undefined,
       blocks: [
-        { activity: 'math_placement_item', title: '3-Strand Math Practice-Track Check', items: items },
+        { activity: 'math_placement_item', title: title, items: items },
         { activity: 'math_placement_summary', title: 'Per-Strand Math Track Card', items: [{ id: 'ms_pl_summary', word: MEASURE }] },
       ],
       meta: {
         kind: 'hs_math_placement',
         version: VERSION,
         measure: MEASURE,
+        adaptive: isAdaptive,
       },
     };
     if (!lesson.learner) delete lesson.learner;
@@ -1630,6 +2071,79 @@
       });
       return svgFrame(330, 92, dOut);
     }
+    if (id === 'ms_alg_9') {
+      // Two-line linear systems intersection graph for x + y = 10 and x - y = 4 (unlabeled intersection dot at (7, 3))
+      var gx9 = function (x) { return 42 + (x / 10) * 200; };
+      var gy9 = function (y) { return 154 - (y / 10) * 124; };
+      var g9 = '';
+      for (var x9 = 0; x9 <= 10; x9 += 2) {
+        var px9 = gx9(x9).toFixed(1);
+        g9 += '<line x1="' + px9 + '" y1="30" x2="' + px9 + '" y2="154" stroke="' + (x9 === 0 ? '#0f172a' : '#cbd5e1') + '" stroke-width="' + (x9 === 0 ? 2 : 1) + '"/>';
+        g9 += '<text x="' + px9 + '" y="170" font-family="Arial,sans-serif" font-size="10" text-anchor="middle" fill="#0f172a">' + x9 + '</text>';
+      }
+      for (var y9 = 0; y9 <= 10; y9 += 2) {
+        var py9 = gy9(y9).toFixed(1);
+        g9 += '<line x1="42" y1="' + py9 + '" x2="242" y2="' + py9 + '" stroke="' + (y9 === 0 ? '#0f172a' : '#cbd5e1') + '" stroke-width="' + (y9 === 0 ? 2 : 1) + '"/>';
+        g9 += '<text x="34" y="' + (Number(py9) + 3.5).toFixed(1) + '" font-family="Arial,sans-serif" font-size="10" text-anchor="end" fill="#0f172a">' + y9 + '</text>';
+      }
+      // Line 1: x + y = 10 from (0,10) to (10,0)
+      g9 += '<line x1="' + gx9(0).toFixed(1) + '" y1="' + gy9(10).toFixed(1) + '" x2="' + gx9(10).toFixed(1) + '" y2="' + gy9(0).toFixed(1) + '" stroke="#1d4ed8" stroke-width="2.2"/>';
+      g9 += '<text x="98" y="21" font-family="Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1d4ed8">x + y = 10</text>';
+      // Line 2: x - y = 4 from (4,0) to (10,6)
+      g9 += '<line x1="' + gx9(4).toFixed(1) + '" y1="' + gy9(0).toFixed(1) + '" x2="' + gx9(10).toFixed(1) + '" y2="' + gy9(6).toFixed(1) + '" stroke="#0f766e" stroke-width="2.2" stroke-dasharray="5 3"/>';
+      g9 += '<text x="206" y="21" font-family="Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="middle" fill="#0f766e">x \u2212 y = 4</text>';
+      // Unlabeled intersection marker at (7, 3) so student reads/solves without spoiling answer
+      g9 += '<circle cx="' + gx9(7).toFixed(1) + '" cy="' + gy9(3).toFixed(1) + '" r="5" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>';
+      g9 += '<text x="' + (gx9(7) + 14).toFixed(1) + '" y="' + (gy9(3) - 6).toFixed(1) + '" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#0f172a">(?, ?)</text>';
+      return svgFrame(276, 182, g9);
+    }
+    if (id === 'ms_alg_10') {
+      // Parabola intercepts graph for y = x^2 + 5x - 14 (roots at x = -7 and x = 2, unmarked hollow dots)
+      var gx10 = function (x) { return 168 + x * 14; };
+      var gy10 = function (y) { return 72 - y * 3.6; };
+      var g10 = '';
+      // Light gridlines
+      for (var x10 = -8; x10 <= 4; x10 += 2) {
+        var px10 = gx10(x10).toFixed(1);
+        g10 += '<line x1="' + px10 + '" y1="24" x2="' + px10 + '" y2="156" stroke="' + (x10 === 0 ? '#0f172a' : '#e2e8f0') + '" stroke-width="' + (x10 === 0 ? 2 : 1) + '"/>';
+      }
+      g10 += '<line x1="36" y1="72" x2="254" y2="72" stroke="#0f172a" stroke-width="2"/>';
+      g10 += '<text x="258" y="75" font-family="Arial,sans-serif" font-size="10.5" font-weight="700" fill="#0f172a">x</text>';
+      g10 += '<text x="174" y="22" font-family="Arial,sans-serif" font-size="10.5" font-weight="700" fill="#0f172a">y</text>';
+      g10 += '<text x="140" y="16" font-family="Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1d4ed8">y = x\u00b2 + 5x \u2212 14</text>';
+      // Quadratic curve sampled from x = -8 (y = 10) to x = 3 (y = 10), vertex at (-2.5, -20.25)
+      var pts10 = [];
+      for (var tx10 = -8; tx10 <= 3; tx10 += 0.5) {
+        var ty10 = tx10 * tx10 + 5 * tx10 - 14;
+        pts10.push((tx10 === -8 ? 'M' : 'L') + gx10(tx10).toFixed(1) + ' ' + gy10(ty10).toFixed(1));
+      }
+      g10 += '<path d="' + pts10.join(' ') + '" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>';
+      // Unlabeled x-intercept markers at (-7, 0) and (2, 0)
+      g10 += '<circle cx="' + gx10(-7).toFixed(1) + '" cy="72" r="4.5" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>';
+      g10 += '<circle cx="' + gx10(2).toFixed(1) + '" cy="72" r="4.5" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>';
+      g10 += '<text x="' + gx10(-7).toFixed(1) + '" y="61" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#0f172a">r\u2081</text>';
+      g10 += '<text x="' + gx10(2).toFixed(1) + '" y="61" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#0f172a">r\u2082</text>';
+      return svgFrame(280, 174, g10);
+    }
+    if (id === 'ms_geo_9') {
+      // Right triangle 6-8-10 for sin(theta)
+      return svgFrame(250, 146,
+        '<polygon points="48,118 48,30 198,118" fill="#f8fafc" stroke="#0f172a" stroke-width="2"/>'
+        + '<rect x="48" y="104" width="14" height="14" fill="none" stroke="#0f172a" stroke-width="1.5"/>'
+        + '<text x="28" y="78" font-family="Arial,sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="#0f172a">6</text>'
+        + '<text x="122" y="136" font-family="Arial,sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="#0f172a">8</text>'
+        + '<text x="136" y="66" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#1d4ed8">10</text>'
+        + '<text x="164" y="112" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#1d4ed8">\u03b8</text>');
+    }
+    if (id === 'ms_geo_10') {
+      // Cylinder r = 3 cm, h = 10 cm (monochrome static SVG)
+      return svgFrame(230, 144,
+        '<rect x="58" y="34" width="92" height="74" fill="#f8fafc" stroke="#0f172a" stroke-width="2"/>'
+        + '<line x1="104" y1="34" x2="150" y2="34" stroke="#1d4ed8" stroke-width="2"/>'
+        + '<circle cx="104" cy="34" r="3" fill="#0f172a"/>'
+        + '<text x="127" y="24" font-family="Arial,sans-serif" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1d4ed8">r = 3 cm</text>'
+        + '<text x="184" y="76" font-family="Arial,sans-serif" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">h = 10 cm</text>');
+    }
     return '';
   }
 
@@ -1649,20 +2163,34 @@
   // + Detached Teacher Placement Scoring Guide (strict Check-mode zero-hint hygiene on student pages).
   function buildPlacementDocxModel(options) {
     var opts = options && typeof options === 'object' ? options : {};
+    var adaptive = opts.adaptive === true;
+    var isLargePrint = String(opts.density || '').toLowerCase() === 'large_print';
     var langs = normalizeHomeLangs(opts);
     var letters = 'ABCD';
     var secSpecs = [
-      { id: 'rational_ops', heading: 'Section A \u00b7 Rational Numbers & Integer Operations (Items 1\u20138)', directions: 'Circle one answer for each item. Show your scratch work in the workspace.' },
-      { id: 'proportions_algebra', heading: 'Section B \u00b7 Proportional Reasoning, Expressions & Equations (Items 9\u201316)', directions: 'Circle one answer for each item. Show equation or proportion steps in the workspace.' },
-      { id: 'geometry_data', heading: 'Section C \u00b7 Linear Relationships, Geometry & Data Reasoning (Items 17\u201324)', directions: 'Circle one answer for each item. Show geometry, slope, or data steps in the workspace.' },
+      { id: 'rational_ops', heading: adaptive ? 'Section A \u00b7 Rational Numbers, Integers & HS Exponents/Radicals (MST)' : 'Section A \u00b7 Rational Numbers & Integer Operations (Items 1\u20138)', directions: 'Circle one answer for each item. Show your scratch work in the workspace.' },
+      { id: 'proportions_algebra', heading: adaptive ? 'Section B \u00b7 Proportional Reasoning, Equations & HS Systems/Quadratics (MST)' : 'Section B \u00b7 Proportional Reasoning, Expressions & Equations (Items 9\u201316)', directions: 'Circle one answer for each item. Show equation or proportion steps in the workspace.' },
+      { id: 'geometry_data', heading: adaptive ? 'Section C \u00b7 Linear Relationships, Geometry, Data & HS Trig/3D (MST)' : 'Section C \u00b7 Linear Relationships, Geometry & Data Reasoning (Items 17\u201324)', directions: 'Circle one answer for each item. Show geometry, slope, or data steps in the workspace.' },
     ];
-    var cutoffNote = 'Strand Cutoffs: Bridge <60% (0\u20134 of 8) or Zone 1 <60% (0\u20131 of 3) | Builder 60\u201379% (5\u20136 of 8) & Zone 1 \u226560% | Stretch \u226580% (7\u20138 of 8) & Zone 3 \u226550% (1\u20132 of 2).';
+    var cutoffNote = adaptive
+      ? 'MST Routing Rule (5 items/strand): Stage 1 (3 routing items) -> 0\u20131 right = Bridge panel (Zone 1) | 2 right = Builder panel (Zone 2) | 3 right = Stretch panel (Grades 9\u201312 HS Ceiling). HS Ready = \u226550% on HS Ceiling items.'
+      : 'Strand Cutoffs: Bridge <60% (0\u20134 of 8) or Zone 1 <60% (0\u20131 of 3) | Builder 60\u201379% (5\u20136 of 8) & Zone 1 \u226560% | Stretch \u226580% (7\u20138 of 8) & Zone 3 \u226550% (1\u20132 of 2).';
+    var pool = adaptive ? ALL_PLACEMENT_ITEMS : PLACEMENT_ITEMS;
     var sections = secSpecs.map(function (sec) {
-      var list = PLACEMENT_ITEMS.filter(function (it) { return it.strand === sec.id; });
+      var list = pool.filter(function (it) { return it.strand === sec.id; });
+      if (adaptive && MST_CONFIG[sec.id]) {
+        var cfg = MST_CONFIG[sec.id];
+        var pObj = cfg.panels || {};
+        var orderedIds = (cfg.routing || []).concat(pObj.bridge || [], pObj.builder || [], pObj.stretch || []);
+        var byId = Object.create(null);
+        list.forEach(function (x) { byId[x.id] = x; });
+        var ordered = orderedIds.map(function (rid) { return byId[rid]; }).filter(Boolean);
+        if (ordered.length) list = ordered;
+      }
       return {
         heading: sec.heading,
         directions: sec.directions,
-        columns: 2,
+        columns: isLargePrint ? 1 : 2,
         items: list.map(function (it, idx) {
           var arranged = arrangeChoices(it);
           var cIdx = arranged.indexOf(it.target);
@@ -1670,15 +2198,24 @@
           var rt = SKILL_ROUTING[it.skill] || STRAND_TRACK_ROUTING[it.strand].builder;
           var svg = buildPlacementItemSvg(it);
           var unitNum = String(rt.unit || '').replace(/^.*_u/, 'Unit ');
+          var mstTag = '';
+          if (adaptive && MST_CONFIG[sec.id]) {
+            var mCfg = MST_CONFIG[sec.id];
+            var mPanels = mCfg.panels || {};
+            if ((mCfg.routing || []).indexOf(it.id) >= 0) mstTag = ' [MST Stage 1 Routing]';
+            else if ((mPanels.bridge || []).indexOf(it.id) >= 0) mstTag = ' [MST Stage 2 Bridge Panel]';
+            else if ((mPanels.builder || []).indexOf(it.id) >= 0) mstTag = ' [MST Stage 2 Builder Panel]';
+            else if ((mPanels.stretch || []).indexOf(it.id) >= 0) mstTag = ' [MST Stage 2 Stretch · HS 9\u201312 Ceiling]';
+          }
           var teacherSteps = [
-            'Item ' + (idx + 1) + ' \u00b7 Zone ' + it.zone + (it.zone === 1 ? ' (Foundational Bridge threshold)' : (it.zone === 2 ? ' (Builder)' : ' (Stretch)')),
+            'Item ' + (idx + 1) + mstTag + ' \u00b7 Zone ' + it.zone + (it.hsCeiling ? ' (HS 9\u201312 Ceiling)' : (it.zone === 1 ? ' (Foundational Bridge threshold)' : (it.zone === 2 ? ' (Builder)' : ' (Stretch)'))),
             'Secondary Math: ' + rt.strand + ' ' + unitNum + ' (' + rt.unitTitle + ') \u2014 packets-math-secondary.html#strand=' + rt.strand + '&unit=' + rt.unit,
             'Math Studio: ' + rt.studioTitle + ' \u2014 packets-math-studio.html#from=placement&skill=' + rt.studioSkill,
           ];
           if (idx === 0) teacherSteps.push(cutoffNote);
           var itemObj = {
             id: it.id,
-            prompt: it.prompt,
+            prompt: (mstTag ? (mstTag.trim() + ' ') : '') + it.prompt,
             choices: arranged,
             answer: cLetter + '. ' + it.target,
             workspaceType: workspaceTypeForPlacementItem(it),
@@ -1694,24 +2231,39 @@
       };
     });
 
-    return {
-      title: str(opts.title, 80) || '3-Strand Math Practice-Track Check',
-      subtitle: 'Grades 6\u201312 \u00b7 Informal Practice-Track Finder (24 Items \u00b7 Not a Standardized Test)',
+    var model = {
+      title: str(opts.title, 80) || (adaptive ? 'Adaptive 3-Strand Math Practice-Track Check (MST + HS Ceiling)' : '3-Strand Math Practice-Track Check'),
+      subtitle: adaptive
+        ? 'Grades 6\u201312 \u00b7 Adaptive Multi-Stage Testing (15-Item Paper/Digital Routing + HS 9\u201312 Ceiling \u00b7 Not a Standardized Test)'
+        : 'Grades 6\u201312 \u00b7 Informal Practice-Track Finder (24 Items \u00b7 Not a Standardized Test)',
       mode: 'check',
+      adaptive: adaptive,
       answerKeyOn: opts.answerKeyOn !== false,
       headerFields: { name: 'Code Name', date: 'Date', period: 'Class / Period' },
-      directions: 'Informal practice-track finder only (not a standardized test). Circle one answer for each item. Show scratch work in the space provided.',
+      directions: adaptive
+        ? 'Informal adaptive practice-track finder (not a standardized test). Start with the 3 Stage-1 Routing items in each section, then follow the teacher MST panel route (Bridge, Builder, or HS Stretch).'
+        : 'Informal practice-track finder only (not a standardized test). Circle one answer for each item. Show scratch work in the space provided.',
       bilingualLang: langs[0] || '',
       homeLanguages: langs,
       sections: sections,
-      credits: ['AlloFlow Packets 3-Strand Informal Math Placement Check (Zero AI, Offline)'],
+      credits: [adaptive ? 'AlloFlow Packets Adaptive MST 3-Strand Math Placement Check + HS Ceiling (Zero AI, Offline)' : 'AlloFlow Packets 3-Strand Informal Math Placement Check (Zero AI, Offline)'],
     };
+    if (adaptive) {
+      model.mstRoutingKey = {
+        rule: cutoffNote,
+        hsCeilingSummary: '6 HS 9\u201312 Ceiling Items: ms_rat_9 (Exponents), ms_rat_10 (Radicals), ms_alg_9 (Linear Systems), ms_alg_10 (Quadratics/Factoring), ms_geo_9 (Right-Triangle Trig), ms_geo_10 (Cylinder Volume). Score \u226550% on attempted HS Ceiling items for HS Readiness.',
+        panels: MST_CONFIG,
+      };
+    }
+    if (opts.density) model.density = String(opts.density);
+    return model;
   }
 
   // Builds a standalone Detached Teacher Placement Scoring Guide (.docx) model with per-strand cutoffs,
-  // 24-item answer key, and exact Secondary Math + 50-Skill Math Intervention Studio routing.
+  // 24-item (or 30-item adaptive MST + HS Ceiling) answer key, and exact Secondary Math + Math Studio routing.
   function buildPlacementScoringGuideDocxModel(options) {
     var opts = options && typeof options === 'object' ? options : {};
+    var adaptive = opts.adaptive === true;
     var letters = 'ABCD';
     var secSpecs = [
       { id: 'rational_ops', heading: 'Section A Key \u00b7 Rational Numbers & Integer Operations (Items 1\u20138)' },
@@ -1740,18 +2292,54 @@
         }),
       };
     });
-    return {
-      title: str(opts.title, 80) || 'Teacher Placement Scoring Guide \u2014 3-Strand Math Check',
-      subtitle: 'DETACH BEFORE COPYING FOR STUDENTS \u00b7 Per-Strand Cutoffs, Answer Key & Precision Next-Step Routing',
+    if (adaptive) {
+      sections.push({
+        heading: 'Section D Key \u00b7 Adaptive MST Routing Key & Grades 9\u201312 HS Ceiling Summary (6 Stretch Items)',
+        directions: 'MST Stage-1 Routing (3 items/strand): 0\u20131/3 right -> Bridge Panel (Zone 1) | 2/3 right -> Builder Panel (Zone 2) | 3/3 right -> Stretch Panel (HS 9\u201312 Ceiling items below). Score \u226550% on HS Ceiling items for High-School Readiness (hsReady).',
+        columns: 1,
+        items: HS_CEILING_ITEMS.map(function (it) {
+          var arranged = arrangeChoices(it);
+          var cIdx = arranged.indexOf(it.target);
+          var cLetter = cIdx >= 0 ? letters.charAt(cIdx) : 'A';
+          var rt = SKILL_ROUTING[it.skill] || STRAND_TRACK_ROUTING[it.strand].stretch;
+          return {
+            id: it.id,
+            prompt: '[' + it.id + ' \u00b7 HS Ceiling] ' + it.prompt,
+            expression: 'Correct Answer: ' + cLetter + '. ' + it.target,
+            answer: cLetter + '. ' + it.target,
+            hint: 'HS Secondary Unit: ' + rt.unit + ' (' + rt.unitTitle + ') [packets-math-secondary.html#strand=' + rt.strand + '&unit=' + rt.unit + '] | Math Studio: ' + rt.studioTitle,
+            writeLines: 1,
+          };
+        }),
+      });
+    }
+    var model = {
+      title: str(opts.title, 80) || (adaptive ? 'Teacher Placement Scoring Guide \u2014 Adaptive MST & HS Ceiling' : 'Teacher Placement Scoring Guide \u2014 3-Strand Math Check'),
+      subtitle: adaptive
+        ? 'DETACH BEFORE COPYING FOR STUDENTS \u00b7 MST Routing Key, HS 9\u201312 Ceiling Summary, Answer Key & Next-Step Routing'
+        : 'DETACH BEFORE COPYING FOR STUDENTS \u00b7 Per-Strand Cutoffs, Answer Key & Precision Next-Step Routing',
       mode: 'practice',
+      adaptive: adaptive,
       answerKeyOn: false,
       headerFields: { name: 'Teacher / Section', date: 'Date', period: 'Cohort' },
-      directions: 'Score each 8-item strand independently to assign Bridge, Builder, or Stretch tracks and route missed skills directly into Secondary Math units or 50-skill Math Intervention Studio lessons.',
-      bigIdea: 'Per-Strand Placement Rules: Bridge = Total < 60% (0\u20134 of 8) OR Zone 1 < 60% (0\u20131 of 3) | Builder = Total 60%\u201379% (5\u20136 of 8) with Zone 1 \u2265 60% | Stretch = Total \u2265 80% (7\u20138 of 8) AND Zone 3 \u2265 50% (1\u20132 of 2).',
+      directions: adaptive
+        ? 'Use Stage-1 Routing scores (3 items per strand) to branch into Bridge (0\u20131/3), Builder (2/3), or HS Stretch (3/3). Use the HS Ceiling Summary to verify Grades 9\u201312 readiness and assign Secondary Math Units 9\u201310.'
+        : 'Score each 8-item strand independently to assign Bridge, Builder, or Stretch tracks and route missed skills directly into Secondary Math units or 50-skill Math Intervention Studio lessons.',
+      bigIdea: adaptive
+        ? 'MST Routing Key: Stage 1 (3 items/strand: ms_*_1, ms_*_4, ms_*_7) -> 0\u20131 right = Bridge (ms_*_2, ms_*_3) | 2 right = Builder (ms_*_5, ms_*_6) | 3 right = Stretch HS Ceiling (ms_*_9, ms_*_10). HS Readiness: \u226550% on HS Ceiling items.'
+        : 'Per-Strand Placement Rules: Bridge = Total < 60% (0\u20134 of 8) OR Zone 1 < 60% (0\u20131 of 3) | Builder = Total 60%\u201379% (5\u20136 of 8) with Zone 1 \u2265 60% | Stretch = Total \u2265 80% (7\u20138 of 8) AND Zone 3 \u2265 50% (1\u20132 of 2).',
       strategyCue: 'Foundational Bridge Rule: Whenever Zone 1 accuracy falls below 60% in any strand, pair Secondary Math Bridge practice with Visual Math Lessons (packets-math-routines.html), Math Fact Practice (packets-math-practice.html), or the matched Math Intervention Studio skill (packets-math-studio.html).',
       sections: sections,
       credits: ['AlloFlow Packets Detached Teacher Placement Scoring Guide (Zero AI, Offline)'],
     };
+    if (adaptive) {
+      model.mstRoutingKey = {
+        panels: MST_CONFIG,
+        hsCeilingIds: HS_CEILING_ITEMS.map(function (x) { return x.id; }),
+      };
+    }
+    if (opts.density) model.density = String(opts.density);
+    return model;
   }
 
   // Scope a shared read-aloud store to ONLY the exact clips belonging to this lesson's
@@ -1816,11 +2404,25 @@
     var lesson = attachSpokenPrompts(opts.lesson || buildLesson(normOpts), loader, normOpts, sb);
     var scopedAudio = scopeReadAloudClips(audioStore, lesson, loader);
     var mrCss = (mr && typeof mr.MATH_RENDER_CSS === 'string') ? ('\n' + mr.MATH_RENDER_CSS) : '';
+    var plAdapters = {
+      math_placement_item: ADAPTERS.math_placement_item,
+      math_placement_summary: ADAPTERS.math_placement_summary,
+    };
+    if (mr && typeof mr.embedSource === 'function' && typeof plAdapters.math_placement_item.render === 'function') {
+      var plEmbedLang = langs.length === 1 ? langs[0] : 'en';
+      var plOps = null;
+      if (plEmbedLang && plEmbedLang !== 'en' && sb && typeof sb.getMathSpokenOperators === 'function') {
+        try { plOps = sb.getMathSpokenOperators(plEmbedLang); } catch (_) { plOps = null; }
+      }
+      var plMrCode = mr.embedSource({ varName: 'AlloPacketMathRender', ops: plOps, compact: true, lang: plEmbedLang });
+      var origPlRender = plAdapters.math_placement_item.render;
+      var wrappedPlRender = function (item, ctx) { return origPlRender(item, ctx); };
+      var wrappedPlSrc = 'function(item,ctx){if(typeof window!=="undefined"&&!window.AlloPacketMathRender){' + plMrCode + 'window.AlloPacketMathRender=AlloPacketMathRender;}return (' + origPlRender.toString() + ')(item,ctx);}';
+      wrappedPlRender.toString = function () { return wrappedPlSrc; };
+      plAdapters.math_placement_item = Object.assign({}, plAdapters.math_placement_item, { render: wrappedPlRender });
+    }
     var html = withSpeechManifest(loader.buildHtml(lesson, {
-      extraAdapters: {
-        math_placement_item: ADAPTERS.math_placement_item,
-        math_placement_summary: ADAPTERS.math_placement_summary,
-      },
+      extraAdapters: plAdapters,
       extraCss: EXTRA_CSS + mrCss,
       homeLanguages: langs.length ? langs : undefined,
       bilingualGlossary: glossary,
@@ -1839,7 +2441,7 @@
       lesson: lesson,
       name: name,
       fileName: name,
-      itemCount: PLACEMENT_ITEMS.length + 1,
+      itemCount: lesson.blocks[0].items.length,
     };
   }
 
@@ -1900,6 +2502,19 @@
     var actId = (lesson.blocks && lesson.blocks[0] && lesson.blocks[0].activity) || PRACTICE_ACTIVITY_ID;
     var extraAdapters = {};
     extraAdapters[actId] = ADAPTERS[actId] || ADAPTERS.math_visual_practice;
+    if (mr && typeof mr.embedSource === 'function' && extraAdapters[actId] && typeof extraAdapters[actId].render === 'function') {
+      var prEmbedLang = langs.length === 1 ? langs[0] : 'en';
+      var prOps = null;
+      if (prEmbedLang && prEmbedLang !== 'en' && sb && typeof sb.getMathSpokenOperators === 'function') {
+        try { prOps = sb.getMathSpokenOperators(prEmbedLang); } catch (_) { prOps = null; }
+      }
+      var prMrCode = mr.embedSource({ varName: 'AlloPacketMathRender', ops: prOps, compact: true, lang: prEmbedLang });
+      var origPrRender = extraAdapters[actId].render;
+      var wrappedPrRender = function (item, ctx) { return origPrRender(item, ctx); };
+      var wrappedPrSrc = 'function(item,ctx){if(typeof window!=="undefined"&&!window.AlloPacketMathRender){' + prMrCode + 'window.AlloPacketMathRender=AlloPacketMathRender;}return (' + origPrRender.toString() + ')(item,ctx);}';
+      wrappedPrRender.toString = function () { return wrappedPrSrc; };
+      extraAdapters[actId] = Object.assign({}, extraAdapters[actId], { render: wrappedPrRender });
+    }
     var mrCss = (mr && typeof mr.MATH_RENDER_CSS === 'string') ? ('\n' + mr.MATH_RENDER_CSS) : '';
     var html = withSpeechManifest(loader.buildHtml(lesson, {
       extraAdapters: extraAdapters,
@@ -1934,11 +2549,16 @@
     TRACKS: TRACKS,
     SKILL_ROUTING: SKILL_ROUTING,
     STRAND_TRACK_ROUTING: STRAND_TRACK_ROUTING,
+    CAPSTONE_ROUTING: CAPSTONE_ROUTING,
     PLACEMENT_ITEMS: PLACEMENT_ITEMS,
+    HS_CEILING_ITEMS: HS_CEILING_ITEMS,
+    ALL_PLACEMENT_ITEMS: ALL_PLACEMENT_ITEMS,
+    MST_CONFIG: MST_CONFIG,
     PRACTICE_MODULES: PRACTICE_MODULES,
     ADAPTERS: ADAPTERS,
     EXTRA_CSS: EXTRA_CSS,
     arrangeChoices: arrangeChoices,
+    selectAdaptivePanel: selectAdaptivePanel,
     routeForPlacementStrand: routeForPlacementStrand,
     computePlacement: computePlacement,
     buildPlacementItemSvg: buildPlacementItemSvg,

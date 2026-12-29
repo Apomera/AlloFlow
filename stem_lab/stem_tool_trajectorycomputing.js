@@ -1603,12 +1603,122 @@
     };
   }
 
-  window.__alloTrajectoryPure = Object.freeze({
-    EARTH_RADIUS_KM: REENTRY_EARTH_R_M / 1000,
-    SCALE_HEIGHT_KM: REENTRY_SCALE_H_M / 1000,
-    REENTRY_PRESETS: REENTRY_PRESETS,
-    simulateReentryTrajectory: simulateReentryTrajectory
-  });
+  function _tcCsvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function computeAngleSweepTable(mission, angles) {
+    var base = Object.assign({}, MISSION, mission || {});
+    var baseline = computeTrajectory(base);
+    var list = Array.isArray(angles) && angles.length
+      ? angles.map(function (a) { return Number(a); }).filter(function (a) { return Number.isFinite(a) && a >= 5 && a <= 85; })
+      : [20, 25, 30, 35, 38, 42, 44, 45, 50, 55, 60];
+    if (!list.length) list = [20, 30, 38, 44, 45, 50, 60];
+    var bestRow = null;
+    var inZoneCount = 0;
+    var rows = list.map(function (ang) {
+      var res = computeTrajectory(Object.assign({}, base, { angle: ang }));
+      var row = {
+        angle: ang,
+        flightTime: Math.round(res.flightTime * 100) / 100,
+        peakHeight: Math.round(res.peakHeight * 10) / 10,
+        range: Math.round(res.range * 10) / 10,
+        inZone: !!res.inZone,
+        deltaFromBaseline: Math.round((res.range - baseline.range) * 10) / 10
+      };
+      if (row.inZone) inZoneCount += 1;
+      if (!bestRow || row.range > bestRow.range) bestRow = row;
+      return row;
+    });
+    return {
+      missionId: base.id || MISSION.id,
+      missionName: base.name || MISSION.name,
+      speed: base.speed,
+      height: base.height,
+      gravity: base.gravity,
+      baselineAngle: base.angle,
+      baselineRange: Math.round(baseline.range * 10) / 10,
+      zoneMin: base.zoneMin,
+      zoneMax: base.zoneMax,
+      optimalAngle: bestRow ? bestRow.angle : base.angle,
+      maxRange: bestRow ? bestRow.range : Math.round(baseline.range * 10) / 10,
+      inZoneCount: inZoneCount,
+      rows: rows
+    };
+  }
+
+  function angleSweepToCsv(sweep) {
+    var data = sweep && Array.isArray(sweep.rows) ? sweep : computeAngleSweepTable(MISSION);
+    var header = ['Mission', 'Angle (deg)', 'Speed (m/s)', 'Release Height (m)', 'Flight Time (s)', 'Peak Height (m)', 'Landing Range (m)', 'Delta vs Baseline (m)', 'Target Zone'];
+    var lines = [header.map(_tcCsvCell).join(',')];
+    data.rows.forEach(function (row) {
+      lines.push([
+        data.missionName,
+        row.angle,
+        data.speed,
+        data.height,
+        row.flightTime.toFixed(2),
+        row.peakHeight.toFixed(1),
+        row.range.toFixed(1),
+        (row.deltaFromBaseline >= 0 ? '+' : '') + row.deltaFromBaseline.toFixed(1),
+        row.inZone ? 'Inside' : 'Outside'
+      ].map(_tcCsvCell).join(','));
+    });
+    return lines.join('\r\n');
+  }
+
+  function analyzeReentryCorridorSweep(params) {
+    params = params || {};
+    var angles = Array.isArray(params.angles) && params.angles.length
+      ? params.angles
+      : [2, 3, 4, 5, 6, 7, 8, 9, 10, 12];
+    var rows = [];
+    var safeAngles = [];
+    for (var i = 0; i < angles.length; i++) {
+      var ang = Number(angles[i]);
+      if (!Number.isFinite(ang)) continue;
+      var sim = simulateReentryTrajectory({
+        entryAngleDeg: ang,
+        speedKmS: params.speedKmS,
+        altKm: params.altKm,
+        dragCoeff: params.dragCoeff,
+        liftToDrag: params.liftToDrag
+      });
+      rows.push({
+        entryAngleDeg: ang,
+        outcome: sim.outcome,
+        outcomeLabel: sim.outcomeLabel,
+        peakG: sim.peakG,
+        maxHeatingProxy: sim.maxHeatingProxy,
+        downrangeKm: sim.downrangeKm,
+        durationS: sim.durationS
+      });
+      if (sim.outcome === 'safe-corridor') safeAngles.push(ang);
+    }
+    return {
+      speedKmS: Number.isFinite(Number(params.speedKmS)) ? Number(params.speedKmS) : 7.8,
+      altKm: Number.isFinite(Number(params.altKm)) ? Number(params.altKm) : 120,
+      dragCoeff: Number.isFinite(Number(params.dragCoeff)) ? Number(params.dragCoeff) : 1.25,
+      safeMinDeg: safeAngles.length ? Math.min.apply(null, safeAngles) : null,
+      safeMaxDeg: safeAngles.length ? Math.max.apply(null, safeAngles) : null,
+      safeCount: safeAngles.length,
+      rows: rows
+    };
+  }
+
+  if (typeof window !== 'undefined') {
+    window.__alloTrajectoryPure = Object.freeze({
+      EARTH_RADIUS_KM: REENTRY_EARTH_R_M / 1000,
+      SCALE_HEIGHT_KM: REENTRY_SCALE_H_M / 1000,
+      REENTRY_PRESETS: REENTRY_PRESETS,
+      simulateReentryTrajectory: simulateReentryTrajectory,
+      computeAngleSweepTable: computeAngleSweepTable,
+      angleSweepToCsv: angleSweepToCsv,
+      analyzeReentryCorridorSweep: analyzeReentryCorridorSweep
+    });
+  }
 
   if (typeof document !== 'undefined' && !document.getElementById('trajectory-computing-styles')) {
     var style = document.createElement('style');
@@ -2048,8 +2158,20 @@
 
     React.useEffect(function () {
       if (!playing || reduceMotion) return undefined;
-      var raf = 0, last = 0;
+      var raf = 0, last = 0, disposed = false;
+      var resume = function () {
+        if (disposed || (typeof document !== 'undefined' && document.hidden)) return;
+        last = 0;
+        raf = requestAnimationFrame(tick);
+      };
       var tick = function (ts) {
+        if (disposed) return;
+        if (typeof document !== 'undefined' && document.hidden) {
+          last = 0;
+          raf = 0;
+          document.addEventListener('visibilitychange', resume, { once: true });
+          return;
+        }
         if (!last) last = ts;
         var dt = Math.min(0.05, (ts - last) / 1000);
         last = ts;
@@ -2057,7 +2179,11 @@
         raf = requestAnimationFrame(tick);
       };
       raf = requestAnimationFrame(tick);
-      return function () { cancelAnimationFrame(raf); };
+      return function () {
+        disposed = true;
+        cancelAnimationFrame(raf);
+        if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', resume);
+      };
     }, [playing, reduceMotion]);
 
     React.useEffect(function () {
@@ -2260,7 +2386,40 @@
         h('div', null, h('b', null, sim.peakG.toFixed(2) + ' G'), 'Peak deceleration'),
         h('div', null, h('b', null, sim.maxHeatingProxy.toFixed(0) + ' W/cm²'), 'Max heating proxy'),
         h('div', null, h('b', null, sim.downrangeKm.toFixed(0) + ' km'), 'Downrange (' + sim.durationS.toFixed(0) + ' s)')
-      )
+      ),
+      (function () {
+        var sweep = analyzeReentryCorridorSweep({ speedKmS: speedKmS, altKm: altKm, dragCoeff: dragCoeff });
+        var windowText = sweep.safeCount
+          ? ('Safe splashdown corridor found between ' + sweep.safeMinDeg.toFixed(0) + '° and ' + sweep.safeMaxDeg.toFixed(0) + '° (' + sweep.safeCount + ' of ' + sweep.rows.length + ' tested entry angles stay below 12 G and 420 W/cm²).')
+          : 'No tested angle between 2° and 12° stayed within the safe corridor at this speed and drag — try lowering entry speed or increasing drag.';
+        return h('details', { className: 'tc-angle-data', style: { marginTop: 12 }, 'data-tc-corridor-sweep': 'true' },
+          h('summary', { style: { cursor: 'pointer', fontWeight: 800, minHeight: 40, display: 'flex', alignItems: 'center' } }, 'Re-Entry Corridor Window Sweep (2°–12°)'),
+          h('p', { style: { margin: '8px 0', fontSize: 12.5, lineHeight: 1.5 } }, windowText),
+          h('div', { className: 'tc-replay-table-wrap' },
+            h('table', { className: 'tc-replay-table' },
+              h('caption', null, 'RK4 re-entry outcomes across entry angles at ' + speedKmS.toFixed(1) + ' km/s and Cd ' + dragCoeff.toFixed(2)),
+              h('thead', null, h('tr', null,
+                ['Entry Angle', 'Outcome', 'Peak G', 'Max Heat', 'Downrange', 'Inspect'].map(function (col) { return h('th', { scope: 'col', key: col }, col); })
+              )),
+              h('tbody', null, sweep.rows.map(function (r) {
+                return h('tr', { key: r.entryAngleDeg },
+                  h('th', { scope: 'row' }, r.entryAngleDeg.toFixed(0) + '°'),
+                  h('td', null, r.outcomeLabel),
+                  h('td', null, r.peakG.toFixed(1) + ' G'),
+                  h('td', null, r.maxHeatingProxy.toFixed(0) + ' W/cm²'),
+                  h('td', null, r.downrangeKm.toFixed(0) + ' km'),
+                  h('td', null, h('button', {
+                    type: 'button',
+                    className: 'tc-orbit-btn',
+                    style: { minHeight: 34, padding: '4px 10px', fontSize: 12 },
+                    onClick: function () { setEntryAngleDeg(r.entryAngleDeg); setPhase(0.05); }
+                  }, 'Load ' + r.entryAngleDeg.toFixed(0) + '°'))
+                );
+              }))
+            )
+          )
+        );
+      })()
     );
   }
 
@@ -2534,12 +2693,15 @@
         });
       }
       function speak(text) {
+        if ((typeof window !== 'undefined' && ((typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || window._alloGlobalMute))) return;
+        if (typeof window !== 'undefined' && window.StemListen && typeof window.StemListen.speak === 'function') {
+          try { window.StemListen.speak(text); return; } catch (_) {}
+        }
         if (typeof ctx.callTTS === 'function') {
           // Read-aloud buttons only: force past the header narration switch (it gates automatic narration).
           try { ctx.callTTS(text, undefined, undefined, { force: true }); } catch (_) {}
         } else if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance !== 'undefined') {
           try {
-            if ((typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || window._alloGlobalMute) return;
             window.speechSynthesis.cancel();
             window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
           } catch (_) {}
@@ -3688,17 +3850,60 @@
           [t('stem.trajectorycomputing.baseline_case', '38-degree baseline'), MISSION.angle + ' deg', MISSION.speed + ' m/s', round(EXPECTED.flightTime, 2) + ' s', round(EXPECTED.peakHeight, 1) + ' m', round(EXPECTED.range, 1) + ' m', EXPECTED.inZone ? t('stem.trajectorycomputing.inside', 'Inside') : t('stem.trajectorycomputing.outside', 'Outside')],
           [comparison.angle + t('stem.trajectorycomputing.degree_comparison_case', '-degree comparison'), comparison.angle + ' deg', MISSION.speed + ' m/s', round(comparison.result.flightTime, 2) + ' s', round(comparison.result.peakHeight, 1) + ' m', round(comparison.result.range, 1) + ' m', comparison.result.inZone ? t('stem.trajectorycomputing.inside', 'Inside') : t('stem.trajectorycomputing.outside', 'Outside')]
         ];
-        return h('details', { className: 'tc-angle-data' },
-          h('summary', null, t('stem.trajectorycomputing.open_numeric_chart_data', 'Open numeric chart data')),
-          h('div', { className: 'tc-replay-table-wrap' },
-            h('table', { className: 'tc-replay-table' },
-              h('caption', null, t('stem.trajectorycomputing.angle_comparison_data_caption', 'Numeric data for the baseline and comparison trajectories')),
-              h('thead', null, h('tr', null,
-                [t('stem.trajectorycomputing.case', 'Case'), t('stem.trajectorycomputing.angle_2', 'Angle'), t('stem.trajectorycomputing.speed', 'Speed'), t('stem.trajectorycomputing.flight_time', 'Flight time'), t('stem.trajectorycomputing.peak_height', 'Peak height'), t('stem.trajectorycomputing.landing_range', 'Landing range'), t('stem.trajectorycomputing.target_zone', 'Target zone')].map(function (label) { return h('th', { scope: 'col', key: label }, label); })
-              )),
-              h('tbody', null, rows.map(function (row) {
-                return h('tr', { key: row[0] }, row.map(function (value, index) { return index === 0 ? h('th', { scope: 'row', key: value }, value) : h('td', { key: index }, value); }));
-              }))
+        var fullSweep = computeAngleSweepTable(MISSION);
+        function downloadSweepCsv() {
+          try {
+            var csv = angleSweepToCsv(fullSweep);
+            var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'trajectory-angle-sweep-' + fullSweep.missionId + '.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+            if (typeof ctx.announceToSR === 'function') ctx.announceToSR('Angle sweep CSV exported.');
+          } catch (_) {}
+        }
+        return h('div', null,
+          h('details', { className: 'tc-angle-data' },
+            h('summary', null, t('stem.trajectorycomputing.open_numeric_chart_data', 'Open numeric chart data')),
+            h('div', { className: 'tc-replay-table-wrap' },
+              h('table', { className: 'tc-replay-table' },
+                h('caption', null, t('stem.trajectorycomputing.angle_comparison_data_caption', 'Numeric data for the baseline and comparison trajectories')),
+                h('thead', null, h('tr', null,
+                  [t('stem.trajectorycomputing.case', 'Case'), t('stem.trajectorycomputing.angle_2', 'Angle'), t('stem.trajectorycomputing.speed', 'Speed'), t('stem.trajectorycomputing.flight_time', 'Flight time'), t('stem.trajectorycomputing.peak_height', 'Peak height'), t('stem.trajectorycomputing.landing_range', 'Landing range'), t('stem.trajectorycomputing.target_zone', 'Target zone')].map(function (label) { return h('th', { scope: 'col', key: label }, label); })
+                )),
+                h('tbody', null, rows.map(function (row) {
+                  return h('tr', { key: row[0] }, row.map(function (value, index) { return index === 0 ? h('th', { scope: 'row', key: value }, value) : h('td', { key: index }, value); }));
+                }))
+              )
+            )
+          ),
+          h('details', { className: 'tc-angle-data', style: { marginTop: 8 }, 'data-tc-angle-sweep': 'true' },
+            h('summary', null, 'Full launch-angle sweep (20°–60°) & CSV export'),
+            h('p', { className: 'tc-lede', style: { marginTop: 8 } }, 'Because release height is ' + fullSweep.height + ' m above the landing plane, maximum range peaks near ' + fullSweep.optimalAngle + '° (' + fullSweep.maxRange.toFixed(1) + ' m) — slightly below 45° — and ' + fullSweep.inZoneCount + ' tested angles land inside the ' + fullSweep.zoneMin + '–' + fullSweep.zoneMax + ' m zone.'),
+            h('div', { className: 'tc-row', style: { marginBottom: 8 } },
+              h('button', { type: 'button', className: 'tc-small', onClick: downloadSweepCsv }, 'Export sweep CSV')
+            ),
+            h('div', { className: 'tc-replay-table-wrap' },
+              h('table', { className: 'tc-replay-table' },
+                h('caption', null, 'Launch-angle parameter sweep for ' + fullSweep.missionName),
+                h('thead', null, h('tr', null,
+                  ['Angle', 'Flight time', 'Peak height', 'Landing range', 'Delta vs 38°', 'Zone'].map(function (col) { return h('th', { scope: 'col', key: col }, col); })
+                )),
+                h('tbody', null, fullSweep.rows.map(function (r) {
+                  return h('tr', { key: r.angle },
+                    h('th', { scope: 'row' }, r.angle + ' deg'),
+                    h('td', null, r.flightTime.toFixed(2) + ' s'),
+                    h('td', null, r.peakHeight.toFixed(1) + ' m'),
+                    h('td', null, r.range.toFixed(1) + ' m'),
+                    h('td', null, (r.deltaFromBaseline >= 0 ? '+' : '') + r.deltaFromBaseline.toFixed(1) + ' m'),
+                    h('td', null, r.inZone ? 'Inside' : 'Outside')
+                  );
+                }))
+              )
             )
           )
         );

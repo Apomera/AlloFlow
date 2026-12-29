@@ -145,7 +145,8 @@ window.StemLab = window.StemLab || {
       '@media (forced-colors: active) { [data-volume-root] :is(button,input,select,textarea,summary,[tabindex="0"]):focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; } [data-volume-root] :is(button,input,select,textarea,summary,[role="progressbar"]) { border-color: ButtonText !important; } [data-volume-root] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]) { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; outline: 2px solid Highlight !important; outline-offset: 1px !important; forced-color-adjust: none !important; } [data-volume-root] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]) * { color: HighlightText !important; forced-color-adjust: none !important; } }',
       '[data-volume-root][data-volume-theme="dark"]{color:#e2e8f0;}',
       '[data-volume-root][data-volume-theme="dark"] .bg-white,[data-volume-root][data-volume-theme="dark"] .bg-slate-50,[data-volume-root][data-volume-theme="dark"] .bg-emerald-50,[data-volume-root][data-volume-theme="dark"] .bg-cyan-50,[data-volume-root][data-volume-theme="dark"] .bg-amber-50,[data-volume-root][data-volume-theme="dark"] .bg-pink-50{background-color:#1e293b!important;border-color:#334155!important;color:#e2e8f0!important;}',
-      '[data-volume-root][data-volume-theme="dark"] .text-slate-600,[data-volume-root][data-volume-theme="dark"] .text-slate-700,[data-volume-root][data-volume-theme="dark"] .text-slate-800,[data-volume-root][data-volume-theme="dark"] .text-cyan-700,[data-volume-root][data-volume-theme="dark"] .text-cyan-800,[data-volume-root][data-volume-theme="dark"] .text-emerald-800,[data-volume-root][data-volume-theme="dark"] .text-amber-800{color:#e2e8f0!important;}'
+      '[data-volume-root][data-volume-theme="dark"] .text-slate-600,[data-volume-root][data-volume-theme="dark"] .text-slate-700,[data-volume-root][data-volume-theme="dark"] .text-slate-800,[data-volume-root][data-volume-theme="dark"] .text-cyan-700,[data-volume-root][data-volume-theme="dark"] .text-cyan-800,[data-volume-root][data-volume-theme="dark"] .text-emerald-800,[data-volume-root][data-volume-theme="dark"] .text-amber-800{color:#e2e8f0!important;}',
+      '@media print{[data-volume-root] :is(button,[role="tablist"],input[type="range"]){display:none!important}[data-volume-root],[data-volume-root] *{background:#fff!important;background-image:none!important;color:#000!important;box-shadow:none!important}[data-volume-root] :is(canvas,svg,table){break-inside:avoid;max-width:100%}}'
     ].join('\n');
     document.head.appendChild(st);
   })();
@@ -2279,10 +2280,41 @@ window.StemLab = window.StemLab || {
     };
   }
 
+  function _volCsvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function cavalieriScalingToCsv(shape, radius, height, label) {
+    var res = computeCavalieriCrossSections({
+      shape: shape || 'cylinder',
+      radius: Number(radius) || 3,
+      height: Number(height) || 6,
+      shearOffset: 0,
+      sliceFraction: 0.5,
+      scaleK: 1
+    });
+    var title = String(label || ((res.shape || 'cylinder') + ' Square-Cube Scaling'));
+    var lines = [['Solid', 'Scale Factor (k)', 'Surface Area Ratio (k^2)', 'Volume Ratio (k^3)', 'Surface Area', 'Volume', 'SA/V Ratio'].map(_volCsvCell).join(',')];
+    (res.scalingSeries || []).forEach(function(pt) {
+      lines.push([
+        title,
+        pt.k,
+        Math.round(pt.k * pt.k * 1000) / 1000,
+        Math.round(pt.k * pt.k * pt.k * 1000) / 1000,
+        Math.round(pt.surfaceArea * 1000) / 1000,
+        Math.round(pt.volume * 1000) / 1000,
+        Math.round((pt.saToVRatio != null ? pt.saToVRatio : 0) * 10000) / 10000
+      ].map(_volCsvCell).join(','));
+    });
+    return lines.join('\r\n') + '\r\n';
+  }
+
   if (typeof window !== 'undefined') {
     window.__alloVolumePure = Object.freeze(Object.assign({}, _VOLUME_ENGINE, {
       computeCavalieriCrossSections: computeCavalieriCrossSections,
-      computeArchimedesRatio: computeArchimedesRatio
+      computeArchimedesRatio: computeArchimedesRatio,
+      cavalieriScalingToCsv: cavalieriScalingToCsv
     }));
   }
 
@@ -2618,7 +2650,23 @@ window.StemLab = window.StemLab || {
             h('button', { key: 'shear', type: 'button', 'data-vol-cav-shear': 'true', onClick: function() { setShearOffset(function(s) { return s >= 3 ? 0 : s + 1; }); }, style: btnStyle }, 'Shear: ' + shearOffset.toFixed(1)),
             h('button', { key: 'desc', type: 'button', 'data-vol-ga-describe': 'true', onClick: handleDescribe, style: btnStyle }, 'Describe scaling'),
             h('button', { key: 'son', type: 'button', 'data-vol-ga-sonify': 'true', 'aria-pressed': gaPlaying ? 'true' : 'false', onClick: handleSonify, style: btnStyle }, gaPlaying ? 'Stop sound' : 'Sonify SA/V'),
-            h('button', { key: 'step', type: 'button', 'data-vol-ga-step': 'true', onClick: handleStepClick, onKeyDown: handleStepKey, style: btnStyle }, 'Step scale k')
+            h('button', { key: 'step', type: 'button', 'data-vol-ga-step': 'true', onClick: handleStepClick, onKeyDown: handleStepKey, style: btnStyle }, 'Step scale k'),
+            h('button', { key: 'csv', type: 'button', 'data-vol-export-csv': 'true', onClick: function() {
+              try {
+                var csv = cavalieriScalingToCsv(shape, 3, 6);
+                var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+                var url = URL.createObjectURL(blob);
+                var a = document.createElement('a');
+                a.href = url;
+                a.download = 'volume-' + shape + '-scaling.csv';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+                announceToSR('3D volume square-cube scaling CSV exported.');
+              } catch (_) {}
+            }, style: btnStyle }, '📊 Export CSV'),
+            h('button', { key: 'print', type: 'button', 'data-vol-print': 'true', onClick: function() { if (typeof window !== 'undefined' && typeof window.print === 'function') window.print(); }, style: btnStyle }, '🖨️ Print')
           ])
         ]),
         h('div', { key: 'sl', style: { display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10, flexWrap: 'wrap' } }, [
@@ -7551,8 +7599,22 @@ window.StemLab = window.StemLab || {
                   var docHidden = typeof document !== 'undefined' && !!document.hidden;
                   var clsReduce = typeof document !== 'undefined' && !!((document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('reduce-motion')) || (document.body && document.body.classList && document.body.classList.contains('reduce-motion')));
                   if (cvEl._volMq) cvEl._volPaused = !!(cvEl._volUserPaused || cvEl._volMq.matches || clsReduce || (ctx && ctx.reduceMotion));
-                  // Paused or hidden and nothing resized: keep the last picture instead of redrawing it.
-                  if ((cvEl._volPaused || docHidden) && !cvEl._volDirty) { cvEl._volAnim = requestAnimationFrame(drawVol); return; }
+                  // Hidden tab: stop scheduling rAF until visible again to save battery.
+                  if (docHidden && !cvEl._volDirty) {
+                    if (!cvEl._volVisBound && typeof document !== 'undefined') {
+                      cvEl._volVisBound = true;
+                      document.addEventListener('visibilitychange', function() {
+                        cvEl._volVisBound = false;
+                        if (!document.hidden && cvEl.isConnected) {
+                          cvEl._volLastFrame = performance.now();
+                          cvEl._volAnim = requestAnimationFrame(drawVol);
+                        }
+                      }, { once: true });
+                    }
+                    return;
+                  }
+                  // Paused and nothing resized: keep the last picture instead of redrawing it.
+                  if (cvEl._volPaused && !cvEl._volDirty) { cvEl._volAnim = requestAnimationFrame(drawVol); return; }
                   cvEl._volDirty = false;
                   if (!cvEl._volPaused) cvEl._volTime += frameDelta;
                   var animTime = cvEl._volTime;

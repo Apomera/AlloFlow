@@ -393,11 +393,13 @@
   // ---- Privacy sensitivity classifier (FERPA / IEP / 504 / student record gate) ----
   var SENSITIVE_PATTERNS = [
     { id: 'iep', re: /\b(?:individualized education program|i\.?e\.?p\.?\s+(?:meeting|team|goals?|plan|review|annual)|annual\s+iep)\b/i },
+    { id: 'ifsp', re: /\b(?:individualized family service plan|\bifsp\b)\b/i },
     { id: 'section-504', re: /\b(?:section\s+504\s+plan|504\s+plan|504\s+accommodations?)\b/i },
     { id: 'behavior-plan', re: /\b(?:behavior(?:al)?\s+intervention\s+plan|functional\s+behavior(?:al)?\s+assessment|\bbip\b|\bfba\b)\b/i },
     { id: 'plaafp', re: /\b(?:plaafp|present\s+levels\s+of\s+(?:academic|functional|educational)\s+performance)\b/i },
     { id: 'parent-letter', re: /\b(?:dear\s+(?:parent|parents|guardian|guardians|parent\/guardian|families|family))\b/i },
     { id: 'student-record-id', re: /\b(?:student\s+id(?:\s*(?:number|#|no\.?))?|date\s+of\s+birth|\bdob\s*:)\b/i },
+    { id: 'ssn-or-health-id', re: /\b(?:social\s+security\s+(?:number|no\.?|#)|\bssn\s*:|medicaid\s+(?:id|number|#)|mainecare\s+(?:id|number|#)|protected\s+health\s+information|\bhipaa\b)\b/i },
     { id: 'special-ed-eval', re: /\b(?:special\s+education\s+(?:evaluation|services|eligibility|referral)|speech-language\s+(?:evaluation|therapy|report)|occupational\s+therapy\s+(?:evaluation|report))\b/i },
     { id: 'disciplinary-or-incident', re: /\b(?:disciplinary\s+(?:action|referral|notice|hearing)|student\s+incident\s+report|suspension\s+notice)\b/i },
     { id: 'report-card-or-permission', re: /\b(?:student\s+progress\s+report|report\s+card|permission\s+slip|confidential\s+student\s+record|\bferpa\b)\b/i },
@@ -434,10 +436,12 @@
     if (!t) return null;
     // Reject dates/times/ratios/IDs/ranges like 2024-2025, 3:15, 1/2, #4
     if (/[:\/#]|(?:\d\s*[-–—]\s*\d)/.test(t)) return null;
-    var isPct = /%$/.test(t);
-    var isParenNeg = /^\(\$?[\d,]+(?:\.\d+)?%?\)$/.test(t);
-    var cleaned = t
+    var normalized = t.replace(/\u2212/g, '-');
+    var isPct = /%$/.test(normalized);
+    var isParenNeg = /^\(\$?[\d,]+(?:\.\d+)?%?\)$/.test(normalized);
+    var cleaned = normalized
       .replace(/^\((.+)\)$/, '-$1')
+      .replace(/^([\$€£¥])\s*-/, '-$1')
       .replace(/[\$€£¥,\s%]/g, '');
     if (!/^[+-]?\d+(?:\.\d+)?$/.test(cleaned)) return null;
     var num = Number(cleaned);
@@ -513,38 +517,105 @@
           if (rowVals.length > maxCols) maxCols = rowVals.length;
           if (rowVals.length >= 2) grid.push({ tr: rows[r], cells: rowVals, origins: rowOrigins });
         }
-        var TOTAL_ROW_RE = /^(?:(?:grand|sub|state|district|school|overall|net|combined)\s+)?total\b|^sum\b/i;
+        var SUBTOTAL_ROW_RE = /^sub[\s-]?total\b/i;
+        var NON_SUM_TOTAL_NOUN_RE = /^total\s+(?:coliform|trihalomethanes?|haloacetic|chlorine|chloramines?|dissolved|suspended|organic|inorganic|alkalinity|hardness|solids|nitrogen|phosphorus|iron|lead|copper|mercury|arsenic|radium|alpha|beta|uranium|fluoride|nitrate|nitrite|bacteria|cholesterol|fat|carbohydrates?|sugars?|protein|sodium|fiber|calories|body\s+water)\b/i;
+        var CUMULATIVE_DEGREE_TOTAL_RE = /\b(?:total\s+credits?\s+(?:for\s+(?:a\s+|the\s+)?(?:[\w\s]{0,30})?degree|required\s+for|accepted|granted|transferred|earned)|minimum\s+credits?\s+required|program\s+total|degree\s+total|combined\s+gen(?:eral)?\.?\s*ed(?:\.?|\s+education)?\s*\+\s*major|gen(?:eral)?\.?\s*ed(?:\.?|\s+education)?\s*\(\d+\)\s*\+\s*major\s*\(\d+\)|total\s+(?:[A-Z]{2,6}\s+)?credits?\s*\(\d+\s*gen\.?\s*ed|total\s+major\s+credits?\s*[:\-]\s*\d+\s*\|\s*total\b)/i;
+        var NON_ADDITIVE_COL_HDR_RE = /(?:%\s*(?:change|chg|var|diff|inc|dec|growth|\+\/\(?-\)?|vs\.?|v\b)|(?:change|chg|diff|variance|growth|yoy)\s*\(?%\)?|\b(?:avg|average|mean|median|rate|ratio|pct\s+(?:change|chg)|percent(?:age)?\s+(?:change|chg)|index|gpa|rank|per\s+pupil|per\s+capita|unit\s+(?:cost|price)|mcl|mclg|ppm|ppb)\b)/i;
+        var COMP_PCT_COL_HDR_RE = /(?:%|percent(?:age)?|share)\s+of\s+(?:total|all|budget|students?|enrollment|revenue|expenditures?|population)\b|\b(?:share|composition)\s*\(%\)/i;
+        var GRAND_TOTAL_ROW_RE = /^(?:grand|overall|combined|state|district|school|net)\s+total\b|^total\b|^sum\b/i;
+        var TOTAL_ROW_RE = /^(?:sub[\s-]?total\b|(?:(?:grand|state|district|school|overall|net|combined)\s+)?total\b|sum\b)/i;
         var _totalLabelCol = function (rowCells) {
           if (!rowCells || rowCells.length < 2) return -1;
-          if (TOTAL_ROW_RE.test(rowCells[0] || '')) return 0;
-          if (rowCells.length >= 3 && (!rowCells[0] || /^(?:[\u2014\u2013\-*#]+|\d+)$/.test(rowCells[0])) && TOTAL_ROW_RE.test(rowCells[1] || '')) return 1;
+          var joinedRow = rowCells.join(' ');
+          if (CUMULATIVE_DEGREE_TOTAL_RE.test(joinedRow)) return -1;
+          var c0 = rowCells[0] || '';
+          if (TOTAL_ROW_RE.test(c0) && !NON_SUM_TOTAL_NOUN_RE.test(c0)) return 0;
+          var c1 = rowCells[1] || '';
+          if (rowCells.length >= 3 && (!c0 || /^(?:[\u2014\u2013\-*#]+|\d+)$/.test(c0)) && TOTAL_ROW_RE.test(c1) && !NON_SUM_TOTAL_NOUN_RE.test(c1)) return 1;
           return -1;
+        };
+        var _isNonAdditiveCol = function (ci) {
+          var hdrText = ((grid[0] && grid[0].cells[ci]) || '') + ' ' + ((grid[1] && grid[1].cells[ci]) || '');
+          return NON_ADDITIVE_COL_HDR_RE.test(hdrText);
+        };
+        var _isCompPctCol = function (ci) {
+          var hdrText = ((grid[0] && grid[0].cells[ci]) || '') + ' ' + ((grid[1] && grid[1].cells[ci]) || '');
+          return COMP_PCT_COL_HDR_RE.test(hdrText) && !NON_ADDITIVE_COL_HDR_RE.test(hdrText);
+        };
+        var _isSubtotalRow = function (rowCells, labelCol) {
+          return labelCol >= 0 && SUBTOTAL_ROW_RE.test(rowCells[labelCol] || '');
+        };
+        var _isGrandTotalRow = function (rowCells, labelCol) {
+          return labelCol >= 0 && GRAND_TOTAL_ROW_RE.test(rowCells[labelCol] || '');
         };
         for (var ri = 2; ri < grid.length; ri++) {
           var labelCol = _totalLabelCol(grid[ri].cells);
           if (labelCol < 0) continue;
+          var isGrand = _isGrandTotalRow(grid[ri].cells, labelCol);
           var colCount = grid[ri].cells.length;
           for (var ci = labelCol + 1; ci < colCount; ci++) {
             if (!grid[ri].origins[ci]) continue;
+            if (_isNonAdditiveCol(ci)) continue;
             var printed = _parseCellNumber(grid[ri].cells[ci]);
             if (!printed) continue;
             var addends = [];
             var allPct = printed.isPct;
             var allExactDecimals = /\.\d{2}\b/.test(printed.raw);
-            for (var prev = ri - 1; prev >= 0; prev--) {
-              if (grid[prev].cells.length <= ci) break;
-              if (_totalLabelCol(grid[prev].cells) >= 0) break;
-              if (!grid[prev].origins[ci]) continue;
-              var parsed = _parseCellNumber(grid[prev].cells[ci]);
-              if (!parsed) {
-                if (addends.length === 0) continue; // skip blank or header above
-                break;
+            var usedSubtotals = false;
+            var partialAcrossSectionDivider = false;
+            // If this is a Grand/Overall/Final Total row and there are 2+ Subtotal rows above it, sum the subtotals
+            if (isGrand) {
+              var subAddends = [];
+              var subAllPct = printed.isPct;
+              var subAllExact = /\.\d{2}\b/.test(printed.raw);
+              for (var sIdx = ri - 1; sIdx >= 0; sIdx--) {
+                var sLbl = _totalLabelCol(grid[sIdx].cells);
+                if (sLbl < 0) continue;
+                if (!_isSubtotalRow(grid[sIdx].cells, sLbl)) break;
+                if (grid[sIdx].cells.length <= ci || !grid[sIdx].origins[ci]) continue;
+                var sp = _parseCellNumber(grid[sIdx].cells[ci]);
+                if (!sp) continue;
+                if (sp.isPct !== printed.isPct) { subAllPct = false; subAddends = []; break; }
+                if (!/\.\d{2}\b/.test(sp.raw)) subAllExact = false;
+                subAddends.push(sp.value);
               }
-              if (parsed.isPct !== printed.isPct) { allPct = false; break; }
-              if (!/\.\d{2}\b/.test(parsed.raw)) allExactDecimals = false;
-              addends.push(parsed.value);
+              if (subAddends.length >= 2) {
+                addends = subAddends;
+                allPct = subAllPct;
+                allExactDecimals = subAllExact;
+                usedSubtotals = true;
+              }
             }
-            if (addends.length < 2) continue;
+            if (!usedSubtotals) {
+              var stoppedAtPrev = -1;
+              for (var prev = ri - 1; prev >= 0; prev--) {
+                if (grid[prev].cells.length <= ci) { stoppedAtPrev = prev; break; }
+                if (_totalLabelCol(grid[prev].cells) >= 0) break;
+                if (!grid[prev].origins[ci]) continue;
+                var parsed = _parseCellNumber(grid[prev].cells[ci]);
+                if (!parsed) {
+                  if (addends.length === 0) continue; // skip blank or header above
+                  stoppedAtPrev = prev;
+                  break;
+                }
+                if (parsed.isPct !== printed.isPct) { allPct = false; break; }
+                if (!/\.\d{2}\b/.test(parsed.raw)) allExactDecimals = false;
+                addends.push(parsed.value);
+              }
+              // If scan stopped at a mid-table non-numeric section divider and numeric rows exist above it, skip partial-section sum on Grand Total
+              if (stoppedAtPrev > 0 && addends.length >= 2) {
+                for (var above = stoppedAtPrev - 1; above >= 0; above--) {
+                  if (_totalLabelCol(grid[above].cells) >= 0) break;
+                  if (grid[above].cells.length > ci && grid[above].origins[ci] && _parseCellNumber(grid[above].cells[ci])) {
+                    partialAcrossSectionDivider = true;
+                    break;
+                  }
+                }
+              }
+            }
+            if (partialAcrossSectionDivider || addends.length < 2) continue;
+            // Percentage columns containing negative percentages are rate-of-change columns (non-additive), not shares summing to 100%
+            if (allPct && (printed.value < 0 || addends.some(function (v) { return v < 0; }))) continue;
             var sum = 0;
             for (var k = 0; k < addends.length; k++) sum += addends[k];
             var diff = Math.abs(sum - printed.value);
@@ -558,15 +629,78 @@
                 var suffix = allPct ? '%' : '';
                 var formulaStr = addends.length <= 12
                   ? (addends.slice().reverse().map(_formatNum).join(' + ') + ' = ' + _formatNum(sum) + suffix + ' (printed: ' + printed.raw + ')')
-                  : ('Sum of ' + addends.length + ' rows = ' + _formatNum(sum) + suffix + ' (printed: ' + printed.raw + ')');
+                  : ('Sum of ' + addends.length + (usedSubtotals ? ' subtotals' : ' rows') + ' = ' + _formatNum(sum) + suffix + ' (printed: ' + printed.raw + ')');
                 rawFlags.push({
                   quote: quote,
                   basis: 'arithmetic-check',
-                  reason: 'The ' + addends.length + ' values above this total add up to ' + _formatNum(sum) + suffix + ', not ' + printed.raw + '.',
+                  reason: 'The ' + addends.length + (usedSubtotals ? ' subtotals' : ' values') + ' above this total add up to ' + _formatNum(sum) + suffix + ', not ' + printed.raw + '.',
                   evidence: {
                     formula: formulaStr,
                   },
                 });
+              }
+            } else if (isGrand && allPct && _isCompPctCol(ci) && Math.abs(printed.value - 100) > Math.max(1.5, addends.length * 0.2)) {
+              // Composition "% of Total" column whose Grand Total row itself does not equal ~100%
+              var compRowText = norm(extractVisibleProse(grid[ri].tr));
+              var compQuote = grid[ri].cells[ci].length >= 8 ? grid[ri].cells[ci] : compRowText;
+              if (compQuote.length >= 8 && compQuote.length <= 400) {
+                rawFlags.push({
+                  quote: compQuote,
+                  basis: 'arithmetic-check',
+                  reason: 'This "% of Total" column sums to ' + printed.raw + ' instead of 100% — verify no category row is missing or mis-scaled.',
+                  evidence: {
+                    formula: 'Composition percentage check: total=' + printed.raw + ' (expected ~100%)',
+                  },
+                });
+              }
+            }
+          }
+        }
+        // Horizontal (row-wise) total check when rightmost header cell is "Total" / "Sum"
+        if (grid.length >= 2 && grid[0].cells.length >= 4) {
+          var lastCol = grid[0].cells.length - 1;
+          if (/^(?:row\s+)?(?:total|sum)$/i.test(grid[0].cells[lastCol] || '')) {
+            for (var hri = 1; hri < grid.length; hri++) {
+              if (grid[hri].cells.length <= lastCol || !grid[hri].origins[lastCol]) continue;
+              if (_totalLabelCol(grid[hri].cells) >= 0) continue;
+              var hPrinted = _parseCellNumber(grid[hri].cells[lastCol]);
+              if (!hPrinted) continue;
+              var hAddends = [];
+              var hAllPct = hPrinted.isPct;
+              var hAllExact = /\.\d{2}\b/.test(hPrinted.raw);
+              var hMismatchUnit = false;
+              for (var hci = 1; hci < lastCol; hci++) {
+                if (!grid[hri].origins[hci]) continue;
+                var hp = _parseCellNumber(grid[hri].cells[hci]);
+                if (!hp) {
+                  if (grid[hri].cells[hci] && !/^[\u2014\u2013\-]$/.test(grid[hri].cells[hci])) { hMismatchUnit = true; break; }
+                  continue;
+                }
+                if (hp.isPct !== hPrinted.isPct) { hMismatchUnit = true; break; }
+                if (!/\.\d{2}\b/.test(hp.raw)) hAllExact = false;
+                hAddends.push(hp.value);
+              }
+              if (hMismatchUnit || hAddends.length < 2) continue;
+              var hSum = 0;
+              for (var hk = 0; hk < hAddends.length; hk++) hSum += hAddends[hk];
+              var hDiff = Math.abs(hSum - hPrinted.value);
+              var hTol = hAllPct
+                ? Math.max(0.5, hAddends.length * 0.15)
+                : (hAllExact ? Math.max(0.02, hAddends.length * 0.01) : Math.max(0.5, hAddends.length * 0.5));
+              if (hDiff > hTol) {
+                var hRowText = norm(extractVisibleProse(grid[hri].tr));
+                var hQuote = hRowText.length >= 8 && hRowText.length <= 400 ? hRowText : grid[hri].cells[lastCol];
+                if (hQuote.length >= 8 && hQuote.length <= 400) {
+                  var hSuffix = hAllPct ? '%' : '';
+                  rawFlags.push({
+                    quote: hQuote,
+                    basis: 'arithmetic-check',
+                    reason: 'The ' + hAddends.length + ' values in this row add up to ' + _formatNum(hSum) + hSuffix + ', not ' + hPrinted.raw + '.',
+                    evidence: {
+                      formula: hAddends.slice(0, 12).map(_formatNum).join(' + ') + ' = ' + _formatNum(hSum) + hSuffix + ' (printed: ' + hPrinted.raw + ')',
+                    },
+                  });
+                }
               }
             }
           }
@@ -581,6 +715,14 @@
     var WEEKDAY_INDEX = { sunday: 0, sun: 0, monday: 1, mon: 1, tuesday: 2, tue: 2, tues: 2, wednesday: 3, wed: 3, thursday: 4, thu: 4, thur: 4, thurs: 4, friday: 5, fri: 5, saturday: 6, sat: 6 };
     var MONTH_INDEX = { january: 0, jan: 0, february: 1, feb: 1, march: 2, mar: 2, april: 3, apr: 3, may: 4, june: 5, jun: 5, july: 6, jul: 6, august: 7, aug: 7, september: 8, sep: 8, sept: 8, october: 9, oct: 9, november: 10, nov: 10, december: 11, dec: 11 };
     var weekdayDateRe = /\b(Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sun|Mon|Tue|Tues|Wed|Thu|Thur|Thurs|Fri|Sat)\.?,?\s+(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\.?\s+(\d{1,2})(?:st|nd|rd|th)?,\s+(1[6-9]\d{2}|2[0-9]\d{2})\b/gi;
+    var isoDateRe = /\b(1[6-9]\d{2}|2[0-9]\d{2})-(0?[1-9]|1[0-2])-(\d{1,2})\b/g;
+    var slashDateRe = /\b(\d{1,2})\/(\d{1,2})\/(1[6-9]\d{2}|2[0-9]\d{2})\b/g;
+    var MONTH_NUM_DAYS = [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    var _validNumericYmd = function (y, m, d) {
+      if (m < 1 || m > 12 || d < 1) return false;
+      var mx = m === 2 ? (_isLeapYear(y) ? 29 : 28) : MONTH_NUM_DAYS[m];
+      return d <= mx;
+    };
     var rangeRe = /\b(?:from\s+)?(1[0-9]{3}|20[0-9]{2})\s*(?:to|through|[\u2013\u2014\-])\s*(1[0-9]{3}|20[0-9]{2})\b/gi;
     for (var bi = 0; bi < blocks.length; bi++) {
       var bText = blocks[bi].text;
@@ -627,6 +769,39 @@
                 evidence: { formula: 'Calendar weekday check: ' + wd[2] + ' ' + wDay + ', ' + wYear + ' = ' + WEEKDAY_NAMES[actualDayIdx] + ' (written: ' + wd[1] + ')' },
               });
             }
+          }
+        }
+      }
+      var im;
+      isoDateRe.lastIndex = 0;
+      while ((im = isoDateRe.exec(bText)) !== null) {
+        var iy = Number(im[1]), imo = Number(im[2]), iday = Number(im[3]);
+        if (!_validNumericYmd(iy, imo, iday)) {
+          var iSnippet = clip(bText, 240);
+          if (iSnippet.length >= 8) {
+            rawFlags.push({
+              quote: iSnippet,
+              basis: 'arithmetic-check',
+              reason: im[0] + ' is not a valid calendar date.',
+              evidence: { formula: 'ISO calendar check: ' + im[0] + ' invalid day' },
+            });
+          }
+        }
+      }
+      var slm;
+      slashDateRe.lastIndex = 0;
+      while ((slm = slashDateRe.exec(bText)) !== null) {
+        var p1 = Number(slm[1]), p2 = Number(slm[2]), sy = Number(slm[3]);
+        // Only flag if BOTH MM/DD/YYYY and DD/MM/YYYY interpretations are impossible (zero US/EU ambiguity)
+        if (!_validNumericYmd(sy, p1, p2) && !_validNumericYmd(sy, p2, p1)) {
+          var slSnippet = clip(bText, 240);
+          if (slSnippet.length >= 8) {
+            rawFlags.push({
+              quote: slSnippet,
+              basis: 'arithmetic-check',
+              reason: slm[0] + ' is not a valid calendar date under either MM/DD/YYYY or DD/MM/YYYY.',
+              evidence: { formula: 'Calendar check: ' + slm[0] + ' invalid date' },
+            });
           }
         }
       }
@@ -681,7 +856,7 @@
     if (root.querySelectorAll) {
       var anchors = root.querySelectorAll('a[href]');
       var emailInTextRe = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
-      var phoneInTextRe = /(?:\+?1[-.\s]?)?(?:\(\d{3}\)|\d{3})[-.\s]?\d{3}[-.\s]?\d{4}\b|\b\d{3}[-.\s]\d{4}\b/;
+      var phoneInTextRe = /\+\d{1,3}(?:[-.\s]?(?:\(\d{1,5}\)|\d{1,8})){2,5}\b|\+\d{8,15}\b|(?:\+?1[-.\s]?)?(?:\(\d{3}\)|\d{3})[-.\s]?\d{3}[-.\s]?\d{4}\b|\b\d{3}[-.\s]\d{4}\b/;
       var normPhoneDigits = function (s) {
         var d = String(s || '').replace(/\D+/g, '');
         if (d.length === 11 && d.charAt(0) === '1') d = d.slice(1);
@@ -720,7 +895,9 @@
             var hrefPhoneRaw = rawHref.slice(4).split(/[;,#?]/)[0];
             try { hrefPhoneRaw = decodeURIComponent(hrefPhoneRaw); } catch (_) {}
             var hrefDigits = normPhoneDigits(hrefPhoneRaw);
-            if (visDigits.length >= 7 && hrefDigits.length >= 7 && visDigits !== hrefDigits) {
+            // Allow valid 7-digit local display linked to a 10-digit NANP number with local area code (e.g. 874-8100 -> tel:+12078748100)
+            var isLocalSuffixMatch = visDigits.length === 7 && hrefDigits.length === 10 && hrefDigits.slice(3) === visDigits;
+            if (visDigits.length >= 7 && hrefDigits.length >= 7 && visDigits !== hrefDigits && !isLocalSuffixMatch) {
               rawFlags.push({
                 quote: linkQuote,
                 basis: 'arithmetic-check',
@@ -730,10 +907,12 @@
             }
           }
         } else if (/^https?:\/\//i.test(rawHref)) {
-          var visUrlM = /https?:\/\/[^\s<>()"']+/i.exec(visLink);
+          var visUrlM = /(?:https?:\/\/|www\.)[^\s<>()"']+/i.exec(visLink);
           if (visUrlM) {
             try {
-              var visHost = new URL(visUrlM[0].replace(/[.,;:!?)]+$/, '')).hostname.toLowerCase().replace(/^www\./, '');
+              var visUrlRaw = visUrlM[0].replace(/[.,;:!?)]+$/, '');
+              if (/^www\./i.test(visUrlRaw)) visUrlRaw = 'https://' + visUrlRaw;
+              var visHost = new URL(visUrlRaw).hostname.toLowerCase().replace(/^www\./, '');
               var hrefHost = new URL(rawHref).hostname.toLowerCase().replace(/^www\./, '');
               if (visHost && hrefHost && visHost !== hrefHost) {
                 rawFlags.push({
@@ -744,6 +923,78 @@
                 });
               }
             } catch (_) {}
+          }
+        }
+      }
+    }
+    // 5. Broken internal "See Table N" / "See Figure N" cross-reference check (low-FP guarded)
+    if (root.querySelectorAll) {
+      var definedTables = new Set();
+      var definedFigures = new Set();
+      var docTables = Array.from(root.querySelectorAll('table')).filter(function (el) {
+        return !_isExcludedElement(el, excludeFooter) && !_hasExcludedAncestor(el, root, excludeFooter);
+      });
+      var docFigures = Array.from(root.querySelectorAll('figure')).filter(function (el) {
+        return !_isExcludedElement(el, excludeFooter) && !_hasExcludedAncestor(el, root, excludeFooter);
+      });
+      var capNumRe = /\b(Table|Figure|Fig\.?)\s+(\d{1,3})\b/i;
+      for (var dti = 0; dti < docTables.length; dti++) {
+        var capEl = docTables[dti].querySelector('caption');
+        var capTxt = capEl ? norm(extractVisibleProse(capEl)) : norm(docTables[dti].getAttribute('aria-label') || '');
+        var tcm = capNumRe.exec(capTxt);
+        if (tcm && /^table$/i.test(tcm[1])) definedTables.add(Number(tcm[2]));
+      }
+      for (var dfi = 0; dfi < docFigures.length; dfi++) {
+        var fcapEl = docFigures[dfi].querySelector('figcaption');
+        var fcapTxt = fcapEl ? norm(extractVisibleProse(fcapEl)) : '';
+        var fcm = capNumRe.exec(fcapTxt);
+        if (fcm && /^fig/i.test(fcm[1])) definedFigures.add(Number(fcm[2]));
+      }
+      // Also recognize headings like "Table 2: Enrollment" or "Figure 3. Map" as defined labels
+      for (var hi = 0; hi < blocks.length; hi++) {
+        if (/^h[1-6]$|^caption$|^figcaption$/i.test(blocks[hi].tag)) {
+          var hm = /^(Table|Figure|Fig\.?)\s+(\d{1,3})\b(?:\s*[:.\-\u2013\u2014]|\s*$)/i.exec(blocks[hi].text);
+          if (hm) {
+            if (/^table$/i.test(hm[1])) definedTables.add(Number(hm[2]));
+            else definedFigures.add(Number(hm[2]));
+          }
+        }
+      }
+      var refRe = /\b(?:see|in|shown\s+in|refer\s+to|as\s+in|and)\s+(Table|Figure|Fig\.?)\s+(\d{1,3})\b/gi;
+      var flaggedRefs = Object.create(null);
+      for (var rfi = 0; rfi < blocks.length; rfi++) {
+        var rfText = blocks[rfi].text;
+        var rfm;
+        refRe.lastIndex = 0;
+        while ((rfm = refRe.exec(rfText)) !== null) {
+          var kind = /^table$/i.test(rfm[1]) ? 'Table' : 'Figure';
+          var refNum = Number(rfm[2]);
+          if (refNum < 1) continue;
+          var key = kind + '#' + refNum;
+          if (flaggedRefs[key]) continue;
+          var isMissing = false;
+          if (kind === 'Table') {
+            // Only flag when the document actually numbers/has tables and refNum exceeds both numbered labels and table count
+            if ((definedTables.size > 0 || docTables.length > 0) && !definedTables.has(refNum) && refNum > docTables.length) {
+              isMissing = true;
+            }
+          } else {
+            if ((definedFigures.size > 0 || docFigures.length > 0) && !definedFigures.has(refNum) && refNum > docFigures.length) {
+              isMissing = true;
+            }
+          }
+          if (isMissing) {
+            flaggedRefs[key] = true;
+            var rfSnippet = clip(rfText, 240);
+            if (rfSnippet.length >= 8) {
+              var foundCount = kind === 'Table' ? docTables.length : docFigures.length;
+              rawFlags.push({
+                quote: rfSnippet,
+                basis: 'arithmetic-check',
+                reason: 'Text references "' + kind + ' ' + refNum + '", but no ' + kind + ' ' + refNum + ' was found in this document (' + foundCount + ' ' + kind.toLowerCase() + '(s) present).',
+                evidence: { formula: 'Cross-reference check: ' + kind + ' ' + refNum + ' missing (count=' + foundCount + ')' },
+              });
+            }
           }
         }
       }

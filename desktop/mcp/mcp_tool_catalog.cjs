@@ -743,8 +743,8 @@ const TOOLS = [
   },
   {
     name:'pdf_remediate_build_batch_index',title:'Build batch review hub',
-    description:'Build 00_START_HERE.html and check changes offline. Showcase extras add a private HTML and ZIP editor. Use current review tokens to compare or rebuild one draft. Never publishes.',
-    inputSchema:{type:'object',required:['dir_path'],additionalProperties:false,properties:{dir_path:{type:'string'},output_dir:{type:'string'},title:{type:'string',maxLength:160},subtitle:{type:'string',maxLength:600},noindex:{type:'boolean'},write_index_html:{type:'boolean'},write_readme:{type:'boolean'},include_showcase_extras:{type:'boolean'},include_website_kit:{type:'boolean',description:'Add a private website editor. Defaults to include_showcase_extras.'},check_freshness:{type:'boolean'},reviewed_versions:{type:'array',maxItems:500,items:{type:'string',pattern:'^[a-f0-9]{64}$'}},rebuild_version:{type:'string',pattern:'^[a-f0-9]{64}$'},website_base_url:{type:'string',maxLength:2048,description:'Optional HTTPS folder for public links. No network request.'}}},
+    description:'Build 00_START_HERE.html and check changes offline. Showcase extras add a private HTML/ZIP editor and optional package audit. Never publishes.',
+    inputSchema:{type:'object',required:['dir_path'],additionalProperties:false,properties:{dir_path:{type:'string'},output_dir:{type:'string'},title:{type:'string',maxLength:160},subtitle:{type:'string',maxLength:600},accent_color:{type:'string',maxLength:16},contact_email:{type:'string',maxLength:200},noindex:{type:'boolean'},write_index_html:{type:'boolean'},write_readme:{type:'boolean'},include_showcase_extras:{type:'boolean'},include_website_kit:{type:'boolean'},audit_showcase_package:{type:'boolean'},check_freshness:{type:'boolean'},reviewed_versions:{type:'array',maxItems:500,items:{type:'string',pattern:'^[a-f0-9]{64}$'}},rebuild_version:{type:'string',pattern:'^[a-f0-9]{64}$'},website_base_url:{type:'string',maxLength:2048}}},
     annotations:{title:'Build batch review hub',readOnlyHint:false,destructiveHint:false,idempotentHint:true,openWorldHint:false},
   },
 ].flat();
@@ -930,8 +930,8 @@ const OPT_IN_DAY2_TOOLS = [
         min_ssim: { type: 'number', minimum: 0.5, maximum: 1 },
         width: { type: 'number', minimum: 1, maximum: 4096 },
         height: { type: 'number', minimum: 1, maximum: 4096 },
-        original_rgba_base64: { type: 'string', maxLength: 2000000 },
-        tagged_rgba_base64: { type: 'string', maxLength: 2000000 },
+        original_rgba_base64: { type: 'string', maxLength: 25165824 },
+        tagged_rgba_base64: { type: 'string', maxLength: 25165824 },
         edge_px: { type: 'number', minimum: 1, maximum: 16 },
       },
     },
@@ -1465,7 +1465,7 @@ OUTPUT_SCHEMAS.remediation_agent_resume = OUTPUT_SCHEMAS.document_narrate_start;
 OUTPUT_SCHEMAS.remediation_agent_respond_batch = obj({runId:S_STR,status:S_STR,modelCallsSoFar:S_NUM,pendingCount:S_NUM,pendingRequests:{type:'array'},result:{},error:S_STR,note:S_STR},['runId','status']);
 OUTPUT_SCHEMAS.check_document_facts = obj({input:S_STR,htmlSha256:S_STR,reviewStatus:S_STR,sensitivity:{},deterministicFlags:{type:'array'},flags:{type:'array'},droppedCount:S_NUM,flagCount:S_NUM,flagsFile:S_STR,blockCount:S_NUM,blocks:{type:'array'},instructions:S_STR,note:S_STR},['input','htmlSha256']);
 OUTPUT_SCHEMAS.apply_text_correction = obj({input:S_STR,inputSha256:S_STR,output:S_STR,editLog:S_STR,htmlSha256:S_STR,before:S_STR,after:S_STR,confirmedBy:S_STR,note:S_STR,next:S_STR},['input','output','htmlSha256','before','after']);
-OUTPUT_SCHEMAS.pdf_remediate_build_batch_index = obj({ok:S_BOOL,startHerePath:S_STR,indexPath:{type:['string','null']},readmePath:{type:['string','null']},showcasePortal:{},websiteKit:{},freshness:{},rebuild:{},linksChecked:S_NUM,brokenLinksCount:S_NUM,jsonFilesFound:S_NUM,skippedExisting:{type:'array'},noindex:S_BOOL,summary:{},needsReviewDocuments:{type:'array'},needsReviewDocumentsOmitted:S_NUM,note:S_STR},['ok','startHerePath','linksChecked','brokenLinksCount','summary']);
+OUTPUT_SCHEMAS.pdf_remediate_build_batch_index = obj({ok:S_BOOL,startHerePath:S_STR,indexPath:{type:['string','null']},readmePath:{type:['string','null']},showcasePortal:{},showcasePackageAudit:{},websiteKit:{},freshness:{},rebuild:{},linksChecked:S_NUM,brokenLinksCount:S_NUM,jsonFilesFound:S_NUM,skippedExisting:{type:'array'},noindex:S_BOOL,summary:{},documentQaSummary:{type:'array'},documentQaSummaryOmitted:S_NUM,needsReviewDocuments:{type:'array'},needsReviewDocumentsOmitted:S_NUM,note:S_STR},['ok','startHerePath','linksChecked','brokenLinksCount','summary']);
 OUTPUT_SCHEMAS.remediation_agent_requests.properties.progress = {};
 OUTPUT_SCHEMAS.remediation_agent_requests.properties.resumable = S_BOOL;
 OUTPUT_SCHEMAS.day2_inspect_pdf_heuristics = obj({ advisoryOnly: S_BOOL, complianceClaim: S_BOOL }, ['advisoryOnly', 'complianceClaim']);

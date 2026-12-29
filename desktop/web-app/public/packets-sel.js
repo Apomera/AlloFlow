@@ -1211,6 +1211,90 @@
     return lazyScriptPromises[file];
   }
 
+  function ensureScopeSequence() {
+    var hasScope = function () {
+      return !!(window.AlloSelScopeSequence30Wk && typeof window.AlloSelScopeSequence30Wk.getLesson === 'function');
+    };
+    return loadLocalScript('packets_sel_scope_sequence.js', 'data-allo-sel-scope', hasScope).then(function (ok) {
+      return ok ? window.AlloSelScopeSequence30Wk : null;
+    });
+  }
+
+  function renderScopePreview(mod) {
+    var box = $('sel-scope-preview');
+    var gradeSel = $('sel-scope-grade');
+    var weekSel = $('sel-scope-week');
+    if (!box || !gradeSel || !weekSel || !mod) return;
+    var band = gradeSel.value || '6-8';
+    var wk = Number(weekSel.value) || 1;
+    var lesson = mod.getLesson(wk, band);
+    if (!lesson) { box.hidden = true; box.replaceChildren(); return; }
+    box.hidden = false;
+    box.replaceChildren();
+    box.appendChild(el('p', 'reopen-line', 'Week ' + lesson.week + ' of 30 · ' + lesson.competencyName + ' · ' + lesson.title + ' (' + lesson.durationMin + ' min)'));
+    box.appendChild(el('p', 'hint', 'Warm-up: ' + lesson.warmUp + ' Linked AlloFlow tool: ' + lesson.linkedToolName + '. Family prompt: ' + lesson.familyAtHomePrompt));
+  }
+
+  function populateScopeWeeks(mod) {
+    var gradeSel = $('sel-scope-grade');
+    var weekSel = $('sel-scope-week');
+    if (!gradeSel || !weekSel || !mod) return;
+    var band = gradeSel.value || '6-8';
+    var prev = weekSel.value || '1';
+    var weeks = mod.listWeeks(band);
+    weekSel.replaceChildren();
+    weeks.forEach(function (w) {
+      var opt = document.createElement('option');
+      opt.value = String(w.week);
+      opt.textContent = 'Week ' + w.week + ' — ' + w.title + ' (' + w.competencyName + ')';
+      weekSel.appendChild(opt);
+    });
+    weekSel.value = weeks.some(function (w) { return String(w.week) === prev; }) ? prev : '1';
+    renderScopePreview(mod);
+  }
+
+  function initScopeFold() {
+    setText('sel-scope-status', 'Loading 30-week advisory curriculum...');
+    return ensureScopeSequence().then(function (mod) {
+      if (!mod) {
+        setText('sel-scope-status', 'Could not load the 30-week curriculum script on this device.');
+        return null;
+      }
+      populateScopeWeeks(mod);
+      setText('sel-scope-status', 'Ready: 30 weeks across K-5, 6-8, and 9-12 with 12-language family letters.');
+      return mod;
+    });
+  }
+
+  function downloadScopeExport(kind) {
+    ensureScopeSequence().then(function (mod) {
+      if (!mod) {
+        setText('sel-scope-status', 'Could not load the 30-week curriculum script.');
+        return;
+      }
+      var band = ($('sel-scope-grade') && $('sel-scope-grade').value) || '6-8';
+      var wk = Number(($('sel-scope-week') && $('sel-scope-week').value) || '1') || 1;
+      var lang = ($('sel-scope-lang') && $('sel-scope-lang').value) || 'en';
+      var pageSize = state ? normalizePageSize(state.wsPageSize) : 'letter';
+      var html = '';
+      var fname = '';
+      if (kind === 'script') {
+        html = mod.buildScriptedLessonGuideHtml(wk, band, { pageSize: pageSize });
+        fname = 'sel-advisory-week-' + String(wk).padStart(2, '0') + '-' + band.toLowerCase() + '-script.html';
+      } else if (kind === 'family') {
+        html = mod.buildFamilyLetterHtml(wk, band, lang, { pageSize: pageSize });
+        fname = 'sel-family-letter-week-' + String(wk).padStart(2, '0') + '-' + band.toLowerCase() + '-' + lang + '.html';
+      } else {
+        html = mod.buildFullYearScopeTableHtml(band, { pageSize: pageSize });
+        fname = 'sel-30-week-pacing-' + band.toLowerCase() + '.html';
+      }
+      downloadBlob(new Blob([html], { type: 'text/html;charset=utf-8' }), fname);
+      var msg = 'Saved ' + fname + '.';
+      setText('sel-scope-status', msg);
+      announce(msg);
+    });
+  }
+
   function ensureDocxTools() {
     var hasZip = function () {
       return !!(window.AlloPacketZip && typeof window.AlloPacketZip.create === 'function');
@@ -2151,6 +2235,26 @@
       reopenBox.classList.remove('is-dropping');
       if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) handleReopenFile(e.dataTransfer.files[0]);
     });
+
+    var scopeFold = $('sel-scope-fold');
+    if (scopeFold) {
+      scopeFold.addEventListener('toggle', function () {
+        if (scopeFold.open) initScopeFold();
+      });
+    }
+    if ($('sel-scope-grade')) {
+      $('sel-scope-grade').addEventListener('change', function () {
+        ensureScopeSequence().then(function (mod) { if (mod) populateScopeWeeks(mod); });
+      });
+    }
+    if ($('sel-scope-week')) {
+      $('sel-scope-week').addEventListener('change', function () {
+        ensureScopeSequence().then(function (mod) { if (mod) renderScopePreview(mod); });
+      });
+    }
+    if ($('sel-scope-dl-script')) $('sel-scope-dl-script').addEventListener('click', function () { downloadScopeExport('script'); });
+    if ($('sel-scope-dl-family')) $('sel-scope-dl-family').addEventListener('click', function () { downloadScopeExport('family'); });
+    if ($('sel-scope-dl-pacing')) $('sel-scope-dl-pacing').addEventListener('click', function () { downloadScopeExport('pacing'); });
 
     $('forget').addEventListener('click', function () {
       try { localStorage.removeItem(STORE_KEY); } catch (_) {}

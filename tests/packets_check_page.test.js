@@ -15,7 +15,7 @@ const PRINT_CSS = 'packets-check-print.css';
 const NAME = 'AlloFlow Packets';
 const KEY = 'alloflow-packets-check/1';
 const ADDRESS = 'https://packets.test/site/packets-check.html';
-const RULE = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'";
+const RULE = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'";
 // 2026-11-14 (T1/makers2): packets_verify_core.js, packets_reopen.js, packets_handoff.js and packets_zip.js added for reopen & batch .zip.
 // 2026-11-17: packets_check_directions.js added: the recordings of the directions of the two checks for the youngest students.
 // 2026-11-25 (Wave 42): packets_docx.js added for offline Word (.docx) export while preserving packets-check.js's zero-script-injection invariant.
@@ -138,7 +138,9 @@ describe('the page as files', () => {
     const doc = parse(PAGE);
     const rule = doc.querySelector('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
     expect(rule).toBe(RULE);
-    expect(rule).not.toMatch(/unsafe|\*|data:|blob:|https?:/);
+    expect(rule).not.toMatch(/unsafe|\*|blob:|https?:/);
+    // Only img-src may allow data: (for offline DOCX diagram rasterization); script/style/connect stay strictly closed.
+    expect(rule.replace("img-src 'self' data:;", '')).not.toMatch(/data:/);
     // Nothing is fetched (the problem sets load by script tag), so the page may connect to nothing at all.
     expect(rule.split('; ')).toContain("connect-src 'none'");
     const head = [...doc.head.children];
@@ -389,7 +391,7 @@ describe('the page as files', () => {
     // Re-pinned 2026-11-14 (T1/makers2) from about 0.7 MB: packets_verify_core.js, packets_reopen.js, packets_handoff.js and packets_zip.js added (~0.86 MB total).
     // Re-pinned 2026-11-16: every file carries the two reading fonts of Reading tools > Letters (Lexend, Atkinson Hyperlegible; +42.5 KB). The scripts are about 0.96 MB ("about 1 MB").
     // 2026-12-25 Wave 5: 15 scripts total ~4.19 MB after Wave 4 19th check-direction clip + Wave 5 docx/bilingual/loader upgrades ("about 4.2 MB").
-    expect(doc.getElementById('loading').textContent).toContain('Getting the problem sets, about 4.2 MB.');
+    expect(doc.getElementById('loading').textContent).toContain('Getting the problem sets, about 4.3 MB.');
     expect(megabytes).toBeGreaterThan(0.9);
     // Re-pinned 2026-11-17 from 1.05: the six recorded lines of directions (packets_check_directions.js, 0.17 MB).
     // Re-pinned 2026-11-19 (Waves 5-7): take-home loader parity/a11y + worksheet/roster paste (~1.20 MB, still "about 1 MB").
@@ -407,8 +409,8 @@ describe('the page as files', () => {
     // 2026-12-11: 3.459 MB across the fourteen scripts. Match the visible estimate to one decimal place.
     // 2026-12-14: 3.936 MB after the 12-12 and 12-13 releases (3.82, 3.92, 3.94); the page now says "about 3.9 MB".
     // 2026-12-21: 4.0 MB after wiring packets_studio_helpers.js (15 scripts).
-    // 2026-12-25 Wave 5: 4.2 MB (~4.19 MB) across the 15 scripts.
-    expect(megabytes.toFixed(1)).toBe('4.2');
+    // 2026-12-26 Wave 11: 4.3 MB across the 15 scripts after 22-language math bilingual & 300-DPI OMML DOCX upgrades.
+    expect(megabytes.toFixed(1)).toBe('4.3');
     // "About 110 KB": every ready check, and a list of the teacher's own, with and without a teacher code.
     // Re-pinned 2026-11-12 from about 90 KB: every file now carries the reading tools (about 17 KB in a check).
     // Re-pinned 2026-11-12 from about 110 KB: every file carries Hear all and the reading tool "Read the choices" (hearAllIn),

@@ -6,23 +6,24 @@
 ,hands-,on ,mineral ,education
 ,activities
 
-,image3 ,a thin slice of an igneous rock
-viewed under a polarizing microscope1
-filling the whole cover4 ,interlocking
-mineral grains appear in vivid
-polarization colors3 large purple-red
-and orange-brown crystals1 a bright blue
-grain along the right edge1 and smaller
-tan1 gray1 and black grains1 many
-crossed by fine fracture lines4 ,the
-imprint page notes this rock is from
-,south ,africa1 contains economically
-important deposits of ,platinum ,group
-,elements "<,p,g,e">1 and that similar
-rock types are used as decorative facing
-for buildings and countertops4 ,the
-,u,s,g,s logo and the report title are
-overprinted on the photograph4
+.<,image3 ,a thin slice of an igneous
+rock viewed under a polarizing
+microscope1 filling the whole cover4
+,interlocking mineral grains appear in
+vivid polarization colors3 large
+purple-red and orange-brown crystals1 a
+bright blue grain along the right edge1
+and smaller tan1 gray1 and black grains1
+many crossed by fine fracture lines4
+,the imprint page notes this rock is
+from ,south ,africa1 contains
+economically important deposits of
+,platinum ,group ,elements "<,p,g,e">1
+and that similar rock types are used as
+decorative facing for buildings and
+countertops4 ,the ,u,s,g,s logo and the
+report title are overprinted on the
+photograph4.>
 
 ,general ,information ,product #ag
 
@@ -61,9 +62,8 @@ overprinted on the photograph4
 #hjbbe
 
 ,this report and any updates to it are
-available online at3
-http3_/_/pubs4usgs4gov_/gip_/#bjje_/#ag_
-/
+available online at3 pubs4usgs4gov --
+gip_/#bjje_/#ag
 
 ,for additional information write to3
 ,u4,s4 ,geological ,survey ,box #bejdf1
@@ -71,14 +71,13 @@ http3_/_/pubs4usgs4gov_/gip_/#bjje_/#ag_
 ,center ,denver1 ,c,o #hjbbe-#jjdf
 
 ,additional ,u,s,g,s publications can be
-found at3
-http3_/_/geology4usgs4gov_/products4html
+found at3 geology4usgs4gov -- products
 
 ,for more information about the ,u,s,g,s
 and its products3 ,telephone3
 #a-#hhh-,a,s,k-,u,s,g,s
 "<#a-#hhh-#bge-#hgdg"> ,world ,wide
-,web3 http3_/_/www4usgs4gov_/
+,web3 usgs4gov website
 
 ,any use of trade1 product1 or firm
 names in this publication is for
@@ -95,7 +94,7 @@ copyright owners4
 
 ,cataloging-in-publication data are on
 file with the ,library of ,congress
-"<,u,r,l http3_/_/www4loc4gov_/">4
+"<,u,r,l loc4gov website ">4
 
 ,produced in the ,western ,region1
 ,menlo ,park1 ,california
@@ -115,6 +114,48 @@ of ,platinum ,group ,elements
 "<,p,g,e">4 ,similar rock types are used
 as decorative facing for buildings and
 also for countertops4
+
+
+,contents
+
+
+,contents
+
+,preface
+
+,introduction
+
+,what is a ,mineral ,deposit8
+
+,where and ,how ,do ,mineral ,deposits
+,occur8
+
+,mineral ,deposit ,models
+
+,how ,are ,mineral ,deposits ,found8
+
+,how ,big is the ,deposit and ,how ,much
+is it ,worth8
+
+,examples of ,mining ,methods
+
+,recovery ,methods
+
+,reclamation ,processes
+
+,hands-,on ,activities
+
+,how to ,obtain ,mineral ,specimens
+
+,selected ,references
+
+,appendixes #a-#b
+
+,appendix #a4--,glossary
+
+,appendix #b4--,minerals and ,their
+,uses
+
 
 ,contents
 
@@ -501,14 +542,15 @@ and the effects of plate interaction are
 unclear "<,kious and ,tilling1 #aiif">4
 
 
-,image3 ,panel ,a3 a color cross-section
-of the ,earth's crust and upper mantle
-from open ocean to a continent1 with
-three small block diagrams above it
-showing plates sliding past each other1
-pulling apart1 and colliding over the
-asthenosphere4 ,across the main section1
-labeled features are3 a convergent plate
+.<,image3 ,panel ,a3 a color
+cross-section of the ,earth's crust and
+upper mantle from open ocean to a
+continent1 with three small block
+diagrams above it showing plates sliding
+past each other1 pulling apart1 and
+colliding over the asthenosphere4
+,across the main section1 labeled
+features are3 a convergent plate
 boundary at an island arc with a trench
 and strato-volcano2 a transform plate
 boundary2 a divergent plate boundary at
@@ -526,7 +568,7 @@ the plastic asthenosphere1 shown in
 oranges and yellows below2 white arrows
 show relative plate motion1 and red
 conduits show magma rising under
-volcanoes and ridges4
+volcanoes and ridges4.>
 
 ,figure #a4--,cross sections of ,earth's
 crust and mantle1 showing the "<,a">
@@ -542,26 +584,27 @@ in the ,earth's crust "<modified from
 ,nave1 #bjjj">4
 
 
-,element ,approximate percent by weight
+,element _\ ,approximate percent by
+weight
 
 
-,oxygen #df4f
+,oxygen _\ #df4f
 
-,silicon #bg4g
+,silicon _\ #bg4g
 
-,aluminum #h4a
+,aluminum _\ #h4a
 
-,iron #e4j
+,iron _\ #e4j
 
-,calcium #c4f
+,calcium _\ #c4f
 
-,sodium #b4h
+,sodium _\ #b4h
 
-,potassium #b4f
+,potassium _\ #b4f
 
-,magnesium #b4a
+,magnesium _\ #b4a
 
-,all others #a4e
+,all others _\ #a4e
 
 
 ,the ,earth's crust contains more than
@@ -632,7 +675,7 @@ heat and pressure "<metamorphic rocks">2
 for example1 limestone is changed by
 metamorphism into marble4
 
-,image3 ,panel ,b3 a diagram titled
+.<,image3 ,panel ,b3 a diagram titled
 8,the ,rock ,cycle0 showing five
 stations connected by double-headed
 arrows4 ,at the top1 loose sediments
@@ -662,7 +705,7 @@ diorite1 gabbro1 pyroxenite1
 peridotite">4 ,arrows also connect
 igneous and metamorphic rocks back to
 weathering1 erosion1 and burial1 so
-every rock type can become any other4
+every rock type can become any other4.>
 
 ,figure #a4--,continued
 
@@ -673,29 +716,29 @@ deposits in continental crust "<modified
 from ,skinner1 #aigf">4
 
 
-,element ,average abundance in
+,element _\ ,average abundance in
 continental crust1 in percent
 
 
-,copper #j4jjeh
+,copper _\ #j4jjeh
 
-,gold #j4jjjjjjb
+,gold _\ #j4jjjjjjb
 
-,lead #j4jjaj
+,lead _\ #j4jjaj
 
-,mercury #j4jjjjjjb
+,mercury _\ #j4jjjjjjb
 
-,molybdenum #j4jjjab
+,molybdenum _\ #j4jjjab
 
-,nickel #j4jjgb
+,nickel _\ #j4jjgb
 
-,silver #j4jjjjjh
+,silver _\ #j4jjjjjh
 
-,tin #j4jjjae
+,tin _\ #j4jjjae
 
-,tungsten #j4jjjaj
+,tungsten _\ #j4jjjaj
 
-,uranium #j4jjjaf
+,uranium _\ #j4jjjaf
 
 
 ,mineral ,deposit ,models
@@ -811,9 +854,9 @@ visible on satellite imagery4 ,the
 ,administration "<,n,a,s,a"> presents an
 excellent tutorial on the use of remote
 sensing that can be found at
-http3_/_/rst4gsfc4nasa4gov_/,homepage_/,
-homepage4html "<section #e is titled
-,geological ,applications
+rst4gsfc4nasa4gov --
+,homepage_/,homepage "<section #e is
+titled ,geological ,applications
 ,i,i--,minerals and ,petroleum
 ,exploration">4
 
@@ -925,14 +968,14 @@ as gold1 one of the heaviest minerals4
 ,platinum and tin can also be recovered
 in this manner4
 
-,image3 ,a black-and-white photograph
+.<,image3 ,a black-and-white photograph
 from #aiaj4 ,a metal gold pan holding
 several rough nuggets sits propped
 upright on a cloth-covered box or table
 in a mining camp1 with canvas tent walls
 behind it and a large metal triangle "<a
 camp dinner gong"> hanging above the
-pan4
+pan4.>
 
 ,figure #b4 ,gold nuggets from ,lucky
 ,gulch1 ,valdez ,creek district1 ,cook
@@ -940,20 +983,20 @@ pan4
 shows a gold nugget4 "<,u,s,g,s
 photos4">
 
-,image3 ,inset3 a close-up color
+.<,image3 ,inset3 a close-up color
 photograph of a single gold nugget with
 a rough1 lumpy surface1 shown against a
-black background4
+black background4.>
 
-,image3 ,a color aerial photograph of a
-phosphate mining area set in forested
+.<,image3 ,a color aerial photograph of
+a phosphate mining area set in forested
 mountains4 ,benched cuts and gray
 waste-rock slopes step down a hillside
 on the left2 the surrounding slopes are
 green with regrowth and conifer forest1
 small ponds sit in the valley floor1 and
 a dirt road winds through the site
-toward mountains on the horizon4
+toward mountains on the horizon4.>
 
 ,figure #c4 ,wooley ,valley ,mine1
 ,idaho1 which operated from #aiee to
@@ -1057,7 +1100,7 @@ includes a required list of materials
 "<most of which can be found in the
 home">1 instructions1 discussion
 questions1 and summaries of the
-activities4 ,the activities are as
+activities@5#a4 ,the activities are as
 follows3
 
 ,basic ,geology--,concepts
@@ -1115,12 +1158,12 @@ follows3
 ,consumption
 
 
-,many of these activities were modified
-from ,women in ,mining ,education
-,foundation "<#bjjd">1 ,american
-,geological ,institute "<#bjje">1
-,schneider "<#bjjd">1 and ,stalter
-"<#bjjc">4
+@5#a ,many of these activities were
+modified from ,women in ,mining
+,education ,foundation "<#bjjd">1
+,american ,geological ,institute
+"<#bjje">1 ,schneider "<#bjjd">1 and
+,stalter "<#bjjc">4
 
 ,note to ,teachers--,safety ,issues
 
@@ -1166,41 +1209,52 @@ are available from the ,national
 ,content ,standards4
 
 
-,name of ,activity ,a ,b ,c ,d ,e ,f ,g
-,other ,content ,standards
+,name of ,activity _\ ,a _\ ,b _\ ,c _\
+,d _\ ,e _\ ,f _\ ,g _\ ,other ,content
+,standards
 
 
-,orange ,peel ,plate ,tectonics
+,orange ,peel ,plate ,tectonics _\ "6 _\
+_\ _\ "6 _\ "9 _\ "9 _\ _\
 
-,peanut ,butter and ,jelly ,geology
+,peanut ,butter and ,jelly ,geology _\
+"6 _\ _\ _\ "6 _\ "9 _\ "9 _\ "9 _\
 
-,cupcake ,core ,sampling
+,cupcake ,core ,sampling _\ "6 _\ _\ _\
+"6 _\ "9 _\ "6 _\ _\
 
-,chocolate ,chip ,cookie ,mining ,math
+,chocolate ,chip ,cookie ,mining _\ "6
+_\ _\ _\ "6 _\ "9 _\ _\ _\ ,math
 
 ,extracting ,metal "<,copper"> from a
-,rock
+,rock _\ "6 _\ "6 _\ "6 _\ "6 _\ "6 _\
+"6 _\ _\
 
-,minerals in ,your ,body ,life
+,minerals in ,your ,body _\ "6 _\ "6 _\
+"6 _\ _\ _\ "6 _\ _\ ,life
 ,science_/,english
 
 ,the ,mineral ,talc or 8,rocks on ,your
-,face0
+,face0 _\ _\ "6 _\ _\ _\ _\ _\ _\
 
-,making your own ,toothpaste
+,making your own ,toothpaste _\ _\ "6 _\
+_\ _\ _\ _\ _\
 
-,mineral ,flash ,cards ,life
+,mineral ,flash ,cards _\ "6 _\ "6 _\ "6
+_\ "9 _\ "9 _\ "6 _\ _\ ,life
 ,science_/,english
 
-,personal ,mineral ,consumption
+,personal ,mineral ,consumption _\ "6 _\
+_\ _\ "6 _\ _\ "6 _\ "6 _\
 ,math_/,english_/,economics
 
 
-,k,e,y3 ,major ,emphasis in ,content
+,k,e,y3 "6 "7 ,major ,emphasis in
+,content
 
-,minor ,emphasis in ,content
+"9 "7 ,minor ,emphasis in ,content
 
-,a ,science as ,inquiry
+,a "7 ,science as ,inquiry
 
 
 ,abilities necessary to do scientific
@@ -1209,21 +1263,21 @@ inquiry
 ,understandings about scientific inquiry
 
 
-,b ,physical ,science
+,b "7 ,physical ,science
 
 
 ,properties and changes of properties in
 matter
 
 
-,c ,life ,science
+,c "7 ,life ,science
 
 
 ,structure and function in living
 systems
 
 
-,d ,earth and ,space ,science
+,d "7 ,earth and ,space ,science
 
 
 ,structure of the earth system
@@ -1231,7 +1285,7 @@ systems
 ,earth's history
 
 
-,e ,science and ,technology
+,e "7 ,science and ,technology
 
 
 ,abilities of technological design
@@ -1240,7 +1294,7 @@ systems
 technology
 
 
-,f ,science in ,personal and ,social
+,f "7 ,science in ,personal and ,social
 ,perspectives
 
 
@@ -1254,7 +1308,7 @@ environments
 ,science and technology in society
 
 
-,g ,history and ,nature of ,science
+,g "7 ,history and ,nature of ,science
 
 
 ,science as a human endeavor
@@ -1273,10 +1327,10 @@ lettered standard4">
 
 ,suggested ,grade ,level3 #e through #h
 
-,image3 ,a peeled orange reassembled
+.<,image3 ,a peeled orange reassembled
 from several pieces of its own peel1
 with a small pile of round toothpicks
-lying in front of it4
+lying in front of it4.>
 
 ,objective3 ,students will learn that
 the ,earth's surface is made up of
@@ -1362,24 +1416,23 @@ volcanoes8
 additional information on plate
 tectonics can be found in 8,this
 ,dynamic ,planet0 "<,simkin and others1
-#aiid"> a ,u,s,g,s map "<
-http3_/_/pubs4usgs4gov_/pdf_/planet4html
-"> and in 8,this ,dynamic ,earth3 the
-,story of ,plate ,tectonics0 "<,kious
-and ,tilling1 #aiif"> "<
-http3_/_/pubs4usgs4gov_/publications_/te
-xt_/dynamic4html ">4 ,the map 8,this
-,dynamic ,planet0 shows the ,earth's
-physiographic features1 the current
-movements of its major tectonic plates1
-and the locations of its volcanoes1
-earthquakes1 and impact craters4 ,the
-use of color and shaded relief helps the
-reader to identify significant features
-of the land surface and the ocean floor4
-,more than #a1ejj volcanoes active
-during the past #aj1jjj years are
-plotted on the map in four age
+#aiid"> a ,u,s,g,s map "< pubs4usgs4gov
+-- pdf_/planet "> and in 8,this ,dynamic
+,earth3 the ,story of ,plate ,tectonics0
+"<,kious and ,tilling1 #aiif"> "<
+pubs4usgs4gov --
+publications_/text_/dynamic ">4 ,the map
+8,this ,dynamic ,planet0 shows the
+,earth's physiographic features1 the
+current movements of its major tectonic
+plates1 and the locations of its
+volcanoes1 earthquakes1 and impact
+craters4 ,the use of color and shaded
+relief helps the reader to identify
+significant features of the land surface
+and the ocean floor4 ,more than #a1ejj
+volcanoes active during the past #aj1jjj
+years are plotted on the map in four age
 categories4 ,the locations
 "<epicenters"> of more than #bd1jjj
 earthquakes1 largely from #aifj through
@@ -1391,13 +1444,13 @@ categories and in two depth ranges4
 
 ,suggested ,grade ,level3 #e through #h
 
-,image3 ,a three-layer sandwich seen
+.<,image3 ,a three-layer sandwich seen
 from the side3 a slice of white bread on
 the bottom1 a layer of chunky peanut
 butter1 a slice of whole wheat bread1 a
 dark layer of jam1 and a slice of dark
 rye bread on top1 standing in for
-layered rock strata4
+layered rock strata4.>
 
 ,objective3 ,in this project students
 will learn how natural forces shape the
@@ -1550,25 +1603,23 @@ movement you have4
 #aiij1 ,seven paper models that describe
 faulting in the ,earth3 ,u4,s4
 ,geological ,survey ,open-,file ,report
-#ij-#beg ,u,r,l3
-http3_/_/wrgis4wr4usgs4gov_/docs_/parks_
-/deform_/#gmodelsa4html 4
+#ij-#beg .<,u,r,l3 wrgis4wr4usgs4gov --
+docs_/parks_/deform_/#gmodelsa .>4
 
 ,u4,s4 ,geological ,survey1 #bjjb1 ,a
 ,model of three faults3 ,u4,s4
 ,geological ,survey ,learning ,web
-,u,r,l3
-http3_/_/interactive#b4usgs4gov_/learnin
-gweb_/teachers_/faults4htm 4
+.<,u,r,l3 interactive#b4usgs4gov --
+learningweb_/teachers_/faults .>4
 
 ,activity #c--,cupcake ,core ,sampling
 
 ,suggested ,grade ,level3 #e through #h
 
-,image3 ,a frosted cupcake in a foil
+.<,image3 ,a frosted cupcake in a foil
 baking cup with a clear plastic straw
 stuck into the top of the white
-frosting4
+frosting4.>
 
 ,objective3 ,to demonstrate how
 geologists can find "<discover"> mineral
@@ -1669,10 +1720,10 @@ how additional drill holes give a better
 understanding of the 8mineral deposit40
 
 
-,hint3 ,keep relating what the students
-are doing to what real-life geologists
-do4 ,nobody eats until the discussion is
-complete6
+.<,hint3 ,keep relating what the
+students are doing to what real-life
+geologists do4 ,nobody eats until the
+discussion is complete6.>
 
 ,evaluation and ,discussion3
 
@@ -1705,12 +1756,12 @@ data to determine what the subsurface
 material would be like4
 
 
-,image3 ,a full-page worksheet template
-titled 8,cupcake ,core ,drilling10
-divided into four equal panels1 each
-containing the same empty cupcake
-outline in cross section4 ,panel ,a1
-8,imagine ,section10 is blank for
+.<,image3 ,a full-page worksheet
+template titled 8,cupcake ,core
+,drilling10 divided into four equal
+panels1 each containing the same empty
+cupcake outline in cross section4 ,panel
+,a1 8,imagine ,section10 is blank for
 drawing a first guess4 ,panel ,b1 8,one
 ,drill ,hole ,section10 shows one dashed
 vertical core hole labeled #a through
@@ -1722,7 +1773,7 @@ blank again for drawing the real
 interior after cutting the cupcake open4
 ,the source page is bound sideways
 "<landscape">2 the image is shown
-upright here4
+upright here4.>
 
 ,figure #d4 ,template for drawing
 cupcake core-drilling cross sections4
@@ -1732,11 +1783,11 @@ cupcake core-drilling cross sections4
 
 ,suggested ,grade ,level3 #e through #h
 
-,image3 ,three chocolate chip cookies of
-different brands stacked in an
+.<,image3 ,three chocolate chip cookies
+of different brands stacked in an
 overlapping pile3 a small light-brown
 cookie1 a large pale rough cookie1 and a
-dark chocolate cookie4
+dark chocolate cookie4.>
 
 ,objective3 ,the purpose of this game is
 to give the students an introduction to
@@ -1778,8 +1829,8 @@ cookies
 ,instructions3
 
 
-,each student starts with #ai of cookie
-mining money4
+,each student starts with @s#ai of
+cookie mining money4
 
 ,each student receives a sheet of graph
 paper4
@@ -1792,11 +1843,11 @@ property per student4
 ,cookies for sale are3
 
 
-,brand #a--#c4jj
+,brand #a--@s#c4jj
 
-,brand #b--#e4jj
+,brand #b--@s#e4jj
 
-,brand #c--#g4jj
+,brand #c--@s#g4jj
 
 
 
@@ -1824,11 +1875,11 @@ be shared between players4">
 ,mining equipment costs3
 
 
-,flat toothpick--#b4jj
+,flat toothpick--@s#b4jj
 
-,round toothpick--#d4jj
+,round toothpick--@s#d4jj
 
-,paper clip--#f4jj
+,paper clip--@s#f4jj
 
 
 
@@ -1851,7 +1902,7 @@ maximum of #e minutes to 8mine0 their
 cookie4 ,players that finish before the
 #e minutes are up should only use the
 actual time spent 8mining0 to calculate
-mining cost "<#a4jj per minute">4
+mining cost "<@s#a4jj per minute">4
 
 "<#c"> ,a student can purchase as many
 mining tools as he or she desires1 and
@@ -1862,8 +1913,8 @@ are no longer useable1 and a new tool
 must be purchased4
 
 "<#e"> ,sale of the chocolate chips
-brings #b4jj per chip2 broken chips can
-be combined to make #a whole chip4
+brings @s#b4jj per chip2 broken chips
+can be combined to make #a whole chip4
 
 "<#f"> ,after the cookie has been
 8mined10 what is left of the cookie must
@@ -1872,13 +1923,13 @@ the graph paper4 ,this can only be
 accomplished using the mining tools--no
 fingers or hands allowed4
 
-"<#g"> ,reclamation cost is #a4jj per
+"<#g"> ,reclamation cost is @s#a4jj per
 graph-paper square4
 
 "<#h"> ,apply profit calculation3
-,revenue "<chips mined at #b4jj each">
+,revenue "<chips mined at @s#b4jj each">
 minus ,costs "<property1 tools1 mining1
-and reclamation costs"> ,profit4
+and reclamation costs"> "7 ,profit4
 
 "<#i"> ,the player with the largest net
 profit at the end of the game wins4
@@ -1924,10 +1975,10 @@ as you mined your property8
 
 ,suggested ,grade ,level3 #e through #h
 
-,image3 ,two overlapping ,united ,states
-pennies1 shown heads side up1 each with
-,abraham ,lincoln's profile in bright
-copper4
+.<,image3 ,two overlapping ,united
+,states pennies1 shown heads side up1
+each with ,abraham ,lincoln's profile in
+bright copper4.>
 
 ,objective3 ,the lesson objective is to
 demonstrate how metal "<copper"> can be
@@ -1942,8 +1993,8 @@ process called 8solvent extraction40
 #b tablespoons of crushed oxide copper
 ore
 
-#b to #d oz4 of diluted "<#e solution">
-sulfuric acid "<,h#b,s,o#d">
+#b to #d oz4 of diluted "<#e.0
+solution"> sulfuric acid "<,h#b,s,o#d">
 
 #b clean iron nails "<not galvanized
 roofing nails or coated finish nails">
@@ -1965,7 +2016,7 @@ tablespoons of crushed oxide copper ore
 into the plastic container4
 
 ,s,t,e,p #b4 ,completely cover the
-crushed rock with diluted "<#e
+crushed rock with diluted "<#e.0
 solution"> sulfuric acid "<,h#b,s,o#d">4
 
 ,s,t,e,p #c4 ,wait #e to #aj minutes for
@@ -2066,8 +2117,8 @@ electricity4
 affected if all the copper on ,earth
 disappeared8 "<,hint3 ,copper is a good
 conductor of both heat and electricity4
-,more than #gj of the copper consumed in
-the ,united ,states is used for
+,more than #gj.0 of the copper consumed
+in the ,united ,states is used for
 electrical purposes4 ,copper is used in
 many industrial processes1 airplane and
 automobile manufacturing1 plumbing1 and
@@ -2078,27 +2129,27 @@ copper circuits and wires4">
 ,additional ,resources3
 
 ,brown1 ,phil1 #bjjd1 ,extraction of
-,metals3 ,u,r,l3
-http3_/_/www4wpbschoolhouse4btinternet4c
-o4uk_/page#jd_/,mextract4htmcopper_/ 4
+,metals3 .<,u,r,l3
+wpbschoolhouse4btinternet4co4uk --
+page#jd_/,mextract4htm_?copper .>4
 
 ,university of ,california1 #bjjj1
 ,material ,resources3 ,the ,regents of
-the ,university of ,california ,u,r,l3
-http3_/_/www4sepup4com_/docs#a_/,sn,spri
-ntsamples4pdf_/,sn,s,t,g-#bd,copier,extr
-action4pdf 4
+the ,university of ,california .<,u,r,l3
+sepup4com -- docs#a_/,sn,s print
+samples4pdf_/,sn,s ,t,g #bd ,copier
+,extraction4pdf .>4
 
 ,u4,s4 ,geological ,survey1 #bjje;a1
-,minerals ,information3 ,u,r,l3
-http3_/_/minerals4usgs4gov_/minerals_/ 4
+,minerals ,information3 .<,u,r,l3
+minerals4usgs4gov -- minerals .>4
 
 ,activity #f--,minerals in ,your ,body
 
 ,suggested ,grade ,level3 #e through #h
 
-,image3 ,a cartoon tin man standing with
-hands on hips1 drawn in shiny
+.<,image3 ,a cartoon tin man standing
+with hands on hips1 drawn in shiny
 silver-gray metal with a small red heart
 on his chest1 a funnel spout on his
 head1 and rivets down his body4 ,ten
@@ -2109,7 +2160,7 @@ his head1 then clockwise ,carbon1
 ,nickel1 ,sulfur1 ,molybdenum1 and
 ,calcium4 ,these labels appear only in
 this illustration2 they name elements
-found in the human body4
+found in the human body4.>
 
 ,objective3 ,this is an exercise to help
 students learn about the distribution of
@@ -2134,7 +2185,7 @@ composed of a single element like copper
 "<,cu"> or a compound of elements like
 halite or 8salt0 "<,na,cl">4 ,for a #ff
 pound "<#cj kg person"> #dj4c pounds
-"<#ah4c kg"> of oxygen "<#fa of total
+"<#ah4c kg"> of oxygen "<#fa.0 of total
 body weight"> is found in the body in
 the form of water1 proteins1 nucleic
 acids1 carbohydrates1 and fats4
@@ -2207,19 +2258,17 @@ minerals and vitamins4
 
 ,additional ,resources3
 
-,american ,salt ,institute3 ,u,r,l3
-http3_/_/www4saltinstitute4org_/#ae4;htm
-l 4
+,american ,salt ,institute3 .<,u,r,l3
+saltinstitute4org -- #ae .>4
 
 ,mineral ,information ,institute1
 #bjjd;a1 ,the role of elements in life
-processes3 ,u,r,l3
-http3_/_/www4mii4org_/periodic_/,life,el
-ement4html 4
+processes3 .<,u,r,l3 mii4org --
+periodic_/,life,element .>4
 
 ,winter1 ,mark1 #bjje1 ,web,elements,t,m
-,periodic ,table3 ,u,r,l3
-http3_/_/www4webelements4com_/ 4
+,periodic ,table3 .<,u,r,l3
+webelements4com website .>4
 
 
 ,table #d4 ,the most common elements in
@@ -2227,58 +2276,66 @@ the human body "<data derived from
 ,winters1 #bjje">4
 
 
-,element ,name ,element ,symbol #cj kg
-person "<,grams"> #dj kg person
-"<,grams"> #ej kg person "<,grams">
+,element ,name _\ ,element ,symbol _\
+#cj kg person@5#a "<,grams"> _\ #dj kg
+person@5#b "<,grams"> _\ #ej kg
+person@5#c "<,grams">
 
 
-,oxygen ,o #ah1cjj #bd1djj #cj1ejj
+,oxygen _\ ,o _\ #ah1cjj _\ #bd1djj _\
+#cj1ejj
 
-,carbon ,c #f1ijj #i1bjj #aa1ejj
+,carbon _\ ,c _\ #f1ijj _\ #i1bjj _\
+#aa1ejj
 
-,hydrogen ,h #c1jjj #d1jjj #e1jjj
+,hydrogen _\ ,h _\ #c1jjj _\ #d1jjj _\
+#e1jjj
 
-,nitrogen ,n #ghj #a1jdj #a1cjj
+,nitrogen _\ ,n _\ #ghj _\ #a1jdj _\
+#a1cjj
 
-,calcium ,ca #dbj #efj #gjj
+,calcium _\ ,ca _\ #dbj _\ #efj _\ #gjj
 
-,phosphorus ,p #ccj #ddj #eej
+,phosphorus _\ ,p _\ #ccj _\ #ddj _\
+#eej
 
-,potassium ,k #fj #hj #abj
+,potassium _\ ,k _\ #fj _\ #hj _\ #abj
 
-,sodium ,na #db #ef #gj
+,sodium _\ ,na _\ #db _\ #ef _\ #gj
 
-,chlorine ,cl #cf #dh #fj
+,chlorine _\ ,cl _\ #cf _\ #dh _\ #fj
 
-,magnesium ,mg #h4a #aj4h #ac4e
+,magnesium _\ ,mg _\ #h4a _\ #aj4h _\
+#ac4e
 
-,silicon ,si #g4h #aj4d #ac
+,silicon _\ ,si _\ #g4h _\ #aj4d _\ #ac
 
-,iron ,fe #a4h #b4d #c
+,iron _\ ,fe _\ #a4h _\ #b4d _\ #c
 
-,zinc ,zn #j4ii #a4cb #a4fe
+,zinc _\ ,zn _\ #j4ii _\ #a4cb _\ #a4fe
 
-,copper ,cu #j4jc #j4jd #j4je
+,copper _\ ,cu _\ #j4jc _\ #j4jd _\
+#j4je
 
 
-#cj kg person #fg4e pound person
+@5#a #cj kg person "7 #fg4e pound person
 
-#dj kg person #hh pound person
+@5#b #dj kg person "7 #hh pound person
 
-#ej kg person #aaj pound person
+@5#c #ej kg person "7 #aaj pound person
 
-#a gram "<g"> #j4jcebg ounces
+#a gram "<g"> "7 #j4jcebg ounces
 
-#a kilogram "<kg"> #b4bje pounds
+#a kilogram "<kg"> "7 #b4bje pounds
 
 ,activity #g--,the ,mineral ,talc or
 8,rocks on ,your ,face0
 
 ,suggested ,grade ,level3 #e through #h
 
-,image3 ,a porcelain jester's head with
-a white painted face1 rouged cheeks and
-red lips1 wearing a two-tone red and
+.<,image3 ,a porcelain jester's head
+with a white painted face1 rouged cheeks
+and red lips1 wearing a two-tone red and
 green jester's hat with bells and a wide
 ruffled white collar1 framed inside a
 black oval4 ,six cosmetic words in
@@ -2287,7 +2344,7 @@ around the oval3 ,blush1 ,eyeliner1
 ,eyeshadow1 ,lipstick1 ,makeup1 and
 ,powder4 ,these labels appear only in
 this illustration2 they name cosmetic
-products that contain talc4
+products that contain talc4.>
 
 ,objective3 ,students will learn about
 the chemical characteristics of
@@ -2427,32 +2484,32 @@ used in their daily lives4
 
 ,plante1 ,alan1 ,peck1 ,donald1 and von
 ,bargen1 ,donald1 #bjjc1 ,mineral
-,identification ,key ,i,i3 ,u,r,l3
-http3_/_/www4minsocam4org_/,m,s,a_/colle
-ctorscorner_/id_/mineralidkeyi#a4;htm 4
+,identification ,key ,i,i3 .<,u,r,l3
+minsocam4org -- ,m,s,a_/collectors
+corner_/id_/mineral id keyi#a .>4
 
 ,u4,s4 ,geological ,survey1 #bjje;a1
-,minerals ,information3 ,u,r,l3
-http3_/_/minerals4usgs4gov_/minerals_/ 4
+,minerals ,information3 .<,u,r,l3
+minerals4usgs4gov -- minerals .>4
 
 ,weisgarber1 ,s4,l41 and ,van ,doren1
 ,lisa1 #bjjd1 ,rocks and minerals
 everywhere3 ,ohio ,department of
 ,natural ,resources ,hands on ,earth
-,science ,no4 #f ,u,r,l3
-http3_/_/www4dnr4state4oh4us_/geosurvey_
-/pdf_/ho#jf4pdf 4
+,science ,no4 #f .<,u,r,l3
+dnr4state4oh4us --
+geosurvey_/pdf_/ho#jf4pdf .>4
 
 ,activity #h--,make ,your ,own
 ,toothpaste
 
 ,suggested ,grade ,level3 #e through #h
 
-,image3 ,a small tan mortar and pestle
+.<,image3 ,a small tan mortar and pestle
 heaped with pastel-colored antacid
 tablets in pink1 yellow1 green1 and
 orange1 with more tablets scattered
-around its base4
+around its base4.>
 
 ,objective3 ,the ,earth is made of
 materials that have distinct properties
@@ -2556,30 +2613,30 @@ toothpaste was manufactured in #ahif4
 ,thomas1 ,k4,p41 and ,novfleet1 ,j41
 #aiie1 ,squeezing out a better
 toothpaste3 ,american ,chemical
-,society1 ,chemtech1 ,dec4 #aiie
-http3_/_/pubs4acs4org_/hotartcl_/chemtec
-h_/#ie_/dec_/dec4html 4
+,society1 ,chemtech1 ,dec4 #aiie .<
+pubs4acs4org --
+hotartcl_/chemtech_/#ie_/dec_/dec .>4
 
 ,weisgarber1 ,s4,l41 and ,van ,doren1
 ,lisa1 #bjjd1 ,rocks and minerals
 everywhere3 ,ohio ,department of
 ,natural ,resources ,hands on ,earth
-,science ,no4 #f ,u,r,l3
-http3_/_/www4dnr4state4oh4us_/geosurvey_
-/pdf_/ho#jf4pdf 4
+,science ,no4 #f .<,u,r,l3
+dnr4state4oh4us --
+geosurvey_/pdf_/ho#jf4pdf .>4
 
 ,activity #i--,mineral ,flash ,cards
 
 ,suggested ,grade ,level3 #e through #h
 
-,image3 ,three #e by #g inch flash cards
-fanned out in a pile4 ,two show an
+.<,image3 ,three #e by #g inch flash
+cards fanned out in a pile4 ,two show an
 ornate orange sunburst card-back pattern
 around a photograph of a purple mineral
 specimen2 the top card is turned face up
-with handwritten text reading 8#bf ,fe
+with handwritten text reading 8_?#bf ,fe
 ,iron1 essential to plant and animal
-life40
+life40.>
 
 ,objective3 ,every segment of society
 uses minerals or a product of mineral
@@ -2595,11 +2652,11 @@ minerals1 ore minerals1 mineral
 byproducts1 and rock types are used to
 make products we use in our daily lives4
 
-,materials3 ,flash cards "<#e #g inch">2
-number of cards required will vary
-depending on the assignment4 "<,refer to
-appendix #b1 ,minerals and ,their
-,uses4">
+,materials3 ,flash cards "<#e "9 #g
+inch">2 number of cards required will
+vary depending on the assignment4
+"<,refer to appendix #b1 ,minerals and
+,their ,uses4">
 
 ,instructions3
 
@@ -2681,16 +2738,15 @@ in figure #e4
 ,additional ,resources3
 
 ,barthelmy1 ,david1 #bjje1 ,mineralogy
-,database3 ,u,r,l3
-http3_/_/webmineral4com_/index4shtml 4
-"<,this mineral database contains #d1ddb
-individual mineral species descriptions
-with links and a comprehensive image
-library4">
+,database3 .<,u,r,l3 webmineral4com --
+index4shtml .>4 "<,this mineral database
+contains #d1ddb individual mineral
+species descriptions with links and a
+comprehensive image library4">
 
 ,winter1 ,mark1 #bjje1 ,web,elements,t,m
-,periodic ,table3 ,u,r,l3
-http3_/_/www4webelements4com_/ 4
+,periodic ,table3 .<,u,r,l3
+webelements4com website .>4
 
 ,kesler1 ,s4,e41 #aiid1 ,mineral
 resources1 economics1 and the
@@ -2699,8 +2755,8 @@ environment3 ,new ,york1 ,n4,y41
 ,company1 #cia p4
 
 ,u4,s4 ,geological ,survey1 #bjje;a1
-,minerals ,information3 ,u,r,l3
-http3_/_/minerals4usgs4gov_/minerals_/ 4
+,minerals ,information3 .<,u,r,l3
+minerals4usgs4gov -- minerals .>4
 
 ,figure #e4 ,examples of flash cards
 used in activity #i4 ,a1 an example of
@@ -2824,8 +2880,8 @@ consumer of cadmium4
 tons "<#bjjb data">4
 
 #d4 ,c,u,r,r,e,n,t ,m,a,r,k,e,t
-,v,a,l,u,e3 #fci4jj_/metric ton "<#bjjb
-data">4
+,v,a,l,u,e3 @s#fci4jj_/metric ton
+"<#bjjb data">4
 
 #e3 ,w,o,r,l,d or ,u,n,i,t,e,d
 ,s,t,a,t,e,s ,d,i,s,t,r,i,b,u,t,i,o,n3
@@ -2889,7 +2945,7 @@ the ,u,s,g,s "<#bjjd and #bjje;c">4
 commodity4
 
 
-,image3 ,a black-and-white cartoon
+.<,image3 ,a black-and-white cartoon
 titled 8,every ,american ,born ,will
 ,need 4 4 40 of a baby lying on its
 back1 surrounded by fifteen labeled
@@ -2897,19 +2953,19 @@ quantities of minerals1 metals1 and
 fuels3 #a1cij lbs4 ,copper2 #bj1bbf lbs4
 ,clays2 #bi1ccf lbs4 ,salt2 #ggb lbs4
 ,zinc2 #a4ee million lbs4 ,stone1 ,sand1
-,gravel2 #ha1eah gallons ,petroleum2
+@& ,gravel2 #ha1eah gallons ,petroleum2
 #fe1edc lbs4 ,cement2 #a4bgi ,troy oz4
-,gold2 #egc1jef lbs4 ,coal2 #dh1jif lbs4
-,other ,minerals ,metals2 #ba1hdh lbs4
-,phosphate ,rock2 #d1hfd lbs4 ,bauxite
-"<,aluminum">2 #hdi lbs4 ,lead2 #cb1haj
-lbs4 ,iron ,ore2 and #e4gh million cu4
-ft4 of ,natural ,gas4 ,a line beneath
-the drawing reads 8#c4e million pounds
-of minerals1 metals1 and fuels in a
-lifetime10 with the credit 8 #bjjd
-,mineral ,information ,institute
-,golden1 ,colorado40
+,gold2 #egc1jef lbs4 ,coal2 "6#dh1jif
+lbs4 ,other ,minerals @& ,metals2
+#ba1hdh lbs4 ,phosphate ,rock2 #d1hfd
+lbs4 ,bauxite "<,aluminum">2 #hdi lbs4
+,lead2 #cb1haj lbs4 ,iron ,ore2 and
+#e4gh million cu4 ft4 of ,natural ,gas4
+,a line beneath the drawing reads 8#c4e
+million pounds of minerals1 metals1 and
+fuels in a lifetime10 with the credit 8
+#bjjd ,mineral ,information ,institute
+,golden1 ,colorado40.>
 
 ,figure #f4 ,every ,american ,born ,will
 ,need444"<from ,mineral ,information
@@ -2949,17 +3005,18 @@ number in the appropriate column--column
 ,c1 cost per pound1 or column ,d1 cost
 per metric ton4 ,note that the cost for
 aluminum1 copper1 and lead is usually
-quoted in dollars per pound "<_/pound">2
-cost for cement1 iron ore1 phosphate1
-salt1 and sand_/gravel is usually quoted
-in dollars per metric ton "<_/ton">4
+quoted in dollars per pound
+"<@s_/pound">2 cost for cement1 iron
+ore1 phosphate1 salt1 and sand_/gravel
+is usually quoted in dollars per metric
+ton "<@s_/ton">4
 
 ,s,t,e,p #c4 ,multiply the price in
 column ,b "<pounds or metric ton"> times
-either column ,c "<,cost _/pound"> or ,d
-"<,cost _/metric ton"> and enter the
-number in column ,e4 ,column ,e will
-give you the total value "<"> of the
+either column ,c "<,cost @s_/pound"> or
+,d "<,cost @s_/metric ton"> and enter
+the number in column ,e4 ,column ,e will
+give you the total value "<@s"> of the
 commodity you consumed in your lifetime4
 
 ,s,t,e,p #d4 ,next divide column ,e by
@@ -2984,22 +3041,22 @@ in column ,a of worksheet #b4
 ,b4
 
 ,s,t,e,p #c4 ,multiply column ,a
-"<,total ,value used_/year"> times
+"<,total @s ,value used_/year"> times
 column ,b "<,your age"> and enter the
 number in column ,c4 ,column ,c
 represents the dollar amount of the
 selected commodities you have used since
-you were born "<,total ,value used">4
+you were born "<,total @s ,value used">4
 
 ,s,t,e,p #d4 ,subtract your age from
 #ge4 ,multiply this value with the value
 in column ,a and enter it in column ,d4
-,this will give you the ,total future
+,this will give you the ,total future @s
 ,value used4
 
 ,s,t,e,p #e4 ,add the values from column
 ,c and ,d together and enter it in
-column ,e4 ,column ,e represents the
+column ,e4 ,column ,e represents the @s
 ,value used in a lifetime4 "<,note3 this
 should be the same value1 to the nearest
 dollar1 as the total value for column ,e
@@ -3056,18 +3113,18 @@ how the ,united ,states nonfuel mineral
 industry has changed through time is
 presented by the ,u,s,g,s "<#bjje;b">3
 
-,at the beginning of the #bjth century1
-some minerals and metals industries were
-well established1 such as those of
-copper1 gold1 lead1 lime1 and salt2 some
-industries were just beginning1 such as
-aluminum and lithium2 and some
-materials1 such as germanium1 magnesium1
-and titanium1 had not been commercially
-produced4 ,mining was labor intensive
-and could be dangerous4 ,in #aijj1
-,u4,s4 minerals consumption was less
-than #ajj million metric tons4 ,by
+,at the beginning of the .<#bjth.>
+century1 some minerals and metals
+industries were well established1 such
+as those of copper1 gold1 lead1 lime1
+and salt2 some industries were just
+beginning1 such as aluminum and lithium2
+and some materials1 such as germanium1
+magnesium1 and titanium1 had not been
+commercially produced4 ,mining was labor
+intensive and could be dangerous4 ,in
+#aijj1 ,u4,s4 minerals consumption was
+less than #ajj million metric tons4 ,by
 #bjjj1 ,u4,s4 minerals consumption had
 increased to more than #c4c billion
 metric tons1 and included not only the
@@ -3116,33 +3173,42 @@ over selected decades4
 #aj--personal mineral consumption4
 
 
-,a3 ,mineral_/commodity ,b3 ,pounds
+,a3 ,mineral_/commodity _\ ,b3 ,pounds
 "<,amount used per ,american in a
-lifetime"> ,b3 ,metric tons "<,amount
-used per ,american in a lifetime"> ,c3
-,cost _/pound ,d3 ,cost _/metric ton ,e3
-,value used in a lifetime ,f3 ,value
-used per year
+lifetime"> _\ ,b3 ,metric tons "<,amount
+used per ,american in a lifetime"> _\
+,c3 ,cost @s_/pound _\ ,d3 ,cost
+@s_/metric ton _\ ,e3 @s ,value used in
+a lifetime _\ ,f3 @s ,value used per
+year
 
 
-,aluminum #dhfd #b4d
+,aluminum _\ #dhfd _\ #b4d _\ _\ @s _\
+@s _\ @s
 
-,cement #fe1edc #cb4g
+,cement _\ #fe1edc _\ #cb4g _\ _\ @s _\
+@s _\ @s
 
-,copper #acij #j4fi
+,copper _\ #acij _\ #j4fi _\ _\ @s _\ @s
+_\ @s
 
-,iron ore #cb1haj #af4d
+,iron ore _\ #cb1haj _\ #af4d _\ _\ @s
+_\ @s _\ @s
 
-,lead #hdi #j4db
+,lead _\ #hdi _\ #j4db _\ _\ @s _\ @s _\
+@s
 
-,phosphate #ba1hdh #aj4ib
+,phosphate _\ #ba1hdh _\ #aj4ib _\ _\ @s
+_\ @s _\ @s
 
-,salt #cb1jfa #af4jc
+,salt _\ #cb1jfa _\ #af4jc _\ _\ @s _\
+@s _\ @s
 
-,sand_/gravel "<construction">
-#a1eej1jjj #gge4jj
+,sand_/gravel "<construction"> _\
+#a1eej1jjj _\ #gge4jj _\ _\ @s _\ @s _\
+@s
 
-,t,o,t,a,l
+,t,o,t,a,l _\ _\ _\ _\ _\ @s _\ @s
 
 
 
@@ -3150,15 +3216,19 @@ used per year
 #aj--personal mineral consumption4
 
 
-,a3 ,total ,value used_/year ,b3 ,your
-age ,c3 ,total ,value used ,d3 ,total
-future ,value used ,e3 ,value used in a
-lifetime
+,a3 ,total @s ,value used_/year _\ ,b3
+,your age _\ ,c3 ,total @s ,value used
+_\ ,d3 ,total future @s ,value used _\
+,e3 @s ,value used in a lifetime
 
 
+@s _\ _\ @s _\ @s _\ @s
 
+@s _\ _\ @s _\ @s _\ @s
 
+@s _\ _\ @s _\ @s _\ @s
 
+@s _\ _\ @s _\ @s _\ @s
 
 
 ,worksheet #a
@@ -3167,40 +3237,43 @@ lifetime
 ,worksheet #a "<completed example">
 
 
-,a3 ,mineral_/commodity ,b3 ,pounds
+,a3 ,mineral_/commodity _\ ,b3 ,pounds
 "<,amount used per ,american in a
-lifetime"> ,b3 ,metric tons "<,amount
-used per ,american in a lifetime"> ,c3
-,cost _/pound ,d3 ,cost _/metric ton ,e3
-,value used in a lifetime ,f3 ,value
-used per year
+lifetime"> _\ ,b3 ,metric tons "<,amount
+used per ,american in a lifetime"> _\
+,c3 ,cost @s_/pound _\ ,d3 ,cost
+@s_/metric ton _\ ,e3 @s ,value used in
+a lifetime _\ ,f3 @s ,value used per
+year
 
 
-,aluminum #dhfd #b4d #a1eej4jj #c1gbj4jj
-#di4fj
+,aluminum _\ #dhfd _\ #b4d _\ _\
+@s#a1eej4jj _\ @s#c1gbj4jj _\ @s#di4fj
 
-,cement #fe1edc #cb4g #gf4jj #b1dhe4bj
-#cc4ad
+,cement _\ #fe1edc _\ #cb4g _\ _\
+@s#gf4jj _\ @s#b1dhe4bj _\ @s#cc4ad
 
-,copper #acij #j4fi #a1eei4jj #a1jge4ga
-#ad4cd
+,copper _\ #acij _\ #j4fi _\ _\
+@s#a1eei4jj _\ @s#a1jge4ga _\ @s#ad4cd
 
-,iron ore #cb1haj #af4d #be4hc #dbc4fa
-#e4fe
+,iron ore _\ #cb1haj _\ #af4d _\ _\
+@s#be4hc _\ @s#dbc4fa _\ @s#e4fe
 
-,lead #hdi #j4db #ifa4jj #djc4fb #e4ch
+,lead _\ #hdi _\ #j4db _\ _\ @s#ifa4jj
+_\ @s#djc4fb _\ @s#e4ch
 
-,phosphate #ba1hdh #aj4ib #bh4ge #cac4ie
-#d4ai
+,phosphate _\ #ba1hdh _\ #aj4ib _\ _\
+@s#bh4ge _\ @s#cac4ie _\ @s#d4ai
 
-,salt #cb1jfa #af4jc #bf4bi #dba4dc
-#e4fb
+,salt _\ #cb1jfa _\ #af4jc _\ _\
+@s#bf4bi _\ @s#dba4dc _\ @s#e4fb
 
-,sand_/gravel "<construction">
-#a1eej1jjj #gge4jj #e4jg #c1ibi4be
-#eb4ci
+,sand_/gravel "<construction"> _\
+#a1eej1jjj _\ #gge4jj _\ _\ @s#e4jg _\
+@s#c1ibi4be _\ @s#eb4ci
 
-,t,o,t,a,l #ab1ggb4gg #agj4cj
+,t,o,t,a,l _\ _\ _\ _\ _\ @s#ab1ggb4gg
+_\ @s#agj4cj
 
 
 ,worksheet #b
@@ -3209,29 +3282,28 @@ used per year
 ,worksheet #b "<completed example">
 
 
-,a3 ,total ,value use_/year ,b3 ,your
-age ,c3 ,total ,value used ,d3 ,total
-future ,value used ,e3 ,value used in a
-lifetime
+,a3 ,total @s ,value use_/year _\ ,b3
+,your age _\ ,c3 ,total @s ,value used
+_\ ,d3 ,total future @s ,value used _\
+,e3 @s ,value used in a lifetime
 
 
-#agj4cj #h #a1cfb4dj #aa1daj4aj
-#ab1ggb4ej
+@s#agj4cj _\ #h _\ @s#a1cfb4dj _\
+@s#aa1daj4aj _\ @s#ab1ggb4ej
 
-#agj4cj #aj #a1gjc4jj #aa1jfi4ej
-#ab1ggb4ej
+@s#agj4cj _\ #aj _\ @s#a1gjc4jj _\
+@s#aa1jfi4ej _\ @s#ab1ggb4ej
 
-#agj4cj #ab #b1jdc4fj #aj1gbh4ij
-#ab1ggb4ej
+@s#agj4cj _\ #ab _\ @s#b1jdc4fj _\
+@s#aj1gbh4ij _\ @s#ab1ggb4ej
 
-#agj4cj #ad #b1chd4bj #aj1chh4cj
-#ab1ggb4ej
+@s#agj4cj _\ #ad _\ @s#b1chd4bj _\
+@s#aj1chh4cj _\ @s#ab1ggb4ej
 
 
 ,values set at #aiib prices4 ,current
-prices can be found at
-http3_/_/minerals4usgs4gov_/minerals_/pu
-bs_/mcs_/4
+prices can be found at minerals4usgs4gov
+-- minerals_/pubs_/mcs 4
 
 ,figure #i4 ,examples of completed
 worksheets for ,activity #aj4
@@ -3247,16 +3319,16 @@ websites1 and some active mines will
 send ore if you request it4 ,to find a
 location of a mine1 go to the ,u4,s4
 ,geological ,survey ,minerals ,web ,site
-"< http3_/_/minerals4usgs4gov_/minerals
-"> and select the ,mine and ,mineral
+"< minerals4usgs4gov -- minerals
+"<minerals4usgs4gov_/minerals"> "> and
+select the ,mine and ,mineral
 ,processing ,plant ,locations link4 ,the
 ,association of ,american ,state
-,geologists "<
-http3_/_/www4stategeologists4org_/ ">
-lists individual state geological
-surveys that may have additional
-information on mines and mining in their
-states4
+,geologists "< stategeologists4org
+website "> lists individual state
+geological surveys that may have
+additional information on mines and
+mining in their states4
 
 ,selected ,references
 
@@ -3264,50 +3336,47 @@ states4
 #aiij1 ,seven paper models that describe
 faulting in the ,earth3 ,u4,s4
 ,geological ,survey ,open-,file ,report
-#ij-#beg4 ,u,r,l3
-http3_/_/wrgis4wr4usgs4gov_/docs_/parks_
-/deform_/#gmodelsa4html4
+#ij-#beg4 .<,u,r,l3 wrgis4wr4usgs4gov --
+docs_/parks_/deform_/#gmodelsa .>4
 
 ,american ,geological ,institute1 #bjje1
 ,earth ,science ,week--,plan an activity
-for your class or group3 ,u,r,l3
-http3_/_/www4earthsciweek4org_/forteache
-rs_/index4html4
+for your class or group3 .<,u,r,l3
+earthsciweek4org -- forteachers_/index
+.>4
 
 ,barthelmy1 ,david1 #bjje1 ,mineralogy
-,database3 ,u,r,l3
-http3_/_/webmineral4com_/index4shtml4
+,database3 .<,u,r,l3 webmineral4com --
+index4shtml .>4
 
 ,bat ,conservation ,international1
 #bjjd1 ,bat and ,mines "<,introduction">
-,to tour a mine click on 8,idaho ,mine
-,survey03 ,u,r,l3
-http3_/_/www4batcon4org_/mines_/4
+.<,to tour a mine click on 8,idaho ,mine
+,survey0.>3 .<,u,r,l3 batcon4org --
+mines .>4
 
 ,brown1 ,phil1 #bjjd1 ,extraction of
-,metals3 ,u,r,l3
-http3_/_/www4wpbschoolhouse4btinternet4c
-o4uk_/page#jd_/,mextract4htmcopper_/4
+,metals3 .<,u,r,l3
+wpbschoolhouse4btinternet4co4uk --
+page#jd_/,mextract4htm_?copper .>4
 
 ,butterman1 ,w4,c41 and ,plachy1 ,jozef1
 #bjjd1 ,mineral commodity
 profiles--,cadmium3 ,u4,s4 ,geological
 ,survey ,open-,file ,report #jb-#bch
-,u,r,l3
-http3_/_/pubs4usgs4gov_/of_/#bjjb_/of#jb
--#bch_/4
+.<,u,r,l3 pubs4usgs4gov --
+of_/#bjjb_/of#jb #bch .>4
 
 ,california ,office of ,mine
-,reclamation1 #bjjd3,u,r,l3
-http3_/_/www4consrv4ca4gov_/omr_/reclama
-tion_/index4htm4
+,reclamation1 #bjjd3.<,u,r,l3
+consrv4ca4gov -- omr_/reclamation_/index
+.>4
 
 ,cox1 ,d4,p41 and ,singer1 ,d4,a41 eds41
 #aihf1 ,mineral deposit models3 ,u4,s4
 ,geological ,survey ,bulletin #afic1
-#cgi p4 ,u,r,l3
-http3_/_/pubs4usgs4gov_/bul_/b#afic_/htm
-l_/bullfrms4htm4
+#cgi p4 .<,u,r,l3 pubs4usgs4gov --
+bul_/b#afic_/html_/bullfrms .>4
 
 ,francek1 ,m4,a41 and ,winstanley1
 ,j4,d4,w41 #bjjd1 ,using food to
@@ -3320,17 +3389,16 @@ review3 ,journal of ,geoscience
 ,galloway1 ,john1 #bjja1 ,mineral
 resources out of the ground into our
 daily lives3 ,u4,s4 ,geological ,survey
-,open-,file ,report #ja-#cfj ,u,r,l3
-http3_/_/geopubs4wr4usgs4gov_/open-file_
-/of#ja-#cfj_/4
+,open-,file ,report #ja-#cfj .<,u,r,l3
+geopubs4wr4usgs4gov -- open file_/of#ja
+#cfj .>4
 
 ,goonan1 ,t4,g41 #aiii1 ,recycled
 aggregates--profitable resource
 conservation3 ,u4,s4 ,geological
 ,survey1 ,fact ,sheet ,f,s-#aha-#ii
-,u,r,l3
-http3_/_/pubs4usgs4gov_/fs_/fs-#jaha-#ii
-_/4
+.<,u,r,l3 pubs4usgs4gov -- fs_/fs #jaha
+#ii .>4
 
 ,hudson1 ,t4,l41 ,fox1 ,f4,d41 and
 ,plumlee1 ,g4,s41 #aiii1 ,metal mining
@@ -3347,9 +3415,8 @@ and the environment3 ,alexandria1
 mineral and material commodities in the
 ,united ,states3 ,u4,s4 ,geological
 ,survey ,open-,file ,report #ja-#jjf3
-,u,r,l3
-http3_/_/minerals4usgs4gov_/minerals_/pu
-bs_/of#ja-#jjf_/4
+.<,u,r,l3 minerals4usgs4gov --
+minerals_/pubs_/of#ja #jjf .>4
 
 ,kesler1 ,s4,e41 #aiid1 ,mineral
 resources1 economics1 and the
@@ -3360,9 +3427,8 @@ environment3 ,new ,york1 ,n4,y41
 ,kious1 ,w4,j41 and ,tilling1 ,r4,i41
 #aiif1 ,this dynamic planet--,the story
 of plate tectonics3 ,u4,s4 ,geological
-,survey1 #gg p4 ,u,r,l3
-http3_/_/pubs4usgs4gov_/publications_/te
-xt_/dynamic4html4
+,survey1 #gg p4 .<,u,r,l3 pubs4usgs4gov
+-- publications_/text_/dynamic .>4
 
 ,mac,laren1 ,d4,c41 and ,white1 ,m4,a41
 #bjjc1 ,cement--,its chemistry and
@@ -3372,31 +3438,27 @@ properties3 ,journal of ,chemical
 
 ,mineral ,information ,institute1
 #bjjd;a1 ,the ,role of ,elements in
-,life ,processes3 ,u,r,l3
-http3_/_/www4mii4org_/periodic_/,life,el
-ement4html4
+,life ,processes3 .<,u,r,l3 mii4org --
+periodic_/,life,element .>4
 
 ,mineral ,information ,institute1
 #bjjd;b1 ,every ,american born will
-need4443 ,u,r,l3 http3_/_/www4mii4org_/4
+need4443 .<,u,r,l3 mii4org website .>4
 
 ,moyer1 ,l4,a41 #bjjd1 ,mining activity
-in ,nevada #ahea-#aiie3 ,u,r,l3
-http3_/_/pubs4usgs4gov_/of_/#bjjd_/#abdd
-_/
+in ,nevada #ahea-#aiie3 .<,u,r,l3
+pubs4usgs4gov -- of_/#bjjd_/#abdd .>
 
 ,national ,research ,council1 #aiif1
 ,national ,science ,education
-,standards3 ,u,r,l3
-http3_/_/www4nap4edu_/readingroom_/books
-_/nses_/html_/4
+,standards3 .<,u,r,l3 nap4edu --
+readingroom_/books_/nses_/html .>4
 
 ,nave1 ,c4,r41 #bjjj1 ,hyper,physics
 ,c,d-,r,o,m1 ,department of ,physics and
 ,astronomy1 ,georgia ,state ,university
-,u,r,l3
-http3_/_/hyperphysics4phy-astr4gsu4edu_/
-hbase_/hframe4html4 "<,click
+.<,u,r,l3 hyperphysics4phy-astr4gsu4edu
+-- hbase_/hframe .>4 "<,click
 8,geophysics10 then on 8,minerals10 and
 8abundances of elements40">
 
@@ -3410,29 +3472,28 @@ hbase_/hframe4html4 "<,click
 recycling in the ,united ,states in
 #bjjj3 ,u4,s4 ,geological ,survey
 ,circular #aaif3 ,online only version
-#a4j ,u,r,l3
-http3_/_/pubs4usgs4gov_/circ_/c#aaifo_/4
+#a4j .<,u,r,l3 pubs4usgs4gov --
+circ_/c#aaifo .>4
 
 ,plante1 ,alan1 ,peck1 ,donald1 and von
 ,bargen1 ,donald1 #bjjc1 ,mineral
-,identification ,key ,i,i3 ,u,r,l3
-http3_/_/www4minsocam4org_/,m,s,a_/colle
-ctorscorner_/id_/mineralidkeyi#a4;htm4
+,identification ,key ,i,i3 .<,u,r,l3
+minsocam4org -- ,m,s,a_/collectors
+corner_/id_/mineral id keyi#a .>4
 
 ,prencipe1 ,m41 ,masters1 ,j4,g41
 ,thomas1 ,k4,p41 and ,novfleet1 ,j41
 #aiie1 ,squeezing out a better
 toothpaste3 ,american ,chemical
-,society1 ,chemtech1 ,dec4 #aiie
-http3_/_/pubs4acs4org_/hotartcl_/chemtec
-h_/#ie_/dec_/dec4html4
+,society1 ,chemtech1 ,dec4 #aiie .<
+pubs4acs4org --
+hotartcl_/chemtech_/#ie_/dec_/dec .>4
 
 ,schneider1 ,mark1 #bjjc1 ,cupcake core
 sample1 ,iowa #d-#i ,science ,project3
-,u,r,l3
-http3_/_/www4aea#aj4k#ab4;ia4us_/curr_/s
-cience_/sci#d-#i_/,geology_/,geolo#dfc4;
-html4
+.<,u,r,l3 aea#aj4k#ab4;ia4us --
+curr_/science_/sci#d
+#i_/,geology_/,geolo#dfc .>4
 
 ,simkin1 ,tom1 ,unger1 ,j4,d41 ,tilling1
 ,r4,i41 ,vogt1 ,p4,r41 and ,spall1
@@ -3440,9 +3501,8 @@ html4
 ,world map of volcanoes1 earthquakes1
 impact craters1 and plate tectonics3
 ,u4,s4 ,geological ,survey1 scale
-#a3#cj1jjj1jjj1 #a sheet ,u,r,l3
-http3_/_/pubs4usgs4gov_/pdf_/planet4html
-4
+#a3#cj1jjj1jjj1 #a sheet .<,u,r,l3
+pubs4usgs4gov -- pdf_/planet .>4
 
 ,singer1 ,d4,a41 #aiie1 ,world-class
 base and precious metal deposits--,a
@@ -3455,93 +3515,91 @@ quantitative analysis3 ,economic
 
 ,stalter1 ,pam1 #bjjc1 ,peanut
 ,butter_/,jelly ,geology1 ,iowa #d-#i
-,science ,project3 ,u,r,l3
-http3_/_/www4aea#aj4k#ab4;ia4us_/curr_/s
-cience_/sci#d-#i_/,landform_/,l,a,n,d,f#
-dha4;html4
+,science ,project3 .<,u,r,l3
+aea#aj4k#ab4;ia4us --
+curr_/science_/sci#d
+#i_/,landform_/,l,a,n,d,f#dha .>4
 
 ,stoeser1 ,d4,b41 and ,heran1 ,w4,d41
 eds41 #bjjj1 ,u,s,g,s mineral deposit
 models3 ,u4,s4 ,geological ,survey
 ,digital ,data ,series ,d,d,s-#fd1
-,c,d-,r,o,m ,u,r,l3
-http3_/_/minerals4cr4usgs4gov_/team_/dep
-mod4html4
+,c,d-,r,o,m .<,u,r,l3
+minerals4cr4usgs4gov -- team_/depmod .>4
 
 ,stoffer1 ,philip1 #bjjb1 ,rocks and
 geology in the ,san ,francisco ,bay
 ,region3 ,u4,s4 ,geological ,survey
-,bulletin #baie ,u,r,l
-http3_/_/geopubs4wr4usgs4gov_/bulletin_/
-b#baie_/4
+,bulletin #baie .<,u,r,l
+geopubs4wr4usgs4gov -- bulletin_/b#baie
+.>4
 
 ,tepordei1 ,v4,v41 #aiig1 ,natural
 aggregates--foundation of ,america's
 future3 ,u4,s4 ,geological ,survey1
-,fact ,sheet ,f,s-#add-#ig ,u,r,l3
-http3_/_/minerals4usgs4gov_/minerals_/pu
-bs_/commodity_/aggregates_/fs#addig4pdf4
+,fact ,sheet ,f,s-#add-#ig .<,u,r,l3
+minerals4usgs4gov --
+minerals_/pubs_/commodity_/aggregates_/f
+s#addig4pdf .>4
 
 ,university of ,california1 #bjjj1
 ,material ,resources3 ,the ,regents of
-the ,university of ,californian ,u,r,l3
-http3_/_/www4sepup4com_/docs#a_/,sn,spri
-ntsamples4pdf_/,sn,s,t,g-#bd,copier,extr
-action4pdf4
+the ,university of ,californian
+.<,u,r,l3 sepup4com -- docs#a_/,sn,s
+print samples4pdf_/,sn,s ,t,g #bd
+,copier ,extraction4pdf .>4
 
 ,u4,s4 ,geological ,survey1 #bjjb1 ,a
 ,model of three faults3 ,u4,s4
 ,geological ,survey ,learning ,web
-,u,r,l3
-http3_/_/interactive#b4usgs4gov_/learnin
-gweb_/teachers_/faults4htm4
+.<,u,r,l3 interactive#b4usgs4gov --
+learningweb_/teachers_/faults .>4
 
 ,u4,s4 ,geological ,survey1 #bjjd1
 ,metal ,prices in the ,united ,states
-through #aiih3 ,u,r,l3
-http3_/_/minerals4usgs4gov_/minerals_/pu
-bs_/metalprices_/4
+through #aiih3 .<,u,r,l3
+minerals4usgs4gov --
+minerals_/pubs_/metal prices .>4
 
 ,u4,s4 ,geological ,survey1 #bjje;a1
-,minerals ,information3 ,u,r,l3
-http3_/_/minerals4usgs4gov_/minerals_/4
+,minerals ,information3 .<,u,r,l3
+minerals4usgs4gov -- minerals .>4
 
 ,u4,s4 ,geological ,survey1 #bjje;b1
 ,events ,affecting the ,u4,s4 ,nonfuel
-,minerals ,industry #aijj-#bjjj3 ,u,r,l3
-http3_/_/minerals4usgs4gov_/minerals_/pu
-bs_/commodity_/timeline_/4
+,minerals ,industry #aijj-#bjjj3
+.<,u,r,l3 minerals4usgs4gov --
+minerals_/pubs_/commodity_/timeline .>4
 
 ,u4,s4 ,geological ,survey1 #bjje;c1
-,mineral commodities summaries3 ,u,r,l3
-http3_/_/minerals4usgs4gov_/minerals_/pu
-bs_/mcs_/4
+,mineral commodities summaries3
+.<,u,r,l3 minerals4usgs4gov --
+minerals_/pubs_/mcs .>4
 
 ,weathers1 ,judy1 ,galloway1 ,john1 and
 ,frank1 ,dave1 #bjja1 ,minerals in our
 environment3 ,u4,s4 ,geological ,survey
 ,open-,file ,report #jj-#add1 print on
-demand version #a4j ,u,r,l3
-http3_/_/geopubs4wr4usgs4gov_/open-file_
-/of#jj-#add_/4
+demand version #a4j .<,u,r,l3
+geopubs4wr4usgs4gov -- open file_/of#jj
+#add .>4
 
 ,weisgarber1 ,s4,l41 and ,van ,doren1
 ,lisa1 #bjjd1 ,rocks and minerals
 everywhere3 ,ohio ,department of
 ,natural ,resources ,hands on ,earth
-,science ,no4 #f ,u,r,l3
-http3_/_/www4dnr4state4oh4us_/geosurvey_
-/pdf_/ho#jf4pdf4
+,science ,no4 #f .<,u,r,l3
+dnr4state4oh4us --
+geosurvey_/pdf_/ho#jf4pdf .>4
 
 ,winter1 ,mark1 #bjje1 ,web,elements,t,m
-,periodic ,table3 ,u,r,l3
-http3_/_/www4webelements4com_/4
+,periodic ,table3 .<,u,r,l3
+webelements4com website .>4
 
 ,women in ,mining ,education
 ,foundation1 #bjjd1 ,classroom
-,activities3 ,u,r,l3
-http3_/_/www4womeninmining4org_/activity
-4htm
+,activities3 .<,u,r,l3 womeninmining4org
+-- activity .>
 
 ,appendixes #a-#b
 
@@ -3785,8 +3843,8 @@ mutual relations1 origin and historical
 evolution4
 
 ,ultramafic ,igneous rocks with very low
-silica content "<less than #de">1
-usually composed of greater than #ij
+silica content "<less than #de.0">1
+usually composed of greater than #ij .0
 mafic minerals4 ,such rocks are typical
 of the ,earth's mantle4
 
@@ -3840,10 +3898,11 @@ aggregates see ,tepordei "<#aiig">4
 metallic element in the ,earth's crust4
 ,bauxite ore is the main source of
 aluminum4 ,aluminum is used in
-automobiles and airplanes "<#cf">1
-bottling and canning industries "<#be">1
-building and electrical "<#ad"> and in
-other applications "<#be">4
+automobiles and airplanes "<#cf.0">1
+bottling and canning industries
+"<#be.0">1 building and electrical
+"<#ad.0"> and in other applications
+"<#be.0">4
 
 ,asbestos ,asbestos is a class of
 minerals that can be readily separated
@@ -4058,8 +4117,7 @@ home water softeners1 highway deicing1
 photography1 and scientific equipment
 for optical parts4 ,an excellent review
 of the salt industry can be found at
-http3_/_/www4saltinstitute4org_/#ae4;htm
-l4
+saltinstitute4org -- #ae 4
 
 ,industrial ,diamond ,industrial
 diamonds are those that can not be used
@@ -4076,8 +4134,9 @@ other metallurgical products1 such as
 magnets1 auto parts1 and catalysts4
 ,most ,u4,s4 production is from
 ,minnesota and ,michigan4 ,the ,earth's
-crust contains about #e iron1 the fourth
-most abundant element in the crust4
+crust contains about #e.0 iron1 the
+fourth most abundant element in the
+crust4
 
 ,lead ,lead is used in batteries1
 construction1 ammunition1 television
@@ -4134,17 +4193,17 @@ plastics1 roofing1 rubber1 and welding
 rods4
 
 ,molybdenum ,molybdenum is used in
-stainless steels "<#ba">1 tool steels
-"<#i">1 cast irons "<#g">1 and chemical
-lubricants "<#h">1 and in other
-applications "<#ee">4 ,it is commonly
-used to make automotive parts1
+stainless steels "<#ba.0">1 tool steels
+"<#i.0">1 cast irons "<#g.0">1 and
+chemical lubricants "<#h.0">1 and in
+other applications "<#ee.0">4 ,it is
+commonly used to make automotive parts1
 construction equipment1 gas transmission
 pipes1 and as a pure metal molybdenum is
 used as filament supports in light
 bulbs1 metalworking dies1 and furnace
 parts because of its high melting
-temperature "<#b1fbc,c">4
+temperature "<#b1fbc deg ,c">4
 
 ,nickel ,nickel is vital as an alloy to
 stainless steel1 and it plays a key roll
@@ -4309,9 +4368,9 @@ and sun-block lotions4
 recovered from zircon4 8,zircon is used
 in mineral form in refractory products1
 where it is valued for its high melting
-temperature of #b1eej,c4 ,some zircon is
-processed by chemical leaching to yield
-elemental zirconium4 ,the best known use
-for zirconium metal is in nuclear
-reactors1 where zirconium contains the
-fuel0 "<,kesler1 #aiid">4
+temperature of #b1eej deg ,c4 ,some
+zircon is processed by chemical leaching
+to yield elemental zirconium4 ,the best
+known use for zirconium metal is in
+nuclear reactors1 where zirconium
+contains the fuel0 "<,kesler1 #aiid">4

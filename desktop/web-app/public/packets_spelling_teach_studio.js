@@ -549,6 +549,12 @@
     return (raw.length === 1 && raw[0] === 'SmallGroup' && !/smallgroup/i.test(decoded)) ? [] : raw;
   }
 
+  function parseHashFrom(hashStr) {
+    var m = /(?:^|[#&])from=([^&]+)/i.exec(String(hashStr || ''));
+    if (!m) return '';
+    try { return cleanStr(decodeURIComponent(m[1].replace(/\+/g, ' ')), 40).toLowerCase(); } catch (_) { return ''; }
+  }
+
   function downloadBlob(doc, win, fileName, text, mime) { return CORE.downloadBlob(doc, win, fileName, text, mime); }
 
   function copyTextOffline(doc, win, text, onOk, onFail) { return CORE.copyTextOffline(doc, win, text, onOk, onFail); }
@@ -557,13 +563,7 @@
     if (!doc || !doc.getElementById('st-start')) return;
     var $ = function (id) { return doc.getElementById(id); };
     var firmUpStore = normalizeFirmUpStore(null);
-    try {
-      var saved = win.localStorage && win.localStorage.getItem(STORE_KEY);
-      if (saved) {
-        firmUpStore = normalizeFirmUpStore(safeParseJson(saved));
-        if ($('st-remember-firmup')) $('st-remember-firmup').checked = true;
-      }
-    } catch (_) {}
+    var firmUpCtrl = null;
 
     var presetSel = $('st-preset');
     PRESETS.forEach(function (p) {
@@ -617,6 +617,7 @@
     }
 
     function persistFirmUpIfOptedIn() {
+      if (firmUpCtrl) { firmUpCtrl.setStore(firmUpStore, true); return; }
       try {
         if (!win.localStorage) return;
         if ($('st-remember-firmup') && $('st-remember-firmup').checked) {
@@ -664,9 +665,10 @@
       $('st-gen-next').addEventListener('click', function () { runSpellingGen(true); });
     }
 
-    // Pre-fill from #learners= & #words= handoffs, clearing hash immediately
+    // Pre-fill from #learners=, #words= & #from= handoffs, clearing hash immediately
     var rawHash = win.location && win.location.hash;
     var handedLearners = parseHashLearners(rawHash);
+    var handedFrom = parseHashFrom(rawHash);
     if (handedLearners.length && $('st-learner')) {
       $('st-learner').value = handedLearners.join(', ');
     }
@@ -681,19 +683,46 @@
       presetSel.value = PRESETS[0].id;
       $('st-words').value = formatSpellingLines(PRESETS[0].entries);
     }
-    if (handedLearners.length || handedWords.length) {
+    if (handedLearners.length || handedWords.length || handedFrom) {
       try { if (win.history && win.history.replaceState) win.history.replaceState(null, '', String(win.location.href || '').split('#')[0]); } catch (_) {}
+    }
+    if (handedFrom && CORE && typeof CORE.mountReturnContextBanner === 'function') {
+      CORE.mountReturnContextBanner(doc, win, {
+        from: handedFrom,
+        learners: handedLearners,
+        setupHost: $('st-setup'),
+        doneHost: $('st-done')
+      });
+    }
+    if (CORE && typeof CORE.wireFirmUpControls === 'function') {
+      firmUpCtrl = CORE.wireFirmUpControls({
+        doc: doc,
+        win: win,
+        storageKey: STORE_KEY,
+        kind: FIRMUP_KIND,
+        bucket: 'items',
+        rememberCheckbox: $('st-remember-firmup'),
+        moveDaysSelect: $('st-move-days'),
+        bannerEl: $('st-firmup-banner'),
+        learnerInput: $('st-learner'),
+        statusEl: $('st-setup-status'),
+        normalizeStore: normalizeFirmUpStore,
+        mergeStores: mergeFirmUpStores,
+        activeEntries: activeFirmUpEntries,
+        onStoreChange: function (st) { firmUpStore = st; renderFirmUpBanner(); }
+      });
+    } else {
+      if ($('st-remember-firmup')) $('st-remember-firmup').addEventListener('change', persistFirmUpIfOptedIn);
+      if ($('st-move-days')) {
+        $('st-move-days').addEventListener('change', function () {
+          firmUpStore.moveOnDays = Math.max(1, Math.min(3, Number($('st-move-days').value) || DEFAULT_MOVE_ON_DAYS));
+          persistFirmUpIfOptedIn();
+        });
+      }
     }
     updateWordsHint();
     renderFirmUpBanner();
 
-    if ($('st-remember-firmup')) $('st-remember-firmup').addEventListener('change', persistFirmUpIfOptedIn);
-    if ($('st-move-days')) {
-      $('st-move-days').addEventListener('change', function () {
-        firmUpStore.moveOnDays = Math.max(1, Math.min(3, Number($('st-move-days').value) || DEFAULT_MOVE_ON_DAYS));
-        persistFirmUpIfOptedIn();
-      });
-    }
     if ($('st-load-firmup') && $('st-firmup-file')) {
       $('st-load-firmup').addEventListener('click', function () { $('st-firmup-file').click(); });
       $('st-firmup-file').addEventListener('change', function () {
@@ -711,9 +740,13 @@
             $('st-setup-status').textContent = 'That file is not a saved Spelling Dictation firm-up file.';
             return;
           }
-          firmUpStore = mergeFirmUpStores(firmUpStore, parsed);
-          persistFirmUpIfOptedIn();
-          renderFirmUpBanner();
+          if (firmUpCtrl) {
+            firmUpCtrl.mergeImported(parsed);
+          } else {
+            firmUpStore = mergeFirmUpStores(firmUpStore, parsed);
+            persistFirmUpIfOptedIn();
+            renderFirmUpBanner();
+          }
           $('st-setup-status').textContent = 'Merged saved firm-up file (' + activeFirmUpEntries(firmUpStore).length + ' active firm-up word(s)).';
         }, function () { $('st-setup-status').textContent = 'Could not read that file.'; });
       });
@@ -1142,6 +1175,52 @@
     if ($('st-open-offline-quiz')) {
       $('st-open-offline-quiz').addEventListener('click', function () { openOfflineQuiz(null, $('st-setup-status'), ' Spelling Exit Ticket'); });
     }
+    if ($('st-save-dictation-packet')) {
+      $('st-save-dictation-packet').addEventListener('click', function () {
+        var statusEl = $('st-setup-status');
+        var btn = $('st-save-dictation-packet');
+        var parsed = parseSpellingLines($('st-words') ? $('st-words').value : '');
+        if (!parsed.length) {
+          if (statusEl) statusEl.textContent = 'Add at least one spelling word first.';
+          return;
+        }
+        var loadOnce = function (src) {
+          return new Promise(function (resolve, reject) {
+            var ex = doc.querySelector('script[src="' + src + '"]');
+            if (ex && ex.getAttribute('data-loaded') === '1') { resolve(); return; }
+            var s = doc.createElement('script');
+            s.src = src; s.async = false;
+            s.onload = function () { s.setAttribute('data-loaded', '1'); resolve(); };
+            s.onerror = function () { reject(new Error('Could not load ' + src)); };
+            doc.head.appendChild(s);
+          });
+        };
+        btn.disabled = true;
+        if (statusEl) statusEl.textContent = 'Building offline Sound-Box Dictation packet (.html)...';
+        Promise.all([loadOnce('word_sounds_take_home_loader.js'), loadOnce('packets_heart_words_en.js')]).then(function () {
+          var hwApi = win.AlloPacketHeartWords;
+          var loaderApi = win.AlloWordSoundsTakeHome;
+          if (!hwApi || !loaderApi) throw new Error('Sound-Box Dictation builder could not load.');
+          var entries = parsed.map(function (it) {
+            return { word: it.word, boxes: Array.isArray(it.boxes) ? it.boxes : undefined, sentence: it.sentence || '' };
+          });
+          var res = hwApi.buildSoundBoxDictationPacket({ loader: loaderApi, entries: entries, title: 'Sound-Box Dictation Practice' });
+          var fname = 'sound-box-dictation-' + parsed.length + '-words.html';
+          var blob = new Blob([res.html], { type: 'text/html;charset=utf-8' });
+          var u = URL.createObjectURL(blob);
+          var a = doc.createElement('a');
+          a.href = u; a.download = fname; a.hidden = true;
+          doc.body.appendChild(a);
+          try { a.click(); } finally {
+            if (a.parentNode) a.parentNode.removeChild(a);
+            setTimeout(function () { try { URL.revokeObjectURL(u); } catch (_) {} }, 15000);
+          }
+          if (statusEl) statusEl.textContent = 'Downloaded ' + fname + ' (' + res.wordCount + ' interactive Elkonin sound-box words, 100% offline).';
+        }).catch(function (err) {
+          if (statusEl) statusEl.textContent = 'Could not build Sound-Box Dictation packet: ' + String((err && err.message) || err);
+        }).finally(function () { btn.disabled = false; });
+      });
+    }
     if ($('st-done-offline-quiz')) {
       $('st-done-offline-quiz').addEventListener('click', function () {
         var missed = lastSummary && Array.isArray(lastSummary.needFirmUp) && lastSummary.needFirmUp.length
@@ -1159,6 +1238,7 @@
           title: activeTitle,
           studioLabel: 'Spelling & Sound-Box Dictation',
           items: entries.map(function (e) { return { primary: e.word, secondary: (e.boxes || []).join(' · ') }; }),
+          literacySkill: 'sound_box_dictation',
           homeTip: 'Say a word aloud and ask your child to tap each sound on their fingers before spelling it!',
           homeLang: langSelect ? String(langSelect.value || '') : '',
           stationBilingual: win.AlloPacketStationBilingual

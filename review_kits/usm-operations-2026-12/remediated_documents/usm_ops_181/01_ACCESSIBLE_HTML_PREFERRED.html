@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';">
   <title>USM Add/Drop and Withdrawal Financial Adjustments Policy: Spring 2025</title>
   <style>
   :root {
@@ -15,7 +17,7 @@
     --row-alt: #f8fafc;
   }
   *, *::before, *::after { box-sizing: border-box; }
-  html { font-size: 16px; max-width: 100%; overflow-x: clip; }
+  html { font-size: 16px; max-width: 100%;  }
   body {
     font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
     color: var(--ink);
@@ -138,10 +140,13 @@
     tr, .callout, figure { break-inside: avoid; }
     h2, h3 { break-after: avoid; }
   }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) { a:focus-visible { outline: 3px solid Highlight; } th, td { border: 1px solid CanvasText; } }
 </style>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
   <header class="doc-header">
     <p class="eyebrow">University of Southern Maine | Student Financial Services</p>
     <h1>USM Add/Drop and Withdrawal Financial Adjustments Policy: Spring 2025</h1>
@@ -165,7 +170,7 @@
           <p>Dropping classes refers to a reduction of credit hours while remaining enrolled in any University of Maine System classes. Attendance begins on the start date posted for the individual class and ends on the date the student officially drops the class. Attendance includes weekends and holidays. Percentage reductions of charges for tuition and fees do not apply for class drops.</p>
 
           <h3>Classes 12 Weeks or More in Length</h3>
-          <div class="table-wrap" role="region" tabindex="0" aria-label="Spring 2025 Drop Schedule for Classes 12 Weeks or More">
+          <div class="table-wrap" tabindex="0">
             <table>
               <caption>Spring 2025 Class Drop Adjustments (12 Weeks or More)</caption>
               <thead><tr><th scope="col">Drop Timing</th><th scope="col">Spring 2025 Deadline</th><th scope="col">Tuition and Mandatory Fee Reduction</th></tr></thead>
@@ -177,7 +182,7 @@
           </div>
 
           <h3>Classes 11 Weeks or Less in Length</h3>
-          <div class="table-wrap" role="region" tabindex="0" aria-label="Spring 2025 Drop Schedule for Classes 11 Weeks or Less">
+          <div class="table-wrap" tabindex="0">
             <table>
               <caption>Spring 2025 Class Drop Adjustments (11 Weeks or Less)</caption>
               <thead><tr><th scope="col">Class Length</th><th scope="col">100% Adjustment Deadline</th></tr></thead>
@@ -206,7 +211,7 @@
 
           <h3>Classes 12 Weeks or More in Length</h3>
           <p>Attendance begins on the start date posted for the semester and ends on the date the student officially withdraws from all University of Maine System classes. Attendance includes weekends and holidays.</p>
-          <div class="table-wrap" role="region" tabindex="0" aria-label="Spring 2025 Full Withdrawal Schedule for Classes 12 Weeks or More">
+          <div class="table-wrap" tabindex="0">
             <table>
               <caption>Spring 2025 Full Withdrawal Adjustments (Classes 12 Weeks or More)</caption>
               <thead><tr><th scope="col">Withdrawal Window</th><th scope="col">Spring 2025 End Date</th><th scope="col">Tuition and Mandatory Fee Reduction</th></tr></thead>
@@ -222,7 +227,7 @@
 
           <h3>Classes 11 Weeks or Less in Length</h3>
           <p>Attendance begins on the start date posted for the individual class and ends on the date the student officially withdraws. Attendance includes weekends and holidays. Charges are not reduced when a student withdraws from classes 11 weeks or less in length after the stated deadlines; percentage reductions do not apply.</p>
-          <div class="table-wrap" role="region" tabindex="0" aria-label="Spring 2025 Full Withdrawal Schedule for Classes 11 Weeks or Less">
+          <div class="table-wrap" tabindex="0">
             <table>
               <caption>Spring 2025 Full Withdrawal Adjustments (Classes 11 Weeks or Less)</caption>
               <thead><tr><th scope="col">Class Length</th><th scope="col">100% Adjustment Deadline</th></tr></thead>
@@ -247,7 +252,7 @@
         <section aria-labelledby="sp25-room-board">
           <h2 id="sp25-room-board">Room and Board Financial Adjustments</h2>
           <h3>Room Charge Adjustment Schedule</h3>
-          <div class="table-wrap" role="region" tabindex="0" aria-label="Room Charge Adjustment Schedule">
+          <div class="table-wrap" tabindex="0">
             <table>
               <caption>Fall and Spring Room Charge Adjustment Schedule</caption>
               <thead><tr><th scope="col">Withdrawal Timing</th><th scope="col">Room Charge Reduction</th></tr></thead>

@@ -27,7 +27,11 @@
       "processExitCode": 0,
       "standard": "PDF/UA-1",
       "status": "completed",
-      "validator": "veraPDF"
+      "validator": "veraPDF",
+      "failedChecks": 0,
+      "passedRules": 106,
+      "passedChecks": 157949,
+      "validatorVersion": "1.30.2"
     },
     "repairPlan": {
       "metrics": {
@@ -150,7 +154,7 @@
     },
     "taggedPdfGeneration": {
       "blockedNetworkRequests": 0,
-      "bytes": 2330602,
+      "bytes": 2423823,
       "pdfUaFinalization": {
         "linkContentsAdded": 24,
         "metadataAdded": true,
@@ -166,11 +170,23 @@
         "structTreeRoot": true,
         "title": true,
         "xmpMetadata": true
-      }
+      },
+      "sha256": "71b54780436ce1a2e2635e5b1f9acf0c8a73a1d1e1094bdf9193f2c7e293419c"
+    },
+    "axeWcag22AA": {
+      "violations": 0,
+      "passes": 23,
+      "violationIds": [],
+      "status": "completed"
+    },
+    "matterhorn": {
+      "ok": true,
+      "passed": 11,
+      "total": 11
     }
   },
   "complianceClaim": false,
-  "createdAt": "2026-08-10T07:03:38Z",
+  "createdAt": "2026-12-27T02:30:02.139Z",
   "manualReview": [
     "SOURCE IDENTITY. The corpus file is catalogued as usgs-water-cycle.pdf, but the document itself is USGS General Information Product 17, “The Life Cycle of a Mineral Deposit—A Teacher’s Guide for Hands-On Mineral Education Activities” (Frank, Galloway, and Assmus, 2005). The rebuild reflects the actual document.",
     "PAGE FURNITURE EXCLUDED BY DESIGN. Running heads (the report title on even pages, the current section name on odd pages), page folio numbers, and the Contents pages’ dot leaders are not carried. Every content-bearing line is.",
@@ -200,49 +216,60 @@
   "altFormats": {
     "largePrint": {
       "file": "05_LARGE_PRINT_18PT.html",
-      "bytes": 1929660,
-      "sha256": "cc199d4728838e91e48ca67f691ad4f036af9b306cb7aa573cbb1c21e515f347",
+      "bytes": 1929499,
+      "sha256": "3394c40bd22ec6f89940c979effbf98c368be7958888a47c33105bb762778971",
       "fontSizePt": 18,
       "standard": "APH/ACB-Large-Print-18pt",
       "lowVisionToolbar": true
     },
     "brf": {
       "file": "06_BRAILLE_GRADE1.brf",
-      "bytes": 119055,
-      "sha256": "d882452dc5a221aacfc856605a2d3f4926bc3015e1272622e9b89ff8dcc5bd52",
+      "bytes": 120798,
+      "sha256": "f49e41531cc6480b59016da9ab8a3d09eb4f2e2bcce2441763501a94fbaa9bd9",
       "standard": "UEB-Grade-1",
       "engine": "fallback-nabcc",
-      "droppedCharacters": 371,
+      "droppedCharacters": 1,
       "droppedSample": [
-        "[",
-        "]",
-        "¹",
-        "+",
-        "*",
-        "=",
-        "$",
-        "%",
-        "#",
-        "_",
-        "²",
-        "³",
-        "×",
-        "&",
-        "©",
-        "°"
+        "©"
       ],
       "diacriticsSimplified": 0,
       "reviewRequired": true,
       "warnings": [
-        "Fallback Grade 1 NABCC Braille dropped 371 unsupported character(s) (sample: [ ] ¹ + * = $ % # _ ² ³ × & © °). Human braille review required.",
+        "Fallback Grade 1 NABCC Braille dropped 1 unsupported character(s) (sample: ©). Human braille review required.",
         "Fallback NABCC encoder outputs uncontracted UEB Grade 1 only (no Grade 2 contractions, Nemeth math, or table formatting); human braille review required."
       ]
     },
     "markdown": {
       "file": "07_MARKDOWN.md",
-      "bytes": 106634,
-      "sha256": "39d6ac882a8aaaa926e7333af7ae757ab4120ad294275e152fc603d404442e56",
+      "bytes": 103931,
+      "sha256": "36c2a104255a0f23ada6ba2f9b874ce3c162b6469b84c75a907f3f92bda307f5",
       "generator": "jsdom-semantic-html-to-gfm"
+    },
+    "beforeAfter": {
+      "file": "04_BEFORE_AFTER_TRANSCRIPT.html",
+      "bytes": 133913,
+      "sha256": "1edb65cc0f5f27afd3e99a156c7310e1e919bb4fec6cd371448a67989953db1a"
+    },
+    "epub": {
+      "file": "08_EBOOK_EPUB3.epub",
+      "bytes": 1353192,
+      "sha256": "fda64f04aab2c0e3b478bec88c1ff8932356e1974138b5bb3c56b2d9ffa27814",
+      "standard": "EPUB-3.3-Reflowable",
+      "engine": "alloflow-node-exporters",
+      "selfCheckedValid": true,
+      "reviewRequired": true
+    },
+    "docx": {
+      "file": "09_WORD_EDITION.docx",
+      "bytes": 1357966,
+      "sha256": "3d6635a2e5a21a91a797f421ef9808765e292060740530376a4b747414d1e242",
+      "standard": "OOXML-Accessible-DOCX",
+      "engine": "alloflow-node-exporters",
+      "reviewRequired": true
     }
-  }
+  },
+  "remediatedHtmlSha256": "91d5c26b967d882bce772c9d78cc7e3a0c921a5fbb71abd86d355cb1175dcfbd",
+  "remediatedHtmlBytes": 1927139,
+  "remediatedPdfSha256": "71b54780436ce1a2e2635e5b1f9acf0c8a73a1d1e1094bdf9193f2c7e293419c",
+  "remediatedPdfBytes": 2423823
 }

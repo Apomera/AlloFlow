@@ -1,6 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
+<html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MDS-ALS Discharge Record File Specifications</title>
@@ -39,12 +38,16 @@
     thead { display: table-row-group; }
     tr { page-break-inside: avoid; }
   }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+
+  @media (forced-colors: active) { a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px; } table, th, td, aside, nav { border-color: CanvasText; } }
 </style>
-</head>
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; connect-src 'none'; form-action 'none'; object-src 'none';"></head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 <header class="doc-header">
-  <p class="kicker">University of Southern Maine &middot; Catherine Cutler Institute / Muskie School of Public Service &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
+  <p class="kicker">University of Southern Maine · Catherine Cutler Institute / Muskie School of Public Service · AlloFlow Accessible Rebuild (Unsigned Draft)</p>
   <h1>MDS-ALS Discharge Record File Specifications</h1>
   <p class="meta">Edmund S. Muskie School of Public Service (August 16, 2004; 4 Pages, 38 Fields)</p>
   <p class="meta"><strong>Original Source:</strong> <a href="https://usm.maine.edu/directories/wp-content/uploads/sites/49/2022/12/ALS_DiscFileSpecs.pdf">USM Cutler Institute MDS-ALS Discharge File Specifications (ALS_DiscFileSpecs.pdf)</a></p>
@@ -64,7 +67,7 @@
   </section>
   <section id="sec-fields" aria-labelledby="h-fields">
     <h2 id="h-fields">2. Complete MDS-ALS Discharge Record Field Specifications (38 Fields)</h2>
-    <div class="table-wrap" role="region" tabindex="0" aria-label="Table 1. MDS-ALS Discharge Record Fixed-Width Field Layout and Edit Rules">
+    <div class="table-wrap">
       <table>
         <caption>Table 1. MDS-ALS Discharge Record Fixed-Width Field Layout and Edit Rules</caption>
         <thead>
@@ -83,10 +86,10 @@
         <tr><th scope="row">7.3. <code>d1_3_DD</code></th><td>Birthdate</td><td>A2 / len 2</td><td class="num">44-45</td><td>dd</td><td>Valid date | Edit Rule: Birthdate (d1_3) must be equal to or less than today, date of entry (d2_1) and discharge date (d3_2).</td></tr>
         <tr><th scope="row">8. <code>d1_4</code></th><td>Race</td><td>A1 / len 1</td><td class="num">46-46</td><td>1-6,-</td><td>-</td></tr>
         <tr><th scope="row">9. <code>d1_5a</code></th><td>Social Security</td><td>A9 / len 9</td><td class="num">47-55</td><td>-</td><td>Valid SSN, no spaces or special characters, REQUIRED</td></tr>
-        <tr><th scope="row">10. <code>d1_5b</code></th><td>Medicare number</td><td>A12 / len 12</td><td class="num">56-67</td><td>-</td><td>Valid Medicare number, no spaces or special characters, &quot;C&quot; (if No Medicare number), left Justified</td></tr>
+        <tr><th scope="row">10. <code>d1_5b</code></th><td>Medicare number</td><td>A12 / len 12</td><td class="num">56-67</td><td>-</td><td>Valid Medicare number, no spaces or special characters, "C" (if No Medicare number), left Justified</td></tr>
         <tr><th scope="row">11. <code>d1_6a</code></th><td>Facility name</td><td>A30 / len 30</td><td class="num">68-97</td><td>-</td><td>All caps, left justified</td></tr>
         <tr><th scope="row">12. <code>d1_6b</code></th><td>Facility provider no.</td><td>A9 / len 9</td><td class="num">98-106</td><td>-</td><td>REQUIRED, left justified with trailing blanks, no hyphens, spaces or special characters.</td></tr>
-        <tr><th scope="row">13. <code>d1_7</code></th><td>Medicaid number</td><td>A9 / len 9</td><td class="num">107-115</td><td>-</td><td>Valid Medicaid number, &quot;+&quot; or &quot;N&quot; left justified.</td></tr>
+        <tr><th scope="row">13. <code>d1_7</code></th><td>Medicaid number</td><td>A9 / len 9</td><td class="num">107-115</td><td>-</td><td>Valid Medicaid number, "+" or "N" left justified.</td></tr>
         <tr><th scope="row">14. <code>d1_8</code></th><td>Reason for assessment</td><td>A1 / len 1</td><td class="num">116-116</td><td>6,7</td><td>-</td></tr>
         <tr><th scope="row">15. <code>d2_1</code></th><td>Date of entry</td><td>A8 / len 8</td><td class="num">116-122</td><td>yyyymmdd</td><td>Valid date | Edit Rule: Date of entry (d2_1) must be less than or equal to discharge date (d3_2).</td></tr>
         <tr><th scope="row">15.1. <code>d2_1_YY YY</code></th><td>Date of entry</td><td>A4 / len 4</td><td class="num">117-120</td><td>yyyy</td><td>Valid date | Edit Rule: Date of entry (d2_1) must be less than or equal to discharge date (d3_2).</td></tr>
@@ -117,5 +120,5 @@
 <footer>
   <p>Accessible HTML and PDF/UA-2 rebuild generated by AlloFlow from USM Catherine Cutler Institute / Muskie School public MDS-ALS technical documentation. Unsigned working draft held for human review.</p>
 </footer>
-</body>
-</html>
+
+</body></html>

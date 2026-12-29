@@ -1,107 +1,917 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reporting and Performance of Maternity-Related Quality Measures in Critical Access Hospitals</title>
-<style>
-  *, *::before, *::after { box-sizing: border-box; }
-  html, body { max-width: 100%; overflow-x: hidden; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 58rem; padding: 1.5rem 1rem 3rem; line-height: 1.6; overflow-wrap: break-word; word-wrap: break-word; }
-  a { color: #1e3a8a; text-underline-offset: 2px; }
-  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #ffffff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
-  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
-  .doc-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.4rem; }
-  .kicker { font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
-  h1 { font-size: 1.58rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.45rem; }
-  h2 { font-size: 1.2rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.2rem; margin-top: 1.8rem; }
-  h3 { font-size: 1.02rem; color: #1e3a8a; margin-top: 1.2rem; margin-bottom: 0.4rem; }
-  .meta { font-size: 0.9rem; color: #334155; margin: 0.25rem 0; }
-  .toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 0.9rem 1.15rem; margin-bottom: 1.4rem; font-size: 0.9rem; }
-  .toc h2 { margin: 0 0 0.45rem; border: 0; font-size: 1rem; }
-  .toc li { margin-bottom: 0.36rem; }
-  .callout { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0f766e; border-radius: 6px; padding: 0.85rem 1rem; margin: 1rem 0; }
-  .table-wrap { width: 100%; max-width: 100%; overflow-x: auto; margin: 1rem 0; -webkit-overflow-scrolling: touch; }
-  .table-wrap:focus { outline: 2px solid #1e3a8a; outline-offset: 2px; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-  caption { text-align: left; font-size: 0.88rem; color: #0b2545; font-weight: 700; margin-bottom: 0.4rem; }
-  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
-  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
-  tbody tr:nth-child(even) { background: #f8fafc; }
-  footer { margin-top: 2rem; padding-top: 0.85rem; border-top: 1px solid #cbd5e1; font-size: 0.84rem; color: #475569; }
-  @media print {
-    html, body { overflow: visible; }
-    body { padding: 0; margin: 0; max-width: none; font-size: 9pt; }
-    .skip-link { display: none; }
-    .table-wrap { overflow: visible; }
-    table { font-size: 8pt; }
-    tr { page-break-inside: avoid; }
-  }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; connect-src 'none'; form-action 'none'; object-src 'none';">
+  <title>Reporting and Performance of Maternity-related Quality Measures in Critical Access Hospitals</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { max-width: 100%; overflow-x: hidden; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 58rem; padding: 1.5rem 1.25rem 3rem; line-height: 1.65; overflow-wrap: break-word; word-wrap: break-word; }
+    a { color: #1e3a8a; text-underline-offset: 2px; }
+    a:focus-visible, [tabindex]:focus-visible { outline: 3px solid #0b2545; outline-offset: 2px; }
+    nav.skip-nav { margin: 0; padding: 0; }
+    .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #ffffff; padding: 10px 14px; font-weight: 700; text-decoration: none; border-radius: 4px; }
+    .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+    .doc-header { border-bottom: 3px solid #103947; padding-bottom: 1rem; margin-bottom: 1.4rem; }
+    .kicker { font-size: 0.85rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+    h1 { font-size: 1.7rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.6rem; }
+    .doc-meta, .doc-authors { font-size: 0.94rem; color: #334155; margin: 0.25rem 0; }
+    nav.toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #103947; border-radius: 6px; padding: 0.9rem 1.15rem; margin: 1.25rem 0 1.6rem; }
+    nav.toc h2 { margin: 0 0 0.5rem; font-size: 1.05rem; color: #0b2545; border: none; padding: 0; }
+    nav.toc ol { margin: 0; padding-left: 1.35rem; columns: 2; column-gap: 2rem; }
+    nav.toc li { margin: 0.25rem 0; break-inside: avoid; }
+    @media (max-width: 40rem) { nav.toc ol { columns: 1; } }
+    main h2 { font-size: 1.32rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin: 1.85rem 0 0.7rem; }
+    main h3 { font-size: 1.1rem; color: #103947; margin: 1.35rem 0 0.5rem; }
+    p { margin: 0.65rem 0; }
+    ul { margin: 0.65rem 0; padding-left: 1.45rem; }
+    li { margin: 0.35rem 0; }
+    .table-wrap { margin: 1.25rem 0; max-width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    caption { text-align: left; font-weight: 700; color: #0b2545; margin-bottom: 0.45rem; font-size: 0.98rem; }
+    th, td { border: 1px solid #94a3b8; padding: 0.5rem 0.6rem; text-align: left; vertical-align: top; }
+    thead th { background: #f1f5f9; color: #0b2545; font-weight: 700; }
+    tbody th { background: #f8fafc; font-weight: 600; color: #111827; }
+    .table-note { font-size: 0.88rem; color: #334155; margin-top: 0.35rem; }
+    footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid #cbd5e1; font-size: 0.88rem; color: #334155; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+    @media (forced-colors: active) { a:focus-visible, [tabindex]:focus-visible { outline: 3px solid Highlight !important; } table, th, td, nav.toc { border-color: CanvasText; } }
+    @media print { @page { margin: 0.65in; } nav.skip-nav { display: none; } body { max-width: none; padding: 0; font-size: 10.5pt; } h1, h2, h3, caption { break-after: avoid; } tr { break-inside: avoid; } }
+  </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
-<header class="doc-header">
-  <p class="kicker">University of Southern Maine &middot; Catherine Cutler Institute / MRHRC &amp; Flex Monitoring Team &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
-  <h1>Reporting and Performance of Maternity-Related Quality Measures in Critical Access Hospitals</h1>
-  <p class="meta">By Madeleine Pick, MPH, Megan Lahr, MPH, Mikayla Reinke, BSN, and Hamdi Abas, BA (Flex Monitoring Team: UMN, UNC, USM; February 2026; 10 Pages)</p>
-  <p class="meta"><strong>Original Source:</strong> <a href="https://www.flexmonitoring.org/sites/flexmonitoring.umn.edu/files/media/Reporting-and-performance-of-maternity-related-quality.pdf">Flex Monitoring Team Brief: Reporting and Performance of Maternity-Related Quality Measures in CAHs (PDF)</a></p>
-</header>
-<nav class="toc" aria-label="Table of contents">
-  <h2>Contents</h2>
-  <ol>
-    <li><a href="#sec-key">1. Purpose, Background, and Key Findings</a></li>
-    <li><a href="#sec-measures">2. Five Maternity-Related Quality Measures Analyzed</a></li>
-    <li><a href="#sec-chars">3. Characteristics of CAHs Providing Labor and Delivery Services</a></li>
-  </ol>
-</nav>
-<main id="main-content">
-  <section id="sec-key" aria-labelledby="h-sec-key">
-    <h2 id="h-sec-key">1. Purpose, Background, and Key Findings</h2>
-    <p>Approximately half of rural counties nationally lack hospital-based obstetric services, and rural women face a 9% higher risk of maternal morbidity and mortality than urban women. Using 2023 CAH Quality Inventory and Assessment data (89% of CAHs), 2023 AHA Annual Survey data, KFF Medicaid rules, and CMS Quality Reporting / eCQM data, this brief examines which Critical Access Hospitals (CAHs) offer labor and delivery and how they report and perform on five maternity quality measures.</p>
+  <nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
+  <header class="doc-header">
+    <p class="kicker">Maine Rural Health Research Center · Flex Monitoring Team Policy Brief</p>
+    <h1>Reporting and Performance of Maternity-related Quality Measures in Critical Access Hospitals</h1>
+    <p class="doc-authors"><strong>Authors:</strong> Madeleine Pick, MPH, Megan Lahr, MPH, Mikayla Reinke, Bsn, Hamdi Abas, Ba</p>
+    <p class="doc-meta">Flex Monitoring Team (University of Minnesota, University of North Carolina at Chapel Hill, University of Southern Maine) · FEBRUARY 2026 · 10 pages · Full Verbatim Accessible Edition</p>
+  </header>
+  <nav id="doc-toc" class="toc" aria-label="Document outline">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#key-findings">Key Findings</a></li>
+      <li><a href="#purpose">Purpose</a></li>
+      <li><a href="#background">Background</a></li>
+      <li><a href="#approach">Approach</a></li>
+      <li><a href="#results">Results</a></li>
+      <li><a href="#discussion">Discussion</a></li>
+      <li><a href="#conclusion">Conclusion</a></li>
+      <li><a href="#references">References</a></li>
+    </ol>
+  </nav>
+  <main id="main-content">
+    <h2 id="key-findings">Key Findings</h2>
     <ul>
-      <li><strong>30.6% of CAHs (n = 374)</strong> provide labor and delivery services, with no statistically significant difference by system ownership. CAHs in the South were least likely (13.3%) and CAHs in the West most likely (42.8%, p &lt; 0.001).</li>
-      <li><strong>EHR Vendor Differences:</strong> CAHs using Epic were significantly more likely to report the Maternal Morbidity Structural Measure, PC-01, and PC-07; CAHs using CPSI/Evident were more likely to report PC-05 (exclusive breast milk feeding).</li>
-      <li><strong>Low-Volume Performance Parity:</strong> Performance across maternity care quality measures did not vary significantly by annual ED volume or annual births, showing that low-volume CAHs perform as well as higher-volume peers.</li>
+      <li>Overall, 30.6% of Critical Access Hospitals (CAHs) provide labor and delivery services, with no statistically significant differences among these CAHs by system ownership. CAHs located in the South were less likely to have labor and delivery compared to CAHs located in other census regions.</li>
+      <li>Some statistically significant differences in reporting of maternity care quality measures by Electronic Health Record (EHR) vendor emerged, including CAHs using Epic being more likely to report the maternal morbidity structural measure and CAHs using CPSI/Evident being more likely to report PC-05 (exclusive breast milk feeding).</li>
+      <li>Performance across maternity care measures did not vary based on annual Emergency Department (ED) volume or annual births, suggesting that low-volume CAHs are performing as well as other CAHs on these measures.</li>
     </ul>
-  </section>
-  <section id="sec-measures" aria-labelledby="h-sec-measures">
-    <h2 id="h-sec-measures">2. Five Maternity-Related Quality Measures Analyzed</h2>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table 1: Maternity-related quality measures analyzed">
+    <h2 id="purpose">Purpose</h2>
+    <h3>The primary objectives of this project are to 1) describe</h3>
+    <p>the characteristics of Critical Access Hospitals (CAHs) that provide labor and delivery, 2) identify relationships between maternity care quality performance and CAH characteristics such as system affiliation, volume, and location, and 3) identify quality measures related to maternity and birth outcomes that are most feasible and relevant for CAHs and rural hospitals.</p>
+    <h2 id="background">Background</h2>
+    <h3>Maternity care in rural areas continues to be a priority</h3>
+    <p>nationally, as access to quality health care for mothers and infants is critical for the health and well-being of parents and babies. There are higher rates of out-ofhospital and preterm births in areas without hospital-based obstetric services, which place these infants at higher risk of death.1 Rural residents are less likely to have access to hospital-based obstetric services, with approximately half of rural counties nationally lacking a hospital with these services.2 Many rural hospitals, including CAHs, have also struggled to keep their obstetric services open, largely due to a combination of staffing issues, low birth volume, and financial issues.3,4 These differences are also reflected in health outcomes, with a 9% higher risk of maternal morbidity and mortality among rural women compared to urban women.5</p>
+    <h3>Hospital quality measures aim to track measurable</h3>
+    <p>outcomes and processes to improve patient care, including several measures specific to maternity care.</p>
+    <h3>Measures specific to maternity care are further</h3>
+    <p>described in Table 1. By tracking measures on maternity care, CAHs can identify trends in maternal and infant care at their facility and make appropriate changes to their processes to improve care and outcomes. They can also use quality measure data to demonstrate successes to hospital leadership and their community.</p>
+    <h3>This brief first describes characteristics of CAHs</h3>
+    <p>with and without labor and delivery services, and then describes CAH reporting and performance on five key quality measures related to maternity care and birth outcomes. These analyses may help inform future engagement in supporting maternity care in the Medicare Rural Hospital Flexibility (Flex) Program and inform consideration of future Medicare Beneficiary Quality Improvement Project (MBQIP) quality measures in this area. We will also identify which existing maternal and birth outcome quality measures may be most relevant to CAHs and most feasible for CAHs to report.</p>
+    <h2 id="approach">Approach</h2>
+    <h3>Data for this project come from the 2023 CAH</h3>
+    <p>Quality Inventory and Assessment (“Assessment”) which is collected by the Flex Monitoring Team, the 2023 American Hospital Association (AHA)</p>
+    <p>Annual Survey, Kaiser Family Foundation (KFF), and Centers for Medicare &amp; Medicaid Services (CMS). Assessment data were used to identify CAH characteristics including system affiliation, annual Emergency Department (ED) visits, EHR vendor, and service lines including labor and delivery. Total births data came from AHA, using only values that were reported (not imputed data). KFF data were used to identify state Medicaid coverage rules (Medicaid expansion, coverage for mothers 1-year post-partum, and coverage for home births). Data on Medicaid coverage for home births were not available for nine states (AR, GA, KY, MN, NE, NH, NM, OH, and SD); thus, CAHs in those states are not included in the analyses for this characteristic.</p>
+    <h3>Our first analysis compared characteristics of</h3>
+    <p>CAHs with and without labor and delivery services to assess for any notable differences. We then analyzed characteristics and relevant quality measures from the CMS Quality Reporting Program and electronic clinical quality measures (eCQMs) from the Medicare Promoting Interoperability Program including the maternal morbidity structural measure, PC-01 (elective delivery), PC-02 (cesarean births), PC-05 (exclusive breast milk feeding), and PC-07 (severe obstetric complications) among these CAHs (see Table 1 for measure descriptions).</p>
+    <div class="table-wrap">
       <table>
-        <caption>Table 1. Maternity-Related Quality Measures of Interest</caption>
-        <thead><tr><th scope="col">Quality Measure</th><th scope="col">Brief Description</th></tr></thead>
+        <caption>TABLE 1. Maternity-related Quality Measures of Interest</caption>
+        <thead>
+          <tr>
+            <th scope="col">Quality measure and link to specifications</th>
+            <th scope="col">Brief Description</th>
+          </tr>
+        </thead>
         <tbody>
-        <tr><th scope="row">Maternal Morbidity Structural Measure</th><td>Assesses whether a hospital participates in a Statewide or National Perinatal Quality Improvement (QI) Collaborative and implements patient safety practices/bundles.</td></tr>
-        <tr><th scope="row">PC-01 (Elective Delivery)</th><td>Patients with elective vaginal deliveries or elective cesarean births at &gt;= 37 and &lt; 39 completed weeks of gestation.</td></tr>
-        <tr><th scope="row">PC-02 (Cesarean Births)</th><td>Nulliparous women with a term, singleton baby in a vertex position delivered by cesarean birth.</td></tr>
-        <tr><th scope="row">PC-05 (Exclusive Breast Milk Feeding)</th><td>Exclusive breast milk feeding during the newborn's entire hospitalization.</td></tr>
-        <tr><th scope="row">PC-07 (Severe Obstetric Complications)</th><td>Patients with severe obstetric complications occurring during the inpatient delivery hospitalization.</td></tr>
+          <tr>
+            <th scope="row">Maternal Morbidity Structural Measure</th>
+            <td>Assesses whether a hospital participates in a Statewide or National Perinatal Quality Improvement (QI) Collaborative initiative, and implements patient safety practices and/or bundles related to maternal morbidity from that QI Collaborative.</td>
+          </tr>
+          <tr>
+            <th scope="row">PC-01 (elective delivery)</th>
+            <td>Patients with elective vaginal deliveries or elective cesarean births at &gt;= 37 and &lt; 39 weeks of gestation completed</td>
+          </tr>
+          <tr>
+            <th scope="row">PC-02 (cesarean births)</th>
+            <td>Nulliparous women with a term, singleton baby in a vertex position delivered by cesarean birth</td>
+          </tr>
+          <tr>
+            <th scope="row">PC-05 (exclusive breast milk feeding)</th>
+            <td>Exclusive breast milk feeding during the newborn’s entire hospitalization</td>
+          </tr>
+          <tr>
+            <th scope="row">PC-07 (severe obstetric complications)</th>
+            <td>Patients with severe obstetric complications which occur during the inpatient delivery hospitalization</td>
+          </tr>
         </tbody>
       </table>
     </div>
-  </section>
-  <section id="sec-chars" aria-labelledby="h-sec-chars">
-    <h2 id="h-sec-chars">3. Characteristics of CAHs Providing Labor and Delivery Services</h2>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table 2: Characteristics of CAHs with labor and delivery services">
+    <h3>Quality measure data come from CMS. For these</h3>
+    <p>analyses, we used the Assessment data as the identifier for hospitals providing labor and delivery, though these data are available from other sources, including AHA and others. These data did not always align with other sources but includes the vast majority of CAHs (89%) and are considered reliable for our purposes as they are reported directly by CAH staff.</p>
+    <h3>We used chi-square tests, ANOVAs, t-tests, and</h3>
+    <p>logistic regressions in the analyses to identify statistically significant differences in providing labor and delivery, quality measure reporting, and quality measure performance by different characteristics. Analyses were completed using STATA 18.</p>
+    <h2 id="results">Results</h2>
+    <p>Labor and delivery services in CAHs</p>
+    <div class="table-wrap">
       <table>
-        <caption>Table 2. Share of CAHs Providing Labor and Delivery Services by Characteristic (2023)</caption>
-        <thead><tr><th scope="col">CAH Characteristic</th><th scope="col">Subgroup (N)</th><th scope="col">% with Labor &amp; Delivery</th></tr></thead>
+        <caption>TABLE 2. Characteristics of CAHs with Labor and Delivery Services We first assessed characteristics of CAHs with labor</caption>
+        <thead>
+          <tr>
+            <th scope="col">Category</th>
+            <th scope="col">% with Labor and Delivery</th>
+            <th scope="col">Metric 2</th>
+            <th scope="col">and delivery services, as shown in Table 2, finding 30.6% of CAHs (n=374) provide labor and delivery services.</th>
+          </tr>
+        </thead>
         <tbody>
-        <tr><th scope="row">Overall</th><td>All Assessed CAHs</td><td>30.6%</td></tr>
-        <tr><th scope="row">System Affiliation</th><td>Owned (367) / Managed (198) / Independent (656)</td><td>33.0% / 24.8% / 31.1%</td></tr>
-        <tr><th scope="row">Census Region (p &lt; 0.001)</th><td>Midwest (573) / Northeast (70) / South (286) / West (292)</td><td>32.5% / 35.7% / 13.3% / 42.8%</td></tr>
-        <tr><th scope="row">Medicaid Home Birth Coverage (p &lt; 0.01)</th><td>States with coverage (475) vs. without (474)</td><td>34.5% vs. 25.5%</td></tr>
-        <tr><th scope="row">CAH-Owned Primary Care Clinic, non-RHC (p &lt; 0.001)</th><td>Yes (373) vs. No (848)</td><td>40.8% vs. 26.2%</td></tr>
-        <tr><th scope="row">CAH-Owned Rural Health Clinic (RHC)</th><td>Yes (900) vs. No (321)</td><td>30.0% vs. 32.4%</td></tr>
+          <tr>
+            <th scope="row">—</th>
+            <td>(Assessment)</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">OVERALL</th>
+            <td>—</td>
+            <td>30.6%</td>
+            <td>Among CAHs with labor and delivery, there were</td>
+          </tr>
+          <tr>
+            <th scope="row">System affiliation</th>
+            <td>—</td>
+            <td>—</td>
+            <td>not statistically significant differences by several</td>
+          </tr>
+          <tr>
+            <th scope="row">Owned by system (N=367)</th>
+            <td>—</td>
+            <td>33.0%</td>
+            <td>characteristics, including system affiliation, Medicaid expansion, Medicaid coverage for mothers 1-year</td>
+          </tr>
+          <tr>
+            <th scope="row">Managed but not owned by system (N=198)</th>
+            <td>—</td>
+            <td>24.8%</td>
+            <td>post-partum, or CAH-owned Rural Health Clinic</td>
+          </tr>
+          <tr>
+            <th scope="row">Not owned or managed (N=656)</th>
+            <td>—</td>
+            <td>31.1%</td>
+            <td>(RHC). In terms of U.S. Census regions, CAHs in</td>
+          </tr>
+          <tr>
+            <th scope="row">Census region</th>
+            <td>***</td>
+            <td>—</td>
+            <td>the South were least likely to have labor and delivery (13.3%) and CAHs in the West were most likely to</td>
+          </tr>
+          <tr>
+            <th scope="row">Midwest (N=573)</th>
+            <td>—</td>
+            <td>32.5%</td>
+            <td>have labor and delivery (42.8%) (p-value &lt;0.001).</td>
+          </tr>
+          <tr>
+            <th scope="row">Northeast (N=70)</th>
+            <td>—</td>
+            <td>35.7%</td>
+            <td>CAHs located in states with Medicaid coverage for</td>
+          </tr>
+          <tr>
+            <th scope="row">South (N=286)</th>
+            <td>—</td>
+            <td>13.3%</td>
+            <td>home births were significantly more likely to have</td>
+          </tr>
+          <tr>
+            <th scope="row">West (N=292)</th>
+            <td>—</td>
+            <td>42.8%</td>
+            <td>labor and delivery services (34.5%) compared to</td>
+          </tr>
+          <tr>
+            <th scope="row">Medicaid expansion</th>
+            <td>—</td>
+            <td>—</td>
+            <td>CAHs in states without this coverage (25.5%). While</td>
+          </tr>
+          <tr>
+            <th scope="row">Yes (N=933)</th>
+            <td>—</td>
+            <td>31.7%</td>
+            <td>there was not a significant difference in labor and</td>
+          </tr>
+          <tr>
+            <th scope="row">No (N=288)</th>
+            <td>—</td>
+            <td>27.1%</td>
+            <td>delivery services based on whether CAHs had a</td>
+          </tr>
+          <tr>
+            <th scope="row">Medicaid coverage for mothers 1-year post-partum</th>
+            <td>—</td>
+            <td>—</td>
+            <td>CAH-owned RHC, there was a significant difference for CAHs that owned a non-RHC primary care clinic</td>
+          </tr>
+          <tr>
+            <th scope="row">Yes (N=1,151)</th>
+            <td>—</td>
+            <td>30.3%</td>
+            <td>(40.8% with labor and delivery) compared to CAHs</td>
+          </tr>
+          <tr>
+            <th scope="row">No (N=70)</th>
+            <td>—</td>
+            <td>35.7%</td>
+            <td>without a non-RHC primary care clinic (26.2%). It</td>
+          </tr>
+          <tr>
+            <th scope="row">Medicaid coverage for home births</th>
+            <td>**</td>
+            <td>—</td>
+            <td>is also worth noting that most CAHs (73.7% of all</td>
+          </tr>
+          <tr>
+            <th scope="row">Yes (N=475)</th>
+            <td>—</td>
+            <td>34.5%</td>
+            <td>CAHs) own an RHC, but this number is reversed for</td>
+          </tr>
+          <tr>
+            <th scope="row">No (N=474)</th>
+            <td>—</td>
+            <td>25.5%</td>
+            <td>non-RHC primary care clinics, with only 30.6% of</td>
+          </tr>
+          <tr>
+            <th scope="row">CAH-owned RHC</th>
+            <td>—</td>
+            <td>—</td>
+            <td>CAHs owning a non-RHC clinic.</td>
+          </tr>
+          <tr>
+            <th scope="row">Yes (N=900)</th>
+            <td>—</td>
+            <td>30.0%</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">No (N=321)</th>
+            <td>—</td>
+            <td>32.4%</td>
+            <td>Additionally, annual ED visits (not displayed</td>
+          </tr>
+          <tr>
+            <th scope="row">CAH-owned primary care clinic (non-RHC)</th>
+            <td>***</td>
+            <td>—</td>
+            <td>in the table) were found to have a statistically significant odds ratio of 1.000096 (p-value &lt;0.001),</td>
+          </tr>
+          <tr>
+            <th scope="row">Yes (N=373)</th>
+            <td>—</td>
+            <td>40.8%</td>
+            <td>demonstrating that higher ED volume is associated</td>
+          </tr>
+          <tr>
+            <th scope="row">No (N=848)</th>
+            <td>—</td>
+            <td>26.2%</td>
+            <td>with a slightly greater likelihood of providing labor</td>
+          </tr>
+          <tr>
+            <th scope="row">**p &lt; 0.01, ***p &lt; 0.001.</th>
+            <td>—</td>
+            <td>—</td>
+            <td>and delivery services.</td>
+          </tr>
         </tbody>
       </table>
     </div>
-    <p><strong>Implications for MBQIP &amp; State Flex Programs:</strong> PC-01 and the Maternal Morbidity Structural Measure had the highest reporting rates and represent feasible candidates for MBQIP among CAHs offering labor and delivery. PC-02 and PC-07 remain clinically valuable measures to track over time. Regional disparities in PC-05 (28.8% in the South vs. &gt;50% in other regions) point to targeted quality-improvement opportunities.</p>
-  </section>
-</main>
-<footer>
-  <p>Accessible HTML and PDF/UA-2 rebuild generated by AlloFlow from Flex Monitoring Team (UMN, UNC, USM Catherine Cutler Institute / MRHRC) public research briefs. Unsigned working draft held for human review.</p>
-</footer>
+    <p>Quality measure reporting among CAHs with labor and delivery</p>
+    <h3>Our analysis of maternity quality measure reporting</h3>
+    <p>was restricted to CAHs that provide labor and delivery services as attested in the Assessment. Findings are shown in Table 3 and Table 4. The applicable reporting mechanism of Hospital Inpatient Quality Reporting (IQR) Program or eCQM is included for each measure as well for context.</p>
+    <h3>System affiliation may impact a CAH’s capacity and</h3>
+    <p>infrastructure for quality reporting, as well as which measures they choose to focus on tracking and reporting and how much autonomy CAHs may have over these decisions. Notably, there was a statistically significant difference in reporting of most measures by system affiliation, though the pattern varied by measure. The maternal morbidity structural measure and PC-01 had the highest reporting among CAHs owned by a system (76.9% and 61.2%, respectively).</p>
+    <div class="table-wrap">
+      <table>
+        <caption>TABLE 3. CAH Maternity Care Quality Measure Reporting by Key Characteristics</caption>
+        <thead>
+          <tr>
+            <th scope="col">Characteristics</th>
+            <th scope="col">Maternal Morbidity Structural</th>
+            <th scope="col">PC-01 (elective delivery) % reporting</th>
+            <th scope="col">PC-02 (cesarean births) % reporting</th>
+            <th scope="col">PC-05 (exclusive breast milk feeding) %</th>
+            <th scope="col">PC-07 (severe obstetric complications)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">—</th>
+            <td>Measure % reporting (N=177)</td>
+            <td>(N=183)</td>
+            <td>(N=50)</td>
+            <td>reporting (N=116)</td>
+            <td>% reporting (N=53)</td>
+          </tr>
+          <tr>
+            <th scope="row">Reporting Mechanism</th>
+            <td>IQR</td>
+            <td>IQR</td>
+            <td>eCQM</td>
+            <td>eCQM</td>
+            <td>eCQM</td>
+          </tr>
+          <tr>
+            <th scope="row">CAHS with Labor and Delivery</th>
+            <td>47.3%</td>
+            <td>48.9%</td>
+            <td>13.4%</td>
+            <td>31.0%</td>
+            <td>14.2%</td>
+          </tr>
+          <tr>
+            <th scope="row">Reporting %</th>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">System Affiliation</th>
+            <td>***</td>
+            <td>**</td>
+            <td>—</td>
+            <td>***</td>
+            <td>*</td>
+          </tr>
+          <tr>
+            <th scope="row">Owned by system (N=121)</th>
+            <td>76.9%</td>
+            <td>61.2%</td>
+            <td>13.2%</td>
+            <td>15.7%</td>
+            <td>19.8%</td>
+          </tr>
+          <tr>
+            <th scope="row">Managed but not owned by system (N=49)</th>
+            <td>40.8%</td>
+            <td>34.7%</td>
+            <td>22.5%</td>
+            <td>36.7%</td>
+            <td>20.4%</td>
+          </tr>
+          <tr>
+            <th scope="row">Not owned or managed (N= 204)</th>
+            <td>31.4%</td>
+            <td>45.1%</td>
+            <td>11.3%</td>
+            <td>38.7%</td>
+            <td>9.3%</td>
+          </tr>
+          <tr>
+            <th scope="row">Census Region</th>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Midwest (N=186)</th>
+            <td>43.0%</td>
+            <td>49.5%</td>
+            <td>13.4%</td>
+            <td>26.9%</td>
+            <td>15.6%</td>
+          </tr>
+          <tr>
+            <th scope="row">Northeast (N=25)</th>
+            <td>60.0%</td>
+            <td>56.0%</td>
+            <td>16.0%</td>
+            <td>24.0%</td>
+            <td>20.0%</td>
+          </tr>
+          <tr>
+            <th scope="row">South (N=38)</th>
+            <td>50.0%</td>
+            <td>52.6%</td>
+            <td>18.4%</td>
+            <td>34.2%</td>
+            <td>15.8%</td>
+          </tr>
+          <tr>
+            <th scope="row">West (N=125)</th>
+            <td>50.4%</td>
+            <td>45.6%</td>
+            <td>11.2%</td>
+            <td>37.6%</td>
+            <td>10.4%</td>
+          </tr>
+          <tr>
+            <th scope="row">Service Lines</th>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">OB/GYN (N=342)</th>
+            <td>48.8%</td>
+            <td>50.3%</td>
+            <td>13.5%</td>
+            <td>31.6%</td>
+            <td>14.6%</td>
+          </tr>
+          <tr>
+            <th scope="row">Primary care clinic (N=152)</th>
+            <td>57.2%***</td>
+            <td>51.3%</td>
+            <td>10.5%</td>
+            <td>25.0%*</td>
+            <td>10.5%</td>
+          </tr>
+          <tr>
+            <th scope="row">RHC (N=270)</th>
+            <td>43.7%*</td>
+            <td>47.0%</td>
+            <td>13.0%</td>
+            <td>31.9%</td>
+            <td>12.6%</td>
+          </tr>
+          <tr>
+            <th scope="row">EHR Vendor</th>
+            <td>***</td>
+            <td>**</td>
+            <td>—</td>
+            <td>***</td>
+            <td>*</td>
+          </tr>
+          <tr>
+            <th scope="row">Epic (N=144)</th>
+            <td>63.9%</td>
+            <td>57.6%</td>
+            <td>13.9%</td>
+            <td>27.1%</td>
+            <td>20.1%</td>
+          </tr>
+          <tr>
+            <th scope="row">Cerner (N=95)</th>
+            <td>42.1%</td>
+            <td>51.6%</td>
+            <td>9.5%</td>
+            <td>22.1%</td>
+            <td>7.4%</td>
+          </tr>
+          <tr>
+            <th scope="row">CPSI/Evident (N=37)</th>
+            <td>27.0%</td>
+            <td>29.7%</td>
+            <td>5.4%</td>
+            <td>64.9%</td>
+            <td>5.4%</td>
+          </tr>
+          <tr>
+            <th scope="row">Meditech (N=70)</th>
+            <td>38.6%</td>
+            <td>37.1%</td>
+            <td>20.0%</td>
+            <td>32.9%</td>
+            <td>18.6%</td>
+          </tr>
+          <tr>
+            <th scope="row">Other (N=28)</th>
+            <td>28.6%</td>
+            <td>50.0%</td>
+            <td>17.9%</td>
+            <td>32.1%</td>
+            <td>7.1%</td>
+          </tr>
+          <tr>
+            <th scope="row">*p &lt; 0.05, **p &lt; 0.01, ***p &lt; 0.001.</th>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <caption>TABLE 4. Odds Ratios (ORs) Predicting CAH Maternity Care Quality Measure Reporting by Volume</caption>
+        <thead>
+          <tr>
+            <th scope="col">Maternal</th>
+            <th scope="col">PC-01 (elective</th>
+            <th scope="col">PC-02 (cesarean</th>
+            <th scope="col">PC-05 (exclusive</th>
+            <th scope="col">PC-07 (severe</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Morbidity</th>
+            <td>delivery)</td>
+            <td>births)</td>
+            <td>breast milk</td>
+            <td>obstetric</td>
+          </tr>
+          <tr>
+            <th scope="row">Structural</th>
+            <td>reporting OR</td>
+            <td>reporting OR</td>
+            <td>feeding)</td>
+            <td>complications)</td>
+          </tr>
+          <tr>
+            <th scope="row">Measure reporting OR (N=177)</th>
+            <td>(N=183)</td>
+            <td>(N=50)</td>
+            <td>reporting OR (N=116)</td>
+            <td>reporting OR (N=53)</td>
+          </tr>
+          <tr>
+            <th scope="row">Volume Metric</th>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Annual ED visits 1.000***</th>
+            <td>1.000***</td>
+            <td>0.999</td>
+            <td>0.999</td>
+            <td>0.999</td>
+          </tr>
+          <tr>
+            <th scope="row">Total annual births 1.002</th>
+            <td>1.007***</td>
+            <td>1.000</td>
+            <td>0.998</td>
+            <td>0.999</td>
+          </tr>
+          <tr>
+            <th scope="row">***p &lt; 0.001.</th>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>However, independent hospitals had the highest</h3>
+    <p>percentage reporting PC-05 (38.7%), and hospitals that were managed but not owned had the highest percentage reporting PC-07 (20.4%). There was no significant difference in reporting PC-02 by system affiliation.</p>
+    <h3>A few significant differences emerged in analyzing</h3>
+    <p>reporting of maternity care measures by related service lines (OB/GYN, primary care clinic, and RHC). CAHs with a non-RHC primary care clinic had higher rates of reporting the maternal morbidity structural measure (57.2%), whereas CAHs with an RHC had lower rates of reporting this measure (43.7%). CAHs with a non- RHC primary care clinic were also significantly less likely to report PC-05 (25.0%) compared to CAHs without a primary care clinic.</p>
+    <h3>Some significant differences in reporting measures by</h3>
+    <p>EHR vendor emerged in this analysis, suggesting that EHR vendor and the capabilities of different EHRs may impact the choices and/or capacity for reporting quality measures among CAHs. A higher percentage of CAHs using Epic reported the maternal morbidity structural measure, PC-01, and PC-07 compared to CAHs using other EHR vendors, with the greatest gap seen for the maternal morbidity structural measure. For PC-05, CAHs using CPSI/Evident had the highest percentage of reporting, nearly double that of the next highest group. There was no statistically significant difference in reporting PC-02 by EHR vendor.</p>
+    <p>While some statistically significant differences were found related to volume metrics and reporting of maternity care measures (Table 4), caution should be exercised in interpreting the clinical and practical significance of these differences. For example, the odds ratio (OR) for total births and reporting PC-01 is 1.007, meaning that for each additional birth per year, the odds of the hospital reporting this measure increases by .7%. Statistically significant increases in reporting by volume metrics include reporting the maternal morbidity measure by ED volume and reporting of PC-01 by both volume metrics.</p>
+    <p>Quality measure performance among CAHs with labor and delivery</p>
+    <h3>Our final analysis includes assessing performance</h3>
+    <p>on these maternity care measures among CAHs with labor and delivery by key characteristics, shown in Table 4. For the maternal morbidity structural measure and PC-05, a higher percentage indicates better performance, whereas a lower percentage is considered better for PC-01 and PC-07. For PC-02, a benchmark of 30% or lower is considered within an acceptable range by the Joint Commission.</p>
+    <h3>Unlike reporting, there were no significant differences</h3>
+    <p>in performance on any of the five measures of interest by system affiliation. In terms of census region, a significant difference was found only for PC-05, with CAHs in the South having lower performance compared to CAHs in other regions (28.8% compared to values over 50% in the other regions).</p>
+    <h3>Some statistically significant differences emerged</h3>
+    <p>when assessing state Medicaid coverage rules. CAHs in states that have expanded Medicaid were more likely to attest “yes” to the maternal morbidity structural measure (95.4% compared to 78.6%, p-value=0.002), but no differences were observed in performance of other quality measures. CAHs in states without Medicaid coverage for home births were significantly more likely to attest “yes” to the maternal morbidity structural measure (98.3% compared to 86.1%). There was also a significant difference in cesarean births (PC-02) between CAHs in states with and without Medicaid coverage for home births, with a lower rate among CAHs in states with coverage (15.7%) compared to CAHs in states without coverage (22.8%).</p>
+    <div class="table-wrap">
+      <table>
+        <caption>TABLE 5. CAH Maternity Care Quality Measure Performance by Hospital Characteristics</caption>
+        <thead>
+          <tr>
+            <th scope="col">Characteristics</th>
+            <th scope="col">Maternal Morbidity Structural</th>
+            <th scope="col">PC-01 (elective delivery)</th>
+            <th scope="col">PC-02 (cesarean births)</th>
+            <th scope="col">PC-05 (exclusive breast milk</th>
+            <th scope="col">PC-07 (severe obstetric</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">—</th>
+            <td>Measure (% yes - excluding N/As)</td>
+            <td>mean</td>
+            <td>mean</td>
+            <td>feeding) mean</td>
+            <td>complications) mean</td>
+          </tr>
+          <tr>
+            <th scope="row">CAHs with Labor and Delivery</th>
+            <td>94.3%</td>
+            <td>2.6%</td>
+            <td>20.2%</td>
+            <td>62.7%</td>
+            <td>1.3%</td>
+          </tr>
+          <tr>
+            <th scope="row">Performance</th>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">System Affiliation</th>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Owned by system</th>
+            <td>92.9%</td>
+            <td>3.0%</td>
+            <td>22.5%</td>
+            <td>69.2%</td>
+            <td>0.9%</td>
+          </tr>
+          <tr>
+            <th scope="row">Managed but not owned by system</th>
+            <td>85.0%</td>
+            <td>0%</td>
+            <td>20.6%</td>
+            <td>54.8%</td>
+            <td>1.7%</td>
+          </tr>
+          <tr>
+            <th scope="row">Not owned or managed</th>
+            <td>95.2%</td>
+            <td>3.4%</td>
+            <td>18.2%</td>
+            <td>62.9%</td>
+            <td>1.4%</td>
+          </tr>
+          <tr>
+            <th scope="row">Census Region</th>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>***</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Midwest</th>
+            <td>96.5%</td>
+            <td>1.7%</td>
+            <td>21.6%</td>
+            <td>65.7%</td>
+            <td>1.4%</td>
+          </tr>
+          <tr>
+            <th scope="row">Northeast</th>
+            <td>93.3%</td>
+            <td>1.4%</td>
+            <td>22.1%</td>
+            <td>51.8%</td>
+            <td>0.6%</td>
+          </tr>
+          <tr>
+            <th scope="row">South</th>
+            <td>93.8%</td>
+            <td>2.6%</td>
+            <td>16.3%</td>
+            <td>28.8%</td>
+            <td>1.5%</td>
+          </tr>
+          <tr>
+            <th scope="row">West</th>
+            <td>87.3%</td>
+            <td>5.2%</td>
+            <td>16.0%</td>
+            <td>67.4%</td>
+            <td>0.7%</td>
+          </tr>
+          <tr>
+            <th scope="row">State Context</th>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Medicaid expansion</th>
+            <td>**</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Yes</th>
+            <td>95.4%</td>
+            <td>3.2%</td>
+            <td>20.4%</td>
+            <td>62.9%</td>
+            <td>1.8%</td>
+          </tr>
+          <tr>
+            <th scope="row">No</th>
+            <td>78.6%</td>
+            <td>1.3%</td>
+            <td>15.0%</td>
+            <td>60.0%</td>
+            <td>1.3%</td>
+          </tr>
+          <tr>
+            <th scope="row">Medicaid coverage for mothers 1-year post-partum</th>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Yes</th>
+            <td>92.8%</td>
+            <td>3.1%</td>
+            <td>19.4%</td>
+            <td>61.7%</td>
+            <td>0.9%</td>
+          </tr>
+          <tr>
+            <th scope="row">No</th>
+            <td>91.7%</td>
+            <td>2.8%</td>
+            <td>22.7%</td>
+            <td>69.6%</td>
+            <td>1.2%</td>
+          </tr>
+          <tr>
+            <th scope="row">Medicaid coverage for home births</th>
+            <td>*</td>
+            <td>—</td>
+            <td>*</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Yes</th>
+            <td>86.1%</td>
+            <td>1.0%</td>
+            <td>15.7%</td>
+            <td>61.9%</td>
+            <td>0.8%</td>
+          </tr>
+          <tr>
+            <th scope="row">No</th>
+            <td>98.3%</td>
+            <td>3.4%</td>
+            <td>22.8%</td>
+            <td>61.2%</td>
+            <td>1.1%</td>
+          </tr>
+          <tr>
+            <th scope="row">*p &lt; 0.05, **p &lt; 0.01, ***p &lt; 0.001.</th>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">Note: Medicaid coverage for home births data includes 36 states.</p>
+    <div class="table-wrap">
+      <table>
+        <caption>TABLE 6. Odds Ratios (ORs) and Correlate Tests of CAH Maternity Care Quality Measure Performance by Volume</caption>
+        <thead>
+          <tr>
+            <th scope="col">Maternal</th>
+            <th scope="col">PC-01 (elective</th>
+            <th scope="col">PC-02 (cesarean</th>
+            <th scope="col">PC-05 (exclusive</th>
+            <th scope="col">PC-07 (severe</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Morbidity</th>
+            <td>delivery)</td>
+            <td>births)</td>
+            <td>breast milk</td>
+            <td>obstetric</td>
+          </tr>
+          <tr>
+            <th scope="row">Structural</th>
+            <td>correlate</td>
+            <td>correlate</td>
+            <td>feeding)</td>
+            <td>complications)</td>
+          </tr>
+          <tr>
+            <th scope="row">Measure OR of reporting</th>
+            <td>—</td>
+            <td>—</td>
+            <td>correlate</td>
+            <td>correlate</td>
+          </tr>
+          <tr>
+            <th scope="row">“yes”</th>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Volume Metric</th>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Annual ED visits 1.000</th>
+            <td>0.0314</td>
+            <td>.0765</td>
+            <td>0.0364</td>
+            <td>-0.0173</td>
+          </tr>
+          <tr>
+            <th scope="row">Total annual births .999</th>
+            <td>0.1245</td>
+            <td>0.2704</td>
+            <td>-0.1573</td>
+            <td>0.2489</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>Interestingly, a logistic regression and correlate tests</h3>
+    <p>revealed no statistically significant differences in performance on any of these measures by either of the assessed volume metrics (Table 6).</p>
+    <h2 id="discussion">Discussion</h2>
+    <h3>With an increase in rural labor and delivery closures</h3>
+    <p>over the past decade and indications of widening health outcome gaps between rural and urban mothers, this study adds an overview of CAHs with labor and delivery services including an important analysis of reporting and performance of key maternity care quality measures among CAHs.</p>
+    <h3>System Affiliation</h3>
+    <h3>System ownership or affiliation can have a significant</h3>
+    <p>impact on a CAH’s service lines (including labor and delivery) as well as their quality measure reporting processes and improvement initiatives. Our analysis found no significant difference in provision of labor and delivery services among CAHs by system affiliation; that is, a similar proportion of systemowned, managed but not owned, and independent CAHs provide labor and delivery services.</p>
+    <h3>There were significant differences in reporting for</h3>
+    <p>four of the five measures by system affiliation, though the pattern varied by measure. Maternal morbidity and PC-01 had a higher proportion of system-owned hospitals reporting. While there were differences in reporting of measures based on system ownership, there were no statistically significant differences in performance on these same measures by system affiliation. This suggests that system affiliation may impact the reporting of these measures through a variety of mechanisms including staff capacity, technological infrastructure (e.g., EHRs or other systems that alleviate some of the reporting burden), and system oversight on which measures to report or prioritize. At the same time, system ownership does not appear to help or hinder actual performance on these measures.</p>
+    <h3>Census Region</h3>
+    <p>While every state and rural community is unique, CAHs within the same region of the U.S. may share some commonalities including similar geography and health care systems; thus, we assessed our outcomes for any differences by CAH census region. We found that CAHs in the South were significantly less likely to have labor and delivery (13%), while CAHs in the West were more likely (43%). These regional trends are consistent with previous findings that states in the South have worse scores on a composite measure of maternity care access.6 There were no significant differences in reporting of any of the five maternity care quality measures by census region, demonstrating that CAHs in all four regions are reporting these measures at similar rates. Performance on PC-05 (exclusive breast milk feeding), however, was different by region, with CAHs in the South having lower performance on this measure compared to CAHs in other regions (28.8% compared to more than 50% in each of the other three regions).</p>
+    <p>This is consistent with overall breastfeeding trends nationally.7 Further research on this may illuminate why there are such stark differences in this measure by regionality, and may present opportunities for appropriate hospital-level interventions.</p>
+    <h3>State Context</h3>
+    <h3>Medicaid reimbursement differences across states</h3>
+    <p>are important to consider when assessing provision and quality of labor and delivery services in CAHs, particularly as roughly half of rural births are paid by Medicaid.8 Therefore, we included an analysis of three Medicaid coverage rules as they relate to our outcomes: Medicaid expansion, Medicaid coverage for mothers 1-year postpartum, and Medicaid coverage for home births. We found that CAHs located in states with Medicaid coverage for home births were more likely to have labor and delivery services, compared to CAHs located in states without home birth coverage from Medicaid. However, the need for labor and delivery services in CAHs located in states without this coverage may be even greater if birthing location options are even more limited, especially for pregnant people insured by Medicaid.</p>
+    <h3>Some differences emerged in performance on these</h3>
+    <p>measures when assessing CAHs in states with and without Medicaid coverage for home births. CAHs in states without Medicaid coverage for home births were more likely to attest “yes” to the maternal morbidity structural measure. This finding combined with our other finding that CAHs in states without this coverage were less likely to provide labor and delivery services in the first place suggests that perhaps those CAHs that do provide labor and delivery are more likely to be engaged with their PQC in order to help fill that service gap. However, more work is needed to understand the relationship between these findings.</p>
+    <h3>Service Lines</h3>
+    <h3>Continuity of care is an important consideration</h3>
+    <p>for mothers, and CAHs with primary care clinics may be better equipped to offer seamless maternity care between their clinics and hospital. Our analysis found that CAHs with a non-RHC primary care clinic were more likely to have labor and delivery services (40.8% compared to 26.2% of CAHs without a non-RHC primary care clinic). CAHs with a non- RHC primary care clinic were also more likely to report the maternal morbidity structural measure, though no significant differences were found for reporting any other measures. No significant difference in provision of labor and delivery services was found between CAHs that have an RHC and those that do not. More research in this area could highlight why more CAHs with a non-RHC primary care clinic have labor and delivery, how these services may be integrated, and why that difference was not seen for CAHs with RHCs.</p>
+    <h3>Volume</h3>
+    <h3>Our analysis found a small but positive correlation</h3>
+    <p>between ED visits and provision of labor and delivery services. The odds ratio indicated that for each additional ED visit (annually), the odds of the CAH providing labor and delivery increases by .0096%. This finding complements previous qualitative research demonstrating hospital staff frequently cite insufficient birth volume as a barrier to maintaining expensive OB units.4 However, it’s important to note that the ED visits metric we used in this analysis may not directly correlate with birth volumes but is instead used as a general indicator of hospitals’ overall patient volume, and thus perhaps a greater capacity to support labor and delivery services with a larger overall patient volume.</p>
+    <h3>We also found a positive association between patient</h3>
+    <p>volume and reporting of some maternity care quality measures, including ED volume and maternal morbidity and PC-01 by both ED volume and birth volume. No statistically significant differences in performance were found across either of the volume metrics compared to any maternity care quality measures. This finding may be encouraging for CAHs with low volumes that are concerned with how their low volumes may impact their maternity care quality measure performance, though their low volume concerns for performance-related data validity may remain.</p>
+    <h3>EHR Vendor</h3>
+    <p>There were some differences by EHR vendor, with CAHs that use Epic being more likely to report the maternal morbidity structural measure, PC-01, and PC-07 compared to CAHs using other EHR vendors. One possible reason may be if Epic has technological capabilities that facilitate collecting, tracking, and/ or reporting of any of these measures. For the maternal morbidity structural measure, perhaps Epic facilitates the use of safety bundles, which is one of the two components CAHs attest to for the measure. Safety bundles are collections of evidence-informed best practices for specific health conditions and include specific steps of care in emergencies, which can be integrated into EHR clinician workflows. For another measure, PC-05, a significantly higher proportion of CAHs that use CPSI/Evident EHR report this measure, compared to CAHs using other EHR vendors. PC-05 and PC-07 are eCQMs, thus reporting of these measures may be closely tied to the EHR’s ability to extract the corresponding data.</p>
+    <p>Future work focused on EHR capabilities specific to these measures may provide further insight on technological facilitators and barriers faced by CAHs using different EHRs.</p>
+    <h3>Implications for MBQIP</h3>
+    <h3>This analysis offers some valuable insights into these</h3>
+    <p>five maternity quality measures, including reporting rates and performance among CAHs that provide labor and delivery services. PC-01 and the maternal morbidity structural measure had the highest reporting rates, and thus may be feasible options to consider for MBQIP for CAHs providing labor and delivery. PC-02 and PC-07, while reported by fewer CAHs, may be clinically valuable measures for CAHs and states to track over time. State Flex Programs may use these findings to better understand the national rates of reporting and performance on these measures to inform conversations with CAHs in their state that provide labor and delivery services about their reporting and performance on maternity care measures. The data may also be useful context for any State Flex Programs that want to initiate a project on maternity care-related quality initiatives.</p>
+    <h2 id="conclusion">Conclusion</h2>
+    <h3>Rural residents continue to face challenges accessing</h3>
+    <p>maternity care in their communities, with roughly half of rural counties lacking a hospital with labor and delivery services. This analysis provides a closer look at the nearly one-third of CAHs that offer labor and delivery, as well as their engagement in reporting maternity care quality measures and their performance on these measures. Efforts should be made to support CAHs that provide labor and delivery to track and report quality measures that are relevant to their initiatives in order to provide the highest quality care for rural mothers.</p>
+    <p>For more information on this report, please contact Madeleine Pick, <a href="mailto:pickx016@umn.edu">pickx016@umn.edu</a>. This report was completed by the Flex Monitoring Team with funding from the Federal Office of Rural Health Policy (FORHP), Health Resources and Services Administration (HRSA), U.S. Department of Health and Human Services (HHS), under PHS Grant No. U27RH01080. The information, conclusions and opinions expressed in this document are those of the authors and no endorsement by FORHP, HRSA, or HHS is intended or should be inferred.</p>
+    <h2 id="references">References</h2>
+    <p>1. Kozhimannil KB, Hung P, Henning-Smith C, Casey MM, Prasad S. Association Between Loss of Hospital-Based Obstetric Services and Birth Outcomes in Rural Counties in the United States. JAMA. 2018;319(12):1239-1247. doi:10.1001/ JAMA.2018.1830</p>
+    <p>2. Kozhimannil KB, Interrante JD, Tuttle MKS, Henning- Smith C. Changes in Hospital-Based Obstetric Services in Rural US Counties, 2014-2018. JAMA - Journal of the American Medical Association. 2020;324(2):197- 199. doi:10.1001/jama.2020.5662</p>
+    <p>3. Interrante JD, Admon LK, Tuttle MS, Basile Ibrahim B, Kozhimannil KB. Characteristics of Rural and Urban U.S. Hospitals Based on Obstetric Services.; 2021.</p>
+    <p>4. Hung P, Kozhimannil KB, Casey MM, Moscovice IS. Why Are Obstetric Units in Rural Hospitals Closing Their Doors? Health Serv Res. 2016;51(4):1546. doi:10.1111/1475-6773.12441</p>
+    <p>5. Kozhimannil KB, Interrante JD, Henning-Smith C, Admon LK. Rural-urban differences in severe maternal morbidity and mortality in the us, 2007–15. Health Aff. 2019;38(12):2077-2085. doi:10.1377/ hlthaff.2019.00805</p>
+    <p>6. Stoneburner A, Lucas R, Fontenot J, Brigance C, Jones E, DeMaria AL. Nowhere to Go: Maternity Care Deserts Across the US.; 2024. Accessed June 1, 2025. <a href="https://www.marchofdimes.org/maternity-care-deserts-report">marchofdimes.org (maternity care deserts report)</a></p>
+    <p>7. U.S. Centers for Disease Control and Prevention. Breastfeeding Initiation Rates. October 8, 2024. Accessed June 1, 2025. <a href="https://www.cdc.gov/">cdc.gov resource</a> breastfeeding-data/county-initiation/?CDC_AAref_ Val=<a href="https://www.cdc.gov/breastfeeding/data/">cdc.gov (data)</a> county/breastfeeding-initiation-rates.html</p>
+    <p>8. Medicaid and CHIP Payment and Access Commission. Medicaid’s Role in Financing Maternity Care.; 2020. Accessed June 1, 2025. <a href="https://www.macpac.gov/">macpac.gov resource</a> publication/financing-maternity-care-medicaids-role/</p>
+  </main>
+  <footer>
+    <p><strong>Accessibility &amp; Review Notice:</strong> Full verbatim WCAG 2.2 AA accessible HTML edition extracted directly from the archived original source PDF (<a href="00_ORIGINAL_SOURCE.pdf">00_ORIGINAL_SOURCE.pdf</a>). Automated structural checks complete; held unsigned pending independent human review.</p>
+  </footer>
 </body>
 </html>

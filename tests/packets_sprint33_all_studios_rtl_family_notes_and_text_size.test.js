@@ -44,7 +44,8 @@ describe('Sprint 33: 14-Studio Master CSP/RTL/22-Language/Family-Note & Larger-T
       const spoken = htmlFile.endsWith('-teach.html');
       expect(html.includes('packets_di_audio_bank.js'), htmlFile + ' no eager audio bank').toBe(false);
       expect(html.includes('packets_di_audio_refresher.js'), htmlFile + ' lazy audio refresher').toBe(spoken);
-      expect(html, htmlFile + ' CSP').toContain("content=\"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; " + (spoken ? 'media-src data: blob:; ' : '') + expectedConnect + "; form-action 'none'; base-uri 'none'\"");
+      const hasDataImg = /packets-(?:math|place-value|number-line|area-model|time|word-problem|fraction|balance)-teach\.html|packets-(?:lesson-block|week-planner)\.html/.test(htmlFile);
+      expect(html, htmlFile + ' CSP').toContain("content=\"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'" + (hasDataImg ? ' data:' : '') + '; ' + (spoken ? 'media-src data: blob:; ' : '') + expectedConnect + "; form-action 'none'; base-uri 'none'\"");
       expect(html, htmlFile + ' referrer').toContain('<meta name="referrer" content="no-referrer">');
       expect(html, htmlFile + ' product-name').toContain('<span id="product-name">AlloFlow Packets</span>');
       expect(html, htmlFile + ' packets-page.js').toContain('<script src="packets-page.js" defer></script>');

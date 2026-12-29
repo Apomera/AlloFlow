@@ -1,6 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
+<html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>COS 160: Structured Problem Solving (Java) - Lecture 5: Java Graphics, DrawingPanel, Coordinates, and Outlined Shapes (Accessible Rebuild)</title>
@@ -34,12 +33,16 @@
   code { font-family: ui-monospace, Consolas, monospace; font-size: 0.88em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
   pre code { background: transparent; padding: 0; }
   .eq-inline { white-space: normal; }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+
+  @media (forced-colors: active) { a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px; } table, th, td, aside, nav { border-color: CanvasText; } }
 </style>
-</head>
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; connect-src 'none'; form-action 'none'; object-src 'none';"></head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 <header class="doc-header">
-  <p class="kicker">University of Southern Maine &middot; Department of Computer Science &middot; AlloFlow Accessible Rebuild (Unsigned Draft for Practitioner Review)</p>
+  <p class="kicker">University of Southern Maine · Department of Computer Science · AlloFlow Accessible Rebuild (Unsigned Draft for Practitioner Review)</p>
   <h1>COS 160: Structured Problem Solving (Java) - Lecture 5: Java Graphics, DrawingPanel, Coordinates, and Outlined Shapes</h1>
   <div class="meta-grid">
     <p><strong>Instructor:</strong> Dr. Behrooz Mansouri</p>
@@ -60,7 +63,7 @@
 <main id="main-content">
 <section id="overview" aria-labelledby="overview-h">
   <h2 id="overview-h">1. Lecture Overview &amp; Key Mathematical / Symbolic Expressions</h2>
-  <div class="table-wrap" role="region" tabindex="0" aria-label="Table 1. Key Topics Covered in This Lecture.">
+  <div class="table-wrap">
   <table id="tab-overview">
     <caption><strong>Table 1.</strong> Key Topics Covered in This Lecture.</caption>
     <thead>
@@ -302,18 +305,18 @@ g.fillPolygon(poly);
 <h3 id="slide-17-h">Slide 17: Drawing text:</h3>
 <p>Drawing text:</p>
 <p>drawString(string, x, y);     // (x,y) is left side baseline</p>
-<pre><code>g.setFont(new Font(&quot;SansSerif&quot;, Font.PLAIN, 18));
-g.drawString(&quot;These promises are fair, the parties sure,&quot;, 20, 130);
-g.drawString(&quot;And our induction full of prosperous hope.&quot;, 20, 150);</code></pre>
+<pre><code>g.setFont(new Font("SansSerif", Font.PLAIN, 18));
+g.drawString("These promises are fair, the parties sure,", 20, 130);
+g.drawString("And our induction full of prosperous hope.", 20, 150);</code></pre>
 </section>
 
 <section id="slide-18" aria-labelledby="slide-18-h">
 <h3 id="slide-18-h">Slide 18: You can select fonts by name, style, and size.</h3>
 <p>You can select fonts by name, style, and size.</p>
 <p>Font names:</p>
-<p>&quot;SanSerif&quot;                like Arial</p>
-<p>&quot;Serif&quot;                       like Times New Roman</p>
-<p>&quot;Monospaced&quot;                 like Courier New</p>
+<p>"SanSerif"                like Arial</p>
+<p>"Serif"                       like Times New Roman</p>
+<p>"Monospaced"                 like Courier New</p>
 <p>Font styles:</p>
 <p>Font.BOLD</p>
 <p>Font.ITALIC</p>
@@ -323,7 +326,7 @@ g.drawString(&quot;And our induction full of prosperous hope.&quot;, 20, 150);</
 <p>Default is 12 point</p>
 <p>(72 points / inch)</p>
 <p>Example:</p>
-<pre><code>g.setFont( new Font(&quot;Serif&quot;, Font.BOLD, 72) );</code></pre>
+<pre><code>g.setFont( new Font("Serif", Font.BOLD, 72) );</code></pre>
 </section>
 
 <section id="slide-19" aria-labelledby="slide-19-h">
@@ -333,13 +336,13 @@ public class Fonts {
 public static void main(String[] args) {
 DrawingPanel panel = new DrawingPanel(500, 200);  //  Set up the drawing panel.
 Graphics g = panel.getGraphics();      // Get a graphics object for the panel.
-g.setFont(new Font(&quot;SansSerif&quot;, Font.PLAIN, 15));
-g.drawString(&quot;The web of our life is of a mingled yarn, good and ill together.&quot;, 10, 50);
-g.setFont(new Font(&quot;Serif&quot;, Font.BOLD, 25));
-g.drawString(&quot;O excellent! I love long life better than figs.&quot;, 10, 100);
-g.setFont(new Font(&quot;Monospaced&quot;, Font.ITALIC, 15));
-g.drawString(&quot;We are such stuff as dreams are made on&quot;, 10,150);
-g.drawString(&quot;and our little life is rounded with a sleep.&quot;, 15, 170);
+g.setFont(new Font("SansSerif", Font.PLAIN, 15));
+g.drawString("The web of our life is of a mingled yarn, good and ill together.", 10, 50);
+g.setFont(new Font("Serif", Font.BOLD, 25));
+g.drawString("O excellent! I love long life better than figs.", 10, 100);
+g.setFont(new Font("Monospaced", Font.ITALIC, 15));
+g.drawString("We are such stuff as dreams are made on", 10,150);
+g.drawString("and our little life is rounded with a sleep.", 15, 170);
 }
 }</code></pre>
 </section>
@@ -355,9 +358,9 @@ g.drawString(&quot;and our little life is rounded with a sleep.&quot;, 15, 170);
 <p>file will be saved into your workspace.  You can give it a full path, but must either</p>
 <p>use forward slashes (/), which Java accepts, or double backslashes (\\).</p>
 <p>e.g.</p>
-<p>panel.save(&quot;C:\\DOC\\CW_Homepage\\COS160\\160fall2010\\Program</p>
-<p>10\\myFile.png&quot;);</p>
-<p>panel.save(&quot;C:/DOC/CW_Homepage/COS160/160fall2010/Program 10/myFile.png&quot;);</p>
+<p>panel.save("C:\\DOC\\CW_Homepage\\COS160\\160fall2010\\Program</p>
+<p>10\\myFile.png");</p>
+<p>panel.save("C:/DOC/CW_Homepage/COS160/160fall2010/Program 10/myFile.png");</p>
 <p>Note:  To use save() you must add import java.io.*; and  change the definition of</p>
 <p>main() to</p>
 <pre><code>public static void main(String[] args) throws IOException{
@@ -483,5 +486,5 @@ panel.clear();
 </section>
 </section>
 </main>
-</body>
-</html>
+
+</body></html>

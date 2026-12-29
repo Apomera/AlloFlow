@@ -117,7 +117,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
       '.bikelab-root button:is(.bg-slate-100,.bg-slate-200,.bg-violet-100):not(.border):not(.border-2){border:2px solid #64748b}',
       '.bikelab-root button.border-cyan-500{border-color:#0e7490}',
       '.theme-contrast .bikelab-root button.bikelab-fs-btn{background:#000000!important;border:2px solid #ffff00!important;color:#ffff00!important}',
-      '@media(max-width:920px){.bikelab-sandbox-grid,.bikelab-sandbox-main,.bikelab-ride-focus-grid{grid-template-columns:1fr!important}.bikelab-metric-grid{grid-template-columns:1fr!important}.bikelab-canvas-shell{padding:6px!important}.bikelab-canvas-toolbar{justify-content:flex-start!important}.bikelab-hero-deck{padding:16px!important}}'
+      '@media(max-width:920px){.bikelab-sandbox-grid,.bikelab-sandbox-main,.bikelab-ride-focus-grid{grid-template-columns:1fr!important}.bikelab-metric-grid{grid-template-columns:1fr!important}.bikelab-canvas-shell{padding:6px!important}.bikelab-canvas-toolbar{justify-content:flex-start!important}.bikelab-hero-deck{padding:16px!important}}',
+      '@media print{.bikelab-root :is(button,[role="tablist"],input[type="range"],.bikelab-canvas-toolbar){display:none!important}.bikelab-root,.bikelab-root *{background:#fff!important;background-image:none!important;color:#000!important;box-shadow:none!important}.bikelab-root :is(canvas,svg,table){break-inside:avoid;max-width:100%}}'
     ].join('');
     document.head.appendChild(st);
   })();
@@ -2291,13 +2292,71 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
     return pts;
   }
 
+  function _bikeCsvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function computeGearChartMatrix(opts) {
+    opts = opts || {};
+    var rings = Array.isArray(opts.chainrings) && opts.chainrings.length ? opts.chainrings : [50, 34];
+    var cogs = Array.isArray(opts.cassette) && opts.cassette.length ? opts.cassette : [11, 13, 15, 17, 19, 21, 24, 28, 32];
+    var wheelDiamM = Number(opts.wheelDiamM) || 0.68;
+    var speedMs = Number(opts.speedMs) || 6.0;
+    var gradePct = Number(opts.gradePct) || 0;
+    var windMs = Number(opts.windMs) || 0;
+    var massKg = Number(opts.massKg) || 78;
+    var rows = [];
+    rings.forEach(function (ring) {
+      cogs.forEach(function (cog) {
+        var phys = computeBikeClimbPhysics({
+          chainring: ring, cog: cog, wheelDiamM: wheelDiamM,
+          speedMs: speedMs, gradePct: gradePct, windMs: windMs, massKg: massKg,
+          crr: opts.crr, cda: opts.cda
+        });
+        var inSweetSpot = phys.cadenceRpm >= 75 && phys.cadenceRpm <= 95;
+        rows.push({
+          chainring: ring,
+          cog: cog,
+          gearLabel: ring + '×' + cog,
+          gearRatio: phys.gearRatio,
+          gearInches: phys.gearInches,
+          developmentM: phys.developmentM,
+          cadenceRpm: phys.cadenceRpm,
+          pedalForceN: phys.pedalCrankForceN,
+          requiredPowerW: phys.requiredPowerW,
+          inSweetSpot: inSweetSpot
+        });
+      });
+    });
+    var sweetSpotCount = rows.filter(function (r) { return r.inSweetSpot; }).length;
+    return {
+      speedMs: speedMs,
+      gradePct: gradePct,
+      sweetSpotCount: sweetSpotCount,
+      rows: rows
+    };
+  }
+
+  function gearChartToCsv(matrix) {
+    var data = matrix && Array.isArray(matrix.rows) ? matrix : computeGearChartMatrix();
+    var lines = [['Gear', 'Ratio', 'Gear Inches', 'Development (m)', 'Cadence (RPM)', 'Pedal Force (N)', 'Required Power (W)', 'Sweet Spot (75-95 RPM)'].map(_bikeCsvCell).join(',')];
+    data.rows.forEach(function (r) {
+      lines.push([r.gearLabel, r.gearRatio.toFixed(2), r.gearInches.toFixed(1), r.developmentM.toFixed(2), r.cadenceRpm.toFixed(1), r.pedalForceN.toFixed(1), r.requiredPowerW.toFixed(1), r.inSweetSpot ? 'Yes' : 'No'].map(_bikeCsvCell).join(','));
+    });
+    return lines.join('\r\n');
+  }
+
   var _ALLO_BIKELAB_PURE = Object.freeze({
     G: BIKE_CLIMB_G,
     RHO_AIR: BIKE_CLIMB_RHO,
     CRANK_LEN_M: BIKE_CRANK_LEN_M,
     clampBikeDpr: clampBikeDpr,
     computeBikeClimbPhysics: computeBikeClimbPhysics,
-    sweepBikePowerCurve: sweepBikePowerCurve
+    sweepBikePowerCurve: sweepBikePowerCurve,
+    computeGearChartMatrix: computeGearChartMatrix,
+    gearChartToCsv: gearChartToCsv
   });
 
   if (typeof window !== 'undefined') {
@@ -2543,7 +2602,49 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
             h('div', { className: 'text-sm font-black font-mono text-slate-900 mt-0.5' }, kv[1])
           );
         })
-      )
+      ),
+      (function () {
+        var mat = computeGearChartMatrix({ chainrings: [chainring], cassette: cassette, wheelDiamM: wheelDiamM, speedMs: speedMs, gradePct: gradePct, windMs: windMs, massKg: massKg, crr: bike.crr, cda: bike.cdA });
+        function downloadGearCsv() {
+          try {
+            var csv = gearChartToCsv(mat);
+            var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'bikelab-gear-power-matrix.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          } catch (_) {}
+        }
+        return h('details', { 'data-bikelab-gear-matrix': 'true', className: 'rounded-xl border border-slate-300 bg-slate-50 p-3 text-xs' },
+          h('summary', { className: 'cursor-pointer font-bold text-slate-800' }, '⚙️ Drivetrain Gear-Inch & Cadence Table (' + mat.sweetSpotCount + ' cog' + (mat.sweetSpotCount === 1 ? '' : 's') + ' in 75–95 RPM sweet spot)'),
+          h('div', { className: 'flex flex-wrap gap-2 my-2' },
+            h('button', { type: 'button', 'data-bikelab-export-csv': 'true', onClick: downloadGearCsv, className: 'px-3 py-1.5 rounded-lg font-bold bg-indigo-700 text-white' }, '📊 Export gear CSV'),
+            h('button', { type: 'button', 'data-bikelab-print': 'true', onClick: function () { if (typeof window !== 'undefined' && typeof window.print === 'function') window.print(); }, className: 'px-3 py-1.5 rounded-lg font-bold border border-slate-500 bg-white text-slate-800' }, '🖨️ Print lab sheet')
+          ),
+          h('div', { style: { overflowX: 'auto' } },
+            h('table', { className: 'w-full text-xs', style: { borderCollapse: 'collapse' } },
+              h('thead', null, h('tr', { className: 'border-b border-slate-300 text-slate-700' },
+                ['Gear', 'Ratio', 'Gear "', 'Dev (m)', 'Cadence', 'Pedal Force', 'Zone'].map(function (col) { return h('th', { key: col, scope: 'col', style: { textAlign: 'left', padding: '4px 6px' } }, col); })
+              )),
+              h('tbody', null, mat.rows.map(function (r) {
+                return h('tr', { key: r.gearLabel, className: 'border-b border-slate-200 text-slate-800' },
+                  h('th', { scope: 'row', style: { textAlign: 'left', padding: '4px 6px', fontFamily: 'monospace' } }, r.gearLabel),
+                  h('td', { style: { padding: '4px 6px', fontFamily: 'monospace' } }, r.gearRatio.toFixed(2)),
+                  h('td', { style: { padding: '4px 6px', fontFamily: 'monospace' } }, r.gearInches.toFixed(1) + '"'),
+                  h('td', { style: { padding: '4px 6px', fontFamily: 'monospace' } }, r.developmentM.toFixed(2)),
+                  h('td', { style: { padding: '4px 6px', fontFamily: 'monospace' } }, Math.round(r.cadenceRpm) + ' RPM'),
+                  h('td', { style: { padding: '4px 6px', fontFamily: 'monospace' } }, Math.round(r.pedalForceN) + ' N'),
+                  h('td', { style: { padding: '4px 6px', fontWeight: 700 } }, r.inSweetSpot ? 'Sweet spot' : (r.cadenceRpm < 75 ? 'Grinding' : 'Spinning'))
+                );
+              }))
+            )
+          )
+        );
+      })()
     );
   }
 
@@ -2584,7 +2685,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
       var addToast = ctx.addToast || function(msg) { console.log('[BikeLab]', msg); };
       // Voice narration helper — reads a string aloud via the host's TTS. Silently
       // no-ops when TTS isn't available or global mute is active. Throttled to avoid spam.
-      var callTTS = ctx.callTTS || null;
+      var _rawBikeTTS = ctx.callTTS || null;
+      var callTTS = typeof _rawBikeTTS === 'function' ? function (text, a, b, opts) {
+        if (_bikeIsGlobalMuted()) return;
+        if (typeof window !== 'undefined' && window.StemListen && typeof window.StemListen.speak === 'function') {
+          try { window.StemListen.speak(text); return; } catch (_) {}
+        }
+        return _rawBikeTTS(text, a, b, opts);
+      } : null;
       var _lastTtsRef = useRef(0);
       var speak = function(text) {
         if (!callTTS || !text || _bikeIsGlobalMuted()) return;
@@ -3848,8 +3956,20 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
             if (rafRef.current) cancelAnimationFrame(rafRef.current);
             return;
           }
+          var disposed = false;
+          var resumeLoop = function() {
+            if (disposed || (typeof document !== 'undefined' && document.hidden)) return;
+            lastTsRef.current = 0;
+            if (!rafRef.current) rafRef.current = requestAnimationFrame(loop);
+          };
           var loop = function(ts) {
-            if (!canvasRef.current || !canvasRef.current.isConnected) { rafRef.current = null; return; } // stop if the canvas detached
+            if (disposed || !canvasRef.current || !canvasRef.current.isConnected) { rafRef.current = null; return; } // stop if the canvas detached
+            if (typeof document !== 'undefined' && document.hidden) {
+              lastTsRef.current = 0;
+              rafRef.current = null;
+              document.addEventListener('visibilitychange', resumeLoop, { once: true });
+              return;
+            }
             if (!lastTsRef.current) lastTsRef.current = ts;
             var dt = Math.min(0.05, (ts - lastTsRef.current) / 1000);
             lastTsRef.current = ts;
@@ -3869,7 +3989,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
             rafRef.current = requestAnimationFrame(loop);
           };
           rafRef.current = requestAnimationFrame(loop);
-          return function() { if (rafRef.current) cancelAnimationFrame(rafRef.current); lastTsRef.current = 0; };
+          return function() { disposed = true; if (rafRef.current) cancelAnimationFrame(rafRef.current); if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', resumeLoop); lastTsRef.current = 0; };
         }, [running, step]); // eslint-disable-line
 
         // Draw the scene.
@@ -4890,8 +5010,20 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
         useEffect(function() { spinRef.current = { crank: 0, wheel: 0 }; paintDrivetrain(); }, [bikeId, ringIdx, cogIdx]);
         useEffect(function() {
           if (!playing) return undefined;
-          var raf = 0, last = 0;
+          var raf = 0, last = 0, disposed = false;
+          var resumeDt = function() {
+            if (disposed || (typeof document !== 'undefined' && document.hidden)) return;
+            last = 0;
+            if (!raf) raf = requestAnimationFrame(step);
+          };
           var step = function(ts) {
+            if (disposed) return;
+            if (typeof document !== 'undefined' && document.hidden) {
+              last = 0;
+              raf = 0;
+              document.addEventListener('visibilitychange', resumeDt, { once: true });
+              return;
+            }
             var dt = last ? Math.min(0.05, (ts - last) / 1000) : 0; last = ts;
             var L = liveRef.current, turn = dt * (L.cadence / 60) * 0.25;
             spinRef.current.crank += turn; spinRef.current.wheel += turn * L.ratio;
@@ -4899,7 +5031,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
             raf = requestAnimationFrame(step);
           };
           raf = requestAnimationFrame(step);
-          return function() { cancelAnimationFrame(raf); };
+          return function() { disposed = true; cancelAnimationFrame(raf); if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', resumeDt); };
         }, [playing]);
         // The chain: straight runs along the two shared tangents, wrapped round the back of the cog and the front of the chainring.
         var chainPath = (function() {

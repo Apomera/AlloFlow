@@ -1197,7 +1197,18 @@
       problemsInput: $('am-problems'),
       problemJoin: '\n',
       langSelect: langSel,
-      quickCheckbox: $('am-quick-check')
+      quickCheckbox: $('am-quick-check'),
+      statusEl: $('am-setup-status'),
+      setupHost: $('am-setup'),
+      doneHost: $('am-done'),
+      validateProblems: function (txt) {
+        var list = parseAreaModelLines(txt);
+        return { ok: list.length > 0, count: list.length };
+      },
+      onApplied: function (parsed) {
+        if (parsed && parsed.problemsApplied) activeTitle = 'Carried Area-Model Problems';
+        updateProblemsHint();
+      }
     });
     firmUpCtrl = CORE.wireFirmUpControls({
       doc: doc,
@@ -1311,6 +1322,9 @@
       });
     }
 
+    var SHELL = (win && win.AlloPacketTeachStudioShell) || (typeof AlloPacketTeachStudioShell !== 'undefined' ? AlloPacketTeachStudioShell : null);
+    var shellRecovery = null;
+    var visualShield = null;
     function renderLive() {
       if (!session) return;
       if (session.done()) { finishSession(); return; }
@@ -1318,6 +1332,8 @@
       var prob = item.entry;
       var ph = session.phase();
       var rev = session.revealed();
+      if (shellRecovery) shellRecovery.save({ prefix: 'am', title: activeTitle, preset: $('am-preset') ? $('am-preset').value : '', itemsText: $('am-problems') ? $('am-problems').value : '', index: typeof session.index === 'function' ? session.index() : 0, total: typeof session.total === 'function' ? session.total() : (typeof session.queue === 'function' ? session.queue().length : 0), phase: ph });
+      if (visualShield) visualShield.sync({ inCheckPhase: ph === 'check', revealed: rev, hintShown: typeof session.hintShown === 'function' ? session.hintShown() : false });
       var independent = ph === 'check' && !rev && !session.hintShown();
       var showP = session.partialsShown();
       var isMulti = session.learners().length > 1;
@@ -1427,6 +1443,7 @@
 
     function finishSession() {
       stopWaitTimer();
+      if (shellRecovery) shellRecovery.clear();
       doc.body.classList.remove('am-board-mode');
       if ($('am-board-toggle')) $('am-board-toggle').setAttribute('aria-pressed', 'false');
       lastSummary = session.summary();
@@ -1774,28 +1791,20 @@
       });
     }
 
-    doc.addEventListener('keydown', function (ev) {
-      if ($('am-live').hidden || !session) return;
-      if (ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
-      var tgt = ev.target;
-      var tag = tgt && tgt.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
-      var k = String(ev.key || '').toLowerCase();
-      var ph = session.phase();
-      if (k === 'escape' && doc.body.classList.contains('am-board-mode')) { ev.preventDefault(); CORE.wireBoardEscapeFocus(doc, { toggleId: 'am-board-toggle' }); return; }
-      if (CORE.isSingleKeyDisabled(doc)) return;
-      if (k === 'a' && $('am-text-size')) { ev.preventDefault(); $('am-text-size').click(); return; }
-      if (k === 'b') { ev.preventDefault(); $('am-board-toggle').click(); return; }
-      if (k === 'z' && session.canUndo()) { ev.preventDefault(); if (session.undo()) { resetGroupMarks(); renderLive(); } return; }
-      if (k === 'v' && (ph === 'box' || ph === 'check')) { ev.preventDefault(); session.togglePartials(); renderLive(); return; }
-      if (k === ' ' || k === 'enter') {
-        if (tgt && typeof tgt.closest === 'function' && tgt.closest('button,a[href],summary,[role="button"],[role="tab"],[role="link"]')) return;
-        if (ph === 'decompose' || ph === 'box' || ph === 'fix') { ev.preventDefault(); resetRevealedCells(); session.advancePhase(); resetGroupMarks(); renderLive(); }
-      } else if (k === 'r' && ph === 'check' && !session.revealed()) {
-        ev.preventDefault(); session.reveal(); renderLive();
-      } else if ((k === 'g' || k === 'n') && ph === 'check') {
-        ev.preventDefault();
-        if (CORE.handleGroupMarkShortcut(session, pendingGroupMarks, k)) { resetRevealedCells(); resetGroupMarks(); renderLive(); }
+    CORE.wireStudioShortcuts(doc, {
+      prefix: 'am',
+      checkPhase: 'check',
+      advancePhases: ['decompose', 'box', 'fix'],
+      getSession: function () { return session; },
+      getPendingMarks: function () { return pendingGroupMarks; },
+      renderLive: renderLive,
+      onAfterUndo: function () { resetGroupMarks(); renderLive(); },
+      onAdvance: function () { resetRevealedCells(); session.advancePhase(); resetGroupMarks(); renderLive(); },
+      onMarked: function () { resetRevealedCells(); resetGroupMarks(); renderLive(); },
+      onKey: function (k, ph, ev) {
+        if (k === 'v' && ph === 'check' && session && !session.revealed() && visualShield && visualShield.isHidden()) { ev.preventDefault(); visualShield.toggle(); return true; }
+        if (k === 'v' && (ph === 'box' || ph === 'check')) { ev.preventDefault(); session.togglePartials(); renderLive(); return true; }
+        return false;
       }
     });
 
@@ -1833,6 +1842,20 @@
       downloadBlob(doc, win, name, JSON.stringify(firmUpStore, null, 2) + '\n', 'application/json;charset=utf-8');
       $('am-done-status').textContent = 'Saved ' + name + ' (' + activeFirmUpEntries(firmUpStore).length + ' active firm-up problems).';
     });
+    if (SHELL) {
+      shellRecovery = SHELL.createSessionRecovery('alloflow-teach-recovery/am', {
+        doc: doc,
+        hostEl: $('am-setup'),
+        restore: function (snap) {
+          if (snap.preset && $('am-preset')) $('am-preset').value = snap.preset;
+          if (snap.itemsText && $('am-problems')) $('am-problems').value = snap.itemsText;
+          if ($('am-start')) $('am-start').click();
+        }
+      });
+      shellRecovery.mountPrompt($('am-setup'), doc);
+      SHELL.wireCopyRecapButton(doc, 'am-copy-summary', function () { return lastSummary ? SHELL.buildDefaultRecapText(lastSummary, { title: activeTitle + ' — Recap', date: todayIso() }) : ''; }, 'am-done-status');
+      visualShield = SHELL.wireAntiSpoilerVisualShield(doc, { prefix: 'am', visualElId: 'am-visual', isCheckPhase: function () { return !!(session && session.phase() === 'check'); }, isRevealed: function () { return !!(session && session.revealed()); }, onToggle: function () { if (session && !(typeof session.isDone === 'function' ? session.isDone() : session.done())) renderLive(); } });
+    }
   }
 
   function buildLessonBlockHandoffHref(learners) { return CORE.buildLessonBlockHandoffHref('area_model_20', learners); }

@@ -291,7 +291,7 @@ body.allo-editing [contenteditable]:focus{outline:3px solid #1d4ed8;background:r
 }
 </style></head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 <div id="allo-review-bar" data-allo-review-chrome="1" role="region" aria-label="Document review tools" lang="en"><div class="allo-rv-top"><div><p class="allo-rv-title">REVIEW COPY — DO NOT SHARE WITH STUDENTS</p><p class="allo-rv-sub">Read the document, fix any wording if needed, confirm below, and click Save reviewed copy to export a clean student copy without this bar.</p></div></div><div class="allo-rv-controls"><button type="button" id="allo-rv-edit-btn" aria-pressed="false">Edit text</button><label class="allo-rv-check"><input type="checkbox" id="allo-rv-confirm"> I have read this document and checked it against the original.</label><label for="allo-rv-name" class="sr-only" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0">Your name (optional)</label><input type="text" id="allo-rv-name" maxlength="80" value="" placeholder="Your name (optional)" aria-label="Your name (optional, shown in reviewed footer)"><button type="button" id="allo-rv-save-btn" class="allo-rv-save" disabled>Save reviewed copy</button></div><div id="allo-review-status" role="status" aria-live="polite"></div><div id="allo-review-flags-panel" hidden></div></div>
 
 
@@ -423,7 +423,7 @@ body.allo-editing [contenteditable]:focus{outline:3px solid #1d4ed8;background:r
           </ul>
           <p class="review-note"><strong>Human-review note (original figure typography):</strong> In FIG. 2(b), the printed plot legend labels the red and blue curves as <code>V= 0.06V/cm</code> and <code>V= -0.06V/cm</code>, while the figure caption and body text state <i>V</i> = ±0.06 V. Verify unit labeling if reproducing this figure.</p>
 
-          <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table for Figure 2(c) left Y-axis peak separation">
+          <div class="table-wrap" data-scroll-label="Scrollable data table for Figure 2(c) left Y-axis peak separation">
             <table>
               <caption>FIG. 2(c) Left Y-Axis: Interferometric Peak Separation δΦ (rad) vs. Voltage (AI-estimated from rendered plot pixels)</caption>
               <colgroup>
@@ -498,7 +498,7 @@ body.allo-editing [contenteditable]:focus{outline:3px solid #1d4ed8;background:r
             </table>
           </div>
 
-          <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table for Figure 2(c) right Y-axis Stark shift and Figure 2(d) voltage accuracy">
+          <div class="table-wrap" data-scroll-label="Scrollable data table for Figure 2(c) right Y-axis Stark shift and Figure 2(d) voltage accuracy">
             <table>
               <caption>FIG. 2(c) Right Y-Axis (Stark Shift, MHz) &amp; FIG. 2(d) Voltage Accuracy δ<i>V</i> (V) vs. Voltage (AI-estimated from rendered plot pixels)</caption>
               <colgroup>
@@ -606,7 +606,7 @@ body.allo-editing [contenteditable]:focus{outline:3px solid #1d4ed8;background:r
           </ul>
           <p class="review-note"><strong>Human-review note (original figure legend vs. caption):</strong> In FIG. 3(a), the rendered plot legend maps the red dotted line to <i>t</i> = π/ω<sub>0</sub> and the black dash-dotted line to <i>t</i> = 4π/(5ω<sub>0</sub>), whereas the printed caption swaps those two line-style descriptions. Preserved verbatim from source; verify with the authors if publishing.</p>
 
-          <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table for Figure 3(d) peak separation versus DC electric field">
+          <div class="table-wrap" data-scroll-label="Scrollable data table for Figure 3(d) peak separation versus DC electric field">
             <table>
               <caption>FIG. 3(d) Peak Separation δΦ vs. DC Electric Field ϵ<sub>dc</sub> Under Fixed Detunings Δ<sub>c1</sub> and Δ<sub>c2</sub> (AI-estimated from rendered plot pixels; no error bars plotted)</caption>
               <colgroup>
@@ -688,7 +688,7 @@ body.allo-editing [contenteditable]:focus{outline:3px solid #1d4ed8;background:r
             <li><strong>Bottom-right inset:</strong> Calibration curve δΦ (rad, linear, ticks π/2, π, 3π/2) vs. ϵ<sub>dc</sub> (V/cm, linear, −0.5 to 0.5) for square-wave modulation <i>t</i><sub>r</sub> = <i>t</i><sub>f</sub> = 8%τ (printed as “8%T” in inset) with vertical error bars (same SD δ(δΦ) as FIG. 2(c)).</li>
             <li><strong>Top-right panel:</strong> Reconstructed PF cosine waveform ϵ<sub>pf</sub>(<i>t</i>) vs. <i>t</i> across one period showing 20 discrete sampled points with blue vertical error bars and shaded uncertainty envelope. <strong>Error bar definition (explicitly stated in text):</strong> |ϵ<sub>pf</sub>(<i>t</i><sub>2</sub>) − ϵ<sub>pf</sub>(<i>t</i><sub>1</sub>)| + δϵ<sub>dc</sub> with <i>t</i><sub>2</sub> − <i>t</i><sub>1</sub> = 0.001 s, δϵ<sub>dc</sub> = δ<i>V</i>/<i>d</i>, and <i>d</i> = 2 mm; error bars are smallest near cosine extrema (where |dϵ<sub>pf</sub>/dt| ≈ 0) and widest near zero-crossings (where |dϵ<sub>pf</sub>/dt| is maximum).</li>
           </ul>
-          <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table for Figure 4 inset calibration and PF waveform error regimes">
+          <div class="table-wrap" data-scroll-label="Scrollable data table for Figure 4 inset calibration and PF waveform error regimes">
             <table>
               <caption>FIG. 4 Bottom-Right Inset Calibration Curve &amp; Top-Right Qualitative Error Behavior (AI-estimated from rendered plot pixels)</caption>
               <colgroup>

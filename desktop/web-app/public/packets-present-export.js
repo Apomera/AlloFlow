@@ -81,19 +81,31 @@
 
   var STARTERS = (function () {
     var mod = root.AlloPacketWordStarters;
-    if (mod && mod.BY_ID && typeof mod.BY_ID === 'object') return mod.BY_ID;
     var map = Object.create(null);
-    if (mod && Array.isArray(mod.LIST)) { mod.LIST.forEach(function (set) { if (set && set.id) map[set.id] = set; }); return map; }
-    var raw = {
-      'short-vowels': ['Short vowels with pictures', 'cat dog sun bed fish frog ship cup'],
-      'blends-digraphs': ['Blends and digraphs', 'train cloud plant brush shell whale clock star'],
-      'science-math': ['Science and math vocabulary', 'habitat evaporate magnet fraction perimeter symmetry'],
-      academic: ['Academic study words', 'observe predict compare pattern evidence solution'],
-      'earth-space': ['Earth and space', 'volcano glacier orbit eclipse fossil atmosphere erosion weathering'],
-      'civics-geography': ['Civics and geography', 'democracy constitution citizen peninsula equator hemisphere continent climate'],
-      'literary-craft': ['Story and poetry craft', 'metaphor simile personification hyperbole alliteration foreshadowing stanza theme'],
+    if (mod && mod.BY_ID && typeof mod.BY_ID === 'object') {
+      Object.keys(mod.BY_ID).forEach(function (k) { map[k] = mod.BY_ID[k]; });
+    } else if (mod && Array.isArray(mod.LIST)) {
+      mod.LIST.forEach(function (set) { if (set && set.id) map[set.id] = set; });
+    } else {
+      var raw = {
+        'short-vowels': ['Short vowels with pictures', 'cat dog sun bed fish frog ship cup'],
+        'blends-digraphs': ['Blends and digraphs', 'train cloud plant brush shell whale clock star'],
+        'science-math': ['Science and math vocabulary', 'habitat evaporate magnet fraction perimeter symmetry'],
+        academic: ['Academic study words', 'observe predict compare pattern evidence solution'],
+        'earth-space': ['Earth and space', 'volcano glacier orbit eclipse fossil atmosphere erosion weathering'],
+        'civics-geography': ['Civics and geography', 'democracy constitution citizen peninsula equator hemisphere continent climate'],
+        'literary-craft': ['Story and poetry craft', 'metaphor simile personification hyperbole alliteration foreshadowing stanza theme'],
+      };
+      Object.keys(raw).forEach(function (k) { map[k] = { id: k, title: raw[k][0], words: raw[k][1].split(' ').map(function (w) { return { word: w }; }) }; });
+    }
+    var extraLiteracy = {
+      'heart-words': ['Heart Words (irregular high-frequency)', 'the said was from have they what were your come some could would should friend people'],
+      'academic-cognates': ['Academic Cognates (multilingual bridges)', 'analyze observe energy evidence habitat organize predict compare structure economy history biology'],
+      'multisyllabic-roots': ['Greek & Latin Roots & Affixes', 'aquatic biography chronology predict geography autograph symphony transport interrupt inspect construct telescope'],
     };
-    Object.keys(raw).forEach(function (k) { map[k] = { id: k, title: raw[k][0], words: raw[k][1].split(' ').map(function (w) { return { word: w }; }) }; });
+    Object.keys(extraLiteracy).forEach(function (k) {
+      if (!map[k]) map[k] = { id: k, title: extraLiteracy[k][0], words: extraLiteracy[k][1].split(' ').map(function (w) { return { word: w }; }) };
+    });
     return map;
   })();
 
@@ -1181,8 +1193,43 @@
     if (sheetTypeSelect) sheetTypeSelect.addEventListener('change', function () { syncFindOnlineAndMore(); });
     if (sheetDownloadBtn && sheetTypeSelect) {
       sheetDownloadBtn.addEventListener('click', function () {
-        var key = sheetTypeSelect.value, spec = hasOwn(SHEET_SPECS, key) ? SHEET_SPECS[key] : SHEET_SPECS.flashcards, pack = activePack(), items = packItemsOf(pack);
+        var key = sheetTypeSelect.value, pack = activePack(), items = packItemsOf(pack);
         if (!items.length) { say('Add at least one word below before downloading a printable sheet.'); return; }
+        if (key === 'elkonin-boxes' || key === 'frayer-cards') {
+          sheetDownloadBtn.disabled = true;
+          var ensureDesk = function () {
+            if (root.AlloPacketLiteracyDeskCards && typeof root.AlloPacketLiteracyDeskCards.buildElkoninCardsHtml === 'function') {
+              return Promise.resolve(root.AlloPacketLiteracyDeskCards);
+            }
+            return new Promise(function (resolve, reject) {
+              var s = doc.createElement('script');
+              s.src = 'packets_literacy_desk_cards.js';
+              s.async = true;
+              s.onload = function () {
+                if (root.AlloPacketLiteracyDeskCards && typeof root.AlloPacketLiteracyDeskCards.buildElkoninCardsHtml === 'function') resolve(root.AlloPacketLiteracyDeskCards);
+                else reject(new Error('Literacy card builder did not load.'));
+              };
+              s.onerror = function () { reject(new Error('Could not load packets_literacy_desk_cards.js')); };
+              (doc.head || doc.body || doc.documentElement).appendChild(s);
+            });
+          };
+          ensureDesk().then(function (dcApi) {
+            var fontVal = presentFontSelect ? presentFontSelect.value : 'arial';
+            if (key === 'frayer-cards') {
+              var fRes = dcApi.buildFrayerVocabCardsHtml({ title: pack.title || 'Frayer Vocabulary Study Cards', rows: items, font: fontVal });
+              downloadHtmlFile(fRes.html, fRes.fileName);
+              say('Saved Frayer vocabulary study cards (' + fRes.fileName + ', ' + fRes.cardCount + ' cards, zero scripts).');
+            } else {
+              var res = dcApi.buildElkoninCardsHtml({ title: pack.title || 'Elkonin Sound-Box Cards', words: items, font: fontVal });
+              downloadHtmlFile(res.html, res.fileName);
+              say('Saved Elkonin sound-box cards (' + res.fileName + ', ' + res.wordCount + ' words + Page 2 teacher key).');
+            }
+          }).catch(function (err) {
+            say('Could not build printable literacy cards: ' + String((err && err.message) || err));
+          }).finally(function () { sheetDownloadBtn.disabled = false; });
+          return;
+        }
+        var spec = hasOwn(SHEET_SPECS, key) ? SHEET_SPECS[key] : SHEET_SPECS.flashcards;
         if (key === 'loop-cards' && items.length < 2) { say('Add at least 2 words to make an I Have, Who Has loop.'); return; }
         var isCheck = isPresentCheckMode(pack);
         var opts = isCheck ? { syllables: false, bold: false } : sheetReadingOpts();

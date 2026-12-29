@@ -1,6 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
+<html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Maine MDS RUG-III Codes (Model Version 5.20 ME for MDS 3.0)</title>
@@ -30,12 +29,16 @@
   code { font-family: ui-monospace, Consolas, monospace; font-size: 0.85em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
   pre code { background: transparent; padding: 0; }
   .callout { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0f766e; border-radius: 6px; padding: 0.85rem 1rem; margin: 1rem 0; font-size: 0.9rem; }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+
+  @media (forced-colors: active) { a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px; } table, th, td, aside, nav { border-color: CanvasText; } }
 </style>
-</head>
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; connect-src 'none'; form-action 'none'; object-src 'none';"></head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 <header class="paper-header">
-  <p class="kicker">Catherine Cutler Institute, University of Southern Maine &middot; MDS Technical Documentation &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
+  <p class="kicker">Catherine Cutler Institute, University of Southern Maine · MDS Technical Documentation · AlloFlow Accessible Rebuild (Unsigned Draft)</p>
   <h1>Maine MDS RUG-III Codes (Model Version 5.20 ME for MDS 3.0)</h1>
   <p class="meta"><strong>Source Document:</strong> <a href="https://usm.maine.edu/directories/wp-content/uploads/sites/49/2022/12/RUGIIICategories_MDS30_1.pdf">USM Cutler Maine MDS RUG-III Categories MDS 3.0 PDF</a> (Maine MDS Technical Resources, Muskie School / Catherine Cutler Institute, USM (11/03/2010; 3 pages))</p>
 </header>
@@ -47,11 +50,15 @@
   </ol>
 </nav>
 <main id="main-content">
+  <aside class="callout scope-notice" data-allo-scope-disclosure="1" aria-label="Document scope disclosure" style="background:#fffbeb;border:1px solid #cbd5e1;border-left:4px solid #b45309;border-radius:6px;padding:0.85rem 1rem;margin:1rem 0;font-size:0.92rem;">
+    <p><strong>Scope Disclosure:</strong> Structured scoring reference table edition presenting all 45 RUG-III classification groups plus PHQ-9 and CPS formulas from the original 3-page specification; verify complete original formatting and notes in 00_ORIGINAL_SOURCE.pdf. <a href="00_ORIGINAL_SOURCE.pdf">Open full archived original PDF</a>.</p>
+  </aside>
+
 
   <section id="sec-1" aria-labelledby="sec-1-h">
     <h2 id="sec-1-h">1. Maine MDS RUG-III Codes and Weights (Model Version 5.20 ME)</h2>
     <p>Complete RUG-III Model Version 5.20 ME classification table for MDS 3.0 (dated 11/03/2010), covering all 45 codes across Rehabilitation, Extensive Services, Special Care, Clinically Complex, Impaired Cognition, Behavior Problems, Reduced Physical Function, and Default (<code>BC1</code>).</p>
-    <div class="table-wrap" role="region" tabindex="0" aria-label="Table 1. Maine MDS RUG-III Model Version 5.20 ME Categories, ADL Index Splits, End Splits, Codes, and Maine Weights.">
+    <div class="table-wrap">
       <table id="tab-rug3">
         <caption><strong>Table 1.</strong> Maine MDS RUG-III Model Version 5.20 ME Categories, ADL Index Splits, End Splits, Codes, and Maine Weights.</caption>
         <thead><tr><th scope="col">RUG-III Code</th><th scope="col">Category and Qualifiers</th><th scope="col">ADL Index</th><th scope="col">End Splits</th><th scope="col">Maine Weight</th></tr></thead>
@@ -109,13 +116,13 @@
   <section id="sec-2" aria-labelledby="sec-2-h">
     <h2 id="sec-2-h">2. MDS 2.0 to MDS 3.0 Crosswalk Notes and Scoring Formulas</h2>
     <ul>
-      <li><strong>* Pressure Ulcer Crosswalk:</strong> Venous/arterial ulcers (<code>M1030</code>) are added to Stage 1 ulcers (<code>M0300A</code>), and unstageable slough/eschar ulcers (<code>M0300F1</code>) are added to Stage 4 ulcers (<code>M0300D1</code>) to crosswalk MDS 2.0 items <code>M1a</code>&ndash;<code>M1d</code>.</li>
-      <li><strong>** Time Awake Crosswalk:</strong> MDS 3.0 has no direct equivalents to MDS 2.0 <code>N1a</code>&ndash;<code>N1c</code>; these are set to <code>0</code> to align with Coma (<code>B0100</code>).</li>
+      <li><strong>* Pressure Ulcer Crosswalk:</strong> Venous/arterial ulcers (<code>M1030</code>) are added to Stage 1 ulcers (<code>M0300A</code>), and unstageable slough/eschar ulcers (<code>M0300F1</code>) are added to Stage 4 ulcers (<code>M0300D1</code>) to crosswalk MDS 2.0 items <code>M1a</code>–<code>M1d</code>.</li>
+      <li><strong>** Time Awake Crosswalk:</strong> MDS 3.0 has no direct equivalents to MDS 2.0 <code>N1a</code>–<code>N1c</code>; these are set to <code>0</code> to align with Coma (<code>B0100</code>).</li>
       <li><strong>*** Depression Calculation via PHQ (Resident Interview <code>D0200A-I</code> or Staff Assessment <code>D0500A-J</code>):</strong> Sum non-missing column 2 symptom frequency values. If 0 items are missing, use the raw sum; if 1 item is missing, multiply by <span class="eq-inline" role="math" aria-label="nine eighths equals 1.125" data-allo-latex="\frac{9}{8} = 1.125" data-allo-spoken="nine eighths equals 1.125"><math aria-label="nine eighths equals 1.125" alttext="nine eighths equals 1.125"><mrow><mfrac><mn>9</mn><mn>8</mn></mfrac><mo>=</mo><mn>1.125</mn></mrow></math></span>; if 2 items are missing, multiply by <span class="eq-inline" role="math" aria-label="nine sevenths almost equals 1.286" data-allo-latex="\frac{9}{7} \approx 1.286" data-allo-spoken="nine sevenths almost equals 1.286"><math aria-label="nine sevenths almost equals 1.286" alttext="nine sevenths almost equals 1.286"><mrow><mfrac><mn>9</mn><mn>7</mn></mfrac><mo>≈</mo><mn>1.286</mn></mrow></math></span>; if <span class="eq-inline" role="math" aria-label="is greater than or equal to 3" data-allo-latex="\ge 3" data-allo-spoken="is greater than or equal to 3"><math aria-label="is greater than or equal to 3" alttext="is greater than or equal to 3"><mrow><mo>≥</mo><mn>3</mn></mrow></math></span> items are missing, skip resident interview to staff assessment (or mark not depressed if both have <span class="eq-inline" role="math" aria-label="is greater than or equal to 3" data-allo-latex="\ge 3" data-allo-spoken="is greater than or equal to 3"><math aria-label="is greater than or equal to 3" alttext="is greater than or equal to 3"><mrow><mo>≥</mo><mn>3</mn></mrow></math></span> missing). A resident is classified as depressed when adjusted PHQ score <span class="eq-inline" role="math" aria-label="is greater than or equal to 10" data-allo-latex="\ge 10" data-allo-spoken="is greater than or equal to 10"><math aria-label="is greater than or equal to 10" alttext="is greater than or equal to 10"><mrow><mo>≥</mo><mn>10</mn></mrow></math></span>.</li>
       <li><strong>**** Cognitive Performance Scale (CPS) via BIMS:</strong> Sum <code>C0200</code>, <code>C0300A-C</code>, and <code>C0400A-C</code>; if total <span class="eq-inline" role="math" aria-label="is less than or equal to 9" data-allo-latex="\le 9" data-allo-spoken="is less than or equal to 9"><math aria-label="is less than or equal to 9" alttext="is less than or equal to 9"><mrow><mo>≤</mo><mn>9</mn></mrow></math></span>, the resident is cognitively impaired. If any BIMS item is missing, compute CPS (1 to 6) from coma (<code>B0100</code>), decision making (<code>C1000</code>), making self understood (<code>B0700</code>), short-term memory (<code>C0700</code>), and eating self-performance (<code>G0110H1</code>).</li>
     </ul>
   </section>
 
 </main>
-</body>
-</html>
+
+</body></html>

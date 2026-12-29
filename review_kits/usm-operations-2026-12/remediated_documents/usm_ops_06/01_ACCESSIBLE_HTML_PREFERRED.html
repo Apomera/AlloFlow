@@ -1,6 +1,8 @@
 <!DOCTYPE html><html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';">
 <title>USM Portland Campus Accessibility Map &amp; Building Directory (2024) (Accessible Rebuild)</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
@@ -32,10 +34,13 @@
 
   .table-wrap, pre, .eq-block, .math-block, figure { overflow-x: auto; max-width: 100%; }
   img, svg { max-width: 100%; height: auto; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) { a:focus-visible { outline: 3px solid Highlight; } th, td { border: 1px solid CanvasText; } }
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 
 <header class="doc-header">
   <p class="kicker">University of Southern Maine · Disability Services Center · AlloFlow Accessible Rebuild (Unsigned Draft for Practitioner Review)</p>
@@ -71,7 +76,7 @@
 
 <section id="buildings" aria-labelledby="buildings-h">
   <h2 id="buildings-h">2. Complete Portland Campus Building &amp; Office Directory</h2>
-  <div class="table-wrap" tabindex="0" role="region" aria-label="Table 1. USM Portland Campus Buildings, Street Addresses, and Resident Departments (24 Locations).">
+  <div class="table-wrap" tabindex="0">
   <table id="tab-portland-buildings">
     <caption><strong>Table 1.</strong> USM Portland Campus Buildings, Street Addresses, and Resident Departments (24 Locations).</caption>
     <thead>
@@ -113,7 +118,7 @@
 
 <section id="legend" aria-labelledby="legend-h">
   <h2 id="legend-h">3. Accessibility Map Legend &amp; Parking Zones</h2>
-  <div class="table-wrap" tabindex="0" role="region" aria-label="Table 2. Map Symbols, Accessibility Indicators, Transit Stops, and Parking Designations.">
+  <div class="table-wrap" tabindex="0">
   <table id="tab-map-legend">
     <caption><strong>Table 2.</strong> Map Symbols, Accessibility Indicators, Transit Stops, and Parking Designations.</caption>
     <thead>

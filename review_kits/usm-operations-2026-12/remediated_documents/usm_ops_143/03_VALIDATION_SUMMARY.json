@@ -5,7 +5,7 @@
   "office": "USM University Health & Counseling Services",
   "pages": 1,
   "sourceUrl": "https://usm.maine.edu/health-services/wp-content/uploads/sites/448/2023/08/Minor-Consent-Form-interactive.pdf",
-  "generatedAt": "2026-12-18T23:28:30.902Z",
+  "generatedAt": "2026-12-27T02:36:07.679Z",
   "baseline": {
     "bytes": 125057,
     "compliant": false,
@@ -15,28 +15,28 @@
     "passedChecks": 3798
   },
   "remediated": {
-    "htmlBytes": 6806,
-    "pdfBytes": 82375,
+    "htmlBytes": 11669,
+    "pdfBytes": 244680,
     "mathMlAfCount": 0,
     "verapdf": {
       "compliant": true,
       "failedRules": 0,
       "failedChecks": 0,
       "passedRules": 1727,
-      "passedChecks": 11593,
+      "passedChecks": 12937,
       "ruleSummaries": []
     },
     "axe": {
       "violations": 0,
-      "passes": 38,
+      "passes": 23,
       "incomplete": 0,
       "violationIds": []
     },
     "axe320": {
       "violations": 0,
-      "passes": 38,
-      "overflowPx": 0,
-      "violationIds": []
+      "passes": 23,
+      "violationIds": [],
+      "overflowPx": 0
     },
     "stage1Qa": {
       "failCount": 0,
@@ -48,5 +48,9 @@
       "warnCount": 0,
       "findings": []
     }
-  }
+  },
+  "humanReviewed": false,
+  "unsignedReviewDraft": true,
+  "interactivePdfAcroFormFields": 12,
+  "interactivePdfAcroFormWidgets": 12
 }

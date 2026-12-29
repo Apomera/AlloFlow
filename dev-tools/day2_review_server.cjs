@@ -323,46 +323,16 @@ function canonicalAuditPayload(entry) {
 }
 
 function appendAuditLog(rootDir, event) {
-  const logPath = path.join(path.resolve(rootDir), Queue.AUDIT_LOG_FILE);
-  let seq = 1;
-  let prevEntrySha256 = 'GENESIS';
-  if (fs.existsSync(logPath)) {
-    const rawLines = readRegularFileBounded(logPath, MAX_READ_TEXT_BYTES, 'utf8').split(/\r?\n/).filter(Boolean);
-    if (rawLines.length > 0) {
-      const last = JSON.parse(rawLines[rawLines.length - 1], safeReviver);
-      seq = Number(last.seq || rawLines.length) + 1;
-      prevEntrySha256 = String(last.entrySha256 || 'GENESIS');
-    }
-  }
-  const entry = {
-    seq,
-    ts: event.ts || new Date().toISOString(),
-    docId: String(event.docId || ''),
-    stage: String(event.stage || ''),
-    actor: String(event.actor || 'reviewer'),
-    role: String(event.role || 'reviewer'),
-    decision: String(event.decision || ''),
-    prevGate: event.prevGate == null ? null : String(event.prevGate),
-    nextGate: event.nextGate == null ? null : String(event.nextGate),
-    contentSha256: String(event.contentSha256 || ''),
-    prevEntrySha256,
+  const ev = event && typeof event === 'object' ? event : {};
+  const normalized = {
+    ...ev,
+    actor: String(ev.actor || 'reviewer'),
+    role: String(ev.role || 'reviewer'),
   };
-  entry.entrySha256 = sha256Text(canonicalAuditPayload(entry));
-  fs.mkdirSync(path.dirname(logPath), { recursive: true });
-  try {
-    const ls = fs.lstatSync(logPath);
-    if (ls.isSymbolicLink() || !ls.isFile()) throw httpError(400, 'Refusing to append to symlinked audit log.');
-  } catch (err) {
-    if (!err || err.code !== 'ENOENT') throw err;
+  if (typeof Queue.appendAuditLogLocked === 'function') {
+    return Queue.appendAuditLogLocked(rootDir, normalized);
   }
-  const lineBuf = Buffer.from(JSON.stringify(entry) + '\n', 'utf8');
-  const fd = fs.openSync(logPath, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_APPEND | (fs.constants.O_NOFOLLOW || 0), 0o600);
-  try {
-    fs.writeSync(fd, lineBuf, 0, lineBuf.length);
-  } finally {
-    fs.closeSync(fd);
-  }
-  return entry;
+  return Queue.withQueueLockSync(path.resolve(rootDir), () => Queue.appendAuditLog(rootDir, normalized));
 }
 
 function readAuditLogEntries(rootDir) {

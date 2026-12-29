@@ -270,11 +270,21 @@
       dv.setUint32(8, ct.length >>> 0, true); dv.setUint32(12, Math.floor(ct.length / 4294967296), true);
       return concatBytes([aad, new Uint8Array(padA), ct, new Uint8Array(padC), lens]);
     }
+    function wipeBytes(buf) {
+      if (buf && typeof buf.fill === 'function') buf.fill(0);
+    }
     function aeadSeal(key32, nonce12, plaintext, aad) {
-      var otk = chacha20Block(key32, 0, nonce12).subarray(0, 32);
-      var ct = chacha20Xor(key32, 1, nonce12, plaintext);
-      var tag = poly1305(otk, poly1305MacData(aad || new Uint8Array(0), ct));
-      return concatBytes([ct, tag]);
+      if (!key32 || key32.length !== 32) throw new Error('ChaCha20-Poly1305 requires a 32-byte key.');
+      if (!nonce12 || nonce12.length !== 12) throw new Error('ChaCha20-Poly1305 requires a 12-byte nonce.');
+      var otkBlock = chacha20Block(key32, 0, nonce12);
+      var otk = otkBlock.subarray(0, 32);
+      try {
+        var ct = chacha20Xor(key32, 1, nonce12, plaintext);
+        var tag = poly1305(otk, poly1305MacData(aad || new Uint8Array(0), ct));
+        return concatBytes([ct, tag]);
+      } finally {
+        wipeBytes(otkBlock);
+      }
     }
 
     function fingerprintOf(pubBytes) {
@@ -958,28 +968,37 @@
       var packed = compactResult(resultFile);
       var pt = utf8Encode(JSON.stringify(packed.payload));
       var ephSk = (opts && opts.ephemeralSecret) ? new Uint8Array(opts.ephemeralSecret) : randomBytes(32);
-      ephSk[0] &= 248; ephSk[31] &= 127; ephSk[31] |= 64;
-      var ephPk = x25519Public(ephSk);
-      var shared = x25519(ephSk, pk.bytes);
-      if (isAllZero(shared)) throw new Error('Key agreement rejected low-order public key.');
+      if (ephSk.length !== 32) throw new Error('Ephemeral secret must be 32 bytes.');
       var nonce = (opts && opts.nonce) ? new Uint8Array(opts.nonce) : randomBytes(12);
-      var fpBytes = new Uint8Array(4);
-      for (var i = 0; i < 4; i++) fpBytes[i] = parseInt(pk.fingerprint.slice(i * 2, i * 2 + 2), 16);
-      var wire;
-      if (pk.kdf) {
-        // Wire version 2: [2][key ID 4][password settings 17][one-time public key 32][nonce 12][sealed result + tag].
-        // The password settings are bound into the key schedule and the associated data, so they cannot be swapped.
-        var aeadKey2 = hkdfSha256(shared, concatBytes([ephPk, pk.bytes, nonce, pk.kdf]), utf8Encode(HKDF_INFO2), 32);
-        var ctTag2 = aeadSeal(aeadKey2, nonce, pt, utf8Encode('AFQR2|' + pk.fingerprint + '|' + toHex(pk.kdf)));
-        wire = concatBytes([new Uint8Array([2]), fpBytes, pk.kdf, ephPk, nonce, ctTag2]);
-      } else {
-        var salt = concatBytes([ephPk, pk.bytes, nonce]);
-        var aeadKey = hkdfSha256(shared, salt, utf8Encode(HKDF_INFO), 32);
-        var aad = utf8Encode('AFQR1|' + pk.fingerprint);
-        var ctTag = aeadSeal(aeadKey, nonce, pt, aad);
-        wire = concatBytes([new Uint8Array([1]), fpBytes, ephPk, nonce, ctTag]);
+      if (nonce.length !== 12) throw new Error('Nonce must be 12 bytes.');
+      var shared = null, aeadKey = null;
+      try {
+        ephSk[0] &= 248; ephSk[31] &= 127; ephSk[31] |= 64;
+        var ephPk = x25519Public(ephSk);
+        shared = x25519(ephSk, pk.bytes);
+        if (isAllZero(shared)) throw new Error('Key agreement rejected low-order public key.');
+        var fpBytes = new Uint8Array(4);
+        for (var i = 0; i < 4; i++) fpBytes[i] = parseInt(pk.fingerprint.slice(i * 2, i * 2 + 2), 16);
+        var wire;
+        if (pk.kdf) {
+          // Wire version 2: [2][key ID 4][password settings 17][one-time public key 32][nonce 12][sealed result + tag].
+          // The password settings are bound into the key schedule and the associated data, so they cannot be swapped.
+          aeadKey = hkdfSha256(shared, concatBytes([ephPk, pk.bytes, nonce, pk.kdf]), utf8Encode(HKDF_INFO2), 32);
+          var ctTag2 = aeadSeal(aeadKey, nonce, pt, utf8Encode('AFQR2|' + pk.fingerprint + '|' + toHex(pk.kdf)));
+          wire = concatBytes([new Uint8Array([2]), fpBytes, pk.kdf, ephPk, nonce, ctTag2]);
+        } else {
+          var salt = concatBytes([ephPk, pk.bytes, nonce]);
+          aeadKey = hkdfSha256(shared, salt, utf8Encode(HKDF_INFO), 32);
+          var aad = utf8Encode('AFQR1|' + pk.fingerprint);
+          var ctTag = aeadSeal(aeadKey, nonce, pt, aad);
+          wire = concatBytes([new Uint8Array([1]), fpBytes, ephPk, nonce, ctTag]);
+        }
+        return { code: QR_PREFIX + toBase32(wire), fingerprint: pk.fingerprint, bytes: wire.length, truncated: packed.truncated, level: packed.level };
+      } finally {
+        wipeBytes(ephSk);
+        wipeBytes(shared);
+        wipeBytes(aeadKey);
       }
-      return { code: QR_PREFIX + toBase32(wire), fingerprint: pk.fingerprint, bytes: wire.length, truncated: packed.truncated, level: packed.level };
     }
 
     var ALNUM = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:';
@@ -1170,11 +1189,19 @@
       }
       return out;
     }
+    var CRC_TABLE = (function () {
+      var t = new Uint32Array(256);
+      for (var n = 0; n < 256; n++) {
+        var c = n;
+        for (var b = 0; b < 8; b++) c = (c >>> 1) ^ (c & 1 ? 0xedb88320 : 0);
+        t[n] = c >>> 0;
+      }
+      return t;
+    })();
     function crc32(bytes) {
       var c = 0xffffffff;
       for (var i = 0; i < bytes.length; i++) {
-        c ^= bytes[i];
-        for (var b = 0; b < 8; b++) c = (c >>> 1) ^ (c & 1 ? 0xedb88320 : 0);
+        c = (c >>> 8) ^ CRC_TABLE[(c ^ bytes[i]) & 0xff];
       }
       return (c ^ 0xffffffff) >>> 0;
     }
@@ -1251,7 +1278,7 @@
       toBase64Url: toBase64Url, fromBase64Url: fromBase64Url, toBase32: toBase32,
       sha256: sha256, hmacSha256: hmacSha256, hkdfSha256: hkdfSha256,
       x25519: x25519, x25519Public: x25519Public, isAllZero: isAllZero,
-      chacha20Block: chacha20Block, chacha20Xor: chacha20Xor, poly1305: poly1305, poly1305MacData: poly1305MacData, aeadSeal: aeadSeal,
+      chacha20Block: chacha20Block, chacha20Xor: chacha20Xor, poly1305: poly1305, poly1305MacData: poly1305MacData, aeadSeal: aeadSeal, wipeBytes: wipeBytes,
       fingerprintOf: fingerprintOf, parsePublicKey: parsePublicKey, compactResult: compactResult,
       sealResult: sealResult, qrMatrix: qrMatrix, qrPngDataUrl: qrPngDataUrl, qrImgEl: qrImgEl,
     };
@@ -1295,14 +1322,19 @@
     return out;
   }
   function aeadUnseal(key32, nonce12, sealed, aad) {
-    if (!sealed || sealed.length < 16) return null;
+    if (!key32 || key32.length !== 32 || !nonce12 || nonce12.length !== 12 || !sealed || sealed.length < 16) return null;
     var ct = sealed.subarray(0, sealed.length - 16), tag = sealed.subarray(sealed.length - 16);
-    var otk = st.chacha20Block(key32, 0, nonce12).subarray(0, 32);
-    var want = st.poly1305(otk, st.poly1305MacData(aad || new Uint8Array(0), ct));
-    var diff = 0;
-    for (var i = 0; i < 16; i++) diff |= tag[i] ^ want[i];
-    if (diff !== 0) return null;
-    return st.chacha20Xor(key32, 1, nonce12, ct);
+    var otkBlock = st.chacha20Block(key32, 0, nonce12);
+    var otk = otkBlock.subarray(0, 32);
+    try {
+      var want = st.poly1305(otk, st.poly1305MacData(aad || new Uint8Array(0), ct));
+      var diff = 0;
+      for (var i = 0; i < 16; i++) diff |= tag[i] ^ want[i];
+      if (diff !== 0) return null;
+      return st.chacha20Xor(key32, 1, nonce12, ct);
+    } finally {
+      st.wipeBytes(otkBlock);
+    }
   }
   function parseSecretKey(raw) {
     var text = raw;
@@ -1853,18 +1885,25 @@
     var ephPk = wire.subarray(at, at + 32);
     var nonce = wire.subarray(at + 32, at + 44);
     var ctTag = wire.subarray(at + 44);
-    if (st.isAllZero(ephPk)) return { ok: false, reason: 'tampered' };
-    var shared = st.x25519(sk.bytes, ephPk);
-    if (st.isAllZero(shared)) return { ok: false, reason: 'tampered' };
-    var aeadKey, aad;
-    if (v2w) {
-      aeadKey = st.hkdfSha256(shared, st.concatBytes([ephPk, sk.publicBytes, nonce, kdf]), st.utf8Encode(st.HKDF_INFO2), 32);
-      aad = st.utf8Encode('AFQR2|' + sk.fingerprint + '|' + st.toHex(kdf));
-    } else {
-      aeadKey = st.hkdfSha256(shared, st.concatBytes([ephPk, sk.publicBytes, nonce]), st.utf8Encode(st.HKDF_INFO), 32);
-      aad = st.utf8Encode('AFQR1|' + sk.fingerprint);
+    if (st.isAllZero(ephPk)) { st.wipeBytes(sk.bytes); return { ok: false, reason: 'tampered' }; }
+    var shared = null, aeadKey = null, pt = null;
+    try {
+      shared = st.x25519(sk.bytes, ephPk);
+      if (st.isAllZero(shared)) return { ok: false, reason: 'tampered' };
+      var aad;
+      if (v2w) {
+        aeadKey = st.hkdfSha256(shared, st.concatBytes([ephPk, sk.publicBytes, nonce, kdf]), st.utf8Encode(st.HKDF_INFO2), 32);
+        aad = st.utf8Encode('AFQR2|' + sk.fingerprint + '|' + st.toHex(kdf));
+      } else {
+        aeadKey = st.hkdfSha256(shared, st.concatBytes([ephPk, sk.publicBytes, nonce]), st.utf8Encode(st.HKDF_INFO), 32);
+        aad = st.utf8Encode('AFQR1|' + sk.fingerprint);
+      }
+      pt = aeadUnseal(aeadKey, nonce, ctTag, aad);
+    } finally {
+      st.wipeBytes(sk.bytes);
+      st.wipeBytes(shared);
+      st.wipeBytes(aeadKey);
     }
-    var pt = aeadUnseal(aeadKey, nonce, ctTag, aad);
     if (!pt) return { ok: false, reason: 'tampered' };
     var parsed;
     try {
@@ -1959,37 +1998,100 @@
         if (at + 2 < len) out[at + 2] = (acc[i] >>> 8) & 255; if (at + 3 < len) out[at + 3] = acc[i] & 255;
       }
     }
+    st.wipeBytes(kb); st.wipeBytes(ip); st.wipeBytes(op);
+    st.wipeBytes(ipState); st.wipeBytes(opState); st.wipeBytes(block); st.wipeBytes(inner); st.wipeBytes(u); st.wipeBytes(acc);
     return out;
+  }
+  // Async-chunked PBKDF2-HMAC-SHA-256 fallback so low-end 4GB Chromebooks on file:// or HTTP LAN never freeze the UI.
+  function pbkdf2Sha256JsAsync(password, salt, rounds, len, chunkSize) {
+    var slice = Math.max(1000, Number(chunkSize) || 5000);
+    var later = (root && typeof root.setTimeout === 'function') ? root.setTimeout.bind(root) : setTimeout;
+    return new Promise(function (resolve, reject) {
+      try {
+        var key = password.length > 64 ? st.sha256(password) : password;
+        var kb = new Uint8Array(64), ip = new Uint8Array(64), op = new Uint8Array(64), i;
+        kb.set(key);
+        for (i = 0; i < 64; i++) { ip[i] = kb[i] ^ 0x36; op[i] = kb[i] ^ 0x5c; }
+        var iv = Int32Array.from(SHA_IV);
+        var ipState = shaCompress(iv, wordsOf(ip), new Int32Array(8));
+        var opState = shaCompress(iv, wordsOf(op), new Int32Array(8));
+        var block = new Int32Array(16), inner = new Int32Array(8), u = new Int32Array(8), acc = new Int32Array(8);
+        var out = new Uint8Array(len), blocks = Math.ceil(len / 32);
+        var bi = 1, j = 1, needInit = true;
+        var cleanup = function () {
+          st.wipeBytes(kb); st.wipeBytes(ip); st.wipeBytes(op);
+          st.wipeBytes(ipState); st.wipeBytes(opState); st.wipeBytes(block); st.wipeBytes(inner); st.wipeBytes(u); st.wipeBytes(acc);
+        };
+        var step = function () {
+          try {
+            if (bi > blocks) { cleanup(); resolve(out); return; }
+            if (needInit) {
+              var u1 = st.hmacSha256(password, st.concatBytes([salt, new Uint8Array([bi >>> 24, (bi >>> 16) & 255, (bi >>> 8) & 255, bi & 255])]));
+              u = wordsOf(u1); acc = Int32Array.from(u);
+              st.wipeBytes(u1);
+              j = 1; needInit = false;
+            }
+            var end = Math.min(rounds, j + slice);
+            for (; j < end; j++) {
+              block.fill(0); block.set(u); block[8] = 0x80000000 | 0; block[15] = 768;
+              shaCompress(ipState, block, inner);
+              block.fill(0); block.set(inner); block[8] = 0x80000000 | 0; block[15] = 768;
+              shaCompress(opState, block, u);
+              for (i = 0; i < 8; i++) acc[i] ^= u[i];
+            }
+            if (j >= rounds) {
+              for (i = 0; i < 8 && (bi - 1) * 32 + i * 4 < len; i++) {
+                var at = (bi - 1) * 32 + i * 4;
+                out[at] = (acc[i] >>> 24) & 255; if (at + 1 < len) out[at + 1] = (acc[i] >>> 16) & 255;
+                if (at + 2 < len) out[at + 2] = (acc[i] >>> 8) & 255; if (at + 3 < len) out[at + 3] = acc[i] & 255;
+              }
+              bi++; needInit = true;
+            }
+            later(step, 0);
+          } catch (err) {
+            cleanup();
+            reject(err);
+          }
+        };
+        later(step, 0);
+      } catch (err) {
+        reject(err);
+      }
+    });
   }
   function subtleOf() {
     var c = root && root.crypto ? root.crypto : (typeof crypto !== 'undefined' ? crypto : null);
     return c && c.subtle && typeof c.subtle.deriveBits === 'function' ? c.subtle : null;
   }
   // The 32 key bytes from a password and the 17-byte settings. WebCrypto where the browser has it (well under a
-  // second); plain JavaScript otherwise (several seconds on a slow Chromebook). opts.noSubtle forces plain JavaScript.
+  // second); async-chunked plain JavaScript otherwise (keeps 4GB Chromebooks responsive). opts.noSubtle forces plain JS.
   function passwordBytes(password, kdf, opts) {
     if (!kdf || kdf.length !== 17 || kdf[0] !== KDF_PBKDF2_600K) return Promise.reject(new Error('Unknown password settings.'));
     var pw = st.utf8Encode(normalizePassword(password));
     var salt = st.concatBytes([st.utf8Encode(KDF_SALT_LABEL), kdf.subarray(1)]);
     var subtle = opts && opts.noSubtle ? null : subtleOf();
+    var done = function (res) { st.wipeBytes(pw); return res; };
     if (subtle) {
       return Promise.resolve().then(function () {
         return subtle.importKey('raw', pw, 'PBKDF2', false, ['deriveBits']);
       }).then(function (k) {
         return subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: salt, iterations: PBKDF2_ROUNDS }, k, 256);
-      }).then(function (bits) { return new Uint8Array(bits); }, function () { return pbkdf2Sha256Js(pw, salt, PBKDF2_ROUNDS, 32); });
+      }).then(function (bits) { return done(new Uint8Array(bits)); }, function () {
+        return pbkdf2Sha256JsAsync(pw, salt, PBKDF2_ROUNDS, 32, opts && opts.chunkSize).then(done, function (e) { st.wipeBytes(pw); throw e; });
+      });
     }
-    return new Promise(function (resolve, reject) {
-      var later = (root && typeof root.setTimeout === 'function') ? root.setTimeout.bind(root) : setTimeout;
-      later(function () { try { resolve(pbkdf2Sha256Js(pw, salt, PBKDF2_ROUNDS, 32)); } catch (e) { reject(e); } }, 0);
-    });
+    return pbkdf2Sha256JsAsync(pw, salt, PBKDF2_ROUNDS, 32, opts && opts.chunkSize).then(done, function (e) { st.wipeBytes(pw); throw e; });
   }
   function keyFromPasswordBytes(bytes, kdf) {
     var sk = new Uint8Array(bytes);
-    sk[0] &= 248; sk[31] &= 127; sk[31] |= 64;
-    var pk = st.x25519Public(sk);
-    var fp = st.fingerprintOf(pk);
-    return { fingerprint: fp, publicKey: st.PK2_PREFIX + st.toBase64Url(kdf) + '.' + st.toBase64Url(pk), secretKey: SK_PREFIX + st.toBase64Url(sk) };
+    try {
+      sk[0] &= 248; sk[31] &= 127; sk[31] |= 64;
+      var pk = st.x25519Public(sk);
+      var fp = st.fingerprintOf(pk);
+      return { fingerprint: fp, publicKey: st.PK2_PREFIX + st.toBase64Url(kdf) + '.' + st.toBase64Url(pk), secretKey: SK_PREFIX + st.toBase64Url(sk) };
+    } finally {
+      st.wipeBytes(sk);
+    }
   }
   // A lock-only key for a new file from the teacher's password. Resolves { publicKey, fingerprint, secretKey } (the
   // secret is for this page's memory only, never to be saved). opts.salt (16 bytes) is for tests.
@@ -1999,7 +2101,22 @@
     var kdf = new Uint8Array(17);
     kdf[0] = KDF_PBKDF2_600K;
     kdf.set(opts && opts.salt ? opts.salt : st.randomBytes(16), 1);
-    return passwordBytes(password, kdf, opts).then(function (bytes) { return keyFromPasswordBytes(bytes, kdf); });
+    return passwordBytes(password, kdf, opts).then(function (bytes) {
+      try { return keyFromPasswordBytes(bytes, kdf); } finally { st.wipeBytes(bytes); }
+    });
+  }
+  function clearKeyCache(cache) {
+    if (!cache || typeof cache !== 'object') return 0;
+    var keys = Object.keys(cache);
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i], entry = cache[k];
+      if (entry && typeof entry === 'object') {
+        if (entry.bytes) st.wipeBytes(entry.bytes);
+        if (entry.secretKey) entry.secretKey = '';
+      }
+      delete cache[k];
+    }
+    return keys.length;
   }
   // What a sealed code says about itself, without opening it.
   function peekSealed(qrCodeStr) {
@@ -2023,8 +2140,10 @@
     if (!peek.password) return Promise.resolve({ ok: false, reason: 'needs_key', expectedFingerprint: peek.fingerprint });
     if (!checkPassword(password).ok) return Promise.resolve({ ok: false, reason: 'wrong_password', expectedFingerprint: peek.fingerprint });
     var memo = cache && typeof cache === 'object' ? cache : {};
-    var slot = peek.kdfHex + '|' + normalizePassword(password);
-    var keyP = memo[slot] || (memo[slot] = passwordBytes(password, peek.kdf, opts).then(function (b) { return keyFromPasswordBytes(b, peek.kdf); }));
+    var slot = st.toHex(st.sha256(st.utf8Encode(peek.kdfHex + '|' + normalizePassword(password))));
+    var keyP = memo[slot] || (memo[slot] = passwordBytes(password, peek.kdf, opts).then(function (b) {
+      try { return keyFromPasswordBytes(b, peek.kdf); } finally { st.wipeBytes(b); }
+    }));
     return keyP.then(function (key) {
       if (key.fingerprint !== peek.fingerprint) return { ok: false, reason: 'wrong_password', expectedFingerprint: peek.fingerprint };
       return unsealResult(qrCodeStr, key.secretKey);
@@ -2072,6 +2191,8 @@
     normalizePassword: normalizePassword,
     checkPassword: checkPassword,
     pbkdf2Sha256Js: pbkdf2Sha256Js,
+    pbkdf2Sha256JsAsync: pbkdf2Sha256JsAsync,
+    clearKeyCache: clearKeyCache,
     keyFromPassword: keyFromPassword,
     peekSealed: peekSealed,
     unsealWithPassword: unsealWithPassword,

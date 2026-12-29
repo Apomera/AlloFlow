@@ -207,6 +207,9 @@ async function fetchWithTimeout(fetchImpl, url, init, timeoutMs, redirectOpts = 
     : null;
 
   for (let hop = 0; hop <= maxRedirects; hop += 1) {
+    if (typeof CmsAdapters.shouldVerifyDns === 'function' && CmsAdapters.shouldVerifyDns(fetchImpl, redirectOpts || {})) {
+      await CmsAdapters.resolveAndVerifyPublicHost(currentUrl, redirectOpts || {});
+    }
     const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
     const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
     if (timer && typeof timer.unref === 'function') timer.unref();
@@ -286,6 +289,8 @@ async function discoverSitePdfs(opts = {}) {
         allowedHosts: o.allowedHosts,
         sameOriginOnly,
         seedOrigin,
+        dnsLookup: o.dnsLookup,
+        verifyDns: o.verifyDns,
       });
       if (!res || !res.ok) continue;
       const body = await readBoundedResponseText(res, Number.isFinite(Number(o.maxResponseBytes)) ? Math.max(1024, Number(o.maxResponseBytes)) : MAX_FETCH_BODY_BYTES);
@@ -331,6 +336,8 @@ async function discoverSitePdfs(opts = {}) {
         allowedHosts: o.allowedHosts,
         sameOriginOnly,
         seedOrigin,
+        dnsLookup: o.dnsLookup,
+        verifyDns: o.verifyDns,
       });
       if (!res || !res.ok) continue;
       const ctype = String((res.headers && typeof res.headers.get === 'function' ? res.headers.get('content-type') : '') || '');
@@ -367,6 +374,8 @@ async function discoverSitePdfs(opts = {}) {
           allowedHosts: o.allowedHosts,
           sameOriginOnly,
           seedOrigin,
+          dnsLookup: o.dnsLookup,
+          verifyDns: o.verifyDns,
         });
         if (res && res.ok && res.headers && typeof res.headers.get === 'function') {
           const etag = res.headers.get('etag');

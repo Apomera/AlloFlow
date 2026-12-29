@@ -6130,6 +6130,16 @@
                       _codeRafId = 0;
                       return;
                     }
+                    if (typeof document !== 'undefined' && document.hidden) {
+                      _codeRafId = 0;
+                      var _resume2D = function() {
+                        if (!document.hidden && !_codeRafId && _codingMotion.drawFn && _codingMotion.canvas && _codingMotion.canvas.isConnected) {
+                          _codeRafId = requestAnimationFrame(_tick2D);
+                        }
+                      };
+                      document.addEventListener('visibilitychange', _resume2D, { once: true });
+                      return;
+                    }
                     _codingMotion.drawFn(ts);
                     _codeRafId = requestAnimationFrame(_tick2D);
                   };
@@ -7055,6 +7065,16 @@
                           var _tickRobot = function(ts) {
                             if (!_codingRobotMotion.drawFn || !_codingRobotMotion.canvas || !_codingRobotMotion.canvas.isConnected) {
                               _codeRobotRafId = 0;
+                              return;
+                            }
+                            if (typeof document !== 'undefined' && document.hidden) {
+                              _codeRobotRafId = 0;
+                              var _resumeRob = function() {
+                                if (!document.hidden && !_codeRobotRafId && _codingRobotMotion.drawFn && _codingRobotMotion.canvas && _codingRobotMotion.canvas.isConnected) {
+                                  _codeRobotRafId = requestAnimationFrame(_tickRobot);
+                                }
+                              };
+                              document.addEventListener('visibilitychange', _resumeRob, { once: true });
                               return;
                             }
                             _codingRobotMotion.drawFn(ts);

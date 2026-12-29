@@ -82,6 +82,94 @@
         'Solve for x: 2x + 5 = 17 | 4 | *6 | 11 | 12',
         'Explain the first inverse operation you would use to solve 4x - 3 = 13.'
       ].join('\n')
+    },
+    {
+      id: 'k2_heart_words',
+      label: 'Grades K–2 · Heart Words & Tricky Parts Quick Check',
+      title: 'K–2 Heart Words Quick Check',
+      text: [
+        'Which word is spelled correctly for the sound /sed/? | sed | *said | sayd | sade',
+        'In the Heart Word "from", which letter makes the unexpected /u/ sound? | f | r | *o | m',
+        'Which Heart Word completes the sentence: "___ went to the library together." | Thay | *They | The | Thae',
+        'Use the Heart Word "because" or "friend" in your own complete sentence.'
+      ].join('\n')
+    },
+    {
+      id: 'g25_context_vocab',
+      label: 'Grades 2–5 · Deep Vocabulary & Context Clues Exit Ticket',
+      title: 'Grades 2–5 Deep Vocabulary & Context Clues',
+      text: [
+        'Read: "Desert foxes adapt to intense heat by resting underground during the day." What does "adapt" mean? | *adjust to fit a new environment | ignore the weather | travel to a city | sleep all winter',
+        'Which is a NON-example of "camouflage"? | a green frog on a leaf | a white hare in snow | *a neon orange vest on a dark trail | a brown moth on tree bark',
+        'In "The fragile glass bowl cracked when it bumped the counter", which clue best explains "fragile"? | *cracked when it bumped | glass bowl | the counter | it was heavy',
+        'Write one real-life example AND one non-example for a vocabulary word from today’s reading.'
+      ].join('\n')
+    },
+    {
+      id: 'g25_comp_evidence',
+      label: 'Grades 2–5 · Main Idea, Evidence & RACE Exit Ticket',
+      title: 'Grades 2–5 Comprehension & Text Evidence Check',
+      text: [
+        'What is the strongest first step in a RACE written response? | Copy the entire passage | *Restate the question and answer clearly | Skip straight to a conclusion | List random vocabulary words',
+        'Which sentence starter best introduces text evidence? | I guess maybe | Everyone knows | *According to paragraph 2, | That reminds me of my dog',
+        'Why should a reader check "Look Back" evidence before finalizing an answer? | *To verify the claim directly against the passage | To finish faster without reading | To memorize page numbers | To change the topic',
+        'Write a 2–3 sentence RACE response stating the main idea of today’s passage and citing one detail.'
+      ].join('\n')
+    },
+    {
+      id: 'g38_sentence_combining',
+      label: 'Grades 3–8 · Sentence Combining & Syntax Quick Check',
+      title: 'Grades 3–8 Sentence Combining Quick Check',
+      text: [
+        'Which sentence best combines "The rain stopped." and "The trail dried quickly." to show cause and effect? | The rain stopped, but the trail dried quickly. | *Because the rain stopped, the trail dried quickly. | The rain stopped, or the trail dried quickly. | Although the rain stopped, the trail dried quickly.',
+        'Which conjunction shows a contrast between two ideas? | because | so | *although | and',
+        'Which sentence uses an appositive phrase correctly? | *Sea otters, skilled ocean divers, use stones as tools. | Sea otters skilled ocean divers use stones as tools. | Sea otters, skilled ocean divers use stones, as tools. | Sea otters skilled, ocean divers, use stones as tools.',
+        'Combine these two sentences into one clear academic sentence: "Solar panels capture sunlight." + "Schools lower their electricity costs."'
+      ].join('\n')
+    },
+    {
+      id: 'g312_cognates_bridge',
+      label: 'Grades 3–12 · Academic Cognates & False-Friend Watchout',
+      title: 'Grades 3–12 Bilingual Cognates & False Friends',
+      text: [
+        'Which English academic word is a true cognate of Spanish "observar" / French "observer"? | *observe | obstacle | obtain | obscure',
+        'Watch out for a false friend! Spanish "actualmente" means "currently", so what does English "actually" mean? | right now | *in fact / really | in the future | occasionally',
+        'Spanish "evidencia" and Portuguese "evidência" connect to English "evidence", meaning: | *facts or details that support a claim | a tall mountain | an electric wire | a musical rhythm',
+        'Pick one true academic cognate from today’s unit and write a sentence explaining how your home language helps you remember it.'
+      ].join('\n')
+    },
+    {
+      id: 'k2_sound_boxes',
+      label: 'Grades K–2 · Sound-Box Spelling & Phonics Patterns',
+      title: 'Grades K–2 Sound-Box Phonics Check',
+      text: [
+        'How many sounds (Elkonin sound boxes) do you hear in the word "ship" (/sh/ - /i/ - /p/)? | 2 sounds | *3 sounds | 4 sounds | 5 sounds',
+        'Which letter team makes one single vowel sound in "rain"? | *ai | r | n | rn',
+        'Change ONE sound in "chip" to make "chop". Which sound changed? | First sound | *Middle vowel sound | Last sound | Two sounds changed',
+        'Spell one word from today’s phonics pattern and draw a box around each sound spelling (example: [sh][i][p]).'
+      ].join('\n')
+    },
+    {
+      id: 'g25_fluency_prosody',
+      label: 'Grades 2–5 · Phrased Reading & Prosody Reflection',
+      title: 'Grades 2–5 Fluency & Prosody Check',
+      text: [
+        'Why do fluent readers pause lightly at a comma or a phrase scoop ("/")? | To read as fast as possible without stopping | *To group words into meaningful phrases so listeners understand | To skip tricky words | To whisper every sentence',
+        'When a sentence ends with an exclamation mark (!), a fluent reader should: | *Match their voice expression to the strong feeling | Read in a flat robot voice | Stop reading the passage | Ignore the punctuation',
+        'If you hit a long multisyllabic word while reading aloud, what is the best first step? | Guess from the first letter only | *Break it into prefixes, roots, or syllables and blend left to right | Skip the whole paragraph | Close the book',
+        'Write one sentence telling what improved between your Cold Read (Read 1) and Warm Read (Read 3) today.'
+      ].join('\n')
+    },
+    {
+      id: 'g35_opinion_oreo',
+      label: 'Grades 3–5 · Opinion Paragraph (OREO) & Transitions',
+      title: 'Grades 3–5 Opinion Writing (OREO) Check',
+      text: [
+        'In the OREO paragraph blueprint (Opinion, Reason, Example, Opinion restated), what comes right after your Reason? | A brand-new unrelated topic | *A specific Example or detail that proves your reason | Only one single word | A list of random numbers',
+        'Which transition best introduces a supporting example? | *For example, | However, | Goodbye, | Suddenly,',
+        'Which revision fixes a repetitive starter ("I think... I think... I think...")? | Adding more exclamation marks | *Starting the second sentence with a transition such as "In addition," or "For example," | Deleting all periods | Removing the reason',
+        'Write a 2-sentence mini-opinion using one transition word (such as "In my opinion," "Because," or "For example,").'
+      ].join('\n')
     }
   ];
 
@@ -573,6 +661,7 @@
     ) || 'Math diagram';
     var raw = '';
     if (typeof it.svg === 'string' && it.svg.trim()) raw = it.svg.trim();
+    else if (typeof it.visualSvg === 'string' && it.visualSvg.trim()) raw = it.visualSvg.trim();
     else if (typeof it.visual === 'string' && it.visual.trim()) raw = it.visual.trim();
     else if (it.visual && typeof it.visual === 'object') {
       raw = String(it.visual.svg || it.visual.uri || it.visual.dataUri || it.visual.src || '').trim();
@@ -667,10 +756,24 @@
       if (items.length >= 60) return invalid('Split the quiz into groups of up to 60 questions.');
       var parts = splitPreservingAbs(lines[i]);
       var prompt = parts[0];
+      var stdCode = '';
+      var stdLead = /^\s*\[STD:\s*([A-Za-z0-9._:-]{2,36})\]\s*/i.exec(prompt);
+      if (stdLead) {
+        stdCode = stdLead[1].trim();
+        prompt = prompt.slice(stdLead[0].length).trim();
+      } else {
+        var stdTrail = /\s*\[STD:\s*([A-Za-z0-9._:-]{2,36})\]\s*$/i.exec(prompt);
+        if (stdTrail) {
+          stdCode = stdTrail[1].trim();
+          prompt = prompt.slice(0, prompt.length - stdTrail[0].length).trim();
+        }
+      }
       if (!prompt) return invalid('Add a question before the choices.');
       if (prompt.length > 500) return invalid('Shorten the question to 500 characters or fewer.');
       if (parts.length === 1) {
-        items.push({ type: 'short', prompt: prompt, points: 1 });
+        var shortEntry = { type: 'short', prompt: prompt, points: 1 };
+        if (stdCode) shortEntry.standard = stdCode;
+        items.push(shortEntry);
         continue;
       }
       var rest = parts.slice(1);
@@ -687,7 +790,9 @@
           }
         }
         if (accepted.length) {
-          items.push({ type: 'numeric', prompt: prompt, correct: accepted[0], accepted: accepted, points: 1 });
+          var numEntry = { type: 'numeric', prompt: prompt, correct: accepted[0], accepted: accepted, points: 1 };
+          if (stdCode) numEntry.standard = stdCode;
+          items.push(numEntry);
           continue;
         }
       }
@@ -710,6 +815,7 @@
       if (options.length < 2) return invalid('Add a second choice or remove the | for a written response.');
       var entry = { type: 'mc', prompt: prompt, options: options, points: 1 };
       if (correct) entry.correct = correct;
+      if (stdCode) entry.standard = stdCode;
       items.push(entry);
     }
     return { items: items, error: '' };
@@ -1034,12 +1140,8 @@
     return checked.items;
   }
 
-  function buildQuizDocx(title, items, opts) {
+  function buildQuizDocxSpec(title, items, opts) {
     var o = opts || {};
-    var docxLib = o.docxLib || (root && root.AlloPacketDocx);
-    if (!docxLib || typeof docxLib.buildGeneralHandoutDocx !== 'function') {
-      return null;
-    }
     var rawList = quizItems(items);
     var safeTitle = cleanPipeText(title || 'Packets Quick Check', 120) || 'Packets Quick Check';
     var isFormB = o.shuffleChoices === true || String(o.formLabel || '').toLowerCase() === 'form b';
@@ -1075,24 +1177,59 @@
       }
       return rowObj;
     });
-    return docxLib.buildGeneralHandoutDocx({
-      title: displayTitle,
-      subtitle: (isFormB ? 'Form B (shuffled choices) · ' : '') + 'Offline Paper Backup · Zero AI · Code Names Only',
-      directions: 'Write your code name at the top. Mark the best choice or write your answer on the lines.',
-      homeLanguage: o.homeLang || '',
-      mathTypography: true,
-      answerKeyOn: true,
-      sections: [{
-        type: 'questions',
-        heading: 'Questions (' + qItems.length + ')',
-        items: qItems
-      }]
-    }, {
-      filename: slug + (isFormB ? '-form-b' : '') + '-quiz-and-key.docx',
-      homeLanguage: o.homeLang || '',
-      mathTypography: true,
-      answerKeyOn: true
-    });
+    return {
+      model: {
+        title: displayTitle,
+        subtitle: (isFormB ? 'Form B (shuffled choices) · ' : '') + 'Offline Paper Backup · Zero AI · Code Names Only',
+        directions: 'Write your code name at the top. Mark the best choice or write your answer on the lines.',
+        homeLanguage: o.homeLang || '',
+        mathTypography: true,
+        answerKeyOn: true,
+        sections: [{
+          type: 'questions',
+          heading: 'Questions (' + qItems.length + ')',
+          items: qItems
+        }]
+      },
+      opts: {
+        filename: slug + (isFormB ? '-form-b' : '') + '-quiz-and-key.docx',
+        homeLanguage: o.homeLang || '',
+        density: o.density || undefined,
+        mathTypography: true,
+        answerKeyOn: true,
+        win: o.win,
+        doc: o.doc,
+        rasterizer: o.rasterizer
+      }
+    };
+  }
+
+  function buildQuizDocx(title, items, opts) {
+    var o = opts || {};
+    var docxLib = o.docxLib || (root && root.AlloPacketDocx);
+    if (!docxLib || typeof docxLib.buildGeneralHandoutDocx !== 'function') {
+      return null;
+    }
+    var spec = buildQuizDocxSpec(title, items, o);
+    return docxLib.buildGeneralHandoutDocx(spec.model, spec.opts);
+  }
+
+  function buildQuizDocxAsync(title, items, opts) {
+    var o = opts || {};
+    var docxLib = o.docxLib || (root && root.AlloPacketDocx);
+    if (!docxLib || (typeof docxLib.buildGeneralHandoutDocxAsync !== 'function' && typeof docxLib.buildGeneralHandoutDocx !== 'function')) {
+      return Promise.resolve(null);
+    }
+    var spec;
+    try {
+      spec = buildQuizDocxSpec(title, items, o);
+    } catch (err) {
+      return Promise.reject(err);
+    }
+    if (typeof docxLib.buildGeneralHandoutDocxAsync === 'function') {
+      return docxLib.buildGeneralHandoutDocxAsync(spec.model, spec.opts);
+    }
+    return Promise.resolve(docxLib.buildGeneralHandoutDocx(spec.model, spec.opts));
   }
 
   function buildPrintableFormQuizHtml(title, items, opts) {
@@ -1144,6 +1281,7 @@
       return '<li class="q-item"><p class="q-prompt"><strong>' + (idx + 1) + '.</strong> ' + renderQuizPrintText(it.prompt) + '</p>' + visHtml + '<div class="line"></div><div class="line"></div></li>';
     }).join('\n');
 
+    var hasStandards = list.some(function (it) { return !!(it && it.standard); });
     var keyRows = list.map(function (it, idx) {
       var ansText = 'Teacher review (short answer)';
       if (it.type === 'mc' && Array.isArray(it.options)) {
@@ -1157,7 +1295,8 @@
       } else if (it.type === 'numeric' && it.correct) {
         ansText = formatNumericKeyDisplay(it);
       }
-      return '<tr><td class="num">' + (idx + 1) + '</td><td>' + renderQuizPrintText(it.prompt) + '</td><td><strong>' + renderQuizPrintText(ansText) + '</strong></td></tr>';
+      var stdTd = hasStandards ? ('<td>' + escHtml(it.standard || '—') + '</td>') : '';
+      return '<tr><td class="num">' + (idx + 1) + '</td>' + stdTd + '<td>' + renderQuizPrintText(it.prompt) + '</td><td><strong>' + renderQuizPrintText(ansText) + '</strong></td></tr>';
     }).join('\n');
 
     var paperImgSrc = hasVisual ? 'data:' : "'none'";
@@ -1185,7 +1324,7 @@
       (o.studentOnly ? '' : '<section class="key-page">\n' +
       '<h2>Teacher Answer Key — ' + escHtml(safeTitle) + '</h2>\n' +
       '<p class="meta">Generated ' + escHtml(isoDate) + ' · Give students every question page before this answer key. Keep all key pages for the teacher.</p>\n' +
-      '<table><thead><tr><th class="num">#</th><th>Question</th><th>Answer</th></tr></thead><tbody>\n' +
+      '<table><thead><tr><th class="num">#</th>' + (hasStandards ? '<th>Standard</th>' : '') + '<th>Question</th><th>Answer</th></tr></thead><tbody>\n' +
       keyRows + '\n</tbody></table>\n' +
       '</section>\n') +
       '</body>\n</html>\n';
@@ -1248,6 +1387,9 @@
           };
           if (it.mathKind && typeof it.mathKind === 'string') {
             row.mathKind = cleanPipeText(it.mathKind, 32).toLowerCase();
+          }
+          if (it.standard && typeof it.standard === 'string') {
+            row.standard = cleanPipeText(it.standard, 36);
           }
           if (rowType === 'mc' && Array.isArray(it.options) && it.options.length) {
             row.choices = it.options.slice();
@@ -1357,6 +1499,8 @@
       'var lastResult=null;',
       'var firstCorrect={};',
       'var itemDiags={};',
+      'var tabLeaves=0,hiddenMs=0,hiddenAt=0;',
+      'if(isCheck&&typeof document.addEventListener==="function"){document.addEventListener("visibilitychange",function(){if(tries>0)return;if(document.hidden){tabLeaves+=1;hiddenAt=Date.now();}else if(hiddenAt){hiddenMs+=Math.max(0,Date.now()-hiddenAt);hiddenAt=0;}});}',
       mrEmbedCode,
       useEmbeddedMr
         ? 'function renderQText(parent,txt){var s=String(txt==null?"":txt);if(MR&&MR.hasMathNotation(s)){parent.appendChild(MR.renderMathNodes(document,s,{lang:lesson.homeLang||(lesson.homeBanner&&lesson.homeBanner.code)||"en"}));}else{parent.appendChild(document.createTextNode(s));}}'
@@ -1564,18 +1708,19 @@
       '    if(val)doneN+=1;',
       '    if(!scored)manualN+=1;else if(ok){if(ft)firstN+=1;else retryN+=1;}else missN+=1;',
       '    var diagTag=itemDiags[idx]||((!ok&&val&&scored)?detectMathDiag(c.item.prompt,val,c.item.answer||""):"");',
-      '    var rItem={itemId:"exit_ticket-"+pad2(idx+1),activity:"exit_ticket",word:c.item.prompt,target:c.item.answer||"",responses:val?[val]:[],scored:scored,practice:!scored,correct:ok,firstTry:ft,tries:val?tries:0,done:!!val,ms:Math.round(durMs/Math.max(1,controls.length)),flag:ok?"":"review"};',
+      '    var rItem={itemId:"exit_ticket-"+pad2(idx+1),activity:"exit_ticket",word:c.item.prompt,target:c.item.answer||"",standard:c.item.standard||"",responses:val?[val]:[],scored:scored,practice:!scored,correct:ok,firstTry:ft,tries:val?tries:0,done:!!val,ms:Math.round(durMs/Math.max(1,controls.length)),flag:ok?"":"review"};',
       '    if(diagTag)rItem.supports=[diagTag];',
       '    rows.push(rItem);',
       '  });',
-      '  return {format:"alloflow-packet-result/1",sessionId:sid,lessonTitle:lesson.title||"Packets Quick Check",learner:code,endedAt:now,startedLocal:isoLocal(startedAt),finishedLocal:isoLocal(now),durationMs:durMs,packet:{id:lesson.lessonId||"exit-ticket",version:"1",mode:isCheck?"check":"practice",form:lesson.form||"offline-quiz"},summary:{items:controls.length,done:doneN,firstTry:firstN,afterRetry:retryN,missed:missN,practised:manualN},activityTitles:{exit_ticket:"Quick Check"},items:rows};',
+      '  var totalHiddenS=isCheck?Math.round((hiddenMs+(hiddenAt?Math.max(0,now-hiddenAt):0))/1000):0;',
+      '  return {format:"alloflow-packet-result/1",sessionId:sid,lessonTitle:lesson.title||"Packets Quick Check",learner:code,endedAt:now,startedLocal:isoLocal(startedAt),finishedLocal:isoLocal(now),durationMs:durMs,tabLeaves:isCheck?tabLeaves:0,hiddenS:totalHiddenS,packet:{id:lesson.lessonId||"exit-ticket",version:"1",mode:isCheck?"check":"practice",form:lesson.form||"offline-quiz"},summary:{items:controls.length,done:doneN,firstTry:firstN,afterRetry:retryN,missed:missN,practised:manualN},activityTitles:{exit_ticket:"Quick Check"},items:rows};',
       '}',
       'function buildCsv(r){',
       '  var p=r.packet,dur=Math.round(r.durationMs/1000);',
       '  var hdr=["format","session_id","packet_id","packet_version","form","mode","learner","started_local","finished_local","duration_s","item_n","item_id","activity","activity_title","scored","word","target","responses","correct","first_try","tries","time_ms","supports","flag"];',
       '  var rows=[hdr.join(",")];',
       '  r.items.forEach(function(it,idx){',
-      '    var supList=["offline_quiz"];if(lesson.readAloud)supList.push("read_aloud");if(Array.isArray(it.supports))it.supports.forEach(function(s){if(s)supList.push(s);});supList.push("csv_quote_v1");',
+      '    var supList=["offline_quiz"];if(lesson.readAloud)supList.push("read_aloud");if(it.standard)supList.push("std:"+it.standard);if(idx===0&&isCheck&&(r.tabLeaves>0||r.hiddenS>0)){supList.push("tab_leaves:"+r.tabLeaves);supList.push("hidden_s:"+r.hiddenS);}if(Array.isArray(it.supports))it.supports.forEach(function(s){if(s)supList.push(s);});supList.push("csv_quote_v1");',
       '    rows.push([r.format,r.sessionId,p.id,p.version,p.form,p.mode,r.learner,r.startedLocal,r.finishedLocal,dur,idx+1,it.itemId,it.activity,"Quick Check",it.scored?"1":"0",quizValue(it.word),quizValue(it.target),quizValue(it.responses[0]||""),it.correct?"1":"0",it.firstTry?"1":"0",it.tries,it.ms,supList.join(";"),it.flag].map(csvCell).join(","));',
       '  });',
       '  return {code:r.learner,csv:"\\ufeff"+rows.join("\\r\\n")+"\\r\\n"};',
@@ -1927,16 +2072,17 @@
 
   function formatItemsToPipeText(items) {
     return (Array.isArray(items) ? items : []).map(function (it) {
+      var prefix = it && it.standard ? ('[STD:' + it.standard + '] ') : '';
       if (it.type === 'mc') {
-        return [it.prompt].concat(it.options.map(function (choice) {
+        return [prefix + it.prompt].concat(it.options.map(function (choice) {
           return (choice === it.correct ? '*' : '') + choice;
         })).join(' | ');
       }
       if (it.type === 'numeric') {
         var acc = acceptedListOf(it);
-        if (acc.length) return it.prompt + ' | ' + acc.map(function (a) { return '=' + a; }).join(' | ');
+        if (acc.length) return prefix + it.prompt + ' | ' + acc.map(function (a) { return '=' + a; }).join(' | ');
       }
-      return it.prompt;
+      return prefix + it.prompt;
     }).join('\n');
   }
 
@@ -1959,6 +2105,7 @@
     for (var j = 0; j < input.length; j++) {
       var a = input[j], b = parsed.items[j];
       if (a.type !== b.type || a.prompt !== b.prompt || (a.correct || '') !== (b.correct || '') ||
+          (a.standard || '') !== (b.standard || '') ||
           JSON.stringify(a.options || []) !== JSON.stringify(b.options || [])) return fail(j);
       if (a.type === 'numeric') {
         if (a.mathKind) b.mathKind = a.mathKind;
@@ -1969,6 +2116,11 @@
       if (a.visualUri && !b.visualUri) b.visualUri = a.visualUri;
       if (a.visualAlt && !b.visualAlt) b.visualAlt = a.visualAlt;
       if (a.visualSvg && !b.visualSvg) b.visualSvg = a.visualSvg;
+      if (a.svg && !b.svg) b.svg = a.svg;
+      if (a.visual && !b.visual) b.visual = a.visual;
+      if (a.imageUri && !b.imageUri) b.imageUri = a.imageUri;
+      if (a.imageAlt && !b.imageAlt) b.imageAlt = a.imageAlt;
+      if (a.svgAlt && !b.svgAlt) b.svgAlt = a.svgAlt;
     }
     return parsed;
   }
@@ -2204,7 +2356,7 @@
         for (var k = 0; k < maxOpts; k++) row.push('');
         if (it.type === 'numeric' && it.correct) {
           var accCsv = acceptedListOf(it);
-          ansCell = accCsv.join(' ; ');
+          ansCell = '=' + accCsv.join(' ; ');
         }
       }
       row.push(ansCell, '2');
@@ -2659,12 +2811,17 @@
         var items = parseFormLines($('qe-items').value);
         if (!items.length) { $('qe-status').textContent = readFormLines($('qe-items').value).error || 'Enter at least one question above first.'; return; }
         var o = getDraftOpts();
-        var docxRes = buildQuizDocx(o.title, items, o);
-        if (!docxRes || !win.AlloPacketDocx || !win.AlloPacketDocx.downloadDocx(docxRes, win, doc)) {
-          $('qe-status').textContent = 'Word (.docx) export is unavailable in this browser.';
-          return;
-        }
-        $('qe-status').textContent = 'Download requested for ' + docxRes.filename + ' (editable Word quiz + detached teacher answer key).';
+        o.win = win;
+        o.doc = doc;
+        Promise.resolve(buildQuizDocxAsync(o.title, items, o)).then(function (docxRes) {
+          if (!docxRes || !win.AlloPacketDocx || !win.AlloPacketDocx.downloadDocx(docxRes, win, doc)) {
+            $('qe-status').textContent = 'Word (.docx) export is unavailable in this browser.';
+            return;
+          }
+          $('qe-status').textContent = 'Download requested for ' + docxRes.filename + ' (editable Word quiz + detached teacher answer key).';
+        }, function () {
+          $('qe-status').textContent = 'Word (.docx) export could not finish in this browser.';
+        });
       });
     }
 
@@ -2891,6 +3048,7 @@
     parseQuizDraftFile: parseQuizDraftFile,
     resolveQrPublicKeyAsync: resolveQrPublicKeyAsync,
     buildQuizDocx: buildQuizDocx,
+    buildQuizDocxAsync: buildQuizDocxAsync,
     buildQuizClassroomZip: buildQuizClassroomZip,
     parseRosterCodeList: parseRosterCodeList,
     checkRosterCodes: checkRosterCodes,

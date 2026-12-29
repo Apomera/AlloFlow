@@ -157,8 +157,8 @@ describe('W5-2. packets_math_models.js 6 secondary SVG models & printable mats (
   const modelsFactory = require('../packets_math_models.js');
   const models = modelsFactory();
 
-  it('registers all 16 model kinds (preserving 10 existing + 6 new secondary models) with interactive SVG, font-size >= 11, firstMove, and blank printable matPage', () => {
-    expect(models.kinds).toHaveLength(16);
+  it('registers all 25 model kinds (preserving 10 existing + 6 secondary + 6 Wave 16A + 3 Wave 17A HS visual models) with interactive SVG, font-size >= 11, firstMove, and blank printable matPage', () => {
+    expect(models.kinds).toHaveLength(25);
     expect(models.secondaryKinds).toEqual(expect.arrayContaining(['coordinate', 'inequality', 'chips', 'distributive', 'data_plot', 'pythagorean']));
 
     const specs = [
@@ -306,7 +306,8 @@ describe('W5-3. Bilingual spokenOps, Teach Studio Core, DI Audio Refresher & 8 M
         if (nextBtn && !nextBtn.hidden) nextBtn.click();
         if (revBtn && !revBtn.hidden) revBtn.click();
       }
-      expect(d.querySelector('.am-math[role="text"]'), htmlFile + ' pure-DOM am-math').toBeTruthy();
+      expect(d.querySelector('.am-math[dir="ltr"] .sr-only'), htmlFile + ' pure-DOM am-math').toBeTruthy();
+      expect(d.querySelector('.am-math[role="text"]'), htmlFile + ' no invalid role=text').toBeNull();
       if (fracInput) {
         expect(d.querySelector('.am-frac'), htmlFile + ' stacked .am-frac').toBeTruthy();
       }
@@ -360,7 +361,8 @@ describe('W5-3. Bilingual spokenOps, Teach Studio Core, DI Audio Refresher & 8 M
       }
       d.getElementById(code + '-start').click();
       if (code !== 'fr') {
-        expect(d.querySelector('.am-math[role="text"]'), htmlFile + ' pure-DOM am-math').toBeTruthy();
+        expect(d.querySelector('.am-math[dir="ltr"] .sr-only'), htmlFile + ' pure-DOM am-math').toBeTruthy();
+      expect(d.querySelector('.am-math[role="text"]'), htmlFile + ' no invalid role=text').toBeNull();
       } else {
         const pairDisp = d.getElementById('fr-pair-display');
         expect(pairDisp && pairDisp.getAttribute('aria-label')).toBeTruthy();
@@ -442,7 +444,7 @@ describe('W5-4. 14-language Check Directions injection, 5-min preset, dynamic sp
     const checkPageHtml = read('packets-check.html');
     expect(checkPageHtml).toContain('packets-math-placement.html');
     expect(checkPageHtml).toContain('packets-math-secondary.html');
-    expect(checkPageHtml).toContain('about 4.2 MB.');
+    expect(checkPageHtml).toContain('about 4.3 MB.');
 
     // Extended-fact diagnostics & dynamic spokenOps in word_sounds_take_home_loader.js
     const loaderSrc = read('word_sounds_take_home_loader.js');

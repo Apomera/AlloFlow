@@ -1235,7 +1235,18 @@
       problemsInput: $('pv-problems'),
       problemJoin: '\n',
       langSelect: langSel,
-      quickCheckbox: $('pv-quick-check')
+      quickCheckbox: $('pv-quick-check'),
+      statusEl: $('pv-setup-status'),
+      setupHost: $('pv-setup'),
+      doneHost: $('pv-done'),
+      validateProblems: function (txt) {
+        var list = parsePlaceValueLines(txt);
+        return { ok: list.length > 0, count: list.length };
+      },
+      onApplied: function (parsed) {
+        if (parsed && parsed.problemsApplied) activeTitle = 'Carried Place-Value Problems';
+        updateProblemsHint();
+      }
     });
     firmUpCtrl = CORE.wireFirmUpControls({
       doc: doc,
@@ -1324,6 +1335,9 @@
       if ($('pv-bilingual-gloss')) CORE.renderStudioBilingualGlossary(doc, $('pv-bilingual-gloss'), 'pv', code, win.AlloPacketStationBilingual);
     }
 
+    var SHELL = (win && win.AlloPacketTeachStudioShell) || (typeof AlloPacketTeachStudioShell !== 'undefined' ? AlloPacketTeachStudioShell : null);
+    var shellRecovery = null;
+    var visualShield = null;
     function renderLive() {
       if (!session) return;
       if (session.done()) { finishSession(); return; }
@@ -1331,6 +1345,8 @@
       var prob = item.entry;
       var ph = session.phase();
       var rev = session.revealed();
+      if (shellRecovery) shellRecovery.save({ prefix: 'pv', title: activeTitle, preset: $('pv-preset') ? $('pv-preset').value : '', itemsText: $('pv-problems') ? $('pv-problems').value : '', index: typeof session.index === 'function' ? session.index() : 0, total: typeof session.total === 'function' ? session.total() : (typeof session.queue === 'function' ? session.queue().length : 0), phase: ph });
+      if (visualShield) visualShield.sync({ inCheckPhase: ph === 'check', revealed: rev, hintShown: typeof session.hintShown === 'function' ? session.hintShown() : false });
       var independent = ph === 'check' && !rev && !session.hintShown();
       var showTrade = session.tradeShown();
       var isMulti = session.learners().length > 1;
@@ -1440,6 +1456,7 @@
 
     function finishSession() {
       stopWaitTimer();
+      if (shellRecovery) shellRecovery.clear();
       doc.body.classList.remove('pv-board-mode');
       if ($('pv-board-toggle')) $('pv-board-toggle').setAttribute('aria-pressed', 'false');
       lastSummary = session.summary();
@@ -1777,28 +1794,21 @@
       });
     }
 
-    doc.addEventListener('keydown', function (ev) {
-      if ($('pv-live').hidden || !session) return;
-      if (ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
-      var tgt = ev.target;
-      var tag = tgt && tgt.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
-      var k = String(ev.key || '').toLowerCase();
-      var ph = session.phase();
-      if (k === 'escape' && doc.body.classList.contains('pv-board-mode')) { ev.preventDefault(); CORE.wireBoardEscapeFocus(doc, { toggleId: 'pv-board-toggle' }); return; }
-      if (CORE.isSingleKeyDisabled(doc)) return;
-      if (k === 'a' && $('pv-text-size')) { ev.preventDefault(); $('pv-text-size').click(); return; }
-      if (k === 'b') { ev.preventDefault(); $('pv-board-toggle').click(); return; }
-      if (k === 'z' && session.canUndo()) { ev.preventDefault(); if (session.undo()) { resetGroupMarks(); renderLive(); } return; }
-      if (k === 'v' && (ph === 'model' || ph === 'check')) { ev.preventDefault(); $('pv-toggle-trade').click(); return; }
-      if (k === ' ' || k === 'enter') {
-        if (tgt && typeof tgt.closest === 'function' && tgt.closest('button,a[href],summary,[role="button"],[role="tab"],[role="link"]')) return;
-        if (ph === 'expand' || ph === 'model' || ph === 'fix') { ev.preventDefault(); azStep1Active = false; session.advancePhase(); resetGroupMarks(); renderLive(); }
-      } else if (k === 'r' && ph === 'check' && !session.revealed()) {
-        ev.preventDefault(); azStep1Active = false; session.reveal(); renderLive();
-      } else if ((k === 'g' || k === 'n') && ph === 'check') {
-        ev.preventDefault();
-        if (CORE.handleGroupMarkShortcut(session, pendingGroupMarks, k)) { azStep1Active = false; resetGroupMarks(); renderLive(); }
+    CORE.wireStudioShortcuts(doc, {
+      prefix: 'pv',
+      checkPhase: 'check',
+      advancePhases: ['expand', 'model', 'fix'],
+      getSession: function () { return session; },
+      getPendingMarks: function () { return pendingGroupMarks; },
+      renderLive: renderLive,
+      onAfterUndo: function () { resetGroupMarks(); renderLive(); },
+      onAdvance: function () { azStep1Active = false; session.advancePhase(); resetGroupMarks(); renderLive(); },
+      onReveal: function () { azStep1Active = false; session.reveal(); renderLive(); },
+      onMarked: function () { azStep1Active = false; resetGroupMarks(); renderLive(); },
+      onKey: function (k, ph, ev) {
+        if (k === 'v' && ph === 'check' && session && !session.revealed() && visualShield && visualShield.isHidden()) { ev.preventDefault(); visualShield.toggle(); return true; }
+        if (k === 'v' && (ph === 'model' || ph === 'check')) { ev.preventDefault(); $('pv-toggle-trade').click(); return true; }
+        return false;
       }
     });
 
@@ -1836,6 +1846,20 @@
       downloadBlob(doc, win, name, JSON.stringify(firmUpStore, null, 2) + '\n', 'application/json;charset=utf-8');
       $('pv-done-status').textContent = 'Saved ' + name + ' (' + activeFirmUpEntries(firmUpStore).length + ' active firm-up problems).';
     });
+    if (SHELL) {
+      shellRecovery = SHELL.createSessionRecovery('alloflow-teach-recovery/pv', {
+        doc: doc,
+        hostEl: $('pv-setup'),
+        restore: function (snap) {
+          if (snap.preset && $('pv-preset')) $('pv-preset').value = snap.preset;
+          if (snap.itemsText && $('pv-problems')) $('pv-problems').value = snap.itemsText;
+          if ($('pv-start')) $('pv-start').click();
+        }
+      });
+      shellRecovery.mountPrompt($('pv-setup'), doc);
+      SHELL.wireCopyRecapButton(doc, 'pv-copy-summary', function () { return lastSummary ? SHELL.buildDefaultRecapText(lastSummary, { title: activeTitle + ' — Recap', date: todayIso() }) : ''; }, 'pv-done-status');
+      visualShield = SHELL.wireAntiSpoilerVisualShield(doc, { prefix: 'pv', visualElId: 'pv-visual', isCheckPhase: function () { return !!(session && session.phase() === 'check'); }, isRevealed: function () { return !!(session && session.revealed()); }, onToggle: function () { if (session && !(typeof session.isDone === 'function' ? session.isDone() : session.done())) renderLive(); } });
+    }
   }
 
   function buildLessonBlockHandoffHref(learners) { return CORE.buildLessonBlockHandoffHref("place_value_regroup_20", learners); }

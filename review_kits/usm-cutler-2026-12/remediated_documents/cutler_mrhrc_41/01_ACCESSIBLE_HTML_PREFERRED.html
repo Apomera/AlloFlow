@@ -1,87 +1,520 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Provision of Hospice Services by Critical Access Hospitals: Strengths and Challenges</title>
-<style>
-  *, *::before, *::after { box-sizing: border-box; }
-  html, body { max-width: 100%; overflow-x: hidden; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 58rem; padding: 1.5rem 1rem 3rem; line-height: 1.6; overflow-wrap: break-word; word-wrap: break-word; }
-  a { color: #1e3a8a; text-underline-offset: 2px; }
-  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #ffffff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
-  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
-  .doc-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.4rem; }
-  .kicker { font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
-  h1 { font-size: 1.58rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.45rem; }
-  h2 { font-size: 1.2rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.2rem; margin-top: 1.8rem; }
-  h3 { font-size: 1.02rem; color: #1e3a8a; margin-top: 1.2rem; margin-bottom: 0.4rem; }
-  .meta { font-size: 0.9rem; color: #334155; margin: 0.25rem 0; }
-  .toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 0.9rem 1.15rem; margin-bottom: 1.4rem; font-size: 0.9rem; }
-  .toc h2 { margin: 0 0 0.45rem; border: 0; font-size: 1rem; }
-  .toc li { margin-bottom: 0.36rem; }
-  .callout { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0f766e; border-radius: 6px; padding: 0.85rem 1rem; margin: 1rem 0; }
-  .table-wrap { width: 100%; max-width: 100%; overflow-x: auto; margin: 1rem 0; -webkit-overflow-scrolling: touch; }
-  .table-wrap:focus { outline: 2px solid #1e3a8a; outline-offset: 2px; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-  caption { text-align: left; font-size: 0.88rem; color: #0b2545; font-weight: 700; margin-bottom: 0.4rem; }
-  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
-  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
-  tbody tr:nth-child(even) { background: #f8fafc; }
-  footer { margin-top: 2rem; padding-top: 0.85rem; border-top: 1px solid #cbd5e1; font-size: 0.84rem; color: #475569; }
-  @media print {
-    html, body { overflow: visible; }
-    body { padding: 0; margin: 0; max-width: none; font-size: 9pt; }
-    .skip-link { display: none; }
-    .table-wrap { overflow: visible; }
-    table { font-size: 8pt; }
-    tr { page-break-inside: avoid; }
-  }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; connect-src 'none'; form-action 'none'; object-src 'none';">
+  <title>Provision of Hospice Services by Critical Access Hospitals: Strengths and Challenges</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { max-width: 100%; overflow-x: hidden; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 58rem; padding: 1.5rem 1.25rem 3rem; line-height: 1.65; overflow-wrap: break-word; word-wrap: break-word; }
+    a { color: #1e3a8a; text-underline-offset: 2px; }
+    a:focus-visible, [tabindex]:focus-visible { outline: 3px solid #0b2545; outline-offset: 2px; }
+    nav.skip-nav { margin: 0; padding: 0; }
+    .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #ffffff; padding: 10px 14px; font-weight: 700; text-decoration: none; border-radius: 4px; }
+    .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+    .doc-header { border-bottom: 3px solid #103947; padding-bottom: 1rem; margin-bottom: 1.4rem; }
+    .kicker { font-size: 0.85rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+    h1 { font-size: 1.7rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.6rem; }
+    .doc-meta, .doc-authors { font-size: 0.94rem; color: #334155; margin: 0.25rem 0; }
+    nav.toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #103947; border-radius: 6px; padding: 0.9rem 1.15rem; margin: 1.25rem 0 1.6rem; }
+    nav.toc h2 { margin: 0 0 0.5rem; font-size: 1.05rem; color: #0b2545; border: none; padding: 0; }
+    nav.toc ol { margin: 0; padding-left: 1.35rem; columns: 2; column-gap: 2rem; }
+    nav.toc li { margin: 0.25rem 0; break-inside: avoid; }
+    @media (max-width: 40rem) { nav.toc ol { columns: 1; } }
+    main h2 { font-size: 1.32rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin: 1.85rem 0 0.7rem; }
+    main h3 { font-size: 1.1rem; color: #103947; margin: 1.35rem 0 0.5rem; }
+    p { margin: 0.65rem 0; }
+    ul { margin: 0.65rem 0; padding-left: 1.45rem; }
+    li { margin: 0.35rem 0; }
+    .table-wrap { margin: 1.25rem 0; max-width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    caption { text-align: left; font-weight: 700; color: #0b2545; margin-bottom: 0.45rem; font-size: 0.98rem; }
+    th, td { border: 1px solid #94a3b8; padding: 0.5rem 0.6rem; text-align: left; vertical-align: top; }
+    thead th { background: #f1f5f9; color: #0b2545; font-weight: 700; }
+    tbody th { background: #f8fafc; font-weight: 600; color: #111827; }
+    .table-note { font-size: 0.88rem; color: #334155; margin-top: 0.35rem; }
+    footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid #cbd5e1; font-size: 0.88rem; color: #334155; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+    @media (forced-colors: active) { a:focus-visible, [tabindex]:focus-visible { outline: 3px solid Highlight !important; } table, th, td, nav.toc { border-color: CanvasText; } }
+    @media print { @page { margin: 0.65in; } nav.skip-nav { display: none; } body { max-width: none; padding: 0; font-size: 10.5pt; } h1, h2, h3, caption { break-after: avoid; } tr { break-inside: avoid; } }
+  </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
-<header class="doc-header">
-  <p class="kicker">University of Southern Maine &middot; Catherine Cutler Institute / MRHRC &amp; Flex Monitoring Team &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
-  <h1>Provision of Hospice Services by Critical Access Hospitals: Strengths and Challenges</h1>
-  <p class="meta">By Robert Barclay, MPH, Megan Lahr, MPH, Hannah MacDougall, PhD, and Abigail Wenninger, MPH (Flex Monitoring Team: UMN, UNC, USM; October 2023; 10 Pages)</p>
-  <p class="meta"><strong>Original Source:</strong> <a href="https://www.flexmonitoring.org/sites/flexmonitoring.umn.edu/files/media/Provision_of_hospice_services_by_CAHs_2025.pdf">Flex Monitoring Team Brief: Provision of Hospice Services by Critical Access Hospitals (PDF)</a></p>
-</header>
-<nav class="toc" aria-label="Table of contents">
-  <h2>Contents</h2>
-  <ol>
-    <li><a href="#sec-key">1. Purpose, Medicare Hospice Benefit Context, and Key Findings</a></li>
-    <li><a href="#sec-qual">2. Qualitative Strengths and Barriers Reported by Interviewed CAHs</a></li>
-  </ol>
-</nav>
-<main id="main-content">
-  <section id="sec-key" aria-labelledby="h-sec-key">
-    <h2 id="h-sec-key">1. Purpose, Medicare Hospice Benefit Context, and Key Findings</h2>
-    <p>While hospice utilization has grown nationwide, rural residents remain less likely to enroll than urban residents amid a decline in rural hospice providers. Under the Medicare Hospice Benefit (MHB), flat per diem rates across four levels of care (Routine Home Care [~98% of days], Continuous Home Care, Inpatient Respite Care, and General Inpatient Care) do not adjust for long rural travel distances. Analyzing 2021 AHA Annual Survey responses (929 of 1,353 CAHs) alongside qualitative interviews with seven CAHs, this brief examines CAH hospice provision.</p>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table 1: Characteristics of CAHs providing hospice services">
+  <nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
+  <header class="doc-header">
+    <p class="kicker">Maine Rural Health Research Center · Flex Monitoring Team Policy Brief</p>
+    <h1>Provision of Hospice Services by Critical Access Hospitals: Strengths and Challenges</h1>
+    <p class="doc-authors"><strong>Authors:</strong> Robert Barclay, MPH, Megan Lahr, MPH, Hannah Macdougall, PHD, Abigail Wenninger, MPH</p>
+    <p class="doc-meta">Flex Monitoring Team (University of Minnesota, University of North Carolina at Chapel Hill, University of Southern Maine) · OCTOBER 2023 · 10 pages · Full Verbatim Accessible Edition</p>
+  </header>
+  <nav id="doc-toc" class="toc" aria-label="Document outline">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#key-findings">Key Findings</a></li>
+      <li><a href="#purpose">Purpose</a></li>
+      <li><a href="#background">Background</a></li>
+      <li><a href="#approach">Approach</a></li>
+      <li><a href="#results">Results</a></li>
+      <li><a href="#discussion">Discussion</a></li>
+      <li><a href="#conclusion">Conclusion</a></li>
+      <li><a href="#references">References</a></li>
+    </ol>
+  </nav>
+  <main id="main-content">
+    <h2 id="key-findings">Key Findings</h2>
+    <ul>
+      <li>Of the 929 Critical Access Hospitals (CAHs) responding to the 2021 American Hospital Association annual survey, 60% (562 CAHs) reported that they provide hospice services.</li>
+      <li>Seven CAHs were interviewed and shared common barriers to providing hospice care, which included low hospice benefit reimbursement rates that do not account for added costs in a rural setting, in addition to challenging community demographics and a shortage of at-home caregivers to assist with end-of-life care.</li>
+      <li>Strengths of providing hospice care in a CAH include familiarity with patients and the community, in addition to the ability to provide personalized, one-on-one care.</li>
+    </ul>
+    <h2 id="purpose">Purpose</h2>
+    <h3>Critical Access Hospitals (CAHs) play an integral role in</h3>
+    <p>rural communities, serving families from birth through end-of-life and across generations.1 Previous work has described rural-urban differences in access to hospice services; however, little is known about the state of hospice provision in CAHs and about the types of CAHs that are currently providing hospice services. This policy brief describes the characteristics of CAHs that report providing hospice services and describes findings from qualitative interviews with seven CAHs who report providing hospice care. Topics discussed in these interviews included details on how CAHs pro-vide hospice services, the unique advantages CAHs may have when providing end-of-life care, and what CAH-specific barriers exist in providing such care.</p>
+    <h2 id="background">Background</h2>
+    <h3>Over the past two decades, there has been a substantial</h3>
+    <p>increase in the number of hospice facilities operating in the U.S., and hospice use has become increasingly common among Medicare beneficiaries.1 However, rural-urban differences exist in access to and utilization of hospice care.2–5 While the proportion of rural Ameri-cans deciding to enroll in hospice remains lower than that of their urban counterparts, overall rates of hospice use have increased over the years. This trend has led to a greater need for hospice services, particularly in rural communities which have seen a decrease in the number of hospice providers in operation.6,7</p>
+    <p>For a Medicare beneficiary to receive hospice care, the Medicare Hospice Benefit (MHB) requires a physician’s certification that the patient has a life expectancy of six months or less. The MHB covers four levels of hospice care, each covered under a different per diem rate. Routine home care (RHC) is the most common level, representing approximately 98% of all hospice days and is provided in the patient’s residence. Continuous home care (CHC), which is intended to address symptoms or complications on a short-term basis, also occurs in the home and involves at least eight hours of nursing care per day. A patient receiving inpatient respite care (IRC) can be moved to a hospital or other medical facility for up to five days to provide respite for the patient’s family and caregivers.</p>
+    <p>Finally, general in-patient care (GIC) is provided in a facility for patients whose symptoms cannot be addressed in any other setting.8 A CAH can provide any of the four levels of hospice care covered under the MHB itself, or the CAH can work with a partner providing hospice care and serve as the location in which the patient receives GIC.</p>
+    <h3>There are significant rural-specific barriers that may</h3>
+    <p>make it more difficult for a CAH to operate a hospice program.2 Reimbursement under the four levels of the MHB, each of which cover all aspects of hospice care at a flat rate, does not consider rural-specific expenses such as longer travel distances through remote areas. This results in a lower effective reimbursement rate for rural hospice providers, though some studies have shown that the total average cost per day may be lower in a rural setting.1,9 Other previously documented challenges facing rural hospice agencies include staffing shortages, higher demand due to a disproportionately aged population, and low hospital inpatient volumes that lead to decreased financial stability.2,7 While there is previous literature describing the availability of hospice in rural communities and the characteristics of the communities with Medicarecertified hospice providers,5,10–12 there is limited research describing the characteristics of CAHs pro-viding hospice services and exploring how hospice care is provided in a CAH context.</p>
+    <h3>Providing hospice services as a CAH can be challeng-</h3>
+    <p>ing, and at the same time, distinct advantages also exist for a CAH providing hospice services. This study aims to identify common characteristics of CAHs providing hospice services, to explore the processes by which CAHs provide hospice care, and to investigate the strengths and challenges of providing such care in communities served by CAHs.</p>
+    <h2 id="approach">Approach</h2>
+    <h3>Data Analysis</h3>
+    <p>Data for this policy brief were primarily sourced from the 2021 American Hospital Association (AHA) annual survey. Of the 1,353 total facilities designated as CAHs as of December 31, 2021, 929 responded to the 2021 AHA survey. In the AHA survey, hospitals were provided a list of hospital services and instructed to indicate how each service was provided “as of the last day of the reporting period.” Respondents were asked to indicate whether these services were provided by their hospital, their health system, or through a joint venture with another health care provider and were in-structed to select all options that applied at their facility. For the primary variable in this analysis, hospitals that selected at least one of the affirmative responses for hospice services were coded as providing hospice.</p>
+    <p>Additional variables from the 2021 AHA survey were also considered in this analysis, including those in-dicating health system membership (hospitals with a health system on record with the AHA), type of hospital ownership/governance, geographic region, and other relevant services reported, such as palliative care, home health, and assisted living. Finally, a variable indicating the number of acute care beds in each CAH was included, from a public dataset maintained by the Flex Monitoring Team (FMT).13 Summary statistics were produced using SAS software.</p>
+    <h3>Interviews</h3>
+    <h3>In addition to the secondary analysis of AHA survey</h3>
+    <p>data, qualitative interviews were conducted between March and May 2023 with CAHs that provide hospice in their communities. From the 562 CAHs reporting a hospice program in the 2021 AHA survey, a random sample of 22 was selected across the categories of hospital-operated and system-operated hospice services as well as across the four census regions to include CAHs located throughout the U.S. Of these 22 CAHs, representatives from seven completed an interview with the FMT.</p>
+    <h3>The interviews included questions regarding how and</h3>
+    <p>in which settings CAHs most often provide hospice care, their hospital’s collaboration with partners in providing hospice care, and strengths of and barriers to providing hospice in a rural community. To identify key themes, the seven interviews were analyzed inductively by two individuals on the research team using Dedoose software.</p>
+    <h2 id="results">Results</h2>
+    <h3>Data Analysis</h3>
+    <p>Table 1 summarizes the characteristics of all respondents to the 2021 AHA survey who reported a hospice program, comparing CAHs to all other non-CAH survey respondents. Overall, CAHs are less likely to provide hospice than their non-CAH counterparts (57% vs. 80%). CAHs providing hospice are more likely to be located in the Midwest than in any other region. Non-CAHs providing hospice are more likely to be in the South. Finally, CAHs providing hospice care are much less likely to provide palliative care (48%) as well as home health (67%) than non-CAHs with hospice (85% and 80%, respectively).</p>
+    <h3>Overall, 60% (n=562) of CAHs responding to the 2021</h3>
+    <p>AHA survey reported providing a hospice program. Table 2 summarizes the characteristics of all CAH respondents to the 2021 AHA survey, comparing those with a hospice program to those without. CAHs providing hospice services are more likely than CAHs without hospice to be affiliated with a health system (57% vs. 43%), provide palliative care services (48% vs. 16%), and provide home health services (67% vs. 19%). A majority of CAHs providing hospice (56%) are located in the Midwest. The majority (73%) of all CAHs responding to the 2021 AHA survey have 25 acute care beds, and a similar proportion (75%) of CAHs reporting a hospice program have 25 acute care beds; however, there is still a wide range of number of acute care beds among CAHs with a hospice program (3-24).</p>
+    <div class="table-wrap">
       <table>
-        <caption>Table 1. Characteristics of CAHs Providing vs. Not Providing Hospice Services (2021 AHA Survey)</caption>
-        <thead><tr><th scope="col">Characteristic</th><th scope="col">CAHs with Hospice (n = 562; 60%)</th><th scope="col">Comparison Group</th></tr></thead>
+        <caption>TABLE 1: Characteristics of 2021 AHA Annual Survey Respondents Reporting a Hospice Program, by CAH Status</caption>
+        <thead>
+          <tr>
+            <th scope="col">Characteristic</th>
+            <th scope="col">Total</th>
+            <th scope="col">Hospital Designation Non-CAH</th>
+            <th scope="col">CAH</th>
+          </tr>
+        </thead>
         <tbody>
-        <tr><th scope="row">Health System Affiliation</th><td>57% affiliated</td><td>43% among CAHs without hospice (80% among non-CAHs with hospice)</td></tr>
-        <tr><th scope="row">Palliative Care Services</th><td>48%</td><td>16% among CAHs without hospice (85% among non-CAHs with hospice)</td></tr>
-        <tr><th scope="row">Home Health Services</th><td>67%</td><td>19% among CAHs without hospice (80% among non-CAHs with hospice)</td></tr>
-        <tr><th scope="row">Geographic Concentration</th><td>56% located in the Midwest</td><td>Non-CAHs with hospice are most commonly in the South</td></tr>
-        <tr><th scope="row">Bed Size</th><td>75% operate 25 acute care beds (range 3 to 24 for remainder)</td><td>73% of all responding CAHs have 25 beds</td></tr>
+          <tr>
+            <th scope="row">—</th>
+            <td>(n=2,638)</td>
+            <td>(n=2,076)</td>
+            <td>(n=562)</td>
+          </tr>
+          <tr>
+            <th scope="row">System member</th>
+            <td>1,976 (75%)</td>
+            <td>1,658 (80%)</td>
+            <td>318 (57%)</td>
+          </tr>
+          <tr>
+            <th scope="row">Regions</th>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Northeast</th>
+            <td>411 (16%)</td>
+            <td>363 (18%)</td>
+            <td>48 (9%)</td>
+          </tr>
+          <tr>
+            <th scope="row">Midwest</th>
+            <td>874 (33%)</td>
+            <td>558 (27%)</td>
+            <td>316 (56%)</td>
+          </tr>
+          <tr>
+            <th scope="row">South</th>
+            <td>922 (35%)</td>
+            <td>804 (39%)</td>
+            <td>118 (21%)</td>
+          </tr>
+          <tr>
+            <th scope="row">West</th>
+            <td>404 (15%)</td>
+            <td>324 (16%)</td>
+            <td>80 (14%)</td>
+          </tr>
+          <tr>
+            <th scope="row">Services</th>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Swing bed</th>
+            <td>1,603 (61%)</td>
+            <td>515 (25%)</td>
+            <td>520 (93%)</td>
+          </tr>
+          <tr>
+            <th scope="row">Palliative care</th>
+            <td>2,046 (78%)</td>
+            <td>1,771 (85%)</td>
+            <td>275 (49%)</td>
+          </tr>
+          <tr>
+            <th scope="row">Home health</th>
+            <td>2,042 (77%)</td>
+            <td>1,663 (80%)</td>
+            <td>379 (67%)</td>
+          </tr>
+          <tr>
+            <th scope="row">Assisted living</th>
+            <td>490 (19%)</td>
+            <td>373 (18%)</td>
+            <td>117 (21%)</td>
+          </tr>
         </tbody>
       </table>
     </div>
-  </section>
-  <section id="sec-qual" aria-labelledby="h-sec-qual">
-    <h2 id="h-sec-qual">2. Qualitative Strengths and Barriers Reported by Interviewed CAHs</h2>
-    <ul>
-      <li><strong>Key Strengths:</strong> Deep familiarity with rural patients and families, community trust across generations, and the capacity to deliver personalized, one-on-one end-of-life care.</li>
-      <li><strong>Key Barriers:</strong> Flat MHB per diem rates that fail to cover rural travel and low-volume fixed costs, challenging rural demographics (older, isolated populations), workforce recruitment/retention pressures, and shortages of at-home family caregivers to support routine home hospice.</li>
-    </ul>
-  </section>
-</main>
-<footer>
-  <p>Accessible HTML and PDF/UA-2 rebuild generated by AlloFlow from Flex Monitoring Team (UMN, UNC, USM Catherine Cutler Institute / MRHRC) public research briefs. Unsigned working draft held for human review.</p>
-</footer>
+    <div class="table-wrap">
+      <table>
+        <caption>TABLE 2: Characteristics of CAH Respondents to 2021 AHA Annual Survey, by Hospice Program Availability</caption>
+        <thead>
+          <tr>
+            <th scope="col">Characteristic</th>
+            <th scope="col">Total</th>
+            <th scope="col">Metric 2</th>
+            <th scope="col">Hospice Program Yes</th>
+            <th scope="col">No</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">—</th>
+            <td>(n=929)</td>
+            <td>—</td>
+            <td>(n=562)</td>
+            <td>(n=367)</td>
+          </tr>
+          <tr>
+            <th scope="row">System member</th>
+            <td>474 (51%)</td>
+            <td>—</td>
+            <td>318 (57%)</td>
+            <td>156 (43%)</td>
+          </tr>
+          <tr>
+            <th scope="row">Ownership type</th>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Government-owned</th>
+            <td>349 (38%)</td>
+            <td>—</td>
+            <td>190 (34%)</td>
+            <td>159 (43%)</td>
+          </tr>
+          <tr>
+            <th scope="row">Not-for-profit</th>
+            <td>547 (59%)</td>
+            <td>—</td>
+            <td>365 (65%)</td>
+            <td>182 (50%)</td>
+          </tr>
+          <tr>
+            <th scope="row">For-profit</th>
+            <td>33 (4%)</td>
+            <td>—</td>
+            <td>7 (1%)</td>
+            <td>26 (7%)</td>
+          </tr>
+          <tr>
+            <th scope="row">Regions</th>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Northeast</th>
+            <td>69 (7%)</td>
+            <td>—</td>
+            <td>48 (9%)</td>
+            <td>21 (6%)</td>
+          </tr>
+          <tr>
+            <th scope="row">Midwest</th>
+            <td>458 (49%)</td>
+            <td>—</td>
+            <td>316 (56%)</td>
+            <td>142 (39%)</td>
+          </tr>
+          <tr>
+            <th scope="row">South</th>
+            <td>245 (26%)</td>
+            <td>—</td>
+            <td>118 (21%)</td>
+            <td>127 (35%)</td>
+          </tr>
+          <tr>
+            <th scope="row">West</th>
+            <td>157 (17%)</td>
+            <td>—</td>
+            <td>80 (14%)</td>
+            <td>77 (21%)</td>
+          </tr>
+          <tr>
+            <th scope="row">Services</th>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Swing bed</th>
+            <td>861 (93%)</td>
+            <td>—</td>
+            <td>520 (93%)</td>
+            <td>341 (93%)</td>
+          </tr>
+          <tr>
+            <th scope="row">Palliative care</th>
+            <td>339 (36%)</td>
+            <td>—</td>
+            <td>275 (49%)</td>
+            <td>64 (17%)</td>
+          </tr>
+          <tr>
+            <th scope="row">Home health</th>
+            <td>447 (48%)</td>
+            <td>—</td>
+            <td>379 (67%)</td>
+            <td>68 (19%)</td>
+          </tr>
+          <tr>
+            <th scope="row">Assisted living</th>
+            <td>145 (16%)</td>
+            <td>—</td>
+            <td>117 (21%)</td>
+            <td>28 (8%)</td>
+          </tr>
+          <tr>
+            <th scope="row">Number of beds* 1-14 15-19 20-24 25</th>
+            <td>79 (9%) 87 (9%) 82 (9%) 682 (73%)</td>
+            <td>—</td>
+            <td>42 (7%) 51 (9%) 47 (8%) 422 (75%)</td>
+            <td>37 (10%) 36 (10%) 35 (10%) 259 (71%)</td>
+          </tr>
+          <tr>
+            <th scope="row">* From data managed by the Flex Monitoring Team</th>
+            <td>13</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Interviews</th>
+            <td>—</td>
+            <td>Throughout the interviews, CAHs discussed the settings in which they provide hospice care. All seven</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">The CAHs interviewed for this study are located throughout three of the four U.S. Census regions: Mid-west (3), South (2), and West (2) (CAHs contacted in the Northeast did not respond). The number of acute care beds in each CAH range from 25 (5 CAHs) to 24 (1 CAH) and 21 (1 CAH). Based on 2021 AHA survey data, four are affiliated with a health system and three</th>
+            <td>—</td>
+            <td>CAHs indicated they care for inpatient hospice patients, and two CAHs specifically mentioned that they utilize swing beds to care for hospice patients when needed. However, most respondents said that patients and families prefer in-home hospice. Four of the CAHs noted that they provide hospice care in the patient’s residence.</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>are independently operated. The backgrounds of CAH staff members interviewed varied, but included roles such as Chief Executive Officer, Chief Nursing Officer, Director of Hospice and Palliative Care, and Med-Surg Manager.</p>
+    <h3>The CAHs further described how they are providing</h3>
+    <p>hospice care and what partners they collaborate with to do so. All respondents mentioned providing a broad array of services and support to hospice patients. Such services included general nursing care and daily or regular visits from a hospice nurse, management and direct delivery of medications to the patient, visits from a social worker, and chaplain services. CAHs also mentioned assisting and interacting with family members of hospice patients.</p>
+    <h3>Four CAHs said they collaborate with an external</h3>
+    <p>hospice agency to provide hospice care. These CAHs only care for hospice patients while admitted to the hospital and typically provide the direct, day-to-day care for patients, while the hospice agency oversees care plans and sends a hospice-specific provider for regularly scheduled visits. Several respondents noted that the hospice agencies they work with officially overseeend-of-lifecareplansbutthattheCAHstaffhave wide latitude to suggest modifications. The CAHs collaborating with external partners to provide hospice said the external agencies usually bill insurance and then reimburse the hospital once they have received payment.</p>
+    <h3>Three CAHs reported that they provide hospice ser-</h3>
+    <p>vices independently and provide inpatient and in-home hospice care. These CAHs have similar responsibilities to those that work with external hospice agencies de-tailed above, but have direct responsibility for all activities, including directly overseeing hospice patients’ care plans, going into the community to provide care for patients wherever they reside (whether it’s at home or in a nursing, assisted living, or other facility), and directly billing insurance for reimbursement.</p>
+    <h3>When asked about the strengths of caring for hos-</h3>
+    <p>pice patients as a CAH, respondents’ answers fit into four themes (see Table 3 for examples of quotes from</p>
+    <div class="table-wrap">
+      <table>
+        <caption>TABLE 3: Strengths of Providing Hospice Services as CAHs</caption>
+        <thead>
+          <tr>
+            <th scope="col">Theme</th>
+            <th scope="col">Description</th>
+            <th scope="col">Quotes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Individualized care</th>
+            <td>Ability to provide hospice care based on the patient’s needs and preferences</td>
+            <td>“They get the more one-on-one care because usually the nurses have a little bit more time to provide that.”</td>
+          </tr>
+          <tr>
+            <th scope="row">CAH collaboration</th>
+            <td>Coordination of hospice care between CAHs and their hospice partners</td>
+            <td>“I think because we’re the health care provider for the entire community, it’s easier to refer services. It’s more seamless that it’s all internal.”</td>
+          </tr>
+          <tr>
+            <th scope="row">—</th>
+            <td>—</td>
+            <td>“When we have hospice, our nurses work well together with the [hospice] provider.”</td>
+          </tr>
+          <tr>
+            <th scope="row">Connection to the community</th>
+            <td>CAH staff understanding the community context in which they are providing hospice care</td>
+            <td>“We’re local to the community, so we’re familiar with the resources and the struggles and things that patients in our community face.” “I think it’s connection to the community. You know, the community knows that they can count on us.”</td>
+          </tr>
+          <tr>
+            <th scope="row">Familiarity with providers</th>
+            <td>Hospice providers and CAH staff knowing patients</td>
+            <td>“I think the strengths are in a smaller community, you know them and so you know the family, you know the support personnel, you know their life history. They may have been your teacher. They may have been your neighbor. And so…there is a lot of compassionate care that’s provided, where we know so-and-so was a lifelong, you know, member of the Catholic Church and so we can involve their priests.”</td>
+          </tr>
+          <tr>
+            <th scope="row">—</th>
+            <td>—</td>
+            <td>“Some we’ve taken care of for generations. I’ve been here almost 29 years, so I’m taking care of my third generation of people. They know us. We know them and they trust us. That’s the connection.”</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>respondents). The most common theme mentioned was related to individualized care. This theme included the ability of patients to receive end-of-life care in their community and the CAH’s ability to provide in-dividualized care based on patients’ preferences. CAH collaboration and connection to the community were two other common themes. CAH collaboration in-cluded references to positive relationships and effective cooperation between the CAH and hospice partners. Connection to the community focused on discussions of intimately knowing and understanding the struggles and resources unique to the CAH’s local population, including knowing families and histories of individuals in the communities they serve. The final theme was related to familiarity with providers, which includes discussion of the personal connections between CAH staff and hospice patients and their families.</p>
+    <p>Mentions of this theme centered around the idea that CAH staff often know their patients outside the context of the hospital and similarly have known and taken care of some families for generations.</p>
+    <h3>CAHs were also asked to describe the challenges they</h3>
+    <p>face when providing hospice services, and responses to this question were grouped into five themes (see Table 4 for examples of quotes from respondents). The most common theme for challenges was community characteristics, which included discussions of the aging population in some rural communities that has led to a shortage of loved ones to assist in caring for hospice patients, whether those are children or other family members or a fellow aged partner. The next most common themes related to reimbursement for hospice care and staffing concerns. Under the reimbursement theme, some CAHs mentioned providing hospice care at a loss and others detailed barriers created by the flat rate of reimbursement paid through the MHB. The staffing theme focused on difficulty recruiting key</p>
+    <div class="table-wrap">
+      <table>
+        <caption>TABLE 4: Challenges of providing hospice services as CAHs</caption>
+        <thead>
+          <tr>
+            <th scope="col">Theme</th>
+            <th scope="col">Description</th>
+            <th scope="col">Quotes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Community demographics</th>
+            <td>Community-level demographics, including an aging population and a lack of young and middle-aged adults in rural communities, which result in challenges finding caregivers</td>
+            <td>“[The] biggest struggle with rural communities is when an aged couple want to use hospice, they—one or the other may not be strong enough to be the caregiver.” “We’re a very aged community, and so 30- to 60-year-old people have moved away and so they may not have—their children may have moved away and may not be available to help them pass at home. So then they have to come in to our hospital, which is kind of against their wishes. And I mean, we still help them pass with dignity, but it’s not necessarily what they wanted. You know, some of these people have lived in our community their whole life and they’re 90. They just want to pass away on their ranch.”</td>
+          </tr>
+          <tr>
+            <th scope="row">Reimbursement</th>
+            <td>CAHs facing difficult financial and cost-related barriers</td>
+            <td>“We’re Critical Access, and we’re a nonprofit Critical Access Hospital, and so it’s not like we’re trying to make money. We just want to break even. If we had a whole bunch of hospice patients, we would not be able to. So it’s just reimbursement, the way the reimbursement is to the hospice agency, and then in turn, the hospice agency to us.”</td>
+          </tr>
+          <tr>
+            <th scope="row">—</th>
+            <td>—</td>
+            <td>“I always tell everybody, it’s like your own household bills. You can’t keep paying more than you’re bringing in or pretty soon it’s not going to work anymore…There’s a lot of barriers when it comes to that…For hospitals to go out and do [hospice], it costs a lot of money.”</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <caption>TABLE 4: Challenges of providing hospice services as CAHs, continued</caption>
+        <thead>
+          <tr>
+            <th scope="col">Theme</th>
+            <th scope="col">Description</th>
+            <th scope="col">Quotes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Staffing</th>
+            <td>Difficulty finding staff to provide hospice-specific services</td>
+            <td>“And yeah, just staffing, I think, is the challenge. Finding a social worker is also challenging, because they’re just a resource that is also really hard to find. And it’s a requirement, you know, the program. So what do you do when you can’t find a social worker? Like, we’ve been in that situation before, where we’re desperately looking, and when our current one retires, I don’t know what we’re going to do. You know, there’s not a lot of social workers hanging out in [City].”</td>
+          </tr>
+          <tr>
+            <th scope="row">—</th>
+            <td>—</td>
+            <td>“Larger hospices may have a full-time, volunteer coordinator and a full-time chaplain and a full-time social worker, and we have to find PRN or part-time or contracted services for those because we just don’t have the census to hire a full-time for every different role. So I would say kind of where the specialty services are harder to fulfill in smaller areas.”</td>
+          </tr>
+          <tr>
+            <th scope="row">Stigma</th>
+            <td>Negative views of hospice care impacting patients’ and families’ decisions to enroll in hospice</td>
+            <td>“I think the data shows that [rural] patients…have fewer days on hospice than in an urban area. So, for whatever reason, I believe that people are just waiting too long to go on care. The average days in hospice in a rural area are shorter—or historically they have been. And that’s part of, you know, palliative care. People are, are more open to going on palliative care, because hospice has that sort of ‘death sentence’ to it. So it’s an easier way to ease into it, and then we can transition them to hospice without them feeling like they’re dying.”</td>
+          </tr>
+          <tr>
+            <th scope="row">—</th>
+            <td>—</td>
+            <td>“Sometimes the family is reluctant. They hear the word ‘hospice’ and they’re reluctant to go that route because that’s admitting to them that they’re not doing all—they haven’t done all they can do for their loved one. So I think that would be my perspective as far as a big challenge.”</td>
+          </tr>
+          <tr>
+            <th scope="row">Bed availability</th>
+            <td>Difficulty in finding the bed space needed to care for a hospice patient</td>
+            <td>“I can tell you right now, I’m full. I’m a Critical Access Hospital, so I only have…on my medical unit, I have 18 beds. If I know I’ve got a couple of surgical admissions, and I’ve got 15 patients on the floor or whatever, I probably won’t take a hospice patient.”</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>hospice staff, such as social workers and volunteer coordinators or other hospice-specific staff. Another theme, stigma, included the topics of stigmatization of hospice care as “giving up” and patients waiting to enroll in hospice until they have no other choice. The final theme, bed availability constraints, focused on the lack of space in some CAHs to accommodate hospice patients.</p>
+    <h3>Finally, respondents were asked to list any resources</h3>
+    <p>their CAH would find helpful to support them in providing hospice services, and their responses fell into three themes. The most common theme related to policy changes and included suggestions to change Medicare hospice reimbursement rates, implement telehealth in the hospice setting, and to relax guidelines to allow LPNs to assume some tasks performed by RNs. In one interview, a respondent mentioned their desire for such guidelines to be modified, saying, “I think sometimes relaxing some of the guidelines, like you have to have an RN for this, an RN for that. We don’t have a lot of RNs, so sometimes an LPN being able to do certain things would be very helpful. You know, if an LPN can make an end-of-life visit instead of an RN, that’d be wonderful. That would be great. Yeah, just realizing that that’s what we have and they’re more than capable.”</p>
+    <p>Another interviewee voiced support for expanded use of telehealth in hospice care: “If there were, you know, virtual options, social work options, or—which I know is hard in those situations—but some other resource outside of trying to have that person there.”</p>
+    <h3>Another respondent at a CAH working with external</h3>
+    <p>partners to provide hospice care mentioned wanting educational materials to inform families about the hospice process and what to expect. CAHs were also asked if their State Flex Program (SFP) had provided any support related to hospice care, and none of the respondents were aware of any support explicitly re-ceived for this purpose.</p>
+    <h2 id="discussion">Discussion</h2>
+    <p>While there has been a great deal of work published on the distribution of Medicare-certified hospice agencies in the rural U.S., there is little work on CAHs providing hospice care and what this looks like. This study has shed light not only on the prevalence of hospice services in CAHs, but also on key challenges and successes experienced by CAHs providing hospice care. These findings may be helpful for other CAHs looking to improve their hospice services or add this service line.</p>
+    <h3>Throughout the interviews, CAH staff said they be-</h3>
+    <p>lieved the unique characteristics of their facility and their community allow them to provide quality and compassionate end-of-life care to their patients. Several respondents mentioned they thought the ability to know patients and anticipate how they and their families might want to prepare for the end of their lives was a key strength. The opportunities for connection—both with patients and health care partners—mentioned by respondents in these interviews can be more broadly leveraged by CAHs to collaborate more effectively and to provide quality hospice care in their communities.</p>
+    <p>While no respondents mentioned a familiarity with their patients as a challenge, it should also be noted that prior literature demonstrates that some rural nurses find caring for hospice patients they know difficult, especially when there isn’t enough staff available to transfer care of a patient with which the nurse has a close personal relationship.14 CAHs should be aware of this potential challenge and consider that caring for a patient they know might be too difficult for some staff.</p>
+    <h3>One key finding from these interviews is that reim-</h3>
+    <p>bursement is a significant challenge for CAHs providing hospice care. By its very nature, hospice care needs to be specifically tailored to each patient and requires a multidisciplinary team of professionals to provide care, which can be a major burden on hospitals with fewer resources at their disposal. Prior literature shows that rural hospice providers are effectively reimbursed at lower rates.2,15 This was echoed by the CAHs inter-viewed in this study. Several interviewees mentioned the conscious choice within their CAHs to provide hospice services at a loss because they believe they must still serve their communities, with one saying they receive “pennies on the dollar” when their hospice partner reimburses them, adding “We do it because they’re our patients, but we certainly are losing money every day we take care of a hospice patient.” Since 2021, CMS has been operating a pilot program called the Hospice Benefit Component of the Value-Based In-surance Design Model (VBID).</p>
+    <p>While hospice services have typically been carved out from private Medicare Advantage (MA) plans, this pilot seeks to explore the feasibility of allowing MA plans to cover hospice as a value-based benefit rather than via a flat per diem.16,17 This pilot may present an opportunity to decrease the disproportionate financial burdens placed on CAHs and other hospitals providing hospice services should the Hospice Benefit Component be implemented on a larger scale.</p>
+    <h3>Connected to the challenges of payment is the barrier</h3>
+    <p>of long distances needed to travel to reach hospice patients in rural communities. This may put greater financial stress on CAHs and their hospice staff who travel to see patients, given that the rates for each of the four levels of reimbursement under the MHB do not take into account the greater distances rural hospice providers must travel.1,18 One respondent mentioned they recently received a small donation and their CAH was able to purchase a vehicle that is used only for their hospice program. Their hospice staff are allowed to use this vehicle when conducting home visits instead of putting mileage on their personal vehicles, which lessens the individual burden, but still does not address the burden of time and cost for CAHs.</p>
+    <h3>Many respondents also mentioned that they are deal-</h3>
+    <p>ing with the challenges associated with having an aging population in their communities. Interviewees report that these demographic challenges, particularly having fewer young adults in the community, lead to a short-age of caregivers at the end of a hospice patient’s life. Since family support is typically a critical component of end-of-life care, this shortage of caregivers can create additional care burdens for CAHs. As time goes on, it is expected that the challenges with aging populations in many rural communities will continue to worsen, which could place further burden on CAHs providing hospice services.19</p>
+    <h3>During the interviews, CAHs were not aware of any</h3>
+    <p>support they had received from their SFP for their hospice activities, but there are ways in which SFPs may support CAHs who wish to either begin providing hospice or improve their hospice services. Particularly given the workforce challenges and difficulties created by long distances to cover in rural communities, SFPs can support CAHs more broadly with workforce improvement initiatives. Additionally, through the realm of population health improvement, SFPs can assist CAHs in accessing resources to help in their under-standing of strategies to incorporate telehealth in line with current CMS and clinical guidelines.20–22</p>
+    <p>This study has several limitations to highlight. First, identification of CAHs providing hospice relied on data from the 2021 AHA survey, which only had a re-sponse rate of 69% among CAHs, so it is possible that the true proportion of CAHs providing hospice differs from 60%. Also, the CAHs interviewed for this brief are a small sample of CAHs located in only a handful of states and are not representative of the entire CAH population in the U.S.</p>
+    <h2 id="conclusion">Conclusion</h2>
+    <h3>CAHs face significant challenges related to their unique</h3>
+    <p>characteristics, such as being smaller and more remote than other hospitals. At the same time, CAHs are pillars in their communities and are often the only health care providers within a reasonable traveling distance, providing care for their communities across the entire lifespan. As such, ensuring quality and compassionate end-of-life care is critically important for CAHs that choose to provide hospice services. The barriers CAHs experience when attempting to provide quality hospice care CAH are quite similar to the barriers they see in other areas of care provision in their facilities, such as recruitment of specialty staff and community characteristics. However, due to their locations in smaller and more tight-knit communities, CAHs are also uniquely suited to provide meaningful end-of-life care for those they serve.</p>
+    <h2 id="references">References</h2>
+    <p>1. Aldridge MD, Canavan M, Cherlin E, Bradley EH. Has Hospice Use Changed? 2000-2010 Utilization Patterns. Medical Care. 2015;53(1):95-101. doi:10.1097/MLR.0000000000000256</p>
+    <p>2. Tedder T, Elliott L, Lewis K. Analysis of Common Barriers to Rural Patients Utilizing Hospice and Palliative Care Services: An Integrated Literature Review. Journal of the American Association of Nurse Practitioners. 2017;29(6):356-362. doi:10.1002/2327-6924.12475</p>
+    <p>3. Watanabe-Galloway S, Zhang W, Watkins K, et al. Quality of End-of-Life Care Among Rural Medicare Beneficiaries With Colorectal Cancer. Journal of RuralHealth. 2014;30(4):397- 405. doi:10.1111/jrh.12074</p>
+    <p>4. McCarthyEP,BurnsRB,DavisRB,PhillipsRS.BarrierstoHospice Care Among Older Patients Dying With Lung and Colorectal Cancer. Journal of Clinical Oncology. 2003;21(4):728-735. doi:10.1200/JCO.2003.06.142</p>
+    <p>5. CrossSH, Kaufman BG, Quest TE, Warraich HJ. National Trends in Hospice Facility Deaths in the United States, 2003-2017. Journal of Pain and Symptom Management. 2021;61(2):350- 357. doi:10.1016/j.jpainsymman.2020.08.026</p>
+    <p>6. Chapter 11: Hospice services (March 2022 Report) – MedPAC. Accessed July 26, 2023. <a href="https://www.medpac.gov/">medpac.gov resource</a> document/chapter-11-hospice-services-march-2022-report/</p>
+    <p>7. Crouch E, Bennett KJ, Probst JC. Rural-Urban Differences in Medicare Service Use in the Last Six Months of Life. Research Brief South Carolina Rural Health Research Center. Published online August 2017. <a href="https://www.sc.edu/study/colleges_">sc.edu (colleges )</a> schools/public_health/research/research_centers/sc_rural_ health_research_center/documents/1531medicare2017.pdf</p>
+    <p>8. Medicare Payment Advisory Commission. Hospice Services Payment System. Published online October 2022. https:// <a href="https://www.medpac.gov/wp-content/uploads/2021/11/MedPAC_">medpac.gov (MedPAC )</a> Payment_Basics_22_hospice_FINAL_SEC.pdf</p>
+    <p>9. Medicare Payment Advisory Commission. Report to the Congress: Medicare Payment Policy.; 2023. Accessed October 2, 2023. <a href="https://www.medpac.gov/wp-content/">medpac.gov (wp content)</a> uploads/2023/03/Ch10_Mar23_MedPAC_Report_To_ Congress_SEC.pdf</p>
+    <p>10. Campbell CL, Merwin E, Yan G. Factors That Influence the Presence of a Hospice in a Rural Community. Journal of Nursing Scholarship. 2009;41(4):420-428. doi:10.1111/ j.1547-5069.2009.01310.x</p>
+    <p>11. Lynch S. Hospice and Palliative Care Access Issues in Rural Areas. American Journal of Hospice and Palliative Medicine®. 2013;30(2):172-177. doi:10.1177/1049909112444592</p>
+    <p>For more information on this report, please contact Robert Barclay,</p>
+    <p>12. Kaasalainen S, Brazil K, Willison K, et al. Palliative care nursing in rural and urban community settings: a comparative analysis. International Journal of Palliative Nursing. 2011;17(7):344-352. doi:10.12968/ ijpn.2011.17.7.344</p>
+    <p>13. Flex Monitoring Team. October 2021 CAH List. Published online October 12, 2021. Accessed May 31, 2023. https:// <a href="https://www.flexmonitoring.org/sites/flexmonitoring.umn.edu/">flexmonitoring.org (flexmonitoring.umn)</a> files/media/2021%20Oct%20CAH%20List.xlsx</p>
+    <p>14. Beckstrand RL, Rohwer J, Luthy KE, Macintosh JLB, Rasmussen RJ. Rural Emergency Nurses’ End-of-Life Care Obstacle Experiences: Stories from the Last Frontier. Journal of Emergency Nursing. 2017;43(1):40-48. doi:10.1016/j. jen.2015.08.017</p>
+    <p>15. Felderhoff B, Alvarado A, Alvarez V. Rural Hospice Social Work: Supporting Practitioners in End-of-Life Work with Limited Resources. Innovation in Aging. 2022;6(Supplement 1):43-43. doi:10.1093/geroni/igac059.163</p>
+    <p>16. U.S. Centers for Medicare &amp; Medicaid Services. Medicare Advantage Value-Based Insurance Design Model. CMS Innovation Center. Published June 23, 2023. Accessed August 11, 2023. <a href="https://innovation.cms.gov/innovation-models/vbid">innovation.cms.gov (vbid)</a></p>
+    <p>17. Ankuda CK, Morrison RS, Aldridge MD. The 2021Medicare Advantage Hospice Carve-In. JAMA. 2021;326(23):2367-2368. doi:10.1001/jama.2021.21161</p>
+    <p>18. Casey MM, Moscovice IS, Virnig BA, Durham SB. Providing Hospice Care in Rural Areas: Challenges and Strategies. American Journal of Hospice and Palliative Medicine. 2005;22(5):363-368. doi:10.1177/104990910502200509</p>
+    <p>19. Cai Y, Lalani N. Examining Barriers and Facilitators to Palliative Care Access in Rural Areas: A Scoping Review. AmJHosp Palliat Care. 2022;39(1):123-130. doi:10.1177/10499091211011145</p>
+    <p>20. Webb M, Hurley SL, Gentry J, Brown M, Ayoub C. Best Practices for Using Telehealth in Hospice andPalliative Care. J Hosp Palliat Nurs. 2021;23(3):277-285. doi:10.1097/ NJH.0000000000000753</p>
+    <p>21. Weaver MS, Neumann ML, Navaneethan H, Robinson JE, Hinds PS. HumanTouch via Touchscreen: Rural Nurses’ Experiential Perspectives on Telehealth Use in Pediatric Hospice Care. Journal of Pain &amp; Symptom Management. 2020; 60(5):1027-1033. doi:10.1016/j.jpainsymman.2020.06.003</p>
+    <p>22. Doolittle GC, Nelson EL, Spaulding AO, et al. TeleHospice: A Community-Engaged Model for Utilizing MobileTablets to Enhance Rural Hospice Care. Am J HospPalliat Care. 2019;36(9):795-800. doi:10.1177/1049909119829458 <a href="mailto:barcl052@umn.edu">barcl052@umn.edu</a>. This report was completed by the Flex Monitoring Team with funding from the Federal Office of Rural Health Policy (FORHP), Health Resources and Services Administration (HRSA), U.S. Department of Health and Human Services (HHS), under PHS Grant No. U27RH01080. The information, conclusions and opinions expressed in this document are those of the authors and no endorsement by FORHP, HRSA, or HHS is intended or should be inferred.</p>
+  </main>
+  <footer>
+    <p><strong>Accessibility &amp; Review Notice:</strong> Full verbatim WCAG 2.2 AA accessible HTML edition extracted directly from the archived original source PDF (<a href="00_ORIGINAL_SOURCE.pdf">00_ORIGINAL_SOURCE.pdf</a>). Automated structural checks complete; held unsigned pending independent human review.</p>
+  </footer>
 </body>
 </html>

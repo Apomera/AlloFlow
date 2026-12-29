@@ -28,7 +28,7 @@ async function renderHtmlToTaggedPdf(browser, html, opts) {
   const attachMathMlAf = o.attachMathMlAf !== false;
   const mathInstrumented = attachMathMlAf
     ? Core.instrumentMathMlForChromiumPdf(prepared.html)
-    : { html: prepared.html, fragments: [] };
+    : { html: prepared.html, fragments: [], rejectedErrorMathCount: 0 };
   const rawPdfUa = o.pdfuaId !== undefined ? o.pdfuaId : o.pdfuaPart;
   const pdfuaPart = (rawPdfUa === null || rawPdfUa === 'none' || rawPdfUa === false)
     ? null
@@ -44,8 +44,16 @@ async function renderHtmlToTaggedPdf(browser, html, opts) {
     : (Number.isFinite(envTimeout) && envTimeout >= 5000 ? Math.min(300000, envTimeout) : defaultTimeout);
 
   const wantsInteractiveForms = o.interactiveForms !== false && AcroFormOverlay.hasInteractiveFormControls(mathInstrumented.html);
+  const scriptProbe = wantsInteractiveForms
+    ? Core.detectNonLatinOrShapingScript(mathInstrumented.html, prepared.lang)
+    : null;
   const acroDeps = wantsInteractiveForms
-    ? AcroFormOverlay.resolveAcroFormDependencies({ fontBytes: o.acroFormFontBytes, fontPath: o.acroFormFontPath, assetsRoot: o.assetsRoot })
+    ? AcroFormOverlay.resolveAcroFormDependencies({
+      fontBytes: o.acroFormFontBytes,
+      fontPath: o.acroFormFontPath,
+      assetsRoot: o.assetsRoot,
+      preferBroadUnicodeFont: Boolean(scriptProbe && (scriptProbe.isRtl || scriptProbe.nonWinAnsiCount > 0)),
+    })
     : null;
   const acroNonce = acroDeps ? crypto.randomBytes(6).toString('hex') : null;
   let acroInstrumentation = {
@@ -190,12 +198,21 @@ async function renderHtmlToTaggedPdf(browser, html, opts) {
       acroDeps,
     );
     preFinalizePdf = overlaid.bytes;
+    const finalTruncatedCount = Math.max(0, instSourceCount - overlaid.widgetCount);
+    const isNowTruncated = Boolean(acroFormOverlay.truncated || finalTruncatedCount > 0);
+    const finalDisclosure = acroFormOverlay.truncationDisclosure
+      || (finalTruncatedCount > 0
+        ? `Preserved ${overlaid.widgetCount} of ${instSourceCount} interactive form controls inside the PDF (${finalTruncatedCount} could not be mapped to PDF widgets — all ${instSourceCount} remain in the accessible HTML5 companion).`
+        : '');
     acroFormOverlay = Object.assign(acroFormOverlay, {
       widgetCount: overlaid.widgetCount,
       radioGroupCount: overlaid.radioGroupCount,
       preservedWidgetCount: overlaid.widgetCount,
-      truncatedWidgetsCount: Math.max(0, instSourceCount - overlaid.widgetCount),
+      truncated: isNowTruncated,
+      truncatedWidgetsCount: finalTruncatedCount,
+      truncationDisclosure: finalDisclosure,
       duplicateSentinelsRemoved: overlaid.duplicateSentinelsRemoved || 0,
+      unencodableAppearanceFields: overlaid.unencodableAppearanceFields || 0,
     });
   }
 
@@ -210,6 +227,8 @@ async function renderHtmlToTaggedPdf(browser, html, opts) {
     anchorTexts: prepared.anchorTexts,
     mathMlFragments: mathInstrumented.fragments,
     mathSentinelPrefix: mathInstrumented.sentinelPrefix,
+    rejectedErrorMathCount: mathInstrumented.rejectedErrorMathCount || 0,
+    skippedTrivialMathCount: mathInstrumented.skippedTrivialMathCount || 0,
     attachMathMlAf,
     ...(Array.isArray(o.wtpdfDeclarations) && o.wtpdfDeclarations.length ? { wtpdfDeclarations: o.wtpdfDeclarations } : {}),
   });

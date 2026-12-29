@@ -718,6 +718,72 @@ jobs:
       - name: OMML math chain (temml + mathml2omml CDN — Word-native equations)
         run: npx playwright test tests/e2e/omml_math_golden.spec.ts
 
+  packets-wcag-and-mirrors:
+    name: Packets WCAG 2.2 AA, mirrors & redirects (advisory until promoted)
+    # Runs live Chromium WCAG 2.1/2.2 AA checks (42 views, 17 E2E flows, 395 SC 2.5.8 target checks),
+    # deliverable mirror parity, STEM deep-link / Packets vanity redirect parity, and core Packets Vitest suites.
+    # Starts with continue-on-error: true (same promotion pattern as verapdf above) so existing blocking
+    # jobs and dev-tools/security_release_candidate.cjs REQUIRED['verify.yml'] remain untouched until
+    # proven green on a live GitHub runner and explicitly promoted into verification.needs.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify standalone Packets deliverable mirror parity
+        run: |
+          node dev-tools/mirror_deliverables.cjs --check \
+            packets.html packets.css packets-page.js packets-fonts.css packets-mark.svg \
+            promo-discover.css _redirects \
+            packets-typing.html packets-typing.css packets-typing.js stem_lab/stem_tool_typingpractice.js \
+            packets-typing-vpat.html packets-vpat.html packets-vpat.css packets-vpat.js packets_vpat_data.js \
+            packets_at_report.js packets_family_privacy.js packets_qr_crypto.js packets_zip.js \
+            packets-pilot-kit.html packets-pilot-kit.css packets-pilot-kit.js \
+            packets-projector.html packets-projector.css packets-projector.js \
+            packets-desk-cards.html packets-desk-cards.css packets-desk-cards.js \
+            packets-stem-suite.html packets-stem-suite.css packets-stem-suite.js \
+            packets-stem-host.css packets-stem-host.js packets-stem-utils.css \
+            packets-graphcalc.html packets-algebra.html packets-stats.html packets-calculus.html \
+            packets-optics.html packets-magnetism.html packets-chemistry.html packets-genetics.html \
+            packets-dna.html packets-physics.html \
+            stem_lab/stem_graph_access.js \
+            stem_lab/stem_tool_graphcalc.js stem_lab/stem_tool_algebracas.js stem_lab/stem_tool_statslab.js \
+            stem_lab/stem_tool_calculus.js stem_lab/stem_tool_optics.js stem_lab/stem_tool_magnetism.js \
+            stem_lab/stem_tool_chembalance.js stem_lab/stem_tool_punnett.js stem_lab/stem_tool_dna.js \
+            stem_lab/stem_tool_physics.js \
+            packets-qr.html packets-qr.css packets-qr.js \
+            packets-results.html packets-results.css packets-results.js packets_results_reader.js \
+            packets-my-progress.html packets-my-progress.css packets-my-progress.js \
+            packets-district-console.html packets-district-console.css packets-district-console.js \
+            packets-open.html packets-open.css packets-open.js \
+            packets_handoff.js packets_verify_core.js packets_studio_helpers.js packets_mailbox_lite_turnin.js \
+            packets-it.html packets-verify.css without-ai.html \
+            packets-offline-sw.js packets-stem-sw.js packets-typing-sw.js
+      - name: Verify STEM deep-link and Packets vanity redirect parity
+        run: node dev-tools/build_stem_deep_links.cjs --check
+      - name: Run Packets mirror, VPAT/AT, typing & redirect regression tests
+        run: npx vitest run --maxWorkers=1 tests/mirror_deliverables.test.js tests/packets_vpat_display_at_report.test.js tests/packets_typing_standalone_and_improvements.test.js tests/stem_deep_links.test.js
+      - id: playwright
+        name: Resolve Playwright version (browser cache key)
+        shell: bash
+        run: echo "version=$(node -p "require('playwright-core/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Cache Playwright browsers
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run live Chromium WCAG 2.1/2.2 AA & E2E audit
+        run: npm run check:typing-vpat-wcag
+
   # One stable status for a branch rule. Keep the optional diagnostics above
   # separate. The release verifier also checks each individual job and shard.
   verification:

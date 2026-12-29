@@ -20,7 +20,15 @@
 
 const crypto = require('node:crypto');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
+
+let RemediationVerification = null;
+try {
+  RemediationVerification = require('./remediation_verification.cjs');
+} catch (_) {
+  RemediationVerification = null;
+}
 
 let ADVISORY_DISCLAIMER = 'Automated pre-screen generated on-device by AlloFlow MCP. Advisory only — does not certify legal WCAG, Section 508, EN 301 549, PDF/UA, or ADA Title II conformance. Human assistive-technology review is required.';
 try {
@@ -206,12 +214,15 @@ function loadPlaywrightRuntime() {
 }
 
 function findVerapdfJar() {
+  let homeDir = '';
+  try { homeDir = os.homedir() || ''; } catch (_) { homeDir = ''; }
   const candidates = [
     process.env.ALLOFLOW_MCP_VERAPDF_CLI || '',
     process.env.ALLOFLOW_VERAPDF_JAR || '',
     process.env.ALLOFLOW_MCP_ASSETS_DIR ? path.join(path.resolve(process.env.ALLOFLOW_MCP_ASSETS_DIR), 'verapdf', 'verapdf-cli.jar') : '',
     path.join(__dirname, '..', 'assets', 'verapdf', 'verapdf-cli.jar'),
     path.join(__dirname, '..', '..', 'verapdf', 'verapdf-cli.jar'),
+    homeDir ? path.join(homeDir, 'verapdf', 'verapdf-cli.jar') : '',
   ].filter(Boolean);
   for (const c of candidates) {
     try {
@@ -222,46 +233,233 @@ function findVerapdfJar() {
   return null;
 }
 
-function runDefaultVerapdf({ pdfPath, pdfuaPart }) {
-  const { spawnSync } = require('node:child_process');
-  const jar = findVerapdfJar();
-  if (!jar) return { status: 'skipped', reason: 'verapdf_jar_missing', ok: null, failed: null, passed: null };
-  let javaBin = 'java';
-  if (EpubValidation && typeof EpubValidation.javaRuntime === 'function') {
-    const probe = EpubValidation.javaRuntime(process.env.ALLOFLOW_MCP_JAVA_BIN || null);
-    if (!probe || !probe.present) {
-      return { status: 'skipped', reason: 'java_unavailable', ok: null, failed: null, passed: null };
-    }
-    javaBin = probe.java || 'java';
-  } else {
-    const javaProbe = spawnSync('java', ['-version'], { encoding: 'utf8', windowsHide: true, timeout: 15000 });
-    if (javaProbe.error || javaProbe.status !== 0) {
-      return { status: 'skipped', reason: 'java_unavailable', ok: null, failed: null, passed: null };
-    }
-  }
-  const flavour = pdfuaPart === 1 ? 'ua1' : 'ua2';
-  const res = spawnSync(javaBin, ['-jar', jar, '-f', flavour, '--format', 'json', '--maxfailuresdisplayed', '5', pdfPath], {
-    encoding: 'utf8',
-    windowsHide: true,
-    maxBuffer: 64 * 1024 * 1024,
-    timeout: 180000,
-  });
-  if (res.error) return { status: 'skipped', reason: 'verapdf_error', ok: null, failed: null, passed: null, detail: String(res.error.message || '').slice(0, 160) };
-  const out = String(res.stdout || '');
-  const idx = out.indexOf('{');
-  if (idx < 0) return { status: 'skipped', reason: 'verapdf_no_json', ok: null, failed: null, passed: null };
+function killProcessTreeBestEffort(pid) {
+  if (!Number.isInteger(pid) || pid <= 0) return;
   try {
-    const parsed = JSON.parse(out.slice(idx), safeReviver);
-    const vr = parsed && parsed.report && Array.isArray(parsed.report.jobs) && parsed.report.jobs[0] && Array.isArray(parsed.report.jobs[0].validationResult)
-      ? parsed.report.jobs[0].validationResult[0]
-      : null;
-    if (!vr || !vr.details) return { status: 'skipped', reason: 'verapdf_missing_result', ok: null, failed: null, passed: null };
-    const failed = Number(vr.details.failedChecks || 0);
-    const passed = Number(vr.details.passedChecks || 0);
-    return { status: 'completed', profile: flavour, ok: Boolean(vr.compliant) && failed === 0, failed, passed, violations: failed };
+    if (process.platform === 'win32') {
+      const { spawnSync } = require('node:child_process');
+      spawnSync('taskkill', ['/PID', String(pid), '/T', '/F'], { windowsHide: true, timeout: 10000 });
+    } else {
+      try { process.kill(-pid, 'SIGKILL'); } catch (_) { process.kill(pid, 'SIGKILL'); }
+    }
+  } catch (_) {}
+}
+
+function parseVerapdfStdoutStrict(stdout, exitCode, flavour) {
+  const out = String(stdout || '');
+  const idx = out.indexOf('{');
+  if (idx < 0) {
+    return { status: 'skipped', reason: 'verapdf_no_json', ok: null, failed: null, passed: null };
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(out.slice(idx), safeReviver);
   } catch (_) {
     return { status: 'skipped', reason: 'verapdf_parse_error', ok: null, failed: null, passed: null };
   }
+  try {
+    if (RemediationVerification && typeof RemediationVerification.parsePdfUaCliReport === 'function') {
+      const strict = RemediationVerification.parsePdfUaCliReport(parsed, exitCode, { profile: flavour });
+      const { validation, counts } = strict;
+      const ok = Boolean(validation.compliant)
+        && counts.failedRules === 0
+        && counts.failedChecks === 0
+        && counts.passedChecks > 0;
+      return {
+        status: 'completed',
+        profile: strict.profile,
+        ok,
+        failed: counts.failedChecks,
+        failedRules: counts.failedRules,
+        passed: counts.passedChecks,
+        passedRules: counts.passedRules,
+        violations: counts.failedChecks,
+      };
+    }
+    const jobs = parsed && parsed.report && parsed.report.jobs;
+    const validations = Array.isArray(jobs) && jobs.length === 1 && jobs[0] && jobs[0].validationResult;
+    const vr = Array.isArray(validations) && validations.length === 1 ? validations[0] : null;
+    if (vr && typeof vr === 'object' && vr.jobEndStatus !== undefined && vr.jobEndStatus !== 'normal') {
+      return {
+        status: 'skipped',
+        reason: 'verapdf_partial',
+        ok: null,
+        failed: null,
+        passed: null,
+        jobEndStatus: String(vr.jobEndStatus).slice(0, 40),
+      };
+    }
+    if (!vr || typeof vr.compliant !== 'boolean' || !vr.details) {
+      return { status: 'skipped', reason: 'verapdf_invalid_report', ok: null, failed: null, passed: null };
+    }
+    if (exitCode !== 0 && !(exitCode === 1 && vr.compliant === false)) {
+      return { status: 'skipped', reason: 'verapdf_invalid_report', ok: null, failed: null, passed: null };
+    }
+    const failedChecks = vr.details.failedChecks;
+    const failedRules = vr.details.failedRules;
+    const passedChecks = vr.details.passedChecks;
+    const passedRules = vr.details.passedRules;
+    const validInts = [failedChecks, failedRules, passedChecks, passedRules].every((n) => Number.isSafeInteger(n) && n >= 0);
+    if (!validInts || (failedChecks + passedChecks === 0) || (failedRules + passedRules === 0)
+      || ((failedRules === 0) !== (failedChecks === 0))
+      || (vr.compliant !== (failedRules === 0 && failedChecks === 0))) {
+      return { status: 'skipped', reason: 'verapdf_invalid_report', ok: null, failed: null, passed: null };
+    }
+    return {
+      status: 'completed',
+      profile: flavour,
+      ok: Boolean(vr.compliant) && failedRules === 0 && failedChecks === 0 && passedChecks > 0,
+      failed: failedChecks,
+      failedRules,
+      passed: passedChecks,
+      passedRules,
+      violations: failedChecks,
+    };
+  } catch (err) {
+    if (err && err.code === 'ALLOFLOW_VERAPDF_PARTIAL') {
+      return {
+        status: 'skipped',
+        reason: 'verapdf_partial',
+        ok: null,
+        failed: err.failedChecks ?? null,
+        passed: err.passedChecks ?? null,
+        jobEndStatus: err.jobEndStatus || 'partial',
+        detail: String(err.message || '').slice(0, 160),
+      };
+    }
+    return {
+      status: 'skipped',
+      reason: 'verapdf_invalid_report',
+      ok: null,
+      failed: null,
+      passed: null,
+      detail: String((err && err.message) || err).slice(0, 160),
+    };
+  }
+}
+
+async function runDefaultVerapdf({ pdfPath, pdfuaPart, timeoutMs = 180000, jarPath = null, javaBin: overrideJavaBin = null, spawnFn = null }) {
+  const { spawn, spawnSync } = require('node:child_process');
+  const jar = jarPath || findVerapdfJar();
+  if (!jar) return { status: 'skipped', reason: 'verapdf_jar_missing', ok: null, failed: null, passed: null };
+  let javaBin = overrideJavaBin || 'java';
+  if (!overrideJavaBin) {
+    if (EpubValidation && typeof EpubValidation.javaRuntime === 'function') {
+      const probe = EpubValidation.javaRuntime(process.env.ALLOFLOW_MCP_JAVA_BIN || null);
+      if (!probe || !probe.present) {
+        return { status: 'skipped', reason: 'java_unavailable', ok: null, failed: null, passed: null };
+      }
+      javaBin = probe.java || 'java';
+    } else {
+      const javaProbe = spawnSync('java', ['-version'], { encoding: 'utf8', windowsHide: true, timeout: 15000 });
+      if (javaProbe.error || javaProbe.status !== 0) {
+        return { status: 'skipped', reason: 'java_unavailable', ok: null, failed: null, passed: null };
+      }
+    }
+  }
+  const flavour = pdfuaPart === 1 ? 'ua1' : 'ua2';
+  const effectiveTimeout = Number.isFinite(Number(timeoutMs)) && Number(timeoutMs) >= 100
+    ? Math.min(300000, Math.round(Number(timeoutMs)))
+    : 180000;
+  const spawner = typeof spawnFn === 'function' ? spawnFn : spawn;
+  const maxStdoutBytes = 64 * 1024 * 1024;
+
+  const execRes = await new Promise((resolve) => {
+    let child;
+    try {
+      child = spawner(javaBin, ['-jar', jar, '-f', flavour, '--format', 'json', '--maxfailuresdisplayed', '5', pdfPath], {
+        windowsHide: true,
+        detached: process.platform !== 'win32',
+        stdio: ['ignore', 'pipe', 'pipe'],
+      });
+    } catch (err) {
+      resolve({ error: err, timedOut: false, overflow: false, exitCode: null, stdout: '' });
+      return;
+    }
+    const chunks = [];
+    let totalBytes = 0;
+    let settled = false;
+    let timedOut = false;
+    let overflow = false;
+    const finish = (result) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve(result);
+    };
+    const timer = setTimeout(() => {
+      timedOut = true;
+      killProcessTreeBestEffort(child.pid);
+      try { child.kill('SIGKILL'); } catch (_) {}
+      finish({ error: null, timedOut: true, overflow: false, exitCode: null, stdout: '' });
+    }, effectiveTimeout);
+    if (typeof timer.unref === 'function') timer.unref();
+
+    if (child.stdout && typeof child.stdout.on === 'function') {
+      child.stdout.on('data', (chunk) => {
+        if (settled) return;
+        const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk), 'utf8');
+        totalBytes += buf.length;
+        if (totalBytes > maxStdoutBytes) {
+          overflow = true;
+          killProcessTreeBestEffort(child.pid);
+          try { child.kill('SIGKILL'); } catch (_) {}
+          finish({ error: null, timedOut: false, overflow: true, exitCode: null, stdout: '' });
+          return;
+        }
+        chunks.push(buf);
+      });
+    }
+    if (child.stderr && typeof child.stderr.resume === 'function') {
+      child.stderr.resume();
+    }
+    child.on('error', (err) => {
+      finish({ error: err, timedOut: false, overflow: false, exitCode: null, stdout: '' });
+    });
+    child.on('close', (code) => {
+      finish({
+        error: null,
+        timedOut,
+        overflow,
+        exitCode: code,
+        stdout: chunks.length > 0 ? Buffer.concat(chunks, totalBytes).toString('utf8') : '',
+      });
+    });
+  });
+
+  if (execRes.timedOut) {
+    return { status: 'skipped', reason: 'verapdf_timeout', ok: null, failed: null, passed: null };
+  }
+  if (execRes.overflow) {
+    return { status: 'skipped', reason: 'verapdf_output_too_large', ok: null, failed: null, passed: null };
+  }
+  if (execRes.error) {
+    return { status: 'skipped', reason: 'verapdf_error', ok: null, failed: null, passed: null, detail: String(execRes.error.message || '').slice(0, 160) };
+  }
+  return parseVerapdfStdoutStrict(execRes.stdout, execRes.exitCode, flavour);
+}
+
+function sanitizeHtmlForStaticA11yAudit(rawHtml) {
+  let out = String(rawHtml || '');
+  out = out.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, '');
+  out = out.replace(/<script\b[^>]*>/gi, '');
+  out = out.replace(/<meta\b[^>]*\bhttp-equiv\s*=\s*(?:"refresh"|'refresh'|refresh\b)[^>]*>/gi, '');
+  out = out.replace(/<(iframe|object|embed)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '');
+  out = out.replace(/<(iframe|object|embed)\b[^>]*>/gi, '');
+  // Strip inline on* event handlers and unsafe script URIs while keeping semantic/ARIA attributes intact.
+  out = out.replace(/<([a-z][a-z0-9:-]*)\b([^>]*)>/gi, (full, tag, attrs) => {
+    if (!attrs) return full;
+    let clean = attrs.replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+    clean = clean.replace(/\b(href|src|action|formaction|xlink:href)\s*=\s*("([^"]*)"|'([^']*)'|([^\s>]+))/gi, (m, attrName, rawVal, dq, sq, bare) => {
+      const val = String(dq ?? sq ?? bare ?? '').replace(/[\x00-\x20\x7f]+/g, '').toLowerCase();
+      if (/^(?:javascript|vbscript|data:text\/html):/i.test(val) || /^data:text\/html/i.test(val)) {
+        return `${attrName}="#"`;
+      }
+      return m;
+    });
+    return `<${tag}${clean}>`;
+  });
+  return out;
 }
 
 async function runDefaultA11yAudit({ html, launchBrowserFn }) {
@@ -275,13 +473,22 @@ async function runDefaultA11yAudit({ html, launchBrowserFn }) {
   if (!launchBrowserFn && !pw) return { status: 'skipped', reason: 'playwright_unavailable', ok: null, violations: null };
   let browser = null;
   try {
-    browser = launchBrowserFn ? await launchBrowserFn() : await pw.chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
-    const ctx = await browser.newContext({ javaScriptEnabled: true, offline: true, bypassCSP: true, viewport: { width: 1280, height: 800 } });
+    browser = launchBrowserFn ? await launchBrowserFn() : await pw.chromium.launch({ headless: true, args: ['--disable-dev-shm-usage'] });
+    const ctx = await browser.newContext({ javaScriptEnabled: false, offline: true, bypassCSP: false, viewport: { width: 1280, height: 800 } });
     try {
+      if (typeof ctx.route === 'function') {
+        await ctx.route('**/*', (route) => route.abort());
+      }
       const page = await ctx.newPage();
-      await page.setContent(String(html || ''), { waitUntil: 'load', timeout: 60000 });
-      await page.addScriptTag({ content: readBoundedUtf8NoFollow(axePath, 16 * 1024 * 1024) });
+      const safeHtml = sanitizeHtmlForStaticA11yAudit(html);
+      await page.setContent(safeHtml, { waitUntil: 'domcontentloaded', timeout: 60000 });
+      const axeSource = readBoundedUtf8NoFollow(axePath, 16 * 1024 * 1024);
+      // Evaluate axe-core via CDP runtime world so page scripts remain disabled and CSP is never bypassed.
+      await page.evaluate(axeSource);
       const res = await page.evaluate(async () => {
+        if (!window.axe || typeof window.axe.run !== 'function') {
+          throw new Error('axe-core failed to initialize in isolated audit context');
+        }
         const ax = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } });
         return {
           violations: ax.violations.length,
@@ -531,6 +738,11 @@ function appendAuditLog(rootDir, event) {
   entry.entrySha256 = sha256Text(canonicalAuditPayload(entry));
   appendLineNoFollow(logPath, JSON.stringify(entry) + '\n');
   return entry;
+}
+
+function appendAuditLogLocked(rootDir, event) {
+  const absRoot = path.resolve(rootDir);
+  return withQueueLockSync(absRoot, () => appendAuditLog(absRoot, event));
 }
 
 function verifyAuditLogChain(rootDir) {
@@ -2137,7 +2349,7 @@ function createFullPipelineRunner(opts = {}) {
       if (verapdfFn) {
         verapdfRes = await verapdfFn({ item, ctx, pdfPath: pdfAbs, pdfRelPath: pdfRel });
       } else if (enableLiveChecks) {
-        verapdfRes = runDefaultVerapdf({ pdfPath: pdfAbs, pdfuaPart });
+        verapdfRes = await runDefaultVerapdf({ pdfPath: pdfAbs, pdfuaPart });
       }
     }
 
@@ -2515,6 +2727,8 @@ module.exports = {
   createFullPipelineRunner,
   remediateQueuedItems,
   recordReviewDecision,
+  appendAuditLog,
+  appendAuditLogLocked,
   verifyAuditLogChain,
   logPrivacySafeFailure,
   buildCmsManifestCsv,
@@ -2524,4 +2738,8 @@ module.exports = {
   withQueueLockAsync,
   loadPlaywrightRuntime,
   findVerapdfJar,
+  parseVerapdfStdoutStrict,
+  runDefaultVerapdf,
+  sanitizeHtmlForStaticA11yAudit,
+  runDefaultA11yAudit,
 };

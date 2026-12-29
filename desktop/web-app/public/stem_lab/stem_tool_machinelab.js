@@ -89,7 +89,7 @@ window.StemLab = window.StemLab || {
     if (!document.getElementById('allo-machinelab-a11y-css')) {
       var a11ySt = document.createElement('style');
       a11ySt.id = 'allo-machinelab-a11y-css';
-      a11ySt.textContent = "[data-stem-tool-shell=\"machineLab\"] :is(button,input,select,summary){touch-action:manipulation}[data-stem-tool-shell=\"machineLab\"] :where(button,a,label,input,select,textarea,summary){touch-action:manipulation}@media (forced-colors:active){[data-stem-tool-shell=\"machineLab\"] :is(button,input,select,summary,a,textarea,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}";
+      a11ySt.textContent = "[data-stem-tool-shell=\"machineLab\"] :is(button,input,select,summary){touch-action:manipulation}[data-stem-tool-shell=\"machineLab\"] :where(button,a,label,input,select,textarea,summary){touch-action:manipulation}@media (forced-colors:active){[data-stem-tool-shell=\"machineLab\"] :is(button,input,select,summary,a,textarea,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}@media print{[data-stem-tool-shell=\"machineLab\"] :is(button,[role=\"tablist\"],input[type=\"range\"]){display:none!important}[data-stem-tool-shell=\"machineLab\"],[data-stem-tool-shell=\"machineLab\"] *{background:#fff!important;background-image:none!important;color:#000!important;box-shadow:none!important}[data-stem-tool-shell=\"machineLab\"] :is(canvas,svg,table){break-inside:avoid;max-width:100%}}";
       document.head.appendChild(a11ySt);
     }
   })();
@@ -8689,9 +8689,56 @@ window.StemLab = window.StemLab || {
     return MachineLabLifecycleGuard;
   }
 
+  function _mlCsvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function compareSimpleMachinesTable(loadN, mu) {
+    var load = Math.max(10, Math.min(10000, Number(loadN) || 200));
+    var friction = Math.max(0, Math.min(0.8, mu != null ? Number(mu) : 0.15));
+    var presets = [
+      { id: 'lever', label: 'Class 1 Lever (3:1)', ima: 3.0, effBase: 0.96 },
+      { id: 'pulley', label: 'Block & Tackle (4 strands)', ima: 4.0, effBase: 0.90 },
+      { id: 'ramp', label: 'Inclined Plane (1:4 slope)', ima: 4.0, effBase: 0.85 },
+      { id: 'wheel', label: 'Wheel & Axle (5:1)', ima: 5.0, effBase: 0.92 },
+      { id: 'wedge', label: 'Splitting Wedge (6:1)', ima: 6.0, effBase: 0.65 },
+      { id: 'screw', label: 'Jack Screw (12:1)', ima: 12.0, effBase: 0.45 }
+    ];
+    var rows = presets.map(function (p) {
+      var eff = Math.max(0.15, Math.min(0.99, p.effBase * (1 - friction * 0.45)));
+      var ama = Math.round(p.ima * eff * 100) / 100;
+      var effortN = Math.round((load / ama) * 10) / 10;
+      var effPct = Math.round(eff * 1000) / 10;
+      return {
+        id: p.id,
+        label: p.label,
+        loadN: load,
+        ima: p.ima,
+        ama: ama,
+        efficiencyPct: effPct,
+        effortForceN: effortN,
+        frictionLossPct: Math.round((100 - effPct) * 10) / 10
+      };
+    });
+    return { loadN: load, mu: friction, rows: rows };
+  }
+
+  function machineComparisonToCsv(table) {
+    var data = table && Array.isArray(table.rows) ? table : compareSimpleMachinesTable(200, 0.15);
+    var lines = [['Machine', 'Load (N)', 'IMA', 'AMA', 'Efficiency (%)', 'Effort Force (N)', 'Friction Loss (%)'].map(_mlCsvCell).join(',')];
+    data.rows.forEach(function (r) {
+      lines.push([r.label, r.loadN, r.ima, r.ama, r.efficiencyPct, r.effortForceN, r.frictionLossPct].map(_mlCsvCell).join(','));
+    });
+    return lines.join('\r\n');
+  }
+
   var _mlPureEngine = _mlDeepFreeze({
     computeFrictionEfficiencyLab: computeFrictionEfficiencyLab,
     computeCompoundMachineLab: computeCompoundMachineLab,
+    compareSimpleMachinesTable: compareSimpleMachinesTable,
+    machineComparisonToCsv: machineComparisonToCsv,
     evaluateMachineLabCoach: evaluateMachineLabCoach,
     imaPresets: ML_IMA_PRESETS,
     imaForecast: ML_IMA_FORECAST,

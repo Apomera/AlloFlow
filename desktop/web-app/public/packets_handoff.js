@@ -3027,7 +3027,7 @@
     var entries = normalizePaperGlossaryEntries(glossary, opts);
     if (!entries.length) return '';
     var esc = function (s) {
-      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     };
     var items = entries.map(function (entry) {
       var vals = entry.pairs.map(function (p) {
@@ -3104,7 +3104,7 @@
     var entries = normalizePaperWorkedExamples(raw, opts);
     if (!entries.length) return '';
     var esc = function (s) {
-      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     };
     var heading = (opts && opts.heading) ? String(opts.heading) : 'Worked Example Reference (Practice)';
     var items = entries.map(function (entry) {
@@ -3783,7 +3783,7 @@
     if (!codes.length) return '';
     var table = BILINGUAL_PRINT_DIRECTIONS[k] || BILINGUAL_PRINT_DIRECTIONS.general;
     var esc = function (s) {
-      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     };
     return codes.map(function (code) {
       var entry = table[code];
@@ -3799,7 +3799,10 @@
   function buildBundleReadme(spec) {
     var s = spec && typeof spec === 'object' ? spec : {};
     var title = String(s.title || 'AlloFlow Packet').replace(/\s+/g, ' ').trim() || 'AlloFlow Packet';
-    var maker = String(s.maker || 'AlloFlow Packets').replace(/\s+/g, ' ').trim();
+    var productEl = (typeof document !== 'undefined' && document && typeof document.getElementById === 'function')
+      ? document.getElementById('product-name') : null;
+    var defaultBrand = (productEl && productEl.textContent && productEl.textContent.trim()) || 'AlloFlow';
+    var maker = String(s.maker || defaultBrand).replace(/\s+/g, ' ').trim();
     var modeRaw = String(s.mode || 'practice').trim().toLowerCase();
     var isCheck = modeRaw === 'probe' || modeRaw === 'check';
     var modeText = s.modeLabel
@@ -3816,7 +3819,7 @@
     if (s.stationMode === true) udlBits.push('Shared-Device Station Mode: On');
 
     var lines = [
-      'ALLOFLOW PACKETS — CLASSROOM BUNDLE',
+      defaultBrand.toUpperCase() + ' — CLASSROOM BUNDLE',
       '===================================',
       'Title: ' + title,
       'Maker: ' + maker,
@@ -3993,7 +3996,7 @@
     var cues = getBilingualFamilyDiCues(homeLanguages, domain);
     if (!cues.length) return '';
     var esc = function (s) {
-      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     };
     var rows = cues.map(function (c) {
       return '<div class="box" lang="' + esc(c.code) + '" dir="' + esc(c.dir) + '"><strong>' + esc(c.name) + ':</strong> ' + esc(c.text) + '</div>';
@@ -4011,7 +4014,7 @@
     var items = Array.isArray(o.items) ? o.items.filter(Boolean) : [];
     var stretch = Array.isArray(o.stretchItems) ? o.stretchItems.filter(Boolean) : [];
     var esc = function (s) {
-      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     };
     var firstItem = items[0] || null;
     var firstPrompt = firstItem ? String(firstItem.prompt || firstItem.word || '').trim() : '';
@@ -4046,7 +4049,8 @@
         '</ul></div>\n'
       : '';
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; object-src \'none\'">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
+      '<meta name="referrer" content="no-referrer">\n' +
       '<title>' + esc('Teacher DI script: ' + title) + '</title>\n<style>' + css + '</style>\n</head>\n<body>\n' +
       '<h1>Teacher DI script: ' + esc(title) + '</h1>\n' +
       '<p class="sub">' + esc(guide.name) + ' &middot; CRA Direct Instruction (For the adult; do not hand to the student.)</p>\n' +
@@ -4096,7 +4100,7 @@
     var title = String(o.title || guide.name).replace(/\s+/g, ' ').trim() || guide.name;
     var syms = Array.isArray(o.symbols) ? o.symbols.filter(Boolean).slice(0, 40) : [];
     var esc = function (s) {
-      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     };
     var css = '@page{margin:11mm}*{box-sizing:border-box}body{margin:0;padding:12px 16px;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.4;color:#000000;background:#ffffff}h1{font-size:1.38em;margin:0 0 2px}h2{font-size:1.05em;margin:10px 0 4px;border-bottom:1px solid #000000;padding-bottom:2px}.box{border:1px solid #808080;border-radius:5px;padding:6px 8px;margin-top:6px}.tag{display:inline-block;border:1px solid #000000;border-radius:3px;padding:0 4px;font-size:.82em;font-weight:700;margin-right:4px}.syms{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px;list-style:none;padding:0}.syms li{border:1px solid #808080;padding:4px 6px;display:flex;justify-content:space-between;font-weight:700}@media print{.screen{display:none}body{padding:0}}';
     var symHtml = syms.length
@@ -4106,7 +4110,8 @@
       }).join('') + '</ul>'
       : '';
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; object-src \'none\'">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
+      '<meta name="referrer" content="no-referrer">\n' +
       '<title>' + esc('Teacher DI script: ' + title) + '</title>\n<style>' + css + '</style>\n</head>\n<body>\n' +
       '<h1>Teacher DI script: ' + esc(title) + '</h1>\n' +
       '<p>' + esc(guide.name) + ' &middot; Quick Naming Math Warm-Up (For the adult.)</p>\n' +
@@ -4176,7 +4181,7 @@
     var title = String(o.title || guide.name).replace(/\s+/g, ' ').trim() || guide.name;
     var items = Array.isArray(o.items) ? o.items.filter(Boolean) : [];
     var esc = function (s) {
-      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     };
     var firstPrompt = items[0] ? String(items[0].prompt || items[0].word || '').trim() : '';
     var css = '@page{margin:11mm}*{box-sizing:border-box}body{margin:0;padding:12px 16px;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:12.5px;line-height:1.38;color:#000000;background:#ffffff}h1{font-size:1.38em;margin:0 0 2px}h2{font-size:1.05em;margin:10px 0 4px;border-bottom:1px solid #000000;padding-bottom:2px}p{margin:3px 0}.sub{color:#333333}.box{border:1px solid #808080;border-radius:5px;padding:6px 8px;margin-top:6px;break-inside:avoid}.tag{display:inline-block;border:1px solid #000000;border-radius:3px;padding:0 4px;font-size:.82em;font-weight:700;margin-right:4px}ol{margin:4px 0 0;padding-left:1.4em}ol li{margin:3px 0}table{width:100%;border-collapse:collapse;margin-top:4px;font-size:.95em}th,td{border:1px solid #808080;padding:4px 6px;text-align:left;vertical-align:top}.items{list-style:none;margin:4px 0 0;padding:0}.items li{border-top:1px solid #808080;padding:4px 0;display:flex;justify-content:space-between;gap:8px;break-inside:avoid}.tally{flex:0 0 auto;white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:.92em}@media print{.screen{display:none}body{padding:0}}';
@@ -4187,7 +4192,8 @@
       return '<li><span><strong>' + (idx + 1) + '. ' + esc(String(it.prompt || it.word || ('Task ' + (idx + 1))).trim()) + '</strong></span><span class="tally">[ + ] [ \u2212 ]</span></li>';
     }).join('\n');
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; object-src \'none\'">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
+      '<meta name="referrer" content="no-referrer">\n' +
       '<title>' + esc('Teacher DI script: ' + title) + '</title>\n<style>' + css + '</style>\n</head>\n<body>\n' +
       '<h1>Teacher DI script: ' + esc(title) + '</h1>\n' +
       '<p class="sub">' + esc(guide.name) + ' &middot; STEM Math Direct Instruction (For the adult; do not hand to the student.)</p>\n' +
@@ -4289,7 +4295,7 @@
       o.blocks.forEach(function (b) { if (b && Array.isArray(b.items)) items = items.concat(b.items); });
     }
     var esc = function (s) {
-      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     };
     var firstPrompt = items[0] ? String(items[0].prompt || items[0].word || '').trim() : '';
     var css = '@page{margin:11mm}*{box-sizing:border-box}body{margin:0;padding:12px 16px;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:12.5px;line-height:1.38;color:#000000;background:#ffffff}h1{font-size:1.38em;margin:0 0 2px}h2{font-size:1.05em;margin:10px 0 4px;border-bottom:1px solid #000000;padding-bottom:2px}p{margin:3px 0}.sub{color:#333333}.box{border:1px solid #808080;border-radius:5px;padding:6px 8px;margin-top:6px;break-inside:avoid}.tag{display:inline-block;border:1px solid #000000;border-radius:3px;padding:0 4px;font-size:.82em;font-weight:700;margin-right:4px}ol{margin:4px 0 0;padding-left:1.4em}ol li{margin:3px 0}table{width:100%;border-collapse:collapse;margin-top:4px;font-size:.95em}th,td{border:1px solid #808080;padding:4px 6px;text-align:left;vertical-align:top}.items{list-style:none;margin:4px 0 0;padding:0}.items li{border-top:1px solid #808080;padding:4px 0;display:flex;justify-content:space-between;gap:8px;break-inside:avoid}.tally{flex:0 0 auto;white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:.92em}@media print{.screen{display:none}body{padding:0}}';
@@ -4300,7 +4306,8 @@
       return '<li><span><strong>' + (idx + 1) + '. ' + esc(String(it.prompt || it.word || ('Scenario ' + (idx + 1))).trim()) + '</strong></span><span class="tally">[ + ] [ \u2212 ]</span></li>';
     }).join('\n');
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; object-src \'none\'">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
+      '<meta name="referrer" content="no-referrer">\n' +
       '<title>' + esc('Teacher DI script: ' + title) + '</title>\n<style>' + css + '</style>\n</head>\n<body>\n' +
       '<h1>Teacher DI script: ' + esc(title) + '</h1>\n' +
       '<p class="sub">' + esc(guide.name) + ' &middot; Functional Life Skills Direct Instruction (For the adult / job coach.)</p>\n' +
@@ -4349,14 +4356,15 @@
     if (coreWords.length >= 2) addPhrase(coreWords[0] + ' + ' + coreWords[1]);
     if (fringeWords.length >= 2) addPhrase(coreWords[0] + ' + ' + fringeWords[1]);
     var esc = function (s) {
-      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     };
     var css = '@page{margin:11mm}*{box-sizing:border-box}body{margin:0;padding:12px 16px;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:12.5px;line-height:1.4;color:#000000;background:#ffffff}h1{font-size:1.38em;margin:0 0 2px}h2{font-size:1.05em;margin:10px 0 4px;border-bottom:1px solid #000000;padding-bottom:2px}p{margin:3px 0}.sub{color:#333333}.box{border:1px solid #808080;border-radius:5px;padding:6px 8px;margin-top:6px;break-inside:avoid}.tag{display:inline-block;border:1px solid #000000;border-radius:3px;padding:0 4px;font-size:.82em;font-weight:700;margin-right:4px}ol{margin:4px 0 0;padding-left:1.4em}ol li{margin:3px 0}table{width:100%;border-collapse:collapse;margin-top:4px;font-size:.95em}th,td{border:1px solid #808080;padding:4px 6px;text-align:left;vertical-align:top}.items{list-style:none;margin:4px 0 0;padding:0}.items li{border-top:1px solid #808080;padding:4px 0;display:flex;justify-content:space-between;gap:8px;break-inside:avoid}.tally{flex:0 0 auto;white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:.92em}@media print{.screen{display:none}body{padding:0}}';
     var phraseRows = phrases.map(function (ph, idx) {
       return '<li><span><strong>' + (idx + 1) + '. ' + esc(ph) + '</strong> &mdash; point to each symbol naturally while speaking the full sentence</span><span class="tally">[ ] Modeled &nbsp; [ ] Student initiated</span></li>';
     }).join('\n');
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; object-src \'none\'">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
+      '<meta name="referrer" content="no-referrer">\n' +
       '<title>' + esc('AAC Partner Modeling Script (ALS): ' + title) + '</title>\n<style>' + css + '</style>\n</head>\n<body>\n' +
       '<h1>AAC Partner Modeling Script: ' + esc(title) + '</h1>\n' +
       '<p class="sub">Aided Language Stimulation (ALS) Guide &middot; For communication partners, teachers, and families</p>\n' +
@@ -4388,7 +4396,7 @@
     var activities = Array.isArray(o.activities) ? o.activities.slice() : [];
     var steps = Array.isArray(o.steps) ? o.steps.filter(Boolean) : [];
     var esc = function (s) {
-      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     };
     var css = '@page{margin:11mm}*{box-sizing:border-box}body{margin:0;padding:12px 16px;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:12.5px;line-height:1.4;color:#000000;background:#ffffff}h1{font-size:1.38em;margin:0 0 2px}h2{font-size:1.05em;margin:10px 0 4px;border-bottom:1px solid #000000;padding-bottom:2px}p{margin:3px 0}.sub{color:#333333}.box{border:1px solid #808080;border-radius:5px;padding:6px 8px;margin-top:6px;break-inside:avoid}.tag{display:inline-block;border:1px solid #000000;border-radius:3px;padding:0 4px;font-size:.82em;font-weight:700;margin-right:4px}ol{margin:4px 0 0;padding-left:1.4em}ol li{margin:3px 0}table{width:100%;border-collapse:collapse;margin-top:4px;font-size:.95em}th,td{border:1px solid #808080;padding:4px 6px;text-align:left;vertical-align:top}.items{list-style:none;margin:4px 0 0;padding:0}.items li{border-top:1px solid #808080;padding:4px 0;display:flex;justify-content:space-between;gap:8px;break-inside:avoid}.tally{flex:0 0 auto;white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:.92em}@media print{.screen{display:none}body{padding:0}}';
     var routineList = steps.length ? steps : [
@@ -4401,7 +4409,8 @@
       return '<li><span><strong>' + (idx + 1) + '. ' + esc(typeof st === 'string' ? st : (st.text || st.label || '')) + '</strong></span><span class="tally">[ ] Modeled &nbsp; [ ] Rehearsed calm</span></li>';
     }).join('\n');
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; object-src \'none\'">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
+      '<meta name="referrer" content="no-referrer">\n' +
       '<title>' + esc('Teach-When-Calm Coaching Script: ' + title) + '</title>\n<style>' + css + '</style>\n</head>\n<body>\n' +
       '<h1>Teach-When-Calm Coaching Script: ' + esc(title) + '</h1>\n' +
       '<p class="sub">Direct Instruction for Executive Function &amp; Regulation &middot; Non-scored, private student toolkit</p>\n' +
@@ -4436,7 +4445,7 @@
     var kind = String(o.kind || 'activity').replace(/\s+/g, ' ').trim();
     var items = Array.isArray(o.items) ? o.items.filter(Boolean) : [];
     var esc = function (s) {
-      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     };
     var steps = (o.steps && typeof o.steps === 'object') ? o.steps : {};
     var iDoText = String(steps.iDo || 'Preview the activity directions and think aloud through one parallel example so students see how to check evidence before clicking.');
@@ -4450,7 +4459,8 @@
       return '<li><span><strong>' + (idx + 1) + '. ' + esc(p) + '</strong>' + (ans ? '<br><small>' + esc(ans) + '</small>' : '') + '</span><span class="tally">[ + ] [ \u2212 ]</span></li>';
     }).join('\n');
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; object-src \'none\'">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
+      '<meta name="referrer" content="no-referrer">\n' +
       '<title>' + esc('Teacher DI script: ' + title) + '</title>\n<style>' + css + '</style>\n</head>\n<body>\n' +
       '<h1>Teacher DI script: ' + esc(title) + '</h1>\n' +
       '<p class="sub">Compiled ' + esc(kind) + ' &middot; Direct Instruction Launch Guide (For the teacher.)</p>\n' +

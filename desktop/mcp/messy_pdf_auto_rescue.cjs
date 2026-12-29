@@ -26,11 +26,249 @@ const SKIP_TAGS = new Set(['script', 'style', 'math', 'code', 'pre', 'svg', 'tex
 const SHORT_CHECK_CODE_RE = /^(?:[YNyn][ \t]){2,}[YNyn]$/;
 const SPACED_TIME_RE = /\b(\d)[ \t](\d)[ \t]*:[ \t]*(\d)[ \t](\d)(?:[ \t]*([APap])[ \t]*([Mm]))?\b/g;
 const SPACED_SHORT_TIME_RE = /\b(\d)[ \t]*:[ \t]*(\d)[ \t](\d)[ \t]*([APap])[ \t]*([Mm])\b/g;
-const SPACED_YEAR_RE = /\b([12])[ \t](\d)[ \t](\d)[ \t](\d)\b/g;
+const SPACED_YEAR_RE = /\b(?:(1)[ \t](9)|(2)[ \t](0))[ \t](\d)[ \t](\d)\b/g;
 const SPACED_ALPHA_RUN_RE = /\b(?:[A-Za-z][ \t]){3,}[A-Za-z]\b/g;
+const FAUX_BOLD_SPACED_WORD_RE = /\b(?:([A-Za-z])\1{3,}[ \t]+){2,}([A-Za-z])\2{3,}\b/g;
 const FAUX_BOLD_RUN_RE = /\b([A-Za-z])\1{3,}\b/g;
 const FAUX_BOLD_TOKEN_RE = /([A-Za-z])\1{3,}/g;
 const SNELLEN_CONTEXT_RE = /\b(?:snellen|eye\s*chart|visual\s*acuity)\b/i;
+
+// Common English words that must NEVER be fused as the left or right fragment of a mid-word kerning split
+const COMMON_SHORT_WORDS = new Set([
+  'a', 'an', 'am', 'as', 'at', 'be', 'by', 'do', 'go', 'he', 'hi', 'if', 'in', 'is', 'it', 'me', 'my',
+  'no', 'of', 'oh', 'ok', 'on', 'or', 'ox', 'so', 'to', 'up', 'us', 'we',
+  'all', 'and', 'any', 'are', 'bad', 'big', 'but', 'can', 'day', 'did', 'due', 'end', 'far', 'few',
+  'for', 'get', 'got', 'had', 'has', 'her', 'him', 'his', 'how', 'its', 'let', 'low', 'may', 'new',
+  'non', 'not', 'now', 'off', 'old', 'one', 'our', 'out', 'own', 'pay', 'per', 'pre', 'pro', 'put',
+  'raw', 'red', 'run', 'saw', 'say', 'see', 'set', 'she', 'six', 'sub', 'sum', 'tax', 'ten', 'the',
+  'too', 'top', 'two', 'use', 'via', 'war', 'was', 'way', 'who', 'why', 'win', 'yes', 'yet', 'you',
+  'able', 'also', 'area', 'back', 'base', 'been', 'best', 'bill', 'body', 'book', 'both', 'call',
+  'care', 'case', 'city', 'code', 'come', 'cost', 'data', 'date', 'days', 'does', 'done', 'down',
+  'each', 'east', 'even', 'ever', 'exam', 'face', 'fact', 'fall', 'fast', 'fees', 'file', 'fill',
+  'find', 'fine', 'five', 'food', 'form', 'four', 'free', 'from', 'full', 'fund', 'gain', 'gave',
+  'give', 'goal', 'good', 'grow', 'half', 'hall', 'hand', 'hard', 'have', 'head', 'hear', 'help',
+  'here', 'high', 'hold', 'home', 'hope', 'hour', 'idea', 'info', 'into', 'item', 'join', 'just',
+  'keep', 'kept', 'kind', 'knew', 'know', 'lack', 'land', 'last', 'late', 'lead', 'left', 'less',
+  'life', 'like', 'line', 'link', 'list', 'live', 'loan', 'long', 'look', 'loss', 'made', 'mail',
+  'main', 'make', 'many', 'mark', 'mass', 'math', 'mean', 'meet', 'menu', 'mile', 'mind', 'mode',
+  'more', 'most', 'move', 'much', 'must', 'name', 'near', 'need', 'next', 'nine', 'none', 'note',
+  'once', 'only', 'open', 'oral', 'over', 'page', 'paid', 'pair', 'part', 'pass', 'past', 'path',
+  'peer', 'plan', 'play', 'plus', 'poll', 'poor', 'port', 'post', 'prep', 'pure', 'push', 'quit',
+  'rate', 'read', 'real', 'rest', 'rich', 'rise', 'risk', 'road', 'role', 'room', 'rule', 'safe',
+  'said', 'sale', 'same', 'save', 'scan', 'self', 'sell', 'send', 'sent', 'show', 'side', 'sign',
+  'site', 'size', 'skip', 'slow', 'snow', 'soft', 'soil', 'sold', 'sole', 'some', 'soon', 'sort',
+  'span', 'spot', 'star', 'stay', 'step', 'stop', 'such', 'suit', 'sure', 'take', 'talk', 'tall',
+  'task', 'team', 'tell', 'term', 'test', 'text', 'than', 'that', 'them', 'then', 'they', 'this',
+  'thus', 'time', 'told', 'tone', 'took', 'tool', 'town', 'tree', 'trim', 'trip', 'true', 'turn',
+  'type', 'unit', 'upon', 'used', 'user', 'uses', 'vary', 'very', 'view', 'vote', 'wage', 'wait',
+  'walk', 'wall', 'want', 'warm', 'warn', 'wash', 'wave', 'weak', 'wear', 'week', 'well', 'went',
+  'were', 'west', 'what', 'when', 'whom', 'wide', 'wife', 'wild', 'will', 'wind', 'wine', 'wing',
+  'wire', 'wise', 'wish', 'with', 'wood', 'word', 'wore', 'work', 'wrap', 'yard', 'year', 'your',
+  'zero', 'zone', 'about', 'above', 'after', 'again', 'among', 'apply', 'audit', 'based', 'basic',
+  'board', 'brief', 'bring', 'build', 'carry', 'cause', 'chair', 'chart', 'check', 'child', 'claim',
+  'class', 'clean', 'clear', 'close', 'color', 'count', 'court', 'cover', 'cross', 'daily', 'death',
+  'draft', 'drive', 'early', 'earth', 'eight', 'email', 'enter', 'entry', 'equal', 'error', 'event',
+  'every', 'exact', 'exist', 'extra', 'field', 'fifth', 'fifty', 'final', 'first', 'fixed', 'floor',
+  'focus', 'force', 'forth', 'forty', 'found', 'frame', 'front', 'fully', 'given', 'grade', 'grant',
+  'graph', 'great', 'green', 'group', 'guide', 'heard', 'heart', 'heavy', 'hours', 'house', 'human',
+  'image', 'index', 'inner', 'input', 'issue', 'items', 'joint', 'judge', 'known', 'label', 'labor',
+  'large', 'later', 'layer', 'learn', 'lease', 'least', 'leave', 'legal', 'level', 'light', 'limit',
+  'local', 'logic', 'lower', 'major', 'maker', 'march', 'match', 'media', 'merit', 'meter', 'minor',
+  'minus', 'mixed', 'model', 'money', 'month', 'moral', 'motor', 'mount', 'needs', 'never', 'newly',
+  'night', 'ninth', 'north', 'noted', 'notes', 'novel', 'nurse', 'occur', 'offer', 'often', 'older',
+  'order', 'other', 'ought', 'outer', 'owner', 'pages', 'panel', 'paper', 'party', 'patch', 'pause',
+  'peace', 'phase', 'phone', 'photo', 'piece', 'pilot', 'pitch', 'place', 'plain', 'plane', 'plant',
+  'plate', 'point', 'pound', 'power', 'press', 'price', 'pride', 'prime', 'print', 'prior', 'prize',
+  'proof', 'proud', 'prove', 'pupil', 'quick', 'quiet', 'quite', 'quote', 'radio', 'raise', 'range',
+  'rapid', 'ratio', 'reach', 'react', 'ready', 'refer', 'right', 'river', 'round', 'route', 'royal',
+  'rural', 'scale', 'scene', 'scope', 'score', 'sense', 'serve', 'seven', 'shall', 'shape', 'share',
+  'sharp', 'sheet', 'shelf', 'shell', 'shift', 'short', 'shown', 'sight', 'since', 'sixth', 'sixty',
+  'sized', 'skill', 'sleep', 'slide', 'small', 'smart', 'smile', 'solid', 'solve', 'sorry', 'sound',
+  'south', 'space', 'spare', 'speak', 'speed', 'spend', 'spent', 'split', 'spoke', 'sport', 'staff',
+  'stage', 'stake', 'stand', 'start', 'state', 'stays', 'steam', 'steel', 'stick', 'still', 'stock',
+  'stone', 'stood', 'store', 'storm', 'story', 'strip', 'stuck', 'study', 'stuff', 'style', 'sugar',
+  'suite', 'super', 'sweet', 'table', 'taken', 'taste', 'taxes', 'teach', 'terms', 'thank', 'their',
+  'theme', 'there', 'these', 'thick', 'thing', 'think', 'third', 'those', 'three', 'threw', 'throw',
+  'tight', 'times', 'title', 'today', 'topic', 'total', 'touch', 'tough', 'tower', 'track', 'trade',
+  'train', 'treat', 'trend', 'trial', 'tried', 'tries', 'truck', 'truly', 'trust', 'truth', 'twice',
+  'under', 'undue', 'union', 'unity', 'until', 'upper', 'upset', 'urban', 'usage', 'usual', 'valid',
+  'value', 'video', 'virus', 'visit', 'vital', 'voice', 'waste', 'watch', 'water', 'wheel', 'where',
+  'which', 'while', 'white', 'whole', 'whose', 'woman', 'women', 'world', 'worry', 'worse', 'worst',
+  'worth', 'would', 'wound', 'write', 'wrong', 'wrote', 'yield', 'young', 'youth',
+]);
+
+// High-confidence truncated-stem / impossible-fragment patterns observed in broken PDF kerning layers
+// (e.g. "accred itation", "ev aluation", "se lf-governing", "constitue ncy", "Portla nd", "governme nt").
+const KERNING_EXACT_PAIR_MAP = new Map([
+  ['accred|itation', 'accreditation'],
+  ['accred|ited', 'accredited'],
+  ['accred|iting', 'accrediting'],
+  ['ev|aluation', 'evaluation'],
+  ['ev|aluations', 'evaluations'],
+  ['ev|aluate', 'evaluate'],
+  ['ev|aluated', 'evaluated'],
+  ['ev|aluating', 'evaluating'],
+  ['se|lf', 'self'],
+  ['constitue|ncy', 'constituency'],
+  ['constitue|ncies', 'constituencies'],
+  ['constitue|nt', 'constituent'],
+  ['constitue|nts', 'constituents'],
+  ['portla|nd', 'portland'],
+  ['governme|nt', 'government'],
+  ['governme|ntal', 'governmental'],
+  ['departme|nt', 'department'],
+  ['departme|ntal', 'departmental'],
+  ['manageme|nt', 'management'],
+  ['developme|nt', 'development'],
+  ['environme|nt', 'environment'],
+  ['requireme|nt', 'requirement'],
+  ['requireme|nts', 'requirements'],
+  ['assessme|nt', 'assessment'],
+  ['assessme|nts', 'assessments'],
+  ['improveme|nt', 'improvement'],
+  ['achieveme|nt', 'achievement'],
+  ['institutio|n', 'institution'],
+  ['institutio|nal', 'institutional'],
+  ['institutio|ns', 'institutions'],
+  ['organizatio|n', 'organization'],
+  ['organizatio|nal', 'organizational'],
+  ['administratio|n', 'administration'],
+  ['educatio|n', 'education'],
+  ['educatio|nal', 'educational'],
+  ['communicatio|n', 'communication'],
+  ['informati|on', 'information'],
+  ['univer|sity', 'university'],
+  ['universi|ty', 'university'],
+  ['studen|t', 'student'],
+  ['studen|ts', 'students'],
+  ['progra|m', 'program'],
+  ['progra|ms', 'programs'],
+  ['committ|ee', 'committee'],
+  ['commu|nity', 'community'],
+  ['represe|ntative', 'representative'],
+]);
+
+// Known impossible-standalone suffix fragments that ONLY arise from mid-word kerning splits in English prose
+const IMPOSSIBLE_SPLIT_SUFFIX_RE = /^(?:itation|itations|aluation|aluations|ncy|ncies|tion|tions|tional|sion|sions|ment|ments|mental|ness|nesses|ity|ities|ility|ilities|ative|atives|ively|ization|izations|isation|isations|izing|ising|ograph|ography|ological|ology|ically|ical|ious|eous|uous|tial|cial|cian|cians|ward|wards|ship|ships|hood|esque|able|ably|ible|ibly|ance|ances|ence|ences|ancy|ency|atory|itory|atory|ering|ered|ening|ened)$/;
+// Known impossible-standalone left fragments (2-3 letters ending in impossible English cluster or bare non-word stem)
+const IMPOSSIBLE_SPLIT_PREFIX_RE = /^(?:se|ev|accred|constitue|portla|universi|institutio|organizatio|administratio|governme|departme|developme|manageme|environme|requireme|assessme|communicatio|informati|educatio|represe|committ|stude|progr|facul|curric|acade|finan|opera|respo|compl|imple|coord|strat|stand|polic|proce|regul|maint|susta|impro|achie|effec|effic|signi|appro|avail|neces|relev|indiv|colle|commu|publi|priva|nati|regio|feder|inter|multi|trans|subcu|subcutane)$/i;
+
+// Legitimate hyphenated prefixes / compounds that must NEVER be de-hyphenated by wrap-hyphen repair
+const VALID_HYPHEN_PREFIX_RE = /^(?:self|non|pre|post|re|co|ex|sub|mid|anti|auto|bi|bio|counter|cross|cyber|de|e|eco|extra|full|half|high|in|inter|intra|low|macro|meta|micro|mini|mis|multi|neo|off|on|out|over|pan|para|part|pro|pseudo|quasi|semi|short|long|single|double|triple|two|three|four|five|six|seven|eight|nine|ten|time|top|trans|ultra|un|under|up|vice|well|wide|year|day|week|month|state|school|grade|level|age|cost|risk|data|tax|web|pdf|ai|udl|wcag|ada)$/i;
+const VALID_HYPHEN_SUFFIX_RE = /^(?:based|free|wide|level|term|time|year|years|day|days|old|up|down|out|in|on|off|by|to|of|for|at|with|only|side|line|rate|scale|size|style|type|form|made|built|led|run|set|fit|end|way|room|page|step|part|plan|work|use|used|related|specific|oriented|focused|driven|ready|safe|friendly|compliant|approved|funded|owned|operated|supported|governed|governing|directed|managed|controlled|regulated|centered|centred|informed|guided|aware|sensitive|responsive|inclusive|accessible)$/i;
+
+function preserveCaseJoin(left, right) {
+  return left + right;
+}
+
+/**
+ * Deterministically repairs mid-word kerning splits ("accred itation" -> "accreditation",
+ * "ev aluation" -> "evaluation", "se lf-governing" -> "self-governing", "constitue ncy" -> "constituency")
+ * using strict non-word guards so real words, acronyms, and proper phrases are never fused.
+ */
+function repairMidWordKerningSplits(text) {
+  let replacements = 0;
+  const samples = [];
+  const record = (before, after) => {
+    if (before === after) return;
+    replacements += 1;
+    if (samples.length < 20) samples.push({ before, after });
+  };
+
+  // Match adjacent alphabetic fragments using a lookahead for the right half so overlapping pairs
+  // (e.g. "Our se lf-governing accred itation ev aluation") are EVERY adjacent pair checked, not skipped!
+  let out = String(text || '');
+  const pairRe = /\b([A-Za-z]{2,14})[ \t](?=([a-z]{1,12})(-[A-Za-z]+)?\b)/g;
+  // Iterative left-to-right scan so joining left+right consumes both tokens without skipping the next pair
+  let result = '';
+  let lastIdx = 0;
+  let m;
+  while ((m = pairRe.exec(out)) !== null) {
+    const left = m[1];
+    const right = m[2];
+    const tail = m[3] || '';
+    const lLow = left.toLowerCase();
+    const rLow = right.toLowerCase();
+    let shouldJoin = false;
+    if (!/^[A-Z]{2,}$/.test(left)) {
+      const exactKey = `${lLow}|${rLow}`;
+      if (KERNING_EXACT_PAIR_MAP.has(exactKey)) {
+        shouldJoin = true;
+      } else if (!COMMON_SHORT_WORDS.has(lLow) && !COMMON_SHORT_WORDS.has(rLow)) {
+        if (IMPOSSIBLE_SPLIT_SUFFIX_RE.test(rLow) && left.length >= 3) {
+          shouldJoin = true;
+        } else if (IMPOSSIBLE_SPLIT_PREFIX_RE.test(lLow) && rLow.length >= 2 && rLow.length <= 8) {
+          shouldJoin = true;
+        }
+      }
+    }
+    if (shouldJoin) {
+      const fullEnd = m.index + m[0].length + right.length + tail.length;
+      const whole = out.slice(m.index, fullEnd);
+      const joined = preserveCaseJoin(left, right) + tail;
+      record(whole, joined);
+      result += out.slice(lastIdx, m.index) + joined;
+      lastIdx = fullEnd;
+      pairRe.lastIndex = fullEnd;
+    }
+  }
+  out = lastIdx > 0 ? (result + out.slice(lastIdx)) : out;
+
+  return { text: out, replacements, samples };
+}
+
+/**
+ * Deterministically repairs PDF line-wrap hyphenation artifacts ("subcutane- ous" -> "subcutaneous",
+ * "bed- pan" -> "bedpan", "docu- ment" -> "document") while strictly preserving legitimate hyphenated
+ * compounds ("self-governing", "well-known", "evidence-based", "co-op", "first-year", "X-ray").
+ */
+function repairLineWrapHyphenation(text) {
+  let replacements = 0;
+  const samples = [];
+  const record = (before, after) => {
+    if (before === after) return;
+    replacements += 1;
+    if (samples.length < 20) samples.push({ before, after });
+  };
+
+  // Require whitespace AFTER the hyphen (or soft-hyphen \u00AD) — genuine hyphenated compounds in prose
+  // do NOT have a space after the hyphen ("self-governing" has no space; "subcutane- ous" does!).
+  // Also preserve hanging coordinate compounds like "short- and long-term" or "pre- or post-test".
+  const out = String(text || '').replace(/\b([A-Za-z]{2,18})(?:-\s+|\u00AD\s*)([a-z]{2,14})\b/g, (whole, left, right) => {
+    const lLow = left.toLowerCase();
+    const rLow = right.toLowerCase();
+    // Preserve coordinate ellipsis phrases ("short- and", "pre- or", "full- to")
+    if (/^(?:and|or|nor|to|vs|versus|through|thru)$/i.test(rLow)) return whole;
+    // Preserve ALL-CAPS prefix codes ("COVID- 19", "US- based")
+    if (/^[A-Z]{2,}$/.test(left)) return whole;
+    // Preserve known valid hyphenated compound prefixes/suffixes (normalize space out as hyphen instead of fusing)
+    if (VALID_HYPHEN_PREFIX_RE.test(lLow) || VALID_HYPHEN_SUFFIX_RE.test(rLow)) return whole;
+    // Both halves common standalone words? Only fuse known closed compounds (like "bed- pan" -> "bedpan")
+    const CLOSED_COMPOUND_PAIRS = new Set([
+      'bed|pan', 'bed|side', 'hand|book', 'note|book', 'work|sheet', 'work|book', 'class|room',
+      'bath|room', 'rest|room', 'care|giver', 'care|givers', 'health|care', 'child|care',
+      'home|work', 'team|work', 'frame|work', 'net|work', 'web|site', 'check|list', 'drop|down',
+      'over|view', 'out|come', 'out|comes', 'feed|back', 'back|ground', 'dead|line', 'guide|line',
+      'guide|lines', 'time|line', 'base|line', 'head|line', 'foot|note', 'end|note', 'data|base',
+      'spread|sheet', 'key|board', 'screen|shot', 'life|span', 'mean|while', 'there|fore',
+      'how|ever', 'more|over', 'further|more', 'never|theless', 'nonethe|less', 'other|wise',
+      'some|times', 'every|one', 'any|one', 'some|one', 'every|thing', 'any|thing', 'some|thing',
+      'through|out', 'with|out', 'with|in', 'under|stand', 'under|standing', 'under|graduate',
+    ]);
+    if (CLOSED_COMPOUND_PAIRS.has(`${lLow}|${rLow}`)) {
+      const joined = left + right;
+      record(whole, joined);
+      return joined;
+    }
+    if (COMMON_SHORT_WORDS.has(lLow) && COMMON_SHORT_WORDS.has(rLow)) return whole;
+    // At least one side is a non-word stem/suffix (e.g. "subcutane- ous", "assess- ment", "docu- ment", "comprehen- sive")
+    const joined = left + right;
+    record(whole, joined);
+    return joined;
+  });
+
+  return { text: out, replacements, samples };
+}
 
 const PY_EXTRACT_TABLES_SCRIPT = [
   'import json, sys',
@@ -156,15 +394,22 @@ function deKernTextNode(rawText, opts) {
         return next;
       });
 
-      // 2. Spaced 4-digit years ("2 0 2 6" -> "2026")
-      line = line.replace(SPACED_YEAR_RE, (m, d1, d2, d3, d4) => {
-        const next = `${d1}${d2}${d3}${d4}`;
+      // 2. Spaced 4-digit plausible years ("1 9 9 8" -> "1998", "2 0 2 6" -> "2026")
+      // Deliberately restricted to 19xx/20xx so Likert/rubric scales ("1 2 3 4") are never merged.
+      line = line.replace(SPACED_YEAR_RE, (m, y1a, y2a, y1b, y2b, d3, d4) => {
+        const prefix = y1a ? `${y1a}${y2a}` : `${y1b}${y2b}`;
+        const next = `${prefix}${d3}${d4}`;
         record(m, next);
         return next;
       });
 
-      // 3. Faux-bold stacked repeats ("BBBB EEEE LLLL" -> "B E L", "BBBBELLLL" -> "BELL")
-      // Skip Roman numerals or valid English words (never 4 identical letters in a row).
+      // 3. Faux-bold stacked repeats: collapse 3+ adjacent faux-bold letter runs into a single word
+      // ("BBBB EEEE LLLL" -> "BEL", "BBBB EEEE LLLL LLLL" -> "BELL"), then handle standalone/mixed runs.
+      line = line.replace(FAUX_BOLD_SPACED_WORD_RE, (m) => {
+        const next = m.split(/[ \t]+/).map((tok) => tok[0]).join('');
+        record(m, next);
+        return next;
+      });
       line = line.replace(FAUX_BOLD_RUN_RE, (m, ch) => {
         record(m, ch);
         return ch;
@@ -189,6 +434,26 @@ function deKernTextNode(rawText, opts) {
         record(m, next);
         return next;
       });
+
+      // 5. Optional deterministic mid-word kerning split repair ("accred itation", "se lf-governing", "ev aluation")
+      if (opts.repairMidWordSplits !== false) {
+        const mw = repairMidWordKerningSplits(line);
+        if (mw.replacements > 0) {
+          line = mw.text;
+          replacements += mw.replacements;
+          for (const s of mw.samples) if (samples.length < 20) samples.push(s);
+        }
+      }
+
+      // 6. Optional deterministic line-wrap hyphenation repair ("subcutane- ous", "bed- pan")
+      if (opts.repairLineWrapHyphens !== false) {
+        const hy = repairLineWrapHyphenation(line);
+        if (hy.replacements > 0) {
+          line = hy.text;
+          replacements += hy.replacements;
+          for (const s of hy.samples) if (samples.length < 20) samples.push(s);
+        }
+      }
 
       return line;
     })
@@ -227,6 +492,8 @@ function deKernHtmlText(html, opts = {}) {
     const res = deKernTextNode(txt, {
       preserveEyeChart,
       inEyeChart: globalEyeChartDoc || figcaptionEyeChart || (inFigcaption && SNELLEN_CONTEXT_RE.test(figcaptionBuffer + txt)),
+      repairMidWordSplits: opts.repairMidWordSplits !== false,
+      repairLineWrapHyphens: opts.repairLineWrapHyphens !== false,
     });
     parts.push(res.text);
     totalReplacements += res.replacements;
@@ -601,6 +868,8 @@ function runMessyPdfAutoRescue(opts = {}) {
 
 module.exports = {
   deKernHtmlText,
+  repairMidWordKerningSplits,
+  repairLineWrapHyphenation,
   attemptPdfTableRescue,
   runMessyPdfAutoRescue,
 };

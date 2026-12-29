@@ -1559,6 +1559,10 @@
     heading.tabIndex = -1;
 
     var intro = mk('p', 'pc-hint', 'Direct 3-beat teaching (Watch & listen, Say it with me, Your turn) for any sound in your lesson, all 46 English sounds, or whole-word blending & breaking. Runs offline with recorded audio.');
+    var contextBar = mk('div', 'sts-context-bar no-print');
+    contextBar.id = 'sts-context-bar';
+    contextBar.setAttribute('data-sts-context-bar', '1');
+    contextBar.hidden = true;
     var status = mk('p', 'pc-said sts-status', '');
     status.id = 'sts-status';
     status.setAttribute('role', 'status');
@@ -1795,7 +1799,7 @@
 
     var keyHint = mk('p', 'sts-key-hint no-print', 'Keys: Space play · 1/2/3 beats · \u2190/\u2192 prev/next · N next unpracticed · T tap/blend · B sweep-blend · X clear taps · W hear · C contrast · V swap choices · S/L slow · H hide word · P pictures · M ask again · F board view · Esc close');
     controls.append(modeTabs, queueWrap, pickerGrid, navRow, keyHint);
-    bar.append(heading, intro, actions, controls, status);
+    bar.append(heading, intro, contextBar, actions, controls, status);
 
     var stageHost = mk('div', 'sts-stage-host');
     stageHost.id = 'sts-stage-host';
@@ -1805,6 +1809,7 @@
 
     nodes = {
       heading: heading,
+      contextBar: contextBar,
       status: status,
       stopBtn: stopBtn,
       slowBtn: slowBtn,
@@ -2865,6 +2870,79 @@
     if (ui.showPictures) ensurePictures([model.key, model.contrastKey].filter(Boolean));
   }
 
+  var SAFE_RETURN_HREFS = Object.freeze({
+    console: { key: 'console', href: 'packets-district-console.html', label: 'Classroom Console' },
+    results: { key: 'results', href: 'packets-results.html', label: 'Add up results' },
+    'week-planner': { key: 'week-planner', href: 'packets-week-planner.html', label: 'Weekly Rotation Planner' },
+    planner: { key: 'week-planner', href: 'packets-week-planner.html', label: 'Weekly Rotation Planner' },
+    'lesson-block': { key: 'lesson-block', href: 'packets-lesson-block.html', label: 'Lesson Block Runner' },
+    block: { key: 'lesson-block', href: 'packets-lesson-block.html', label: 'Lesson Block Runner' },
+    pathway: { key: 'pathway', href: 'packets-pathway.html', label: 'Guided Reading Pathway' }
+  });
+
+  function sanitizeStudioLearners(raw) {
+    var list = Array.isArray(raw) ? raw : String(raw || '').split(/[\r\n,;]+/);
+    var out = [];
+    var seen = Object.create(null);
+    for (var i = 0; i < list.length && out.length < 40; i++) {
+      var s = String(list[i] == null ? '' : list[i]);
+      try {
+        s = (s.normalize ? s.normalize('NFC') : s).replace(new RegExp('[^\\p{L}\\p{M}\\p{N} ._-]+', 'gu'), '');
+      } catch (_) {
+        s = s.replace(/[^\w .-]+/g, '');
+      }
+      s = s.replace(/\s+/g, ' ').trim().slice(0, 40).trim();
+      if (!s || s.toLowerCase() === 'smallgroup') continue;
+      var low = s.toLowerCase();
+      if (!seen[low]) {
+        seen[low] = true;
+        out.push(s);
+      }
+    }
+    return out;
+  }
+
+  function resolveStudioFromCtx(rawCtx) {
+    if (!rawCtx) return null;
+    var key = typeof rawCtx === 'string'
+      ? String(rawCtx).trim().toLowerCase()
+      : String((rawCtx && rawCtx.key) || '').trim().toLowerCase();
+    if (key && own(SAFE_RETURN_HREFS, key)) return SAFE_RETURN_HREFS[key];
+    var href = rawCtx && typeof rawCtx === 'object' ? String(rawCtx.href || '').trim() : '';
+    if (href) {
+      var keys = Object.keys(SAFE_RETURN_HREFS);
+      for (var i = 0; i < keys.length; i++) {
+        if (SAFE_RETURN_HREFS[keys[i]].href === href) return SAFE_RETURN_HREFS[keys[i]];
+      }
+    }
+    return null;
+  }
+
+  function renderStudioContextBar() {
+    if (!nodes || !nodes.contextBar) return;
+    var barEl = nodes.contextBar;
+    barEl.textContent = '';
+    var list = Array.isArray(ui.learners) ? ui.learners : [];
+    var ctx = ui.fromCtx || null;
+    if (!list.length && !ctx) {
+      barEl.hidden = true;
+      return;
+    }
+    barEl.hidden = false;
+    if (list.length) {
+      var groupSpan = mk('span', 'sts-context-learners', 'Small group (' + list.length + '): ' + list.slice(0, 12).join(', ') + (list.length > 12 ? ', +' + (list.length - 12) + ' more' : ''));
+      groupSpan.setAttribute('data-sts-learners', '1');
+      barEl.appendChild(groupSpan);
+    }
+    if (ctx) {
+      if (list.length) barEl.appendChild(docRef().createTextNode(' '));
+      var retLink = mk('a', 'btn btn-small sts-return-link', 'Return to ' + ctx.label);
+      retLink.setAttribute('data-return-context-link', ctx.key);
+      retLink.setAttribute('href', ctx.href);
+      barEl.appendChild(retLink);
+    }
+  }
+
   function open(given) {
     var d = docRef();
     if (!d || !d.body) return false;
@@ -2876,6 +2954,9 @@
     });
 
     ui.sourceState = st;
+    ui.learners = sanitizeStudioLearners(st.learners);
+    ui.fromCtx = resolveStudioFromCtx(st.fromCtx || st.from);
+    renderStudioContextBar();
     var extracted = extractSoundsFromState(st);
     ui.lessonSounds = extracted.sounds;
     ui.wordModels = extractLessonWords(st);

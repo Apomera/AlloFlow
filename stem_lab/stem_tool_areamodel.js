@@ -4858,9 +4858,19 @@ window.StemLab = window.StemLab || {
                     c2.font = 'bold 10px sans-serif'; c2.fillStyle = '#a5f3fc'; c2.textAlign = 'center';
                     c2.fillText(canvasCaption, W / 2, H - 5);
                   }
-                  // Reduced motion is read every frame: a still picture, re-checked twice a second.
+                  // Reduced motion and hidden tabs are read every frame so background tabs pause cleanly.
+                  function resumeAm() {
+                    if (!cvEl.isConnected || (typeof document !== 'undefined' && document.hidden)) return;
+                    if (!cvEl._dpAnim && !cvEl._dpTimer) frame();
+                  }
                   function frame() {
-                    if (!cvEl.isConnected) { if (cvEl._dpAnim) cancelAnimationFrame(cvEl._dpAnim); if (cvEl._dpTimer) clearTimeout(cvEl._dpTimer); if (cvEl._dpRO) cvEl._dpRO.disconnect(); return; }
+                    if (!cvEl.isConnected) { if (cvEl._dpAnim) cancelAnimationFrame(cvEl._dpAnim); if (cvEl._dpTimer) clearTimeout(cvEl._dpTimer); if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', resumeAm); if (cvEl._dpRO) cvEl._dpRO.disconnect(); return; }
+                    if (typeof document !== 'undefined' && document.hidden) {
+                      cvEl._dpAnim = null;
+                      cvEl._dpTimer = null;
+                      document.addEventListener('visibilitychange', resumeAm, { once: true });
+                      return;
+                    }
                     if (reduced()) { draw(1.5); cvEl._dpAnim = null; cvEl._dpTimer = setTimeout(frame, 500); return; }
                     var now = (typeof performance !== 'undefined' ? performance.now() : Date.now());
                     draw(((now - start) / 1000 * 0.4) % 2);

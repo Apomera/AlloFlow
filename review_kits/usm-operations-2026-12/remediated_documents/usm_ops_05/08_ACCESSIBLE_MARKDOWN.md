@@ -1,4 +1,4 @@
-# Unlocking Accessibility: Practical Tips for Inclusive Presentations (USM DSC Resource)
+# Unlocking Accessibility: Practical Tips for Inclusive Presentations
 
 ## 1. Overview, Quick Take & Common Barriers
 
@@ -52,6 +52,8 @@ Do not avoid engaging activities out of concern for barriers; plan adjustments i
 - **Audio Description:** Check whether audio descriptions exist; if visual-only content is unaddressed, create an audio-described version or describe key visual elements aloud during the presentation.
 
 ## 4. Before Your Session Begins Checklist
+
+**Table 1. On-Site Pre-Session Accessibility Readiness Checklist (11 Items).**
 
 | Item # | Verification Check |
 | --- | --- |

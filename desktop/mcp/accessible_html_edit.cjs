@@ -985,9 +985,12 @@ function stitchRemediatedHtmlSections(parts, opts, DOMParserCtor) {
     }
   }
 
-  // Build unified <nav aria-label="Table of contents">
+  // Build unified <nav aria-label="Table of contents"> (skip self-referential "Table of Contents"
+  // heading entries and skip duplicate injection when the document already opens with a TOC heading).
   let tocInserted = 0;
-  if (includeToc && tocItems.length >= tocMinHeadings) {
+  const firstTocHeadingIsExistingToc = tocItems.length > 0 && /^table\s+of\s+contents$/i.test(tocItems[0].text);
+  const filteredTocItems = tocItems.filter((it) => !/^table\s+of\s+contents$/i.test(it.text));
+  if (includeToc && filteredTocItems.length >= tocMinHeadings && (!firstTocHeadingIsExistingToc || o.forceToc === true)) {
     const nav = outDoc.createElement('nav');
     nav.setAttribute('id', 'allo-toc');
     nav.setAttribute('class', 'allo-toc');
@@ -999,7 +1002,7 @@ function stitchRemediatedHtmlSections(parts, opts, DOMParserCtor) {
     const ol = outDoc.createElement('ol');
     let currentH2Li = null;
     let currentSubOl = null;
-    for (const item of tocItems.slice(0, 250)) {
+    for (const item of filteredTocItems.slice(0, 250)) {
       const li = outDoc.createElement('li');
       const a = outDoc.createElement('a');
       a.setAttribute('href', '#' + item.id);
@@ -1072,16 +1075,37 @@ function stitchRemediatedHtmlSections(parts, opts, DOMParserCtor) {
       });
       return kids.length ? kids[0] : null;
     };
+    const unwrapTableCandidate = (el) => {
+      if (!el) return { table: null, wrapper: null };
+      if (String(el.tagName || '').toUpperCase() === 'TABLE') return { table: el, wrapper: null };
+      if (String(el.tagName || '').toUpperCase() === 'DIV') {
+        const cls = String(el.getAttribute && el.getAttribute('class') || '');
+        const role = String(el.getAttribute && el.getAttribute('role') || '').toLowerCase();
+        if (/\btable-wrap\b/i.test(cls) || role === 'region') {
+          const kids = Array.from(el.children || []).filter((c) => {
+            const t = String(c.tagName || '').toUpperCase();
+            return t !== 'STYLE' && t !== 'SCRIPT';
+          });
+          if (kids.length === 1 && String(kids[0].tagName || '').toUpperCase() === 'TABLE') {
+            return { table: kids[0], wrapper: el };
+          }
+        }
+      }
+      return { table: null, wrapper: null };
+    };
     for (let si = 1; si < sections.length; si += 1) {
-      let prevLast = null;
+      let prevLastEl = null;
       for (let pj = si - 1; pj >= 0; pj -= 1) {
         const cand = lastMeaningfulElement(sections[pj]);
-        if (cand) { prevLast = cand; break; }
+        if (cand) { prevLastEl = cand; break; }
       }
       const curSec = sections[si];
-      const curFirst = firstMeaningfulElement(curSec);
+      const curFirstEl = firstMeaningfulElement(curSec);
+      const prevUnwrapped = unwrapTableCandidate(prevLastEl);
+      const curUnwrapped = unwrapTableCandidate(curFirstEl);
+      const prevLast = prevUnwrapped.table;
+      const curFirst = curUnwrapped.table;
       if (!prevLast || !curFirst) continue;
-      if (String(prevLast.tagName).toUpperCase() !== 'TABLE' || String(curFirst.tagName).toUpperCase() !== 'TABLE') continue;
       const sigPrev = getHeaderSignature(prevLast);
       const sigCur = getHeaderSignature(curFirst);
       if (!sigPrev || sigPrev !== sigCur) continue;
@@ -1117,7 +1141,8 @@ function stitchRemediatedHtmlSections(parts, opts, DOMParserCtor) {
         for (const fr of tfootRows) targetTfoot.appendChild(fr);
       }
       removedChromeWords += repeatedHeaderWords;
-      curFirst.parentNode.removeChild(curFirst);
+      const removeTarget = curUnwrapped.wrapper || curFirst;
+      if (removeTarget.parentNode) removeTarget.parentNode.removeChild(removeTarget);
       splitTablesMerged += 1;
     }
   }
@@ -1207,9 +1232,16 @@ function stitchRemediatedHtmlSections(parts, opts, DOMParserCtor) {
     outDoc.body.appendChild(ftrClone);
   }
 
-  // Auto-tag unmarked inline Arabic/Hebrew RTL blocks on stitched multilingual documents
+  // Auto-tag unmarked inline Arabic/Persian/Urdu/Hebrew RTL blocks on stitched multilingual documents
   let rtlBlocksTagged = 0;
   if (o.autoTagRtl !== false) {
+    const docRootLang = String(outDoc.documentElement.getAttribute('lang') || '').trim().toLowerCase().split(/[-_]/)[0];
+    const inferRtlLang = (text, heCount, totalRtl) => {
+      if (heCount > totalRtl / 2) return 'he';
+      if (docRootLang === 'ur' || /[\u0679\u0688\u0691\u06BA\u06BE\u06C1\u06D2]/.test(text)) return 'ur';
+      if (docRootLang === 'fa' || docRootLang === 'prs' || /[\u067E\u0686\u0698\u06AF\u06A9\u06CC]/.test(text)) return 'fa';
+      return 'ar';
+    };
     const rtlBlockCandidates = Array.from(main.querySelectorAll('p, li, td, th, blockquote, figcaption, section, article, div'));
     for (const el of rtlBlockCandidates) {
       if (el.closest('[dir="rtl"]')) continue;
@@ -1221,7 +1253,7 @@ function stitchRemediatedHtmlSections(parts, opts, DOMParserCtor) {
       if (rtlChars >= 6) {
         const heChars = (directText.match(/[\u0590-\u05FF]/g) || []).length;
         el.setAttribute('dir', 'rtl');
-        if (!el.hasAttribute('lang')) el.setAttribute('lang', heChars > rtlChars / 2 ? 'he' : 'ar');
+        if (!el.hasAttribute('lang')) el.setAttribute('lang', inferRtlLang(directText, heChars, rtlChars));
         rtlBlocksTagged += 1;
       }
     }
@@ -1277,6 +1309,9 @@ function polishAccessibleHtml(html, opts, DOMParserCtor) {
     phoneLinksAdded: 0,
     emailLinksAdded: 0,
     headingSkipsFixed: 0,
+    pseudoBulletListsNormalized: 0,
+    ghostSpacerColumnsRemoved: 0,
+    pageHeadingChromeStripped: 0,
   };
 
   // 1. Deduplicate duplicate id attributes (preserve first target so existing #anchors stay valid)
@@ -1324,8 +1359,15 @@ function polishAccessibleHtml(html, opts, DOMParserCtor) {
     '.allo-draft-banner',
   ].join(', ');
 
-  // 2. Auto-tag unmarked inline Arabic/Hebrew RTL blocks
+  // 2. Auto-tag unmarked inline Arabic/Persian/Urdu/Hebrew RTL blocks
   if (o.autoTagRtl !== false) {
+    const docRootLang = String(doc.documentElement.getAttribute('lang') || '').trim().toLowerCase().split(/[-_]/)[0];
+    const inferRtlLang = (text, heCount, totalRtl) => {
+      if (heCount > totalRtl / 2) return 'he';
+      if (docRootLang === 'ur' || /[\u0679\u0688\u0691\u06BA\u06BE\u06C1\u06D2]/.test(text)) return 'ur';
+      if (docRootLang === 'fa' || docRootLang === 'prs' || /[\u067E\u0686\u0698\u06AF\u06A9\u06CC]/.test(text)) return 'fa';
+      return 'ar';
+    };
     const candidates = Array.from(body.querySelectorAll('p, li, td, th, blockquote, figcaption, section, article, div'));
     for (const el of candidates) {
       if (el.closest('[dir="rtl"]') || el.closest(ALLO_CHROME_ANCESTOR)) continue;
@@ -1337,7 +1379,7 @@ function polishAccessibleHtml(html, opts, DOMParserCtor) {
       if (rtlChars >= 6) {
         const heChars = (directText.match(/[\u0590-\u05FF]/g) || []).length;
         el.setAttribute('dir', 'rtl');
-        if (!el.hasAttribute('lang')) el.setAttribute('lang', heChars > rtlChars / 2 ? 'he' : 'ar');
+        if (!el.hasAttribute('lang')) el.setAttribute('lang', inferRtlLang(directText, heChars, rtlChars));
         stats.rtlBlocksTagged += 1;
       }
     }
@@ -1402,6 +1444,90 @@ function polishAccessibleHtml(html, opts, DOMParserCtor) {
       } else {
         prevLevel = cur;
       }
+    }
+  }
+
+  // 5. Optional DOM-backed pseudo-bullet <p> -> <ul><li> normalization (WCAG 1.3.1)
+  if (o.normalizePseudoBullets === true) {
+    const PSEUDO_BULLET_START_RE = /^\s*(?:[\u2022\u2023\u25AA\u25AB\u25CF\u25CB\u25A0\u25A1\u25E6\u2219\u00B7\u27A2\u2713\u2714]|-(?=\s+[A-Za-z0-9]))\s+/;
+    const isBulletP = (el) => {
+      if (!el || String(el.tagName || '').toUpperCase() !== 'P') return false;
+      if (el.closest(ALLO_CHROME_ANCESTOR)) return false;
+      return PSEUDO_BULLET_START_RE.test(String(el.textContent || ''));
+    };
+    const allPs = Array.from(body.querySelectorAll('p'));
+    const visited = new Set();
+    for (const p of allPs) {
+      if (visited.has(p) || !p.parentNode || !isBulletP(p)) continue;
+      const run = [p];
+      let cur = p.nextElementSibling;
+      while (cur && isBulletP(cur)) {
+        run.push(cur);
+        cur = cur.nextElementSibling;
+      }
+      for (const r of run) visited.add(r);
+      if (run.length < 2) continue;
+      const ul = doc.createElement('ul');
+      for (const itemP of run) {
+        const li = doc.createElement('li');
+        while (itemP.firstChild) li.appendChild(itemP.firstChild);
+        // Strip leading bullet marker from the first non-empty text node inside <li>
+        const w = doc.createTreeWalker(li, 4);
+        let tn;
+        while ((tn = w.nextNode())) {
+          if (tn.nodeValue && /\S/.test(tn.nodeValue)) {
+            tn.nodeValue = tn.nodeValue.replace(PSEUDO_BULLET_START_RE, '');
+            break;
+          }
+        }
+        ul.appendChild(li);
+      }
+      p.parentNode.insertBefore(ul, p);
+      for (const itemP of run) {
+        if (itemP.parentNode) itemP.parentNode.removeChild(itemP);
+      }
+      stats.pseudoBulletListsNormalized += 1;
+    }
+  }
+
+  // 6. Optional DOM-backed bare `Page N` heading & repeated pagination chrome removal
+  if (o.stripPageChrome === true) {
+    for (const h of Array.from(body.querySelectorAll('h2, h3, h4, h5, h6'))) {
+      if (h.closest(ALLO_CHROME_ANCESTOR)) continue;
+      const txt = String(h.textContent || '').replace(/\s+/g, ' ').trim();
+      if (/^Page\s+\d+(?:\s*(?:of|\/)\s*\d+)?$/i.test(txt) && h.parentNode) {
+        h.parentNode.removeChild(h);
+        stats.pageHeadingChromeStripped += 1;
+      }
+    }
+  }
+
+  // 7. Optional DOM-backed ghost alternating spacer-column table cleaner (`Column N` / `-` + 100% blank/- body)
+  if (o.cleanGhostSpacerColumns === true) {
+    const normCell = (c) => String(c.textContent || '').replace(/\u00A0/g, ' ').replace(/\s+/g, ' ').trim();
+    const isBlankOrDash = (t) => t === '' || /^[-–—\u2013\u2014]+$/.test(t);
+    const isGhostHdr = (t) => isBlankOrDash(t) || /^Column\s+\d+$/i.test(t);
+    for (const tbl of Array.from(body.querySelectorAll('table'))) {
+      if (tbl.closest(ALLO_CHROME_ANCESTOR) || tbl.querySelector('table, [colspan], [rowspan]')) continue;
+      const trs = Array.from(tbl.querySelectorAll('tr')).filter((r) => r.closest('table') === tbl);
+      if (trs.length < 2) continue;
+      const rowCells = trs.map((r) => Array.from(r.children).filter((c) => /^(?:TH|TD)$/i.test(c.tagName)));
+      const cols = rowCells[0].length;
+      if (cols < 3 || !rowCells.every((rc) => rc.length === cols)) continue;
+      const ghostCols = [];
+      for (let ci = 0; ci < cols; ci++) {
+        if (isGhostHdr(normCell(rowCells[0][ci])) && rowCells.slice(1).every((rc) => isBlankOrDash(normCell(rc[ci])))) {
+          ghostCols.push(ci);
+        }
+      }
+      if (!ghostCols.length || ghostCols.length >= cols) continue;
+      for (const rc of rowCells) {
+        for (let k = ghostCols.length - 1; k >= 0; k--) {
+          const cell = rc[ghostCols[k]];
+          if (cell && cell.parentNode) cell.parentNode.removeChild(cell);
+        }
+      }
+      stats.ghostSpacerColumnsRemoved += ghostCols.length;
     }
   }
 

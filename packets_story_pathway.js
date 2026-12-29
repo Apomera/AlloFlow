@@ -5,16 +5,16 @@
   'use strict';
 
   var reading = {
-    1: ['Listening & Rhyme', 'sun, cake, bug, basket, umbrella, pancake, moon, tiger, apple, tall'],
+    1: ['Listening & Rhyme', 'sun, cake, bug, basket, umbrella, pancake, moon, tiger, apple, quiet'],
     2: ['Sounds & Letters', 'map, sit, bug, dog, fan, peg, log, mud, van, hat'],
     3: ['Short Vowel Words', 'hop, pin, cub, web, bed, big red van, nap, log, wet, dim'],
     4: ['Digraphs & Doubled Endings', 'ship, path, duck, ring, bell, whip, fish, dishes, dock, chop'],
     5: ['Consonant Blends', 'frog, lamp, plant, strap, bench, crisp wind, slip, stump, swift'],
     6: ['Silent-e Long Vowels', 'cape, kite, hope, cube, stone, making, mane, glide, shade'],
-    7: ['Vowel Teams & R-Controlled', 'rain, leaf, boat, star, horn, fern, near the shore, gleam, shore, oak'],
+    7: ['Vowel Teams & R-Controlled', 'rain, leaf, boat, star, horn, fern, near the shore, gleam, storm, oak'],
     8: ['Complex Patterns & Soft C/G', 'cloud, coin, light, bridge, knot, city, hawk, cautious'],
-    9: ['Two-Syllable Words', 'rabbit, tiger, candle, cabin, cupcake, garden, magnet, shelter, maple'],
-    10: ['Multisyllabic Words & Affixes', 'replay, disagree, careless, invention, unhelpful, important, transport, conserve, discover'],
+    9: ['Two-Syllable Words', 'rabbit, tiger, candle, cabin, sunrise, garden, magnet, shelter, maple'],
+    10: ['Multisyllabic Words & Affixes', 'replay, disagree, careless, invention, unhelpful, important, transport, conserve, reusable, sidewalks'],
     11: ['PowerUp Bridge I', [
       'reconstruct | build again from pieces | Mina used the torn pieces to ___ the map.',
       'disrupt | interrupt the usual order of things | A storm could ___ the ferry schedule.',
@@ -72,6 +72,13 @@
     16: ['one clear principle', 'Count every passenger twice. That was the crew’s ___.', ['first port of call', 'one clear principle', 'final destination'], 'Look for a rule the crew follows.']
   };
 
+  var readingLegacy = {
+    1: ['sun, cake, bug, basket, umbrella, pancake, moon, tiger, apple, tall'],
+    7: ['rain, leaf, boat, star, horn, fern, near the shore, gleam, shore, oak', 'rain, leaf, boat, star, horn, fern, neartheshore, gleam, shore, oak'],
+    9: ['rabbit, tiger, candle, cabin, cupcake, garden, magnet, shelter, maple'],
+    10: ['replay, disagree, careless, invention, unhelpful, important, transport, conserve, discover']
+  };
+
   var studios = {
     blocks: ['packets-place-value-teach.html', 'Place value and regrouping'],
     jumps: ['packets-number-line-teach.html', 'Open number lines'],
@@ -79,29 +86,50 @@
     strips: ['packets-fraction-teach.html', 'Fraction bars and number lines'],
     sums: ['packets-math-routines.html#routine=unlike-denominators', 'Add fractions with equal strips'],
     clock: ['packets-time-teach.html', 'Clocks and elapsed time'],
-    balance: ['packets-balance-teach.html', 'Balance-scale equations']
+    balance: ['packets-balance-teach.html', 'Balance-scale equations'],
+    ratio: ['packets-ratio-teach.html', 'Ratios and double number lines'],
+    coord: ['packets-coord-teach.html', 'Coordinate planes and linear slope'],
+    geom: ['packets-geom-teach.html', 'Geometry, angles and volume'],
+    data: ['packets-data-teach.html', 'Data, statistics and probability'],
+    secondary: ['packets-math-secondary.html', 'Secondary math practice studio']
   };
 
-  // The calculation is only one part of some lessons. Keep the companion
-  // model visible, and use an empty set where a fact drill cannot teach the step.
+  // Every Guided Math Pathway step maps to a playable Story Trail math set AND keeps
+  // its companion visual Teach Studio link visible so learners are never hard-blocked.
   var math = {
     1: ['Make-10 & Early Number Jumps', '4 + 6, 7 + 6', 'Practice the jumps to and past ten here. Use the blocks to build 16 and 24.', ['blocks']],
-    2: ['Tens, Ones & Place-Value Trading', '', 'This step needs base-ten blocks. Open the place value lesson to trade ten ones for a ten.', ['blocks']],
+    2: ['Tens, Ones & Place-Value Trading', '20 + 14, 50 + 3, 35 - 7, 40 + 21', 'Practice composing and regrouping tens and ones here. Open the place value lesson to trade ten ones for a ten.', ['blocks']],
     3: ['Open Number-Line Addition & Subtraction', '14 + 18, 42 - 17, 23 + 25, 36 - 17', 'Practice the sums and differences here. Trace each jump on the number line.', ['jumps']],
-    4: ['Three-Digit Place Value & Hundreds Trading', '', 'This step needs hundreds, tens and ones. Use the place value lesson to trade ten tens for a hundred.', ['blocks']],
+    4: ['Three-Digit Place Value & Hundreds Trading', '200 + 40, 305 + 10, 420 - 100, 150 + 50', 'Practice hundreds and tens combinations here. Use the place value lesson to trade ten tens for a hundred.', ['blocks']],
     5: ['Multiplication Arrays & Equal Groups', '3 × 5, 4 × 6, 6 × 4, 6 × 7', 'Practice the products here. Use an area model to compare four rows of six with six rows of four.', ['area']],
     6: ['Partial Products & Area Models', '14 × 6, 23 × 4, 35 × 7, 12 × 14', 'Practice the products here. Open the area model to split the factors into tens and ones.', ['area']],
     7: ['Unit Fractions & Equivalent Fraction Bars', '1/2, 1/3, 1/4, 2/3, 3/4, 2/4, 3/6, 4/6, 6/8', 'Look for bars with the same shaded length, even when the pieces are different sizes.', ['strips']],
-    8: ['Comparing & Adding Fractions Visually', '', 'This step needs two fractions at once. Use the bars to compare them or the strips to add them.', ['strips', 'sums']],
-    9: ['Analog Clocks, Elapsed Time & Fraction Lines', '', 'Open the clock lesson to work out elapsed time. Use the fraction line to place three fourths.', ['clock', 'strips']],
-    10: ['Balance-Scale 1- & 2-Step Equations', '', 'This step needs a balance scale. Make the same move on both sides to solve for x.', ['balance']],
-    11: ['Bridge: Signed Integers on the Number Line', '', 'Open the number line and choose Signed Integers Crossing 0 to practice jumps from negative numbers.', ['jumps']],
+    8: ['Comparing & Adding Fractions Visually', '1/2, 2/3, 3/4, 3/6, 2/4, 4/8, 3/8, 4/6', 'Compare and match benchmark fractions on equal-whole bars here, or open the visual strips to add unlike fractions.', ['strips', 'sums']],
+    9: ['Analog Clocks, Elapsed Time & Fraction Lines', '15 + 20, 45 + 15, 30 + 15, 60 - 15, 60 - 25', 'Practice minute bridges to the next hour here. Open the clock lesson for analog hands and elapsed time.', ['clock', 'strips']],
+    10: ['Balance-Scale 1- & 2-Step Equations', '9 - 4, 10 - 2, 8 ÷ 2, 12 ÷ 3, 7 + 3', 'Practice the inverse operations that isolate x here. Open the balance scale to keep both pans equal.', ['balance']],
+    11: ['Bridge: Signed Integers on the Number Line', '10 - 4, 7 - 4, 12 - 5, 8 - 3, 15 - 7', 'Practice integer distance jumps here, or open the number line and choose Signed Integers Crossing 0.', ['jumps']],
     12: ['Bridge: Two-Digit Area Models & Rational Comparisons', '14 × 23, 25 × 16', 'Practice the products here. Use the area model to split each factor and the fraction bars to compare fractions.', ['area', 'strips']],
-    13: ['Bridge: Multi-Step Equations & Inverse Operations', '', 'Use the balance scale to undo one operation at a time while keeping both sides equal.', ['balance']]
+    13: ['Bridge: Multi-Step Equations & Inverse Operations', '15 - 3, 12 ÷ 3, 18 - 6, 12 ÷ 4, 20 - 8', 'Practice undoing constants and coefficients step by step here, or open the balance scale to model both sides.', ['balance']],
+    14: ['Ratios, Unit Rates & Double Number Lines', '3 × 4, 18 ÷ 3, 20 ÷ 4, 2 × 6', 'Practice unit rates and ratio scaling here, or open the ratio studio to build double number lines.', ['ratio']],
+    15: ['Coordinate Plane, Graphing & Slope', '12 ÷ 3, 11 - 3, 10 + 2, 8 ÷ 2', 'Practice slope and coordinate calculations here, or open the coordinate plane studio to graph lines.', ['coord']],
+    16: ['Geometry — Area, Angles, Volume & Pythagorean', '12 × 15, 24 × 5', 'Practice rectangle area and prism volume products here, or open the geometry studio for angles and right triangles.', ['geom']],
+    17: ['Data & Statistics — Dot Plots, Mean, Median & IQR', '14 + 25, 32 - 18', 'Practice range and spread calculations here, or open the data and statistics studio for dot plots, mean, median, IQR and probability.', ['data']]
   };
 
+  function normalizeMathFacts(text) {
+    return String(text || '')
+      .replace(/[×xX]/g, '×')
+      .replace(/[−–—]/g, '-')
+      .split(',')
+      .map(function (part) {
+        return part.replace(/\s+/g, ' ').replace(/\s*([+\-×÷])\s*/g, ' $1 ').trim();
+      })
+      .filter(Boolean)
+      .join(', ');
+  }
+
   function invalid(pathway) {
-    var link = pathway === 'math' ? ['packets-math-studio.html', 'Math Intervention Studio']
+    var link = pathway === 'math' ? ['packets-math-pathway.html', 'Guided Math Pathway']
       : ['packets-pathway.html', 'Guided Reading Pathway'];
     return {
       blocked: true, title: 'Check this practice link',
@@ -120,7 +148,7 @@
     var isMath = pathway === 'math';
     var lesson = isMath ? math[step] : reading[step];
     var subject = isMath ? 'math' : (step <= 10 ? 'phonics' : 'vocab');
-    var skill = isMath && step === 7 ? 'equivalent-fractions' : '';
+    var skill = isMath && (step === 7 || step === 8) ? 'equivalent-fractions' : '';
     var matchesTitle = old && lesson && old[1] === number &&
       (old[2] === lesson[0] || old[2] === (isMath ? 'Math Story Trail' : 'Reading Trail'));
     // An ordinary teacher trail may also have a title beginning with "Step".
@@ -147,7 +175,9 @@
       words = targets.split(', ').filter(function (word) { return word !== activity[0]; }).join(', ');
     }
     var supplied = String(source.words || '').trim();
-    if (supplied && supplied !== targets && supplied !== words && supplied !== legacy) {
+    var extraLegacy = !isMath && readingLegacy[step] ? readingLegacy[step] : [];
+    var mathNormalizedMatch = isMath && supplied && normalizeMathFacts(supplied) === normalizeMathFacts(targets);
+    if (supplied && supplied !== targets && supplied !== words && supplied !== legacy && !mathNormalizedMatch && extraLegacy.indexOf(supplied) < 0) {
       return source.pathway ? invalid(pathway) : null;
     }
 
@@ -157,13 +187,15 @@
       note: isMath ? lesson[2] : (step > 10
         ? 'Practice word meanings here. Return to Guided Reading for the full reading and grammar lesson.'
         : 'Practice words here. Return to Guided Reading to finish this step.'),
-      links: isMath ? lesson[3].map(function (key) { return studios[key]; })
+      links: isMath
+        ? lesson[3].map(function (key) { return studios[key]; }).concat([['packets-math-pathway.html#step=' + step, 'Back to Guided Math Step ' + step]])
         : [['packets-pathway.html#step=' + step, 'Guided Reading Step ' + step]],
       phrases: activity ? [activity[0]] : []
     };
     if (words) {
       result.params = Object.assign(Object.create(null), source, {
-        pathway: pathway, step: number, subject: subject, title: result.title, words: words, phrases: result.phrases
+        pathway: pathway, step: number, subject: subject, title: result.title, words: words, phrases: result.phrases,
+        seed: source.seed || (pathway + '-step-' + number)
       });
       if (skill) result.params.skill = skill;
     }
@@ -182,7 +214,7 @@
     var panel = append(parent, 'details');
     append(panel, 'summary', 'Try a phrase from this step');
     append(panel, 'p', activity[1]);
-    var choices = append(panel, 'div');
+    var choices = append(panel, 'div', '', 'btn-row st-pathway-actions');
     var feedback = append(panel, 'p');
     feedback.setAttribute('role', 'status');
     activity[2].forEach(function (phrase) {
@@ -217,10 +249,13 @@
     append(notice, result.blocked ? 'h2' : 'strong', result.title).id = 'st-pathway-label';
     append(notice, 'p', result.note);
     if (result.phrases.length) addPhrasePractice(notice, phrases[result.params.step]);
-    result.links.forEach(function (link) {
-      var anchor = append(notice, 'a', link[1], 'btn btn-small');
-      anchor.href = link[0];
-    });
+    if (result.links.length) {
+      var actions = append(notice, 'div', '', 'btn-row st-pathway-actions');
+      result.links.forEach(function (link) {
+        var anchor = append(actions, 'a', link[1], 'btn btn-small');
+        anchor.href = link[0];
+      });
+    }
     mount.parentNode.insertBefore(notice, mount);
   }
 

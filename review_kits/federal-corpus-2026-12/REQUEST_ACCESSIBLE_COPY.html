@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Request an Accessible Copy — Federal &amp; Multilingual Public Corpus (Pilot)</title>
 <style>
   body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:760px;margin:2rem auto;padding:0 1.25rem;line-height:1.6;color:#0f172a;background:#f8fafc}
   a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #0b57d0;outline-offset:2px}
+  nav.skip-nav{position:relative}
   .skip-link{position:absolute;left:-9999px;top:0;background:#0f2942;color:#fff;padding:0.6rem 1rem;font-weight:700}
   .skip-link:focus{left:0.5rem;top:0.5rem}
   main{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:1.5rem}
@@ -25,7 +26,7 @@
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 <main id="main-content">
   <p><a href="index.html">&larr; Back to Federal &amp; Multilingual Public Corpus (Pilot) Pilot Hub</a></p>
   <h1>Request an Accessible Copy (28 CFR &sect; 35.160)</h1>
@@ -45,7 +46,7 @@
     </select>
     <label for="reqContact">Email or Phone</label>
     <span id="reqContactHint" style="display:block;font-size:0.84rem;color:#475569;margin-bottom:0.2rem">Enter an email address (e.g., name@example.org) or phone number where we can send your copy.</span>
-    <input id="reqContact" type="text" autocomplete="email" aria-describedby="reqContactHint" required>
+    <input id="reqContact" type="text" autocomplete="off" aria-describedby="reqContactHint" required>
     <label for="reqNotes">Additional Needs or Language (optional)</label>
     <input id="reqNotes" type="text" autocomplete="off" placeholder="e.g., Spanish, Grade 2 Braille, fillable form">
     <button type="submit">Generate Request Summary</button>
@@ -73,6 +74,16 @@
   var copyBtn = document.getElementById('copyReqBtn');
   var dlBtn = document.getElementById('dlReqBtn');
   var mailLink = document.getElementById('mailtoReqLink');
+  try {
+    if (window.URLSearchParams) {
+      var reqParams = new URLSearchParams(window.location.search);
+      var prefillDoc = reqParams.get('doc');
+      var titleEl = document.getElementById('docTitle');
+      if (prefillDoc && titleEl && !titleEl.value) {
+        titleEl.value = String(prefillDoc).slice(0, 240);
+      }
+    }
+  } catch (_) {}
   if (form && box && out && confirm) {
     form.addEventListener('submit', function (event) {
       event.preventDefault();

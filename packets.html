@@ -53,6 +53,60 @@
   </section>
 
   <section class="wrap" aria-label="What you can do here">
+    <!-- 3-Door Front Porch: clear entry for Students, Teachers, and District & RTI teams. -->
+    <section class="front-porch" id="front-porch" aria-label="Choose your starting door">
+      <div class="porch-grid">
+        <article class="porch-card porch-students" data-porch-door="students">
+          <p class="porch-kicker">Door 1 · Students</p>
+          <h2>Daily Guided Practice</h2>
+          <p class="porch-desc">Adaptive K–12 Reading and Visual Math lessons with audio and instant coaching. No account required.</p>
+          <div class="porch-primary">
+            <a class="btn btn-primary" href="packets-pathway.html#zen=1">Guided Reading Pathway</a>
+            <a class="btn btn-primary" href="packets-math-pathway.html#zen=1">Guided Math Pathway</a>
+            <a class="btn btn-primary" href="packets-typing.html#zen=1">Accessible Typing Practice</a>
+          </div>
+          <p class="porch-secondary">
+            <a href="packets-open.html">Open a teacher file</a>
+            <a href="packets-my-progress.html">My Reading &amp; Math Progress</a>
+            <a href="packets-story-trail.html">Wordwright's Cottage</a>
+          </p>
+          <p class="porch-note"><strong>Grades 6–12:</strong> use Guided Pathway above for daily adaptive practice, or <a href="packets-packs.html#path=path_912_reading">Weekly Packs</a> for standalone printable bundles.</p>
+        </article>
+
+        <article class="porch-card porch-teachers" data-porch-door="teachers">
+          <p class="porch-kicker">Door 2 · Teachers</p>
+          <h2>Classroom Command Center</h2>
+          <p class="porch-desc">Monitor class progress, review student returns, or build offline packets and live 5-minute DI scripts.</p>
+          <div class="porch-primary">
+            <a class="btn btn-primary" href="packets-district-console.html">District Progress Console</a>
+            <a class="btn" href="packets-results.html">Add up results</a>
+            <a class="btn" href="packets-class.html">Make for my class</a>
+          </div>
+          <ul class="porch-guide-list">
+            <li><strong>District Console:</strong> weekly minutes, pathway steps, Class Folder watch &amp; oral reading review.</li>
+            <li><strong>Add up results:</strong> item-level skill groups, writing samples &amp; IEP/MTSS reports from any packet.</li>
+            <li><strong>Makers &amp; Studios:</strong> <a href="#tools">browse all makers &amp; DI studios</a> or run <a href="packets-lesson-block.html#triage">3-Step Pathway Triage</a>.</li>
+          </ul>
+        </article>
+
+        <article class="porch-card porch-district" data-porch-door="district">
+          <p class="porch-kicker">Door 3 · District &amp; RTI</p>
+          <h2>Hub Setup &amp; Local Norms</h2>
+          <p class="porch-desc">Connect a free school-owned Google Workspace or self-hosted hub, run benchmark studies, and verify privacy.</p>
+          <div class="porch-primary">
+            <a class="btn btn-primary" href="packets-district-setup.html">5-Minute District Setup</a>
+            <a class="btn" href="packets-rti.html">RTI Studies &amp; Local Norms</a>
+          </div>
+          <p class="porch-secondary">
+            <a href="packets-verify.html">Look inside a file</a>
+            <a href="packets-it.html">Guide for school IT</a>
+            <a href="packets-packs.html">Starter Pack Library</a>
+          </p>
+          <p class="porch-note">Self-hosted Docker or Google Workspace Apps Script ($0/yr). No vendor server or student accounts.</p>
+        </article>
+      </div>
+    </section>
+
     <!-- Without the page script, the full directory below remains usable. -->
     <nav class="home-guide" id="start" aria-labelledby="guide-question" hidden>
       <a class="guide-back" href="#start" hidden>Back</a>
@@ -75,20 +129,25 @@
       <a class="guide-shortcut" hidden></a>
       <div class="guide-links">
         <a href="packets-class.html">Make for my class</a>
+        <a href="packets-pathway.html">Guided Reading Pathway</a>
+        <a href="packets-math-pathway.html">Guided Math Pathway</a>
+        <a href="packets-district-console.html">District Progress Console</a>
         <a href="packets-lesson-block.html#triage">3-step Pathway Triage</a>
-        <a href="packets-story-trail.html">Wordwright's Cottage</a>
+        <a href="packets-story-trail.html">Wordwright's Cottage (bonus word &amp; fact game)</a>
         <a href="#results">View student results</a>
         <a href="#tools">See all tools</a>
       </div>
     </nav>
     <div class="student-door">
-      <p><strong>Students,</strong> got a file from your teacher — or ready for self-paced reading or math practice?</p>
+      <p><strong>Students,</strong> got a file from your teacher — or ready for interactive Guided Reading or Math practice?</p>
       <a class="btn btn-primary" href="packets-open.html">Open a practice file or check</a>
-      <a class="btn" href="packets-pathway.html#zen=1">Guided Reading Pathway</a>
-      <a class="btn" href="packets-math-pathway.html#zen=1">Guided Math Pathway</a>
-      <a class="btn" href="packets-packs.html#path=path_912_reading">Self-paced Reading Practice (Grades 6–12)</a>
+      <a class="btn" href="packets-pathway.html#zen=1">Guided Reading Pathway (K–12 interactive)</a>
+      <a class="btn" href="packets-math-pathway.html#zen=1">Guided Math Pathway (K–12 visual)</a>
+      <a class="btn" href="packets-typing.html#zen=1">Accessible Typing Practice (K–12)</a>
+      <a class="btn" href="packets-packs.html#path=path_912_reading">Printable/Offline 6–12 Reading Bundles</a>
       <a class="btn" href="packets-math-placement.html">Math Practice-Track Check (Grades 6–12)</a>
       <a class="btn" href="packets-my-progress.html">My Reading &amp; Math Progress</a>
+      <a class="btn" href="packets-story-trail.html">Wordwright's Cottage (bonus word &amp; fact game)</a>
     </div>
     <div id="tools">
     <h2 class="group-title">Make practice or a check</h2>
@@ -109,8 +168,8 @@
         </li>
         <li class="goal-item">
           <a class="goal-btn" href="packets-math-practice.html"><strong>Practice math facts &amp; visual models</strong><span>Practice with feedback · 1–5 min (Math)</span></a>
+          <a class="goal-pack" href="packets-math-pathway.html"><strong>Guided Math Pathway (K–12 visual CRA, Steps 1–17)</strong> — placement &amp; adaptive models</a>
           <a class="goal-pack" href="packets-manipulatives.html">Build Visual Math Manipulative packets (6 models)</a>
-          <a class="goal-pack" href="packets-math-pathway.html">Or run the Guided Math Pathway (Steps 1–13 CRA)</a>
           <a class="goal-pack" href="packets-check.html">Switch to timed Math check</a>
         </li>
         <li class="goal-item">
@@ -130,7 +189,7 @@
         </li>
         <li class="goal-item">
           <a class="goal-btn" href="packets-cat.html"><strong>Find which word patterns to teach next</strong><span>Informal check · 3–5 min (Word Reading Check)</span></a>
-          <a class="goal-pack" href="packets-pathway.html">Or try the Guided Reading Pathway (Steps 1–16 with placement and guided practice)</a>
+          <a class="goal-pack" href="packets-pathway.html"><strong>Guided Reading Pathway (K–12 adaptive, Steps 1–16)</strong> — placement, guided lessons &amp; audio</a>
         </li>
         <li class="goal-item">
           <a class="goal-btn" href="packets-literacy-cbm.html"><strong>Run 1-minute literacy fluency checks</strong><span>Printable sheets &amp; live scorer · 1 min · oral reading fluency (ORF), nonsense word fluency (NWF), letter naming fluency (LNF), rapid automatized naming (RAN)</span></a>
@@ -158,6 +217,9 @@
             <li><a href="packets-sentence-teach.html">Teach Sentence Building &amp; Combining</a> <span>Explicit sentence expansion and combining frames modeled live on screen.</span></li>
             <li><a href="packets-grammar.html">Grammar &amp; Academic Syntax</a> <span>Interactive clause building, sentence combining, agreement and editing packets with grammar rule cards.</span></li>
             <li><a href="packets-choice.html">Choice, Sort &amp; Write</a> <span>Build concept sorts, timelines, tiered writing frames and UDL choice boards with Word and paper backups.</span></li>
+            <li><a href="packets-choice.html#mode=writing">K–12 Structured Writing Studio</a> <span>25 K–12 templates (Sentence Builder, BME, OREO, TIDE, SWBST, RACE, CER, Synthesis &amp; DBQ) with Mentor Deconstruction, Planner-to-Draft, Ear Test, and offline Writing Checklist.</span></li>
+            <li><a href="packets-typing.html">Accessible Typing Practice</a> <span>Self-paced K–12 keyboarding with adaptive lessons, motor timing supports, one-hand &amp; international layouts, curated passages and IEP progress monitoring.</span></li>
+            <li><a href="packets-my-progress.html">My Reading &amp; Math Progress</a> <span>Student-facing offline portfolio tracking K–12 Word Study, Phonics, Deep Vocab, Comprehension, Grammar, Math, and Writing Showcase.</span></li>
             <li><a href="packets-present-export.html">Present &amp; print word cards</a> <span>Present a word list in class, match or import pictures, and export HTML or individual PowerPoint slides.</span></li>
             <li><a href="packets-pictures.html">Find a picture</a> <span>Add your own pictures, use the offline draw and crop picture studio, or pick built-in diagrams for word lists.</span></li>
           </ul>
@@ -176,6 +238,10 @@
             <li><a href="packets-time-teach.html">Teach Clocks &amp; Elapsed Time</a> <span>Live analog clock modeling and elapsed-time jumps on screen.</span></li>
             <li><a href="packets-balance-teach.html">Teach Balance-Scale Equations</a> <span>Visual balance-scale equations modeled step by step on screen.</span></li>
             <li><a href="packets-number-line-teach.html">Teach Open Number Lines &amp; Integers</a> <span>Live open number-line jumps for whole numbers, integers and decimals.</span></li>
+            <li><a href="packets-ratio-teach.html">Teach Ratios &amp; Double Number Lines</a> <span>Live double number lines for equivalent ratios, unit rates and percents.</span></li>
+            <li><a href="packets-coord-teach.html">Teach Coordinate Plane &amp; Linear Slope</a> <span>Interactive 4-quadrant grid, rise-over-run slope triangles and linear equations.</span></li>
+            <li><a href="packets-geom-teach.html">Teach Geometry, Angles &amp; Volume</a> <span>Visual area, perimeter, angle relationships, Pythagorean theorem and 3D volume models.</span></li>
+            <li><a href="packets-data-teach.html">Teach Data, Statistics &amp; Probability</a> <span>Interactive dot plots, histograms, box plots, mean, median, IQR and probability models.</span></li>
             <li><a href="packets-manipulatives.html">Visual Math Manipulatives</a> <span>Build numbers and equations with Base-10 blocks, fraction bars, number lines, balance scales, clocks and area models.</span></li>
             <li><a href="packets-math-studio.html">Math Intervention Studio</a> <span>Explicit step-by-step elementary math lessons, visual models, worksheet planner, small-group boards and delayed informal checks.</span></li>
             <li><a href="packets-math-placement.html">Math Practice-Track Check (Grades 6–12)</a> <span>Informal 24-item 3-strand check across Rational Numbers, Proportions &amp; Algebra, and Linear, Geometry &amp; Data with independent Bridge, Builder and Stretch tracks.</span></li>
@@ -204,6 +270,7 @@
             <li><a href="packets-packs.html">Starter Pack Library</a> <span>Browse and download ready-to-use open-source starter packets across every subject.</span></li>
             <li><a href="packets-playlist.html">Unit Playlists</a> <span>Combine stages from any maker into one student unit file with a stage roadmap and 1-click classroom bundles.</span></li>
             <li><a href="packets-compile.html">Turn an AlloFlow activity into a packet</a> <span>Convert exported AlloFlow JSON activities into offline student files.</span></li>
+            <li><a href="packets-district-console.html">District Progress Console</a> <span>Classroom, school &amp; district Reading + Math progress monitoring, Class Folder watch, 5-min DI queues, and oral reading review.</span></li>
           </ul>
         </div>
       </details>
@@ -225,7 +292,7 @@
       <div class="door-results-main">
         <p>Put the results files your students hand back on one page. See the group together and each student over time, and export progress summaries to CSV or IEP RTI/MTSS progress reports in Word. After Dynamic check, it also shows which sounds held and which to teach again. Read in your browser, not uploaded.</p>
         <a class="btn" href="packets-results.html">Add up results</a>
-        <p><a href="packets-district-console.html">District Progress Console</a> · Classroom, building &amp; district Reading + Math MTSS views (zero vendor server).</p>
+        <p><a href="packets-district-console.html">District Progress Console</a> · Classroom, building &amp; district Reading + Math MTSS views (works offline for single classrooms too, zero vendor server).</p>
         <p><a href="packets-rti.html">RTI studies and local norms</a> · Run fixed pilot checks, track an intervention and review local scores.</p>
       </div>
       <p class="door-or">Or <a href="packets-qr.html">collect results by QR code</a>: turn on Show QR code at end in any maker, students show a QR code at the end, and you scan it at your desk. Only your key can read it.</p>

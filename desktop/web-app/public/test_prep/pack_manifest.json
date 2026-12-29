@@ -4801,6 +4801,108 @@
       "nativeQaUrl": "./test_prep/nbrc_rrt_respiratory_foundation_pilot_qa.json",
       "learningLibrarySha256": "fc902ece206b3a718c0e8967240f0af87d313d03b185a33bf1732cba3c5a550c",
       "nativeQaSha256": "0766fcb0faa19d29ea2621ace52f8289c48f6003455236ea7cc9a5ba1075ee35"
+    },
+    {
+      "id": "hiset-complete-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "public",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ],
+      "title": "Maine HiSET Complete (5-Subtest High School Equivalency) Foundation Pilot",
+      "shortTitle": "Maine HiSET Complete",
+      "description": "100 original text-accessible multiple-choice items across all five HiSET subtests (Reading, Writing, Mathematics, Science, and Social Studies) aligned to Maine High School Equivalency standards (minimum 8 of 20 per subtest, 45 of 100 combined battery total, and 2 of 6 on the Writing essay).",
+      "disclaimer": "This is an independent, unofficial study resource that is not affiliated with, endorsed by, or sponsored by PSI Services LLC, Educational Testing Service (ETS), or the HiSET program. It contains zero copyrighted operational HiSET test items, and practice results never predict official 1-20 scaled HiSET subtest scores or essay scores.",
+      "credentialOwner": "PSI Services / ETS HiSET (Independent Unofficial Practice)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "HiSET Five-Subtest High School Equivalency Public Assessment Domains (Maine HSE)",
+      "blueprintEffective": "Public framework domains reviewed 2026-12-27.",
+      "officialBlueprintUrl": "https://hiset.org/test-takers-prepare/",
+      "itemCount": 100,
+      "domainCount": 5,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "linear-timed-computer-based"
+      ],
+      "packUrl": "./test_prep/hiset_complete_foundation_pilot.json",
+      "sha256": "c39e177e30634437890ba7d3cc1804185010f4849a1b394e78982d999f8669d7",
+      "learningLibraryUrl": "./test_prep/hiset_complete_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/hiset_complete_foundation_pilot_qa.json",
+      "learningLibrarySha256": "85a1ef92c4ebee4764e962dc412b9271ad46c546be6c7f366c9a8efe76aa4413",
+      "nativeQaSha256": "510f98a2ff50ad884e51fd82430e29de84abeb6f5d2704ab8f80b4b3b55aa148"
+    },
+    {
+      "id": "casas-nrs-efl-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "public",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "CASAS ESOL & ABE Prep (STEPS / GOALS 2 — NRS EFL 1–6) Foundation Pilot",
+      "shortTitle": "CASAS ESOL & ABE (EFL 1–6)",
+      "description": "100 original text-accessible items aligned to CASAS STEPS Reading and Listening and GOALS 2 Math competencies across NRS Educational Functioning Levels 1–6 for Adult ESOL and ABE learners.",
+      "disclaimer": "Independent, unofficial adult-education study practice. Not affiliated with, endorsed by, or sponsored by CASAS (Comprehensive Adult Student Assessment Systems) or the U.S. Department of Education Office of Career, Technical, and Adult Education (OCTAE). Contains zero copyrighted operational CASAS test items and is strictly instructional practice; official WIOA and NRS placement or post-testing remains with certified CASAS administration.",
+      "credentialOwner": "CASAS / WIOA NRS EFL 1–6 (Independent Unofficial Practice)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "CASAS STEPS & GOALS 2 Public Competencies Mapped to NRS EFL 1–6",
+      "blueprintEffective": "Public framework domains reviewed 2026-12-27.",
+      "officialBlueprintUrl": "https://www.casas.org/product-overviews/curriculum-management-instruction/casas-competencies",
+      "itemCount": 100,
+      "domainCount": 5,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "linear-timed-computer-based"
+      ],
+      "packUrl": "./test_prep/casas_nrs_efl_foundation_pilot.json",
+      "sha256": "c121f9d45d67db53653cabfb496f8a7a1fa4e06a1758191b59d443d5cf8b4120",
+      "learningLibraryUrl": "./test_prep/casas_nrs_efl_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/casas_nrs_efl_foundation_pilot_qa.json",
+      "learningLibrarySha256": "a317d10f278757c239f390c850cfa46b7ea5fad1a9301babe61a0d2b6bc4919d",
+      "nativeQaSha256": "06b85ec1c6db45c4d5262450be3432960ef5f5ce6b76028e97cb8bc02cdbc992"
+    },
+    {
+      "id": "uscis-citizenship-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "public",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "U.S. Citizenship & Naturalization Prep (USCIS Civics + N-400 Reading/Writing) Foundation Pilot",
+      "shortTitle": "USCIS Citizenship Prep",
+      "description": "An independently authored, 100% text-accessible 100-item U.S. Citizenship and Naturalization foundation pilot grounded in public-domain USCIS Civics concepts, 65/20 exemption highlights, official N-400 English reading and writing vocabulary, and naturalization interview readiness, paired with a 5-chapter learning library and 3 unscored interview and dictation workshops.",
+      "disclaimer": "Independent, unofficial educational study aid for U.S. naturalization preparation only. Not affiliated with, endorsed by, or approved by U.S. Citizenship and Immigration Services (USCIS) or the U.S. Department of Homeland Security (DHS). This practice bank does not provide legal immigration advice or determine eligibility; always verify current elected officeholders, filing requirements, and applicable USCIS civics test versions directly on uscis.gov before your naturalization interview.",
+      "credentialOwner": "USCIS Naturalization Study Aid (Independent Unofficial Practice)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "Public-Domain USCIS Naturalization Civics, English Reading/Writing & Interview Domains",
+      "blueprintEffective": "Public framework domains reviewed 2026-12-27.",
+      "officialBlueprintUrl": "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
+      "itemCount": 100,
+      "domainCount": 5,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "linear-timed-computer-based"
+      ],
+      "packUrl": "./test_prep/uscis_citizenship_foundation_pilot.json",
+      "sha256": "14ac451be886e70b1ad43d785effa8494519554181c67dc94e0eb1137028c606",
+      "learningLibraryUrl": "./test_prep/uscis_citizenship_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/uscis_citizenship_foundation_pilot_qa.json",
+      "learningLibrarySha256": "1cc18ea185e89e75c550651b5fb93b74238fc946f51c0df29111b7b918fa1d6d",
+      "nativeQaSha256": "05d0fd3e5fd8291453a5dfbbe0498b8d3b9efaed301c4339e9e05cb881d166a6"
     }
   ]
 }

@@ -12,7 +12,7 @@ const reader = require('../packets_results_reader.js');
 const followup = require('../packets_followup.js');
 const tracker = require('../packets-my-progress.js');
 
-const EXPECTED_CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'";
+const EXPECTED_CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'";
 const BRITISH = /practis|standardis|licence|colour|\bmarking\b|\bmarked\b|\btick(?:ed|s)?\b|USB stick|\bwhilst\b|\bmaths\b|favour|behaviour|\bcentre\b/i;
 const PROMISES = /\b(?:safe|safely|safety|safer|unsafe|secure|securely|security|insecure|guarantee[ds]?|certifi(?:ed|cation)|compliant|compliance|tamper-?proof|trusted|bulletproof)\b/i;
 const JUDGING = /at grade level|at[- ]risk|\bnormal\b|below benchmark|\bnorms?\b|\bnormed\b|\bnational(?:ly)?\b|percentile|\bproficien|\bdeficit|\bfailing\b/i;
@@ -615,7 +615,8 @@ describe('My Reading Progress — JSDOM end-to-end flow with real AlloWordSounds
     const { w, d } = bootDom();
 
     // packets-page.js ran: title prefixed and CSP rule displayed
-    expect(d.title).toBe('AlloFlow Packets: My Reading Progress');
+    // 2026-12-27 reconciliation: the page was renamed when math progress joined it.
+    expect(d.title).toBe('AlloFlow Packets: My Reading & Math Progress');
     expect(d.querySelector('[data-show-rule]')?.textContent).toBe(EXPECTED_CSP);
 
     // Privacy default: checkbox OFF, nothing in localStorage, dashboard hidden

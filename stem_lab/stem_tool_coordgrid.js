@@ -165,7 +165,8 @@ window.StemLab = window.StemLab || {
       '.theme-contrast .allo-cg-drop-ripple, .theme-contrast .allo-cg-flow-dash, .theme-contrast .allo-cg-beacon-pulse, .theme-contrast .allo-cg-mirror-shimmer, .theme-contrast .allo-cg-origin-breath { animation: none !important; }',
       '.theme-contrast .allo-cg-drop-ripple, .theme-contrast .allo-cg-beacon-pulse, .theme-contrast .allo-cg-quad-bloom { display: none !important; }',
       '@media (prefers-reduced-motion: reduce) { .allo-cg-walk-a, .allo-cg-walk-b, .allo-cg-walk-ha, .allo-cg-walk-hb { animation: none !important; stroke-dashoffset: 0; opacity: 1; } }',
-      '@media (prefers-reduced-motion: reduce) { .allo-cg-walker, .allo-cg-fill, .allo-cg-quad-bloom { transition: none !important; } .allo-cg-pop, .allo-cg-point-pulse, .allo-cg-drop-ripple, .allo-cg-flow-dash, .allo-cg-beacon-pulse, .allo-cg-mirror-shimmer, .allo-cg-origin-breath { animation: none !important; } .allo-cg-drop-ripple { opacity: 0 !important; } .allo-cg-beacon-pulse { opacity: 0.24; } }'
+      '@media (prefers-reduced-motion: reduce) { .allo-cg-walker, .allo-cg-fill, .allo-cg-quad-bloom { transition: none !important; } .allo-cg-pop, .allo-cg-point-pulse, .allo-cg-drop-ripple, .allo-cg-flow-dash, .allo-cg-beacon-pulse, .allo-cg-mirror-shimmer, .allo-cg-origin-breath { animation: none !important; } .allo-cg-drop-ripple { opacity: 0 !important; } .allo-cg-beacon-pulse { opacity: 0.24; } }',
+      '@media print { [data-stem-tool-shell="coordinate"] button, [data-stem-tool-shell="coordinate"] [role="tablist"], [data-stem-tool-shell="coordinate"] [data-coordgrid-teacher] { display: none !important; } [data-stem-tool-shell="coordinate"], [data-stem-tool-shell="coordinate"] * { background: #fff !important; color: #000 !important; box-shadow: none !important; } [data-stem-tool-shell="coordinate"] svg { break-inside: avoid; max-width: 100%; } }'
     ].join('\n');
     document.head.appendChild(st);
   })();
@@ -1175,6 +1176,99 @@ window.StemLab = window.StemLab || {
         ];
       }
     };
+  function _cgCsvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function analyzePlottedGeometry(points) {
+    var pts = Array.isArray(points) ? points.filter(function (p) { return p && Number.isFinite(Number(p.x)) && Number.isFinite(Number(p.y)); }).map(function (p) { return { x: Number(p.x), y: Number(p.y) }; }) : [];
+    var n = pts.length;
+    if (!n) return { count: 0, centroid: null, bounds: null, totalPathLength: 0, polygon: null, regression: null };
+    var sumX = 0, sumY = 0, minX = pts[0].x, maxX = pts[0].x, minY = pts[0].y, maxY = pts[0].y;
+    var pathLen = 0;
+    for (var i = 0; i < n; i++) {
+      var p = pts[i];
+      sumX += p.x; sumY += p.y;
+      if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
+      if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y;
+      if (i > 0) pathLen += Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y);
+    }
+    var meanX = sumX / n, meanY = sumY / n;
+    var polygon = null;
+    if (n >= 3) {
+      var shoelace2 = 0, perim = pathLen + Math.hypot(pts[0].x - pts[n - 1].x, pts[0].y - pts[n - 1].y);
+      for (var j = 0; j < n; j++) {
+        var a = pts[j], b = pts[(j + 1) % n];
+        shoelace2 += (a.x * b.y - b.x * a.y);
+      }
+      var area = Math.abs(shoelace2) / 2;
+      polygon = {
+        vertices: n,
+        perimeter: Math.round(perim * 100) / 100,
+        area: Math.round(area * 100) / 100,
+        isCollinear: area < 1e-9
+      };
+    }
+    var regression = null;
+    if (n >= 2) {
+      var sxx = 0, syy = 0, sxy = 0;
+      for (var k = 0; k < n; k++) {
+        var dx = pts[k].x - meanX, dy = pts[k].y - meanY;
+        sxx += dx * dx; syy += dy * dy; sxy += dx * dy;
+      }
+      if (sxx > 1e-12) {
+        var slope = sxy / sxx;
+        var intercept = meanY - slope * meanX;
+        var r = syy > 1e-12 ? (sxy / Math.sqrt(sxx * syy)) : 1;
+        var rClamped = Math.max(-1, Math.min(1, r));
+        var mR = Math.round(slope * 1000) / 1000;
+        var bR = Math.round(intercept * 1000) / 1000;
+        var sign = bR >= 0 ? ' + ' : ' - ';
+        regression = {
+          slope: mR,
+          intercept: bR,
+          r: Math.round(rClamped * 1000) / 1000,
+          r2: Math.round(rClamped * rClamped * 1000) / 1000,
+          equation: 'y = ' + mR + 'x' + sign + Math.abs(bR)
+        };
+      }
+    }
+    return {
+      count: n,
+      centroid: { x: Math.round(meanX * 100) / 100, y: Math.round(meanY * 100) / 100 },
+      bounds: { minX: minX, maxX: maxX, minY: minY, maxY: maxY },
+      totalPathLength: Math.round(pathLen * 100) / 100,
+      polygon: polygon,
+      regression: regression
+    };
+  }
+
+  function coordPointsToCsv(points, analysis) {
+    var pts = Array.isArray(points) ? points : [];
+    var info = analysis || analyzePlottedGeometry(pts);
+    var lines = [['Point #', 'x', 'y', 'Location'].map(_cgCsvCell).join(',')];
+    pts.forEach(function (p, i) {
+      var loc = p.x === 0 && p.y === 0 ? 'Origin'
+        : p.x === 0 ? 'Y-axis'
+        : p.y === 0 ? 'X-axis'
+        : (p.x > 0 && p.y > 0 ? 'Quadrant I' : p.x < 0 && p.y > 0 ? 'Quadrant II' : p.x < 0 && p.y < 0 ? 'Quadrant III' : 'Quadrant IV');
+      lines.push([i + 1, p.x, p.y, loc].map(_cgCsvCell).join(','));
+    });
+    if (info.centroid) lines.push(['Summary', 'Centroid', '(' + info.centroid.x + ', ' + info.centroid.y + ')', 'Path length: ' + info.totalPathLength].map(_cgCsvCell).join(','));
+    if (info.polygon) lines.push(['Summary', 'Polygon', 'Area: ' + info.polygon.area, 'Perimeter: ' + info.polygon.perimeter].map(_cgCsvCell).join(','));
+    if (info.regression) lines.push(['Summary', 'Line of Best Fit', info.regression.equation, 'R^2: ' + info.regression.r2].map(_cgCsvCell).join(','));
+    return lines.join('\r\n');
+  }
+
+  if (typeof window !== 'undefined') {
+    window.__alloCoordGridPure = Object.freeze({
+      analyzePlottedGeometry: analyzePlottedGeometry,
+      coordPointsToCsv: coordPointsToCsv
+    });
+  }
+
   window.StemLab.registerTool('coordinate', {
     icon: '\uD83D\uDCCD', label: 'Coordinate Grid',
     _core: Object.assign({}, CG_CORE, CG_MORE),
@@ -5563,9 +5657,52 @@ window.StemLab = window.StemLab || {
 
       var renderDescribe = function () {
         if (!descOpen) return null;
+        var geom = analyzePlottedGeometry(gridPoints);
         var rows = gridPoints.map(function (p, i) { return h('tr', { key: i }, h('td', { style: { padding: '2px 8px' } }, i + 1), h('td', { style: { padding: '2px 8px', fontFamily: 'monospace' } }, fmt(p.x)), h('td', { style: { padding: '2px 8px', fontFamily: 'monospace' } }, fmt(p.y)), h('td', { style: { padding: '2px 8px' } }, quadWhere(p.x, p.y))); });
+        var speakSummary = function () {
+          var mutedNow = muted || (typeof window !== 'undefined' && ((typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || window._alloGlobalMute));
+          if (mutedNow) return;
+          var summaryText = describePoints();
+          if (geom.regression) summaryText += ' Line of best fit: ' + geom.regression.equation + ', R squared ' + geom.regression.r2 + '.';
+          if (geom.polygon && !geom.polygon.isCollinear) summaryText += ' Polygon area ' + geom.polygon.area + ' square units, perimeter ' + geom.polygon.perimeter + ' units.';
+          if (typeof window !== 'undefined' && window.StemListen && typeof window.StemListen.speak === 'function') {
+            try { window.StemListen.speak(summaryText); return; } catch (_) {}
+          }
+          if (typeof ctx.callTTS === 'function') {
+            try { ctx.callTTS(summaryText, undefined, undefined, { force: true }); return; } catch (_) {}
+          }
+          if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') {
+            try { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(summaryText)); } catch (_) {}
+          }
+        };
+        var exportCsv = function () {
+          try {
+            var csv = coordPointsToCsv(gridPoints, geom);
+            var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'coordinate-grid-points.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+            say('Coordinate points CSV exported.');
+          } catch (_) {}
+        };
         return h('div', { id: 'coordgrid-describe', 'data-coordgrid-describe': 'true', style: Object.assign({}, cardStyle, { marginTop: 8 }) },
           h('p', { style: { margin: 0, lineHeight: 1.5 } }, describePoints()),
+          geom.count >= 2 && h('div', { 'data-coordgrid-geometry-summary': 'true', style: { marginTop: 8, padding: '8px 10px', borderRadius: 8, border: '1px solid ' + GP.border, fontSize: 12.5, lineHeight: 1.5 } },
+            h('strong', null, t('stem.coordgrid.geom_summary_title', 'Geometry & Trend Summary: ')),
+            fill(t('stem.coordgrid.geom_centroid_path', 'Centroid ({cx}, {cy}) · Path length {len} units'), { cx: geom.centroid.x, cy: geom.centroid.y, len: geom.totalPathLength }),
+            geom.polygon && !geom.polygon.isCollinear ? fill(t('stem.coordgrid.geom_polygon_stats', ' · Polygon area {area} sq u (perimeter {perim} u)'), { area: geom.polygon.area, perim: geom.polygon.perimeter }) : '',
+            geom.regression ? fill(t('stem.coordgrid.geom_best_fit', ' · Best-fit line {eq} (R² = {r2})'), { eq: geom.regression.equation, r2: geom.regression.r2 }) : ''
+          ),
+          h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 8 } },
+            h('button', { type: 'button', 'data-coordgrid-listen': 'true', onClick: speakSummary, style: btnStyle }, t('stem.coordgrid.read_summary_aloud', '🔊 Read summary aloud')),
+            gridPoints.length > 0 && h('button', { type: 'button', 'data-coordgrid-export-csv': 'true', onClick: exportCsv, style: btnStyle }, t('stem.coordgrid.export_points_csv', '📊 Export points CSV')),
+            h('button', { type: 'button', 'data-coordgrid-print': 'true', onClick: function () { if (typeof window !== 'undefined' && typeof window.print === 'function') window.print(); }, style: btnStyle }, t('stem.coordgrid.print_worksheet', '🖨️ Print worksheet'))
+          ),
           gridPoints.length > 0 && h('table', { style: { marginTop: 8, borderCollapse: 'collapse', fontSize: 13 } },
             h('caption', { style: { textAlign: 'left', fontWeight: 700 } }, t('stem.coordgrid.points_table', 'Plotted points')),
             h('thead', null, h('tr', null,

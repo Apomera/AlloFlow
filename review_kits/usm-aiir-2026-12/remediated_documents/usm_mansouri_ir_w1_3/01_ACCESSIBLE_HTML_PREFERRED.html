@@ -1,6 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
+<html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Introduction to Information Retrieval: Session 3 - Boolean Retrieval</title>
@@ -38,14 +37,18 @@
     table { page-break-inside: auto; }
     tr, .callout, pre { page-break-inside: avoid; }
   }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+
+  @media (forced-colors: active) { a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px; } table, th, td, aside, nav { border-color: CanvasText; } }
 </style>
-</head>
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; connect-src 'none'; form-action 'none'; object-src 'none';"></head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 <header class="paper-header">
-  <p class="kicker">University of Southern Maine &middot; Department of Computer Science &middot; Fall 2022 &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
+  <p class="kicker">University of Southern Maine · Department of Computer Science · Fall 2022 · AlloFlow Accessible Rebuild (Unsigned Draft)</p>
   <h1>Introduction to Information Retrieval: Session 3 - Boolean Retrieval</h1>
-  <p class="subtitle">Instructor: Behrooz Mansouri &middot; Course: Introduction to Information Retrieval &middot; Session 3: Boolean Retrieval (50 Lecture Slides)</p>
+  <p class="subtitle">Instructor: Behrooz Mansouri · Course: Introduction to Information Retrieval · Session 3: Boolean Retrieval (50 Lecture Slides)</p>
   <p class="subtitle">Original Slide Deck: <a href="https://cs.usm.maine.edu/~behrooz.mansouri/courses/Slides_IR_22/Introduction%20to%20Information%20Retrieval%20--%20Session%203%20-%20Boolean%20Retrieval.pdf">USM CS Course Slides (Session 3: Boolean Retrieval PDF)</a></p>
 </header>
 <nav class="toc" aria-label="Table of contents">
@@ -58,6 +61,9 @@
   </ol>
 </nav>
 <main id="main-content">
+  <aside class="callout scope-notice" data-allo-scope-disclosure="1" aria-label="Document scope disclosure">
+    <p><strong>Condensed Study Guide Edition (50 Original Slides):</strong> This accessible HTML and PDF/UA-2 rebuild synthesizes the key concepts, definitions, formulas, and summary tables from Dr. Mansouri’s 50-slide lecture deck rather than reproducing every visual slide verbatim. Consult the complete original slide deck in <a href="00_ORIGINAL_SOURCE.pdf"><code>00_ORIGINAL_SOURCE.pdf</code></a> alongside this study guide during human accessibility review.</p>
+  </aside>
 
   <section id="sec-bool-model" aria-labelledby="h-bool-model">
     <h2 id="h-bool-model">1. Boolean Retrieval Model and Bag of Words (Slides 1-9)</h2>
@@ -72,7 +78,7 @@
   <section id="sec-incidence" aria-labelledby="h-incidence">
     <h2 id="h-incidence">2. Shakespeare Example and Term-Document Incidence Matrix (Slides 10-19)</h2>
     <p>To find which of Shakespeare's plays contain <code>Brutus AND Caesar AND NOT Calpurnia</code>, linear <code>grep</code> scanning is slow on large corpora, requires exhaustive scanning for <code>NOT</code>, and is line-oriented rather than document-oriented.</p>
-    <div class="table-wrap" role="region" tabindex="0" aria-label="Table 3.1. Term-Document Incidence Matrix for Six Shakespeare Plays (Slide 14)">
+    <div class="table-wrap">
       <table>
         <caption>Table 3.1. Term-Document Incidence Matrix for Six Shakespeare Plays (Slide 14)</caption>
         <thead>
@@ -92,14 +98,14 @@
     <h3>Bitwise Vector Evaluation &amp; Sparsity Problem (Slides 15-19)</h3>
     <p>Taking the incidence vectors for BRUTUS (<code>110100</code>), CAESAR (<code>110111</code>), and the complement of CALPURNIA (<code>101111</code>) and performing bitwise AND yields <code>100100</code>: <em>Antony and Cleopatra</em> and <em>Hamlet</em>.</p>
     <p><strong>Practice Exercise (Slide 18):</strong> Find documents containing <code>MERCY AND WORSER AND NOT ANTHONY</code> (result vector <code>001110</code>: <em>The Tempest</em>, <em>Hamlet</em>, and <em>Othello</em>).</p>
-    <p><strong>Why Incidence Matrices Do Not Scale (Slide 19):</strong> Consider <span class="eq-inline" role="math" aria-label="N equals 10 to the sixth power" data-allo-latex="N = 10^6" data-allo-spoken="N equals 10 to the sixth power"><math aria-label="N equals 10 to the sixth power" alttext="N equals 10 to the sixth power" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>N</mi><mo>=</mo><msup><mn>10</mn><mn>6</mn></msup></mrow></math></span> documents of 1,000 words each (<span class="eq-inline" role="math" aria-label="10 to the ninth power" data-allo-latex="10^9" data-allo-spoken="10 to the ninth power"><math aria-label="10 to the ninth power" alttext="10 to the ninth power" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mn>10</mn><mn>9</mn></msup></math></span> words, roughly <span class="eq-inline" role="math" aria-label="6 times 10 to the ninth power equals 6 GB" data-allo-latex="6 \times 10^9 = 6\text{ GB}" data-allo-spoken="6 times 10 to the ninth power equals 6 GB"><math aria-label="6 times 10 to the ninth power equals 6 GB" alttext="6 times 10 to the ninth power equals 6 GB" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>6</mn><mo>×</mo><msup><mn>10</mn><mn>9</mn></msup><mo>=</mo><mn>6</mn><mtext> GB</mtext></mrow></math></span> at 6 bytes/word) with <span class="eq-inline" role="math" aria-label="M equals 500,000" data-allo-latex="M = 500{,}000" data-allo-spoken="M equals 500,000"><math aria-label="M equals 500,000" alttext="M equals 500,000" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>M</mi><mo>=</mo><mn>500,000</mn></mrow></math></span> distinct terms. The matrix requires <span class="eq-inline" role="math" aria-label="10 to the sixth power times 500,000 equals 5 times 10 to the 11th power" data-allo-latex="10^6 \times 500{,}000 = 5 \times 10^{11}" data-allo-spoken="10 to the sixth power times 500,000 equals 5 times 10 to the 11th power"><math aria-label="10 to the sixth power times 500,000 equals 5 times 10 to the 11th power" alttext="10 to the sixth power times 500,000 equals 5 times 10 to the 11th power" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mn>10</mn><mn>6</mn></msup><mo>×</mo><mn>500,000</mn><mo>=</mo><mn>5</mn><mo>×</mo><msup><mn>10</mn><mn>11</mn></msup></mrow></math></span> entries, almost all zeros (sparse). Recording only the 1s leads to the <strong>inverted index</strong>.</p>
+    <p><strong>Why Incidence Matrices Do Not Scale (Slide 19):</strong> Consider <span class="eq-inline" role="math" aria-label="N equals 10 to the sixth power" data-allo-latex="N = 10^6" data-allo-spoken="N equals 10 to the sixth power"><math aria-label="N equals 10 to the sixth power" alttext="N equals 10 to the sixth power" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>N</mi><mo>=</mo><msup><mn>10</mn><mn>6</mn></msup></mrow></math></span> documents of 1,000 words each (<span class="eq-inline" role="math" aria-label="10 to the ninth power" data-allo-latex="10^9" data-allo-spoken="10 to the ninth power"><math aria-label="10 to the ninth power" alttext="10 to the ninth power" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mn>10</mn><mn>9</mn></msup></math></span> words, roughly <span class="eq-inline" role="math" aria-label="6 times 10 to the ninth power equals 6 GB" data-allo-latex="6 \times 10^9 = 6\text{ GB}" data-allo-spoken="6 times 10 to the ninth power equals 6 GB"><math aria-label="6 times 10 to the ninth power equals 6 GB" alttext="6 times 10 to the ninth power equals 6 GB" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>6</mn><mo>×</mo><msup><mn>10</mn><mn>9</mn></msup><mo>=</mo><mn>6</mn><mtext>&nbsp;GB</mtext></mrow></math></span> at 6 bytes/word) with <span class="eq-inline" role="math" aria-label="M equals 500,000" data-allo-latex="M = 500{,}000" data-allo-spoken="M equals 500,000"><math aria-label="M equals 500,000" alttext="M equals 500,000" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>M</mi><mo>=</mo><mn>500,000</mn></mrow></math></span> distinct terms. The matrix requires <span class="eq-inline" role="math" aria-label="10 to the sixth power times 500,000 equals 5 times 10 to the 11th power" data-allo-latex="10^6 \times 500{,}000 = 5 \times 10^{11}" data-allo-spoken="10 to the sixth power times 500,000 equals 5 times 10 to the 11th power"><math aria-label="10 to the sixth power times 500,000 equals 5 times 10 to the 11th power" alttext="10 to the sixth power times 500,000 equals 5 times 10 to the 11th power" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mn>10</mn><mn>6</mn></msup><mo>×</mo><mn>500,000</mn><mo>=</mo><mn>5</mn><mo>×</mo><msup><mn>10</mn><mn>11</mn></msup></mrow></math></span> entries, almost all zeros (sparse). Recording only the 1s leads to the <strong>inverted index</strong>.</p>
   </section>
 
   <section id="sec-inverted" aria-labelledby="h-inverted">
     <h2 id="h-inverted">3. Inverted Index, Postings Intersection, and Query Optimization (Slides 20-42)</h2>
     <h3>Dictionary and Postings Lists (Slides 20-22)</h3>
     <p>For each term <span class="eq-inline" role="math" aria-label="t" data-allo-latex="t" data-allo-spoken="t"><math aria-label="t" alttext="t" xmlns="http://www.w3.org/1998/Math/MathML"><mi>t</mi></math></span>, an inverted index stores a sorted postings list of document IDs (<code>docID</code>) containing <span class="eq-inline" role="math" aria-label="t" data-allo-latex="t" data-allo-spoken="t"><math aria-label="t" alttext="t" xmlns="http://www.w3.org/1998/Math/MathML"><mi>t</mi></math></span>. The dictionary is typically kept in memory with pointers to postings lists stored on disk. The length of a postings list is the term's document frequency.</p>
-    <div class="table-wrap" role="region" tabindex="0" aria-label="Table 3.2. Example Inverted Index Dictionary and Sorted Postings Lists (Slides 20-34)">
+    <div class="table-wrap">
       <table>
         <caption>Table 3.2. Example Inverted Index Dictionary and Sorted Postings Lists (Slides 20-34)</caption>
         <thead>
@@ -156,5 +162,5 @@
 <footer>
   <p>Accessible HTML and PDF/UA-2 rebuild generated by AlloFlow from USM Department of Computer Science Fall 2022 lecture slides using local Temml 0.14.1 and Speech Rule Engine 4.1.5 semantic math processing. Unsigned working draft held for human review.</p>
 </footer>
-</body>
-</html>
+
+</body></html>

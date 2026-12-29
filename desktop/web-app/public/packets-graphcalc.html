@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
+<title>Accessible Graphing Calculator</title>
+<meta name="description" content="Zero-AI, browser-local accessible K–12 Graphing Calculator with function plotting, zeros, intersections, sliders, tables, derivatives, and audio graph sonification. No accounts, no cloud upload.">
+<link rel="icon" type="image/svg+xml" href="packets-mark.svg">
+<link rel="stylesheet" href="packets.css">
+<link rel="stylesheet" href="packets-fonts.css">
+<link rel="stylesheet" href="packets-stem-utils.css">
+<link rel="stylesheet" href="packets-stem-host.css">
+<script src="packets-page.js" defer></script>
+<script src="vendor/react.production.min.js" defer></script>
+<script src="vendor/react-dom.production.min.js" defer></script>
+<script src="packets-stem-host.js" defer></script>
+<script src="stem_lab/stem_graph_access.js" defer></script>
+<script src="stem_lab/stem_tool_graphcalc.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the main part</a>
+
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="packets.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
+      <span id="product-name">AlloFlow Packets</span>
+    </a>
+    <details class="top-menu">
+      <summary>All tools</summary>
+      <nav aria-label="Other Packets tools"></nav>
+    </details>
+    <a class="top-link" href="packets-stem-suite.html">All 10 STEM Labs</a>
+  </div>
+  <details class="proof">
+    <summary class="wrap">
+      <span class="proof-line">This page runs without AI. No account. Zero network calls by default; optional encrypted Mailbox Lite turn-in only if a teacher attaches a room link.</span>
+      <span class="proof-open proof-open-closed">See the details</span>
+      <span class="proof-open proof-open-opened">Hide the details</span>
+    </summary>
+    <div class="wrap proof-body">
+      <ul>
+        <li>No AI models, API keys, external CDNs, or analytics scripts are loaded. All AI tutor buttons are hard-disabled by the standalone zero-AI host.</li>
+        <li>Loads only local files from this site: <code>packets.css</code>, <code>packets-fonts.css</code>, <code>packets-stem-host.css</code>, <code>packets-page.js</code>, <code>packets_qr_crypto.js</code>, vendored local <code>vendor/react.production.min.js</code> &amp; <code>vendor/react-dom.production.min.js</code>, <code>stem_lab/stem_tool_graphcalc.js</code>, and <code>packets-stem-host.js</code>.</li>
+        <li>Graphs, sliders, and challenges save only in this browser&#39;s local storage. Export a local JSON backup at any time.</li>
+        <li>Makes zero network calls by default. Optional teacher-attached encrypted Google Mailbox Lite turn-in uses <code>script.google.com</code> only when <code>#lite-turnin=</code> is provided (AES-256-GCM; auto-downgrades to <code>connect-src &#39;none&#39;</code> in air-gap builds).</li>
+      </ul>
+      <p>The rule this page gives your browser:
+        <code class="rule-text" data-show-rule>It is the Content-Security-Policy line near the top of this page&#39;s source.</code>
+      </p>
+    </div>
+  </details>
+</header>
+
+<main id="main" tabindex="-1" class="stem-standalone-main">
+  <div class="wrap">
+    <h1 class="sr-only">Accessible Graphing Calculator (Zero-AI Standalone)</h1>
+    <section class="stem-host-bar" aria-label="Graphing Calculator session controls">
+      <div class="stem-host-identity">
+        <span class="stem-host-pill" id="stem-host-learner-pill">Local practice · Zero AI · No account</span>
+      </div>
+      <div class="stem-host-controls">
+        <button type="button" class="stem-host-btn" id="stem-host-zen-btn" aria-pressed="false">Focus view</button>
+        <button type="button" class="stem-host-btn" id="stem-host-turnin-qr-btn" aria-pressed="false">Turn-in QR</button>
+        <button type="button" class="stem-host-btn" id="stem-host-print-btn">Print work summary</button>
+        <button type="button" class="stem-host-btn" id="stem-host-export-btn">Turn in (.json)</button>
+        <button type="button" class="stem-host-btn" id="stem-host-offline-btn" hidden>Save offline</button>
+        <button type="button" class="stem-host-btn" id="stem-host-switch-btn">Switch student</button>
+      </div>
+    </section>
+
+    <section id="stem-turnin-qr-panel" class="stem-qr-box" aria-label="Scannable Turn-In QR code" hidden>
+      <div id="stem-turnin-qr-host" class="stem-qr-host"></div>
+      <div>
+        <p id="stem-turnin-qr-summary"></p>
+        <p>Scan in <strong>Collect results by QR code</strong> (<code>packets-qr.html</code>) or turn in the <code>.json</code> file to <strong>Add up results</strong>.</p>
+        <button type="button" class="stem-host-btn" id="stem-turnin-qr-close">Close QR</button>
+      </div>
+    </section>
+
+    <details class="stem-share-details">
+      <summary>For teachers: Create a zero-AI student link or scannable QR code</summary>
+      <div class="stem-share-grid">
+        <div class="stem-share-field">
+          <label for="stem-b-student">Student code (optional)</label>
+          <input id="stem-b-student" type="text" maxlength="48" placeholder="e.g., BlueFox">
+        </div>
+        <div class="stem-share-field">
+          <label for="stem-b-grade">Grade band</label>
+          <select id="stem-b-grade">
+            <option value="6-8">Grades 6–8</option>
+            <option value="9-12">Grades 9–12</option>
+            <option value="AP">AP / Honors</option>
+          </select>
+        </div>
+        <div class="stem-share-field">
+          <label for="stem-b-preset">Display support preset</label>
+          <select id="stem-b-preset">
+            <option value="">Default display</option>
+            <option value="dyslexia">Lexend dyslexia-friendly font</option>
+            <option value="low-vision">High-contrast palette</option>
+          </select>
+        </div>
+        <div class="stem-share-field">
+          <label for="stem-b-task">Today&#39;s lab goal (optional, 5–240 chars)</label>
+          <input id="stem-b-task" type="text" maxlength="240" placeholder="e.g., Graph y = 2x - 3 and y = -x + 6, then find the intersection">
+        </div>
+      </div>
+      <div class="stem-share-row">
+        <label><input type="checkbox" id="stem-b-zen" checked> Open in Focus view (<code>#zen=1</code>)</label>
+      </div>
+      <div class="stem-share-row">
+        <input id="stem-b-url" class="stem-share-url" type="text" readonly aria-label="Generated zero-AI student link">
+        <button type="button" class="stem-host-btn" id="stem-b-copy">Copy link</button>
+        <button type="button" class="stem-host-btn" id="stem-b-qr-btn" aria-pressed="false">Show scannable QR</button>
+      </div>
+      <div id="stem-b-qr-box" class="stem-qr-box" hidden>
+        <div id="stem-b-qr-host" class="stem-qr-host"></div>
+        <p>Scan with a Chromebook or iPad camera to open this exact zero-AI Graphing Calculator setup locally.</p>
+      </div>
+    </details>
+
+    <div id="stem-task-banner" class="stem-task-banner" role="region" aria-label="Today's lab goal" hidden></div>
+
+    <div class="stem-standalone-stage">
+      <noscript>
+        <div class="stem-standalone-loading">Accessible Graphing Calculator requires JavaScript enabled in your browser. It runs completely offline without AI or accounts.</div>
+      </noscript>
+      <div id="stem-standalone-root" class="stem-standalone-loading" data-tool-id="graphCalc" data-tool-title="Accessible Graphing Calculator">Loading Accessible Graphing Calculator…</div>
+    </div>
+
+    <p class="stem-footer-note">
+      Browse all 10 zero-AI STEM labs: <a href="packets-stem-suite.html">All 10 STEM Labs</a> · <a href="packets-algebra.html">Algebra &amp; Equation Lab</a> · <a href="packets-stats.html">Statistics Lab</a> · <a href="packets-calculus.html">Calculus Lab</a> · <a href="packets-desk-cards.html">Multi-Tool QR Desk Cards</a> · <a href="packets-vpat.html">WCAG 2.1 AA VPAT 2.5</a>.
+    </p>
+  </div>
+</main>
+
+<div id="stem-sr-live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+<div id="stem-toast-region" class="stem-toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>

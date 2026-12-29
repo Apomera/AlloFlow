@@ -22,6 +22,8 @@ const shutdown=async(code)=>{
 process.on('message',message=>{if(message?.type==='cancel')shutdown(130);});
 process.on('SIGTERM',()=>shutdown(143));
 process.on('SIGINT',()=>shutdown(130));
+process.on('uncaughtException',error=>{process.stderr.write(String((error&&error.message)||error).slice(0,1000)+'\n');shutdown(1);});
+process.on('unhandledRejection',error=>{process.stderr.write(String((error&&error.message)||error).slice(0,1000)+'\n');shutdown(1);});
 process.on('exit',cleanupExpanded);
 (async()=>{
   const input=args[args.length-1];

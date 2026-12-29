@@ -4,7 +4,7 @@
     "sourceUrl": "https://usm.maine.edu/early-college/wp-content/uploads/sites/283/2026/03/USM-Early-College-Deadlines-AY-26-27-1.pdf",
     "originalPages": 2
   },
-  "generatedAt": "2026-12-18T20:44:05.086Z",
+  "generatedAt": "2026-12-27T02:36:07.679Z",
   "status": "UNSIGNED_DRAFT_HELD_FOR_HUMAN_REVIEW",
   "verapdfUa2": {
     "before": {
@@ -42,7 +42,8 @@
     },
     "after": {
       "isCompliant": true,
-      "passedChecks": 16049,
+      "compliant": true,
+      "passedChecks": 16882,
       "failedChecks": 0,
       "passedRules": 1727,
       "failedRules": 0,
@@ -72,5 +73,7 @@
     "taggedPdfUa2": "02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
     "validationSummaryJson": "03_VALIDATION_SUMMARY.json",
     "validationSummaryHtml": "03_VALIDATION_SUMMARY.html"
-  }
+  },
+  "humanReviewed": false,
+  "unsignedReviewDraft": true
 }

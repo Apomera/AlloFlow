@@ -5150,15 +5150,29 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
           };
           if (prefersReduced) { resolveSoccerRun(); return; }
           var sStart = performance.now();
-          var sRaf;
+          var sRaf = 0, sDisposed = false;
+          function sResume() {
+            if (sDisposed || (typeof document !== 'undefined' && document.hidden)) return;
+            if (!sRaf) sRaf = requestAnimationFrame(sStep);
+          }
           function sStep() {
+            if (sDisposed) return;
+            if (typeof document !== 'undefined' && document.hidden) {
+              sRaf = 0;
+              document.addEventListener('visibilitychange', sResume, { once: true });
+              return;
+            }
             var sElapsed = (performance.now() - sStart) / 1000;
             if (sElapsed >= SOCCER_TOTAL) { resolveSoccerRun(); return; }
             patchPlayLab({ runT: sElapsed });
             sRaf = requestAnimationFrame(sStep);
           }
           sRaf = requestAnimationFrame(sStep);
-          return function() { if (sRaf) cancelAnimationFrame(sRaf); };
+          return function() {
+            sDisposed = true;
+            if (sRaf) cancelAnimationFrame(sRaf);
+            if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', sResume);
+          };
         }
 
         // ── Football branch ──
@@ -5167,8 +5181,18 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
           return;
         }
         var start = performance.now();
-        var raf;
+        var raf = 0, fDisposed = false;
+        function fResume() {
+          if (fDisposed || (typeof document !== 'undefined' && document.hidden)) return;
+          if (!raf) raf = requestAnimationFrame(step);
+        }
         function step() {
+          if (fDisposed) return;
+          if (typeof document !== 'undefined' && document.hidden) {
+            raf = 0;
+            document.addEventListener('visibilitychange', fResume, { once: true });
+            return;
+          }
           var elapsed = (performance.now() - start) / 1000;
           if (elapsed >= TOTAL_DURATION) {
             resolveFootballRun();
@@ -5180,7 +5204,11 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
           raf = requestAnimationFrame(step);
         }
         raf = requestAnimationFrame(step);
-        return function() { if (raf) cancelAnimationFrame(raf); };
+        return function() {
+          fDisposed = true;
+          if (raf) cancelAnimationFrame(raf);
+          if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', fResume);
+        };
       }, [d.runActive]);
 
       // ── Drag-to-place player editing ──

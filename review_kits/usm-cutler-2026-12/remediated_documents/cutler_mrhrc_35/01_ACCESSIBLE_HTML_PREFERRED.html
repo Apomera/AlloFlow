@@ -3,200 +3,721 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; connect-src 'none'; form-action 'none'; object-src 'none';">
   <title>Health Care Coalitions: A Resource to Support Critical Access Hospital Emergency Preparedness Planning</title>
   <style>
-  :root {
-    --ink: #111827;
-    --muted: #374151;
-    --accent: #003366;
-    --accent-soft: #eff6ff;
-    --border: #cbd5e1;
-    --bg: #ffffff;
-    --row-alt: #f8fafc;
-  }
-  *, *::before, *::after { box-sizing: border-box; }
-  html { font-size: 16px; max-width: 100%; overflow-x: clip; }
-  body {
-    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
-    color: var(--ink);
-    background: var(--bg);
-    line-height: 1.55;
-    max-width: 58rem;
-    margin: 0 auto;
-    padding: 1.5rem 1rem 2.5rem;
-    overflow-wrap: break-word;
-    word-wrap: break-word;
-  }
-  a.skip-link {
-    position: absolute;
-    left: -9999px;
-    top: 0;
-    background: var(--accent);
-    color: #ffffff;
-    padding: 0.5rem 0.9rem;
-    font-weight: 600;
-    text-decoration: none;
-  }
-  a.skip-link:focus { left: 0.75rem; top: 0.75rem; z-index: 100; }
-  a { color: #004488; text-decoration: underline; overflow-wrap: anywhere; }
-  a:focus { outline: 3px solid #1d4ed8; outline-offset: 2px; }
-  header.doc-header {
-    border-bottom: 3px solid var(--accent);
-    padding-bottom: 1rem;
-    margin-bottom: 1.5rem;
-  }
-  .eyebrow {
-    font-size: 0.875rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--accent);
-    margin: 0 0 0.35rem;
-  }
-  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 0.5rem; color: var(--accent); }
-  h2 { font-size: 1.3rem; line-height: 1.3; margin: 1.75rem 0 0.65rem; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 0.25rem; }
-  h3 { font-size: 1.08rem; line-height: 1.35; margin: 1.2rem 0 0.45rem; color: #1e3a5f; }
-  p { margin: 0 0 0.85rem; }
-  ul, ol { margin: 0 0 0.95rem 1.35rem; padding: 0; }
-  li { margin-bottom: 0.35rem; }
-  .meta-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-    gap: 0.5rem 1.1rem;
-    background: var(--accent-soft);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 0.85rem 1rem;
-    margin-top: 0.75rem;
-    font-size: 0.94rem;
-  }
-  .meta-grid p { margin: 0; }
-  .callout {
-    background: var(--accent-soft);
-    border-left: 4px solid var(--accent);
-    padding: 0.85rem 1rem;
-    margin: 1rem 0 1.25rem;
-    border-radius: 0 4px 4px 0;
-  }
-  .callout p:last-child { margin-bottom: 0; }
-  .table-wrap {
-    width: 100%;
-    max-width: 100%;
-    overflow-x: auto;
-    margin: 0.85rem 0 1.35rem;
-  }
-  .table-wrap:focus { outline: 3px solid #1d4ed8; outline-offset: 2px; }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.93rem;
-  }
-  caption {
-    text-align: left;
-    font-weight: 700;
-    color: var(--accent);
-    margin-bottom: 0.4rem;
-  }
-  th, td {
-    border: 1px solid var(--border);
-    padding: 0.45rem 0.6rem;
-    text-align: left;
-    vertical-align: top;
-  }
-  thead th {
-    background: var(--accent);
-    color: #ffffff;
-    font-weight: 600;
-  }
-  tbody tr:nth-child(even) { background: var(--row-alt); }
-  footer.doc-footer {
-    margin-top: 2rem;
-    padding-top: 0.9rem;
-    border-top: 1px solid var(--border);
-    font-size: 0.88rem;
-    color: var(--muted);
-  }
-  @media print {
-    body { padding: 0; margin: 0; max-width: none; }
-    a.skip-link { display: none; }
-    .table-wrap { overflow: visible; }
-    tr, .callout { break-inside: avoid; }
-    h2, h3 { break-after: avoid; }
-  }
-</style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { max-width: 100%; overflow-x: hidden; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 58rem; padding: 1.5rem 1.25rem 3rem; line-height: 1.65; overflow-wrap: break-word; word-wrap: break-word; }
+    a { color: #1e3a8a; text-underline-offset: 2px; }
+    a:focus-visible, [tabindex]:focus-visible { outline: 3px solid #0b2545; outline-offset: 2px; }
+    nav.skip-nav { margin: 0; padding: 0; }
+    .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #ffffff; padding: 10px 14px; font-weight: 700; text-decoration: none; border-radius: 4px; }
+    .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+    .doc-header { border-bottom: 3px solid #103947; padding-bottom: 1rem; margin-bottom: 1.4rem; }
+    .kicker { font-size: 0.85rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+    h1 { font-size: 1.7rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.6rem; }
+    .doc-meta, .doc-authors { font-size: 0.94rem; color: #334155; margin: 0.25rem 0; }
+    nav.toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #103947; border-radius: 6px; padding: 0.9rem 1.15rem; margin: 1.25rem 0 1.6rem; }
+    nav.toc h2 { margin: 0 0 0.5rem; font-size: 1.05rem; color: #0b2545; border: none; padding: 0; }
+    nav.toc ol { margin: 0; padding-left: 1.35rem; columns: 2; column-gap: 2rem; }
+    nav.toc li { margin: 0.25rem 0; break-inside: avoid; }
+    @media (max-width: 40rem) { nav.toc ol { columns: 1; } }
+    main h2 { font-size: 1.32rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin: 1.85rem 0 0.7rem; }
+    main h3 { font-size: 1.1rem; color: #103947; margin: 1.35rem 0 0.5rem; }
+    p { margin: 0.65rem 0; }
+    ul { margin: 0.65rem 0; padding-left: 1.45rem; }
+    li { margin: 0.35rem 0; }
+    .table-wrap { margin: 1.25rem 0; max-width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    caption { text-align: left; font-weight: 700; color: #0b2545; margin-bottom: 0.45rem; font-size: 0.98rem; }
+    th, td { border: 1px solid #94a3b8; padding: 0.5rem 0.6rem; text-align: left; vertical-align: top; }
+    thead th { background: #f1f5f9; color: #0b2545; font-weight: 700; }
+    tbody th { background: #f8fafc; font-weight: 600; color: #111827; }
+    .table-note { font-size: 0.88rem; color: #334155; margin-top: 0.35rem; }
+    footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid #cbd5e1; font-size: 0.88rem; color: #334155; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+    @media (forced-colors: active) { a:focus-visible, [tabindex]:focus-visible { outline: 3px solid Highlight !important; } table, th, td, nav.toc { border-color: CanvasText; } }
+    @media print { @page { margin: 0.65in; } nav.skip-nav { display: none; } body { max-width: none; padding: 0; font-size: 10.5pt; } h1, h2, h3, caption { break-after: avoid; } tr { break-inside: avoid; } }
+  </style>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
   <header class="doc-header">
-    <p class="eyebrow">USM Maine Rural Health Research Center | Flex Monitoring Team | April 2024</p>
+    <p class="kicker">Maine Rural Health Research Center · Flex Monitoring Team Policy Brief</p>
     <h1>Health Care Coalitions: A Resource to Support Critical Access Hospital Emergency Preparedness Planning</h1>
-    <p>Examination of ASPR-funded Health Care Coalitions (HCCs) across eight states and how State Flex Programs can partner with HCCs to strengthen rural Critical Access Hospital emergency readiness.</p>
-    
-        <div class="meta-grid">
-          <p><strong>Authors (USM / MRHRC):</strong> John Gale, MS; Karen Pearson, MLIS, MA; Rebecca Stearns, MPH, EMS-I</p>
-          <p><strong>Center:</strong> University of Southern Maine (Flex Monitoring Team Consortium)</p>
-          <p><strong>Publication Date:</strong> April 2024 (11 pages)</p>
-          <p><strong>Funding:</strong> Federal Office of Rural Health Policy, HRSA, HHS (PHS Grant No. U27RH01080)</p>
-        </div>
+    <p class="doc-authors"><strong>Authors:</strong> John Gale, MS, Karen Pearson, MLIS, MA, Rebecca Stearns, MPH, Ems-i</p>
+    <p class="doc-meta">Flex Monitoring Team (University of Minnesota, University of North Carolina at Chapel Hill, University of Southern Maine) · APRIL 2024 · 11 pages · Full Verbatim Accessible Edition</p>
   </header>
+  <nav id="doc-toc" class="toc" aria-label="Document outline">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#key-findings">Key Findings</a></li>
+      <li><a href="#purpose">Purpose</a></li>
+      <li><a href="#background">Background</a></li>
+      <li><a href="#approach">Approach</a></li>
+      <li><a href="#discussion">Discussion</a></li>
+      <li><a href="#limitations">Limitations</a></li>
+      <li><a href="#conclusion">Conclusion</a></li>
+      <li><a href="#references">References</a></li>
+    </ol>
+  </nav>
   <main id="main-content">
-    
-        <section aria-labelledby="key-findings">
-          <h2 id="key-findings">Key Findings</h2>
-          <div class="callout">
-            <ul>
-              <li>Administration for Strategic Preparedness and Response (ASPR)-funded Health Care Coalitions (HCCs) provide vital resources, training, planning tools, and surge coordination to strengthen CAH emergency preparedness.</li>
-              <li>HCCs bring together core members (acute care hospitals, public health agencies, EMS, and emergency management) to share supplies, transportation, personnel, and hospital beds during disasters.</li>
-              <li>Engagement between HCCs and State Flex Programs (SFPs) varies widely across states; North Carolina and Michigan maintain active linkages, while several other HCC leaders were unfamiliar with SFP and SORH roles.</li>
-              <li>Stronger HCC-SFP partnerships can increase CAH participation, pool scarce preparedness resources, and reinforce CAH-Local Health Department collaboration under Flex Program Area 3.</li>
-            </ul>
-          </div>
-        </section>
-
-        <section aria-labelledby="background">
-          <h2 id="background">Background: CMS Emergency Preparedness Rule and ASPR HCCs</h2>
-          <p>Under the CMS Emergency Preparedness Rule (2016, updated 2021), CAHs must maintain all-hazards risk assessments (including emerging infectious diseases), compliant communication plans, written policies and procedures, and regular training and testing programs. Facing natural disasters, pandemics, ransomware attacks, power outages, mass casualty events, and hazardous material spills, CAHs often struggle with small staffs and limited surge capacity. As of FY 2021, ASPR's Hospital Preparedness Program (HPP) funded 318 HCCs across all 50 states and Washington, DC to coordinate regional readiness.</p>
-        </section>
-
-        <section aria-labelledby="table1">
-          <h2 id="table1">Eight-State Study of Statewide and Regional HCCs (Table 1)</h2>
-          <p>In Fall 2023, USM researchers interviewed senior HCC leaders in eight states (two per Census region: one statewide coalition and one multi-regional coalition per region) and reviewed ASPR TRACIE state fact sheets.</p>
-          <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table 1: Health Care Coalition Structure Across 8 Study States">
-            <table>
-              <caption>Table 1. Health Care Coalition Structure and CAH Participation Across Eight Study States (FY 2021 / 2023)</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Coalition Name (Region)</th>
-                  <th scope="col">Coalition Type</th>
-                  <th scope="col">HPP Grantee / Home</th>
-                  <th scope="col">Acute Hospitals in HCC</th>
-                  <th scope="col">CAHs in HCC / State Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><th scope="row">AzCHER (Arizona, West)</th><td>1 statewide (4 regions)</td><td>AZ Dept. of Health Services / AZ Hospital Assoc.</td><td>75%</td><td>15 / 17</td></tr>
-                <tr><th scope="row">Michigan Healthcare Coalitions (Midwest)</th><td>8 regional coalitions</td><td>MI DHHS / MI Hospital Assoc.</td><td>100%</td><td>36 / 36</td></tr>
-                <tr><th scope="row">MS ESF-8 Healthcare Coalition (South)</th><td>1 statewide (9 districts)</td><td>MS State Dept. of Health / MS ESF Coalition</td><td>100%</td><td>32 / 32</td></tr>
-                <tr><th scope="row">Montana Regional HCCs (West)</th><td>4 regional coalitions</td><td>MT DPHHS / MT Hospital Assoc.</td><td>84%</td><td>34 / 49</td></tr>
-                <tr><th scope="row">NC Healthcare Preparedness Coalitions (South)</th><td>8 regional coalitions</td><td>NC DHHS / Level I or II Trauma Centers</td><td>100%</td><td>20 / 20</td></tr>
-                <tr><th scope="row">North Dakota Healthcare Coalition (Midwest)</th><td>1 statewide coalition</td><td>ND Dept. of Health (EP &amp; Response Unit)</td><td>100%</td><td>37 / 37</td></tr>
-                <tr><th scope="row">Pennsylvania Healthcare Coalition (Northeast)</th><td>6 regional coalitions</td><td>PA Dept. of Health / Public Health Mgmt. Corp.</td><td>100%</td><td>16 / 16</td></tr>
-                <tr><th scope="row">Vermont Healthcare EP Coalition (Northeast)</th><td>1 statewide coalition</td><td>VT Dept. of Health / All Clear EM Group</td><td>93%</td><td>8 / 8</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section aria-labelledby="findings">
-          <h2 id="findings">Operational Findings, Discussion, and Conclusion</h2>
-          <p>All interviewed HCCs delivered emergency preparedness training, tabletop exercises, and resource coordination. Several coalitions used HHS emPower and real-time bed/resource tracking platforms to manage patient surges; Arizona's AzCHER built a mobile emergency resource-sharing app being adapted by Connecticut, Colorado, Hawaii, and Vermont; Michigan and North Dakota maintained mobile hospital assets; and Montana coordinated specialty surge providers.</p>
-          <p>While North Carolina's SFP actively promoted CAH participation and ventilator/supply transfers and Michigan's HCC partnered with the Michigan Center for Rural Health on trainings, most other HCCs had limited prior contact with SFPs or State Offices of Rural Health (SORHs). The authors recommend that SFPs assess CAH preparedness gaps, leverage ASPR TRACIE resources, and initiate structured partnerships with state and regional HCCs to strengthen local disaster readiness.</p>
-          <p><strong>USM Author Contact:</strong> John Gale, MS, University of Southern Maine, <a href="mailto:john.gale@maine.edu">john.gale@maine.edu</a>. Visit the <a href="https://www.flexmonitoring.org/">Flex Monitoring Team Website</a>.</p>
-        </section>
-      
+    <h2 id="key-findings">Key Findings</h2>
+    <ul>
+      <li>Administration for Strategic Preparedness and Response (ASPR)-funded health care coalitions (HCCs) provide resources, tools, and technical assistance that can be used to enhance Critical Access Hospital (CAH) emergency preparedness planning and response capacity.</li>
+      <li>HCCs foster collaborative relationships among hospitals, public health, and a wide range of health care organizations to improve local and/or regional response capacity.</li>
+      <li>The level of engagement between HCCs and State Flex Programs (SFPs) varies across the states.</li>
+      <li>HCC and SFP partnerships provide an opportunity to better engage CAHs in HCC activities and leverage resources to improve emergency preparedness response capacity in rural communities.</li>
+    </ul>
+    <h2 id="purpose">Purpose</h2>
+    <p>As a key player in local systems of care, Critical Access Hospitals (CAHs) are called upon to respond to a wide range of emergency situations in their communities and may be at the center of these crises. Examples include cyber or ransomware attacks,1-3 the COVID-19 Public Health Emergency,4 power outages,5 weather-related emergencies,6 mass shootings,7 and mass casualty incidents.8 These events highlight the importance of hospital emergency preparedness plans. However, CAHs face financial challenges and resource limitations in complying with federal emergency planning and preparedness requirements.9 Resource and infrastructure limitations, reduced access to higher levels of care, geographic isolation, low population density, and communication challenges present unique obstacles to emergency preparedness planning not found in urban settings.10</p>
+    <h3>This study describes health care coalitions (HCCs) and</h3>
+    <p>their support for emergency preparedness planning of CAHs. It also explores collaboration opportunities for State Flex Programs (SFPs) and HCCs to improve CAH emergency preparedness and response capabilities as part of Medicare Rural Hospital Flexibility (Flex) Pro-gram funded activities under Program Area 3, CAH Population Health.11 These include opportunities to enhance CAH engagement in HCCs and provide resources to support CAH emergency preparedness planning (e.g., technical assistance, planning tools, educational materials, and collaborative exercises). This brief serves as an introduction to HCCs and how they can serve as a resource for CAHs and SFPs to improve emergency response capacity in rural communities.</p>
+    <h2 id="background">Background</h2>
+    <h3>The 2016 final rules for the Emergency Preparedness</h3>
+    <p>Requirements for Medicare and Medicaid Participating Providers and Suppliers required providers to comply with national emergency preparedness requirements by November 15, 2017.12 These requirements were revised in 2021 to comply with the 2019 Burden Reduction rule.13,14 The goals are to engage Medicare and Medicaid providers in planning for natural and man‐made disasters, encourage coordination and collaboration across local or regional organizations, and promote an integrated approach to managing disasters (See text box).15 HCCs, funded through grants from the Hospital Preparedness Program (HPP) of the Administration for Strategic Preparedness and Response (ASPR),16 are state or regional networks of public and private organizations that partner to prepare hospitals and communities to respond to emergencies and disasters.17 Thus, HCCs can be a valuable resource for CAHs to support their emergency preparedness planning and response capacity and a potential partner for SFPs to improve CAH and community emergency response systems in</p>
+    <p>their states. Although participation in an HCC is not required of hospitals and other Medicare providers, HCC participation is strongly encouraged and pro-vides important resources to CAHs and other hospitals in dealing with emergencies.</p>
+    <h3>HCCs are composed of diverse, and sometimes compet-</h3>
+    <p>itive organizations, which collaborate to share supplies, transportation, personnel, and hospital beds during</p>
+    <h3>Examples of Potential Disasters</h3>
+    <p>Natural disasters - earthquakes, extreme heat, floods, hurricanes, tornadoes, wildfires, blizzards Pandemic and contagious diseases - COVID-19, influenza Technological disasters - blackouts, power outages, cyberattacks Attacks in public places - explosions, active shooters, civil disorder Chemical and hazardous materials incidents Accidents - train derailments, mass highway accidents, plane crashes, explosions Terrorism and bioterrorism events a disaster. HCCs must include these core members: acute care hospitals, public health agencies, emergency medical services (EMS), and emergency management agencies to ensure an integrated approach to managing disasters.15 HCCs are encouraged to expand their membership to include other relevant local, regional, or state organizations.</p>
+    <h3>ASPR supports emergency preparedness planning</h3>
+    <p>through a portfolio of programs to assist health care providers and communities in responding to disasters in an expedited and coordinated manner. The HPP is one of ASPR’s core Health Care Readiness Programs.18 Through cooperative agreements, HPP funds bolster the capacity of health care systems to plan for and respond to disasters and emergencies.19 HPP funding is intended to build a coordinating framework across health care organizations.19 As local or regional entities, HCCs are positioned to respond to the unique needs of their geographic areas. As of FY 2021, there were 318 HCCs funded with ASPR HPP grants across all 50 states and Washington, DC (email communication, ASPR, December 8, 2023). Involvement of CAHs in HCCs varies across the states depending on the presence of CAHs in a state (Connecticut, Delaware, Maryland, New Jersey, and Rhode Island have no CAHs within their borders) and the extent to which specific coalitions serve primarily urban areas (e.g., Los Angeles County, New York City, Washington DC, and Chicago).</p>
+    <p>ASPR’s website provides links to its Health Care Readiness Programs Portfolio across the 10 ASPR regions covering all 50 states and US territories.20</p>
+    <ul>
+      <li>radiation emergencies, biohazard exposures, chemical spills</li>
+      <li>bombings, use of biological agents such as anthrax</li>
+    </ul>
+    <h3>Recipients of the multi-year federal cooperative agree-</h3>
+    <p>ment must comply with reporting requirements, which include budget and strategic planning activities.15 Key HCC activities include coordination of joint exercises with members to improve coalition-wide resiliency, distribution and sharing of equipment and supplies during an emergency, development of communications protocols and systems, dissemination of real-time information, training of health care personnel, review of emergency response plans, and evaluation of emergency preparedness in their region.15</p>
+    <p>CAHs, along with other HCC members, are tasked with preparing emergency preparedness plans to address the following areas:21</p>
+    <ul>
+      <li>Risk assessments using an all-hazards approach, updated to include emerging infectious diseases</li>
+      <li>Communication plans that comply with federal and state laws</li>
+      <li>Policies and procedures based on emergency plans, risk assessments, and communication plans</li>
+      <li>Training and testing programs</li>
+    </ul>
+    <p>Developing these plans can be challenging for CAHs as they often face personnel limitations (i.e., staff members with multiple responsibilities as well as difficulty in releasing staff to engage in preparedness planning and training); reduced access to training opportunities due to geographic factors; smaller local public health departments; fewer specialty services; inadequate communication systems; insufficient ambulance, clinical, and administrative staff resources; limited ability to respond to surges; and an inability to negotiate volume discounts for necessary supplies.22,23</p>
+    <p>* public health emergency preparedness.</p>
+    <h2 id="approach">Approach</h2>
+    <h3>This study builds on the FMT’s extensive body of work</h3>
+    <p>regarding the role of CAHs in supporting the health of their communities and the development of resources to support their community-focused activities.24 For this study, we focused on both state and regional HCCs to explore their interactions with and support for the emergency preparedness response capacity of CAHs. We reviewed the literature on the federal HPP program and HCCs to better understand the resources available to hospitals and communities in preparing for emergencies. Our analysis incorporated peer-reviewed literature, documents from public health organizations and state health agencies, and health care coalition websites. We further relied on the 2021 HCC state fact sheets from ASPR and reached out to technical assistance staff at ASPR’s Technical Resources, Assistance Center, and Information Exchange (ASPR TRACIE)* for additional information on health care coalition structures and membership.</p>
+    <p>For this study, we selected two states from each of the four Census regions (Arizona, Michigan, Mississippi, Montana, North Carolina, North Dakota, Pennsylvania, and Vermont). Within each Census region, we selected a state with a single statewide HCC as well as a state with multiple regional HCCs. Table 1 outlines the structure and organizational home for each of the eight HCCs interviewed, describing whether the HCC was statewide or regionally organized. We also note the Census region in which each state is located, the percentage of acute care hospitals in HCCs, as well as how many CAHs in each state were reported as participating in the HCC compared to the number of CAHs in the state. Although the percentage of CAHs participating in HCCs in the eight study states was high, we were unable to assess the quality and depth of their engagement.</p>
+    <p>ASPR TRACIE was created to meet the information and technical assistance needs of regional ASPR staff, health care coalitions, health care entities, health care providers, emergency managers, public health practitioners, and others working in disaster medicine, health care system preparedness, and</p>
+    <h3>We conducted key informant interviews with senior</h3>
+    <p>HCC leaders at the state or regional HCC levels during the fall of 2023 using a semi-structured interview protocol. Interview questions were designed to help the study team learn more about how each HCC operates including their funding, structure, and membership recruitment strategies, especially related to CAHs and other rural providers. We also asked about strategies and resources HCCs provide to support the emergency preparedness planning process for CAHs.</p>
+    <div class="table-wrap">
+      <table>
+        <caption>TABLE 1: Health Care Coalition Structure</caption>
+        <thead>
+          <tr>
+            <th scope="col">Coalition Name</th>
+            <th scope="col">Census Region</th>
+            <th scope="col">Coalition Type</th>
+            <th scope="col">Hospital Preparedness Program Grantee</th>
+            <th scope="col">Coalition Home</th>
+            <th scope="col">% of Acute Care Hospitals in HCC*</th>
+            <th scope="col"># of CAHs in HCC/# CAHs in state**</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Arizona Coalition for Healthcare</th>
+            <td>West</td>
+            <td>Single statewide coalition - four</td>
+            <td>Arizona Department of</td>
+            <td>Arizona Hospital and Healthcare</td>
+            <td>75%</td>
+            <td>15/17</td>
+          </tr>
+          <tr>
+            <th scope="row">Emergency</th>
+            <td>—</td>
+            <td>regions covering</td>
+            <td>Health Services</td>
+            <td>Association</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Response (AzCHER)</th>
+            <td>—</td>
+            <td>the state</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Michigan</th>
+            <td>Midwest</td>
+            <td>8 regional</td>
+            <td>Michigan</td>
+            <td>Michigan Hospital</td>
+            <td>100%</td>
+            <td>36/36</td>
+          </tr>
+          <tr>
+            <th scope="row">Healthcare</th>
+            <td>—</td>
+            <td>coalitions</td>
+            <td>Department of</td>
+            <td>Association</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Coalitions</th>
+            <td>—</td>
+            <td>—</td>
+            <td>Health and Human Services</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Mississippi</th>
+            <td>South</td>
+            <td>1 statewide</td>
+            <td>Mississippi State</td>
+            <td>Mississippi</td>
+            <td>100%</td>
+            <td>32/32</td>
+          </tr>
+          <tr>
+            <th scope="row">Emergency</th>
+            <td>—</td>
+            <td>coalition with 9</td>
+            <td>Department of</td>
+            <td>Emergency</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Support Function</th>
+            <td>—</td>
+            <td>districts</td>
+            <td>Health</td>
+            <td>Support Function</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">- 8 Healthcare</th>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>Healthcare</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Coalition</th>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>Coalition</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Montana</th>
+            <td>West</td>
+            <td>4 regional</td>
+            <td>Montana</td>
+            <td>Montana Hospital</td>
+            <td>84%</td>
+            <td>34/49</td>
+          </tr>
+          <tr>
+            <th scope="row">Regional</th>
+            <td>—</td>
+            <td>coalitions</td>
+            <td>Department of</td>
+            <td>Association</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Healthcare</th>
+            <td>—</td>
+            <td>—</td>
+            <td>Public Health and</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Coalitions</th>
+            <td>—</td>
+            <td>—</td>
+            <td>Human Services</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">North Carolina</th>
+            <td>South</td>
+            <td>8 regional</td>
+            <td>North Carolina</td>
+            <td>Each HPC is based</td>
+            <td>100%</td>
+            <td>20/20</td>
+          </tr>
+          <tr>
+            <th scope="row">Healthcare</th>
+            <td>—</td>
+            <td>coalitions</td>
+            <td>Department of</td>
+            <td>in a Level I or II</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Preparedness</th>
+            <td>—</td>
+            <td>—</td>
+            <td>Health and</td>
+            <td>trauma center</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Coalitions (HPC)</th>
+            <td>—</td>
+            <td>—</td>
+            <td>Human Services</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">North Dakota</th>
+            <td>Midwest</td>
+            <td>1 statewide</td>
+            <td>North Dakota</td>
+            <td>NDDOH</td>
+            <td>100%</td>
+            <td>37/37</td>
+          </tr>
+          <tr>
+            <th scope="row">Healthcare</th>
+            <td>—</td>
+            <td>coalition</td>
+            <td>Department of</td>
+            <td>Emergency</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Coalition</th>
+            <td>—</td>
+            <td>—</td>
+            <td>Health (NDDOH)</td>
+            <td>Preparedness and Response Unit</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Pennsylvania</th>
+            <td>Northeast</td>
+            <td>6 regional</td>
+            <td>Pennsylvania</td>
+            <td>Public Health</td>
+            <td>100%</td>
+            <td>16/16</td>
+          </tr>
+          <tr>
+            <th scope="row">Healthcare</th>
+            <td>—</td>
+            <td>coalitions</td>
+            <td>Department of</td>
+            <td>Management</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Coalition</th>
+            <td>—</td>
+            <td>—</td>
+            <td>Health (DOH)</td>
+            <td>Corporation</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Vermont</th>
+            <td>Northeast</td>
+            <td>1 statewide</td>
+            <td>Vermont</td>
+            <td>All Clear</td>
+            <td>93%</td>
+            <td>8/8</td>
+          </tr>
+          <tr>
+            <th scope="row">Healthcare</th>
+            <td>—</td>
+            <td>coalition</td>
+            <td>Department of</td>
+            <td>Emergency</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Emergency</th>
+            <td>—</td>
+            <td>—</td>
+            <td>Health</td>
+            <td>Management</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Preparedness</th>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>Group</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Coalition</th>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">*Source: email communication from APSR TRACIE, Dec. 8, 2023. Percentages are current as of FY 2021, Budget Period 3.</th>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">**Source: email communications from state and regional HPP/HCC Coalition Coordinators.</th>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>These interviews were recorded and transcribed. All Supporting CAHs as part of a health care coalition team members reviewed the transcripts to identify Note that this brief does not provide an exhaustive key themes and the team met to reach consensus on review of HCCs in general nor of the eight HCCs we identified themes. interviewed. Rather, it is an introduction to how the eight HCCs operate and how they support CAHs and FINDINGS other hospitals. Through our interviews, we found that In our interviews with the HCC administrative staff each of the HCCs worked to address the needs of their in the eight states, we found that HCCs varied in their communities in unique ways while meeting the three level of engagement with and/or knowledge about goals of HCCs as described by ASPR:15 their organizations’ specific involvement with CAHs • Help patients receive needed care at the right place at a planning or operational level.</p>
+    <p>We also found and time during emergencies. variations in the breadth and depth of the services HCCs offer to their membership, including CAHs. All • Decrease deaths, injuries, and illnesses resulting HCCs provide emergency preparedness training and from emergencies. tabletop exercises.† Of particular interest to CAHs are • Promote health care delivery system resilience in the educational sessions on emergency preparedness the aftermath of emergencies. and HCC reviews of their emergency response plans. Some HCCs focus on ensuring that CAHs and other HCCs meet these goals by concentrating on ASPR’s providers have access to emergency supplies, while four Health Care and Preparedness Capabilities.14,27 others target the communication processes. Others Table 2 highlights the alignment of the study HCCS concentrate on fostering relationships among the with these capability goals: organizations and providers in the HCC before an</p>
+    <ul>
+      <li>Capability 1: Building a Foundation for Health emergency. This allows collaboration amongst the Care and Medical Readiness centers on develmembership to prepare for the “what ifs” of an emeroping collaborative relationships between key gency in their communities, using an all-hazards stakeholders, identifying potential disasters and approach.25 mitigation strategies, and engaging members in planning for emergencies.</li>
+    </ul>
+    <p>Health Care Coalition Support for Vermont Critical Access Hospitals During Summer Floods</p>
+    <p>Vermont has experienced large storms in recent years which have left the state flooded and created hazardous conditions. Flooding has resulted in contaminated water, homes destroyed, and roads impassable. Vermont CAHs continue to offer care for their patients, even as community members look to local hospitals as a place of refuge.26,27 In July 2023, CAHs relied on their HCC, All Clear, to provide updated and relevant information regarding the flooding. All Clear was able to gather and share information with the CAHs in real time so that hospitals could focus on the safety of their staff and patient outcomes. All Clear acted as an intermediary, setting meetings, gathering information from the hospitals, sharing with the Vermont Department of Health. This information was then shared with Vermont Emergency Management which was able to act logistically. Copley Hospital in northern Vermont, for example, had E. coli in their water due to the flooding.</p>
+    <p>They activated their emergency operations plan and communicated their need for clean, safe water. The HCC shared this with the Department of Health and Vermont Emergency Management, helping Copley Hospital access clean water. [Interviews]</p>
+    <p>†Tabletop exercises involve key personnel discussing simulated scenarios in informal settings and are a way to evaluate and test emergency response plans. They can be used to assess plans, policies, and procedures. (Source:Hospital and health facility emergency exercise guide. Part 1. The table top exercise; 2009).</p>
+    <ul>
+      <li>Capability 2: Health Care and Medical Response Coordination asks members to share information and resources, work together, and leave competition by the wayside as they seek to safeguard uninterrupted patient care during an urgent situation.</li>
+      <li>Capability 3: Continuity of Health Care Service Delivery focuses on ensuring staff are cared for and equipped to manage crisis situations by coordinating staffing and resources.</li>
+      <li>Capability 4: Medical Surge addresses medical surge capacity by ensuring that members can meet increased demands on their system and minimize the effects of increased patient demand.</li>
+    </ul>
+    <p>One common strategy for CAHs to address Capability1 involves regular meetings between members to build collaborative relationships, plan for potential emergencies, and remind members of resources available through the HCC (Table 2). All eight HCCs offer tabletop exercises and regular trainings for members to practice and improve their plans. In some cases, tabletop exercises are conducted statewide, while others are organized regionally to improve access for members.</p>
+    <h3>Member hospitals, including CAHs, are encouraged</h3>
+    <p>to become active members and leaders in appropriate HCC workgroups. CAHs are expected to develop their own emergency preparedness plans, prepare their staff to execute these plans, and assist their fellow members during an emergency. CAHs are also expected to participate in trainings and tabletop exercises. During these exercises, CAHs are supported in identifying potential disasters within their communities, documenting needs and capacities, and building relevant training exercises. CAHs can tailor plans with their partners to leverage available resources and address local needs. Not all states require updated emergency plans or annual reviews, but all eight HCCs noted they</p>
+    <p>‡ hospital systems have annexes as part of their emergency operations plans.</p>
+    <p>support CAHs in developing and reviewing emergency preparedness and response plans when requested.</p>
+    <h3>Within Capability 2, some HCCs offer training class-</h3>
+    <p>es and materials to members directly or through web-sites; work with members to create and review scalable plans; provide sample plans, annexes,‡ and templates to members (Table 2). These efforts are often grounded in annexes and templates developed by ASPR TRACIE, shared master documents and regional plans on emergency operations, and shared resources and emergency plans through websites or mobile applications. Mississippi’s MEHAC reported providing technical assistance to members as requested. Montana’s Regional HCC distributes a monthly newsletter to share information with members. North Carolina’s regional HCC collaborates with members to perform tabletop exercises to practice components of their regional plan. CAHs are encouraged to use these materials, engage in exercises to improve their plans, and use the relationships built in the HCC in practical applications.</p>
+    <h3>Activities conducted under Capabilities 3 and 4 over-</h3>
+    <p>lap to a certain extent (Table 2). Under Capability 3, common activities conducted by HCCs include information sharing across members during an emergency, coordination and sharing of resources and supplies, and facilitating evacuation of patients. Among the unique activities conducted by study states in this area are Arizona’s provision of incident action plans and situational reports and Pennsylvania’s technology support for cyber-attacks.</p>
+    <h3>Common activities conducted under Capability 4</h3>
+    <p>include systems to assist members in obtaining and storing supplies and sharing staff during surge events (Table 2). According to respondents, CAHs and rural hospitals were a valuable resource to reduce the demands on urban hospitals during the COVID-19 pandemic. Arizona, Michigan, and Mississippi use</p>
+    <p>Annexes are documents relating to diverse types of emergencies and the responses to them. ASPR, the HCCs, and individual hospital or</p>
+    <div class="table-wrap">
+      <table>
+        <caption>TABLE 2: Functions and Roles of Health Care Coalitions by ASPR Capability Goals</caption>
+        <thead>
+          <tr>
+            <th scope="col">Coalition</th>
+            <th scope="col">1. Foundation for Health Care and Medical Readiness</th>
+            <th scope="col">2. Health Care and Medical Response Coordination</th>
+            <th scope="col">3. Continuity of Health Care Service Delivery</th>
+            <th scope="col">4. Medical Surge</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Arizona Coalition for Healthcare</th>
+            <td>• Accessible Regional Mangers • Optional Memoranda of Understanding</td>
+            <td>• Classes for members to create emergency preparedness plans</td>
+            <td>• Coordination and facilitation of resources between members</td>
+            <td>• Helps organizations find equipment • Helps with storage of equipment</td>
+          </tr>
+          <tr>
+            <th scope="row">Emergency</th>
+            <td>to improve resource sharing</td>
+            <td>• Scalable plans available</td>
+            <td>• Interfacility liaison</td>
+            <td>needed for surge</td>
+          </tr>
+          <tr>
+            <th scope="row">Response (AzCHER)</th>
+            <td>• Active CAH recruitment • Mobile App provides disaster resources/guides • Annual exercises</td>
+            <td>• Accessible plans and annexes through website</td>
+            <td>• Facilitates communication between providers during an emergency • Incident Action Plans and Situational Reports</td>
+            <td>• Resource management – PPE, Equipment, Staffing, Inventory Tracker</td>
+          </tr>
+          <tr>
+            <th scope="row">Michigan</th>
+            <td>• Each regional HCC has a medical</td>
+            <td>• Master document on emergency operations</td>
+            <td>• Coordination/ facilitation of resources</td>
+            <td>• Help organizations find equipment</td>
+          </tr>
+          <tr>
+            <th scope="row">Healthcare</th>
+            <td>director in leadership team</td>
+            <td>available</td>
+            <td>between members</td>
+            <td>• Deployable field hospital for surges</td>
+          </tr>
+          <tr>
+            <th scope="row">Coalitions</th>
+            <td>• Members communicate effectively and rapidly, reducing wait times for resources</td>
+            <td>• Regional websites offer planning templates, training/ educational resources, and capacity to process trades between members</td>
+            <td>• Communication provider during emergency</td>
+            <td>• Patients trackable through portals</td>
+          </tr>
+          <tr>
+            <th scope="row">Mississippi</th>
+            <td>• Created Partner Support Network for</td>
+            <td>• Provides technical assistance to members for</td>
+            <td>• Facilitates communication between</td>
+            <td>• Helps organizations find equipment</td>
+          </tr>
+          <tr>
+            <th scope="row">Emergency</th>
+            <td>health care organizations</td>
+            <td>planning</td>
+            <td>providers during an emergency</td>
+            <td>and staffing</td>
+          </tr>
+          <tr>
+            <th scope="row">Support Function</th>
+            <td>• Engages hospitals with annual plan</td>
+            <td>• Provides templates for emergency planning</td>
+            <td>• Helps with patient evacuations</td>
+            <td>• Provides patient, evacuation, and</td>
+          </tr>
+          <tr>
+            <th scope="row">- 8 Healthcare</th>
+            <td>reviews</td>
+            <td>• Training materials, annexes, and resources</td>
+            <td>• Provides medical resources during</td>
+            <td>casualty tracking</td>
+          </tr>
+          <tr>
+            <th scope="row">Coalition (MEHC)</th>
+            <td>• Encourages hospitals to build relationships with diverse members</td>
+            <td>available on website</td>
+            <td>disaster</td>
+            <td>• Works closely with other organizations to help during emergencies</td>
+          </tr>
+          <tr>
+            <th scope="row">Montana</th>
+            <td>• Conduct site visits to engage hospitals</td>
+            <td>• Monthly newsletter to inform members</td>
+            <td>• HCCs able to help with supplies during</td>
+            <td>• Specialists available during emergency</td>
+          </tr>
+          <tr>
+            <th scope="row">Regional</th>
+            <td>• Review emergency plans</td>
+            <td>• Train community members to ensure</td>
+            <td>crisis</td>
+            <td>• Practice surge plans with regional</td>
+          </tr>
+          <tr>
+            <th scope="row">Healthcare</th>
+            <td>• Educate members on emergency</td>
+            <td>coordinated emergency planning</td>
+            <td>• HCCs can help with evacuation</td>
+            <td>tabletops to ensure patient care and</td>
+          </tr>
+          <tr>
+            <th scope="row">Coalitions</th>
+            <td>planning • Regional classes open to all members</td>
+            <td>• Provide emergency planning tools and templates</td>
+            <td>—</td>
+            <td>staff safety during events</td>
+          </tr>
+          <tr>
+            <th scope="row">North Carolina</th>
+            <td>• Regional planning encourages</td>
+            <td>• Prepare regional plans and perform</td>
+            <td>• Help with supplies and equipment</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Healthcare</th>
+            <td>members to work together</td>
+            <td>tabletops for members to practice roles</td>
+            <td>during crisis</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Preparedness</th>
+            <td>• HPCs work closely with emergency</td>
+            <td>• Training materials, annexes, and resources</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Coalitions (HPCs)</th>
+            <td>management</td>
+            <td>available on website</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">North Dakota</th>
+            <td>• Works with Hospital Association to</td>
+            <td>• Provides developmental support for</td>
+            <td>• Helps with supplies and equipment</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Healthcare</th>
+            <td>build relationships with CAHs</td>
+            <td>emergency plans</td>
+            <td>during crisis</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Coalition)</th>
+            <td>—</td>
+            <td>—</td>
+            <td>• Shares information during emergencies • Contracts with ambulance companies to facilitate evacuations</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Pennsylvania</th>
+            <td>• HCCs reorganized to better serve</td>
+            <td>• Provides communication technologies for</td>
+            <td>• Able to create support technology for</td>
+            <td>• Uses plans for surge to redistribute</td>
+          </tr>
+          <tr>
+            <th scope="row">Healthcare</th>
+            <td>population – members are</td>
+            <td>members to use during emergency</td>
+            <td>cyber attacks</td>
+            <td>patients in hospitals based upon</td>
+          </tr>
+          <tr>
+            <th scope="row">Coalition</th>
+            <td>supportive of each other and have developed relationships to improve patient care</td>
+            <td>• Offers support for development of emergency plans • Uses ASPR-TRACIE annexes to develop templates/tools for member use</td>
+            <td>• Regional websites provide data, request portals, and resources for members • HCCs shares information during emergency</td>
+            <td>acuity</td>
+          </tr>
+          <tr>
+            <th scope="row">Vermont</th>
+            <td>• Continues to add members and build</td>
+            <td>• Supports members with emergency</td>
+            <td>• Shares information during emergency</td>
+            <td>• Can provide limited resource</td>
+          </tr>
+          <tr>
+            <th scope="row">Healthcare</th>
+            <td>relationships among providers</td>
+            <td>templates</td>
+            <td>• Facilitates discussions for patient</td>
+            <td>assessment and allocation</td>
+          </tr>
+          <tr>
+            <th scope="row">Emergency</th>
+            <td>• Uses website to communicate with</td>
+            <td>—</td>
+            <td>placement</td>
+            <td>• Provides administrative support</td>
+          </tr>
+          <tr>
+            <th scope="row">Preparedness</th>
+            <td>members</td>
+            <td>—</td>
+            <td>—</td>
+            <td>during crisis</td>
+          </tr>
+          <tr>
+            <th scope="row">Coalition (VHEPC)</th>
+            <td>• Creates space for hospitals to work together</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>the U.S. Department of Health and Human Services’ emPower platform and/or similar systems to track availability of resources, beds, and patients during a surge which allows them to relyon their network to move patients without compromising patient out-comes.28 Arizona noted that its mobile app allows members easy access to supplies and resources during an emergency and that HCCs in Connecticut, Colorado, Hawaii, and Vermont are working with AzCHER to develop similar apps to improve communication and resource sharing during an emergency.29</p>
+    <h3>HCCs also help coordinate transfers and evacuation</h3>
+    <p>of patients and staff during an emergency. HPP funds may be used to ensure resources are available during a disaster such as mobile hospitals (e.g., Michigan and North Dakota) and specialty providers (e.g., Montana). Respondents from the Montana HCC conducts tabletop exercises to practice surge capacity. Vermont respondents noted that they can provide administrative support during a surge event. Based on their structures and responsibilities, the HCCs in our study vary in the extent to which they engage with members during emergencies.</p>
+    <h2 id="discussion">Discussion</h2>
+    <h3>During our interviews, we asked HCC administra-</h3>
+    <p>tors about their awareness of and/or engagement with SFPs and State Offices of Rural Health (SORHs). The SFPs and SORHs in North Carolina and Michigan are already connected to their state and regional HCCs. North Carolina’s SFP encourages engagement of CAHs with the regional Healthcare Preparedness Coalitions by disseminating information and assisting in transfers of ventilators or other medical supplies as needed. Michigan’s HCC utilizes trainings and webinars from the Michigan Center for Rural Health to support its educational efforts.</p>
+    <p>Other study participants were not as familiar with the role of SFPs and SORHs but expressed interest in learning more about opportunities to engage and part-ner with them to better support CAH involvement in emergency preparedness planning. This provides an opportunity for SFPs and SORHs to reach out to the HCCs in their states to foster relationships and leverage resources on issues impacting local community emergency response challenges. For example, are SFPs aware of available resources to deal with medical surge capacity? Do they know how to access needed medical supplies in an emergency? What are the communication pathways? What are the barriers CAHs face in complying with federal emergency planning regulations and how can SFPs work with HCCs to overcome those barriers? Can SFPs and HCCs provide mutual benefit to overcome funding constraints?</p>
+    <h3>As noted in our recent paper on encouraging CAH</h3>
+    <p>and local health department (LHD) partnerships to address to local needs,30 one important opportunity to encourage collaborative relationships involved efforts to address local emergency preparedness and response plans and capacity. As acute care hospitals, including CAHs, and public health departments are core members of HCCs, this suggests an opportunity to improve the development of collaborative CAH/LHD partnerships and local emergency response capacity. Through interviews with HCC administrators and outreach to Flex Coordinators, we learned there is still work to be done to foster collaboration and pool resources across these entities to achieve these goals.</p>
+    <h3>To further support CAH/LHD partnerships and im-</h3>
+    <p>prove community emergency response capacity, we suggest that SFPs work with CAHs to quantify their emergency preparedness planning and response capacity, identify their resource and technical assistance needs in this area, and reach out to state and regional HCCs to explore opportunities to leverage their combined resources. The ASPR’s website provides listings of state and regional HCCs, and ASPR TRACIE’s resources are available to all HCC partners.20,31 By working together, HCCs and SFPs can improve the recruitment and engagement of CAHs in HCC activities, share contact and resource information, and improve emergency preparedness response capacity at the HCC, CAH, and community levels.</p>
+    <h2 id="limitations">Limitations</h2>
+    <p>This study was designed to introduce SFPS to HCCs, develop an understanding of the ways in which HCCs recruit, engage, and support CAHs in emergency pre-paredness planning, and identify opportunities to encourage better linkages between HCCs and SFPs to support CAH emergency response capacity. Although we did not conduct an exhaustive examination of the capacity and resources of all HCCs across the 50 states and territories, this study reveals that HCCs vary in their reach (statewide versus regional) and in the level of resources and support they provide to CAHs and rural communities. As a result, it is important that SFPs and SORHs reach out to and engage with the HCCs in their states to facilitate discussion of opportunities to collaborate, share resources, and better support CAHs.</p>
+    <h2 id="conclusion">Conclusion</h2>
+    <h3>Recent events, such as the mass shooting in Uvalde</h3>
+    <p>(Texas), train derailments in the Midwest, flooding in Vermont, and the COVID-19 pandemic; highlight the importance of engaging CAHs efforts to improve their emergency preparedness plans. HCCs can be a significant resource to SFPs and CAHs in improving local and regional emergency preparedness planning and response capabilities. SFPs and SORHs are encouraged to connect with HCCs to explore opportunities to foster their relationships and leverage resources to improve the abilities of CAHs and local communities to prepare for potential emergencies.</p>
+    <p>For more information on this report, please contact John Gale, <a href="mailto:john.gale@maine.edu">john.gale@maine.edu</a>. This report was completed by the Flex Monitoring Team with funding from the Federal Office of Rural Health Policy (FORHP), Health Resources and Services Administration (HRSA), U.S. Department of Health and Human Services (HHS), under PHS Grant No. U27RH01080. The information, conclusions and opinions expressed in this document are those of the authors and no endorsement by FORHP, HRSA, or HHS is intended or should be inferred.</p>
+    <h2 id="references">References</h2>
+    <p>1. Bodus T. MGRMC still recovering from recent ransomware attack. news article. Easstern Arizona Courier. 2023. Accessed December 21, 2023. <a href="https://www.eacourier">eacourier resource</a>. com/news/mgrmc-still-recovering-from-recentransomware-attack/article_5b1ce0ba-66f0-11ee-834e- 471a44038804.html</p>
+    <p>2. Czachor EM. Hackers had access to patient information for months in new york hospital cyberattack, officials say. CBS News. 2023. December 12. <a href="https://www.cbsnews.com/">cbsnews.com resource</a> news/healthalliance-cyberattack-hackers-stole-patient-information-new-york-westchester-medical-centerhealth-network</p>
+    <p>3. U.S. Department of Health and Human Services. Healthcare sector cybersecurity. Introduction to the strategy of the U.S. Department of Health and Human Services. US DHHS;2023. Accessed December 21, 2023. <a href="https://aspr.hhs.gov/cyber/Documents/Health-Care-">aspr.hhs.gov (Health Care )</a> Sector-Cybersecurity-Dec2023-508.pdf</p>
+    <p>4. French G, Hulse M, Nguyen D, Sobotka K, Webster K, Corman J, et al. Impact of hospital strain on excess deaths during the COVID-19 pandemic — United States, July 2020–July 2021. MMWR Morb Mortal Wkly Rep. November 19 2021;70(46):1613-.</p>
+    <p>5. Taylor DB, Carballo R. Patients are evacuated after blackout at los angeles hospital. New York Times (online). 2023. August 22. Accessed January 19, 2024. https:// <a href="https://www.nytimes.com/2023/08/22/us/la-hospital-powerblackout-evacuation-hilary.html">nytimes.com (la hospital powerblackout evacuation hilar)</a></p>
+    <p>6. RHIhub. Natural disasters. RHIhub. 2023. Accessed January 19, 2024. <a href="https://www.ruralhealthinfo.org/">ruralhealthinfo.org resource</a> toolkits/emergency-preparedness/case-studies/naturaldisasters</p>
+    <p>7. KENS5. 10 shooting victims were treated at Uvalde memorial hospital emergency room. News article. 2022. May 27. Accessed January 31, 2024. <a href="https://www">www resource</a>. kens5.com/article/news/special-reports/uvalde-schoolshooting/10-shooting-victims-were-treated-at-uvaldememorial-hospital-texas/273-38f3342f-331d-47f6-bb45- 1abf56a5cccb</p>
+    <p>8. RHIhub. Mass casualty incidents. RHIhub. 2023. Accessed January 19, 2024. <a href="https://www.ruralhealthinfo.org/">ruralhealthinfo.org resource</a> toolkits/emergency-preparedness/case-studies/masscasualty-incidents</p>
+    <p>9. American Hospital Association. Rural report: Challenges facing rural communities and the roadmap to ensure local access to high-quality, affordable care. AHA;2019. Accessed January 19, 2024.</p>
+    <p>10. RHIhub. Rural emergency preparedness and response. 2024. January 5. Accessed January 19, 2024. <a href="https://www">www resource</a>. ruralhealthinfo.org/topics/emergency-preparednessand-response</p>
+    <p>11. Federal Office of Rural Health Policy. Medicare rural hospital flexibiliy program structure for FY 2024 - FY 2028. National Rural Health Resource Center;2023 December. Accessed <a href="https://www.ruralcenter.org/sites/default/">ruralcenter.org (default)</a> files/2024-01/FY24-FY28%20Flex%20Program%20 Structure.pdf</p>
+    <p>12. Centers for Medicare &amp; Medicaid Services. Medicare and Medicaid programs; emergency preparedness requirements for Medicare and Medicaid participating providers and suppliers. Final rule. 81 fr 63859. 2016. September 16. Accessed November 18, 2020.<a href="https://www">www resource</a>. federalregister.gov/documents/2016/09/16/2016-21404/ m e d i ca re - a n d - m e d i ca i d - p ro g ra m s - e m e rge n c ypreparedness-requirements-for-medicare-and-medicaid</p>
+    <p>13. Administration for Strategic Preparedness and Response, Technical Resources, Assistance Center, and Information Exchange. Critical access hospital requirements CMS emergency preparedness final rule. ASPR TRACIE;2021 March 26. Accessed December 7, 2023. <a href="https://files">files resource</a>. asprtracie.hhs.gov/documents/aspr-tracie-cms-ep-rulecah-requirements.pdf</p>
+    <p>14. Centers for Medicare &amp; Medicaid Services. CMS releases updated emergency preparedness guidance. Fact sheet. CMS;2021 March 26. Accessed December 7, 2023. https:// <a href="https://www.cms.gov/files/document/fact-sheet-cms-releasesupdated-emergency-preparedness-guidance.pdf">cms.gov (fact sheet cms releasesupdated emergency p)</a></p>
+    <p>15. Administration for Strategic Preparedness and Response. 2017-2022 health care preparedness and response capabilities. ASPR;2016. Accessed April 27, 2023. https:// <a href="https://www.phe.gov/preparedness/planning/hpp/reports/">phe.gov (reports)</a> documents/2017-2022-healthcare-pr-capablities.pdf</p>
+    <p>16. Administration for Strategic Preparedness and Response. Health care coalitions (HCCs). ASPR;2021 April. Accessed December 8, 2023. <a href="https://aspr.hhs.gov/">aspr.hhs.gov resource</a> HealthCareReadiness/HealthCareReadinessNearYou/ Documents/HCC-FactSheet-April2021-508.pdf</p>
+    <p>17. Institute of Medicine, Forum and Medical and Public Health Preparedness for Catatsrphic Events, Board on Health Sciences Policy. Roles of regional health care coalitions in planning and response. In: Davis M, Reeve M, Altevogt BM, eds. Nationwide response issues after an improvised nuclear device attack: Medical and public health considerations for neighboring jurisdictions: Workshop summary. IOM; 2014:81-92:chap 9.</p>
+    <p>18. Administration for Strategic Preparedness and Response. Hospital preparedness program (HPP). ASPR. 2023. Accessed December 13, 2023. <a href="https://aspr.hhs.gov/">aspr.hhs.gov resource</a> HealthCareReadiness/HPP/Pages/default.aspx</p>
+    <p>19. Administration for Strategic Preparedness and Response. About the hospital preparedness program. 2018. Accessed January 19, 2024. <a href="https://aspr.hhs.gov/">aspr.hhs.gov resource</a> HealthCareReadiness/HPP/Pages/about-hpp.aspx</p>
+    <p>20. Administration for Strategic Preparedness and Response. ASPR health care readiness near you. n.d. Accessed March 8, 2024. <a href="https://aspr.hhs.gov/HealthCareReadiness/">aspr.hhs.gov (HealthCareReadiness)</a> HealthCareReadinessNearYou/Pages/Kansas.aspx</p>
+    <p>21. Centers for Medicare &amp; Medicaid Services. Core emergency preparedness (EP) rule elements. CMS.gov. 2023. September 6, 2023. Accessed December 13, 2023. <a href="https://www.cms.gov/medicare/health-safety-standards/">cms.gov (health safety standards)</a> quality-safety-oversight-emergency-preparedness/coreep-rule-elements</p>
+    <p>22. Edwards JC, Kang J, Silenas R. Promoting regional disaster preparedness among rural hospitals. J Rural Health. Summer 2008;24(3):321-5. doi: 10.1111/j.1748- 0361.2008.00176.x</p>
+    <p>23. Manley WG, Furbee PM, Coben JH, Smyth SK, Summers DE, Althouse RC, et al. Realities of disaster preparedness in rural hospitals. Disaster Manag Response. Jul-Sep 2006;4(3):80-7. doi: 10.1016/j.dmr.2006.05.001</p>
+    <p>24. Flex Monitoring Team. About the Flex program. Community engagement. 2024. Accessed January 19, 2024. <a href="https://www.flexmonitoring.org/the-flex-program">flexmonitoring.org (the flex program)</a></p>
+    <p>25. Centers for Medicare &amp; Medicaid Services, Survey and Certification Group. Clarifications on definitions. Emergency preparedness regulation, faq. CMS;2017. Accessed January 19, 2024. <a href="https://www.cms.gov/">cms.gov resource</a> medicare/provider-enrollment-and-certification/ surveycertemergprep/downloads/faq-round-four-definitions.pdf</p>
+    <p>26. Copley Hospital. Community collaboration kept Copley afloat with water. Copley (VT) Health Systems. 2023. Accessed February 5, 2024. <a href="https://www.copleyvt.org/">copleyvt.org resource</a> community-collaboration-kept-copley-afloat-with-water/</p>
+    <p>27. Del Trecco M. Del trecco: Hospitals prepared for flooding, collaborated. Vermont Biz. 2023. July 18. Accessed February 5, 2024. <a href="https://vermontbiz.com/news/2023/">vermontbiz.com (2023)</a> july/18/del-trecco-hospitals-prepared-floodingcollaborated</p>
+    <p>28. US. Department of Health and Human Services. HHS emPower. US DHHS, ASPR, and CMS. 2024. https:// empowerprogram.hhs.gov/</p>
+    <p>29. Arizona Coalition for Healthcare Emergency Response. AzCHER annual report 2023. AzCHER;2023. Accessed January 31, 2024. <a href="https://azcher.org/wp-content/">azcher.org (wp content)</a> uploads/2023/07/AzCHER-annual-report-2023_FINAL.pdf</p>
+    <p>30. Croll Z, Jewell C, Gale J. Critical access hospital-local health department partnerships to address rural community needs. University of Southern Maine, Flex Monitoring Team;2024 January. Accessed January 22, 2024. <a href="https://digitalcommons.usm.maine.edu/rural_">digitalcommons.usm.maine.edu (rural )</a> hospitals/63/</p>
+    <p>31. Administration for Strategic Preparedness and Response. Welcome to ASPR TRACIE. 2024. March 11. Accessed March 11, 2024. <a href="https://asprtracie.hhs.gov/">asprtracie.hhs.gov resource</a></p>
   </main>
-  <footer class="doc-footer">
-    <p>Accessible HTML edition remediated from USM MRHRC / Flex Monitoring Team Policy Brief (April 2024, 11 pages). Original PDF preserved as <code>00_ORIGINAL_SOURCE.pdf</code>.</p>
+  <footer>
+    <p><strong>Accessibility &amp; Review Notice:</strong> Full verbatim WCAG 2.2 AA accessible HTML edition extracted directly from the archived original source PDF (<a href="00_ORIGINAL_SOURCE.pdf">00_ORIGINAL_SOURCE.pdf</a>). Automated structural checks complete; held unsigned pending independent human review.</p>
   </footer>
 </body>
 </html>

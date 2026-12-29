@@ -12995,9 +12995,11 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       { id: 'op_quiz_mastery', label: 'Score ≥4/5 on AP optics quiz', icon: '📝',
         check: function(d) { return (d.quizCompletedCount || 0) >= 1 && (d.quizBestCorrect != null ? d.quizBestCorrect : (d.quizCorrect || 0)) >= 4; },
         progress: function(d) { return (d.quizCompletedCount || 0) > 0 ? 'best: ' + (d.quizBestCorrect != null ? d.quizBestCorrect : (d.quizCorrect || 0)) + '/5' : 'pending'; } },
-      { id: 'op_ai_graded', label: 'Get AI feedback on an explanation', icon: '🤖',
+      { id: 'op_ai_graded',
+        get label() { var zeroAi = typeof window !== 'undefined' && (window.ALLO_PACKETS_ZERO_AI === true || window.__alloStudentAiDisabled === true || (window.ALLOFLOW_MANAGED_AI_POLICY && window.ALLOFLOW_MANAGED_AI_POLICY.mode === 'standalone-zero-ai')); return zeroAi ? 'Score an explanation with the offline rubric' : 'Get AI feedback on an explanation'; },
+        icon: '🤖',
         check: function(d) { return (d.aiGradedCount || 0) >= 1; },
-        progress: function(d) { return (d.aiGradedCount || 0) + '/1 AI grades'; } }
+        progress: function(d) { var zeroAi = typeof window !== 'undefined' && (window.ALLO_PACKETS_ZERO_AI === true || window.__alloStudentAiDisabled === true || (window.ALLOFLOW_MANAGED_AI_POLICY && window.ALLOFLOW_MANAGED_AI_POLICY.mode === 'standalone-zero-ai')); return (d.aiGradedCount || 0) + (zeroAi ? '/1 rubric checks' : '/1 AI grades'); } }
     ],
     render: function(ctx) {
       __alloOpticsCtx = ctx;

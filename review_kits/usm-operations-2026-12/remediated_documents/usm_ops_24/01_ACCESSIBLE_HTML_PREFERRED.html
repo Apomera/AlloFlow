@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';">
 <title>USM Policy on the Possession and Use of Defensive Sprays for Self-Defense</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
@@ -31,10 +33,13 @@
     table { page-break-inside: auto; }
     tr { page-break-inside: avoid; }
   }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) { a:focus-visible { outline: 3px solid Highlight; } th, td { border: 1px solid CanvasText; } }
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 <header class="paper-header">
   <p class="kicker">University of Southern Maine · Department of Public Safety · AlloFlow Accessible Rebuild (Unsigned Draft)</p>
   <h1>USM Policy on the Possession and Use of Defensive Sprays for Self-Defense</h1>
@@ -57,7 +62,7 @@
   </section>
   <section id="sec-regs" aria-labelledby="h-regs">
     <h2 id="h-regs">2. Regulations &amp; Limitations</h2>
-    <div class="table-wrap" role="region" tabindex="0" aria-label="Table 1. Summary of USM Defensive Spray possession, canister, and conduct requirements.">
+    <div class="table-wrap" tabindex="0">
       <table id="tab-spray-rules">
         <caption><strong>Table 1.</strong> Summary of USM Defensive Spray possession, canister, and conduct requirements.</caption>
         <thead>

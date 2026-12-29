@@ -1,12 +1,12 @@
 {
   "documentTitle": "USM Disability Services Center: Academic and Housing Documentation Provider Form (July 2023)",
   "sourceUrl": "https://usm.maine.edu/disability-services-center/wp-content/uploads/sites/280/2023/07/USM-Documentation-Provider-Form-July-2023.pdf",
-  "generatedAt": "2026-12-18T19:54:06.820Z",
+  "generatedAt": "2026-12-26T16:36:05.200Z",
   "unsignedReviewDraft": true,
   "originalPages": 3,
   "originalPdfBytes": 139353,
-  "remediatedPdfBytes": 200411,
-  "accessibleHtmlBytes": 12905,
+  "remediatedPdfBytes": 497907,
+  "accessibleHtmlBytes": 41536,
   "verapdfPdfUa2": {
     "before": {
       "isCompliant": false,
@@ -17,16 +17,20 @@
     },
     "after": {
       "isCompliant": true,
-      "passedChecks": 36149,
+      "compliant": true,
+      "passedChecks": 35097,
       "failedChecks": 0,
       "passedRules": 1727,
-      "failedRules": 0
+      "failedRules": 0,
+      "failedSummaries": []
     }
   },
   "axeCoreWcag22AA": {
     "violations": 0,
-    "passes": 33,
-    "incomplete": 0
+    "passes": 27,
+    "incomplete": 0,
+    "mobile320Violations": 0,
+    "mobile320OverflowPx": 0
   },
   "stage1Qa": {
     "overallStatus": "clean_for_human_qa",
@@ -43,5 +47,8 @@
     "engine": "Local Temml 0.14.1 + Speech Rule Engine 4.1.5 (ClearSpeak)",
     "renderedFormulas": 0,
     "attachedPdfAfCount": 0
-  }
+  },
+  "humanReviewed": false,
+  "interactivePdfAcroFormFields": 37,
+  "interactivePdfAcroFormWidgets": 117
 }

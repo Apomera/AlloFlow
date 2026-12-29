@@ -37,14 +37,29 @@
   },
   "overflow320Px": 0,
   "stage1Qa": {
-    "fails": 0,
-    "warns": 0,
-    "findings": []
+    "overallStatus": "clean_for_human_qa",
+    "failCount": 0,
+    "warnCount": 0,
+    "codes": []
   },
   "stage2Speech": {
     "status": "passed",
     "fails": 0,
     "warns": 0,
     "findings": []
+  },
+  "generatedAt": "2026-12-26T16:03:23.095Z",
+  "humanReviewed": false,
+  "unsignedReviewDraft": true,
+  "verapdfUa2": {
+    "after": {
+      "isCompliant": true,
+      "compliant": true,
+      "passedChecks": 8489,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "failedSummaries": []
+    }
   }
 }

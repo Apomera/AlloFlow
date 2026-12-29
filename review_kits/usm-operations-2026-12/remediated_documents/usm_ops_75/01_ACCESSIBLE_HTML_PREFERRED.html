@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';">
   <title>Transfer Map: CMCC AAS in Computer Technology to USM BS in Technology Management</title>
   <style>
   :root {
@@ -15,7 +17,7 @@
     --row-alt: #f8fafc;
   }
   *, *::before, *::after { box-sizing: border-box; }
-  html { font-size: 16px; max-width: 100%; overflow-x: clip; }
+  html { font-size: 16px; max-width: 100%;  }
   body {
     font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
     color: var(--ink);
@@ -123,10 +125,13 @@
     tr, .callout { break-inside: avoid; }
     h2, h3 { break-after: avoid; }
   }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) { a:focus-visible { outline: 3px solid Highlight; } th, td { border: 1px solid CanvasText; } }
 </style>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
   <header class="doc-header">
     <p class="eyebrow">Central Maine Community College & University of Southern Maine</p>
     <h1>Transfer Map: CMCC AAS in Computer Technology to USM BS in Technology Management</h1>
@@ -143,7 +148,7 @@
         <section aria-labelledby="cmcc-gened">
           <h2 id="cmcc-gened">CMCC General Education Equivalencies (21 to 22 Credits)</h2>
           <p>Subjects indicated as required in the source map must be taken at CMCC in order to observe the remaining USM degree sequence. Only courses in which a student has earned a grade of C- or better are considered for transfer. See the <a href="https://usm.maine.edu/sites/default/files/core/CMCC%20USM%20Core%20May%202016%20update.pdf">CMCC-USM Core Equivalency List</a> for approved core electives.</p>
-          <div class="table-wrap" tabindex="0" role="region" aria-label="CMCC AAS Computer Technology General Education Requirements and USM Equivalencies">
+          <div class="table-wrap" tabindex="0">
             <table>
               <caption>CMCC AAS Computer Technology General Education Requirements and USM Equivalencies</caption>
               <thead>
@@ -171,7 +176,7 @@
 
         <section aria-labelledby="cmcc-major">
           <h2 id="cmcc-major">CMCC Major Requirements and Equivalencies (39 Credits)</h2>
-          <div class="table-wrap" tabindex="0" role="region" aria-label="CMCC AAS Computer Technology Major Courses and USM Equivalencies">
+          <div class="table-wrap" tabindex="0">
             <table>
               <caption>CMCC AAS Computer Technology Major Courses and USM Equivalencies</caption>
               <thead>
@@ -207,7 +212,7 @@
         <section aria-labelledby="usm-remaining-75">
           <h2 id="usm-remaining-75">Remaining USM Degree Requirements (61 Credits)</h2>
           <h3>Year Three at USM (31 Credits: 15 Fall + 16 Spring)</h3>
-          <div class="table-wrap" tabindex="0" role="region" aria-label="Year Three Fall and Year Three Spring Courses at USM">
+          <div class="table-wrap" tabindex="0">
             <table>
               <caption>Year Three Fall and Year Three Spring Courses at USM</caption>
               <thead>
@@ -225,7 +230,7 @@
           </div>
 
           <h3>Year Four at USM (30 Credits: 15 Fall + 15 Spring)</h3>
-          <div class="table-wrap" tabindex="0" role="region" aria-label="Year Four Fall and Year Four Spring Courses at USM">
+          <div class="table-wrap" tabindex="0">
             <table>
               <caption>Year Four Fall and Year Four Spring Courses at USM</caption>
               <thead>

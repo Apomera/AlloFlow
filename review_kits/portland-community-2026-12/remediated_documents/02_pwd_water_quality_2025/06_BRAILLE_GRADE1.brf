@@ -7,19 +7,18 @@
 #bjbe ,annual ,water ,quality ,report
 
 
-,portland ,water ,district middot2
-,published ,may #bjbe
+,portland ,water ,district ,published
+,may #bjbe
 
 
-#bjbd water quality data middot2
-,p,w,s,i,d3 ,m,e #jjiacjj and ,m,e
-#jjiacjb
+#bjbd water quality data ,p,w,s,i,d3
+,m,e #jjiacjj and ,m,e #jjiacjb
 
 
 
-,image3 ,portland ,water ,district logo
-featuring a horse-and-carriage
-weathervane with west and east markers
+.<,image3 ,portland ,water ,district
+logo featuring a horse-and-carriage
+weathervane with west and east markers.>
 
 
 
@@ -27,13 +26,13 @@ weathervane with west and east markers
 
 ,water ,source
 
-,treatment ,disinfection
+,treatment @& ,disinfection
 
 ,lead ,service ,lines
 
 ,water ,quality ,analysis
 
-,minerals ,definitions
+,minerals @& ,definitions
 
 ,health ,notice
 
@@ -106,9 +105,9 @@ natural mineral composition1
 
 
 ,is less expensive2 filtration could
-cost upwards of #bjj million to install
-and several million more to operate per
-year1 and
+cost upwards of @s#bjj million to
+install and several million more to
+operate per year1 and
 
 
 ,is safer1 since keeping contaminants
@@ -134,14 +133,13 @@ every sip4
 
 
 
-,image3 ,aerial view of ,sebago ,lake
+.<,image3 ,aerial view of ,sebago ,lake
 surrounded by dense green forest under a
-partly cloudy sky
+partly cloudy sky.>
 
 
 ,sebago ,lake1 surrounded by forested
-watershed land "<draft alt text pending
-human review">4
+watershed land4
 
 
 
@@ -190,7 +188,7 @@ minimize the risks of these activities4
 ,sebago ,lake is available by calling
 "<#bjg"> #gfa-#hcaj or by calling the
 ,drinking ,water ,program at "<#bjg">
-#bhg-#bjgj4
+#bhg-#bjgj 4
 
 
 
@@ -315,13 +313,13 @@ accordance with public health guidelines
 to support dental health4
 
 
-,image3 ,treatment process diagram3
+.<,image3 ,treatment process diagram3
 water flows from ,sebago ,lake inlets
 through intake screens1 into ozonation1
 ultraviolet light treatment1 and
 disinfectant1 p,h adjustment1 and
 additives added1 then into finished
-water storage and home consumption4
+water storage and home consumption4.>
 
 
 ,multi-barrier treatment diagram at
@@ -331,8 +329,7 @@ water storage and home consumption4
 ,treatment1 ,disinfectant1 p,h
 ,adjustment1 ,additives ,added1
 ,finished ,water ,storage1 ,home
-,consumption "<draft alt text pending
-human review">4
+,consumption4
 
 
 
@@ -412,16 +409,15 @@ chemistry4 ,corrosion control treatment
 has been optimized since #bjjb4
 
 
-,image3 ,cross-section illustration of a
-metal water pipe with a protective blue
-interior layer preventing pipe
-corrosion4
+.<,image3 ,cross-section illustration of
+a metal water pipe with a protective
+blue interior layer preventing pipe
+corrosion4.>
 
 
 ,balanced ,water ,chemistry provides a
 protective layer to prevent pipe
-corrosion "<draft alt text pending human
-review">4
+corrosion4
 
 
 
@@ -458,94 +454,98 @@ requirement for water quality4
 "<#bjbd data unless otherwise noted">
 
 
-,regulated ,substance ,detected in
-,portland's ,drinking ,water ,e,p,a
-,standard ,sources
+,regulated ,substance _\ ,detected in
+,portland's ,drinking ,water _\ ,e,p,a
+,standard _\ ,sources
 
-,violation ,amount ,detected in #bjbd
-"<unless otherwise noted"> ,ideal ,goal
-,m,c,l,g ,highest ,level ,allowed ,m,c,l
+,violation _\ ,amount ,detected in #bjbd
+"<unless otherwise noted"> _\ ,ideal
+,goal ,m,c,l,g _\ ,highest ,level
+,allowed ,m,c,l
 
 ,regulated at the treatment facility
 
 
-,turbidity "<,n,t,u"> ,no ,average3
-#j4bh
+,turbidity "<,n,t,u"> _\ ,no _\
+,average3 #j4bh
 
-,range3 #j4ag - #j4da ,none #e ,soil
-runoff
+,range3 #j4ag - #j4da _\ ,none _\ #e _\
+,soil runoff
 
-,barium "<mg_/,l"> ,no #j4jjd #b #b
-,erosion of natural deposits
+,barium "<mg_/,l"> _\ ,no _\ #j4jjd _\
+#b _\ #b _\ ,erosion of natural deposits
 
-,chloramine "<mg_/,l"> ,no ,average3
-#b4ai
+,chloramine "<mg_/,l"> _\ ,no _\
+,average3 #b4ai
 
-,range3 #a4aj - #b4fj ,m,r,d,l,g#d
-,m,r,d,l#d ,a water additive used to
-control microbes
+,range3 #a4aj - #b4fj _\ ,m,r,d,l,g"7#d
+_\ ,m,r,d,l"7#d _\ ,a water additive
+used to control microbes
 
 ,regulated in the distribution system
 
-,fluoride "<mg_/,l"> ,no ,average3 #j4fe
+,fluoride "<mg_/,l"> _\ ,no _\ ,average3
+#j4fe
 
-,range3 #j4eh - #j4hj #d #d ,water
-additive which promotes strong teeth2
-erosion of natural deposits
+,range3 #j4eh - #j4hj _\ #d _\ #d _\
+,water additive which promotes strong
+teeth2 erosion of natural deposits
 
-,total coliform bacteria ,no ,highest
-detected3 #a4de in the month of ,october
+,total coliform bacteria"9 _\ ,no _\
+,highest .0 detected3 #a4de.0 in the
+month of ,october
 
-,monthly ,range3 #j4j - #a4de #j of
-monthly samples ,no more than #e of
-monthly samples ,naturally present in
-environment
+,monthly ,range3 #j4j.0 - #a4de.0 _\
+#j.0 of monthly samples _\ ,no more than
+#e.0 of monthly samples _\ ,naturally
+present in environment
 
 ,total ,trihalomethanes ,t,t,h,m
-"<g_/,l"> ,duck ,pond ,variety ,no
-,average3 #j4f ,range3 #j4j - #a4j #j
-#hj ,by-product of drinking water
-disinfection
+"<g_/,l"> _\ ,duck ,pond ,variety _\ ,no
+_\ ,average3 #j4f _\ ,range3 #j4j - #a4j
+_\ #j _\ #hj _\ ,by-product of drinking
+water disinfection
 
-,south ,windham ,post ,average3 #j4f
-,range3 #j4j - #a4j
+,south ,windham ,post _\ ,average3 #j4f
+_\ ,range3 #j4j - #a4j
 
-,cumberland ,town ,hall ,average3 #a4j
-,range3 #j4g - #a4d
+,cumberland ,town ,hall _\ ,average3
+#a4j _\ ,range3 #j4g - #a4d
 
-,mackworth ,booster ,station ,average3
-#j4h ,range3 #j4f - #j4i
+,mackworth ,booster ,station _\
+,average3 #j4h _\ ,range3 #j4f - #j4i
 
 ,total ,haloacetic ,acids ,t,h,a,a
-"<g_/,l"> ,duck ,pond ,variety ,no
-,average3 #h4a ,range3 #e4a - #aa4j #j
-#fj ,by-product of drinking water
-disinfection
+"<g_/,l"> _\ ,duck ,pond ,variety _\ ,no
+_\ ,average3 #h4a _\ ,range3 #e4a -
+#aa4j _\ #j _\ #fj _\ ,by-product of
+drinking water disinfection
 
-,south ,windham ,post ,average3 #h4f
-,range3 #g4j - #aa4j
+,south ,windham ,post _\ ,average3 #h4f
+_\ ,range3 #g4j - #aa4j
 
-,cumberland ,town ,hall ,average3 #h4i
-,range3 #e4i - #ab4j
+,cumberland ,town ,hall _\ ,average3
+#h4i _\ ,range3 #e4i - #ab4j
 
-,mackworth ,booster ,station ,average3
-#i ,range3 #f4g - #aa4j
+,mackworth ,booster ,station _\
+,average3 #i _\ ,range3 #f4g - #aa4j
 
 ,regulated at the customer's tap
 
-,copper "<mg_/,l">1 #bjbc #ijth
-,percentile ,no #j4cici
+,copper "<mg_/,l">1 #bjbc _\ #ijth
+,percentile"9"9 _\ ,no _\ #j4cici"9"9"9
 
-,range "<#j4jcc - #j4ecb mg_/,l"> #a4c
-,a,l #a4c ,corrosion of household
-plumbing systems2 erosion of natural
-deposits
+,range "<#j4jcc - #j4ecb mg_/,l"> _\
+#a4c _\ ,a,l "7 #a4c _\ ,corrosion of
+household plumbing systems2 erosion of
+natural deposits
 
-,lead "<g_/,l">1 #bjbc #ijth ,percentile
-,no #a4ih
+,lead "<g_/,l">1 #bjbc"9"9"9"9 _\ #ijth
+,percentile"9"9 _\ ,no _\ #a4ih"9"9"9
 
-,range "<#j - #c4h g_/,l"> #j ,a,l #ae
-,corrosion of household plumbing systems
+,range "<#j - #c4h g_/,l"> _\ #j _\ ,a,l
+"7 #ae _\ ,corrosion of household
+plumbing systems
 
 
 
@@ -553,22 +553,24 @@ deposits
 ,footnotes3
 
 
-,annual detection - #c in #afaj samples2
-monthly detection - ,september "<#a in
-#aci samples or #j4gb">2 ,october "<#b
-in #ach samples or #a4de">4
+"9,annual detection - #c in #afaj
+samples2 monthly detection - ,september
+"<#a in #aci samples or #j4gb.0">2
+,october "<#b in #ach samples or
+#a4de.0">4
 
 
-#ijth ,percentile3 #ij percent of the
-samples were less than the value shown4
+"9"9 #ijth ,percentile3 #ij percent of
+the samples were less than the value
+shown4
 
 
-,number of sites exceeding the action
-level3 #j
+"9"9"9,number of sites exceeding the
+action level3 #j
 
 
-,complete lead tap sampling data are
-available upon request
+"9"9"9"9,complete lead tap sampling data
+are available upon request
 
 
 
@@ -672,7 +674,7 @@ compromised immune systems4
 
 
 ,lead_/,copper3 ,action levels "<,a,l">
-are measured at consumer's tap4 #ij of
+are measured at consumer's tap4 #ij.0 of
 the tests must be equal to or below the
 action level4
 
@@ -707,56 +709,52 @@ water4 ,compliance is based on ,l,r,a,a4
 
 
 
-,substance
-
-,maine ,recommended ,limit
-
-,result
-
-,likely ,source
+,substance _\ ,maine ,recommended ,limit
+_\ ,result _\ ,likely ,source
 
 
 
 
 
-,chloride "<mg_/,l"> #bej #aj ,natural
-mineral1 road salt
+,chloride "<mg_/,l"> _\ #bej _\ #aj _\
+,natural mineral1 road salt
 
 
-,color "<,c,p,u"> #ae #e ,natural
-characteristic
+,color "<,c,p,u"> _\ #ae _\ @<#e _\
+,natural characteristic
 
 
-,hardness "<mg_/,l as ,ca,c,o#c"> #aej
-#g4b ,natural mineral
+,hardness "<mg_/,l as ,ca,c,o#c"> _\
+#aej _\ #g4b _\ ,natural mineral
 
 
-,iron "<mg_/,l"> #j4c #j4jfc ,natural
-mineral
-
-
-,manganese "<mg_/,l"> #j4je #j4jjcf
+,iron "<mg_/,l"> _\ #j4c _\ #j4jfc _\
 ,natural mineral
 
 
-,sodium "<mg_/,l"> #ajj #aj4b ,natural
-mineral1 road salt
+,manganese "<mg_/,l"> _\ #j4je _\
+#j4jjcf _\ ,natural mineral
 
 
-,sulfate "<mg_/,l"> #bej #b ,naturally
-occurring
+,sodium "<mg_/,l"> _\ #ajj _\ #aj4b _\
+,natural mineral1 road salt
 
 
-,magnesium "<mg_/,l"> -- #a ,natural
-mineral
+,sulfate "<mg_/,l"> _\ #bej _\ #b _\
+,naturally occurring
 
 
-,calcium "<mg_/,l"> #ejj #b4i ,natural
-mineral
+,magnesium "<mg_/,l"> _\ -- _\ @<#a _\
+,natural mineral
 
 
-,zinc "<mg_/,l"> #e #j4aae ,natural
-mineral1 corrosion control additive
+,calcium "<mg_/,l"> _\ #ejj _\ #b4i _\
+,natural mineral
+
+
+,zinc "<mg_/,l"> _\ #e _\ #j4aae _\
+,natural mineral1 corrosion control
+additive
 
 
 
@@ -803,14 +801,15 @@ treatment technique under certain
 conditions4
 
 
-,a,l ,action ,level3 ,the concentration
-of a contaminant that1 if exceeded1
-triggers treatment or other requirements
-that a water system must follow4 ,action
-,levels for ,lead and ,copper are
-measured at the tap of 8high-risk0
-homes4 ,ninety percent of tests must be
-equal to or below the ,action ,level4
+,a,l "7 ,action ,level3 ,the
+concentration of a contaminant that1 if
+exceeded1 triggers treatment or other
+requirements that a water system must
+follow4 ,action ,levels for ,lead and
+,copper are measured at the tap of
+8high-risk0 homes4 ,ninety percent of
+tests must be equal to or below the
+,action ,level4
 
 
 ,turbidity3 ,the measurement of
@@ -825,26 +824,27 @@ water system were well below #e ntus4
 
 
 
-ppm parts per million or milligrams per
-liter "<mg_/,l"> -- one drop in a large
-tub
+ppm "7 parts per million or milligrams
+per liter "<mg_/,l"> -- one drop in a
+large tub
 
 
-ppb parts per billion or micrograms per
-liter "<g_/,l"> -- one drop in four
+ppb "7 parts per billion or micrograms
+per liter "<g_/,l"> -- one drop in four
 swimming pools
 
 
-ppt parts per trillion or nanograms per
-liter "<ng_/,l"> - one drop in a small
-lake
+ppt "7 parts per trillion or nanograms
+per liter "<ng_/,l"> - one drop in a
+small lake
 
 
-p,ci_/,l picocuries per liter "<a
+p,ci_/,l "7 picocuries per liter "<a
 measure of radioactivity">
 
 
-,n,t,u ,nephelometric ,turbidity ,units
+,n,t,u "7 ,nephelometric ,turbidity
+,units
 
 
 
@@ -915,9 +915,9 @@ guidelines on appropriate means to
 lessen the risk of infection by
 ,cryptosporidium and other microbial
 contaminants are available from the
-,safe ,drinking ,water ,hotline
-"<#a-#hjj-#dbf-#dgia"> or at the
-following link3
+,safe ,drinking ,water ,hotline "<#a-
+#hjj-#dbf-#dgia "> or at the following
+link3
 www4epa4gov_/ccr_/forms_/contact-us-abou
 t-consumer-confidence-reports 4
 
@@ -976,63 +976,71 @@ certain land use around the wells4
 data unless otherwise noted">
 
 
-,regulated ,substance ,detected in
-,steep ,falls ,drinking ,water ,e,p,a
-,standard ,source
+,regulated ,substance _\ ,detected in
+,steep ,falls ,drinking ,water _\ ,e,p,a
+,standard _\ ,source
 
-,violation ,amount ,detected in #bjbd
-"<unless otherwise noted"> ,ideal ,goal
-,m,c,l,g ,highest ,level ,allowed ,m,c,l
+,violation _\ ,amount ,detected in #bjbd
+"<unless otherwise noted"> _\ ,ideal
+,goal ,m,c,l,g _\ ,highest ,level
+,allowed ,m,c,l
 
 ,regulated at the treatment facility
 
 
-,barium "<mg_/,l">1 #bjbc ,no #j4jjdi #b
-#b ,erosion of natural deposits4
+,barium "<mg_/,l">1 #bjbc _\ ,no _\
+#j4jjdi _\ #b _\ #b _\ ,erosion of
+natural deposits4
 
-,radon "<p,ci_/,l"> ,no #b1ich #djjj
-#djjj ,erosion of natural deposits4
+,radon "<p,ci_/,l"> _\ ,no _\ #b1ich _\
+#djjj _\ #djjj _\ ,erosion of natural
+deposits4
 
-,uranium "<mg_/,l">1 #bjbc ,no #c4e #j
-#cj ,erosion of natural deposits4
+,uranium "<mg_/,l">1 #bjbc _\ ,no _\
+#c4e _\ #j _\ #cj _\ ,erosion of natural
+deposits4
 
-,nitrate - nitrogen "<mg_/,l"> ,no #j4gh
-#aj #aj ,erosion of natural deposits4
+,nitrate - nitrogen "<mg_/,l"> _\ ,no _\
+#j4gh _\ #aj _\ #aj _\ ,erosion of
+natural deposits4
 
-,chlorine "<mg_/,l"> ,no ,average #a4dh
+,chlorine "<mg_/,l"> _\ ,no _\ ,average
+#a4dh
 
-,range #a4je - #a4gi ,m,r,d,l#d
-,m,r,d,l#d ,a water additive used to
-control microbes4
+,range #a4je - #a4gi _\ ,m,r,d,l"7#d _\
+,m,r,d,l"7#d _\ ,a water additive used
+to control microbes4
 
 ,regulated in the distribution system
 
-,total coliform bacteria ,no #j #j #a
-pos_/month ,naturally present in the
-environment
+,total coliform bacteria _\ ,no _\ #j _\
+#j _\ #a pos_/month _\ ,naturally
+present in the environment
 
-,fluoride "<mg_/,l"> ,no ,average #j4fh
+,fluoride "<mg_/,l"> _\ ,no _\ ,average
+#j4fh
 
-,range #j4ee - #j4gg #d #d ,erosion of
-natural deposits4 ,water additive which
-promotes strong teeth4
+,range #j4ee - #j4gg _\ #d _\ #d _\
+,erosion of natural deposits4 ,water
+additive which promotes strong teeth4
 
 ,total ,trihalomethanes ,t,t,h,m
-"<g_/,l">1 #bjbb ,no #c4a #j #hj
-,by-product of drinking water
+"<g_/,l">1 #bjbb _\ ,no _\ #c4a _\ #j _\
+#hj _\ ,by-product of drinking water
 disinfection4
 
 ,regulated at the customer's tap
 
-,lead "<g_/,l"> #ijth ,percentile ,no #j
-#j ,a,l #ae ,corrosion of household
+,lead "<g_/,l">"9"9"9 _\ #ijth
+,percentile"9 _\ ,no _\ #j"9"9 _\ #j _\
+,a,l "7#ae _\ ,corrosion of household
 plumbing systems4
 
-,copper "<mg_/,l"> #ijth ,percentile ,no
-#j4jhe
+,copper "<mg_/,l"> _\ #ijth
+,percentile"9 _\ ,no _\ #j4jhe"9"9
 
-,range #j4jje-#j4abb #a4c ,a,l #a4c
-,corrosion of household plumbing
+,range #j4jje-#j4abb _\ #a4c _\ ,a,l "7
+#a4c _\ ,corrosion of household plumbing
 systems4
 
 
@@ -1041,17 +1049,17 @@ systems4
 ,footnotes3
 
 
-#ijth percentile3 i4e41 #ij percent of
+"9#ijth percentile3 i4e41 #ij percent of
 the samples were less than the value
 shown4
 
 
-,number of sites exceeding the action
-level3 #j
+"9"9,number of sites exceeding the
+action level3 #j
 
 
-,complete lead tap sampling data are
-available upon request4
+"9"9"9,complete lead tap sampling data
+are available upon request4
 
 
 ,please refer to the ,mineral ,content
@@ -1150,7 +1158,7 @@ www4epa4gov_/safewater_/
 ,national ,centers for ,disease ,control
 
 
-#djd4fci4ccaa bull2 www4cdc4gov
+#djd4fci4ccaa - www4cdc4gov
 
 
 
@@ -1158,13 +1166,13 @@ www4epa4gov_/safewater_/
 ,american ,water ,works ,association
 
 
-#cjc4gid4ggaa bull2 www4awwa4org
+#cjc4gid4ggaa - www4awwa4org
 
 
 ,maine ,drinking ,water ,program
 
 
-#bjg4bhg4bjgj bull2 www4maine4gov
+#bjg4bhg4bjgj - www4maine4gov
 
 
 
@@ -1175,12 +1183,12 @@ www4epa4gov_/safewater_/
 
 ,from ,sebago ,lake to ,casco ,bay
 
-www4pwd4org bull2 #bjg4gfa4hcaj
+www4pwd4org - #bjg4gfa4hcaj
 
 "<,monday through ,friday between #h3#jj
 a4m4 and #d3#cj p4m4">
 
-,customerservicepwd4org
+,customerservice@apwd4org
 
 
 
@@ -1191,10 +1199,25 @@ a4m4 and #d3#cj p4m4">
 ,remediated locally with ,allo,flow from
 the original #ab-page public ,p,d,f4
 ,source values are preserved verbatim
-"<including source printings ,m,b,t,e 1
-#a1b ,dichloropropane 1 and ,steep
-,falls ,uranium "<mg_/,l">1 #bjbc with
-,m,c,l #cj -- flagged for human unit
+"<including source printings ,m,b,t,e1
+#a1b ,dichloropropane1 and ,steep ,falls
+,uranium "<mg_/,l">1 #bjbc with ,m,c,l
+#cj -- flagged for human unit
 verification with ,p,w,d">4 ,draft image
 alt text requires human
-assistive-technology review4
+assistive-technology review ,draft image
+alt text and figure captions require
+human review against the original ,p,d,f
+,draft image alt text and figure
+captions require human review against
+the original ,p,d,f ,draft image alt
+text and figure captions require human
+review against the original ,p,d,f
+,draft image alt text and figure
+captions require human review against
+the original ,p,d,f ,draft image alt
+text and figure captions require human
+review against the original ,p,d,f
+,draft image alt text and figure
+captions require human review against
+the original ,p,d,f4

@@ -509,15 +509,24 @@ function createDay2ToolHandlers(deps) {
 
     async day2_evaluate_decision_rubric(args) {
       assertAllowedKeys(args, ['html_path', 'html', 'rubric', 'provider', 'enable_decision_model', 'contains_student_record', 'is_ferpa', 'is_public_non_ferpa'], 'arguments');
+      const hasHtmlPath = args.html_path !== undefined && args.html_path !== null && String(args.html_path).trim() !== '';
+      const hasInlineHtml = typeof args.html === 'string' && args.html.trim().length > 0;
+      if (!hasHtmlPath && !hasInlineHtml) {
+        throw invalidParams('Provide either arguments.html_path (path to an HTML file) or a non-empty arguments.html string');
+      }
       let html = '';
-      if (args.html_path !== undefined && args.html_path !== null && String(args.html_path).trim() !== '') {
+      if (hasHtmlPath) {
         const inputHtmlPath = enforceAllowedRoot(path.resolve(String(args.html_path)), 'arguments.html_path');
         if (!/\.html?$/i.test(inputHtmlPath)) throw invalidParams('arguments.html_path must end in .html or .htm');
-        if (!fs.existsSync(inputHtmlPath) || !fs.statSync(inputHtmlPath).isFile()) {
-          throw invalidParams('arguments.html_path does not exist or is not a file');
+        let st;
+        try { st = fs.lstatSync(inputHtmlPath); } catch (_) {
+          throw invalidParams('arguments.html_path does not exist or is not readable');
+        }
+        if (st.isSymbolicLink() || !st.isFile()) {
+          throw invalidParams('arguments.html_path must be a regular non-symlink file');
         }
         html = authorizedReadBoundedFileSync(inputHtmlPath, 25 * 1024 * 1024, 'utf8');
-      } else if (typeof args.html === 'string') {
+      } else {
         if (Buffer.byteLength(args.html, 'utf8') > 25 * 1024 * 1024) {
           throw invalidParams('arguments.html exceeds 25 MiB limit');
         }
@@ -642,8 +651,14 @@ function createDay2ToolHandlers(deps) {
       }
       const prevPath = enforceAllowedRoot(path.resolve(String(args.previous_snapshot_path)), 'arguments.previous_snapshot_path');
       const currPath = enforceAllowedRoot(path.resolve(String(args.current_snapshot_path)), 'arguments.current_snapshot_path');
-      if (!fs.existsSync(prevPath) || !fs.existsSync(currPath)) {
-        throw invalidParams('Snapshot file does not exist');
+      for (const [label, snapPath] of [['arguments.previous_snapshot_path', prevPath], ['arguments.current_snapshot_path', currPath]]) {
+        let st;
+        try { st = fs.lstatSync(snapPath); } catch (_) {
+          throw invalidParams(label + ' does not exist');
+        }
+        if (st.isSymbolicLink() || !st.isFile()) {
+          throw invalidParams(label + ' must be a regular non-symlink file');
+        }
       }
       const delta = SitePdfMonitor.diffSitePdfSnapshots(
         readBoundedJsonFileSync(prevPath, 8 * 1024 * 1024, true),
@@ -715,6 +730,16 @@ function createDay2ToolHandlers(deps) {
       const queueDir = args.queue_dir
         ? enforceAllowedRoot(path.resolve(String(args.queue_dir)), 'arguments.queue_dir')
         : undefined;
+      for (const [label, dirVal] of [['arguments.package_dir', packageDir], ['arguments.queue_dir', queueDir]]) {
+        if (!dirVal) continue;
+        let st;
+        try { st = fs.lstatSync(dirVal); } catch (_) {
+          throw invalidParams(label + ' does not exist');
+        }
+        if (st.isSymbolicLink() || !st.isDirectory()) {
+          throw invalidParams(label + ' must be an existing non-symlink directory');
+        }
+      }
       let outputPath;
       if (args.output_path !== undefined && args.output_path !== null && String(args.output_path).trim() !== '') {
         outputPath = enforceAllowedRoot(path.resolve(String(args.output_path)), 'arguments.output_path');

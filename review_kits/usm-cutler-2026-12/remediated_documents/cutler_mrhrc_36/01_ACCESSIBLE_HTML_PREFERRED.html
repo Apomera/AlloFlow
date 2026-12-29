@@ -1,87 +1,380 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Emergency Medical Services Outcome Measurement Strategies for State Flex Programs</title>
-<style>
-  *, *::before, *::after { box-sizing: border-box; }
-  html, body { max-width: 100%; overflow-x: hidden; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 58rem; padding: 1.5rem 1rem 3rem; line-height: 1.6; overflow-wrap: break-word; word-wrap: break-word; }
-  a { color: #1e3a8a; text-underline-offset: 2px; }
-  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #ffffff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
-  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
-  .doc-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.4rem; }
-  .kicker { font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
-  h1 { font-size: 1.58rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.45rem; }
-  h2 { font-size: 1.2rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.2rem; margin-top: 1.8rem; }
-  h3 { font-size: 1.02rem; color: #1e3a8a; margin-top: 1.2rem; margin-bottom: 0.4rem; }
-  .meta { font-size: 0.9rem; color: #334155; margin: 0.25rem 0; }
-  .toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 0.9rem 1.15rem; margin-bottom: 1.4rem; font-size: 0.9rem; }
-  .toc h2 { margin: 0 0 0.45rem; border: 0; font-size: 1rem; }
-  .toc li { margin-bottom: 0.36rem; }
-  .callout { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0f766e; border-radius: 6px; padding: 0.85rem 1rem; margin: 1rem 0; }
-  .table-wrap { width: 100%; max-width: 100%; overflow-x: auto; margin: 1rem 0; -webkit-overflow-scrolling: touch; }
-  .table-wrap:focus { outline: 2px solid #1e3a8a; outline-offset: 2px; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-  caption { text-align: left; font-size: 0.88rem; color: #0b2545; font-weight: 700; margin-bottom: 0.4rem; }
-  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
-  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
-  tbody tr:nth-child(even) { background: #f8fafc; }
-  footer { margin-top: 2rem; padding-top: 0.85rem; border-top: 1px solid #cbd5e1; font-size: 0.84rem; color: #475569; }
-  @media print {
-    html, body { overflow: visible; }
-    body { padding: 0; margin: 0; max-width: none; font-size: 9pt; }
-    .skip-link { display: none; }
-    .table-wrap { overflow: visible; }
-    table { font-size: 8pt; }
-    tr { page-break-inside: avoid; }
-  }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; connect-src 'none'; form-action 'none'; object-src 'none';">
+  <title>Emergency Medical Services Outcome Measurement Strategies for State Flex Programs</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { max-width: 100%; overflow-x: hidden; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 58rem; padding: 1.5rem 1.25rem 3rem; line-height: 1.65; overflow-wrap: break-word; word-wrap: break-word; }
+    a { color: #1e3a8a; text-underline-offset: 2px; }
+    a:focus-visible, [tabindex]:focus-visible { outline: 3px solid #0b2545; outline-offset: 2px; }
+    nav.skip-nav { margin: 0; padding: 0; }
+    .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #ffffff; padding: 10px 14px; font-weight: 700; text-decoration: none; border-radius: 4px; }
+    .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+    .doc-header { border-bottom: 3px solid #103947; padding-bottom: 1rem; margin-bottom: 1.4rem; }
+    .kicker { font-size: 0.85rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+    h1 { font-size: 1.7rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.6rem; }
+    .doc-meta, .doc-authors { font-size: 0.94rem; color: #334155; margin: 0.25rem 0; }
+    nav.toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #103947; border-radius: 6px; padding: 0.9rem 1.15rem; margin: 1.25rem 0 1.6rem; }
+    nav.toc h2 { margin: 0 0 0.5rem; font-size: 1.05rem; color: #0b2545; border: none; padding: 0; }
+    nav.toc ol { margin: 0; padding-left: 1.35rem; columns: 2; column-gap: 2rem; }
+    nav.toc li { margin: 0.25rem 0; break-inside: avoid; }
+    @media (max-width: 40rem) { nav.toc ol { columns: 1; } }
+    main h2 { font-size: 1.32rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin: 1.85rem 0 0.7rem; }
+    main h3 { font-size: 1.1rem; color: #103947; margin: 1.35rem 0 0.5rem; }
+    p { margin: 0.65rem 0; }
+    ul { margin: 0.65rem 0; padding-left: 1.45rem; }
+    li { margin: 0.35rem 0; }
+    .table-wrap { margin: 1.25rem 0; max-width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    caption { text-align: left; font-weight: 700; color: #0b2545; margin-bottom: 0.45rem; font-size: 0.98rem; }
+    th, td { border: 1px solid #94a3b8; padding: 0.5rem 0.6rem; text-align: left; vertical-align: top; }
+    thead th { background: #f1f5f9; color: #0b2545; font-weight: 700; }
+    tbody th { background: #f8fafc; font-weight: 600; color: #111827; }
+    .table-note { font-size: 0.88rem; color: #334155; margin-top: 0.35rem; }
+    footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid #cbd5e1; font-size: 0.88rem; color: #334155; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+    @media (forced-colors: active) { a:focus-visible, [tabindex]:focus-visible { outline: 3px solid Highlight !important; } table, th, td, nav.toc { border-color: CanvasText; } }
+    @media print { @page { margin: 0.65in; } nav.skip-nav { display: none; } body { max-width: none; padding: 0; font-size: 10.5pt; } h1, h2, h3, caption { break-after: avoid; } tr { break-inside: avoid; } }
+  </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
-<header class="doc-header">
-  <p class="kicker">University of Southern Maine &middot; Catherine Cutler Institute / MRHRC &amp; Flex Monitoring Team &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
-  <h1>Emergency Medical Services Outcome Measurement Strategies for State Flex Programs</h1>
-  <p class="meta">By John A. Gale, MS, Karen Pearson, MLIS, MA, Celia Jewell, RN, MPH, Sara Kahn-Troster, MPH, and Kenneth Rosati, MS.Ed (USM Maine Rural Health Research Center / Flex Monitoring Team; July 2023; 10 Pages)</p>
-  <p class="meta"><strong>Original Source:</strong> <a href="https://www.flexmonitoring.org/sites/flexmonitoring.umn.edu/files/media/EMS_Outcome_Measurement_Strategies_for_SFPs_2025.pdf">Flex Monitoring Team Brief: EMS Outcome Measurement Strategies for State Flex Programs (PDF)</a></p>
-</header>
-<nav class="toc" aria-label="Table of contents">
-  <h2>Contents</h2>
-  <ol>
-    <li><a href="#sec-key">1. Introduction, Program Area 4 Scope, and Key Findings</a></li>
-    <li><a href="#sec-framework">2. Four-Stage Funding Cycle Strategy for Rural EMS Measurement</a></li>
-  </ol>
-</nav>
-<main id="main-content">
-  <section id="sec-key" aria-labelledby="h-sec-key">
-    <h2 id="h-sec-key">1. Introduction, Program Area 4 Scope, and Key Findings</h2>
-    <p>Under Medicare Rural Hospital Flexibility (Flex) Program Area 4 (Rural Emergency Medical Services Improvement), State Flex Programs (SFPs) fund initiatives across four optional activity categories: (4.1) Statewide rural EMS needs assessment and action planning; (4.2) Community-level rural EMS assessments and action planning; (4.3) EMS operational improvement; and (4.4) EMS quality improvement (time-sensitive diagnoses and data reporting).</p>
+  <nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
+  <header class="doc-header">
+    <p class="kicker">Maine Rural Health Research Center · Flex Monitoring Team Policy Brief</p>
+    <h1>Emergency Medical Services Outcome Measurement Strategies for State Flex Programs</h1>
+    <p class="doc-authors"><strong>Authors:</strong> John A. Gale, MS, Karen Pearson, MLIS, MA, Celia Jewell, RN, MPH, Sara Kahn-troster, MPH, Kenneth Rosati, Ms.ed</p>
+    <p class="doc-meta">Flex Monitoring Team (University of Minnesota, University of North Carolina at Chapel Hill, University of Southern Maine) · JULY 2023 · 10 pages · Full Verbatim Accessible Edition</p>
+  </header>
+  <nav id="doc-toc" class="toc" aria-label="Document outline">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#key-findings">Key Findings</a></li>
+      <li><a href="#introduction">Introduction</a></li>
+      <li><a href="#approach">Approach</a></li>
+      <li><a href="#definitions">Definitions</a></li>
+      <li><a href="#conclusion">Conclusion</a></li>
+      <li><a href="#references">References</a></li>
+      <li><a href="#appendix-flex-monitoring-team-emergency-medical-">APPENDIX: Flex Monitoring Team Emergency Medical Services Evaluation Resources</a></li>
+    </ol>
+  </nav>
+  <main id="main-content">
+    <h2 id="key-findings">Key Findings</h2>
     <ul>
-      <li>Education and collaborative learning are important preparatory activities, but one-time trainings are difficult to link directly to improved agency outcomes unless embedded in planned interventions.</li>
-      <li>Shared learning collaboratives/cohorts provide a structured framework to coordinate EMS activities across the five-year Flex funding cycle.</li>
-      <li>SFPs often emphasize outputs and long-term outcomes while under-measuring short- and intermediate-term outcomes that establish a causal pathway from activities to sustained impact.</li>
+      <li>Education and collaborative learning are important activities in State Flex Program (SFP) emergency medical services (EMS) Improvement strategies, but it is difficult to directly link them to improved outcomes on rural EMS agencies or EMS systems of care.</li>
+      <li>Shared learning collaboratives/cohorts provide a structured framework to coordinate EMS activities across the Flex Program funding cycle.</li>
+      <li>SFPs often focus primarily on output and long-term outcome measures for EMS activities and less on short- and intermediate-term outcome measures.</li>
+      <li>Efforts to document Flex Program impact would benefit from less emphasis on outputs and greater emphasis on outcome measures, particularly short-and intermediate-term outcome measures to provide a causal pathway from project activities to long-term outcomes.</li>
     </ul>
-  </section>
-  <section id="sec-framework" aria-labelledby="h-sec-framework">
-    <h2 id="h-sec-framework">2. Four-Stage Funding Cycle Strategy for Rural EMS Measurement</h2>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table 1: Four-stage strategic framework for rural EMS outcome measurement">
+    <h2 id="introduction">Introduction</h2>
+    <p>The Medicare Rural Hospital Flexibility (Flex) Program funds initiatives to improve the performance and viability of emergency medical services (EMS) in rural communities under Program Area 4: Rural Emergency Medical Services Improvement.1-2 This optional program area focuses on work to improve rural EMS in two primary areas of concern: improving the organizational capacity of rural EMS services and improving the quality of those services. The focus on organizational capacity encourages the creation of interventions that address financial and operational problems in at-risk rural EMS agencies to maintain and improve the availability of EMS services to every rural resident. The focus on quality of care encourages the development of interventions that improve the management of time-sensitive diagnoses as well as providing technical assistance for data reporting. State Flex Programs (SFPs) may propose initiatives in one or more of the four optional rural EMS improvement activity categories:</p>
+    <ul>
+      <li>4.1 Statewide rural EMS needs assessment and action planning</li>
+      <li>4.2 Community-level rural EMS assessments and action planning</li>
+      <li>4.3 EMS operational improvement</li>
+      <li>4.4 EMS quality improvement</li>
+    </ul>
+    <p>As an extension of the Flex Monitoring Team’s (FMT’s) efforts to assist SFPs in reporting the impact of their activities, this brief describes outcome measures strategies for select EMS interventions implemented under Program Area 4 and provides examples of relevant outcome measures. It further presents a strategic framework to connect the four activity categories under Program Area 4 across the project funding cycle.</p>
+    <h2 id="approach">Approach</h2>
+    <p>This brief builds on the FMT’s experience with the evaluation of SFP activities, including the development of rural EMS performance measures (See Appendix). It is grounded in the FMT’s work in developing practical tools for SFPs (including a logic modeling toolkit), briefs on the use of quality cohorts and outcomes for financial and operational performance improvement, and providing input to the Federal Office of Rural Health Policy (FORHP), Flex Program partners, and SFPs on outcome measurement and evaluation. The FMT study team reviewed competitive and non-competitive Flex grant applications and progress reports for the Fiscal Year 2019-2023 funding cycle to identify common SFP EMS interventions. In addition to leveraging the information from the FMT briefs from our past work, the study team conducted an extensive literature review of select EMS activities to identify appropriate outcome measures for use by SFPs.</p>
+    <h3>Development of a Funding Cycle Strategy to Implement</h3>
+    <p>and Monitor EMS Activities Program Area 4 focuses on activities to improve the organizational capacity and quality of rural EMS. In prior evaluation studies across the Program Areas, the study team observed that SFPs struggled to develop strategic, actionable initiatives with measurable out-comes for the interventions implemented within each project year as well as across the scope of each competitive five-year funding cycle. To assist SFPs in measuring the impact of their EMS interventions, this document presents a framework that connects the activity categories under Program Area 4 into a strategic pro-cess within individual project years as well as across the project funding cycle.</p>
+    <p>This framework consists of a series of steps that move sequentially from identifying the needs to be addressed, educational programing to prepare participants to engage in proposed interventions, development of learning collaboratives to support performance improvement, and the development of and implementation of interventions to address identified needs. The framework is comprised of the following four overarching components:</p>
+    <p>1. Initial Assessment and Action Planning: This first step in the timeline covers Activity Categories 4.1 statewide and 4.2 community-level needs assessment and action planning. Statewide needs assessments should inform the design of SFP EMS activities in the initial competitive year of the funding cycle as well as to revise and update project activities in subsequent non-competitive funding years. Assessment activities should be completed in or before the start of year one with the results used to identify and prioritize activities for subsequent years. In subsequent years, these assessments should be updated at the start of each year to identify the changing needs of rural EMS agencies and modify planned activities as needed.</p>
+    <h3>Using the results from the statewide assessment, at-</h3>
+    <p>risk communities and rural EMS agencies can be selected for community-level assessments to identify areas of need and recommend improvement activities. Once specific needs are identified, the work at this stage involves identifying and recruiting potential participants based on their needs, securing their commitment to participate, and planning the implementation of interventions to address identified needs. While outputs can be identified, no real outcomes can be attributed to these activities.</p>
+    <p>2. Educational Events and Programs: Educational events, trainings sessions, and other skill-building pro-grams follow from the initial assessment and action planning and should prepare participants to engage in and support their ongoing participation in the planned interventions. Changes in knowledge and the use of knowledge gained through the educational event can be measured and contribute to the outcomes of planned interventions and/or shared learning collaboratives/ cohorts. Educational events and programs, particularly one-time educational or training events that do not support a planned intervention, are unlikely to have directly measurable outcomes.</p>
+    <p>3. Creating a Shared Learning Collaborative/Cohort: This activity engages participants in the implementation of a common intervention in which participants meet regularly to share their plans, successes, challenges, and strategies. It also involves securing agreement on common metrics that will be collected and reported by all participants. A subject matter expert or facilitator plays a significant role in managing the learning collaborative/cohort, monitoring active engagement by participants, ensuring appropriate collection and use of data, developing and/or obtaining data use agreements as appropriate, collecting and aggregating data from participants, distributing aggregated data to participants, and assisting with implementation of the chosen interventions. This strategy was described on our brief on the use of learning collaboratives/cohorts for SFP quality improvement initiatives. Effective learning collaboratives/cohorts exhibit the following features:</p>
+    <ul>
+      <li>Target an important rural EMS need among a group of rural EMS agencies and/or communities</li>
+      <li>Define clear expectations for participation and reporting</li>
+      <li>Engage participants in evidence-based performance improvement interventions with a chain of short, intermediate, and long-term outcomes</li>
+      <li>Identify common metrics, establish baseline data, and set facility-specific targets</li>
+      <li>Monitor program implementation</li>
+      <li>Measure impact at various stages of the program3</li>
+    </ul>
+    <p>Rural EMS agencies and their community partners can benefit from working with shared learning collaborative/cohort members to implement a consistent set of interventions, outcome measures, and quality assurance practices across the funding cycle. As with the earlier steps, no direct outcomes can be attributed to the shared learning collaborative/co-hort process. The outcomes will be driven by the in-terventions selected. It is still important, however, to monitor output and process measures to assess and manage the level of engagement and the satisfaction of rural EMS agencies with their participation in the shared learning collaborative/cohort. The i mpact o f shared learning collaboratives/cohorts can be monitored by tracking the level of participant engagement; changes in rural EMS agency operations, strategies, or policies; and improvements in the stability of rural EMS agencies over time through meeting records, periodic surveys of participants, and the collection of performance data using common metrics (Table 1).</p>
+    <p>4. Development and Implementation of Interventions: This is the stage of the strategic process that generates measurable outcomes driven by the chosen interventions. Activities under Activity Category 4.3 Rural EMS Operational Improvement are intended to assist at-risk agencies with organizational, administrative, and operational transformation. Activities under Activity Category 4.4 Rural EMS Quality Improvement are intended to integrate EMS with the wider healthcare delivery system and/or improve the quality of patient care. The following are examples of EMS performance improvement initiatives and related outcome measures that target known rural EMS challenges and/or capacity needs and align with the Medicare Rural Hospital Flexibility Program Structure for FY 2019 – FY 2023 (Tables 2, 3, and 4).</p>
+    <h2 id="definitions">Definitions</h2>
+    <p>Outcomes are the changes or benefits to individuals, groups, organizations, and communities that result from program interventions (e.g., implementation of programs to improve stroke systems of care or improve the capacity of rural EMS agencies to re-port accurate run data). Outcomes can be measured in the short-term (one to two years), inter-mediate-term (three to four years), and long-term (more than four years). Outcome statements should be written for each problem that the program in-tends to address. These statements should specify 1) who or what the program hopes to change, 2) what change is expected to occur, 3) when the change is expected to occur, and 4) what the expected results are.4 Short and intermediate-term outcomes reflect a causal pathway moving towards long-term outcomes.</p>
+    <h3>Outputs are frequently confused with outcomes. Unlike</h3>
+    <p>outcomes, which are changes or benefits to the pro-gram’s targeted participants; outputs result from the successful completion of program activities. They can also be thought of as the products resulting from program activities. Under the Flex Program, outputs might include the amount of technical assistance pro-vided to CAHs, the number of trainings held, or the number of participants in those trainings.</p>
+    <p>Although this brief focuses on outcome measurement, it includes a brief discussion of the outputs necessary to monitor the implementation and performance of shared learning collaboratives/cohorts, an approach that has been successfully used to support quality improvement and other program area initiatives by SFPs (Table 1). Tables 2 and 3 present short, intermediate, and long-term outcomes for initiatives focused on building capacity (e.g., improving rural EMS billing or data reporting capacity). Table 4 presents a set of short, inter-mediate, and long-term outcomes for initiatives to improve the functioning of systems of care for time critical diagnoses (e.g., stroke or trauma) and patient survival.</p>
+    <h3>TABLE 1: Example Output Measures for Share Learning Collaboratives/Cohorts</h3>
+    <p>Theory of Change: Shared learning collaboratives/cohorts provide a foundation for the implementation of EMS initiatives by encouraging shared learning, identification and sharing of best practices, implementation of a common intervention, and identification and reporting of common metrics at various stages of the program.3 Outcomes will be driven by the interventions selected. The implementation of shared learning collaborative/cohort-based projects can expand an SFP’s reach and conserve scarce resources by engaging a greater number of EMS agencies in a common set of interventions.</p>
+    <p>Output Measures</p>
+    <p>• # and % of EMS agencies participating in programs and activities of the shared learning collaborative/cohort</p>
+    <p>• # and % of rural EMS agencies reporting satisfaction with participation in the shared learning collaborative/cohort</p>
+    <p>• # and % of EMS agencies and the # of their staff participating at each meeting and/or event</p>
+    <p>• # and % of EMS agencies sharing best practices and the # of best practices shared</p>
+    <p>• # and % of participating EMS agencies implementing the identified intervention</p>
+    <p>• # and % of EMS agencies consistently reporting data on project implementation and outcomes throughout the project lifecycle</p>
+    <div class="table-wrap">
       <table>
-        <caption>Table 1. Four-Stage Strategic Framework Connecting Program Area 4 Activities</caption>
-        <thead><tr><th scope="col">Stage</th><th scope="col">Core Activities</th><th scope="col">Measurement Focus</th></tr></thead>
+        <caption>TABLE 2: Example Outcome Measures for Billing Improvement Initiatives (Capacity Building)</caption>
+        <thead>
+          <tr>
+            <th scope="col">Theory of Change: A key element of EMS sustainability involves ensuring that EMS agencies have the capacity to bill for and collect revenues generated by their operations. This may involve improving their billing and coding capacity, ensuring that each agency has an appropriate billing system in place (either directly or through a contracted</th>
+            <th scope="col">Metric 1</th>
+            <th scope="col">Metric 2</th>
+          </tr>
+        </thead>
         <tbody>
-        <tr><th scope="row">1. Initial Assessment &amp; Action Planning (4.1 &amp; 4.2)</th><td>Conduct statewide and community-level rural EMS needs assessments prior to Year 1; update annually; recruit at-risk agencies.</td><td>Outputs and baseline prioritization (no direct outcome attribution yet).</td></tr>
-        <tr><th scope="row">2. Educational Events &amp; Programs</th><td>Deliver targeted trainings and skill-building sessions aligned with planned operational/quality interventions.</td><td>Knowledge gain and readiness to participate in cohort interventions.</td></tr>
-        <tr><th scope="row">3. Shared Learning Collaborative / Cohort</th><td>Convene participating EMS agencies with a subject-matter facilitator, data use agreements, and shared metrics.</td><td>Participant engagement, policy/operational changes, and longitudinal agency stability.</td></tr>
-        <tr><th scope="row">4. Intervention Implementation (4.3 &amp; 4.4)</th><td>Execute agency-level operational, financial, staffing, and clinical quality improvement interventions.</td><td>Short-, intermediate-, and long-term causal outcome metrics across the 5-year cycle.</td></tr>
+          <tr>
+            <th scope="row">billing service), improving their collection of data (e.g., demographic and insurance information), and improving their ability to use financial and billing data for performance improvement. Improving revenue cycle capacity and providing training to dedicated personnel to become Certified Ambulance Coders or contracting with a professional billing service can reduce denied claims, increase revenue, and avert unintentional violations of regulations for ambulance-service billing.</th>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Outcome Measures</th>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Short-Term</th>
+            <td>Intermediate</td>
+            <td>Long-term</td>
+          </tr>
+          <tr>
+            <th scope="row">• Improvement in the:</th>
+            <td>• % reduction in claims processing time</td>
+            <td>• # and % of EMS agencies with</td>
+          </tr>
+          <tr>
+            <th scope="row">• # and % of agencies with appropriate billing and collection capacity</th>
+            <td>• % reduction in denied claims • % increase in clean claims rate • % reduction in registration errors</td>
+            <td>improved financial stability based on key financial indicators:5 • Improvement in the % of</td>
+          </tr>
+          <tr>
+            <th scope="row">• # and % of agencies able to bill third party payers and patients for services rendered</th>
+            <td>• % reduction in days to collection • % reduction days in accounts receivable (AR)</td>
+            <td>expenses covered by patient/ transport revenues (net revenues per transport)</td>
+          </tr>
+          <tr>
+            <th scope="row">• % of runs for which billing, demographic, and insurance information was collected</th>
+            <td>• % reduction in AR over 60, 90, and 120 days • % increase in net collections</td>
+            <td>• Reductions in the % of expenses covered by other revenue sources (e.g., local tax</td>
+          </tr>
+          <tr>
+            <th scope="row">• % reduction in errors in financial and billing data collected for each run</th>
+            <td>• % increase in net and gross revenue per transport • % increase in net transport revenue compared to total transport revenue • % reduction in bad debt expense compared to total transport revenues • % reduction in total uncompensated care compared to total transport revenues • % decrease in bad debt/uncollected revenues</td>
+            <td>revenues, grants, revenues) • Improvements in days cash on hand (with a target goal of 30 to 60 days)</td>
+          </tr>
         </tbody>
       </table>
     </div>
-  </section>
-</main>
-<footer>
-  <p>Accessible HTML and PDF/UA-2 rebuild generated by AlloFlow from Flex Monitoring Team (UMN, UNC, USM Catherine Cutler Institute / MRHRC) public research briefs. Unsigned working draft held for human review.</p>
-</footer>
+    <div class="table-wrap">
+      <table>
+        <caption>TABLE 3: Outcome Measures for Improvements in Data Reporting and Quality of Reporting (Capacity Building and Quality Improvement)</caption>
+        <thead>
+          <tr>
+            <th scope="col">Theory of Change: State EMS authorities require EMS agencies to submit run reports documenting the results of all ambulance transports and services, generally within 24 hours. Despite this requirement, not all rural EMS agencies comply with these requirements. Rural agencies also have trouble submitting accurate reports. These gaps</th>
+            <th scope="col">Metric 1</th>
+            <th scope="col">Metric 2</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">in the accuracy and timeliness of run reports subject rural EMS agencies to legal liability, compromise the ability to document services for reimbursement, hamper the ability of state EMS authorities to oversee the scope and quality of EMS activities, and hinder the ability to use the data for quality improvement. Improving rural EMS agency data reporting and quality improvement capabilities are an important capacity building exercise. Initiatives to improve EMS data capabilities include activities to assess the gaps in EMS data capacity as well as targeted training and technical assistance to fill those gaps. These initiatives can improve the accuracy of run data input, reporting, and use. Additional activities include connecting and standardizing data systems and reporting platforms [e.g., health information exchanges (HIEs) or the National EMS Information System (NEMSIS)] as well as promoting the sharing of data between rural EMS agencies and hospitals. Improvement in EMS data capacity and use provides a foundation to evaluate patient outcomes, EMS response times, use of advanced life saving techniques, EMS staff training, and system performance.</th>
+            <td>—</td>
+            <td>9-13</td>
+          </tr>
+          <tr>
+            <th scope="row">Outcome Measures</th>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Short-Term</th>
+            <td>Intermediate</td>
+            <td>Long-term</td>
+          </tr>
+          <tr>
+            <th scope="row">• Increase in the # and % and of EMS providers, medical directors, and administrators trained on state run reporting systems</th>
+            <td>• Increase in the # and % of rural EMS agencies submitting accurate run reports and data for 100% of required transports and encounters</td>
+            <td>• Improvement in the # and % of rural EMS agencies exhibiting improved quality performance based on agreed upon quality</td>
+          </tr>
+          <tr>
+            <th scope="row">• # reductions in the number of errors in run data</th>
+            <td>• Increase in the # and % of rural EMS agencies submitting run reports</td>
+            <td>metrics</td>
+          </tr>
+          <tr>
+            <th scope="row">• Increase in the # of data sharing arrangements between EMS providers and CAHs</th>
+            <td>within mandated time limits • Increase in the consistency and accuracy of run report data</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">• # of data bridges established between EMS data systems and state (e.g., health information exchanges) or national initiatives (e.g., National</th>
+            <td>submitted to NEMSIS by the state EMS authority • Increase in the # and % of EMS agencies utilizing EMS data</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">EMS Information System or NEMSIS)</th>
+            <td>for quality and performance</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">• Increased # and % of EMS agency administrators and medical directors running quality data reports</th>
+            <td>improvement</td>
+            <td>—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <caption>TABLE 4: Outcome Measures for Improvement in Time Critical Diagnoses and Patient Survival (Improving Systems of Care)</caption>
+        <thead>
+          <tr>
+            <th scope="col">Theory of Change: Improvement in Time Critical Diagnoses (TCD) response times and patient survival requires a comprehensive EMS system with personnel trained in best practice guidelines and dispatch protocols, proper equipment, familiarity with the receiving hospital’s services to transfer patients appropriately, and an understanding</th>
+            <th scope="col">Metric 1</th>
+            <th scope="col">Metric 2</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">of systems resources and capacity. SFPs can work with a cohort of agencies to create shared learning collaborative/ cohort-based interventions to train staff on the national guidelines for STEMI, stroke, and trauma; create protocols for routine evaluation of compliance to those standards; build communication loops between tertiary hospitals and the EMS system to collaboratively improve system performance (by debriefing after TCD events); establish and implement EMS prehospital treatment and transfer protocols; and establish and monitor system performance targets (e.g., optimal time frames for successful treatment and transport).</th>
+            <td>3-7</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Outcome Measures</th>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Short-Term</th>
+            <td>Intermediate</td>
+            <td>Long-term</td>
+          </tr>
+          <tr>
+            <th scope="row">• Improvement in the:</th>
+            <td>• Changes in these measures should be</td>
+            <td>• Improvement in the # and</td>
+          </tr>
+          <tr>
+            <th scope="row">• # and % of EMS agencies equipped to perform 12-lead EKGs and diagnose STEMIs</th>
+            <td>tracked for agencies participating in the interventions: • # and % increase in the use of</td>
+            <td>% of agencies functioning as part of an integrated system of emergency care</td>
+          </tr>
+          <tr>
+            <th scope="row">• # and % of staff with training on recognition of STEMI and stroke</th>
+            <td>regional protocols to improve early notification times</td>
+            <td>• Reduction in the inpatient mortality rate of patients</td>
+          </tr>
+          <tr>
+            <th scope="row">• # and % of staff with training on trauma/field triage protocols for all ages</th>
+            <td>• # and % increase in patients receiving percutaneous coronary intervention within 90 minutes</td>
+            <td>treated for TCD by participating EMS agencies</td>
+          </tr>
+          <tr>
+            <th scope="row">• # and % of agencies using the</th>
+            <td>from first medical contact for</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">American Heart Association’s (AHA’s)</th>
+            <td>STEMI</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Mission: Lifeline Guidelines (STEMI)</th>
+            <td>• # and % decrease in median time</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">• # and % of agencies using protocols meeting current American Stroke</th>
+            <td>to transfer to another facility for acute coronary intervention</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Association/AHA guidelines for stroke care</th>
+            <td>• # and % increase in patients arriving at hospital within 120</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">• # and % of agencies using the</th>
+            <td>minutes of stroke onset and</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Center for Disease Control and</th>
+            <td>receiving fibrinolytic therapy</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Prevention’s (CDC) Guidelines for the Field Triage of Injured Patients (trauma) of all ages</th>
+            <td>within 180 minutes of stroke onset • # and % decrease in time to first medical contact for trauma</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">• # and % of agencies with emergency dispatch protocols</th>
+            <td>• # and % decrease in time to arrival at trauma center</td>
+            <td>—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <h2 id="conclusion">Conclusion</h2>
+    <h3>Outcome measurement must be firmly grounded in</h3>
+    <p>a clear theory of change that describes how a set of project interventions will contribute to the achievement of long-term goals. Rural EMS agencies operate in a complex environment and no single intervention, education program, webinar, or technical assistance program will have a direct impact on high-level rural EMS agency or systems of care issues.</p>
+    <h3>Improvements in EMS performance can best be</h3>
+    <p>achieved through a set of strategic interventions begin with training, technical assistance, and peer learning through a shared learning collaborative/cohort; assessment of state and local EMS needs; and building EMS billing, run reporting, and/or quality improvement capacity. SFPs can build on these foundational activities to implement interventions to improve rural EMS agency or systems of care performance (e.g., improving stroke response or reducing door to balloon time for patients with ST-Elevation Myocardial Infarction) as well as monitoring and revising their interventions data provided by their short and inter-mediate-term outcome measures.</p>
+    <h3>As discussed earlier, it is important to think of these</h3>
+    <p>efforts as a causal pathway with subsequent activities building on early activities to move toward desired long-term goals. This brief provides examples of capacity building and performance improvement interventions and related outcome measures to assist SFPs with their efforts to improve rural EMS performance under Program Area 4.</p>
+    <h2 id="references">References</h2>
+    <p>1. Federal Office of Rural Health Policy, Health Resources and Services Administration. Medicare Rural Hospital Flexibility Program. Notice of funding opportunity FY 2019. FORHP;2019. HRSA-19-024, CFDA No. 93.241. Accessed July 1, 2020. <a href="https://grants.hrsa">grants.hrsa resource</a>. gov/2010/Web2External/Interface/Common/ EHBDisplayAttachment.aspx?dm_rtc=16&amp;dm_ attid=e215d1f4-efe3-4bec-8d29-05b24290b235</p>
+    <p>2. Federal Office of Rural Health Policy. Medicare Rural Hospital Flexibility Program Structure for FY 2019 - FY 2023. Version 1.0. FORHP;2018 December 4. Accessed August 5, 2021. <a href="https://www.ruralcenter.org/sites/">ruralcenter.org (sites)</a> default/files/Flex%20Program%20Structure%20 for%20FY%2019%20-%20FY%2023%20v1.0.pdf</p>
+    <p>3. Gale J, Jewell C, Kahn-Troster S, First, N. Evaluation of the Use of CAH Cohorts for Quality Improvement Activities. Accessed June 29, 2023. <a href="https://www">www resource</a>. flexmonitoring.org/sites/flexmonitoring.umn.edu/ files/media/fmt-pb58-cohorts_2021.pdf</p>
+    <p>4. Gale J, Loux S, &amp; Coburn A. Creating Program Logic Models: A Toolkit for State Flex Programs. Accessed June 29, 2023. <a href="https://www.flexmonitoring.org/sites/">flexmonitoring.org (sites)</a> flexmonitoring.umn.edu/files/media/fmt-programlogic-model-2006.pdf</p>
+    <p>5. Minge A. 3 Critical Financial Indicators to Watch. Accessed: June 28, 2023. <a href="https://www.ems1.com/">ems1.com resource</a> ems-products/consulting-management-and-legalservices/articles/3-critical-financial-indicators-towatch-hUeqJKJVBv3a7jD5/</p>
+    <p>6. Quality Improvement Abstracts from the 2023 National Association of EMS Physicians Annual Meeting. Prehosp Emerg Care. 2022:1-9. doi:10.1080 /10903127.2022.2138656</p>
+    <p>7. Gale J, Pearson K, Kahn-Troster S. Year two evaluation of the Flex EMS supplemental funding projects: Building an evidence base through outcome measurement. 2022. May. Accessed May 2, 2022. <a href="https://www">www resource</a>. flexmonitoring.org/sites/flexmonitoring.umn.edu/ files/media/Yr2EvaluationEMSSupplement.pdf</p>
+    <p>8. Lincoln EW, Reed-Schrader E, Jarvis JL. EMS Quality Improvement Programs. StatPearls Publishing; 2022.</p>
+    <p>9. Gale JA. Developing regional STEMI systems of care: A review of the evidence and the role of the Flex Program. 2011. Briefing Paper No. 29. Accessed January 12, 2023. <a href="https://www.flexmonitoring.org/publication/">flexmonitoring.org (publication)</a> developing-regional-stemi-systems-care-reviewevidence-and-role-flex-program-briefing</p>
+    <p>10. Coccolini F, Kluger Y, Moore EE. Trauma quality indicators: internationally approved core factors for trauma management quality evaluation. World J Emerg Surg 2021;16(6)doi:10.1186</p>
+    <p>11. Reeves M, Parker C, Fonarow G, Smith E, Schwamm L. Development of Stroke Performance Measures: Definitions, Methods, and Current Measures AHA Journals. May 20 2010;41:1573–1578. doi:10.1161</p>
+    <p>12. Sherman Jollis MM, Jollis JG. Time to Reperfusion, Door-to-Balloon Times, and How to Reduce Them. Springer Singapore; 2018:289-306.</p>
+    <p>13. Vanderwah T. Spotlight on Time Critical Collaboratives, May 2019. Minnesota Department of Health. Minnesota Department of Health. Accessed February 17, 2023, <a href="https://content.govdelivery.com/accounts/">content.govdelivery.com (accounts)</a> MNMDH/bulletins/2456800</p>
+    <p>For more information on this report, please contact John Gale, <a href="mailto:john.gale@maine.edu">john.gale@maine.edu</a>. This report was completed by the Flex Monitoring Team with funding from the Federal Office of Rural Health Policy (FORHP), Health Resources and Services Administration (HRSA), U.S. Department of Health and Human Services (HHS), under PHS Grant No. U27RH01080. The information, conclusions and opinions expressed in this document are those of the authors and no endorsement by FORHP, HRSA, or HHS is intended or should be inferred.</p>
+    <h2 id="appendix-flex-monitoring-team-emergency-medical-">APPENDIX: Flex Monitoring Team Emergency Medical Services Evaluation Resources</h2>
+    <h3>Title (with hyperlinks to the documents)</h3>
+    <h3>Year Two Evaluation of the Flex EMS Supplemental</h3>
+    <p>Funding Projects: Building an Evidence Base through Outcome Measurement</p>
+    <p>Implementation of Flex EMS Supplemental Funding Projects: Year One Activities</p>
+    <h3>Exploring State Data Sources to Monitor Rural</h3>
+    <p>Emergency Medical Services Performance Improvement</p>
+    <p>Improving Rural Systems of Care for Time Critical Diagnoses (Briefing Paper #41)</p>
+    <p>State Flex Program Rural EMS Assessment Strategies (FMT Policy Brief #46)</p>
+    <p>Developing Program Performance Measures for Rural Emergency Medical Services</p>
+    <h3>The Evidence for Community Paramedicine in Rural</h3>
+    <p>Areas: State and Local Findings and the Role of the State Flex Program (Briefing Paper #34)</p>
+    <h3>Emergency Transfers of the Elderly from Nursing</h3>
+    <p>Facilities to CAHs (Policy Brief #32)</p>
+    <h3>Developing Regional STEMI Systems of Care: A Review</h3>
+    <p>of the Evidence and the Role of the Flex Program (Policy Paper #29)</p>
+    <h3>Emergency Medical Services (EMS) Activities Funded</h3>
+    <p>by the Medicare Rural Hospital Flexibility Program (Briefing Paper #8)</p>
+    <h3>Authors Date</h3>
+    <p>John Gale, Karen Pearson, May 2022 Sara Kahn-Troster</p>
+    <p>Karen Pearson, John Gale, Oct 2020 Sara Kahn-Troster</p>
+    <p>John Gale, Karen Pearson, Mar 2020 Yvonne Jonk</p>
+    <p>John Gale, Karen Pearson Jan 2019</p>
+    <p>Karen Pearson, John Gale, Nov 2017 Sara Kahn-Troster, Andrew Coburn</p>
+    <h3>John Gale, Andrew Coburn, Sep 2016</h3>
+    <p>Karen Pearson, Zach Croll, George Shaler</p>
+    <p>Karen Pearson, John Gale, Feb 2014 George Shaler</p>
+    <p>Karen Pearson, Andrew Coburn Jan 2013</p>
+    <p>John Gale Nov 2011</p>
+    <p>P. Daniel Patterson, John Gale, Feb 2006 Stephanie Loux, Anush Yousefian, Rebecca Slifkin</p>
+  </main>
+  <footer>
+    <p><strong>Accessibility &amp; Review Notice:</strong> Full verbatim WCAG 2.2 AA accessible HTML edition extracted directly from the archived original source PDF (<a href="00_ORIGINAL_SOURCE.pdf">00_ORIGINAL_SOURCE.pdf</a>). Automated structural checks complete; held unsigned pending independent human review.</p>
+  </footer>
 </body>
 </html>

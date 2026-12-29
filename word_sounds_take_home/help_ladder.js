@@ -52,6 +52,43 @@
     'manipulation',
   ]);
 
+  // Wave 3 (2026-12-26): Extended graduated decoding & orthographic mapping ladder
+  // (keeps LADDER_ACTIVITIES strictly at the 5 phonological awareness tasks for PA tests).
+  var DECODING_LADDER_ACTIVITIES = Object.freeze([
+    'decoding',
+    'mapping',
+    'missing_letter',
+    'orthography',
+    'word_families',
+    'word_chain',
+    'heart_words',
+  ]);
+  var DECODING_FULL_STEPS = Object.freeze(['again', 'chunk', 'cue', 'model']);
+  var DECODING_SHORT_STEPS = Object.freeze(['again', 'model']);
+
+  function supportsDecodingLadder(activityId) {
+    return DECODING_LADDER_ACTIVITIES.indexOf(String(activityId || '')) >= 0;
+  }
+
+  function decodingStepsFor(plan) {
+    var p = normalizePlan(plan);
+    if (!p || p.mode === 'check' || !p.afterMiss || p.ladder === 'none') return [];
+    return p.ladder === 'short' ? DECODING_SHORT_STEPS.slice() : DECODING_FULL_STEPS.slice();
+  }
+
+  function nextDecodingStep(plan, record) {
+    var p = normalizePlan(plan);
+    if (!p || p.mode === 'check' || !p.afterMiss) return null;
+    var rec = record && typeof record === 'object' ? record : {};
+    if (rec.correct === true || rec.done === true) return null;
+    var steps = decodingStepsFor(p);
+    var seen = Array.isArray(rec.stepsSeen) ? rec.stepsSeen : [];
+    for (var i = 0; i < steps.length; i++) {
+      if (seen.indexOf(steps[i]) < 0) return steps[i];
+    }
+    return null;
+  }
+
   var PRESETS = Object.freeze({
     practice: Object.freeze({ mode: 'practice', before: true, afterMiss: true, afterItem: true, ladder: 'full' }),
     dynamic: Object.freeze({ mode: 'dynamic', before: false, afterMiss: true, afterItem: true, ladder: 'full' }),
@@ -637,10 +674,16 @@
     STEP_STUDENT_LABELS: STEP_STUDENT_LABELS,
     LEVEL_TEACHER_LABELS: LEVEL_TEACHER_LABELS,
     LADDER_ACTIVITIES: LADDER_ACTIVITIES,
+    DECODING_LADDER_ACTIVITIES: DECODING_LADDER_ACTIVITIES,
+    DECODING_FULL_STEPS: DECODING_FULL_STEPS,
+    DECODING_SHORT_STEPS: DECODING_SHORT_STEPS,
     PRESETS: PRESETS,
     TEACH_BEATS: TEACH_BEATS,
     TRANSFER_NONWORDS: TRANSFER_NONWORDS,
     supportsLadder: supportsLadder,
+    supportsDecodingLadder: supportsDecodingLadder,
+    decodingStepsFor: decodingStepsFor,
+    nextDecodingStep: nextDecodingStep,
     normalizePlan: normalizePlan,
     shouldModelBefore: shouldModelBefore,
     stepsFor: stepsFor,

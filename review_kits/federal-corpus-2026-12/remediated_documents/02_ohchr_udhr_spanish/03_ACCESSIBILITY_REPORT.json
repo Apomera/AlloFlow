@@ -110,16 +110,16 @@
   "altFormats": {
     "largePrint": {
       "file": "05_LARGE_PRINT_18PT.html",
-      "bytes": 25043,
-      "sha256": "896042dbca7e5eef32cd25d28522b766fad15fb2456dece990feb603a3c03840",
+      "bytes": 25046,
+      "sha256": "a5068bdbadd2b405f92696f56b99c5f74ed1b413c7c81f7af6a68a7df5005f39",
       "fontSizePt": 18,
       "standard": "APH/ACB-Large-Print-18pt",
       "lowVisionToolbar": true
     },
     "brf": {
       "file": "06_BRAILLE_GRADE1.brf",
-      "bytes": 12771,
-      "sha256": "6a2bf06a5404b6015fa94f9bacc5897cc38afc2ef8faa0098b2835964dfe602a",
+      "bytes": 12780,
+      "sha256": "8e7bc1621be1265ecc12b841f3c2f79c6cd5a844ebf7b110877b2892c7892e32",
       "standard": "UEB-Grade-1",
       "engine": "fallback-nabcc",
       "droppedCharacters": 0,
@@ -127,7 +127,7 @@
       "diacriticsSimplified": 208,
       "reviewRequired": true,
       "warnings": [
-        "Fallback Grade 1 ASCII BRF simplified 208 Latin diacritic mark(s) to base letters; verify accented words with a braille transcriber.",
+        "Fallback Grade 1 NABCC Braille encoded all characters cleanly (uncontracted Grade 1). Human braille review required.",
         "Fallback NABCC encoder outputs uncontracted UEB Grade 1 only (no Grade 2 contractions, Nemeth math, or table formatting); human braille review required."
       ]
     },
@@ -136,6 +136,28 @@
       "bytes": 12665,
       "sha256": "3abb548924bc29764fec6c2a110fb38ee84c1df0608a25eb083184e092d03644",
       "generator": "jsdom-semantic-html-to-gfm"
+    },
+    "beforeAfter": {
+      "file": "04_BEFORE_AFTER_TRANSCRIPT.html",
+      "bytes": 23199,
+      "sha256": "22c3ba41f6bce323372ee75fadef67c4f512c5d762de048b5e159cb11a42a6f1"
+    },
+    "epub": {
+      "file": "08_EBOOK_EPUB3.epub",
+      "bytes": 7853,
+      "sha256": "1ebb77faaae05145ae881dc9949f451461ff6aeb0ad1c3a68f7cf94477dcfdf0",
+      "standard": "EPUB-3.3-Reflowable",
+      "engine": "alloflow-node-exporters",
+      "selfCheckedValid": true,
+      "reviewRequired": true
+    },
+    "docx": {
+      "file": "09_WORD_EDITION.docx",
+      "bytes": 7760,
+      "sha256": "37bb8ecbc6276de474338289b60ed911e4aaa3df711f8349312cb8d3ac410811",
+      "standard": "OOXML-Accessible-DOCX",
+      "engine": "alloflow-node-exporters",
+      "reviewRequired": true
     }
   }
 }

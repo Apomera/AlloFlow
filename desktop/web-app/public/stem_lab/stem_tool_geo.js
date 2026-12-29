@@ -82,7 +82,8 @@ window.StemLab = window.StemLab || {
       '[data-stem-tool-shell="geoQuiz"]:not([data-stem-theme="contrast"]) .geo-dist-label.leaflet-tooltip-right::before { border-right-color: rgba(15,23,42,0.92); }',
       '.theme-contrast [data-stem-tool-shell="geoQuiz"] .geo-beacon-halo { animation: none !important; opacity: 0.85 !important; }',
       '.theme-contrast [data-stem-tool-shell="geoQuiz"] .geo-map-frame { box-shadow: none !important; border-color: #ffff00 !important; }',
-      '@media (prefers-reduced-motion: reduce) { [data-stem-tool-shell="geoQuiz"] .geo-beacon-halo { animation: none !important; } }'
+      '@media (prefers-reduced-motion: reduce) { [data-stem-tool-shell="geoQuiz"] .geo-beacon-halo { animation: none !important; } }',
+      '@media print { :is([data-stem-tool-shell="geoQuiz"],[data-stem-tool-shell="geometryProver"]) :is(button,[role="tablist"],input[type="range"]) { display: none !important; } :is([data-stem-tool-shell="geoQuiz"],[data-stem-tool-shell="geometryProver"]), :is([data-stem-tool-shell="geoQuiz"],[data-stem-tool-shell="geometryProver"]) * { background: #fff !important; background-image: none !important; color: #000 !important; box-shadow: none !important; } :is([data-stem-tool-shell="geoQuiz"],[data-stem-tool-shell="geometryProver"]) :is(canvas,svg,table) { break-inside: avoid; max-width: 100%; } }'
     ].join('\n');
     document.head.appendChild(st);
   })();
@@ -3050,10 +3051,70 @@ window.StemLab = window.StemLab || {
             var pt = gaSamples[next];
             if (pt) setGaDesc('Stepped to ' + pt.label + ': (' + pt.x.toFixed(2) + ', ' + pt.y.toFixed(2) + ')');
           }
-        }, 'Step Points (Arrows)')
+        }, 'Step Points (Arrows)'),
+        h('button', {
+          type: 'button', 'data-geo-export-csv': 'true', style: btnStyle(false),
+          onClick: function () {
+            try {
+              var csv = geoGreatCircleTableToCsv(geoComputeGreatCircleTable());
+              var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+              var url = URL.createObjectURL(blob);
+              var a = document.createElement('a');
+              a.href = url;
+              a.download = 'geospatial-mercator-great-circle.csv';
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+            } catch (_) {}
+          }
+        }, '📊 Export Geospatial CSV'),
+        h('button', {
+          type: 'button', 'data-geo-print': 'true', style: btnStyle(false),
+          onClick: function () { if (typeof window !== 'undefined' && typeof window.print === 'function') window.print(); }
+        }, '🖨️ Print worksheet')
       ),
       gaDesc ? h('p', { 'data-geo-ga-description': 'true', role: 'status', 'aria-live': 'polite', style: { margin: '8px 0 0', fontSize: 12, color: pal.ink } }, gaDesc) : null
     );
+  }
+
+  function _geoCsvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function geoComputeGreatCircleTable(routes) {
+    var list = Array.isArray(routes) && routes.length ? routes : [
+      { from: 'New York', lat1: 40.71, lng1: -74.01, to: 'London', lat2: 51.51, lng2: -0.13 },
+      { from: 'Tokyo', lat1: 35.68, lng1: 139.69, to: 'San Francisco', lat2: 37.77, lng2: -122.42 },
+      { from: 'Cairo', lat1: 30.04, lng1: 31.24, to: 'Cape Town', lat2: -33.92, lng2: 18.42 },
+      { from: 'Reykjavik', lat1: 64.15, lng1: -21.94, to: 'Quito', lat2: -0.18, lng2: -78.47 }
+    ];
+    return list.map(function (rt) {
+      var km = Math.round(GEO_ENGINE.haversineKm(rt.lat1, rt.lng1, rt.lat2, rt.lng2));
+      var miles = Math.round(km * 0.621371);
+      var flightHours = Math.round((km / 880) * 10) / 10;
+      var mercFrom = Math.round(GEO_ENGINE.mercatorAreaScale(rt.lat1) * 100) / 100;
+      var mercTo = Math.round(GEO_ENGINE.mercatorAreaScale(rt.lat2) * 100) / 100;
+      return {
+        route: rt.from + ' → ' + rt.to,
+        distanceKm: km,
+        distanceMiles: miles,
+        estFlightHours: flightHours,
+        mercatorScaleFrom: mercFrom,
+        mercatorScaleTo: mercTo
+      };
+    });
+  }
+
+  function geoGreatCircleTableToCsv(rows) {
+    var data = Array.isArray(rows) ? rows : geoComputeGreatCircleTable();
+    var lines = [['Route', 'Great-Circle Distance (km)', 'Distance (mi)', 'Est. Jet Flight (h @ 880 km/h)', 'Mercator Area Scale (Origin)', 'Mercator Area Scale (Dest)'].map(_geoCsvCell).join(',')];
+    data.forEach(function (r) {
+      lines.push([r.route, r.distanceKm, r.distanceMiles, r.estFlightHours, r.mercatorScaleFrom + 'x', r.mercatorScaleTo + 'x'].map(_geoCsvCell).join(','));
+    });
+    return lines.join('\r\n');
   }
 
   var _GEO_PURE_EXPORT = Object.freeze({
@@ -3088,7 +3149,9 @@ window.StemLab = window.StemLab || {
     analyzeAffineTransform2D: GEO_ENGINE.analyzeAffineTransform2D,
     classifyConicSection: GEO_ENGINE.classifyConicSection,
     GeoAffineDeterminantCanvas: GeoAffineDeterminantCanvas,
-    AFFINE_PRESETS: GEO_AFFINE_PRESETS
+    AFFINE_PRESETS: GEO_AFFINE_PRESETS,
+    computeGreatCircleTable: geoComputeGreatCircleTable,
+    greatCircleTableToCsv: geoGreatCircleTableToCsv
   });
 
   if (typeof window !== 'undefined') {
@@ -3182,6 +3245,9 @@ function safeGeoBeep(kind) {
 }
 function speakGeo(text) {
   if (!text || isGeoMuted()) return;
+  if (typeof window !== 'undefined' && window.StemListen && typeof window.StemListen.speak === 'function') {
+    try { window.StemListen.speak(String(text)); return; } catch (e) {}
+  }
   if (typeof callTTS === 'function') {
     try { callTTS(String(text), undefined, undefined, { force: true }); } catch (e) {}
   }

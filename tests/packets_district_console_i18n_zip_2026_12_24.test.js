@@ -218,7 +218,7 @@ describe('District Console 7-Language RTL Caregiver Notes & Conference Pack ZIP'
     expect(st.needsTeacherAlerts[0].step).toBe(14);
     expect(board.schoolBoard.stepDistribution[14]).toBe(1);
     expect(clsDash.skillGroups).toHaveLength(1);
-    expect(clsDash.skillGroups[0].diStudioHref).toContain('packets-comprehension-teach.html');
+    expect(clsDash.skillGroups[0].diStudioHref).toContain('packets-comprehension.html');
     expect(clsDash.skillGroups[0].oralCheckHref).toBe('packets-literacy-cbm.html');
     expect(clsDash.skillGroups[0].l1Notes).toEqual(['Spanish cognate bridge: evidencia / claim support.']);
   });
@@ -373,7 +373,7 @@ describe('District Console Full Class Mailbox Bridge & Honest Mailbox Lite Guard
     expect(groupCard.textContent).toContain('L1 Phonological Transfer Note');
     expect(groupCard.textContent).toContain('Spanish transfer');
     const diLink = groupCard.querySelector('a.dc-btn-primary');
-    expect(diLink.getAttribute('href')).toContain('packets-grammar-teach.html');
+    expect(diLink.getAttribute('href')).toContain('packets-sentence-teach.html');
 
     // Status message & zero token persistence
     expect(d.getElementById('dc-connect-status').textContent).toContain('2 Drive submissions');
@@ -389,8 +389,8 @@ describe('District Console Full Class Mailbox Bridge & Honest Mailbox Lite Guard
     expect(snapText).not.toContain(adminToken);
     expect(snapText).not.toContain(endpoint);
     const snapJson = JSON.parse(snapText);
-    expect(snapJson.kind).toBe('alloflow-packet-results-bundle');
-    expect(snapJson.sessions).toHaveLength(2);
+    expect(snapJson.kind).toBe('alloflow-district-snapshot/1');
+    expect(snapJson.rawSessions).toHaveLength(2);
 
     // Conference Pack ZIP works seamlessly on pulled Class Mailbox data
     d.getElementById('dc-note-lang').value = 'es';
@@ -695,7 +695,12 @@ describe('District Console Full Class Mailbox Bridge & Honest Mailbox Lite Guard
     expect(getCalls[0].headers.Authorization).toBeUndefined();
     expect(d.getElementById('pw-step-select').value).toBe('5');
 
-    // Visibility-hidden flush uses GAS CORS-safe text/plain POST with zero Authorization header
+    // Complete one practice item so the session has real work (clicking through branch phases if needed), then visibility-hidden flush uses GAS text/plain POST
+    for (let k = 0; k < 3; k += 1) {
+      const ch = d.querySelector('#pw-stage-host [data-pw-choice]');
+      if (!ch) break;
+      ch.click();
+    }
     Object.defineProperty(d, 'visibilityState', { value: 'hidden', configurable: true });
     d.dispatchEvent(new w.Event('visibilitychange'));
     await new Promise((r) => setTimeout(r, 30));
@@ -959,7 +964,7 @@ describe('District Console Full Class Mailbox Bridge & Honest Mailbox Lite Guard
     goalBtn.click();
     const updatedRow = d.querySelector('#dc-student-tbody tr[data-student-row="RiverFox4"]');
     expect(updatedRow.textContent).toContain('48 / 15 min');
-    expect(d.getElementById('dc-drawer-overrides').textContent).toContain('Waiting for Chromebook sync');
+    expect(d.getElementById('dc-drawer-overrides').textContent).toContain('Applied locally');
   });
 
   it('downloads 1-Page Building MTSS Executive Brief (.html) with inline SVG step chart and copies Principal Huddle Summary', async () => {
@@ -1039,7 +1044,12 @@ describe('District Console Full Class Mailbox Bridge & Honest Mailbox Lite Guard
     d.dispatchEvent(new w.Event('DOMContentLoaded', { bubbles: true }));
     await new Promise((r) => setTimeout(r, 25));
 
-    // Queue a session via visibilitychange hidden (remains queued because GAS returned HTML!)
+    // Complete one practice item and queue a session via visibilitychange hidden (remains queued because GAS returned HTML!)
+    for (let k = 0; k < 3; k += 1) {
+      const ch = d.querySelector('#pw-stage-host [data-pw-choice]');
+      if (!ch) break;
+      ch.click();
+    }
     Object.defineProperty(d, 'visibilityState', { value: 'hidden', configurable: true });
     d.dispatchEvent(new w.Event('visibilitychange'));
     await new Promise((r) => setTimeout(r, 25));

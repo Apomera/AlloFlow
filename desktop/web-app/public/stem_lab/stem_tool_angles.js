@@ -76,7 +76,8 @@ window.StemLab = window.StemLab || {
       '[data-angles-root][data-angles-theme="dark"] .bg-white,[data-angles-root][data-angles-theme="dark"] .bg-slate-50,[data-angles-root][data-angles-theme="dark"] .bg-purple-50,[data-angles-root][data-angles-theme="dark"] .bg-violet-50,[data-angles-root][data-angles-theme="dark"] .ang-bench-bar{background-color:#1e293b!important;background-image:none!important;border-color:#334155!important;color:#e2e8f0!important}',
       '[data-angles-root][data-angles-theme="dark"] .text-slate-600,[data-angles-root][data-angles-theme="dark"] .text-slate-700,[data-angles-root][data-angles-theme="dark"] .text-slate-800,[data-angles-root][data-angles-theme="dark"] .text-purple-700,[data-angles-root][data-angles-theme="dark"] .text-purple-800,[data-angles-root][data-angles-theme="dark"] .text-purple-900{color:#e2e8f0!important}',
       '[data-angles-root][data-angles-theme="dark"] .ang-bench-chip{background:#0f172a;color:#e2e8f0;border-color:#6366f1}',
-      '[data-angles-root][data-angles-theme="dark"] .ang-bench-chip[aria-pressed="true"]{background:#6d28d9;color:#ffffff;border-color:#a78bfa}'
+      '[data-angles-root][data-angles-theme="dark"] .ang-bench-chip[aria-pressed="true"]{background:#6d28d9;color:#ffffff;border-color:#a78bfa}',
+      '@media print{[data-angles-root] :is(button,[role="tablist"],input[type="range"]){display:none!important}[data-angles-root],[data-angles-root] *{background:#fff!important;background-image:none!important;color:#000!important;box-shadow:none!important}[data-angles-root] :is(canvas,svg,table){break-inside:avoid;max-width:100%}}'
     ].join('');
     document.head.appendChild(st);
   })();
@@ -1637,9 +1638,37 @@ window.StemLab = window.StemLab || {
       triangles: triangles
     };
   }
+  function _angCsvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function polygonSweepTableToCsv(maxSides, label) {
+    var hi = Math.max(3, Math.min(24, Math.round(Number(maxSides) || 12)));
+    var title = String(label || ('Polygon Angle Sums (n = 3..' + hi + ')'));
+    var lines = [['Study', 'Sides (n)', 'Triangles (n-2)', 'Diagonals', 'Interior Sum (deg)', 'Regular Interior (deg)', 'Regular Exterior (deg)', 'Exterior Sum (deg)'].map(_angCsvCell).join(',')];
+    for (var n = 3; n <= hi; n++) {
+      var p = computePolygonAngleSum(n);
+      lines.push([title, p.sides, p.triangleCount, p.totalDiagonals, p.interiorSumDeg, p.regularInteriorDeg, p.regularExteriorDeg, p.exteriorSumDeg].map(_angCsvCell).join(','));
+    }
+    return lines.join('\r\n') + '\r\n';
+  }
+  function transversalAnglesToCsv(acuteDeg, label) {
+    var tr = computeTransversalAngles(acuteDeg);
+    var title = String(label || ('Transversal theta = ' + tr.acuteDeg + ' deg'));
+    var lines = [['Study', 'Angle ID', 'Measure (deg)', 'Classification'].map(_angCsvCell).join(',')];
+    for (var k = 1; k <= 8; k++) {
+      var deg = tr.angles[k];
+      var cls = deg === 90 ? 'Right' : (deg < 90 ? 'Acute' : 'Obtuse');
+      lines.push([title, 'Angle ' + k, deg, cls].map(_angCsvCell).join(','));
+    }
+    return lines.join('\r\n') + '\r\n';
+  }
   window.__alloAnglesPure = Object.freeze({
     computeTransversalAngles: computeTransversalAngles,
-    computePolygonAngleSum: computePolygonAngleSum
+    computePolygonAngleSum: computePolygonAngleSum,
+    polygonSweepTableToCsv: polygonSweepTableToCsv,
+    transversalAnglesToCsv: transversalAnglesToCsv
   });
 
   // ── Wave 8 Safe ResizeObserver + Clamped DPR Wrapper for 3D StudyStage ──
@@ -1922,7 +1951,22 @@ window.StemLab = window.StemLab || {
             h('button', { type: 'button', 'data-angles-pair-mode': 'alternateInterior', 'aria-pressed': pairMode === 'alternateInterior' ? 'true' : 'false', onClick: function() { setPairMode('alternateInterior'); }, style: btnStyle }, t('stem.angles.rel_alt_interior', 'alternate interior')),
             h('button', { type: 'button', 'data-angles-pair-mode': 'consecutiveInterior', 'aria-pressed': pairMode === 'consecutiveInterior' ? 'true' : 'false', onClick: function() { setPairMode('consecutiveInterior'); }, style: btnStyle }, t('stem.angles.rel_co_interior', 'co-interior') + ' (180°)'),
             h('button', { type: 'button', 'data-angles-poly-dec': 'true', onClick: function() { setPolySides(Math.max(3, polySides - 1)); }, style: btnStyle }, 'n − 1'),
-            h('button', { type: 'button', 'data-angles-poly-inc': 'true', onClick: function() { setPolySides(Math.min(12, polySides + 1)); }, style: btnStyle }, 'n + 1')
+            h('button', { type: 'button', 'data-angles-poly-inc': 'true', onClick: function() { setPolySides(Math.min(12, polySides + 1)); }, style: btnStyle }, 'n + 1'),
+            h('button', { type: 'button', 'data-angles-export-csv': 'true', onClick: function() {
+              try {
+                var csv = polygonSweepTableToCsv(Math.max(12, polySides));
+                var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+                var url = URL.createObjectURL(blob);
+                var a = document.createElement('a');
+                a.href = url;
+                a.download = 'angles-polygon-theorem-table.csv';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+              } catch (_) {}
+            }, style: btnStyle }, '📊 CSV'),
+            h('button', { type: 'button', 'data-angles-print': 'true', onClick: function() { if (typeof window !== 'undefined' && typeof window.print === 'function') window.print(); }, style: btnStyle }, '🖨️ Print')
           )
         ),
         h('div', { ref: wrapRef, style: { width: '100%', minWidth: 0 } },
@@ -2006,19 +2050,23 @@ window.StemLab = window.StemLab || {
         var lr = document.getElementById('allo-live-angles');
         if (lr) { lr.textContent = ''; setTimeout(function() { lr.textContent = msg; }, 40); }
       };
-      var hasTTS = typeof ctx.callTTS === 'function';
+      var hasStemListen = typeof window !== 'undefined' && !!(window.StemListen && typeof window.StemListen.speak === 'function');
+      var hasTTS = hasStemListen || typeof ctx.callTTS === 'function';
       var readAloud = function(text) {
         if (!text) return;
         if (isAnglesGlobalMuted()) {
           announce(t('stem.angles.tts_muted', 'Sound is muted. Unmute to hear text read aloud.'));
           return;
         }
+        if (typeof window !== 'undefined' && window.StemListen && typeof window.StemListen.speak === 'function' && !isAnglesGlobalMuted()) {
+          try { window.StemListen.speak(String(text)); return; } catch (e) { /* fall through */ }
+        }
         if (typeof ctx.callTTS === 'function' && !isAnglesGlobalMuted()) {
           try { ctx.callTTS(String(text), undefined, undefined, { force: true }); } catch (e) { /* ignore */ }
         }
       };
       var renderReadAloudBtn = function(text, ariaLabel, key) {
-        if (typeof ctx.callTTS !== 'function' || !text) return null;
+        if (!hasTTS || !text) return null;
         return h('button', {
           key: key || undefined,
           type: 'button',

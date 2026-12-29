@@ -3,10 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';">
 <title>USM 2020 Annual Security and Fire Safety Report (Clery Act)</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
-  html, body { max-width: 100%; overflow-x: clip; }
+  html, body { max-width: 100%;  }
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 60rem; padding: 2rem 1.25rem 3rem; line-height: 1.58; overflow-wrap: break-word; }
   a { color: #1e3a8a; text-underline-offset: 2px; }
   .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #fff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
@@ -34,10 +36,13 @@
     tr { page-break-inside: avoid; }
     th, td { padding: 4px 5px; }
   }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) { a:focus-visible { outline: 3px solid Highlight; } th, td { border: 1px solid CanvasText; } }
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 <header class="paper-header">
   <p class="kicker">University of Southern Maine · USM Public Safety · Jeanne Clery Act Compliance (2020) · AlloFlow Accessible Rebuild (Unsigned Draft)</p>
   <h1>USM 2020 Annual Security and Fire Safety Report (Clery Act)</h1>
@@ -73,7 +78,7 @@
 
   <section id="sec-contacts" aria-labelledby="h-contacts">
     <h2 id="h-contacts">3. Emergency Reporting and Campus Law Enforcement Contacts</h2>
-    <div class="table-wrap" role="region" tabindex="0" aria-label="USM Emergency, Law Enforcement, and Title IX Reporting Contacts">
+    <div class="table-wrap" tabindex="0">
       <table id="tab-contacts">
         <caption><strong>Table 1.</strong> USM Emergency, Law Enforcement, and Title IX Reporting Contacts.</caption>
         <thead>
@@ -94,7 +99,7 @@
   <section id="sec-gorham" aria-labelledby="h-gorham">
     <h2 id="h-gorham">4. Clery Act Crime Statistics: Gorham Campus (2018-2020)</h2>
     
-    <div class="table-wrap" role="region" tabindex="0" aria-label="Table 2. USM Gorham Campus Clery Act Crime Statistics (2018-2020).">
+    <div class="table-wrap" tabindex="0">
       <table id="tab-gorham">
         <caption><strong>Table 2. USM Gorham Campus Clery Act Crime Statistics (2018-2020).</strong></caption>
         <thead><tr><th scope="col">Offense</th><th scope="col">Years</th><th scope="col">On-Campus</th><th scope="col">Residence Halls</th><th scope="col">Non-Campus</th><th scope="col">Public Property</th></tr></thead>
@@ -127,7 +132,7 @@
   <section id="sec-portland" aria-labelledby="h-portland">
     <h2 id="h-portland">5. Clery Act Crime Statistics: Portland Campus (2018-2020)</h2>
     
-    <div class="table-wrap" role="region" tabindex="0" aria-label="Table 3. USM Portland Campus Clery Act Crime Statistics (2018-2020).">
+    <div class="table-wrap" tabindex="0">
       <table id="tab-portland">
         <caption><strong>Table 3. USM Portland Campus Clery Act Crime Statistics (2018-2020).</strong></caption>
         <thead><tr><th scope="col">Offense</th><th scope="col">Years</th><th scope="col">On-Campus</th><th scope="col">Non-Campus</th><th scope="col">Public Property</th></tr></thead>
@@ -160,7 +165,7 @@
   <section id="sec-lewiston" aria-labelledby="h-lewiston">
     <h2 id="h-lewiston">6. Clery Act Crime Statistics: Lewiston-Auburn Campus (2018-2020)</h2>
     
-    <div class="table-wrap" role="region" tabindex="0" aria-label="Table 4. USM Lewiston-Auburn Campus Clery Act Crime Statistics (2018-2020).">
+    <div class="table-wrap" tabindex="0">
       <table id="tab-lewiston">
         <caption><strong>Table 4. USM Lewiston-Auburn Campus Clery Act Crime Statistics (2018-2020).</strong></caption>
         <thead><tr><th scope="col">Offense</th><th scope="col">Years</th><th scope="col">On-Campus</th><th scope="col">Non-Campus</th><th scope="col">Public Property</th></tr></thead>
@@ -194,7 +199,7 @@
     <h2 id="h-fire">7. Annual Fire Safety Report and Residence Hall Fire Statistics</h2>
     <p>All USM residence halls are equipped with automatic fire detection, alarm systems monitored 24 hours a day by USM Public Safety, fire extinguishers, and sprinkler suppression systems. Mandatory supervised fire drills are conducted each semester. When an alarm sounds, all occupants must evacuate immediately via the nearest safe exit, assemble at designated outdoor muster points, and remain outside until cleared by fire officials or USM Public Safety. Prohibited items in residence halls include open flames, candles, incense, halogen lamps, space heaters, fireworks, and unauthorized cooking appliances.</p>
     
-    <div class="table-wrap" role="region" tabindex="0" aria-label="Table 5. USM On-Campus Residence Hall Fire Safety Statistics (2018-2020).">
+    <div class="table-wrap" tabindex="0">
       <table id="tab-fires">
         <caption><strong>Table 5. USM On-Campus Residence Hall Fire Safety Statistics (2018-2020).</strong></caption>
         <thead>

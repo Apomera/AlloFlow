@@ -3,10 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';">
 <title>USM School of Social Work Graduate Thesis Manual</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
-  html, body { max-width: 100%; overflow-x: hidden; }
+  html, body { max-width: 100%;  }
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 58rem; padding: 1.5rem 1rem 3rem; line-height: 1.6; overflow-wrap: break-word; word-wrap: break-word; }
   a { color: #1e3a8a; text-underline-offset: 2px; }
   .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #ffffff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
@@ -37,10 +39,13 @@
     table { font-size: 8pt; }
     tr { page-break-inside: avoid; }
   }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) { a:focus-visible { outline: 3px solid Highlight; } th, td { border: 1px solid CanvasText; } }
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 <header class="doc-header">
   <p class="kicker">University of Southern Maine · School of Social Work · AlloFlow Accessible Rebuild (Unsigned Draft)</p>
   <h1>USM School of Social Work Graduate Thesis Manual</h1>
@@ -79,7 +84,7 @@
     <p>If you answered yes to all of the questions above, the thesis option is probably a good fit for you. Consult with your faculty advisor to discuss your interest further.</p>
     <h3>What Is the Timeline for Completing a Thesis?</h3>
     <p>Deciding to pursue a thesis is best made <strong>before</strong> enrolling in SWO 605 Social Work Research II. Prior to enrolling in SWO 605, meet with your faculty advisor to explore how the thesis option aligns with your curriculum plan and meet with potential Thesis Committee faculty. SWO 695 Thesis I and SWO 696 Thesis II are designed to be completed across two consecutive semesters; when possible, enroll in SWO 695 concurrently with SWO 605.</p>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="Suggested MSW thesis completion timeline">
+    <div class="table-wrap" tabindex="0">
       <table>
         <caption>Table 1. Suggested Thesis Timeline</caption>
         <thead><tr><th scope="col">Semester</th><th scope="col">Key Activities</th></tr></thead>
@@ -119,7 +124,7 @@
     <h3>Evaluation Criteria, Approval Workflow, and Deadlines</h3>
     <p>The Thesis Committee assesses the proposal on: (1) potential scholarly contribution to the social work knowledge base; (2) alignment with social work values, ethics, and aims; (3) appropriateness of methods for the research question; (4) scope and methodological sophistication; (5) feasibility for timely completion; and (6) quality of written communication.</p>
     <p>Once satisfied, committee members sign the Thesis Proposal Form (Appendix B). The Chair submits the approved proposal and signed form to the Research Committee Chair for a second feasibility review, and then to the MSW Program Coordinator for final approval by the deadlines below:</p>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="Proposal submission deadlines for SWO 696 enrollment">
+    <div class="table-wrap" tabindex="0">
       <table>
         <caption>Table 2. SWO 696 Enrollment Proposal Submission Deadlines</caption>
         <thead><tr><th scope="col">Target SWO 696 Enrollment Semester</th><th scope="col">Proposal and Signed Appendix B Due Date</th></tr></thead>
@@ -170,7 +175,7 @@
       <li>Appendix (optional)</li>
     </ol>
     <h3>USM Graduate School Formatting Requirements</h3>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="USM Graduate School formatting and pagination requirements">
+    <div class="table-wrap" tabindex="0">
       <table>
         <caption>Table 3. USM Graduate School Physical and Pagination Specifications</caption>
         <thead><tr><th scope="col">Requirement</th><th scope="col">Specification</th></tr></thead>
@@ -220,7 +225,7 @@
   <section id="sec-appendices" aria-labelledby="h-sec-appendices">
     <h2 id="h-sec-appendices">9. Appendices A, B, and C: Thesis Forms Reference</h2>
     <p>The original PDF includes three signature forms (Pages 14 to 17). Their required fields and signers are listed below for screen-reader reference:</p>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="Summary of SSW Thesis Forms Appendices A, B, and C">
+    <div class="table-wrap" tabindex="0">
       <table>
         <caption>Table 4. SSW Thesis Forms Summary (Appendices A, B, and C)</caption>
         <thead><tr><th scope="col">Appendix / Form</th><th scope="col">Required Information Fields</th><th scope="col">Required Signatures and CC</th></tr></thead>

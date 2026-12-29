@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';">
 <title>USM Student Application for Involuntary Withdrawal</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
@@ -30,10 +32,13 @@
     table { page-break-inside: auto; }
     tr { page-break-inside: avoid; }
   }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) { a:focus-visible { outline: 3px solid Highlight; } th, td { border: 1px solid CanvasText; } }
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 <header class="paper-header">
   <p class="kicker">University of Southern Maine · Student Financial Services / Student Accounts Office · AlloFlow Accessible Rebuild (Unsigned Draft)</p>
   <h1>USM Student Application for Involuntary Withdrawal</h1>
@@ -58,7 +63,7 @@
 
   <section id="sec-app" aria-labelledby="h-app">
     <h2 id="h-app">2. Student Application Fields</h2>
-    <div class="table-wrap" role="region" tabindex="0" aria-label="Table 1. Required student identification and contact information fields.">
+    <div class="table-wrap" tabindex="0">
       <table id="tab-student-info">
         <caption><strong>Table 1.</strong> Required student identification and contact information fields.</caption>
         <thead>
@@ -82,7 +87,7 @@
       <li><strong>Last Date of Class Attendance:</strong> Required information.</li>
     </ol>
 
-    <div class="table-wrap" role="region" tabindex="0" aria-label="Table 2. Withdrawal scope and student signature block.">
+    <div class="table-wrap" tabindex="0">
       <table id="tab-sig">
         <caption><strong>Table 2.</strong> Withdrawal scope and student signature block.</caption>
         <thead>

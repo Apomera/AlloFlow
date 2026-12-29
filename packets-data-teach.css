@@ -1,0 +1,32 @@
+/* AlloFlow Packets: Data, Statistics & Probability Studio (lean overrides; shared base in packets-teach-studio.css) */
+.dt-stage-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; }
+.dt-stage-tools { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.dt-badge { display: inline-block; padding: 0.2rem 0.75rem; border-radius: 999px; border: 1.5px solid var(--accent, #124e45); font-weight: 700; font-size: 0.88rem; }
+.dt-badge-soft { background: var(--soft, #e8f3ef); }
+.dt-step-label { margin: 0.35rem 0; font-size: 1.25rem; }
+.dt-prompt { margin: 0.35rem auto 0.7rem; max-width: 44rem; font-size: 1.04rem; font-weight: 600; }
+.dt-expr-display { font-size: clamp(1.2rem, 3.2vw, 1.75rem); font-weight: 800; margin: 0.45rem auto 0.75rem; color: var(--ink, #172320); }
+.dt-visual-host { margin: 0.7rem auto; max-width: 100%; overflow-x: auto; }
+.dt-visual-svg { width: 100%; max-width: 560px; height: auto; display: block; margin: 0 auto; }
+.dt-summary-strip { margin: 0.45rem auto 0.65rem; max-width: 44rem; padding: 0.5rem 0.85rem; border-radius: 10px; border: 1.5px solid var(--line, #c6d6d0); background: var(--soft, #e8f3ef); font-size: 0.94rem; font-weight: 700; color: var(--ink, #172320); }
+.dt-cue-box { margin: 0.6rem auto; max-width: 44rem; font-size: 0.96rem; color: var(--muted, #3b524c); }
+.dt-ans-box { margin: 0.5rem auto 0.85rem; padding: 0.55rem 1rem; max-width: 38rem; border: 2px dashed var(--accent, #124e45); border-radius: 10px; background: var(--soft, #e8f3ef); font-weight: 800; font-size: 1.04rem; }
+.dt-ans-revealed { border-style: solid; background: #d1fae5; border-color: #047857; color: #065f46; }
+.dt-correction { margin: 0.75rem auto; padding: 0.85rem 1rem; max-width: 44rem; border: 2px solid #b45309; border-radius: 12px; background: #fffbeb; text-align: left; }
+.dt-diag-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0.5rem 0 0.75rem; }
+.dt-live-controls { justify-content: center; margin-top: 0.6rem; }
+.dt-live-controls .btn, .dt-diag-row .btn { min-height: 44px; }
+.dt-vocab-glossary { margin: 0.45rem auto; max-width: 44rem; padding: 0.5rem 0.8rem; border-radius: 10px; border: 1.5px solid var(--line, #c6d6d0); background: var(--soft, #e8f3ef); font-size: 0.92rem; }
+body.dt-board-mode .dt-hide-board, body.dt-board-mode header.top, body.dt-board-mode footer.foot { display: none; }
+body.dt-text-lg .dt-prompt, body.dt-text-lg .dt-cue-box, body.dt-text-lg .dt-summary-strip { font-size: 1.26rem; }
+body.dt-text-lg .dt-expr-display { font-size: 2.1rem; }
+
+@media (prefers-color-scheme: dark) {
+  .dt-ans-box, .dt-vocab-glossary, .dt-summary-strip { background: var(--soft, #1a2c28); color: var(--ink, #eaf4f0); }
+  .dt-ans-revealed { background: #14532d; color: #dcfce7; }
+  .dt-correction { background: #3b2a0f; color: #fef3c7; border-color: #f59e0b; }
+}
+@media (forced-colors: active) {
+  .dt-ans-box, .dt-correction, .dt-badge, .dt-summary-strip { border: 2px solid CanvasText; background: Canvas; color: CanvasText; }
+}
+@media print { .dt-stage-tools, .dt-live-controls { display: none; } }

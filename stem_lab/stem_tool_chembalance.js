@@ -2873,7 +2873,16 @@
         ctx2d.fillText(spec.equation + '   |   ' + hudStatus, 14, 19);
 
         if (!reduceMotion && typeof requestAnimationFrame === 'function') {
-          raf = requestAnimationFrame(stepAndDraw);
+          if (typeof document !== 'undefined' && document.hidden) {
+            raf = null;
+            document.addEventListener('visibilitychange', function () {
+              if (!document.hidden && !reduceMotion && canvasRef.current && canvasRef.current.isConnected && !raf) {
+                raf = requestAnimationFrame(stepAndDraw);
+              }
+            }, { once: true });
+          } else {
+            raf = requestAnimationFrame(stepAndDraw);
+          }
         }
       }
 

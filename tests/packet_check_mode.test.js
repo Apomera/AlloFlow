@@ -1294,7 +1294,8 @@ describe('source check: a check file cannot send anything either', () => {
     // Re-pinned 2026-11-22 (Waves 1-6) from 214500: preview-only nav capability, Reading Tools More-fold, 390px #lt-stop fix, Enter-to-start, parenthesized math operators (~217.2-221.3 KB).
     // Re-pinned 2026-11-22 (Show my teacher) from 225000: deskside conferencing fold on practice end screen + "To go over together" focus box on code-unlocked check reviews (~227.3-229.9 KB).
     // Raised 2026-12-10 from 235000 at the owner's request: check files now run to ~308 KB.
-    expect(Buffer.byteLength(html, 'utf8')).toBeLessThan(330000);
+    // Re-pinned 2026-12-26 from 330000 (~331.9 KB): Wave 2 Frayer preview/adaptive step-down and Wave 3 decoding help ladder in shared loader.
+    expect(Buffer.byteLength(html, 'utf8')).toBeLessThan(340000);
     expect(sealedOf(html)).toMatchObject({ audio: {}, images: {}, submit: null });
   });
 

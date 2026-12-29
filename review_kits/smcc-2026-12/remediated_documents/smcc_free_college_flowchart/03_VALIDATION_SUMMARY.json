@@ -1,0 +1,90 @@
+{
+  "schema": "alloflow.doc_validation.v1",
+  "id": "smcc_free_college_flowchart",
+  "title": "SMCC Free College Scholarship Flowchart (7/24)",
+  "profile": "PDF/UA-2",
+  "reportDate": "December 13, 2026",
+  "provenance": "backfilled_from_05_ACCESSIBILITY_CHECK_REPORT.html",
+  "rawSourceReport": "05_ACCESSIBILITY_CHECK_REPORT.html",
+  "before": {
+    "failedChecks": 2532,
+    "failedRules": 5,
+    "passedChecks": null,
+    "passedRules": null,
+    "compliant": null
+  },
+  "after": {
+    "failedChecks": 0,
+    "passedChecks": 25045,
+    "failedRules": 0,
+    "passedRules": null,
+    "compliant": null,
+    "axeViolations": 0
+  },
+  "axeCoreWcag22Aa": {
+    "violations": 0,
+    "passes": null,
+    "incomplete": null
+  },
+  "equalAccess": {
+    "failures": 0,
+    "reviewRules": 1,
+    "potential": 1,
+    "manual": 0,
+    "score": 98
+  },
+  "wordCoverage": {
+    "matched": 346,
+    "total": 346
+  },
+  "aiReviewStatus": "unknown",
+  "humanReviewed": false,
+  "humanReviewRequired": true,
+  "disclaimer": "Automated pre-screen generated on-device by AlloFlow MCP. Advisory only — does not certify legal WCAG, Section 508, EN 301 549, PDF/UA, or ADA Title II conformance. Human assistive-technology review is required.",
+  "altFormats": {
+    "largePrint": {
+      "file": "06_LARGE_PRINT_18PT.html",
+      "bytes": 457593,
+      "sha256": "a6d8bfc65251f9a33578fa063bfc6f0de792b3721b2e8859ccb05f7bc14ac025",
+      "fontSizePt": 18,
+      "standard": "APH/ACB-Large-Print-18pt",
+      "lowVisionToolbar": true
+    },
+    "beforeAfter": {
+      "file": "07_BEFORE_AFTER_TRANSCRIPT.html",
+      "bytes": 17619,
+      "sha256": "e6e95addb5965c1e6690055fee01c70268286d70d4387b38fe9b6150dbf180ee"
+    },
+    "brf": {
+      "file": "08_BRAILLE_GRADE1.brf",
+      "bytes": 5854,
+      "sha256": "0915da971487bcfb0c3c3fc4fb102d72aa5d12d7b6e45beb049aba3f5fcc024d",
+      "standard": "UEB-Grade-1",
+      "engine": "fallback-nabcc",
+      "reviewRequired": true
+    },
+    "markdown": {
+      "file": "09_MARKDOWN.md",
+      "bytes": 4621,
+      "sha256": "a83a2633fd16c722bfc33f227d9a3dbf7bb61daf121a864bb9e86092eac9b499",
+      "generator": "jsdom-semantic-html-to-gfm"
+    },
+    "epub": {
+      "file": "10_EBOOK_EPUB3.epub",
+      "bytes": 334441,
+      "sha256": "db4b674bd79c14437665afa75ce8968aeab13c5a56dec1306d0f51fbc8ebfdbe",
+      "standard": "EPUB-3.3-Reflowable",
+      "engine": "alloflow-node-exporters",
+      "selfCheckedValid": true,
+      "reviewRequired": true
+    },
+    "docx": {
+      "file": "11_WORD_EDITION.docx",
+      "bytes": 333821,
+      "sha256": "4f9d7130625e5b29e23d8f4038dbacd2744573205eb67ef0b0b05a42fee409fa",
+      "standard": "OOXML-Accessible-DOCX",
+      "engine": "alloflow-node-exporters",
+      "reviewRequired": true
+    }
+  }
+}

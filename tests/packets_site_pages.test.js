@@ -370,7 +370,9 @@ describe('the pages as files', () => {
       // 2026-12-25: Grades 6-12 3-Strand Informal Math Placement Check added to #more-math and .student-door.
       'packets-math-placement.html',
       // 2026-12-25 Wave 4: Grades 6-12 Secondary Math Practice Maker added to #more-math.
-      'packets-math-secondary.html'].sort());
+      'packets-math-secondary.html',
+      // 2026-12-28: Standalone zero-AI Accessible Typing Practice pathway.
+      'packets-typing.html', 'packets-typing.html#zen=1'].sort());
     expect(pairs(doc, 'a[href="packets-it.html"]').map((pair, i) => [pair[0], !!doc.querySelectorAll('a[href="packets-it.html"]')[i].closest('#check')])).toEqual([['Guide for school IT', true], ['Guide for school IT', false]]);
     // Results: one box. The QR page is a link inside it, said in plain words.
     const results = doc.querySelector('.door-results');
@@ -547,10 +549,11 @@ describe('the pages as files', () => {
     // 2026-12-11: the initial scripts total 5.84 MB.
     // 2026-12-12: the initial scripts total ~6.31 MB after DI flow upgrades and direct Sound Teaching Sequences studio.
     // 2026-12-13: the initial scripts total ~6.63 MB after Wave 26-56 DI flow, handoff & live-studio bridges.
-    expect(read('packets-make.html')).toContain('Getting the word lists, about 6.6 MB.');
-    expect(Math.abs(megabytes - 6.6)).toBeLessThan(0.2);
+    // 2026-12-26: the initial scripts total ~6.90 MB after Waves 2-5 deep vocabulary, Heart Words/Word Chaining, and Read-Along prosody check adapters in the shared loader.
+    expect(read('packets-make.html')).toContain('Getting the word lists, about 6.9 MB.');
+    expect(Math.abs(megabytes - 6.9)).toBeLessThan(0.2);
     expect(megabytes).toBeGreaterThan(4.0);
-    expect(megabytes).toBeLessThan(6.9);
+    expect(megabytes).toBeLessThan(7.2);
   });
 
   it('the maker says exactly what the server can see, now that some sound files depend on the words', () => {
@@ -579,12 +582,17 @@ describe('the pages as files', () => {
     // thing ever added to a request is the question "has this file changed?" for a copy already saved.
     const source = read('packets-make.js');
     expect(source.match(/window\.fetch\([^;\n]*/g)).toEqual(['window.fetch(file.url)', "window.fetch(file.url, { headers: tag ? { 'If-None-Match': tag } : { 'If-Modified-Since': dated } }).then(function (reply) {", 'window.fetch(shard.url).then(function (reply) {']);
-    // Local #fragment handoffs never leave the browser (RFC 3986 §3.5), so exclude that single link line while still blocking POST/query strings everywhere.
-    const sourceWithoutHashHandoff = source.replace(
+    // Local #fragment handoffs never leave the browser (RFC 3986 §3.5), so exclude those two link lines while still blocking POST/query strings everywhere.
+    const sourceWithoutStoryTrail = source.replace(
       /link\.href = 'packets-story-trail\.html#subject=phonics&title=' \+ encodeURIComponent\(String\(titleStr\)\.slice\(0, 64\)\) \+ '&words=' \+ encodeURIComponent\(words\.join\(','\)\);/,
       ''
     );
-    expect(sourceWithoutHashHandoff).not.toBe(source);
+    expect(sourceWithoutStoryTrail).not.toBe(source);
+    const sourceWithoutHashHandoff = sourceWithoutStoryTrail.replace(
+      /tpLink\.setAttribute\('href', 'packets-typing\.html#custom=' \+ encodeURIComponent\(tpJoined\) \+ '&customLabel=' \+ encodeURIComponent\(tpLabel\) \+ '&zen=1'\);/,
+      ''
+    );
+    expect(sourceWithoutHashHandoff).not.toBe(sourceWithoutStoryTrail);
     expect(sourceWithoutHashHandoff).not.toMatch(/method\s*:|body\s*:|FormData|URLSearchParams|encodeURIComponent|\.search\b|[?&]\w+=/);
     // A store file's address is the store's folder plus a name the index gives, and only a plain file name is taken.
     expect(source).toContain("var WORD_STORE_INDEX = 'word_audio_shards/index.json';");
@@ -2705,7 +2713,7 @@ describe('the maker: quick make, the word count, Pick different words and More o
     expect([...places].sort((a, b) => a - b)).toEqual(places);
     // Start the paper path with both print actions. The shared script moves the links to their respective routes.
     expect(doc.querySelector('#paper > h3').textContent).toBe('Print materials');
-    expect([...doc.querySelectorAll('#paper > .paper-row > *')].map((node) => node.id)).toEqual(['print-worksheet', 'print-cards', 'open-present-export', 'open-symbol-runner']);
+    expect([...doc.querySelectorAll('#paper > .paper-row > *')].map((node) => node.id)).toEqual(['print-worksheet', 'print-cards', 'open-present-export', 'open-symbol-runner', 'open-typing-practice']);
     const paperMore = doc.querySelector('#paper > details#paper-more.more');
     expect(paperMore.hasAttribute('open')).toBe(false);
     expect(paperMore.querySelector('summary .more-name').textContent).toBe('More to print and download');

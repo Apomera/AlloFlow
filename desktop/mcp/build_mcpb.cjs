@@ -292,7 +292,7 @@ function buildManifest() {
       model_backend: {
         type: 'string',
         title: 'Optional AI model backend',
-        description: 'Leave blank for keyless client-model / Gemini mode, or set to vertex_express, openai_compat, ollama, or bedrock when using an institutional or local model backend.',
+        description: 'Leave blank for keyless client-model / Gemini mode, or set to claude, openai, ollama, lmstudio, localai, or custom when using an institutional or local model backend.',
         required: false,
       },
       java_bin: {
@@ -391,27 +391,36 @@ function writeSha256Sums(bundlePath) {
   return { path: sums, sha256: digest };
 }
 
-function assertServerFilesClosure(serverFiles = SERVER_FILES, mcpDir = MCP_DIR, extraServerFiles = DEV_TOOLS_SERVER_FILES) {
-  const included = new Set([...serverFiles, ...(Array.isArray(extraServerFiles) ? extraServerFiles : [])]);
+function assertServerFilesClosure(
+  serverFiles = SERVER_FILES,
+  mcpDir = MCP_DIR,
+  extraServerFiles = DEV_TOOLS_SERVER_FILES,
+  devToolsDir = path.join(REPO_ROOT, 'dev-tools'),
+) {
+  const extraList = Array.isArray(extraServerFiles) ? extraServerFiles : [];
+  const included = new Set([...serverFiles, ...extraList]);
   const missing = [];
-  for (const file of serverFiles) {
-    if (!file.endsWith('.cjs')) continue;
-    const full = path.join(mcpDir, file);
-    if (!fs.existsSync(full)) continue;
+  const checkFile = (file, baseDir, labelPrefix) => {
+    if (!file.endsWith('.cjs')) return;
+    const full = path.join(baseDir, file);
+    if (!fs.existsSync(full)) return;
     const src = fs.readFileSync(full, 'utf8');
     const localDeps = [];
     for (const m of src.matchAll(/require\(\s*['"]\.\/([^'"]+)['"]\s*\)/g)) localDeps.push(m[1]);
     for (const m of src.matchAll(/require\(\s*path\.join\(\s*__dirname\s*,\s*['"]([^'"]+)['"]\s*\)\s*\)/g)) localDeps.push(m[1]);
+    for (const m of src.matchAll(/requireMcpModule\(\s*['"]([^'"]+)['"]\s*\)/g)) localDeps.push(m[1]);
     for (const rawDep of localDeps) {
       const dep = (rawDep.endsWith('.cjs') || rawDep.endsWith('.js') || rawDep.endsWith('.json')) ? rawDep : (rawDep + '.cjs');
       if (dep.startsWith('vendor/') || dep.startsWith('runtime/') || dep.includes('/')) continue;
-      if (!included.has(dep)) missing.push(file + ' -> ' + dep);
+      if (!included.has(dep)) missing.push(labelPrefix + file + ' -> ' + dep);
     }
-  }
+  };
+  for (const file of serverFiles) checkFile(file, mcpDir, '');
+  for (const file of extraList) checkFile(file, devToolsDir, 'dev-tools/');
   if (missing.length) {
     throw new Error('SERVER_FILES is missing locally required server module(s): ' + missing.join(', '));
   }
-  return { checked: serverFiles.length };
+  return { checked: serverFiles.length, checkedDevTools: extraList.length };
 }
 
 function stageBundle(stagingDir, options = {}) {

@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';">
   <title>USM Portland Campus Map (Accessible Directory Edition) | University of Southern Maine</title>
   <style>
     :root {
@@ -18,7 +20,7 @@
       margin: 0;
       padding: 0;
       max-width: 100%;
-      overflow-x: hidden;
+      
       font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
       font-size: 15.5px;
       line-height: 1.55;
@@ -128,10 +130,13 @@
       .table-wrap { overflow: visible; border: none; }
       .skip-link { display: none; }
     }
-  </style>
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) { a:focus-visible { outline: 3px solid Highlight; } th, td { border: 1px solid CanvasText; } }
+</style>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
   <header>
     <div class="header-inner">
       <p class="eyebrow">University of Southern Maine | Campus Maps &amp; Wayfinding</p>
@@ -164,7 +169,7 @@
       <h2 id="pmap-dir">Portland Campus Building and Office Directory</h2>
       <h3>Bedford Street</h3>
       
-      <div class="table-wrap" role="region" tabindex="0" aria-label="Bedford Street building directory">
+      <div class="table-wrap" tabindex="0">
         <table>
           <caption>USM Portland Campus Buildings and Offices on Bedford Street</caption>
           <thead><tr><th scope="col">Address &amp; Building</th><th scope="col">Offices, Departments, and Services</th></tr></thead>
@@ -189,7 +194,7 @@
 
       <h3>Deering Avenue, Durham Street, and Exeter Street</h3>
       
-      <div class="table-wrap" role="region" tabindex="0" aria-label="Deering Avenue, Durham Street, and Exeter Street building directory">
+      <div class="table-wrap" tabindex="0">
         <table>
           <caption>USM Portland Campus Buildings on Deering Avenue, Durham Street, and Exeter Street</caption>
           <thead><tr><th scope="col">Address &amp; Building</th><th scope="col">Offices, Departments, and Services</th></tr></thead>
@@ -210,7 +215,7 @@
 
       <h3>Falmouth Street and Forest Avenue</h3>
       
-      <div class="table-wrap" role="region" tabindex="0" aria-label="Falmouth Street and Forest Avenue building directory">
+      <div class="table-wrap" tabindex="0">
         <table>
           <caption>USM Portland Campus Buildings on Falmouth Street and Forest Avenue</caption>
           <thead><tr><th scope="col">Address &amp; Building</th><th scope="col">Offices, Departments, and Services</th></tr></thead>

@@ -126,6 +126,7 @@
       "diacriticsSimplified": 0,
       "reviewRequired": true,
       "warnings": [
+        "Fallback Grade 1 NABCC Braille encoded all characters cleanly (uncontracted Grade 1). Human braille review required.",
         "Fallback NABCC encoder outputs uncontracted UEB Grade 1 only (no Grade 2 contractions, Nemeth math, or table formatting); human braille review required."
       ]
     },
@@ -134,6 +135,28 @@
       "bytes": 11130,
       "sha256": "c4fed542fe04795d3c18a528f429397c82f399530672c0f4172ee5931c66f12b",
       "generator": "jsdom-semantic-html-to-gfm"
+    },
+    "beforeAfter": {
+      "file": "04_BEFORE_AFTER_TRANSCRIPT.html",
+      "bytes": 22520,
+      "sha256": "a3b17a79fde002a353da4a15d35bbaaeed25a5c9e1f8dc0094e6095dbf71868c"
+    },
+    "epub": {
+      "file": "08_EBOOK_EPUB3.epub",
+      "bytes": 7266,
+      "sha256": "7f6bacf26f702a3d6be7ac1e0847e644ad4ca106549a1c7fbbd8cfe45af4cc4d",
+      "standard": "EPUB-3.3-Reflowable",
+      "engine": "alloflow-node-exporters",
+      "selfCheckedValid": true,
+      "reviewRequired": true
+    },
+    "docx": {
+      "file": "09_WORD_EDITION.docx",
+      "bytes": 7223,
+      "sha256": "b376d7223302b4619e9515c0935fac68cc9dde67e4a272c414f0ea1f9d420c94",
+      "standard": "OOXML-Accessible-DOCX",
+      "engine": "alloflow-node-exporters",
+      "reviewRequired": true
     }
   }
 }

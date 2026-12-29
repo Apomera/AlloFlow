@@ -1014,9 +1014,13 @@ function createDocumentToolHandlers(deps) {
         if (!Array.isArray(args.file_paths) || args.file_paths.length < 1 || args.file_paths.length > 50) {
           throw invalidParams('arguments.file_paths must be an array of 1 to 50 PDF paths.');
         }
-        const chunkSize = args.chunk_size === undefined
-          ? 25
-          : optionalBoundedNumber(args.chunk_size, 'arguments.chunk_size', 1, 50, { integer: true });
+        let chunkSize = 25;
+        if (args.chunk_size !== undefined) {
+          if (typeof args.chunk_size !== 'number' || !Number.isInteger(args.chunk_size) || args.chunk_size < 1 || args.chunk_size > 50) {
+            throw invalidParams('arguments.chunk_size must be an integer between 1 and 50');
+          }
+          chunkSize = args.chunk_size;
+        }
         const validatedPaths = args.file_paths.map((fp, idx) => {
           try {
             return requirePdfPath({ file_path: fp });

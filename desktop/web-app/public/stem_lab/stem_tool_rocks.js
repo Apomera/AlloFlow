@@ -1118,7 +1118,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
   // floor for normal text. Removed; the Tailwind utility already clears AA
   // comfortably on its own. (Kept literal-free so the contrast test can assert
   // the override is gone by string match.)
-  if (typeof document !== 'undefined' && document.head && !document.getElementById('rock-a11y')) { var _s = document.createElement('style'); _s.id = 'rock-a11y'; _s.textContent = '@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }'; document.head.appendChild(_s); }
+  if (typeof document !== 'undefined' && document.head && !document.getElementById('rock-a11y')) { var _s = document.createElement('style'); _s.id = 'rock-a11y'; _s.textContent = '@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } } @media print { [data-stem-tool-shell="rocks"] :is(button, [role="tablist"], input[type="range"]), [data-stem-tool-shell="rockCycle"] :is(button, [role="tablist"], input[type="range"]) { display: none !important; } [data-stem-tool-shell="rocks"], [data-stem-tool-shell="rocks"] *, [data-stem-tool-shell="rockCycle"], [data-stem-tool-shell="rockCycle"] * { background: #fff !important; background-image: none !important; color: #000 !important; box-shadow: none !important; } [data-stem-tool-shell="rocks"] :is(canvas, svg, table), [data-stem-tool-shell="rockCycle"] :is(canvas, svg, table) { break-inside: avoid; max-width: 100%; } }'; document.head.appendChild(_s); }
 
   // WCAG 4.1.3: Status live region for dynamic content announcements
   (function() {
@@ -9343,10 +9343,19 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       if (reduced) { setProgressPct(100); setPlaying(false); return undefined; }
       var raf = null;
       var last = 0;
+      var cancelled = false;
+      var onVis = null;
       function step(ts) {
+        if (cancelled) return;
         if (typeof document !== 'undefined' && document.hidden) {
           last = 0;
-          raf = requestAnimationFrame(step);
+          if (!onVis) {
+            onVis = function () {
+              onVis = null;
+              if (!cancelled && !document.hidden) raf = requestAnimationFrame(step);
+            };
+            document.addEventListener('visibilitychange', onVis, { once: true });
+          }
           return;
         }
         if (!last) last = ts;
@@ -9360,7 +9369,11 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         raf = requestAnimationFrame(step);
       }
       raf = requestAnimationFrame(step);
-      return function () { if (raf) cancelAnimationFrame(raf); };
+      return function () {
+        cancelled = true;
+        if (raf) cancelAnimationFrame(raf);
+        if (onVis && typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVis);
+      };
     }, [playing]);
 
     R.useEffect(function () {
@@ -9567,7 +9580,32 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             if (playing) { setPlaying(false); }
             else { if (progressPct >= 99) setProgressPct(0); setPlaying(true); }
           }
-        }, playing ? 'Pause Cooling' : 'Animate Cooling')
+        }, playing ? 'Pause Cooling' : 'Animate Cooling'),
+        el('button', {
+          type: 'button',
+          'data-rocks-bowen-csv': 'true',
+          style: btnStyle(false),
+          onClick: function () {
+            try {
+              var csv = bowenCoolingToCsv({ magmaType: magmaType, depthKm: depthKm, waterPct: waterPct });
+              var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+              var url = URL.createObjectURL(blob);
+              var a = document.createElement('a');
+              a.href = url;
+              a.download = 'rocks-bowen-' + magmaType + '.csv';
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+            } catch (_) {}
+          }
+        }, '📊 Export CSV'),
+        el('button', {
+          type: 'button',
+          'data-rocks-print': 'true',
+          style: btnStyle(false),
+          onClick: function () { if (typeof window !== 'undefined' && typeof window.print === 'function') window.print(); }
+        }, '🖨️ Print')
       ),
       el('div', { ref: wrapRef, style: { width: '100%' } },
         el('canvas', {
@@ -9600,8 +9638,24 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     );
   }
 
+  function _rkCsvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function bowenCoolingToCsv(opts, label) {
+    var sim = simulateIgneousCooling(opts || {});
+    var title = String(label || (sim.rockName + ' (' + sim.magmaLabel + ')'));
+    var lines = [['Rock Study', 'Magma Type', 'Depth (km)', 'Water (wt%)', 'Texture', 'Mean Grain (mm)', 'Mineral', 'Bowen Branch', 'Crystallization Temp (C)', 'Modal (%)'].map(_rkCsvCell).join(',')];
+    (sim.bowenSequence || []).forEach(function (b) {
+      lines.push([title, sim.magmaType, sim.depthKm, sim.waterPct, sim.texture, sim.meanGrainSizeMm, b.mineral, b.branch, b.crystallizationTempC, b.modalPct].map(_rkCsvCell).join(','));
+    });
+    return lines.join('\r\n') + '\r\n';
+  }
+
   var __alloRocksPure = Object.freeze({
     simulateIgneousCooling: simulateIgneousCooling,
+    bowenCoolingToCsv: bowenCoolingToCsv,
     computeMohsMineralId: computeMohsMineralId,
     configureRocksRenderer: configureRocksRenderer,
     RocksBowenCoolingCanvas: RocksBowenCoolingCanvas,

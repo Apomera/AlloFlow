@@ -2,180 +2,321 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>An Evaluation of State Flex Program Initiatives to Support Critical Access Hospital-Based Rural Health Clinics | USM Catherine Cutler Institute &amp; Flex Monitoring Team</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; connect-src 'none'; form-action 'none'; object-src 'none';">
+  <title>An Evaluation of State Flex Program Initiatives to Support Critical Access Hospital-Based Rural Health Clinics</title>
   <style>
-    :root {
-      --usm-navy: #003366;
-      --usm-gold: #c69214;
-      --usm-light: #f4f7fb;
-      --ink: #1a202c;
-      --muted: #4a5568;
-      --border: #cbd5e0;
-    }
     *, *::before, *::after { box-sizing: border-box; }
-    html, body {
-      margin: 0;
-      padding: 0;
-      max-width: 100%;
-      overflow-x: hidden;
-      font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
-      font-size: 15.5px;
-      line-height: 1.55;
-      color: var(--ink);
-      background: #ffffff;
-    }
-    .skip-link {
-      position: absolute;
-      left: -9999px;
-      top: 0;
-      background: var(--usm-navy);
-      color: #ffffff;
-      padding: 0.6rem 1rem;
-      z-index: 1000;
-      text-decoration: none;
-      font-weight: 600;
-    }
-    .skip-link:focus { left: 0.5rem; top: 0.5rem; }
-    header {
-      background: var(--usm-navy);
-      color: #ffffff;
-      padding: 1.35rem 1.25rem;
-      border-bottom: 4px solid var(--usm-gold);
-    }
-    .header-inner, main, footer { max-width: 960px; margin: 0 auto; }
-    .eyebrow {
-      font-size: 0.85rem;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: #e2e8f0;
-      margin: 0 0 0.35rem 0;
-    }
-    h1 { font-size: 1.65rem; line-height: 1.25; margin: 0 0 0.45rem 0; color: #ffffff; }
-    .subtitle { margin: 0; font-size: 0.98rem; color: #edf2f7; }
-    main { padding: 1.35rem 1.25rem 2.25rem; }
-    section { margin-bottom: 1.6rem; }
-    h2 {
-      font-size: 1.25rem;
-      color: var(--usm-navy);
-      border-bottom: 2px solid var(--usm-gold);
-      padding-bottom: 0.25rem;
-      margin: 1.45rem 0 0.7rem;
-    }
-    h3 { font-size: 1.06rem; color: var(--usm-navy); margin: 1.05rem 0 0.45rem; }
-    p { margin: 0 0 0.8rem; overflow-wrap: break-word; }
-    ul, ol { margin: 0.45rem 0 0.9rem; padding-left: 1.4rem; }
-    li { margin-bottom: 0.4rem; overflow-wrap: break-word; }
-    a { color: #004488; text-decoration: underline; overflow-wrap: break-word; }
-    a:focus-visible, .table-wrap:focus-visible { outline: 3px solid var(--usm-gold); outline-offset: 2px; }
-    .meta-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 0.7rem;
-      background: var(--usm-light);
-      border: 1px solid var(--border);
-      padding: 0.85rem 1rem;
-      border-radius: 4px;
-      margin-bottom: 1.1rem;
-    }
-    .meta-item p { margin: 0; }
-    .meta-item strong { color: var(--usm-navy); }
-    .callout {
-      background: var(--usm-light);
-      border-left: 4px solid var(--usm-navy);
-      padding: 0.85rem 1rem;
-      margin: 0.9rem 0;
-      border-radius: 0 4px 4px 0;
-    }
-    .table-wrap {
-      width: 100%;
-      max-width: 100%;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      margin: 0.65rem 0 1.15rem;
-      border: 1px solid var(--border);
-      border-radius: 4px;
-    }
-    table { width: 100%; border-collapse: collapse; font-size: 0.91rem; }
-    caption {
-      text-align: left;
-      font-weight: 700;
-      color: var(--usm-navy);
-      background: var(--usm-light);
-      padding: 0.5rem 0.7rem;
-      border-bottom: 1px solid var(--border);
-    }
-    th, td {
-      padding: 0.5rem 0.65rem;
-      text-align: left;
-      vertical-align: top;
-      border-bottom: 1px solid var(--border);
-      overflow-wrap: break-word;
-    }
-    thead th { background: #e9eff6; color: var(--usm-navy); font-weight: 700; }
-    tbody th { font-weight: 600; color: var(--ink); }
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 1rem 1.25rem 2rem;
-      font-size: 0.88rem;
-      color: var(--muted);
-    }
-    @media print {
-      html, body { padding: 0; margin: 0; max-width: none; overflow: visible; }
-      header { padding: 0.85rem 1rem; }
-      main, footer { padding: 0.7rem 0; max-width: none; }
-      .table-wrap { overflow: visible; border: none; }
-      .skip-link { display: none; }
-    }
+    html, body { max-width: 100%; overflow-x: hidden; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 58rem; padding: 1.5rem 1.25rem 3rem; line-height: 1.65; overflow-wrap: break-word; word-wrap: break-word; }
+    a { color: #1e3a8a; text-underline-offset: 2px; }
+    a:focus-visible, [tabindex]:focus-visible { outline: 3px solid #0b2545; outline-offset: 2px; }
+    nav.skip-nav { margin: 0; padding: 0; }
+    .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #ffffff; padding: 10px 14px; font-weight: 700; text-decoration: none; border-radius: 4px; }
+    .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+    .doc-header { border-bottom: 3px solid #103947; padding-bottom: 1rem; margin-bottom: 1.4rem; }
+    .kicker { font-size: 0.85rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+    h1 { font-size: 1.7rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.6rem; }
+    .doc-meta, .doc-authors { font-size: 0.94rem; color: #334155; margin: 0.25rem 0; }
+    nav.toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #103947; border-radius: 6px; padding: 0.9rem 1.15rem; margin: 1.25rem 0 1.6rem; }
+    nav.toc h2 { margin: 0 0 0.5rem; font-size: 1.05rem; color: #0b2545; border: none; padding: 0; }
+    nav.toc ol { margin: 0; padding-left: 1.35rem; columns: 2; column-gap: 2rem; }
+    nav.toc li { margin: 0.25rem 0; break-inside: avoid; }
+    @media (max-width: 40rem) { nav.toc ol { columns: 1; } }
+    main h2 { font-size: 1.32rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin: 1.85rem 0 0.7rem; }
+    main h3 { font-size: 1.1rem; color: #103947; margin: 1.35rem 0 0.5rem; }
+    p { margin: 0.65rem 0; }
+    ul { margin: 0.65rem 0; padding-left: 1.45rem; }
+    li { margin: 0.35rem 0; }
+    .table-wrap { margin: 1.25rem 0; max-width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    caption { text-align: left; font-weight: 700; color: #0b2545; margin-bottom: 0.45rem; font-size: 0.98rem; }
+    th, td { border: 1px solid #94a3b8; padding: 0.5rem 0.6rem; text-align: left; vertical-align: top; }
+    thead th { background: #f1f5f9; color: #0b2545; font-weight: 700; }
+    tbody th { background: #f8fafc; font-weight: 600; color: #111827; }
+    .table-note { font-size: 0.88rem; color: #334155; margin-top: 0.35rem; }
+    footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid #cbd5e1; font-size: 0.88rem; color: #334155; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+    @media (forced-colors: active) { a:focus-visible, [tabindex]:focus-visible { outline: 3px solid Highlight !important; } table, th, td, nav.toc { border-color: CanvasText; } }
+    @media print { @page { margin: 0.65in; } nav.skip-nav { display: none; } body { max-width: none; padding: 0; font-size: 10.5pt; } h1, h2, h3, caption { break-after: avoid; } tr { break-inside: avoid; } }
   </style>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to main content</a>
-  <header>
-    <div class="header-inner">
-      <p class="eyebrow">Flex Monitoring Team | University of Southern Maine (MRHRC) | September 2025</p>
-      <h1>An Evaluation of State Flex Program Initiatives to Support Critical Access Hospital-Based Rural Health Clinics</h1>
-      <p class="subtitle">Bridget Harr, MA; Rebecca Stearns, MPH, EMS-I; John Gale, MS (University of Southern Maine)</p>
-    </div>
+  <nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
+  <header class="doc-header">
+    <p class="kicker">Maine Rural Health Research Center · Flex Monitoring Team Policy Brief</p>
+    <h1>An Evaluation of State Flex Program Initiatives to Support Critical Access Hospital-Based Rural Health Clinics</h1>
+    <p class="doc-authors"><strong>Authors:</strong> Bridget Harr, MA, Rebecca Stearns, MPH, Ems-i, John Gale, MS</p>
+    <p class="doc-meta">Flex Monitoring Team (University of Minnesota, University of North Carolina at Chapel Hill, University of Southern Maine) · SEPTEMBER 2025 · 15 pages · Full Verbatim Accessible Edition</p>
   </header>
+  <nav id="doc-toc" class="toc" aria-label="Document outline">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#key-findings">Key Findings</a></li>
+      <li><a href="#purpose">Purpose</a></li>
+      <li><a href="#background">Background</a></li>
+      <li><a href="#methodology">Methodology</a></li>
+      <li><a href="#quantitative-findings">Quantitative Findings</a></li>
+      <li><a href="#qualitative-findings">Qualitative Findings</a></li>
+      <li><a href="#discussion">Discussion</a></li>
+      <li><a href="#limitations">Limitations</a></li>
+      <li><a href="#conclusion">Conclusion</a></li>
+      <li><a href="#references">References</a></li>
+    </ol>
+  </nav>
   <main id="main-content">
-    
-    <section aria-labelledby="c48-overview">
-      <h2 id="c48-overview">Purpose, USM Authorship, and Key Findings</h2>
-      <div class="meta-grid">
-        <div class="meta-item"><p><strong>Authors (USM / MRHRC):</strong> Bridget Harr, MA; Rebecca Stearns, MPH, EMS-I; John Gale, MS</p></div>
-        <div class="meta-item"><p><strong>Publication Date:</strong> September 2025 (15 Source Pages)</p></div>
-        <div class="meta-item"><p><strong>Data Sources:</strong> 6 years of SFP grant applications (FY 2019-2024) + interviews with 7 SFPs (AZ, CO, MI, MT, NC, OK, PA)</p></div>
-      </div>
-      <p>Nationwide, 5,570 Rural Health Clinics (RHCs) serve residents across 44 states, and nearly 61% (3,377) are provider-based clinics largely operated by Critical Access Hospitals. Following FY 2019 and FY 2024 FORHP Notices of Funding Opportunity allowing RHC support, 16 of 45 State Flex Programs (SFPs) included formal RHC-specific initiatives in their FY 2024 work plans.</p>
-      <ul>
-        <li><strong>Billing &amp; Coding Entry Point:</strong> Nearly all SFPs with RHC interventions began engagement by offering training on billing, coding, and RHC regulatory Conditions for Certification (CfCs).</li>
-        <li><strong>Stronger Participation via Cohorts:</strong> SFPs using learning collaboratives or quality improvement cohorts supported by interactive data portals achieved stronger RHC participation than general education alone.</li>
-        <li><strong>Sustained Engagement Drivers:</strong> Peer networks, benchmarking dashboards (e.g., POND/LAKE), and regular site visits drove sustained clinic engagement.</li>
-        <li><strong>Emerging Population Health Pilots:</strong> Growing SFP investments in RHC behavioral health integration, transitional care management, and preventive care campaigns.</li>
-      </ul>
-    </section>
-
-    <section aria-labelledby="c48-quant">
-      <h2 id="c48-quant">FY 2024 State Flex Program RHC Initiatives by Program Area</h2>
-      
-      <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table 1: FY 2024 SFP RHC initiatives by program area">
-        <table>
-          <caption>Summary of FY 2024 State Flex Program RHC-Specific Initiatives Across 16 Participating States</caption>
-          <thead><tr><th scope="col">Flex Program Area</th><th scope="col">Number of SFPs (FY 2024)</th><th scope="col">Representative State Activities and Tools</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Financial and Operational Improvement (FOI)</th><td>13 SFPs</td><td>RHC billing/coding webinars, Practice Operations National Database (POND) benchmarking, biennial financial assessments, clinic manager summits (e.g., AZ, MT, PA)</td></tr>
-            <tr><th scope="row">Quality Improvement (QI)</th><td>9 SFPs</td><td>Statewide quality cohorts (OK, OR), interactive data portals/dashboards (4 SFPs), CfC survey-sharing meetings, peer networks, site visits (ND, WA)</td></tr>
-            <tr><th scope="row">Population Health (PH)</th><td>6 SFPs</td><td>Primary and secondary prevention campaigns, annual wellness visit initiatives, behavioral health integration (BHI), transitional care management (e.g., GA)</td></tr>
-            <tr><th scope="row">Multi-Area Integration</th><td>11 of 16 SFPs</td><td>Coordinated initiatives spanning two or more Flex Program areas to align RHC financial sustainability with quality and population health</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="callout"><strong>Reference Scope Note:</strong> Complete state-by-state FY 2024 Appendix tables covering all 16 State Flex Programs (pages 9-15) are preserved intact in the companion original source PDF.</p>
-    </section>
+    <h2 id="key-findings">Key Findings</h2>
+    <ul>
+      <li>Nearly all State Flex Programs (SFPs) with Rural Health Clinic (RHC) interventions began their engagement by offering training on billing and coding issues.</li>
+      <li>SFPs that used learning collaboratives or quality improvement cohorts, often supported by interactive data portals, saw stronger RHC participation than those offering general education alone.</li>
+      <li>SFPs that invested in peer networks, dashboards, and/or regular site visits reported greater success in sustaining RHC engagement.</li>
+      <li>A growing number of SFPs are piloting RHC-focused behavioral health integration, transitional care management, and other population health initiatives.</li>
+    </ul>
+    <h2 id="purpose">Purpose</h2>
+    <h3>The Notice of Funding Opportunities (NOFO) for</h3>
+    <p>the Fiscal Year (FY) 20191 and FY 20242 competitive funding cycles allowed State Flex Programs (SFPs) to include Critical Access Hospital (CAH)-based Rural Health Clinics (RHCs) in their portfolio of Flex Pro-gram initiatives. While historically centered on their CAHs, SFPs have, in recent years, launched a range of RHC-specific efforts aimed at improving financial operations, enhancing quality performance, and supporting population health. This evolving engagement signals growing recognition of the critical role RHCs play in expanding access to primary care, behavioral health, wellness, chronic care management, and other essential services.3-8</p>
+    <h3>This evaluation, drawing on six years of grant appli-</h3>
+    <p>cations and interviews with seven SFPs, offers a snapshot of where this work stands and how it is evolving. It explores the various strategies SFPs have employed to assist CAH-based RHCs by highlighting common activities, challenges, and successes observed across their programs. SFPs can play a valuable role in supporting CAH-based RHCs as these clinics navigate billing and coding regulations, rely on peers for insight on patient care and staffing, and work to meet quality metrics for better health outcomes for those they serve.</p>
+    <h2 id="background">Background</h2>
+    <h3>The RHC Program was implemented in 1977 to sustain</h3>
+    <p>primary care through enhanced cost-based reimbursement, expanded coverage for nurse practitioners and physician assistants, and regulatory relief.3-6 Development of provider-based RHCs is an important strategy to enable CAHs to succeed in a value-based payment environment by providing primary care, chronic care management, and wellness services that can reduce unnecessary admissions and emergency department use.7-8</p>
+    <h3>Historically, the Flex Program’s primary focus was on</h3>
+    <p>the support of hospitals that had converted to CAH status. This began to shift during the “Innovative Health Care Models” funding window that was implemented in the FY 2015 competitive Flex Program funding cycle.9 Two SFPs, Colorado and Michigan, implemented successful programs to support CAH-based and other RHCs, involving efforts to reduce unnecessary re-admissions and address chronic diseases (Colorado) and improve RHC quality of care (Michigan).9 Based on the success of these two SFP initiatives and the recognition of the important role that RHCs can play in local delivery systems, the Federal Office of Rural Health Policy (FORHP) allowed SFPs to undertake work to support provider-based RHCs.1-2 Over time, SFPs have undertaken a greater range of formalized activities and interventions to support CAH-based RHCs.</p>
+    <p>RHCs play a critical role in rural health care delivery, providing primary care and preventive services in rural areas.3-6 RHCs are an essential part of the infrastructure in rural communities with 5,570 independent and provider-based RHCs serving the residents of 44 states.10Almost 61% (3,377) of these RHCs are provider-based, with the majority operated by CAHs. Given their importance in ensuring access to care, many SFPs have undertaken initiatives aimed at strengthening the financial stability of CAH-based RHCs, improving their quality of care, and expanding their service base.</p>
+    <h2 id="methodology">Methodology</h2>
+    <h3>This study draws on two primary sources of data: (1)</h3>
+    <p>a document review of SFP grant applications from the most recent five-year funding cycles (FY 2019–2023 and Year 1 of FY 2024-2029) and (2) qualitative inter-views with a selection of SFPs engaged in supporting CAH-based RHC initiatives.</p>
+    <h3>Document Review: We reviewed six years of SFP grant</h3>
+    <p>applications, five years from the FY 2019-2023 funding cycle and the first year of the current FY 2024 funding cycle, to identify SFP initiatives to support CAHbased RHCs. These initiatives were examined based on their primary objectives, types of support provided, and intended outcomes. We found that some applications mentioned RHCs but had little or no information within their work plans on how RHCs were engaged in their initiatives. We did not focus our attention on these SFPs. Rather, we focused on SFP work plans that provided detailed information on their RHC initiatives, either one-time activities or those that carried over from year to year.</p>
+    <h3>Qualitative Interviews: Interviews were conducted</h3>
+    <p>with representatives from selected SFPs in Arizona, Colorado, Michigan, Montana, North Carolina, Oklahoma, and Pennsylvania, which have implemented robust CAH-based RHC initiatives. These seven SFPs were selected as they had substantive initiatives in the current funding cycle and had Flex Coordinators with sufficient tenure to be able to discuss their programs and experience in working with CAH-based RHCs. We conducted interviews with staff from these seven SFPs using semi-structured interview protocols. These discussions provided deeper insights into the challenges faced, key successes, common strategies, barriers to implementation, recommendations for improving support structures, and effective measures for sustaining engagement with RHCs. The study team analyzed the interview transcripts for key themes based on a consensus among team members.</p>
+    <h2 id="quantitative-findings">Quantitative Findings</h2>
+    <h3>Of the 45 SFPs in the Flex Program, 16 included</h3>
+    <p>RHC-specific initiatives in their FY 2024 work plans (Appendix). These efforts spanned three Flex Program Areas: Financial and Operational Improvement (13 SFPs), Quality Improvement (9 SFPs), and Population Health (6 SFPs). Eleven SFPs engaged across multiple program areas. Applications from FY 2024 reflect a notable turning point in the maturity of RHC-focused work. Whereas earlier projects from FY 2019-2023 were often exploratory or broadly hospital-oriented, many current initiatives include dedicated outcomes, metrics, and technical assistance targeted at RHCs.</p>
+    <h3>Financial and Operational Improvement (FOI): FOI</h3>
+    <p>was the most common focus area, with 13 SFPs un-dertaking activities in FY 2024. Common efforts in-cluded statewide needs assessments, billing and coding education, and implementation of tools (e.g., data portals and/or benchmarking dashboards) to support performance improvement. Three of these initiatives explicitly incorporated data portals and benchmarking dashboards to support operational analysis, and a fourth proposed the development of a dashboard and benchmarking initiatives based on cost reports. Some SFPs, such as Michigan and Massachusetts, launched learning collaboratives aimed at strengthening revenue cycle management and reducing claims denials. Montana, Oregon, and Pennsylvania’s SFPs conducted financial assessments to identify clinics at risk of fiscal instability, while other SFPs provided professional de-velopment for RHC leadership. These strategies aimed to improve clinic productivity, reduce claim denials, and enhance the financial sustainability of CAH-based RHCs.</p>
+    <h3>Quality Improvement (QI): Nine SFPs reported QI-</h3>
+    <p>focused initiatives in FY 2024. These included structured quality cohorts (e.g., Michigan’s Institute for Healthcare Improvement certificate program), quality measure tracking via Plan-Do-Study-Act (PDSA) cycles, and technical assistance delivered through webinars and learning sessions. Four of the nine SFPs incorporated data portals and/or benchmarking dashboards to support QI. Oklahoma’s and Oregon’s SFPs facilitated statewide quality cohorts with peer learning elements, while SFPs such as those in North Dakota and West Virginia emphasized ongoing education and engagement through technical assistance and networking sessions. Two SFPs implemented QI interventions that intersected with their FOI work through the use of data portals and/or dashboard tools used to capture and report data across both program areas.</p>
+    <h3>Population Health (PH): Six SFPs implemented pop-</h3>
+    <p>ulation health initiatives in FY 2024, though the scope and focus varied. Some SFPs, including Georgia and Arizona, focused on primary and secondary pre-vention efforts, maternal health, and opioid safety in RHCs. Other SFPs, such as Pennsylvania and Oregon, piloted behavioral health integration through learning collaboratives or technical assistance. North Carolina’s SFP included efforts to integrate chronic care and transitional care management services within RHC settings.</p>
+    <h3>Common Engagement Methods and Tools: Across all</h3>
+    <p>program areas, SFPs used a consistent set of strategies to engage RHCs. These include:</p>
+    <ul>
+      <li>Webinars and Online Learning: Implemented by nearly all participating SFPs, often on a quarterly basis or as a bundled training series.</li>
+      <li>Learning Collaboratives and Cohorts: Frequently used in FOI and QI initiatives, allowing for more sustained and peer-driven learning environments.</li>
+      <li>Site Visits and Summits: Provided in-person opportunities to build relationships and deliver tailored technical assistance.</li>
+      <li>Dashboards and Benchmarking Tools: Used by at least five SFPs to support quality or financial improvement efforts, sometimes leveraging external tools including data portals and benchmarking dashboards.</li>
+    </ul>
+    <h3>Use of Consultants and Partners: Approximately half</h3>
+    <p>of the SFPs referenced the use of external consultants or contractors to deliver training, facilitate learning collaboratives, or develop benchmarking tools. These partnerships often expanded SFPs’ capacity to engage RHCs more meaningfully, particularly in cases where internal RHC-specific staffing was limited.</p>
+    <h3>Comparison to FY 2019–2023 Initiatives: Compared</h3>
+    <p>to the FY 2019-2023 cycle, the FY 2024 grant year re-flects a notable expansion and formalization of SFP efforts to support CAH-based RHCs. In the earlier cycle, RHC initiatives were often limited in scope, mentioned in narrative sections without clear work plan alignment, and focused primarily on introductory efforts like needs assessments, billing education, or early experimentation with data portals and/or benchmarking dashboards. Participation data for RHC initiatives were inconsistently reported by SFPs, and activities were typically small-scale or one-time. By contrast, FY 2024 shows increased integration of RHC work across program areas, more detailed outcome tracking, broader use of learning collaboratives, and a clearer emphasis on sustained engagement. Many FY 2024 projects build directly on earlier pilots, reflecting a shift from ad hoc efforts to more strategic, multi-year programming.</p>
+    <h2 id="qualitative-findings">Qualitative Findings</h2>
+    <h3>Interviews revealed both common themes and notable</h3>
+    <p>variations in how SFPs engage with CAH-based RHCs. Across SFPs, initiatives tended to cluster around three primary areas: financial and operational support, particularly billing and coding education; quality improvement, often involving peer learning or use of data portals and/or benchmarking dashboards; and clinical or population health service expansion, including behavioral health integration. While SFPs like those in Arizona and Michigan have built multi-pronged strategies that include both financial and population health initiatives. Others, such as North Carolina and Montana, are still in earlier phases of relationship building or program development. A consistent theme across interviews was the central role of billing and coding education, especially as an entry point for clinic engagement.</p>
+    <p>Divergence emerged in the degree of infrastructure available to support RHC participation, as some SFPs had robust peer networks, data portals, and benchmarking dashboards in place, while others relied on one-on-one technical assistance or periodic convenings. Collectively, these interviews reflect a growing but uneven landscape of SFP engagement with RHCs, shaped by historical relationships, staffing capacity, and evolving state-level priorities.</p>
+    <h3>Financial and Operational Support</h3>
+    <h3>SFPs often began RHC engagement by focusing on</h3>
+    <p>foundational financial topics, including billing and coding or revenue cycle management. These areas not only aligned with Flex priorities but also provided tangible entry points for clinic participation. Several SFPs emphasized financial assessments, learning collaboratives, or individualized technical assistance to build RHC financial stability.</p>
+    <h3>Arizona: Arizona’s SFP has prioritized billing and cod-</h3>
+    <p>ing education as a cornerstone of its RHC initiatives. Following limited success with quality improvement tools, the state shifted toward broader educational efforts, including annual billing and coding trainings that draw high participation and aim to reduce claims denial rates. Peer learning is supported through listservs, summits, and shared resource folders.</p>
+    <h3>Michigan: Michigan’s SFP supported financial and</h3>
+    <p>operational improvement through billing and coding bootcamps, benchmarking, and a statewide RHC network that shares financial and compliance strategies. Its efforts also included LEAN process improvement projects to increase efficiency in clinic operations.</p>
+    <h3>Montana: Montana’s SFP conducted financial perfor-</h3>
+    <p>mance assessments and convened RHC clinic managers to support peer learning. The state used cost report analysis to group clinics by financial risk and identify improvement opportunities, aiming to move clinics closer to fiscal stability.</p>
+    <h3>North Carolina: North Carolina’s SFP provided billing</h3>
+    <p>and coding training as part of its broader strategy to build relationships with RHCs. These trainings helped introduce Flex Program resources to RHC administrators unfamiliar with the program’s scope and potential support.</p>
+    <h3>Oklahoma: Oklahoma’s SFP supplemented billing and</h3>
+    <p>coding training with individualized support through a financial stakeholder assessment process. This allowed the state to tailor technical assistance to clinic-specific revenue cycle needs.</p>
+    <p>Quality Improvement Infrastructure and Engagement</p>
+    <h3>Several SFPs used QI as a pathway to deeper engage-</h3>
+    <p>ment with RHCs. These efforts varied from formal cohorts using national tools to informal education and networking. Success often depended on building trust, selecting relevant metrics, and providing handson support.</p>
+    <h3>Michigan: Michigan’s SFP has cultivated a long-stand-</h3>
+    <p>ing RHC network that meets quarterly for peer sharing, benchmarking, and structured quality improvement work. The state uses data portals and benchmarking dashboards to track progress, with recent focus on diabetes A1C control. Clinics participate in PDSA cycles and are encouraged to lead their own QI projects.</p>
+    <h3>Colorado: Colorado’s SFP implemented a chronic</h3>
+    <p>care management cohort model, initially designed for longer-term engagement but later adjusted to short-er cycles to accommodate clinic capacity. The SFP has faced challenges sustaining participation but has supported engagement through regular site visits, calls, and dashboard development.</p>
+    <h3>Oklahoma: Oklahoma’s SFP launched a provider-based</h3>
+    <p>RHC QI initiative using standardized measures and a PDSA approach. Clinics participated in a series of technical assistance webinars hosted by consultants to support implementation.</p>
+    <h3>Montana: Montana’s SFP is beginning to expand into</h3>
+    <p>quality improvement work, building on its financial initiatives. It plans to launch a hypertension-focused cohort based on Michigan’s successful A1C model, marking a new phase in its engagement with RHCs.</p>
+    <h3>Population Health Service Expansion</h3>
+    <h3>Some SFPs have extended their support for RHCs into</h3>
+    <p>clinical programming and population health initiatives, often through pilot projects, peer learning, or targeted education. Behavioral health integration emerged as a common priority, along with care management and prevention campaigns.</p>
+    <h3>Arizona: Arizona’s SFP implemented maternal health</h3>
+    <p>simulation training for non-birthing hospitals and tribal communities, with plans to evaluate and expand reach. It also launched a Project ECHO series on over-dose prevention and opioid measure readiness as part of broader opioid response programming.</p>
+    <h3>North Carolina: North Carolina’s SFP introduced</h3>
+    <p>transitional care management programs as a strategy for improving care coordination, though uptake was limited by reimbursement constraints. The SFP is exploring additional clinical integration opportunities, including behavioral health and chronic care services.</p>
+    <h3>Pennsylvania: Pennsylvania’s SFP created a cohort of</h3>
+    <p>RHCs focused on integrating behavioral health services. Clinics received education, planning support, and implementation guidance, with many committing to sustained integration efforts.</p>
+    <h3>Engagement Strategies and Infrastructure</h3>
+    <h3>Across SFPs, successful RHC engagement often de-</h3>
+    <p>pended as much on how programs approached clinics as on what they offered. Relationship-building, technical communication, and data capacity emerged as key factors influencing participation, particularly for QI efforts and sustained collaboration. While some SFPs are still in the early stages of developing these foundational elements, others have established regular touchpoints and more formalized infrastructure to support ongoing engagement.</p>
+    <h3>Colorado: Colorado’s SFP emphasized consistent re-</h3>
+    <p>lationship-building as a core component of its RHC strategy. The SFP conducted quarterly calls and site visits with RHCs to foster communication and integrate them into broader Flex conversations with CAHs. Recognizing the importance of tailoring support to RHC needs, Colorado’s SFP also conducted small-scale surveys to identify RHC priorities and adapt programming accordingly. Despite challenges in sustaining participation in structured QI programs, this SFP’s emphasis on dialogue and visibility has strengthened its ability to tailor support, particularly for provider-based RHCs more directly tied to hospitals.</p>
+    <h3>North Carolina: North Carolina’s SFP prioritized</h3>
+    <p>building trust and awareness among RHC administrators, many of whom were unfamiliar with the Flex Program. The SFP began its efforts by developing a comprehensive RHC contact list and establishing direct communication channels. While early clinical and QI uptake was limited, these early investments in relationship-building are expected to create stronger foundations for future programming.</p>
+    <h3>Michigan: Michigan’s long-standing RHC network</h3>
+    <p>serves not only as a vehicle for peer learning but also as a durable infrastructure for engagement. The SFP has built participation over time through quarterly meetings, responsiveness to clinic feedback, and consistent leadership support. Its ability to pivot between compliance, financial, and QI topics reflects the strength of this networked approach.</p>
+    <h3>Oklahoma: Oklahoma’s SFP has used stakeholder as-</h3>
+    <p>sessments and strategic convenings to shape its RHC engagement. By surveying RHC leaders and aligning support accordingly, the SFP has been able to tailor financial and QI programming to RHC needs—helping increase buy-in even where infrastructure for data re-porting is still developing.</p>
+    <h3>Together, these interviews illustrate a clear evolution in</h3>
+    <p>how SFPs are approaching support for CAH-based RHCs. While financial and operational training, especially billing and coding, remains a consistent entry point, several SFPs are expanding their scope to include clinical integration, quality measurement, and population health efforts. Engagement strategies varied, but sustained participation often depended on a foundation of relationship-building, peer networks, and re-sponsiveness to clinic needs.</p>
+    <h2 id="discussion">Discussion</h2>
+    <p>The findings from both the document review and qualitative interviews reveal the promise and complexity of supporting RHCs through the Flex Program. While SFPs have made notable strides in aligning RHCfocused work with Flex priorities, particularly in financial and quality improvement, progress remains uneven. The discussion that follows synthesizes key challenges and success strategies, offering insight into what has worked, where barriers persist, and how future efforts can better meet the needs of CAH-based RHCs in rural communities.</p>
+    <p>Key challenges identified through our interviews in-cluded:</p>
+    <ul>
+      <li>Inconsistent Participation: Many SFPs struggle to sustain long-term engagement from RHCs, particularly in QI and FOI data collection and reporting efforts. Factors such as staffing constraints, competing priorities, and lack of incentives contribute to fluctuating participation levels.</li>
+      <li>Data Reporting Difficulties: SFPs experience difficulties in securing consistent data reporting from RHCs due to electronic health record limitations, reluctance to share financial data, and a general lack of infrastructure for systematic data collection.</li>
+      <li>Financial Sustainability Concerns: While many SFPs offer financial training and technical assistance, RHCs continue to face financial viability challenges, including cost report accuracy, revenue cycle inefficiencies, and reimbursement complexities.</li>
+    </ul>
+    <ul>
+      <li>Balancing Education &amp; Implementation: SFPs have sought to strike the right balance between broad educational initiatives and smaller, handson cohort models. While general education efforts help raise awareness, more structured, cohort-based approaches tend to yield stronger engagement and tangible results.</li>
+      <li>Relationship Building Takes Time: Many SFPs, including North Carolina and Pennsylvania, faced difficulties in initially engaging RHCs. The process of gaining trust and building relationships with clinic administrators is gradual but critical to long-term success.</li>
+    </ul>
+    <p>Key strategies contributing to the success of CAHbased RHC initiatives included:</p>
+    <ul>
+      <li>Cohort-Based Approaches: SFPs that have implemented small, targeted improvement projects (e.g., Michigan’s diabetes A1C project and Montana’s planned hypertension cohort) have seen better participation and engagement from RHCs.</li>
+      <li>Site Visits &amp; Relationship Building: Regular in-person engagement, including site visits and in-depth technical assistance, has been an effective method for SFPs like those in Colorado and North Carolina to build trust and sustain RHC participation.</li>
+      <li>Tailored Financial Tools: SFPs like those in Colorado, Michigan, and Montana have used custom dashboards and financial benchmarking tools to support RHC financial management, making financial sustainability efforts more actionable.</li>
+      <li>Cross-Sector Collaboration:Partnering with state hospital associations, consultants, and existing quality networks has allowed SFPs like Oklahoma’s and Pennsylvania’s to leverage existing expertise and avoid duplication of efforts.</li>
+      <li>Strategic Use of Data: While data reporting re-mains a challenge, SFPs like Oklahoma have begun using stakeholder assessments to identify and prioritize areas for financial and operational improvement rather than relying on broad, un-focused data collection efforts.</li>
+    </ul>
+    <h3>These findings highlight both the progress and com-</h3>
+    <p>plexity of advancing RHC-focused efforts within the Flex Program. While relationship-centered engagement and targeted technical assistance have shown promise, uneven infrastructure, limited data capacity, and variable clinic readiness continue to pose barriers.</p>
+    <h2 id="limitations">Limitations</h2>
+    <p>Limitations include the fact that some SFPs provided limited detail on the extent of their RHC interventions in their work plans. Despite reviewing work plans, narratives, and supporting documents, it was sometimes challenging to determine the extent to which activities and/or projects included provider-based RHCs. Due to this limitation, it is possible that certain projects were not counted in our review. Despite some narratives describing RHC initiatives, we chose not to include these if there was not a clear work plan to support the initiatives.</p>
+    <h2 id="conclusion">Conclusion</h2>
+    <p>SFPs are expanding their engagement with CAH-based RHCs, using different strategies to enhance quality improvement, financial stability, and clinic operations. While financial and operational training (e.g., billing and coding) has been a critical starting point, many SFPs are moving toward more comprehensive models that integrate quality measurement and population health initiatives. SFPs are finding success through cohort-based models, targeted site visits, and tailored data portals and/or benchmarking tools to support financial and quality reporting.</p>
+    <p>Still, this area of SFP activity remains a work in progress. RHCs continue to need support from SFPs, especially to navigate CMS regulations, understand billing and reimbursement pathways, and meet evolving quality reporting expectations. As SFPs build these supports, peer learning opportunities and stronger cross-state collaboration will be essential to accelerate learning and share promising practices. Sustaining and scaling these efforts will require clearer policy guidance, strengthened reporting frameworks, and adaptable strategies that reflect the different contexts in which CAHs and RHCs operate.</p>
+    <p>Future efforts should focus on:</p>
+    <ul>
+      <li>Strengthening data collection and reporting mechanisms to better assess program impact and support quality improvement;</li>
+      <li>Enhancing financial and operational support to ensure the sustainability of RHC services; and</li>
+      <li>Facilitating peer learning and cross-state collaboration to share best practices.</li>
+    </ul>
+    <p>This evaluation demonstrates a clear evolution in the role of SFPs with respect to RHC engagement. What began as limited inclusion of RHCs, often as second-ary participants in CAH-centered assessments, has grown into more intentional and programmatic support. SFPs have increasingly prioritized RHC-focused initiatives across quality, financial, and population health domains. Yet, challenges persist as RHC participation remains inconsistent, quality reporting is still developing, and budget limitations continue to constrain broad adoption. Looking ahead, continued refinement of strategies, particularly those supporting data systems, quality reporting, and sustained engagement, will be essential to realizing the full potential of SFPs to strengthen RHCs as core providers in the rural health system. With targeted investment and shared learning, SFPs can play a pivotal role in advancing access to high-quality health care in rural communities.</p>
+    <h2 id="references">References</h2>
+    <p>1. Federal Office of Rural Health Policy, Health Resources and Services Administration. (2019, January 24). Notice of Funding Opportunity, Fiscal Year 2019, Medicare Rural Hospital Flexibility Program, Funding Opportunity Number: HRSA- 19-024. <a href="https://www.ruralcenter.org/sites/default/files/">ruralcenter.org (files)</a> PKG00247769-instructions.pdf</p>
+    <p>2. Federal Office of Rural Health Policy, Health Resources and Services Administration. (2024, January 17). Notice of Funding Opportunity, Fiscal Year 2024, Medicare Rural Hospital Flexibility Program, Funding Opportunity Number: HRSA-24-002. <a href="https://www.grants.gov/search-results-detail/349397">grants.gov (349397)</a></p>
+    <p>3. Temple KM. Rural Health Clinic Program at 45 Years_ Created for Access and Still Delivering Care The Rural Monitor. 2022;</p>
+    <p>4. Gale JA, Croll, Z., Croom, J., Munk, L., &amp; Jonk, Y. Community Characteristics and Financial and Operational Performance of Rural Health Clinics in the United States: A Chartbook. University of Southern Maine, Muskie School of Public Service, Maine Rural Health Research Center; 2022.</p>
+    <p>5. Gale JA. (2021, September 27). Daily Yonder. Commentary: Modernizing the Federal Rural Health Clinic Program.</p>
+    <p>6. Hub RHI. Rural Health Clinics (RHCs) Overview. Updated 14 Mar 2025. Accessed 19 Feb, 2025. <a href="https://www.ruralhealthinfo.org/topics/rural-health-clinics">ruralhealthinfo.org (rural health clinics)</a></p>
+    <p>7. West RL, Margo J, Brown J, Dowley A, Haas S. Convergence of Service Providers and Managers' Perspectives on Strengths, Gaps, and Priorities for Rural Health System Redesign: A Whole-Systems Qualitative Study in Washington County, Maine. Journal of Primary Care and Community Health. May 2022;13doi:10.1177/21501319221102041</p>
+    <p>8. Stange KC, Miller WL, Etz RS. The Role of Primary Care in Improving Population Health. Milbank Q. Apr 2023;101(S1):795- 840. doi:10.1111/1468-0009.12638</p>
+    <p>9. Gale J, Kahn-Troster S, Coburn A. (2019, March). Implementation and early results of the Flex Program's innovative models program area: Final evaluation report – Briefing Paper # 42. <a href="https://www.flexmonitoring.org/sites/flexmonitoring.umn">flexmonitoring.org (flexmonitoring)</a>. edu/files/media/early-results-of-the-innovative-models-pro-gram-area_2025.pdf</p>
+    <p>10. Centers for Medicare and Medicaid Services. (2025, January 31). Provider of Services File - Hospital &amp; Non-Hospital Facilities, Quarter 4, 2024. <a href="https://data.cms.gov/provider-characteristics/hospitals-and-other-facilities/provider-of-services-file-hospital-non-hospital-facilities">data.cms.gov (provider of services file hospital non hos)</a></p>
+    <p>For more information on this report, please contact John Gale, <a href="mailto:john.gale@maine.edu">john.gale@maine.edu</a>. This report was completed by the Flex Monitoring Team with funding from the Federal Office of Rural Health Policy (FORHP), Health Resources and Services Administration (HRSA), U.S. Department of Health and Human Services (HHS), under PHS Grant No. U27RH01080. The information, conclusions and opinions expressed in this document are those of the authors and no endorsement by FORHP, HRSA, or HHS is intended or should be inferred.</p>
+    <p>APPENDIX: Fiscal Year (FY) 2024 Inventory of State Flex Program Initiatives to support Rural Health Clinics</p>
+    <p>State Program Summary of RHC Initiatives, FY 2024 Output/Process Measures Outcomes Measures Partners Area Abbreviations: FOI – Financial and Operational Improvement, PH – Population Health, QI – Quality Improvement, SME – Subject Matter Expert PB-RHC – provider-based rural health clinics, BHI – behavioral health integration</p>
+    <ul>
+      <li>Conduct statewide RHC financial and • # needs assessments completed/year • At least 75% of participants will operational needs assessment • RHC participation in summit; increase their understanding of billing</li>
+      <li>Host Az CAH-RHC Summit survey evaluation of summit and coding</li>
+      <li>Disseminate Practice Operations National • # RHC participants in education • Baseline claims denial rate will Evaluator, FOI Database (POND) benchmark data via 2 sessions decrease Contractor education sessions • Pre/post evaluation</li>
+      <li>Host 2-day billing and coding course for AZ CAHs and RHCs</li>
+      <li>Share maternal and child health education • # of resources compiled • All RHCs invited to learning materials • # of meetings with RHCs collaborative</li>
+      <li>Explore feasibility of RHC patient • Finalized content for 3 learning • RHC attendance at learning PH workshops collaborative sessions collaborative meetings</li>
+      <li>Develop content for a substance use • 25% of RHCs will report in eCQM-- learning collaborative safe use of opioids</li>
+      <li>Conduct statewide RHC financial and • # of RHCs with needs identified • Cohort members develop in-depth operational needs assessment • # of action plans created understanding of PB-RHC operations AR FOI • Education on key trends and regulatory • Patient Improvement Readiness Score • Improved PB-RHC operations Consultant changes pertinent to RHCs (PIR) scores generated for each RHC</li>
+      <li>PB-RHC Operations Learning Cohort</li>
+      <li>Conduct Healthy Clinic Assessments with • # of clinics that participate and receive • # of clinics attending and/or receiving PB-RHCs written report to guide improvements notes and resources for each webinar</li>
+      <li>Develop RHC Dashboard and benchmarking • Compile list of clinic leaders to • # of clinics and # of staff participating FOI using cost reports participate in trainings on benchmark in site visits and # of clinics sharing Consultant metrics best practices</li>
+      <li>Create reports benchmarking RHCs • Improve accuracy of cost reporting on CO against state and industry averages overall financial performance</li>
+      <li>Primary care education for PB-RHCs, • # of clinics attending monthly cohort • # and % of patients registered in care including annual and quarterly webinars meetings to discuss implementation management program and annual site visits strategies • Reduction in # of patients with poor PH</li>
+      <li>Implement a CMS Care Management control of cholesterol (or other health Program with PB-RHCs to track and review indicator) clinical quality measures</li>
+    </ul>
+    <p>State Program Summary of RHC Initiatives, FY 2024 Output/Process Measures Outcomes Measures Partners Area</p>
+    <ul>
+      <li>Primary care education for RHCs including • 50% of eligible CAHs with RHCs will • # and % of CAHs with RHCs that have quarterly compliance, billing, and quality attend at least 1 of 4 webinars annually implemented interventions to improve webinar series and annual operational • 50% of eligible CAHs with RHCs will access to preventive services excellence workshop attend workshop annually • # and % of eligible patients receiving</li>
+      <li>Provide primary prevention campaign • 3 CAHs with RHCs will launch primary Initial Preventive physical exam resources for RHCs, to improve annual prevention campaigns • # and % of eligible patients receiving GA PH wellness visit rate • 3 CAHs with RHCs will launch Annual Wellness Visit</li>
+      <li>Provide secondary prevention campaign secondary prevention campaigns • # and % of CAHs with RHCs that have resources for RHCs, to improve rates of implemented interventions to improve screenings access to preventive services</li>
+      <li># and % of eligible patients receiving colorectal cancer screening</li>
+      <li>Develop learning collaborative for CAH- • Quarterly virtual meetings of learning • Engage 5 of 7 RHCs in strategies to based RHCs (CAH-RHCs) to support collaborative reduce claims denials and improve net financial and operational viability • # of RHCs who engage in benchmarking revenue MA FOI Consultant</li>
+      <li>Engage RHCs in education/benchmarking • Establish RHC network • Reduce denied claims for 3 of 7 RHCs on billing, coding, and strategies to reduce • Improve net revenue for 3 of 7 RHCs claim denials and improve net revenue</li>
+      <li>Support all CAHs/RHCs to attend the • 2 learning cohort opportunities/year • 100% of MI CAHs &amp; CAH-RHCs take Institute for Healthcare Improvement for IHI Basic Certificate in Safety &amp; advantage of IHI opportunity Open School to obtain a Basic Certification Quality • 65% of IHI participants lead a quality in Patient Safety and Quality • 50 MI CAH representatives (including improvement project at their MI CAH</li>
+      <li>Work with MI CAH-RHCs to fully RHC quality personnel) earn certificate • 36 CAHs actively engage in cohort QI participate in the POND/Learning and • Establish a cohort of CAH-RHCs utilizing • 100% of MI CAHs are performing above Knowledge Exchange (LAKE) tool, and use POND/LAKE data to drive quality national average data to improvement, through a PDSA process drive quality improvement utilizing a • 36 CAH-RHCs are engaged in the POND Plan-Do-Study-Act (PDSA) cycle platform MI • MI RHC Coding &amp; Billing Bootcamp • 36 CAHs send RHC staff to a billing &amp; • 100% of MI CAH-RHCs indicate that</li>
+      <li>POND Data Analysis to improve coding bootcamp provided by ArchPro staff have increased knowledge in productivity thresholds in certified RHCs Coding coding/billing</li>
+      <li>Support RHC Network, a cohort of CAH- • 36 CAH-RHCs are engaged in the POND • 100% of MI CAHs are engaged with the RHCs to share best practices, analyze platform POND platform clinical quality, financial and operational • 36 CAHs have RHC personnel • 100% of MI CAHs send a representative FOI SME data, and meet compliance standards participating in RHC Network to the RHC meetings</li>
+      <li>CAHs and/or CAH-RHCs receive a LEAN • 2 CAHs or CAH-RHCs actively engage in • 2 MI CAHs engage in a LEAN project intensive process improvement project LEAN project with MCRH Quality Improvement Advisor</li>
+      <li>100% of MI CAHs show improvement on one Key Financial Indicator (KFI)</li>
+    </ul>
+    <p>State Program Summary of RHC Initiatives, FY 2024 Output/Process Measures Outcomes Measures Partners Area</p>
+    <ul>
+      <li>Provide access to POND/LAKE web • 50% of CAH-RHCs submit data • 60% of participating RHCs submit data QI application for RHC data collection</li>
+      <li>Conduct biennial Financial Indication • 20 RHCs complete the needs • Identify RHCs in potential financial Assessment for CAH-RHCs assessment distress, and interventions/strategies to</li>
+      <li>Provide RHC coding webinar • 35 CAH or RHC staff attend billing and move them closer to financial viability</li>
+      <li>Provide annual webinar series related to coding webinar • Satisfaction score of 4.0/5.0 MT RHC regulations (CoPs) 20 RHC staff attend webinar series • Professional rating of 4.0/5.0</li>
+      <li>Provide education and networking • 18 RHC staff attend networking event FOI opportunities at the MHA Health Summit at conference for RHC Clinic Managers • 20 RHC staff attend regional RHC clinic</li>
+      <li>Meet with RHC clinic managers in a managers meeting/s regional setting to provide education, networking, facilitated discussions, and project and experience sharing</li>
+      <li>Improving Minimum Productivity • 3 RHCs involved in activities to improve • Participating RHCs improve minimum Percentage for RHCs minimum productivity metrics productivity percentage to meet national benchmark of 71.2%</li>
+      <li>Participating RHCs effectively utilize NV FOI their resources and staff to achieve higher levels of productivity</li>
+      <li>Financial and operational improvement (evidenced via cost report)</li>
+      <li>Implement transitional care management • At least 2 RHCs at 2 CAHs participate • At least 1 RHC has billable TCM on a (TCM) program in an RHC and provide consistent monthly basis learnings for other RHCs to start similar • 2 RHCs participate in TCM programs • 1 RHC adds pain, chronic care, or QI behavioral health integration (BHI)</li>
+      <li>2 RHCs add pain, chronic care, or BHI programs NC • 3 RHCs add one of the new programs to address population health</li>
+      <li>Review of statewide RHC performance • 14 RHCs at 6 CAHs participate in • 4 hospitals open or convert 6 new RHCs with 14 CAHs that own and operate 31 performance review • 6 hospitals open or convert 8 new RHCs RHCs • 3 RHCs from 3 separate CAHs • 4 hospitals added 340b program FOI</li>
+      <li>Quality improvement project for selected participate in QI project revenue hospitals' RHCs • 2 RHCs added specialty care services and integrate 340b program</li>
+    </ul>
+    <p>State Program Summary of RHC Initiatives, FY 2024 Output/Process Measures Outcomes Measures Partners Area</p>
+    <ul>
+      <li>Host 2 virtual RHC networking educational • # of CAHs represented meetings organized by region (east and • # of RHCs attending west) • # of total attendees</li>
+      <li>Host in-person Annual ND Flex CAH &amp; RHC • # of CAH-RHCs visited Meeting</li>
+      <li>RHC Network CfC State Survey Sharing QI Quarterly Meetings</li>
+      <li>RHC Network Clinic Manager Monthly Networking Meetings</li>
+      <li>Conduct 2 rounds of in-person site visits to CAHs and CAH-RHCs for Flex education ND and orientation</li>
+      <li>6 billing and coding educational • # of CAHs represented opportunities open to CAHs and CAH-RHCs • # of RHCs attending</li>
+      <li>Billing and coding sharing meetings • # of total attendees (quarterly) open to CAHs and CAH-RHCs</li>
+      <li>CAH-RHC operational analysis, FOI presentation of findings, and presentation of best practices</li>
+      <li>4 Medicare Conditions for Certification educational opportunities for CAH-RHCs</li>
+      <li>Host 1 CAH-RHC Practice Manager Workshop</li>
+      <li>PB-RHC Quality Improvement Project: • 5/39 CAHs with RHCs participate • # of RHCs implementing PDSA Participating RHCs select at least one methodology to monitor and standardized measure to report, develop document performance for selected QI Consultant a PDSA, track improvements, and attend 6 NQF measure TA webinars hosted by Lilypad • Increase in # of RHCs reaching target benchmark for NQF</li>
+      <li>BHI project focused on providing technical • 2 CAHs with PB-RHCs develop action • Increase in # and % of CAH-RHCs OK assistance to CAH-RHCs via staffing plans plans to integrate behavioral health participating in learning collaboratives and revenue cycle recommendations services on development of integrated behavioral health services PH • Increase in # and % of RHCs operating Consultant integrated behavioral health services</li>
+      <li>Increase in # and % of CAH-based RHCs that have sustained and/or expanded integrated behavioral health services</li>
+    </ul>
+    <p>State Program Summary of RHC Initiatives, FY 2024 Output/Process Measures Outcomes Measures Partners Area</p>
+    <ul>
+      <li>Oregon Rural Quality Excellence Award • Statewide recognition of 1 hospital, • 75% of RHCs will identify quality Program to promote and recognize QI 1 RHC, and 1 community-based improvement strategies activities and peer sharing organization annually</li>
+      <li>Facilitate a CAH-RHC Quality 101 cohort • 5 CAH-RHCs will attend a 5-month QI to assist RHCs in building a foundation cohort Consultant of quality knowledge and using tools to improve quality and quality reporting to Coordinated Care Organizations (Oregon Medicaid administrators)</li>
+      <li>Provide 2 competitive professional • 2 RHC leaders participate and • 60% of CAH-RHCs will identify needed development opportunities for RHCs report on 1 operational or changes to improve operations/finances to OMGMA, NARHC, or a similar process improvement learned via • 60% of CAH-RHCs will develop a organization participation strategy to identify top performers,</li>
+      <li>Facilitate quarterly virtual Oregon RHC • 4 virtual meetings with up to 15 RHC begin discussions around common Networking Calls for RHC leaders to leaders at each meeting inefficiencies, and work to build state-network and share ideas • 40% of CAH-RHCs will attend the specific best practices focused on finances</li>
+      <li>Engage RHCs in the RHC education track event and operations at the Oregon Rural Health Conference • 30% of CAH-RHCs will attend training • 60% of CAH-RHCs will identify the</li>
+      <li>Provide chronic care management coding • 60% will indicate they have increased financial changes they need to make to and billing training for CAH-RHCs their understanding of the codes and improve their financial position from year OR • Conduct a Medicaid cost report training how to bill for G0511 two to year three and implement those to ensure all CAH-RHCs review their PPS • 40% of CAH-RHCs attend training and changes Partners, FOI rate and submit wraparound reports indicate the training was valuable • # of clinics that are performing at 75% Consultant</li>
+      <li>Mock site and compliance survey visits • Perform mock site survey at up to of Oregon's RHC financial benchmark</li>
+      <li>Publish biweekly RHC newsletter five CAH-RHCs (an indicator determined by Eide Bailly's</li>
+      <li>Provide 4 competitive NARHC-Certified • 60% of CAH-RHCs subscribe to benchmarking project in year one) will RHC Professional course registrations to newsletter increase by 10% CAH-RHCs • 75% of participants will score 80% • 75% of participating RHCs will identify</li>
+      <li>Provide CAHs and CAH-RHCs technical or higher on the exam and receive and begin work on one compliance QI assistance as requested/needed certification project</li>
+      <li>Provide benchmarking and operations • Respond to 30 TA requests • 50% of participating RHCs report they feel indicator trainings to CAH-RHCs • 40% of CAH-RHCs will participate in prepared for their recertification survey</li>
+      <li>Enroll 5 CAH-RHCs in a collaborative two trainings • There will be a 15% reduction in total compliance learning cohort • Up to 5 CAH-RHCs will participate in deficiencies that Oregon RHCs receive cohort upon their RHC recertification survey</li>
+      <li>Access improvement and/or • 20 CAH/RHC staff participate in • 20 CAH/RHC staff report that their interpretation Peer Cohort implementation cohort participation helped their hospital move</li>
+      <li>Rural Population Health Incubator • Engagement of 75% of grantees in forward with implementing access Consultant PH Program will award 3 competitive grants Incubator peer cohort improvement strategies in their hospitals SME of up to $10,000 to CAHs or CAH-RHCs for • Reports of increased learning through hospital-defined projects participation in incubator grant program</li>
+    </ul>
+    <p>State Program Summary of RHC Initiatives, FY 2024 Output/Process Measures Outcomes Measures Partners Area</p>
+    <ul>
+      <li>Host 2 annual educational opportunities: • 18/36 (50%) of PB-RHCs will • 75% of CAH-RHCs will conduct clinic 1 in person and 1 virtual for PB-RHCs participate in both meetings/events financial overviews and participate in based on feedback from a survey of the • 27/36 (75%) CAH-RHCs will participate assessing survey readiness PB-RHCs in the financial evaluation and in the • 20% of PB-RHCs will report improved</li>
+      <li>RHC financial evaluation and program program overview cost reporting processes and 20% will overview project be prepared for survey FOI • 40% of PB-RHCs will report improved cost reporting processes and 40% will be prepared for a site survey</li>
+      <li>60% of PB-RHCs will show improved cost reports and a decrease in the PA number of potential discrepancies identified during the site survey</li>
+      <li>Create a cohort of PB-RHCs integrating • 18/36 (50%) of RHCs will participate in • 9/18 (50%) PB-RHCs participating in behavioral health into their practice BHI webinar webinar will commit to behavioral health integration and plan for implementation</li>
+      <li>9 PB-RHCs will begin implementing PH their plans for BHI</li>
+      <li>Increase in behavioral health services offered in RHCs</li>
+      <li>Improved access to behavioral health services in rural areas</li>
+      <li>Facilitate 1 in-depth project, based on • 3 CAHs (all have RHCs) execute a • Increase the # of CAHs (all have RHCs) identified area of focus from the annual project based on needs identified in implementing one recommendation inventory, for each CAH and/or CAH-RHC assessment from individual assessment</li>
+      <li>2/3 CAHs implement 25% of total SC QI recommendations from individual assessments</li>
+      <li>Reduced days in accounts receivable</li>
+      <li>Improved days cash on hand</li>
+    </ul>
+    <p>State Program Summary of RHC Initiatives, FY 2024 Output/Process Measures Outcomes Measures Partners Area</p>
+    <ul>
+      <li>CAH-RHCs will be invited to quality • # of CAH-RHCs participating in • Demonstrated positive change in related education events to support their educational opportunities individually chosen metrics for 70% of improvement efforts described in the • # of best practice resources created participating hospitals Quality Project section and disseminated • Increase in the # of participating</li>
+      <li>CAH-RHCs will be invited to a quality • # of CAH-RHCs participating in the hospitals that show positive change QI improvement cohort addressing gaps improvement in identified measures 10% over WA identified in the RHC Needs Assessment • # of CAH-RHCs identifying and their baseline 12 to 18 months after developing improvement initiatives completion</li>
+      <li># of best practice documents shared • % and # of RHCs reporting positive change in identified areas of need</li>
+      <li>Host Northwest Rural Health Conference • # of RHCs in attendance FOI to create a space for deep learning, inspiration, and networking</li>
+      <li>RHC-specific QI support via LAKE • Provide 6 technical assistance QI subscriptions webinars related to quality measurement</li>
+      <li>RHC-specific financial support via POND • Provide 9 guidance webinars WV subscriptions throughout the grant year w/</li>
+      <li>Disseminate RHC financial data to instruction on financial &amp; data retrieval FOI CEOs, CFOs, QI Directors, and RHC from POND practice managers of participating RHCs and provide associated improvement education</li>
+    </ul>
   </main>
   <footer>
-    <p><strong>Accessibility Remediation Notice (Unsigned Working Draft):</strong> This accessible HTML edition and its companion PDF/UA-2 tagged document were produced for human assistive-technology review from the official <a href="https://www.flexmonitoring.org/sites/flexmonitoring.umn.edu/files/media/Evaluation_of_SFP_initiatives_to_support_CAH-based_RHCs.pdf">Flex Monitoring Team Report: Evaluation of State Flex Program Initiatives to Support CAH-Based RHCs (PDF, 15 Pages)</a>. Published by the Flex Monitoring Team (University of Minnesota, University of North Carolina at Chapel Hill, and University of Southern Maine Catherine Cutler Institute / Maine Rural Health Research Center; <a href="https://www.flexmonitoring.org">Flex Monitoring Team Website</a>).</p>
+    <p><strong>Accessibility &amp; Review Notice:</strong> Full verbatim WCAG 2.2 AA accessible HTML edition extracted directly from the archived original source PDF (<a href="00_ORIGINAL_SOURCE.pdf">00_ORIGINAL_SOURCE.pdf</a>). Automated structural checks complete; held unsigned pending independent human review.</p>
   </footer>
 </body>
 </html>

@@ -17,7 +17,7 @@
     "passedChecks": 39680
   },
   "remediated": {
-    "htmlBytes": 13644,
+    "htmlBytes": 13953,
     "pdfBytes": 170168,
     "mathMlAfCount": 0,
     "verapdf": {
@@ -64,7 +64,7 @@
   },
   "after": {
     "htmlFile": "01_ACCESSIBLE_HTML_PREFERRED.html",
-    "htmlBytes": 13644,
+    "htmlBytes": 13953,
     "pdfFile": "02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
     "pdfBytes": 170168,
     "veraPdf": {

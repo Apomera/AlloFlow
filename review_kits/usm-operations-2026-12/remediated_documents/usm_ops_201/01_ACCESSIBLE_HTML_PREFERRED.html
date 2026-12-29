@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';">
   <title>University of Maine System Tenure and Promotion Application Process | University of Maine System</title>
   <style>
     :root {
@@ -18,7 +20,7 @@
       margin: 0;
       padding: 0;
       max-width: 100%;
-      overflow-x: hidden;
+      
       font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
       font-size: 15.5px;
       line-height: 1.55;
@@ -128,10 +130,18 @@
       .table-wrap { overflow: visible; border: none; }
       .skip-link { display: none; }
     }
-  </style>
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) { a:focus-visible { outline: 3px solid Highlight; } th, td { border: 1px solid CanvasText; } }
+
+  nav.toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #003366; border-radius: 6px; padding: 0.9rem 1.2rem; margin: 1rem auto 1.4rem; max-width: 58rem; font-size: 0.9rem; }
+  nav.toc h2 { margin: 0 0 0.45rem; border: 0; padding: 0; font-size: 1rem; }
+  nav.toc ol { margin: 0; padding-left: 1.3rem; }
+  nav.toc li { margin-bottom: 0.35rem; }
+</style>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
   <header>
     <div class="header-inner">
       <p class="eyebrow">University of Maine System | Faculty Governance (Revised 3/06)</p>
@@ -139,6 +149,18 @@
       <p class="subtitle">Complete Six-Section Candidate Dossier Format, Evaluation Standards, and Review Letter Requirements</p>
     </div>
   </header>
+  <nav class="toc" aria-label="Table of contents">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#tp-intro">General Instructions</a></li>
+      <li><a href="#tp-s1">Section I. Face Data</a></li>
+      <li><a href="#tp-s2">Section II. Record of Actions</a></li>
+      <li><a href="#tp-s3">Section III. Candidate's Profile</a></li>
+      <li><a href="#tp-s4">Section IV. Evaluations of Teaching</a></li>
+      <li><a href="#tp-s5">Section V. Departmental Peer Committee Evaluation</a></li>
+      <li><a href="#tp-s6">Section VI. Letters of Review</a></li>
+    </ol>
+  </nav>
   <main id="main-content">
     
     <section aria-labelledby="tp-intro">

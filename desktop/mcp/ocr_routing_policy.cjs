@@ -340,7 +340,7 @@ function detectNonLatinGlyphCorruption(text, scriptHint = null) {
   return { issue: null, rescueRoute: null, evidence: {} };
 }
 
-const LEGACY_NON_UNICODE_FONT_RE = /(?:^|[\s+/\\])(?:Limon|Khmer[A-Za-z0-9_-]*S\d|ABC(?![A-Z]{3}\+))/i;
+const LEGACY_NON_UNICODE_FONT_RE = /(?:^|[\s+/\\])(?:Limon|Khmer[A-Za-z0-9_-]*S\d|ABC(?:[-_\s]?(?:Khmer|Zero|Serif|Sans|Text|Bold|Italic|\d+))?(?=$|[\s\-_+/\\]))/i;
 const EMBEDDED_WORD_SUBSET_RE = /___WRD_EMBED_SUB_/i;
 
 /**
@@ -739,8 +739,14 @@ function planOcrEscalation(docSignals = {}, options = {}) {
   if (langInfo.dir === 'rtl' || glyphOrderIssue === 'REVERSED_RTL_GLYPH_ORDER') {
     postOcrRequirements.push('rtl_bidi_verification');
   }
-  if (glyphOrderIssue === 'CORRUPTED_KHMER_GLYPHS' || glyphOrderIssue === 'CORRUPTED_NON_LATIN_SHAPING' || glyphOrderIssue === 'LEGACY_NON_UNICODE_FONT' || langInfo.primarySubtag === 'km') {
+  if (
+    glyphOrderIssue === 'CORRUPTED_KHMER_GLYPHS' ||
+    langInfo.primarySubtag === 'km' ||
+    (glyphOrderIssue === 'LEGACY_NON_UNICODE_FONT' && (!langInfo.primarySubtag || langInfo.primarySubtag === 'km'))
+  ) {
     postOcrRequirements.push('native_khmer_verification');
+  } else if (glyphOrderIssue === 'CORRUPTED_NON_LATIN_SHAPING' || glyphOrderIssue === 'LEGACY_NON_UNICODE_FONT') {
+    postOcrRequirements.push('native_script_verification');
   }
   const mandatoryHumanProofread = pageResults.some((p) => p.mandatoryHumanProofread === true);
   if (anyTables) {

@@ -5,7 +5,7 @@
   "office": "USM Office of the President",
   "pages": 38,
   "sourceUrl": "https://usm.maine.edu/president/wp-content/uploads/sites/367/2022/07/USM-Economic-contribution-study_103125_accessible-Updated-9_10_26.pdf",
-  "generatedAt": "2026-12-18T23:26:35.886Z",
+  "generatedAt": "2026-12-27T03:44:13.332Z",
   "baseline": {
     "bytes": 2315623,
     "compliant": false,
@@ -15,32 +15,32 @@
     "passedChecks": 215170
   },
   "remediated": {
-    "htmlBytes": 41263,
-    "pdfBytes": 389917,
+    "htmlBytes": 113440,
+    "pdfBytes": 947976,
     "mathMlAfCount": 0,
     "verapdf": {
       "compliant": true,
       "failedRules": 0,
       "failedChecks": 0,
       "passedRules": 1727,
-      "passedChecks": 97098,
+      "passedChecks": 207870,
       "ruleSummaries": []
     },
     "axe": {
       "violations": 0,
-      "passes": 39,
+      "passes": 21,
       "incomplete": 0,
       "violationIds": []
     },
     "axe320": {
       "violations": 0,
-      "passes": 40,
-      "overflowPx": 0,
-      "violationIds": []
+      "passes": 21,
+      "violationIds": [],
+      "overflowPx": 0
     },
     "stage1Qa": {
       "failCount": 0,
-      "warnCount": 0,
+      "warnCount": 3,
       "findings": []
     },
     "stage2Speech": {
@@ -48,5 +48,8 @@
       "warnCount": 0,
       "findings": []
     }
-  }
+  },
+  "humanReviewed": false,
+  "unsignedReviewDraft": true,
+  "fullVerbatimEdition": true
 }

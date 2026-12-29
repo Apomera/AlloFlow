@@ -46,7 +46,8 @@
       '.theme-contrast [data-stem-tool-shell="geologyExplorer"] .geo-starter-chip[data-active="true"] * { color: #000000 !important; -webkit-text-fill-color: #000000 !important; }',
       '[data-stem-tool-shell="geologyExplorer"] :is(button,input,select,summary) { touch-action: manipulation; }',
       '@media (max-width: 640px) { .geo-emblem-box { width: 40px; height: 40px; border-radius: 10px; } .geo-emblem-box svg { width: 28px; height: 28px; } .geo-mobile-scroll { flex-wrap: nowrap !important; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 3px; scrollbar-width: thin; } .geo-mobile-scroll > button { flex: 0 0 auto; white-space: nowrap; } }',
-      '@media (forced-colors: active) { [data-stem-tool-shell="geologyExplorer"] :is(button,input,select,summary,[tabindex]):focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px; } }'
+      '@media (forced-colors: active) { [data-stem-tool-shell="geologyExplorer"] :is(button,input,select,summary,[tabindex]):focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px; } }',
+      '@media print { [data-stem-tool-shell="geologyExplorer"] :is(button, [role="tablist"], input[type="range"]) { display: none !important; } [data-stem-tool-shell="geologyExplorer"], [data-stem-tool-shell="geologyExplorer"] * { background: #fff !important; background-image: none !important; color: #000 !important; box-shadow: none !important; } [data-stem-tool-shell="geologyExplorer"] :is(canvas, svg, table) { break-inside: avoid; max-width: 100%; } }'
     ].join('\n');
     document.head.appendChild(st);
   (function(){if(typeof document==='undefined'||!document.head||document.getElementById('allo-geologyexplorer-mob200-css'))return;var _m=document.createElement('style');_m.id='allo-geologyexplorer-mob200-css';_m.textContent="@media screen and (max-width:480px){[data-stem-tool-shell=\"geologyExplorer\"],[data-stem-tool-shell=\"geologyExplorer\"] :is(main,section,article,div,label,form,fieldset,nav,header,aside,ul,li){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell=\"geologyExplorer\"] .flex{flex-wrap:wrap}[data-stem-tool-shell=\"geologyExplorer\"] .grid{grid-template-columns:minmax(0,1fr)}[data-stem-tool-shell=\"geologyExplorer\"] table{display:block;max-width:100%;overflow-x:auto}[data-stem-tool-shell=\"geologyExplorer\"] .whitespace-nowrap{white-space:normal}[data-stem-tool-shell=\"geologyExplorer\"] :is(select,input,textarea){box-sizing:border-box;max-width:100%;min-width:0}[data-stem-tool-shell=\"geologyExplorer\"] :is(h1,h2,h3,h4,th,td,p,span,button,a,[role=\"tab\"],summary,details,li){max-width:100%;min-width:0;overflow-wrap:anywhere;word-break:break-word}[data-stem-tool-shell=\"geologyExplorer\"] :is(button,a){white-space:normal}}";document.head.appendChild(_m);})();
@@ -10016,7 +10017,32 @@ function updateCoreRig3d(dt3d) {
           type: 'button', 'aria-pressed': erosionUnconformity ? 'true' : 'false',
           style: btnStyle(erosionUnconformity),
           onClick: function () { setErosionUnconformity(function (u) { return !u; }); }
-        }, erosionUnconformity ? 'Unconformity: On' : 'Unconformity: Off')
+        }, erosionUnconformity ? 'Unconformity: On' : 'Unconformity: Off'),
+        el('button', {
+          type: 'button',
+          'data-geology-facies-csv': 'true',
+          style: btnStyle(false),
+          onClick: function () {
+            try {
+              var csv = metamorphicFaciesGridToCsv('P-T Facies Comparison');
+              var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+              var url = URL.createObjectURL(blob);
+              var a = document.createElement('a');
+              a.href = url;
+              a.download = 'geology-metamorphic-facies.csv';
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+            } catch (_) {}
+          }
+        }, '📊 Export CSV'),
+        el('button', {
+          type: 'button',
+          'data-geology-print': 'true',
+          style: btnStyle(false),
+          onClick: function () { if (typeof window !== 'undefined' && typeof window.print === 'function') window.print(); }
+        }, '🖨️ Print')
       ),
       el('div', { ref: wrapRef, style: { width: '100%' } },
         el('canvas', {
@@ -10045,12 +10071,40 @@ function updateCoreRig3d(dt3d) {
     );
   }
 
+  function _geoCsvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function metamorphicFaciesGridToCsv(label) {
+    var regimes = [
+      { name: 'Shallow Burial', tempC: 200, pressureGPa: 0.15 },
+      { name: 'Subduction Blueschist', tempC: 350, pressureGPa: 1.0 },
+      { name: 'Deep Eclogite', tempC: 650, pressureGPa: 1.85 },
+      { name: 'Contact Aureole', tempC: 620, pressureGPa: 0.12 },
+      { name: 'Barrovian Greenschist', tempC: 420, pressureGPa: 0.45 },
+      { name: 'Barrovian Amphibolite', tempC: 620, pressureGPa: 0.72 },
+      { name: 'Lower-Crust Granulite', tempC: 850, pressureGPa: 0.9 }
+    ];
+    var title = String(label || 'Metamorphic P-T Facies');
+    var lines = [['Study', 'Regime', 'Temp (C)', 'Pressure (GPa)', 'Depth (km)', 'Geotherm (C/km)', 'Facies', 'Tectonic Setting', 'Index Minerals'].map(_geoCsvCell).join(',')];
+    regimes.forEach(function (r) {
+      var f = classifyMetamorphicFacies({ tempC: r.tempC, pressureGPa: r.pressureGPa });
+      lines.push([
+        title, r.name, Math.round(f.tempC), f.pressureGPa.toFixed(2), f.depthKm.toFixed(1),
+        Math.round(f.geothermalGradientCPerKm), f.facies, f.tectonicSetting,
+        (f.indexMinerals || []).join('; ')
+      ].map(_geoCsvCell).join(','));
+    });
+    return lines.join('\r\n') + '\r\n';
+  }
+
   // Test hook: expose the PURE generators/helpers so the science + AO logic can be
   // unit-tested in jsdom (the WebGL itself is Canvas-smoke-only). Also a characterization
   // baseline that locks current strata before the upcoming resolution refactor.
   try {
     window.__alloGeologyPure = {
-      computeStratigraphicColumn: computeStratigraphicColumn, classifyMetamorphicFacies: classifyMetamorphicFacies, GeologyPTFaciesCanvas: GeologyPTFaciesCanvas, clampedDpr: _geoClampedDpr,
+      computeStratigraphicColumn: computeStratigraphicColumn, classifyMetamorphicFacies: classifyMetamorphicFacies, metamorphicFaciesGridToCsv: metamorphicFaciesGridToCsv, GeologyPTFaciesCanvas: GeologyPTFaciesCanvas, clampedDpr: _geoClampedDpr,
       rockKeyAt: rockKeyAt, geodeKeyAt: geodeKeyAt, deepEarthKeyAt: deepEarthKeyAt, subductionKeyAt: subductionKeyAt, ridgeKeyAt: ridgeKeyAt, hotspotKeyAt: hotspotKeyAt, collisionKeyAt: collisionKeyAt, collisionTopo: collisionTopo, hasFossilAt: hasFossilAt, computeCore: computeCore, rockFacts: rockFacts, sceneMeasurementRows: sceneMeasurementRows, measurementSpeech: measurementSpeech, aoCount: aoCount, aoCountGrid: aoCountGrid, digSound: geoDigSound,
       DIG_SUB: DIG_SUB, digStrike: digStrike, digMaskHex: digMaskHex, digMaskFromHex: digMaskFromHex, digCellState: digCellState, digCrater: digCrater, digShaft: digShaft, reliefCreate: reliefCreate, reliefSample: reliefSample, reliefThroughAt: reliefThroughAt, reliefBite: reliefBite, digReliefReplay: digReliefReplay, undergroundDarkness: undergroundDarkness, waterTableY: waterTableY, mohsVsSteel: mohsVsSteel, mohsLine: mohsLine, specimenSign: specimenSign, digLogSummary: digLogSummary, findsProgress: findsProgress, specimenMohs: function () { return JSON.parse(JSON.stringify(SPECIMEN_MOHS)); }, sceneSpecimenCatalog: sceneSpecimenCatalog, specimenForCell: specimenForCell, specimenSubOf: specimenSubOf, specimenKinds: function () { return Object.keys(SPECIMENS); }, withInstanceColors3d: withInstanceColors3d, digRayMarch: digRayMarch, digEntryStates: digEntryStates, digReplay: digReplay, digFoldHistory: digFoldHistory,
       sfx: { strike: geoSfxStrike, chip: geoSfxChip, crumble: geoSfxCrumble, denied: geoSfxDenied, drill: geoSfxDrill, setMuted: function (m) { geoSfxMuted = !!m; }, reset: function () { geoSfxDrill(false); geoSfxRumble(0); geoSfxCtx = null; geoSfxNoiseBuf = null; geoBus = null; }, rumble: geoSfxRumble, rumbleVoice: function () { return geoRumbleVoice; }, surveyPing: geoSfxSurveyPing, drillVoice: function () { return geoDrillVoice; }, step: geoSfxStep, setEcho: geoSfxSetEcho, bus: function () { return geoBus; }, splash: geoSfxSplash, seep: geoSfxSeep },
@@ -10709,6 +10763,9 @@ function updateCoreRig3d(dt3d) {
         if (expectedSession != null && expectedSession !== ttsSessionRef.current) return;
         stopReadAloud();
         if (geoAppMuted() || (typeof window !== 'undefined' && window._alloQrBlocked)) { setTtsSpeaking(false); return; }
+        if (typeof window !== 'undefined' && window.StemListen && typeof window.StemListen.speak === 'function') {
+          try { window.StemListen.speak(String(text || '')); setTtsSpeaking(false); return; } catch (_) {}
+        }
         if (!window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== 'function') {
           setTtsSpeaking(false); announce(t('stem.geology.sr.read_aloud_is_not_available_in_this_browser', 'Read aloud is not available in this browser.'));
           return;

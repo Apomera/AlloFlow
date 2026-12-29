@@ -12,6 +12,7 @@
 :root{color-scheme:light;--ink:#142f41;--muted:#455e69;--blue:#125979;--green:#076452;--line:#c6d5d6;--mint:#e6f3ee}
 body{margin:0;background:#f5f7f5;color:var(--ink);font:1rem/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
 [hidden]{display:none!important}
+nav.skip-nav{position:relative}.skip-link{position:absolute;left:-9999px;top:0;background:#142f41;color:#fff;padding:.6rem 1rem;font-weight:700;z-index:20}.skip-link:focus{left:.5rem;top:.5rem;outline:3px solid #ffda72;outline-offset:2px}
 a{color:var(--blue);text-underline-offset:3px;overflow-wrap:anywhere}
 :focus-visible{outline:3px solid #ae4915;outline-offset:3px}
 header,main,footer{max-width:1180px;margin:auto;padding:0 1.5rem}
@@ -82,10 +83,12 @@ legend+label{margin-top:.32rem}
 footer{padding-bottom:2rem}
 @media(max-width:850px){main{grid-template-columns:minmax(0,1fr);gap:0}header,main,footer{padding-inline:1rem}.panel{padding:1rem}}
 @media(max-width:440px){header,main,footer{padding-inline:.75rem}.panel{padding:.85rem}.brand span{display:block;padding:0;margin:0;border:none}.top{gap:.4rem}#preview{padding:.7rem}.file{flex-wrap:wrap}.file .check{flex-basis:100%}input[type=file]{font-size:.85rem}}
-@media(forced-colors:active){.panel,.file,#variants legend{border:1px solid CanvasText}button{border:1px solid ButtonText}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+@media(forced-colors:active){.panel,.file,#variants legend{border:1px solid CanvasText}button{border:1px solid ButtonText}:focus-visible,.skip-link:focus{outline:3px solid Highlight}}
 </style>
 </head>
 <body>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to website export</a></nav>
 <header>
   <div class="top"><div class="brand">AlloFlow<span>Website export</span></div><a href="00_START_HERE.html">Back to review hub</a></div>
   <h1>Add documents to your website</h1>
@@ -93,7 +96,7 @@ footer{padding-bottom:2rem}
   <p><a href="REVIEW_CHANGES.html" style="color:inherit">Review changes</a> before using this editor. Rebuild the hub after edits. Hosted links need a separate check on your site.</p>
   <noscript>Open this private editor with JavaScript enabled. The public links and language menus work without JavaScript.</noscript>
 </header>
-<main>
+<main id="main-content">
   <div>
     <section class="panel" aria-labelledby="choose">
       <h2 id="choose"><span class="num">1</span> Choose versions</h2>

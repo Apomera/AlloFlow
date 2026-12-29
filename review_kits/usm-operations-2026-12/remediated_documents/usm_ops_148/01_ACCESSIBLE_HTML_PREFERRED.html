@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';">
   <title>USM Professional Development Programs Course Catalogue 2025-2026 | University of Southern Maine</title>
   <style>
     :root {
@@ -18,7 +20,7 @@
       margin: 0;
       padding: 0;
       max-width: 100%;
-      overflow-x: hidden;
+      
       font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
       font-size: 15.5px;
       line-height: 1.55;
@@ -128,10 +130,18 @@
       .table-wrap { overflow: visible; border: none; }
       .skip-link { display: none; }
     }
-  </style>
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) { a:focus-visible { outline: 3px solid Highlight; } th, td { border: 1px solid CanvasText; } }
+
+  nav.toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #003366; border-radius: 6px; padding: 0.9rem 1.2rem; margin: 1rem auto 1.4rem; max-width: 960px; font-size: 0.9rem; }
+  nav.toc h2 { margin: 0 0 0.45rem; border: 0; padding: 0; font-size: 1rem; }
+  nav.toc ol { margin: 0; padding-left: 1.3rem; }
+  nav.toc li { margin-bottom: 0.35rem; }
+</style>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
   <header>
     <div class="header-inner">
       <p class="eyebrow">University of Southern Maine | Professional Development Programs</p>
@@ -139,6 +149,25 @@
       <p class="subtitle">Complete 14-Category Certificate, Workshop, Contact Hours/CEUs, and Policy Catalogue</p>
     </div>
   </header>
+  <nav class="toc" aria-label="Table of contents">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#pdp-overview">Overview: Learn It Today, Apply It Tomorrow</a></li>
+      <li><a href="#pdp-cat-1">Agile Leadership and Process Management</a></li>
+      <li><a href="#pdp-cat-2">Business Communication</a></li>
+      <li><a href="#pdp-cat-3">Educators &amp; Instructional Learning</a></li>
+      <li><a href="#pdp-cat-4">Grant Writing</a></li>
+      <li><a href="#pdp-cat-5">Leadership Workshops</a></li>
+      <li><a href="#pdp-cat-6">Lean Six Sigma &amp; Quality Management</a></li>
+      <li><a href="#pdp-cat-7">Mediation</a></li>
+      <li><a href="#pdp-cat-8">Masterclasses</a></li>
+      <li><a href="#pdp-cat-9">Project Management</a></li>
+      <li><a href="#pdp-cat-10">SHRM Exam Prep</a></li>
+      <li><a href="#pdp-cat-11">Strategic Planning</a></li>
+      <li><a href="#pdp-cat-12">Technology Applications</a></li>
+      <li><a href="#pdp-policies">Program Policies: Attendance, Weather, Grading, and Refunds</a></li>
+    </ol>
+  </nav>
   <main id="main-content">
     
     <section aria-labelledby="pdp-overview">
@@ -156,7 +185,7 @@
         <li>Save on training by becoming a program affiliate.</li>
       </ul>
       
-      <div class="table-wrap" role="region" tabindex="0" aria-label="PDP Program Guide summary table">
+      <div class="table-wrap" tabindex="0">
         <table>
           <caption>USM Professional Development Programs 2025-2026 Program Guide Summary (14 Categories)</caption>
           <thead><tr><th scope="col">Course Category</th><th scope="col">Highlights</th></tr></thead>
@@ -799,7 +828,7 @@
       <h3>aligning workforce strategy with organizational goals. SHRM also develops influential research</h3>
       <p>and sets widely recognized standards for HR excellence and ethics globally.</p>
       <h3>Certification from SHRM (SHRM-CP or SHRM-SCP) is widely considered the gold standard</h3>
-      <h3>amongst HR professionals, and requires successfully passing SHRM’s rigorous exam.This is</h3>
+      <h3>amongst HR professionals, and requires successfully passing SHRM’s rigorous exam. This is</h3>
       <p>why we offer an equally intensive exam prep course to set you up for success.</p>
       <h3>SHRM-CP/SHRM-SCP Exam Prep</h3>
       <h3>Prepare to take a major step forward in your HR career with our dynamic</h3>

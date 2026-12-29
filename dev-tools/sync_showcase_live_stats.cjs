@@ -19,6 +19,25 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
+function hasStrictNoScriptCsp(html) {
+  const metaRe = /<meta\b[^>]*>/gi;
+  let m;
+  while ((m = metaRe.exec(String(html || ''))) !== null) {
+    const tag = m[0];
+    if (!/\bhttp-equiv\s*=\s*(?:"content-security-policy"|'content-security-policy'|content-security-policy(?:\s|\/?>))/i.test(tag)) continue;
+    const cm = tag.match(/\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+    const csp = (cm && (cm[1] ?? cm[2])) || '';
+    if (!csp) continue;
+    const parts = csp.split(';').map((p) => p.trim()).filter(Boolean);
+    const scriptDir = parts.find((p) => /^script-src\b/i.test(p))
+      || parts.find((p) => /^default-src\b/i.test(p));
+    if (scriptDir && /'none'/i.test(scriptDir) && !/'unsafe-inline'/i.test(scriptDir)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function computeShowcaseLiveStats(showcaseDir) {
   const stats = {
     schema: 'alloflow.showcase_live_stats.v1',
@@ -26,38 +45,74 @@ function computeShowcaseLiveStats(showcaseDir) {
     generatedDate: new Date().toISOString().slice(0, 10),
     titleIIDeadline: '2027-04-26',
     totalDocs: 0,
+    diskDocDirs: 0,
     gates: { ready: 0, visionDraft: 0, held: 0 },
     triage: { verifyBeforePublishing: 0, standardReview: 0, archivedReference: 0, externalOrOther: 0 },
-    artifacts: { reviewWorkbenches: 0, sideBySideWorkbenches: 0, epub: 0, brf: 0, multilingualEditions: 0 },
+    artifacts: {
+      reviewWorkbenches: 0,
+      sideBySideWorkbenches: 0,
+      taggedPdf: 0,
+      largePrint: 0,
+      beforeAfter: 0,
+      markdown: 0,
+      epub: 0,
+      brf: 0,
+      audioMp3: 0,
+      multilingualEditions: 0,
+    },
+    integrity: {
+      indexRowCount: 0,
+      showcaseSummaryTotalDocs: null,
+      strictNoScriptCsp: false,
+      driftWarnings: [],
+    },
   };
 
-  // 1. Measure actual files on disk
+  // 1. Measure actual files on disk (supporting both 00_ORIGINAL* and 01_ORIGINAL* naming)
   function walk(d) {
     if (!fs.existsSync(d)) return;
     for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      if (e.isSymbolicLink()) continue;
       const fp = path.join(d, e.name);
       if (e.isDirectory()) walk(fp);
       else {
-        if (e.name === '04_HUMAN_REVIEW_COPY_UNSIGNED.html') {
+        if (e.name === '04_HUMAN_REVIEW_COPY_UNSIGNED.html' || e.name === '04_INTERACTIVE_REVIEW_COPY.html') {
           stats.artifacts.reviewWorkbenches += 1;
-          if (fs.readdirSync(d).some((f) => f.startsWith('01_ORIGINAL') && f.endsWith('.pdf'))) {
+          if (fs.readdirSync(d).some((f) => /^0[01]_original.*\.pdf$/i.test(f))) {
             stats.artifacts.sideBySideWorkbenches += 1;
           }
-        } else if (e.name.endsWith('.epub')) stats.artifacts.epub += 1;
+        } else if (/^02b?_.*\.pdf$/i.test(e.name)) stats.artifacts.taggedPdf += 1;
+        else if (/LARGE_PRINT.*\.html$/i.test(e.name)) stats.artifacts.largePrint += 1;
+        else if (/BEFORE_AFTER_TRANSCRIPT\.html$/i.test(e.name)) stats.artifacts.beforeAfter += 1;
+        else if (e.name.endsWith('.md') && d !== showcaseDir) stats.artifacts.markdown += 1;
+        else if (e.name.endsWith('.epub')) stats.artifacts.epub += 1;
         else if (e.name.endsWith('.brf')) stats.artifacts.brf += 1;
+        else if (e.name.endsWith('.mp3')) stats.artifacts.audioMp3 += 1;
         else if (e.name.endsWith('.tts_manifest.json')) stats.artifacts.multilingualEditions += 1;
       }
     }
   }
   walk(showcaseDir);
 
+  for (const sub of ['remediated_documents', 'docs']) {
+    const p = path.join(showcaseDir, sub);
+    if (fs.existsSync(p) && fs.lstatSync(p).isDirectory()) {
+      stats.diskDocDirs += fs.readdirSync(p).filter((d) => {
+        const dp = path.join(p, d);
+        return !fs.lstatSync(dp).isSymbolicLink() && fs.lstatSync(dp).isDirectory();
+      }).length;
+    }
+  }
+
   // 2. Count docs & gates/tiers directly from index.html rows (or doc directories)
   const idxPath = path.join(showcaseDir, 'index.html');
   if (fs.existsSync(idxPath)) {
     const idx = fs.readFileSync(idxPath, 'utf8');
+    stats.integrity.strictNoScriptCsp = hasStrictNoScriptCsp(idx);
     const rowMatches = [...idx.matchAll(/<tr\b[^>]*data-gate="([^"]+)"[^>]*>/gi)];
     if (rowMatches.length) {
       stats.totalDocs = rowMatches.length;
+      stats.integrity.indexRowCount = rowMatches.length;
       for (const m of rowMatches) {
         const tag = m[0];
         const gate = m[1];
@@ -72,16 +127,36 @@ function computeShowcaseLiveStats(showcaseDir) {
         else if (tier === 'T2_ACTIVE_CORE' || tier === 'T3_ACTIVE_LONG_TAIL') stats.triage.standardReview += 1;
         else stats.triage.externalOrOther += 1;
       }
-    }
-  }
-  if (stats.totalDocs === 0) {
-    for (const sub of ['remediated_documents', 'docs']) {
-      const p = path.join(showcaseDir, sub);
-      if (fs.existsSync(p)) {
-        stats.totalDocs += fs.readdirSync(p).filter((d) => fs.statSync(path.join(p, d)).isDirectory()).length;
+    } else {
+      const docRowsMatch = idx.match(/<tbody\b[^>]*\bid\s*=\s*"docRows"[^>]*>([\s\S]*?)<\/tbody>/i);
+      if (docRowsMatch) {
+        const catalogRows = docRowsMatch[1].match(/<tr\b[^>]*data-q=/gi) || [];
+        stats.integrity.indexRowCount = catalogRows.length;
+        if (catalogRows.length > 0) stats.totalDocs = catalogRows.length;
       }
     }
   }
+  if (stats.totalDocs === 0) {
+    stats.totalDocs = stats.diskDocDirs;
+  }
+
+  // 3. Cross-check showcase_summary.json & index.html rows against disk directories
+  const summaryPath = path.join(showcaseDir, 'showcase_summary.json');
+  if (fs.existsSync(summaryPath)) {
+    try {
+      const sum = JSON.parse(fs.readFileSync(summaryPath, 'utf8'));
+      if (typeof sum.totalDocs === 'number') stats.integrity.showcaseSummaryTotalDocs = sum.totalDocs;
+      if (stats.diskDocDirs > 0 && typeof sum.totalDocs === 'number' && sum.totalDocs !== stats.diskDocDirs) {
+        stats.integrity.driftWarnings.push(`showcase_summary.json totalDocs (${sum.totalDocs}) != disk doc directories (${stats.diskDocDirs})`);
+      }
+    } catch (_) {
+      stats.integrity.driftWarnings.push('showcase_summary.json failed JSON.parse');
+    }
+  }
+  if (stats.diskDocDirs > 0 && stats.integrity.indexRowCount > 0 && stats.integrity.indexRowCount !== stats.diskDocDirs) {
+    stats.integrity.driftWarnings.push(`index.html catalog rows (${stats.integrity.indexRowCount}) != disk doc directories (${stats.diskDocDirs})`);
+  }
+
   return stats;
 }
 
@@ -141,8 +216,8 @@ function syncShowcaseLiveStats(showcaseDir) {
     const fp = path.join(showcaseDir, fname);
     if (!fs.existsSync(fp)) continue;
     const raw = fs.readFileSync(fp, 'utf8');
-    // Only inject into pages whose CSP allows inline scripts (never break script-src 'none' pages)
-    if (/script-src\s+'none'/i.test(raw)) continue;
+    // Only inject into pages whose CSP allows inline scripts (never break strict default-src/script-src 'none' pages)
+    if (hasStrictNoScriptCsp(raw)) continue;
     const upd = injectLiveHydratorScript(raw);
     if (upd !== raw) fs.writeFileSync(fp, upd, 'utf8');
   }
@@ -160,6 +235,7 @@ if (require.main === module) {
 
 module.exports = {
   computeShowcaseLiveStats,
+  hasStrictNoScriptCsp,
   injectLiveHydratorScript,
   syncShowcaseLiveStats,
 };

@@ -1,6 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
+<html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Database Systems: Session 2 - Physical Storage Systems (Accessible Rebuild)</title>
@@ -29,12 +28,16 @@
   ul { padding-left: 1.35rem; }
   li { margin-bottom: 0.3rem; }
   @media print { body { padding: 0; margin: 0; max-width: none; } .toc ol { columns: 1; } }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+
+  @media (forced-colors: active) { a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px; } table, th, td, aside, nav { border-color: CanvasText; } }
 </style>
-</head>
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; connect-src 'none'; form-action 'none'; object-src 'none';"></head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 <header class="doc-header">
-  <p class="kicker">University of Southern Maine &middot; Department of Computer Science &middot; COS 457: Database Systems (Fall 2023) &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
+  <p class="kicker">University of Southern Maine · Department of Computer Science · COS 457: Database Systems (Fall 2023) · AlloFlow Accessible Rebuild (Unsigned Draft)</p>
   <h1>Database Systems: Session 2 - Physical Storage Systems</h1>
   <p class="meta"><strong>Instructor:</strong> Dr. Behrooz Mansouri, Assistant Professor of Computer Science, University of Southern Maine (40 slides).</p>
   <p class="meta"><strong>Public Source:</strong> <a href="https://cs.usm.maine.edu/~behrooz.mansouri/courses/Slides_COS457_23/Slides/Database%20Systems%20--%20Session%202%20-%20Physical%20Storage%20Systems.pdf">Original USM Course Slide Deck (Database Systems: Session 2 - Physical Storage Systems)</a>.</p>
@@ -286,5 +289,5 @@
     <ul><li>can result in data loss even if only one disk fails Data scrubbing:</li><li>continually scan for latent failures, and recover from copy/parity Hot swapping: replacement of disk while system is running, without power down</li><li>Supported by some hardware RAID systems</li><li>Reduces time to recovery, and improves availability greatly Many systems maintain spare disks which are kept online, and used as replacements for failed disks immediately on detection of failure</li><li>Reduces time to recovery greatly Many hardware RAID systems ensure that a single point of failure will not stop the functioning of the system by using</li></ul>
   </section>
 </main>
-</body>
-</html>
+
+</body></html>

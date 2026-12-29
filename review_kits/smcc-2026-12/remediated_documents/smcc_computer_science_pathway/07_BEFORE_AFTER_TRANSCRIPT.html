@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Simulated reading preview — SMCC Computer Science Degree Pathway (2025-2026)</title>
+<style>
+  :root{--navy:#0f2942;--red:#991b1b;--red-bg:#fef2f2;--green:#166534;--green-bg:#f0fdf4;--warn:#78350f;--warn-bg:#fef3c7;--border:#cbd5e1;--bg:#f8fafc;--text:#0f172a;--focus:#0b57d0}
+  *{box-sizing:border-box}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:var(--bg);color:var(--text);line-height:1.55}
+  nav.skip-nav{position:relative}
+  .skip-link{position:absolute;left:-9999px;top:0;background:#fff;color:var(--navy);padding:0.6rem 1rem;font-weight:700;z-index:10}
+  .skip-link:focus{left:0.5rem;top:0.5rem;outline:3px solid var(--focus);outline-offset:2px}
+  a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  .delta-card{display:flex;flex-wrap:wrap;gap:0.5rem 1.25rem;align-items:center;background:#fff;border:1px solid var(--border);border-radius:10px;padding:0.75rem 1rem;margin:0 0 1.1rem;font-size:0.88rem}
+  .delta-card strong{color:var(--navy)}
+  .delta-warn{color:var(--warn);background:var(--warn-bg);border:1px solid #d97706;padding:0.15rem 0.55rem;border-radius:999px;font-weight:700;font-size:0.8rem}
+  .chip-bar{display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center;margin:0 0 0.9rem}
+  .chip-btn{padding:0.3rem 0.75rem;min-height:26px;border-radius:999px;border:1px solid #64748b;background:#fff;color:var(--text);font-size:0.82rem;font-weight:600;cursor:pointer}
+  .chip-btn[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .chip-tools{display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;margin:0 0 0.75rem}
+  .chip-tools input[type="search"]{flex:1 1 180px;min-width:0;max-width:100%;min-height:34px;padding:0.3rem 0.65rem;border:1px solid #64748b;border-radius:8px;font-size:0.86rem;background:#fff;color:var(--text)}
+  .chip-status{font-size:0.82rem;color:#475569;margin-inline-start:auto}
+  ul.transcript li[hidden]{display:none}
+  ul.transcript li[data-kind="warning"]{background:var(--warn-bg);border-color:#d97706;color:var(--warn);font-weight:600}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+  @media (forced-colors:active){.panel,.badge,.chip-btn,.delta-card,ul.transcript li{border:1px solid CanvasText}a:focus-visible,button:focus-visible,input:focus-visible,.skip-link:focus{outline:3px solid Highlight}}
+  @media print{body{background:#fff}.skip-nav,.chip-bar,.chip-tools{display:none!important}.panel{break-inside:avoid;border-color:#000}header{background:#fff;color:#000;border-bottom:2px solid #000}.stat-pill{background:#f1f5f9;color:#000;border:1px solid #94a3b8}}
+  header{background:var(--navy);color:#fff;padding:1.5rem 1.25rem}
+  main{max-width:1100px;margin:1.5rem auto 2.5rem;padding:0 1.25rem}
+  .stats{display:flex;flex-wrap:wrap;gap:0.45rem;margin-top:0.75rem}
+  .stat-pill{display:inline-block;padding:0.18rem 0.6rem;border-radius:999px;background:rgba(255,255,255,0.16);color:#fff;font-size:0.8rem;font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1.25rem}
+  .panel{background:#fff;border:1px solid var(--border);border-radius:10px;padding:1.25rem;min-width:0}
+  .panel.before{border-top:5px solid var(--red)}
+  .panel.after{border-top:5px solid var(--green)}
+  h1{margin:0 0 0.25rem;font-size:1.5rem}
+  h2{margin:0 0 0.75rem;font-size:1.1rem}
+  .badge{display:inline-block;padding:0.2rem 0.6rem;border-radius:999px;font-size:0.8rem;font-weight:700;margin-bottom:0.75rem}
+  .before .badge{background:var(--red-bg);color:var(--red)}
+  .after .badge.pass{background:var(--green-bg);color:var(--green)}
+  .after .badge.fail{background:var(--red-bg);color:var(--red)}
+  .after .badge.unverified{background:var(--warn-bg);color:var(--warn);border:1px solid #b45309}
+  ul.transcript{list-style:none;padding:0;margin:0;font-family:ui-monospace,Consolas,monospace;font-size:0.86rem}
+  ul.transcript li{padding:0.45rem 0.65rem;margin-bottom:0.4rem;border-radius:6px;background:#f8fafc;border:1px solid #e2e8f0;word-break:break-word}
+  .after ul.transcript li{background:var(--green-bg);border-color:#bbf7d0}
+  .before ul.transcript li{background:var(--red-bg);border-color:#fecaca}
+</style>
+</head>
+<body>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#comparison-main">Skip to comparison</a></nav>
+<header>
+  <h1>Before and after · Simulated reading preview</h1>
+  <p style="margin:0;opacity:0.9">SMCC Computer Science Degree Pathway (2025-2026)</p>
+  <div class="stats" aria-label="Remediated semantic structure counts">
+    <span class="stat-pill">14 Headings</span>
+    <span class="stat-pill">8 Tables</span>
+    <span class="stat-pill">1 Described Graphic</span>
+    <span class="stat-pill">1 Link</span>
+    <span class="stat-pill">4 Landmarks</span>
+  </div>
+</header>
+<main id="comparison-main">
+  <p>This preview uses extracted text and HTML structure. Actual announcements vary by reader and settings. Test the files with assistive technology before sharing.</p>
+  <section class="delta-card" aria-label="Before to after semantic delta summary">
+    <span><strong>Source preview:</strong> extracted (3 lines)</span>
+    <span><strong>Remediated cues:</strong> 414 structured announcements (14 headings, 8 tables, 4 landmarks)</span>
+    
+  </section>
+  <div class="grid">
+    <section class="panel before" aria-labelledby="before-h">
+      <span class="badge">Original Document (Before)</span>
+      <h2 id="before-h">Original text preview</h2>
+      <ul class="transcript">
+        <li>[Reported findings] Original source PDF failed 13 automated veraPDF PDF/UA checks prior to remediation.</li>
+        <li>[Source text] Page 1: Semester 1 Requirement Recommended Prerequisites Corequisites Credits My Plan FIGS 100 Student Success Elective - Computer Science &amp;</li>
+        <li>[Source text] Page 2: General Education Requirements Course Code Course Title Prerequisites Corequisites Credits Met ENGL 100 English Composition ENGL 080</li>
+      </ul>
+    </section>
+    <section class="panel after" aria-labelledby="after-h">
+      <span class="badge pass">PDF/UA-2: 0 failed / 77,106 passed (human AT review required)</span>
+      <h2 id="after-h">Simulated reading after remediation</h2>
+      <div class="chip-tools">
+        <label for="after-search" style="font-size:0.84rem;font-weight:700">Search:</label>
+        <input id="after-search" type="search" placeholder="Filter announcements..." autocomplete="off">
+        <button type="button" class="chip-btn" id="copy-transcript-btn">Copy Transcript</button>
+      </div>
+      <div class="chip-bar" role="group" aria-label="Filter remediated announcements by element type">
+        <button type="button" class="chip-btn" data-kind="all" aria-pressed="true">All (414)</button>
+        <button type="button" class="chip-btn" data-kind="heading" aria-pressed="false">Headings (14)</button>
+        <button type="button" class="chip-btn" data-kind="table" aria-pressed="false">Tables (8)</button>
+        <button type="button" class="chip-btn" data-kind="graphic" aria-pressed="false">Graphics (1)</button>
+        <button type="button" class="chip-btn" data-kind="link" aria-pressed="false">Links (1)</button>
+        <button type="button" class="chip-btn" data-kind="landmark" aria-pressed="false">Landmarks (4)</button>
+        <span id="after-filter-status" class="chip-status" role="status" aria-live="polite">Showing 414 of 414</span>
+      </div>
+      <ul class="transcript" id="after-transcript">
+        <li data-kind="landmark">[Landmark: Banner]</li>
+        <li data-kind="graphic">[Graphic] Southern Maine Community College — envision a future</li>
+        <li data-kind="text">[Paragraph] Academic Year 2025-2026</li>
+        <li data-kind="heading">[Heading Level 1] Computer Science — Four Semester Pathway &amp; Curriculum Worksheet</li>
+        <li data-kind="text">[Paragraph] Southern Maine Community College (SMCC) — Associate in Science Four Semester Pathway and Associate in Applied Science Curriculum Worksheet (2025-2026)</li>
+        <li data-kind="landmark">[Landmark: Main Content]</li>
+        <li data-kind="heading">[Heading Level 2] Four Semester Pathway — Associate in Science (Academic Year 2025-2026)</li>
+        <li data-kind="text">[Paragraph] Use the four-semester sequence tables for planning Computer Science coursework across the Career Track and Transfer Track. Total program requirement: </li>
+        <li data-kind="heading">[Heading Level 3] Semester 1</li>
+        <li data-kind="table">[Table &quot;Semester 1 courses, requirements, recommended tracks, prerequisites, corequisite&quot;: 9 rows, headers: Course Code | Requirement | Recommended | Prerequisites | Corequisites | Credits]</li>
+        <li data-kind="table">[Table header] Course Code</li>
+        <li data-kind="table">[Table header] Requirement</li>
+        <li data-kind="table">[Table header] Recommended</li>
+        <li data-kind="table">[Table header] Prerequisites</li>
+        <li data-kind="table">[Table header] Corequisites</li>
+        <li data-kind="table">[Table header] Credits</li>
+        <li data-kind="table">[Table header] My Plan</li>
+        <li data-kind="table">[Table header] FIGS 100</li>
+        <li data-kind="table">[Table cell] Student Success Elective - Computer Science &amp; Information Technology Pathway</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] 1</li>
+        <li data-kind="table">[Table header] ENGL 100</li>
+        <li data-kind="table">[Table cell] English Composition</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] ENGL 080</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] 3</li>
+        <li data-kind="table">[Table header] CSCI 110</li>
+        <li data-kind="table">[Table cell] Principles of Computer Science</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] MATH 040</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] 4</li>
+        <li data-kind="table">[Table header] MATH 140 AND</li>
+        <li data-kind="table">[Table cell] College Algebra (Option A, part 1 of 2)</li>
+        <li data-kind="table">[Table cell] MATH 040</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] 3-4 (option)</li>
+        <li data-kind="table">[Table header] MATH 146 OR</li>
+        <li data-kind="table">[Table cell] Introduction to Trigonometry (Option A, part 2 of 2)</li>
+        <li data-kind="table">[Table cell] MATH 040</li>
+        <li data-kind="table">[Table cell] MATH 040</li>
+        <li data-kind="table">[Table cell] MATH 140</li>
+        <li data-kind="table">[Table cell] 3-4 (option)</li>
+        <li data-kind="table">[Table header] MATH 190</li>
+        <li data-kind="table">[Table cell] Precalculus* (Option B)</li>
+        <li data-kind="table">[Table cell] Transfer Track</li>
+        <li data-kind="table">[Table cell] MATH 140 &amp; MATH 146</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] 3-4 (option)</li>
+        <li data-kind="table">[Table header] Elective option</li>
+        <li data-kind="table">[Table cell] Computer Science Elective OR</li>
+        <li data-kind="table">[Table cell] Career Track</li>
+        <li data-kind="table">[Table cell] See course prerequisites</li>
+        <li data-kind="table">[Table cell] See course corequisites</li>
+        <li data-kind="table">[Table cell] 3</li>
+        <li data-kind="table">[Table header] MATH 225</li>
+        <li data-kind="table">[Table cell] Discrete Mathematics</li>
+        <li data-kind="table">[Table cell] Transfer Track</li>
+        <li data-kind="table">[Table cell] MATH 140 or higher, ENGL 080</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] 3</li>
+        <li data-kind="heading">[Heading Level 3] Semester 2</li>
+        <li data-kind="table">[Table &quot;Semester 2 courses, requirements, recommended tracks, prerequisites, corequisite&quot;: 8 rows, headers: Course Code | Requirement | Recommended | Prerequisites | Corequisites | Credits]</li>
+        <li data-kind="table">[Table header] Course Code</li>
+        <li data-kind="table">[Table header] Requirement</li>
+        <li data-kind="table">[Table header] Recommended</li>
+        <li data-kind="table">[Table header] Prerequisites</li>
+        <li data-kind="table">[Table header] Corequisites</li>
+        <li data-kind="table">[Table header] Credits</li>
+        <li data-kind="table">[Table header] My Plan</li>
+        <li data-kind="table">[Table header] ENGL 110</li>
+        <li data-kind="table">[Table cell] Oral Communications</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] ENGL 080</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] 3</li>
+        <li data-kind="table">[Table header] CSCI 160</li>
+        <li data-kind="table">[Table cell] Object Oriented Design and Programming</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] CSCI 110</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] 4</li>
+        <li data-kind="table">[Table header] Elective</li>
+        <li data-kind="table">[Table cell] Social Science Elective 1</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] See course prerequisites</li>
+        <li data-kind="table">[Table cell] See course corequisites</li>
+        <li data-kind="table">[Table cell] 3</li>
+        <li data-kind="table">[Table header] Elective option</li>
+        <li data-kind="table">[Table cell] Computer Science Elective OR</li>
+        <li data-kind="table">[Table cell] Career Track</li>
+        <li data-kind="table">[Table cell] See course prerequisites</li>
+        <li data-kind="table">[Table cell] See course corequisites</li>
+        <li data-kind="table">[Table cell] 3</li>
+        <li data-kind="table">[Table header] Elective option</li>
+        <li data-kind="table">[Table cell] Social Science Elective 3</li>
+        <li data-kind="table">[Table cell] Transfer Track - See list on reverse side</li>
+        <li data-kind="table">[Table cell] See course prerequisites</li>
+        <li data-kind="table">[Table cell] See course corequisites</li>
+        <li data-kind="table">[Table cell] 3</li>
+        <li data-kind="table">[Table header] MATH 225 OR</li>
+        <li data-kind="table">[Table cell] Discrete Mathematics</li>
+        <li data-kind="table">[Table cell] Career Track</li>
+        <li data-kind="table">[Table cell] MATH 140 or higher, ENGL 080</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] 3-4</li>
+        <li data-kind="table">[Table header] MATH 260</li>
+        <li data-kind="table">[Table cell] Calculus I</li>
+        <li data-kind="table">[Table cell] Transfer Track</li>
+        <li data-kind="table">[Table cell] MATH 190</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] 3-4</li>
+        <li data-kind="heading">[Heading Level 3] Semester 3</li>
+        <li data-kind="table">[Table &quot;Semester 3 courses, requirements, recommended tracks, prerequisites, corequisite&quot;: 7 rows, headers: Course Code | Requirement | Recommended | Prerequisites | Corequisites | Credits]</li>
+        <li data-kind="table">[Table header] Course Code</li>
+        <li data-kind="table">[Table header] Requirement</li>
+        <li data-kind="table">[Table header] Recommended</li>
+        <li data-kind="table">[Table header] Prerequisites</li>
+        <li data-kind="table">[Table header] Corequisites</li>
+        <li data-kind="table">[Table header] Credits</li>
+        <li data-kind="table">[Table header] My Plan</li>
+        <li data-kind="table">[Table header] Elective option</li>
+        <li data-kind="table">[Table cell] Computer Science Elective OR</li>
+        <li data-kind="table">[Table cell] Career Track</li>
+        <li data-kind="table">[Table cell] See course prerequisites</li>
+        <li data-kind="table">[Table cell] See course corequisites</li>
+        <li data-kind="table">[Table cell] 3-4</li>
+        <li data-kind="table">[Table header] CSCI 250</li>
+        <li data-kind="table">[Table cell] Computer Organization</li>
+        <li data-kind="table">[Table cell] Transfer Track</li>
+        <li data-kind="table">[Table cell] CSCI 110</li>
+        <li data-kind="table">[Table cell] CSCI 160</li>
+        <li data-kind="table">[Table cell] 3-4</li>
+        <li data-kind="table">[Table header] CSCI 290</li>
+        <li data-kind="table">[Table cell] Data Structures</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] CSCI 160</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] 4</li>
+        <li data-kind="table">[Table header] COMM 201</li>
+        <li data-kind="table">[Table cell] Technical Writing</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] ENGL 100</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] 3</li>
+        <li data-kind="table">[Table header] Elective</li>
+        <li data-kind="table">[Table cell] Social Science Elective 2</li>
+        <li data-kind="table">[Table cell] See list on reverse side</li>
+        <li data-kind="table">[Table cell] See course prerequisites</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] 3</li>
+        <li data-kind="table">[Table header] Science Lab</li>
+        <li data-kind="table">[Table cell] Science Elective with Lab</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] See course prerequisites</li>
+        <li data-kind="table">[Table cell] See course corequisites</li>
+        <li data-kind="table">[Table cell] 4</li>
+        <li data-kind="heading">[Heading Level 3] Semester 4</li>
+        <li data-kind="table">[Table &quot;Semester 4 courses, requirements, recommended tracks, prerequisites, corequisite&quot;: 10 rows, headers: Course Code | Requirement | Recommended | Prerequisites | Corequisites | Credits]</li>
+        <li data-kind="table">[Table header] Course Code</li>
+        <li data-kind="table">[Table header] Requirement</li>
+        <li data-kind="table">[Table header] Recommended</li>
+        <li data-kind="table">[Table header] Prerequisites</li>
+        <li data-kind="table">[Table header] Corequisites</li>
+        <li data-kind="table">[Table header] Credits</li>
+        <li data-kind="table">[Table header] My Plan</li>
+        <li data-kind="table">[Table header] ENGL 115</li>
+        <li data-kind="table">[Table cell] Introduction to Literature</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] ENGL 100 or ENGL 101</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] 3</li>
+        <li data-kind="table">[Table header] Elective option</li>
+        <li data-kind="table">[Table cell] Computer Science Elective OR</li>
+        <li data-kind="table">[Table cell] Career Track</li>
+        <li data-kind="table">[Table cell] See course prerequisites</li>
+        <li data-kind="table">[Table cell] See course corequisites</li>
+        <li data-kind="table">[Table cell] 3</li>
+        <li data-kind="table">[Table header] CSCI 296</li>
+        <li data-kind="table">[Table cell] Systems Programming in C</li>
+        <li data-kind="table">[Table cell] Transfer Track</li>
+        <li data-kind="table">[Table cell] CSCI 250, CSCI 290</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] 3</li>
+        <li data-kind="table">[Table header] Elective option</li>
+        <li data-kind="table">[Table cell] Social Science Elective 3 OR</li>
+        <li data-kind="table">[Table cell] Career Track - See list on reverse side</li>
+        <li data-kind="table">[Table cell] See course prerequisites</li>
+        <li data-kind="table">[Table cell] See course corequisites</li>
+        <li data-kind="table">[Table cell] 3-4</li>
+        <li data-kind="table">[Table header] Science Lab option</li>
+        <li data-kind="table">[Table cell] Science Elective with Lab 2*</li>
+        <li data-kind="table">[Table cell] Transfer Track - See list on reverse side</li>
+        <li data-kind="table">[Table cell] See course prerequisites</li>
+        <li data-kind="table">[Table cell] See course corequisites</li>
+        <li data-kind="table">[Table cell] 3-4</li>
+        <li data-kind="table">[Table header] Elective option</li>
+        <li data-kind="table">[Table cell] Computer Science Elective OR</li>
+        <li data-kind="table">[Table cell] Career Track</li>
+        <li data-kind="table">[Table cell] See course prerequisites</li>
+        <li data-kind="table">[Table cell] See course corequisites</li>
+        <li data-kind="table">[Table cell] 3-4</li>
+        <li data-kind="table">[Table header] MATH 270</li>
+        <li data-kind="table">[Table cell] Calculus II</li>
+        <li data-kind="table">[Table cell] Transfer Track</li>
+        <li data-kind="table">[Table cell] MATH 260</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] 3-4</li>
+        <li data-kind="table">[Table header] MATH 155</li>
+        <li data-kind="table">[Table cell] Statistics</li>
+        <li data-kind="table">[Table cell] Career Track ONLY</li>
+        <li data-kind="table">[Table cell] MATH 040</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] 3</li>
+        <li data-kind="table">[Table header] Total Credits</li>
+        <li data-kind="table">[Table cell] 63</li>
+        <li data-kind="text">[Paragraph] *For students starting at the Pre-Calculus level, they can substitute a second Science Elective with Lab in the place of MATH 140 and MATH 146.</li>
+        <li data-kind="text">[Paragraph] Elective selection resource: https://www.smccme.edu/choosingelectives</li>
+        <li data-kind="link">[Link] https://www.smccme.edu/choosingelectives</li>
+        <li data-kind="heading">[Heading Level 2] Associate in Applied Science Curriculum Worksheet — Computer Science (2025-2026)</li>
+        <li data-kind="heading">[Heading Level 3] General Education Requirements</li>
+        <li data-kind="table">[Table &quot;General Education Requirements for Computer Science&quot;: 10 rows, headers: Course Code | Course Title | Prerequisites | Corequisites | Credits | Met]</li>
+        <li data-kind="table">[Table header] Course Code</li>
+        <li data-kind="table">[Table header] Course Title</li>
+        <li data-kind="table">[Table header] Prerequisites</li>
+        <li data-kind="table">[Table header] Corequisites</li>
+        <li data-kind="table">[Table header] Credits</li>
+        <li data-kind="table">[Table header] Met</li>
+        <li data-kind="table">[Table header] ENGL 100</li>
+        <li data-kind="table">[Table cell] English Composition</li>
+        <li data-kind="table">[Table cell] ENGL 080</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] 3</li>
+        <li data-kind="table">[Table header] ENGL 115</li>
+        <li data-kind="table">[Table cell] Introduction to Literature</li>
+        <li data-kind="table">[Table cell] ENGL 100 or ENGL 101</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] 3</li>
+        <li data-kind="table">[Table header] FIGS 100</li>
+        <li data-kind="table">[Table cell] Student Success Elective - Computer Science &amp; Information Technology Pathway</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] 1</li>
+        <li data-kind="table">[Table header] MATH 225</li>
+        <li data-kind="table">[Table cell] Discrete Mathematics</li>
+        <li data-kind="table">[Table cell] ENGL 080, MATH 140</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] 3</li>
+        <li data-kind="table">[Table header] Science Lab</li>
+        <li data-kind="table">[Table cell] Science Elective with Lab*</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] 4</li>
+        <li data-kind="table">[Table header] ENGL 110</li>
+        <li data-kind="table">[Table cell] Oral Communications</li>
+        <li data-kind="table">[Table cell] ENGL 080</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] 3</li>
+        <li data-kind="table">[Table header] Elective</li>
+        <li data-kind="table">[Table cell] Social Science Elective 1</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] 3</li>
+        <li data-kind="table">[Table header] Elective</li>
+        <li data-kind="table">[Table cell] Social Science Elective 2**</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] 3</li>
+        <li data-kind="table">[Table header] Elective</li>
+        <li data-kind="table">[Table cell] Social Science Elective 3***</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] 3</li>
+        <li data-kind="heading">[Heading Level 3] Major Required Courses</li>
+        <li data-kind="table">[Table &quot;Major Required Courses for Computer Science&quot;: 5 rows, headers: Course Code | Course Title | Prerequisites | Corequisites | Credits | Met]</li>
+        <li data-kind="table">[Table header] Course Code</li>
+        <li data-kind="table">[Table header] Course Title</li>
+        <li data-kind="table">[Table header] Prerequisites</li>
+        <li data-kind="table">[Table header] Corequisites</li>
+        <li data-kind="table">[Table header] Credits</li>
+        <li data-kind="table">[Table header] Met</li>
+        <li data-kind="table">[Table header] COMM 201</li>
+        <li data-kind="table">[Table cell] Technical Writing/ Communications</li>
+        <li data-kind="table">[Table cell] ENGL 100 or ENGL 101</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] 3</li>
+        <li data-kind="table">[Table header] CSCI 110</li>
+        <li data-kind="table">[Table cell] Principles of Computer Science</li>
+        <li data-kind="table">[Table cell] MATH 040</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] 4</li>
+        <li data-kind="table">[Table header] CSCI 160</li>
+        <li data-kind="table">[Table cell] Object Oriented Design and Programming</li>
+        <li data-kind="table">[Table cell] CSCI 110</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] 4</li>
+        <li data-kind="table">[Table header] CSCI 290</li>
+        <li data-kind="table">[Table cell] Data Structures</li>
+        <li data-kind="table">[Table cell] CSCI 160</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] 4</li>
+        <li data-kind="text">[Paragraph] Select one area of focus from the following tracks:</li>
+        <li data-kind="heading">[Heading Level 3] Transfer Track</li>
+        <li data-kind="table">[Table &quot;Transfer Track focus courses, prerequisites, corequisites, and credits&quot;: 7 rows, headers: Course Code | Course Title | Prerequisites | Corequisites | Credits | Met]</li>
+        <li data-kind="table">[Table header] Course Code</li>
+        <li data-kind="table">[Table header] Course Title</li>
+        <li data-kind="table">[Table header] Prerequisites</li>
+        <li data-kind="table">[Table header] Corequisites</li>
+        <li data-kind="table">[Table header] Credits</li>
+        <li data-kind="table">[Table header] Met</li>
+        <li data-kind="table">[Table header] MATH 190</li>
+        <li data-kind="table">[Table cell] Precalculus</li>
+        <li data-kind="table">[Table cell] MATH 140 &amp; MATH 146</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] 3</li>
+        <li data-kind="table">[Table header] MATH 260</li>
+        <li data-kind="table">[Table cell] Calculus I</li>
+        <li data-kind="table">[Table cell] MATH 190</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] 4</li>
+        <li data-kind="table">[Table header] MATH 270</li>
+        <li data-kind="table">[Table cell] Calculus II</li>
+        <li data-kind="table">[Table cell] MATH 260</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] 4</li>
+        <li data-kind="table">[Table header] CSCI 250</li>
+        <li data-kind="table">[Table cell] Computer Organization</li>
+        <li data-kind="table">[Table cell] CSCI 110</li>
+        <li data-kind="table">[Table cell] CSCI 160</li>
+        <li data-kind="table">[Table cell] 4</li>
+        <li data-kind="table">[Table header] CSCI 296</li>
+        <li data-kind="table">[Table cell] Systems Programming in C</li>
+        <li data-kind="table">[Table cell] CSCI 250, CSCI 290</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] 3</li>
+        <li data-kind="table">[Table header] Science Lab</li>
+        <li data-kind="table">[Table cell] Science Elective with Lab*</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] 4</li>
+        <li data-kind="list">[List item] *Students in the Transfer Track should choose from: BIOL 124, BIOL 128, CHEM 120, CHEM 125, ENVR 110, PHYS 200, PHYS 250</li>
+        <li data-kind="list">[List item] **Social Science Elective 2: Choose from ANTH 105, HIST 120, HIST 125, POLS 100, POLS 212</li>
+        <li data-kind="list">[List item] ***Social Science Elective 3: Choose from HIST 170, HIST 225, IDST 140, POLS 110, POLS 180, PSYC 235</li>
+        <li data-kind="heading">[Heading Level 3] Career Track</li>
+        <li data-kind="table">[Table &quot;Career Track focus courses, prerequisites, corequisites, and credits&quot;: 5 rows, headers: Course Code | Course Title | Prerequisites | Corequisites | Credits | Met]</li>
+        <li data-kind="table">[Table header] Course Code</li>
+        <li data-kind="table">[Table header] Course Title</li>
+        <li data-kind="table">[Table header] Prerequisites</li>
+        <li data-kind="table">[Table header] Corequisites</li>
+        <li data-kind="table">[Table header] Credits</li>
+        <li data-kind="table">[Table header] Met</li>
+        <li data-kind="table">[Table header] MATH 140</li>
+        <li data-kind="table">[Table cell] College Algebra</li>
+        <li data-kind="table">[Table cell] MATH 040</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] 3</li>
+        <li data-kind="table">[Table header] MATH 146</li>
+        <li data-kind="table">[Table cell] Introduction to Trigonometry</li>
+        <li data-kind="table">[Table cell] MATH 040</li>
+        <li data-kind="table">[Table cell] MATH 140</li>
+        <li data-kind="table">[Table cell] 1</li>
+        <li data-kind="table">[Table header] MATH 155</li>
+        <li data-kind="table">[Table cell] Statistics</li>
+        <li data-kind="table">[Table cell] MATH 040</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] 3</li>
+        <li data-kind="table">[Table header] Electives</li>
+        <li data-kind="table">[Table cell] Computer Science Electives</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] 15</li>
+        <li data-kind="heading">[Heading Level 3] Computer Science Electives</li>
+        <li data-kind="text">[Paragraph] Computer Science Electives:</li>
+        <li data-kind="list">[List item] CNMS150 Introduction to iOS App Design</li>
+        <li data-kind="list">[List item] CNMS165 Website Production</li>
+        <li data-kind="list">[List item] CNMS265 Advanced Website Production</li>
+        <li data-kind="list">[List item] CNMS266 Scripting for the Web</li>
+        <li data-kind="list">[List item] CNMS275 Web Application Programming</li>
+        <li data-kind="list">[List item] MATH190 Pre-Calculus</li>
+        <li data-kind="list">[List item] MATH260 Calculus I</li>
+        <li data-kind="list">[List item] MATH270 Calculus II</li>
+        <li data-kind="list">[List item] CMIT100 Intro to Information Technology</li>
+        <li data-kind="list">[List item] CMIT105 Network Fundamentals</li>
+        <li data-kind="list">[List item] CMIT110 Database Fundamentals</li>
+        <li data-kind="list">[List item] CMIT120 Linux System Administration</li>
+        <li data-kind="list">[List item] CMIT135 Scripting for IT</li>
+        <li data-kind="list">[List item] CMIT140 Virtualization Fundamentals</li>
+        <li data-kind="list">[List item] CSCI230 Mobile Application Development</li>
+        <li data-kind="list">[List item] CSCI250 Computer Organization</li>
+        <li data-kind="list">[List item] CSCI260 Database Management Systems</li>
+        <li data-kind="list">[List item] CSCI265 C# Programming</li>
+        <li data-kind="list">[List item] CSCI275 Programming in C++</li>
+        <li data-kind="list">[List item] CSCI296 Systems Programming in C</li>
+        <li data-kind="list">[List item] CSCI298 Topics in Computer Science</li>
+        <li data-kind="list">[List item] ELEC130 Programmable Logic Controllers</li>
+        <li data-kind="list">[List item] GISS150 Intro to Geographic Info Systems</li>
+        <li data-kind="list">[List item] INSC160 Fundamentals of Network Security</li>
+        <li data-kind="list">[List item] INSC170 Computer Forensics</li>
+        <li data-kind="list">[List item] INSC260 Management of Information Security</li>
+        <li data-kind="list">[List item] INSC270 Information Security &amp; Ethics</li>
+        <li data-kind="list">[List item] INSC275 Cyberlaw</li>
+        <li data-kind="list">[List item] INSC280 Ethical Hacking.</li>
+        <li data-kind="heading">[Heading Level 2] Human Review Notes for SMCC Verification</li>
+        <li data-kind="landmark">[Landmark: Complementary]</li>
+        <li data-kind="heading">[Heading Level 3] Source Document Discrepancies Preserved Verbatim</li>
+        <li data-kind="list">[List item] Degree title difference between Page 1 and Page 2: Page 1 prints “Associate in Science” while Page 2 prints “Associate in Applied </li>
+        <li data-kind="list">[List item] Column placement and prerequisite details: In Semester 1 on Page 1, MATH 040 is printed under Recommended for College Algebra (wit</li>
+        <li data-kind="landmark">[Landmark: Footer]</li>
+        <li data-kind="text">[Paragraph] Southern Maine Community College (SMCC) — Computer Science Pathway &amp; Curriculum Worksheet (2025-2026)</li>
+        <li data-kind="text">[Paragraph] Accessible HTML and PDF/UA-2 companion prepared from source document SMCC-Computer-Science-Pathway.pdf — awaiting human review before publishing.</li>
+      </ul>
+    </section>
+  </div>
+</main>
+<script>
+(function () {
+  var btns = Array.prototype.slice.call(document.querySelectorAll('.chip-btn[data-kind]'));
+  var items = Array.prototype.slice.call(document.querySelectorAll('#after-transcript li'));
+  var searchEl = document.getElementById('after-search');
+  var copyBtn = document.getElementById('copy-transcript-btn');
+  var status = document.getElementById('after-filter-status');
+  var activeKind = 'all';
+  var activeLabel = 'total';
+  function applyFilter() {
+    var q = (searchEl ? searchEl.value : '').trim().toLowerCase();
+    var shown = 0;
+    items.forEach(function (li) {
+      var kindOk = activeKind === 'all' || li.getAttribute('data-kind') === activeKind;
+      var qOk = !q || (li.textContent || '').toLowerCase().indexOf(q) !== -1;
+      var vis = kindOk && qOk;
+      li.hidden = !vis;
+      if (vis) shown += 1;
+    });
+    if (status) {
+      status.textContent = 'Showing ' + shown + ' ' + (activeKind === 'all' ? 'total' : activeLabel.toLowerCase()) + ' of ' + items.length + ' announcements' + (q ? ' matching "' + q + '"' : '');
+    }
+  }
+  btns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      activeKind = btn.getAttribute('data-kind') || 'all';
+      activeLabel = (btn.textContent || activeKind).replace(/\s*\(\d+\)\s*$/, '').trim();
+      btns.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+      applyFilter();
+    });
+  });
+  if (searchEl) {
+    searchEl.addEventListener('input', applyFilter);
+    searchEl.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && !ev.isComposing && searchEl.value) {
+        searchEl.value = '';
+        applyFilter();
+      }
+    });
+  }
+  if (copyBtn) {
+    copyBtn.addEventListener('click', function () {
+      var text = items.filter(function (li) { return !li.hidden; }).map(function (li) { return li.textContent || ''; }).join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          if (status) status.textContent = 'Copied ' + items.filter(function (li) { return !li.hidden; }).length + ' visible announcement(s) to clipboard.';
+        }).catch(function () {
+          if (status) status.textContent = 'Clipboard unavailable in this browser context.';
+        });
+      } else if (status) {
+        status.textContent = 'Clipboard API unavailable; select and copy from the transcript list.';
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

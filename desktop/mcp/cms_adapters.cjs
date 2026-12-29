@@ -23,6 +23,7 @@
  */
 
 const crypto = require('node:crypto');
+const dns = require('node:dns');
 const fs = require('node:fs');
 const net = require('node:net');
 const path = require('node:path');
@@ -235,8 +236,11 @@ function isPrivateOrReservedIpv4Octets(o) {
   if (a === 169 && b === 254) return true;           // 169.254.0.0/16 (link-local / IMDS)
   if (a === 172 && b >= 16 && b <= 31) return true;  // 172.16.0.0/12 (RFC 1918)
   if (a === 192 && b === 0 && c === 0) return true;  // 192.0.0.0/24 (IETF protocol)
+  if (a === 192 && b === 0 && c === 2) return true;  // 192.0.2.0/24 (RFC 5737 TEST-NET-1)
   if (a === 192 && b === 168) return true;           // 192.168.0.0/16 (RFC 1918)
   if (a === 198 && (b === 18 || b === 19)) return true; // 198.18.0.0/15 (benchmark)
+  if (a === 198 && b === 51 && c === 100) return true;  // 198.51.100.0/24 (RFC 5737 TEST-NET-2)
+  if (a === 203 && b === 0 && c === 113) return true;   // 203.0.113.0/24 (RFC 5737 TEST-NET-3)
   if (a >= 224) return true;                         // multicast (224/4) & reserved (240/4)
   return false;
 }
@@ -292,6 +296,7 @@ function isPrivateOrReservedIp(rawHost) {
     if ((g[0] & 0xffc0) === 0xfe80) return true; // fe80::/10 (link-local)
     if ((g[0] & 0xffc0) === 0xfec0) return true; // fec0::/10 (deprecated site-local)
     if ((g[0] & 0xff00) === 0xff00) return true; // ff00::/8 (multicast)
+    if (g[0] === 0x2001 && g[1] === 0x0db8) return true; // 2001:db8::/32 (documentation)
     // IPv4-mapped ::ffff:0:0/96, IPv4-compatible ::/96, or IPv4-translated ::ffff:0:0:0/96
     const isV4Mapped = g.slice(0, 5).every((n) => n === 0) && g[5] === 0xffff;
     const isV4Compat = g.slice(0, 6).every((n) => n === 0);
@@ -1752,7 +1757,134 @@ function buildWordPressAuthHeader(env) {
   return null;
 }
 
-async function fetchWithTimeout(fetchImpl, url, init, timeoutMs) {
+const MAX_CMS_RESPONSE_BYTES = 10 * 1024 * 1024;
+
+function extractHostnameForDns(hostnameOrUrl) {
+  const raw = String(hostnameOrUrl || '').trim();
+  if (!raw) return '';
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(raw)) {
+    try {
+      return new URL(raw).hostname.replace(/^\[|\]$/g, '').replace(/\.+$/, '').toLowerCase();
+    } catch (_) {
+      return '';
+    }
+  }
+  return raw.replace(/^\[|\]$/g, '').replace(/\.+$/, '').toLowerCase();
+}
+
+function shouldVerifyDns(fetchImpl, opts = {}) {
+  const o = opts && typeof opts === 'object' ? opts : {};
+  if (typeof o.dnsLookup === 'function' || o.verifyDns === true) return true;
+  return Boolean(typeof globalThis.fetch === 'function' && fetchImpl === globalThis.fetch);
+}
+
+async function resolveAndVerifyPublicHost(hostnameOrUrl, opts = {}) {
+  const o = opts && typeof opts === 'object' ? opts : {};
+  const host = extractHostnameForDns(hostnameOrUrl);
+  if (!host) {
+    const err = new Error('Refusing outbound request: empty or invalid hostname for DNS check.');
+    err.code = 'DNS_INVALID_HOST';
+    throw err;
+  }
+  if (net.isIP(host)) {
+    if (isPrivateOrReservedIp(host)) {
+      const err = new Error(`Refusing outbound request: IP "${host}" is private or reserved.`);
+      err.code = 'DNS_PRIVATE_IP_BLOCKED';
+      throw err;
+    }
+    return { host, addresses: [host] };
+  }
+  const lookupFn = typeof o.dnsLookup === 'function'
+    ? o.dnsLookup
+    : (h) => dns.promises.lookup(h, { all: true, verbatim: true });
+  let rawRecords;
+  try {
+    rawRecords = await lookupFn(host, { all: true, verbatim: true });
+  } catch (lookupErr) {
+    const err = new Error(`Refusing outbound request: DNS resolution failed for "${host}" (${(lookupErr && lookupErr.code) || 'LOOKUP_ERROR'}).`);
+    err.code = 'DNS_RESOLUTION_FAILED';
+    throw err;
+  }
+  const list = Array.isArray(rawRecords) ? rawRecords : (rawRecords ? [rawRecords] : []);
+  const addresses = [];
+  for (const rec of list) {
+    const addr = typeof rec === 'string'
+      ? rec.trim()
+      : (rec && typeof rec.address === 'string' ? rec.address.trim() : '');
+    if (addr) addresses.push(addr);
+  }
+  if (addresses.length === 0) {
+    const err = new Error(`Refusing outbound request: DNS returned zero IP addresses for "${host}".`);
+    err.code = 'DNS_RESOLUTION_EMPTY';
+    throw err;
+  }
+  for (const addr of addresses) {
+    const bare = addr.replace(/^\[|\]$/g, '');
+    if (net.isIP(bare) === 0 || isPrivateOrReservedIp(bare)) {
+      const err = new Error(`Refusing outbound request: host "${host}" resolved to private/reserved IP "${bare}".`);
+      err.code = 'DNS_PRIVATE_IP_BLOCKED';
+      throw err;
+    }
+  }
+  return { host, addresses };
+}
+
+async function readBoundedResponseText(res, maxBytes = MAX_CMS_RESPONSE_BYTES) {
+  const limit = Number.isFinite(Number(maxBytes)) && Number(maxBytes) > 0 ? Math.floor(Number(maxBytes)) : MAX_CMS_RESPONSE_BYTES;
+  const cl = res && res.headers && typeof res.headers.get === 'function' ? Number(res.headers.get('content-length')) : NaN;
+  if (Number.isFinite(cl) && cl > limit) {
+    if (res.body && typeof res.body.cancel === 'function') {
+      try { await res.body.cancel(); } catch (_) {}
+    }
+    const err = new Error(`Upstream response exceeded ${limit} byte safety limit.`);
+    err.code = 'RESPONSE_TOO_LARGE';
+    throw err;
+  }
+  if (res && res.body && typeof res.body.getReader === 'function') {
+    const reader = res.body.getReader();
+    const chunks = [];
+    let total = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const buf = Buffer.from(value);
+        total += buf.length;
+        if (total > limit) {
+          try { await reader.cancel(); } catch (_) {}
+          const err = new Error(`Upstream response exceeded ${limit} byte safety limit.`);
+          err.code = 'RESPONSE_TOO_LARGE';
+          throw err;
+        }
+        chunks.push(buf);
+      }
+    } finally {
+      try { reader.releaseLock(); } catch (_) {}
+    }
+    return Buffer.concat(chunks, total).toString('utf8');
+  }
+  const txt = res && typeof res.text === 'function'
+    ? await res.text()
+    : (res && typeof res.json === 'function' ? JSON.stringify(await res.json()) : '');
+  if (Buffer.byteLength(String(txt || ''), 'utf8') > limit) {
+    const err = new Error(`Upstream response exceeded ${limit} byte safety limit.`);
+    err.code = 'RESPONSE_TOO_LARGE';
+    throw err;
+  }
+  return String(txt || '');
+}
+
+async function fetchWithTimeout(fetchImpl, url, init, timeoutMs, netOpts = {}) {
+  const o = netOpts && typeof netOpts === 'object' ? netOpts : {};
+  const urlCheck = validateHttpsPublicUrl(url, Array.isArray(o.allowedHosts) && o.allowedHosts.length > 0 ? { allowedHosts: o.allowedHosts } : {});
+  if (!urlCheck.valid) {
+    const err = new Error(`Refusing outbound CMS request (${urlCheck.reason}): ${urlCheck.message}`);
+    err.code = urlCheck.reason;
+    throw err;
+  }
+  if (shouldVerifyDns(fetchImpl, o)) {
+    await resolveAndVerifyPublicHost(urlCheck.url, o);
+  }
   const controller = new AbortController();
   const ms = Number.isFinite(Number(timeoutMs)) && Number(timeoutMs) >= 100
     ? Math.min(60000, Math.round(Number(timeoutMs)))
@@ -1760,22 +1892,30 @@ async function fetchWithTimeout(fetchImpl, url, init, timeoutMs) {
   const timer = setTimeout(() => controller.abort(), ms);
   if (typeof timer.unref === 'function') timer.unref();
   try {
-    return await fetchImpl(url, { ...init, signal: controller.signal });
+    const res = await fetchImpl(urlCheck.url, {
+      ...init,
+      redirect: 'manual',
+      credentials: 'omit',
+      signal: controller.signal,
+    });
+    if (res && res.status >= 300 && res.status < 400) {
+      if (res.body && typeof res.body.cancel === 'function') {
+        try { await res.body.cancel(); } catch (_) {}
+      }
+      const err = new Error(`Refusing unexpected HTTP ${res.status} redirect on CMS request.`);
+      err.code = 'UNEXPECTED_REDIRECT';
+      throw err;
+    }
+    return res;
   } finally {
     clearTimeout(timer);
   }
 }
 
-async function readSafeResponseJson(res) {
+async function readSafeResponseJson(res, maxBytes = MAX_CMS_RESPONSE_BYTES) {
+  const txt = await readBoundedResponseText(res, maxBytes);
   try {
-    if (typeof res.text === 'function') {
-      const txt = await res.text();
-      return txt ? JSON.parse(txt, safeReviver) : {};
-    }
-    if (typeof res.json === 'function') {
-      return await res.json();
-    }
-    return {};
+    return txt ? JSON.parse(txt, safeReviver) : {};
   } catch (_) {
     return {};
   }
@@ -1902,7 +2042,7 @@ async function applyWordPressSync(plan, opts = {}) {
       method: 'POST',
       headers: reqHeaders,
       body: JSON.stringify(mp.body || {}),
-    }, o.timeoutMs);
+    }, o.timeoutMs, { allowedHosts, dnsLookup: o.dnsLookup, verifyDns: o.verifyDns });
     if (!res || !res.ok) {
       const status = res && Number.isFinite(res.status) ? res.status : 'unknown';
       const err = new Error(`WordPress media upload failed for "${itemId}" (HTTP ${status}).`);
@@ -1936,7 +2076,7 @@ async function applyWordPressSync(plan, opts = {}) {
     const preRes = await fetchWithTimeout(fetchImpl, endpoint, {
       method: 'GET',
       headers: { Authorization: auth.headerValue },
-    }, o.timeoutMs);
+    }, o.timeoutMs, { allowedHosts, dnsLookup: o.dnsLookup, verifyDns: o.verifyDns });
     if (!preRes || !preRes.ok) {
       const status = preRes && Number.isFinite(preRes.status) ? preRes.status : 'unknown';
       const err = new Error(`WordPress pre-update fetch failed for post "${postId}" (HTTP ${status}).`);
@@ -1980,7 +2120,7 @@ async function applyWordPressSync(plan, opts = {}) {
         Authorization: auth.headerValue,
       },
       body: JSON.stringify({ content: nextContent }),
-    }, o.timeoutMs);
+    }, o.timeoutMs, { allowedHosts, dnsLookup: o.dnsLookup, verifyDns: o.verifyDns });
     if (!updateRes || !updateRes.ok) {
       const status = updateRes && Number.isFinite(updateRes.status) ? updateRes.status : 'unknown';
       const err = new Error(`WordPress post update failed for post "${postId}" (HTTP ${status}).`);
@@ -2089,7 +2229,7 @@ async function rollbackWordPressSync(ledgerPath, opts = {}) {
           Authorization: auth.headerValue,
         },
         body: JSON.stringify({ content: entry.metadata.prevContent }),
-      }, o.timeoutMs);
+      }, o.timeoutMs, { allowedHosts, dnsLookup: o.dnsLookup, verifyDns: o.verifyDns });
       if (!res || !res.ok) {
         const err = new Error(`WordPress post rollback failed for "${postId}".`);
         err.code = 'WORDPRESS_ROLLBACK_FAILED';
@@ -2119,7 +2259,7 @@ async function rollbackWordPressSync(ledgerPath, opts = {}) {
       const res = await fetchWithTimeout(fetchImpl, endpoint, {
         method: 'DELETE',
         headers: { Authorization: auth.headerValue },
-      }, o.timeoutMs);
+      }, o.timeoutMs, { allowedHosts, dnsLookup: o.dnsLookup, verifyDns: o.verifyDns });
       if (!res || !res.ok) {
         const err = new Error(`WordPress media rollback failed for "${mediaId}".`);
         err.code = 'WORDPRESS_ROLLBACK_FAILED';
@@ -3116,6 +3256,9 @@ module.exports = {
   parseCsv,
   validateHttpsPublicUrl,
   isPrivateOrReservedIp,
+  resolveAndVerifyPublicHost,
+  shouldVerifyDns,
+  readBoundedResponseText,
   sanitizeSlug,
   writeRollbackLedgerEntry,
   verifyRollbackLedger,

@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';">
 <title>USM Payroll Deduction Authorization: Payment for Tuition and Fees</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
@@ -30,10 +32,13 @@
     table { page-break-inside: auto; }
     tr { page-break-inside: avoid; }
   }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) { a:focus-visible { outline: 3px solid Highlight; } th, td { border: 1px solid CanvasText; } }
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 <header class="paper-header">
   <p class="kicker">University of Southern Maine · Student Financial Services · AlloFlow Accessible Rebuild (Unsigned Draft)</p>
   <h1>USM Payroll Deduction Authorization: Payment for Tuition and Fees</h1>
@@ -51,7 +56,7 @@
   
   <section id="sec-emp" aria-labelledby="h-emp">
     <h2 id="h-emp">1. USM Employee Information</h2>
-    <div class="table-wrap" role="region" tabindex="0" aria-label="Table 1. Employee identification fields for Payroll Deduction Authorization (Deduction Code 140).">
+    <div class="table-wrap" tabindex="0">
       <table id="tab-emp">
         <caption><strong>Table 1.</strong> Employee identification fields for Payroll Deduction Authorization (Deduction Code 140).</caption>
         <thead>
@@ -69,7 +74,7 @@
 
   <section id="sec-ded" aria-labelledby="h-ded">
     <h2 id="h-ded">2. Payroll Deduction Details</h2>
-    <div class="table-wrap" role="region" tabindex="0" aria-label="Table 2. Payroll deduction amount, schedule, and account application fields.">
+    <div class="table-wrap" tabindex="0">
       <table id="tab-ded">
         <caption><strong>Table 2.</strong> Payroll deduction amount, schedule, and account application fields.</caption>
         <thead>
@@ -93,7 +98,7 @@
   <section id="sec-auth" aria-labelledby="h-auth">
     <h2 id="h-auth">3. Authorizing Signature &amp; Submission</h2>
     <p><strong>Authorization Statement:</strong> I authorize the University of Southern Maine to make the above specified deduction(s) and apply the amount to a student account for payment of educational expenses.</p>
-    <div class="table-wrap" role="region" tabindex="0" aria-label="Table 3. Required authorization and office approval signatures.">
+    <div class="table-wrap" tabindex="0">
       <table id="tab-auth">
         <caption><strong>Table 3.</strong> Required authorization and office approval signatures.</caption>
         <thead>

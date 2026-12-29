@@ -456,6 +456,33 @@ environment, tagged PDF delivery-verified.
 | `remediation_job_diagnostics` | Numbers-only diagnostic snapshot for a run: per-call ledger (outcomes, timings, byte counts, retries, models), throttle events, constants in force. Pass `job_id` for a background job; omit it for the most recent run this session. Never contains prompts, responses, or document text. | nothing | instant |
 | `audit_html` | Three-engine accessibility audit (AI content rubric + axe-core + IBM Equal Access) of a local `.html` file — the same evidence stack and canonical verification policy the remediation pipeline uses internally. Per-engine `checks` distinguish passed / failed / partial / review-required / unavailable; an engine error is reported in `engineErrors`, never counted as a pass. Without a Gemini key the two model-free engines still run and `aiEngine: not-run` says so. Never fetches URLs. | audited HTML → Gemini under your key (nothing when no key is set) | 1-2 min |
 | `audit_two_engines` | Model-free axe-core + IBM Equal Access audit of a local `.html` file with the same per-engine status contract, reporting where the engines disagree. | nothing | < 1 min |
+| `remediation_verify_key` | Lightweight live check of the configured Gemini API key (never reads or transmits local document files). | nothing | seconds |
+| `pdf_remediate_agent_start` | Start a keyless remediation run using the client's own AI model (supports local files and public `google_url` Docs/Sheets/Slides/Drive links). | `<stem>-accessible.html`, `<stem>-tagged.pdf`, report | instant return |
+| `remediation_agent_requests` | Poll the next pending text or vision prompt from an active agent-bridge run (supports chunked prompt offsets). | nothing | instant |
+| `remediation_agent_respond` | Deliver the client model's reply to one pending agent-bridge `requestId`. | nothing | instant |
+| `remediation_agent_respond_batch` | Deliver one or more agent-bridge replies and immediately return the next pending request batch (saves half the round trips). | nothing | instant |
+| `remediation_agent_runs` | List active, resumable, and recently completed agent-bridge runs with journal status. | nothing | instant |
+| `remediation_agent_resume` | Resume an interrupted agent-bridge remediation or narration run from its verified local checkpoint journal. | same as original run | instant return |
+| `remediation_agent_cancel` | Cancel an active agent-bridge run; already-written files stay on disk. | nothing | instant |
+| `check_document_structure` | Local-only structural audit of a PDF, DOCX, PPTX, or HTML file (headings, tables, links, forms, lang, reading order, tag tree). | nothing | seconds |
+| `extract_document_text` | Local-only text, table, and balanced `chunkPlan` extraction for PDF, Office, Markdown, CSV/TSV, and spreadsheets (up to 500 rows / 100 columns per sheet by default, truncation disclosed). | nothing | seconds |
+| `check_document_facts` | Read-only numbered-block, privacy-sensitivity, and deterministic arithmetic/date check on accessible HTML; validates and saves candidate flags (`-fact-flags.json`). | optional `-fact-flags.json` | seconds |
+| `apply_text_correction` | Apply ONE human-confirmed wording correction to accessible HTML with SHA-256 verification and hash-bound `-edits.json` log (requires `export_mode: "clean_rebuild"` on finalize). | `<stem>-corrected.html`, `-edits.json` | seconds |
+| `fix_contrast` | Local-only WCAG 2.2 AA contrast repair on an accessible HTML file (writes a new collision-safe copy). | `<stem>-contrast-fixed.html` | seconds |
+| `redact_document` | Local-only pattern/span redaction on HTML or PDF text prior to review or sharing (writes a new copy; never overwrites original). | `<stem>-redacted.*` | seconds |
+| `detect_form_fields` | Local-only detection of interactive/visual form fields and missing AcroForm labels in a PDF or HTML file. | nothing | seconds |
+| `apply_form_fields` | Local-only injection of verified interactive AcroForm fields/labels into a tagged PDF copy. | `<stem>-fillable.pdf` | seconds |
+| `export_accessible_office` | Local-only export of accessible HTML into structured `.docx` or `.odt` with headings, tables, alt text, and language metadata. | `.docx` / `.odt` | seconds |
+| `export_alt_format` | Local-only export to EPUB 3 (with EPUBCheck + Ace verification), DAISY 3, Grade 1 BRF Braille, Large Print HTML, `before_after` simulated reading preview, or multi-format `bundle`. | requested format(s) + manifest | seconds |
+| `generate_conformance_report` | Generate a WCAG 2.2 AA / PDF/UA audit report in `html`, `earl` (W3C EARL 1.0 JSON-LD), `sarif` (OASIS SARIF 2.1.0), or `openacr` (conservative draft OpenACR JSON). | report file | seconds |
+| `pdf_remediate_build_batch_index` | Build a WCAG 2.2 AA Batch Review Hub (`00_START_HERE.html`), optional showcase portal extras (`BEFORE_AFTER_DEMO.html`, `REQUEST_ACCESSIBLE_COPY.html`, `showcase_summary.json`), freshness report (`REVIEW_CHANGES.html`), private website kit (`ADD_TO_WEBSITE.html`), and optional read-only `audit_showcase_package` pre-deploy check. | hub HTML / manifests | seconds |
+| `document_narration_preflight` | Local-only check of audio/narration readiness, voices, and EPUB verification before starting narration. | nothing | seconds |
+| `document_narration_voices` | List available local Kokoro/Piper voices and optional Gemini TTS status. | nothing | instant |
+| `document_narrate_start` | Start background audio narration + karaoke captions (`.mp3`/`.wav` + `.vtt` + manifest) using local Kokoro/Piper (`auto`) or opt-in `gemini`. | audio + VTT + manifest | job |
+| `describe_images` | Generate draft alt-text descriptions for images/figures in a local HTML or image file (always flagged for human review). | optional JSON/HTML | seconds |
+| `transcribe_media` | Transcribe local audio/video media into accessible captions/transcript drafts for human review. | transcript / VTT | seconds–min |
+| `translate_accessible_html` | Produce accessible multilingual HTML draft(s) preserving structure, tables, signed numbers, links, and RTL CSS (with `.translation.json` provenance receipt). | `<stem>-<lang>.html` + receipt | seconds–min |
+| `simplify_accessible_html` | Produce a plain-language / reading-level adapted accessible HTML companion preserving key facts and structure for human review. | `<stem>-simplified.html` | seconds–min |
 
 Since 0.3.2, `pdf_audit` and the remediation tools also accept **PNG/JPEG/WebP images** (photographed
 worksheets are first-class inputs; magic-byte detection protects against mislabeled files), and the
@@ -463,10 +490,12 @@ single-file remediation tools take an optional **`page_range`** ("12-18" or "5")
 of a long PDF instead of the whole document.
 
 Since 0.3.4 they additionally accept **text-family files** — `.md`/`.markdown`/`.txt`/`.csv`/`.tsv`
-and spreadsheets (`.xlsx`/`.xls`/`.xlsb`/`.ods`). The driver mirrors the app's own intake: spreadsheets
-convert to markdown tables (first 200 rows per sheet, truncation disclosed), text decodes as UTF-8,
-and both flow through the pipeline's native text payload. Like Office inputs, the deliverable is the
-accessible HTML (no tagged-PDF export).
+and spreadsheets (`.xlsx`/`.xls`/`.xlsb`/`.ods`). The driver mirrors the app's own intake: `.xlsx`/`.xlsm`
+workbooks extract directly via pure-Node OOXML into semantic multi-table HTML (up to 500 rows and 100
+columns per sheet by default, with hidden sheets excluded and any truncation disclosed), while legacy
+spreadsheet formats fall back through SheetJS, text decodes as UTF-8, and all flow through the
+pipeline's native text payload. Like Office inputs, the deliverable is the accessible HTML (no
+tagged-PDF export).
 
 `generate_resource_pack` reads `{ "items": [...], "topic": "...", "isWorksheet": false,
 "responses": {}, "config": {} }` from `resource_pack_json` and writes `output_path`. Those are the
@@ -480,8 +509,9 @@ Remediate options (same on all three remediate tools): `output_dir`, `target_sco
 `auto_continue` (default false), `auto_continue_rounds` (default 3, max 5), `validate_ua`
 (default true since 2026-10-25 — run the keyless ISO 14289-1 veraPDF check on the tagged output
 and put the verdict in the report; needs local Java; without it the tagged PDF stays
-review-required, code `validator-not-requested` when turned off), `ocr_language` (Tesseract code
-for scanned docs, e.g. `spa`; omit for auto-detect). Batch only: `skip_existing` (default
+review-required, code `validator-not-requested` when turned off), `ocr_language` (lower-case ISO/BCP 47
+language tag for scanned docs, e.g. `es`, `fr`, `zh-hant` — legacy Tesseract codes like `spa`/`fra`
+are rejected with `-32602`; omit or pass `""` for auto-detect). Batch only: `skip_existing` (default
 true) skips files whose `-remediation-report.json` already exists in the output folder — an
 interrupted batch is resumable without re-spending quota on finished files.
 
@@ -947,7 +977,7 @@ node desktop/mcp/verify_mcpb_artifact.cjs path/to/alloflow-remediation.mcpb.
 
 ## Protocol Primitives, Toolset Filtering, PDF/UA-2 & Offline Fonts
 
-- **Opt-in toolset filtering (`ALLOFLOW_MCP_TOOLSETS`):** Set `ALLOFLOW_MCP_TOOLSETS` to a comma-separated subset of `setup,core,jobs,agent,audit,edit,fact_review,export,narration,authoring` (default: all 50 tools, <65 KB serialized `tools/list` schema; deprecated legacy aliases `remediate`, `narrate`, and `agent_bridge` are mapped with a stderr warning, while unknown tokens fail closed) to trim tool-list context overhead for specialized hosts. The `fact_review` toolset groups `check_document_facts` (numbered-block, privacy-sensitivity, and arithmetic/date flagging on accessible HTML), `apply_text_correction` (single human-confirmed wording edit with hash-bound log), `pdf_finalize_edited_html`, and `pdf_finalize_edited_html_start`.
+- **Opt-in toolset filtering (`ALLOFLOW_MCP_TOOLSETS`):** Set `ALLOFLOW_MCP_TOOLSETS` to a comma-separated subset of `setup,core,jobs,agent,audit,edit,fact_review,export,narration,authoring,day2,compliance` or curated presets `quick`, `auditor`, `keyless` (default: `all` = 50 tools, <65 KB serialized `tools/list` schema; `all,day2` = 65 tools; `all,day2,compliance` = 67 tools; deprecated legacy aliases `remediate`, `narrate`, and `agent_bridge` are mapped with a stderr warning, while unknown tokens fail closed) to trim tool-list context overhead for specialized hosts. The `fact_review` toolset groups `check_document_facts` (numbered-block, privacy-sensitivity, and arithmetic/date flagging on accessible HTML), `apply_text_correction` (single human-confirmed wording edit with hash-bound log), `pdf_finalize_edited_html`, and `pdf_finalize_edited_html_start`.
 - **Bidirectional & push-reactive MCP primitives:** On `initialize`, the server detects client support for `roots/list` (automatic workspace root confinement when `ALLOFLOW_MCP_ALLOWED_ROOTS` is unset), `sampling/createMessage` (native keyless model turns without manual chat polling, with automatic fallback to `remediation_agent_requests` / `remediation_agent_respond_batch` on rejection; opt out via `ALLOFLOW_MCP_DISABLE_SAMPLING=1`), and `elicitation/create` (protocol-enforced human confirmation for `pdf_release_held_tagged_pdf`, `pdf_finalize_edited_html`, and `pdf_finalize_edited_html_start`). Clients can also use `completion/complete` (for job IDs and prompt goals) and `logging/setLevel` (`notifications/message`).
 - **Live MCP Resource Templates & Subscriptions (`resources/templates/list`, `resources/subscribe`):** Exposes read-only job templates `alloflow://jobs/{job_id}/status`, `alloflow://jobs/{job_id}/events`, and `alloflow://jobs/{job_id}/result` via `resources/read`, with live `notifications/resources/updated` push notifications via `resources/subscribe` / `resources/unsubscribe`.
 - **PDF/UA-1, PDF/UA-2 (`pdfua_part: 1 | 2`), WTPDF 1.0 (`wt1a` / `wt1r`), `export_mode`, & PAC 2024 / Matterhorn tag-tree hardening:** Remediation and finalize tools accept optional `pdfua_part` (`1` default, `2` for ISO 14289-2:2024 with PDF 2.0 `/Version /2.0`, `http://iso.org/pdf2/ssn` namespace, `/SD` structure destinations on outlines and internal links, and MathML `/AF`) and optional `export_mode` (`"original_layout"` default, `"clean_rebuild"` for Chromium HarfBuzz/BiDi + MathML re-typesetting across PDF and non-PDF inputs). Both HTML and PDF outputs enforce table header `scope`, 2D WCAG 1.3.1 H43 `id`/`headers` + PDF `StructTreeRoot /IDTree` + `/TD /Headers` for complex spanning tables, `/Tabs /S` page tab order, link `/F 4` Print flags, incremental Matterhorn post-patching for `original_layout` exports, and an offline 11-checkpoint Matterhorn tag-tree audit (Stage 1B inside comprehensive QA, plus `inspectPdfStructureLimits` and `wtpdfReady` advisory diagnostics). `pdf_validate_ua` accepts `profile: "ua1"` (default), `"ua2"`, `"wt1a"` (WTPDF 1.0 Accessibility), or `"wt1r"` (WTPDF 1.0 Reuse) using the bundled offline veraPDF 1.30.2 CLI.

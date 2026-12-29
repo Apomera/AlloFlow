@@ -139,7 +139,7 @@ describe('W6-1. packets_math_render.js & packets_docx.js Wave 6 math equivalence
     const absNode = mathRender.renderMathNodes(dom.window.document, '|x - 3| = 5');
     expect(absNode.querySelector('.am-abs')).not.toBeNull();
     expect(absNode.querySelectorAll('.am-abs-bar').length).toBe(2);
-    expect(absNode.getAttribute('aria-label')).toContain('the absolute value of');
+    expect(absNode.querySelector('.sr-only')?.textContent).toContain('the absolute value of');
 
     const sciNode = mathRender.renderMathNodes(dom.window.document, '3.2e4');
     expect(sciNode.querySelector('sup.am-sup')).not.toBeNull();
@@ -418,9 +418,9 @@ describe('W6-4. Secondary Math interactive pure-DOM SVG widgets, Form B, scratch
     startBtn.click();
   }
 
-  it('provides 24 disjoint Form B units (72 items) without altering Form A prompts, plus AB 6-packet bundle & maker controls', () => {
-    expect(sec.UNITS.length).toBe(24);
-    expect(sec.allBuiltInPrompts().length).toBe(72);
+  it('provides 33 disjoint Form B units (99 items) without altering Form A prompts, plus AB 6-packet bundle & maker controls', () => {
+    expect(sec.UNITS.length).toBe(33);
+    expect(sec.allBuiltInPrompts().length).toBe(99);
     for (const u of sec.UNITS) {
       const formA = sec.getUnitItems(u.id, 'A');
       const formB = sec.getUnitItems(u.id, 'B');

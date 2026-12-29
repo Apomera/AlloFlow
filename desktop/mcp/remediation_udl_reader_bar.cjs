@@ -85,6 +85,99 @@ function stripExcludedTagBlocks(html) {
   return res + out.slice(pos);
 }
 
+const NAMED_HTML_ENTITIES = Object.freeze({
+  nbsp: ' ',
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+  mdash: '\u2014',
+  ndash: '\u2013',
+  rsquo: '\u2019',
+  lsquo: '\u2018',
+  rdquo: '\u201D',
+  ldquo: '\u201C',
+  hellip: '\u2026',
+  bull: '\u2022',
+  middot: '\u00B7',
+  times: '\u00D7',
+  divide: '\u00F7',
+  minus: '\u2212',
+  plusmn: '\u00B1',
+  deg: '\u00B0',
+  copy: '\u00A9',
+  reg: '\u00AE',
+  trade: '\u2122',
+  sect: '\u00A7',
+  para: '\u00B6',
+  laquo: '\u00AB',
+  raquo: '\u00BB',
+  frac12: '\u00BD',
+  frac14: '\u00BC',
+  frac34: '\u00BE',
+  le: '\u2264',
+  ge: '\u2265',
+  ne: '\u2260',
+  asymp: '\u2248',
+  rarr: '\u2192',
+  larr: '\u2190',
+  uarr: '\u2191',
+  darr: '\u2193',
+  thinsp: ' ',
+  ensp: ' ',
+  emsp: ' ',
+  shy: '\u00AD',
+});
+
+function decodeHtmlEntitiesForProse(text) {
+  return String(text || '').replace(/&(?:#x([0-9a-f]+)|#(\d+)|([a-z][a-z0-9]{1,12}));/gi, (m, hex, dec, name) => {
+    if (hex !== undefined) {
+      const cp = parseInt(hex, 16);
+      if (cp === 0xA0) return ' ';
+      return (cp > 0 && cp <= 0x10FFFF) ? String.fromCodePoint(cp) : m;
+    }
+    if (dec !== undefined) {
+      const cp = parseInt(dec, 10);
+      if (cp === 160) return ' ';
+      return (cp > 0 && cp <= 0x10FFFF) ? String.fromCodePoint(cp) : m;
+    }
+    const key = String(name || '').toLowerCase();
+    return Object.prototype.hasOwnProperty.call(NAMED_HTML_ENTITIES, key) ? NAMED_HTML_ENTITIES[key] : m;
+  });
+}
+
+function relaxMetaCsp(html, opts = {}) {
+  const allowMedia = Boolean(opts && opts.allowMedia);
+  return String(html || '').replace(/<meta\b[^>]*>/gi, (tag) => {
+    if (!/\bhttp-equiv\s*=\s*(?:"Content-Security-Policy"|'Content-Security-Policy')/i.test(tag)) return tag;
+    return tag.replace(/\b(content\s*=\s*)(?:"([^"]*)"|'([^']*)')/i, (_m, prefix, dqVal, sqVal) => {
+      const q = dqVal !== undefined ? '"' : "'";
+      let next = dqVal !== undefined ? dqVal : sqVal;
+      if (/\bscript-src\s+'none'/i.test(next)) {
+        next = next.replace(/\bscript-src\s+'none'/i, "script-src 'unsafe-inline'");
+      } else if (/\bdefault-src\s+'none'/i.test(next) && !/\bscript-src\b/i.test(next)) {
+        next = next.trim().replace(/;?\s*$/, "; script-src 'unsafe-inline';");
+      }
+      if (allowMedia) {
+        if (/\bmedia-src\s+'none'/i.test(next)) {
+          next = next.replace(/\bmedia-src\s+'none'/i, "media-src 'self' data:");
+        } else if (/\bmedia-src\s+([^;]+)/i.test(next)) {
+          next = next.replace(/\bmedia-src\s+([^;]+)/i, (_mm, val) => {
+            let v = val.trim();
+            if (!/'self'/i.test(v)) v += " 'self'";
+            if (!/\bdata:/i.test(v)) v += ' data:';
+            return `media-src ${v}`;
+          });
+        } else if (/\bdefault-src\s+'none'/i.test(next)) {
+          next = next.trim().replace(/;?\s*$/, "; media-src 'self' data:;");
+        }
+      }
+      return `${prefix}${q}${next}${q}`;
+    });
+  });
+}
+
 // Server-side counterpart to client currentProseHash(): extracts <main> (or <body>) prose
 // excluding PROSE_HASH_EXCLUDE_SELECTOR banners/widgets so build-time hashes match in-browser checks.
 function computeHtmlProseFingerprint(html) {
@@ -92,14 +185,7 @@ function computeHtmlProseFingerprint(html) {
   const mainM = /<main\b[^>]*>([\s\S]*?)<\/main\s*>/i.exec(src);
   const bodyM = !mainM ? /<body\b[^>]*>([\s\S]*?)<\/body\s*>/i.exec(src) : null;
   const scope = mainM ? mainM[1] : (bodyM ? bodyM[1] : src);
-  const cleaned = stripExcludedTagBlocks(scope)
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&nbsp;|&#160;/gi, ' ')
-    .replace(/&amp;/gi, '&')
-    .replace(/&lt;/gi, '<')
-    .replace(/&gt;/gi, '>')
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;|&apos;/gi, "'");
+  const cleaned = decodeHtmlEntitiesForProse(stripExcludedTagBlocks(scope).replace(/<[^>]+>/g, ' '));
   return computeProseFingerprint(cleaned);
 }
 
@@ -163,7 +249,8 @@ const UDL_READER_CSS = `
 .allo-udl-mask-top{top:0;height:var(--allo-ruler-top,220px)}
 .allo-udl-mask-bottom{top:calc(var(--allo-ruler-top,220px) + var(--allo-ruler-h,92px));bottom:0}
 .allo-udl-mask-band{position:fixed;inset-inline:0;top:var(--allo-ruler-top,220px);height:var(--allo-ruler-h,92px);border-block:2px solid #0284c7;box-shadow:0 0 0 1px rgba(255,255,255,0.65) inset;pointer-events:none}
-body.allo-theme-sepia,body.allo-theme-sepia :is(main,article,section,aside,header,footer,nav,.allo-udl-bar,.allo-karaoke,table,thead,tbody,tfoot,tr,th,td,blockquote,pre,code,figure,figcaption,caption,.card,.callout,.page-shell,.doc-wrap,.container){background:#fbf0d9!important;background-image:none!important;color:#3b2f1e!important;border-color:#b08968!important}
+body.allo-theme-sepia,body.allo-theme-sepia :is(main,article,section,aside,header,footer,nav,.allo-udl-bar,.allo-karaoke,table,thead,tbody,tfoot,tr,th,td,blockquote,pre,code,figure,figcaption,caption,input,select,textarea,.card,.callout,.page-shell,.doc-wrap,.container){background:#fbf0d9!important;background-image:none!important;color:#3b2f1e!important;border-color:#b08968!important}
+body.allo-theme-sepia :is(h1,h2,h3,h4,h5,h6,p,li,span,strong,em,label,legend,dt,dd,summary){color:#3b2f1e!important}
 body.allo-theme-sepia a{color:#1d4ed8!important;text-decoration:underline!important}
 body.allo-theme-sepia .allo-udl-btn{background:#fff8eb!important;color:#3b2f1e!important;border-color:#7f5539!important}
 body.allo-theme-sepia .allo-udl-btn[aria-pressed="true"]{background:#3b2f1e!important;color:#fbf0d9!important;border-color:#3b2f1e!important}
@@ -265,7 +352,7 @@ document.addEventListener('focusin',function(e){
 document.addEventListener('keydown',function(e){if(rulerOn&&e.key==='Escape'){setRuler(false);if(rulerBtn)rulerBtn.focus();}});
 })();</script>`;
 
-  let res = out;
+  let res = relaxMetaCsp(out, { allowMedia: false });
   const styleTag = `<style data-allo-udl-css="1">${UDL_READER_CSS}</style>`;
   if (/<\/head>/i.test(res)) res = res.replace(/<\/head>/i, () => `${styleTag}\n</head>`);
   else res = `${styleTag}\n${res}`;
@@ -718,23 +805,7 @@ document.querySelectorAll('[data-allo-karaoke="1"]').forEach(function(box){
 });
 })();</script>`;
 
-  let res = out;
-  // Ensure strict meta CSP permits our inline karaoke script & local audio playback
-  res = res.replace(
-    /(<meta\b[^>]*http-equiv="Content-Security-Policy"[^>]*content=")([^"]+)("[^>]*>)/i,
-    (_m, pre, csp, post) => {
-      let next = csp;
-      if (/\bscript-src\s+'none'/i.test(next)) {
-        next = next.replace(/\bscript-src\s+'none'/i, "script-src 'unsafe-inline'");
-      } else if (/\bdefault-src\s+'none'/i.test(next) && !/\bscript-src\b/i.test(next)) {
-        next = next.trim().replace(/;?\s*$/, "; script-src 'unsafe-inline';");
-      }
-      if (/\bdefault-src\s+'none'/i.test(next) && !/\bmedia-src\b/i.test(next)) {
-        next = next.trim().replace(/;?\s*$/, "; media-src 'self';");
-      }
-      return `${pre}${next}${post}`;
-    }
-  );
+  let res = relaxMetaCsp(out, { allowMedia: true });
   const styleTag = `<style data-allo-karaoke-css="1">${KARAOKE_CSS}</style>`;
   if (/<\/head>/i.test(res)) res = res.replace(/<\/head>/i, () => `${styleTag}\n</head>`);
   else res = `${styleTag}\n${res}`;

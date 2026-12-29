@@ -1,6 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
+<html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Natural Language Processing: Session 9 - Neural Networks (Accessible Rebuild)</title>
@@ -42,13 +41,17 @@ pre, .eq-block, .eq-display, .math-block, .equation, .equation-block, .formula-b
 math { max-width: 100%; overflow-x: auto; }
 math[display="block"] { display: block; max-width: 100%; overflow-x: auto; }
 p code, li code, td code, th code { overflow-wrap: anywhere; word-break: break-word; }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+
+  @media (forced-colors: active) { a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px; } table, th, td, aside, nav { border-color: CanvasText; } }
 </style>
-</head>
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; connect-src 'none'; form-action 'none'; object-src 'none';"></head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 
 <header class="doc-header">
-  <p class="kicker">University of Southern Maine &middot; Department of Computer Science &middot; Natural Language Processing (Spring 2023) &middot; AlloFlow Accessible Rebuild (Unsigned Draft for Human Review)</p>
+  <p class="kicker">University of Southern Maine · Department of Computer Science · Natural Language Processing (Spring 2023) · AlloFlow Accessible Rebuild (Unsigned Draft for Human Review)</p>
   <h1>Natural Language Processing: Session 9 - Neural Networks</h1>
   <p class="meta"><strong>Instructor:</strong> Dr. Behrooz Mansouri, Department of Computer Science, University of Southern Maine (48 slides)</p>
   <p class="meta"><strong>Topic:</strong> Artificial neurons, activation functions, XOR linear separability, Feedforward MLPs, Neural Language Models, and Cross-Entropy Training</p>
@@ -61,13 +64,16 @@ p code, li code, td code, th code { overflow-wrap: anywhere; word-break: break-w
     <li><a href="#sec-1">1. Artificial Neurons and Activation Functions (Slides 1-10)</a></li>
     <li><a href="#sec-2">2. Perceptrons and the XOR Problem (Slides 11-17)</a></li>
     <li><a href="#sec-3">3. Feedforward Neural Networks / MLPs (Slides 18-25)</a></li>
-    <li><a href="#sec-4">4. Feedforward Networks for Classification & Language Modeling (Slides 26-38)</a></li>
+    <li><a href="#sec-4">4. Feedforward Networks for Classification &amp; Language Modeling (Slides 26-38)</a></li>
     <li><a href="#sec-5">5. Training Neural Networks, Loss, and Gradients (Slides 39-44)</a></li>
     <li><a href="#sec-6">6. Summary and Next Sessions (Slides 45-48)</a></li>
   </ol>
 </nav>
 
 <main id="main-content">
+  <aside class="callout scope-notice" data-allo-scope-disclosure="1" aria-label="Document scope disclosure">
+    <p><strong>Condensed Study Guide Edition (48 Original Slides):</strong> This accessible HTML and PDF/UA-2 rebuild synthesizes the key concepts, definitions, formulas, and summary tables from Dr. Mansouri’s 48-slide lecture deck rather than reproducing every visual slide verbatim. Consult the complete original slide deck in <a href="00_ORIGINAL_SOURCE.pdf"><code>00_ORIGINAL_SOURCE.pdf</code></a> alongside this study guide during human accessibility review.</p>
+  </aside>
 
 <section id="sec-1" aria-labelledby="sec-1-h">
   <h2 id="sec-1-h">1. Artificial Neurons and Activation Functions (Slides 1-10)</h2>
@@ -79,7 +85,7 @@ p code, li code, td code, th code { overflow-wrap: anywhere; word-break: break-w
   <div class="eq-block" role="math" aria-label="z equals 0.2 times 0.5 plus 0.3 times 0.6 plus 0.9 times 0.1 plus 0.5 equals 0.87" data-allo-latex="z = 0.2(0.5) + 0.3(0.6) + 0.9(0.1) + 0.5 = 0.87" data-allo-spoken="z equals 0.2 times 0.5 plus 0.3 times 0.6 plus 0.9 times 0.1 plus 0.5 equals 0.87" tabindex="0"><math aria-label="z equals 0.2 times 0.5 plus 0.3 times 0.6 plus 0.9 times 0.1 plus 0.5 equals 0.87" alttext="z equals 0.2 times 0.5 plus 0.3 times 0.6 plus 0.9 times 0.1 plus 0.5 equals 0.87" tabindex="0"><mrow><mi>z</mi><mo>=</mo><mn>0.2</mn><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>0.5</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>+</mo><mn>0.3</mn><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>0.6</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>+</mo><mn>0.9</mn><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>0.1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>+</mo><mn>0.5</mn><mo>=</mo><mn>0.87</mn></mrow></math></div>
   <div class="eq-block" role="math" aria-label="sigma of 0.87 equals the fraction with numerator 1 and denominator 1 plus e raised to the negative 0.87 power almost equals 0.70" data-allo-latex="\sigma(0.87) = \frac{1}{1 + e^{-0.87}} \approx 0.70" data-allo-spoken="sigma of 0.87 equals the fraction with numerator 1 and denominator 1 plus e raised to the negative 0.87 power almost equals 0.70" tabindex="0"><math aria-label="sigma of 0.87 equals the fraction with numerator 1 and denominator 1 plus e raised to the negative 0.87 power almost equals 0.70" alttext="sigma of 0.87 equals the fraction with numerator 1 and denominator 1 plus e raised to the negative 0.87 power almost equals 0.70" tabindex="0"><mrow><mi>σ</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>0.87</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mn>0.87</mn></mrow></msup></mrow></mfrac><mo>≈</mo><mn>0.70</mn></mrow></math></div>
 
-  <div class="table-wrap" role="region" tabindex="0" aria-label="Table 1. Popular non-linear activation functions covered in Slides 6-10.">
+  <div class="table-wrap">
   <table id="tab-act">
     <caption><strong>Table 1.</strong> Popular non-linear activation functions covered in Slides 6-10.</caption>
     <thead>
@@ -104,7 +110,7 @@ p code, li code, td code, th code { overflow-wrap: anywhere; word-break: break-w
   <div class="eq-block" role="math" aria-label="w sub 1 x sub 1 plus w sub 2 x sub 2 plus b equals 0 long right double arrow x sub 2 equals negative the fraction with numerator w sub 1 and denominator w sub 2 x sub 1 minus the fraction with numerator b and denominator w sub 2" data-allo-latex="w_1 x_1 + w_2 x_2 + b = 0 \implies x_2 = -\frac{w_1}{w_2} x_1 - \frac{b}{w_2}" data-allo-spoken="w sub 1 x sub 1 plus w sub 2 x sub 2 plus b equals 0 long right double arrow x sub 2 equals negative the fraction with numerator w sub 1 and denominator w sub 2 x sub 1 minus the fraction with numerator b and denominator w sub 2" tabindex="0"><math aria-label="w sub 1 x sub 1 plus w sub 2 x sub 2 plus b equals 0 long right double arrow x sub 2 equals negative the fraction with numerator w sub 1 and denominator w sub 2 x sub 1 minus the fraction with numerator b and denominator w sub 2" alttext="w sub 1 x sub 1 plus w sub 2 x sub 2 plus b equals 0 long right double arrow x sub 2 equals negative the fraction with numerator w sub 1 and denominator w sub 2 x sub 1 minus the fraction with numerator b and denominator w sub 2" tabindex="0"><mrow><msub><mi>w</mi><mn>1</mn></msub><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>w</mi><mn>2</mn></msub><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><mi>b</mi><mo>=</mo><mn>0</mn><mspace width="0.2778em"></mspace><mo stretchy="false">⟹</mo><mspace width="0.2778em"></mspace><msub><mi>x</mi><mn>2</mn></msub><mo>=</mo><mo form="prefix" stretchy="false">−</mo><mfrac><msub><mi>w</mi><mn>1</mn></msub><msub><mi>w</mi><mn>2</mn></msub></mfrac><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><mfrac><mi>b</mi><msub><mi>w</mi><mn>2</mn></msub></mfrac></mrow></math></div>
   <p>As Minsky and Papert (1969) demonstrated, a single perceptron can compute linearly separable functions like AND and OR, but <strong>cannot compute XOR</strong> because no single line separates the positive and negative XOR cases. Solving XOR requires a layered network (e.g., two hidden ReLU units <code>h1, h2</code> feeding an output unit <code>y1</code>), with weights learned automatically via error backpropagation.</p>
 
-  <div class="table-wrap" role="region" tabindex="0" aria-label="Table 2. Truth table illustrating why XOR is not linearly separable (Slides 12-16).">
+  <div class="table-wrap">
   <table id="tab-xor">
     <caption><strong>Table 2.</strong> Truth table illustrating why XOR is not linearly separable (Slides 12-16).</caption>
     <thead>
@@ -142,7 +148,7 @@ p code, li code, td code, th code { overflow-wrap: anywhere; word-break: break-w
 
   <figure id="fig-nlm" class="paper-fig" aria-label="Architecture of a 4-step feedforward neural language model mapping 3 context one-hot vectors through embedding matrix E, hidden layer W, output matrix U, and softmax.">
     <div class="fig-box">
-      <p><strong>Feedforward Neural LM Algorithm (Slides 34-38):</strong> (1) Represent each of the 3 previous words as a one-hot vector of length <code>|V|</code> and multiply by the <span class="eq-inline" role="math" aria-label="d times the absolute value of V" data-allo-latex="d \times |V|" data-allo-spoken="d times the absolute value of V" tabindex="0"><math aria-label="d times the absolute value of V" alttext="d times the absolute value of V" tabindex="0"><mrow><mi>d</mi><mo>×</mo><mi>|</mi><mi>V</mi><mi>|</mi></mrow></math></span> embedding matrix <code>E</code> to select each word&rsquo;s column <span class="eq-inline" role="math" aria-label="bold e sub i equals bold E bold x sub i" data-allo-latex="\mathbf{e}_i = \mathbf{E} \mathbf{x}_i" data-allo-spoken="bold e sub i equals bold E bold x sub i" tabindex="0"><math aria-label="bold e sub i equals bold E bold x sub i" alttext="bold e sub i equals bold E bold x sub i" tabindex="0"><mrow><msub><mi>𝐞</mi><mi>i</mi></msub><mo>=</mo><mi>𝐄</mi><msub><mi>𝐱</mi><mi>i</mi></msub></mrow></math></span>, concatenating into embedding layer <code>e</code>; (2) compute hidden layer <code>h = ReLU(W e + b)</code>; (3) multiply by output weight matrix <code>U</code>; (4) apply softmax so output node <code>i</code> estimates <code>P(w_t = i | w_{t-1}, w_{t-2}, w_{t-3})</code>.</p>
+      <p><strong>Feedforward Neural LM Algorithm (Slides 34-38):</strong> (1) Represent each of the 3 previous words as a one-hot vector of length <code>|V|</code> and multiply by the <span class="eq-inline" role="math" aria-label="d times the absolute value of V" data-allo-latex="d \times |V|" data-allo-spoken="d times the absolute value of V" tabindex="0"><math aria-label="d times the absolute value of V" alttext="d times the absolute value of V" tabindex="0"><mrow><mi>d</mi><mo>×</mo><mi>|</mi><mi>V</mi><mi>|</mi></mrow></math></span> embedding matrix <code>E</code> to select each word’s column <span class="eq-inline" role="math" aria-label="bold e sub i equals bold E bold x sub i" data-allo-latex="\mathbf{e}_i = \mathbf{E} \mathbf{x}_i" data-allo-spoken="bold e sub i equals bold E bold x sub i" tabindex="0"><math aria-label="bold e sub i equals bold E bold x sub i" alttext="bold e sub i equals bold E bold x sub i" tabindex="0"><mrow><msub><mi>𝐞</mi><mi>i</mi></msub><mo>=</mo><mi>𝐄</mi><msub><mi>𝐱</mi><mi>i</mi></msub></mrow></math></span>, concatenating into embedding layer <code>e</code>; (2) compute hidden layer <code>h = ReLU(W e + b)</code>; (3) multiply by output weight matrix <code>U</code>; (4) apply softmax so output node <code>i</code> estimates <code>P(w_t = i | w_{t-1}, w_{t-2}, w_{t-3})</code>.</p>
     </div>
     <figcaption><strong>Figure 1.</strong> Summary of the feedforward neural language model forward-inference pipeline (Slides 34-38).</figcaption>
   </figure>
@@ -164,5 +170,6 @@ p code, li code, td code, th code { overflow-wrap: anywhere; word-break: break-w
 </section>
 
 </main>
-</body>
-</html>
+
+
+</body></html>

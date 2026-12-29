@@ -628,6 +628,37 @@
       });
     }
 
+    // Interactive pan action buttons directly on the balance board (click or Enter/Space)
+    var actionY = 58;
+    var actG = svgEl(doc, 'g', { 'data-bs-controls': '1' });
+    var primaryAction = prob.b < 0 ? 'zero-pair' : (prob.b > 0 ? 'remove-const' : 'split-var');
+    var primaryLabel = prob.b < 0
+      ? ('+ ' + (-prob.b) + ' zero-pairs both pans')
+      : (prob.b > 0 ? ('− ' + prob.b + ' both pans') : ('÷ ' + prob.a + ' equal groups'));
+    var act1 = svgEl(doc, 'g', {
+      'data-bs-action': primaryAction,
+      role: 'button',
+      tabindex: '0',
+      'aria-label': 'Apply balanced pan move: ' + primaryLabel,
+      'aria-pressed': showInverse ? 'true' : 'false'
+    });
+    act1.appendChild(svgEl(doc, 'rect', { x: 46, y: actionY, width: 172, height: 22, rx: 11, fill: showInverse ? '#d1fae5' : '#f1f5f9', stroke: '#047857', 'stroke-width': 1.4 }));
+    act1.appendChild(svgEl(doc, 'text', { x: 132, y: actionY + 15, 'text-anchor': 'middle', 'font-size': 10.5, 'font-weight': 800, fill: '#065f46' }, 'Click: ' + primaryLabel));
+    actG.appendChild(act1);
+    if (prob.a > 1 && prob.b !== 0) {
+      var act2 = svgEl(doc, 'g', {
+        'data-bs-action': 'split-var',
+        role: 'button',
+        tabindex: '0',
+        'aria-label': 'Split both pans into ' + prob.a + ' equal groups',
+        'aria-pressed': isStepB ? 'true' : 'false'
+      });
+      act2.appendChild(svgEl(doc, 'rect', { x: 422, y: actionY, width: 172, height: 22, rx: 11, fill: isStepB ? '#e0f2fe' : '#f1f5f9', stroke: '#0284c7', 'stroke-width': 1.4 }));
+      act2.appendChild(svgEl(doc, 'text', { x: 508, y: actionY + 15, 'text-anchor': 'middle', 'font-size': 10.5, 'font-weight': 800, fill: '#0c4a6e' }, 'Click: ÷ ' + prob.a + ' equal groups'));
+      actG.appendChild(act2);
+    }
+    svg.appendChild(actG);
+
     drawPanSide(doc, beamGroup, 48, 240, 165, prob.leftSide, leftSpec);
     drawPanSide(doc, beamGroup, 352, 240, 165, prob.rightSide, rightSpec);
 
@@ -805,6 +836,7 @@
     var transferId = o.transferId || (o.markLastTransfer && list.length >= 2 ? list[list.length - 1].id : '');
     return mathDI.createModelSession(list, o, {
       model: 'identify', guided: 'balance', control: 'inverse', showGuided: true,
+      twoStateCheck: true,
       parseLearners: parseLearnerCodes, gap: RECHECK_GAP,
       transferId: transferId || undefined,
       startAtCheck: !!o.startAtCheck
@@ -1030,7 +1062,24 @@
         problemsInput: $('bs-equations'),
         problemJoin: '\n',
         langSelect: langSel,
-        quickCheckbox: $('bs-quick-check')
+        quickCheckbox: $('bs-quick-check'),
+        statusEl: $('bs-setup-status'),
+        setupHost: $('bs-setup'),
+        doneHost: $('bs-done'),
+        validateProblems: function (txt) {
+          var list = parseEquationLines(txt);
+          if (list.length > 0) return { ok: true, count: list.length };
+          if (String(txt || '').indexOf(';') >= 0) {
+            var splitTxt = String(txt || '').split(';').map(function (s) { return s.trim(); }).filter(Boolean).join('\n');
+            var splitList = parseEquationLines(splitTxt);
+            if (splitList.length > 0) return { ok: true, text: splitTxt, count: splitList.length };
+          }
+          return { ok: false, count: 0 };
+        },
+        onApplied: function (parsed) {
+          if (parsed && parsed.problemsApplied) activeTitle = 'Carried Balance Equations';
+          updateEquationsHint();
+        }
       });
     }
     if (CORE && typeof CORE.applyOfflineOnlyStudioGuards === 'function') CORE.applyOfflineOnlyStudioGuards(doc);
@@ -1206,6 +1255,9 @@
       }
     }
 
+    var SHELL = (win && win.AlloPacketTeachStudioShell) || (typeof AlloPacketTeachStudioShell !== 'undefined' ? AlloPacketTeachStudioShell : null);
+    var shellRecovery = null;
+    var visualShield = null;
     function renderLive() {
       if (!session) return;
       if (session.done()) { finishSession(); return; }
@@ -1214,6 +1266,8 @@
       var v = eq.varName || 'x';
       var ph = session.phase();
       var rev = session.revealed();
+      if (shellRecovery) shellRecovery.save({ prefix: 'bs', title: activeTitle, preset: $('bs-preset') ? $('bs-preset').value : '', itemsText: $('bs-equations') ? $('bs-equations').value : '', index: typeof session.index === 'function' ? session.index() : 0, total: typeof session.total === 'function' ? session.total() : (typeof session.queue === 'function' ? session.queue().length : 0), phase: ph });
+      if (visualShield) visualShield.sync({ inCheckPhase: ph === 'check', revealed: rev, hintShown: typeof session.hintShown === 'function' ? session.hintShown() : false });
       var independent = ph === 'check' && !rev && !session.hintShown();
       var showInv = session.inverseShown();
       var isMulti = session.learners().length > 1;
@@ -1302,6 +1356,7 @@
 
     function finishSession() {
       stopWaitTimer();
+      if (shellRecovery) shellRecovery.clear();
       doc.body.classList.remove('bs-board-mode');
       if ($('bs-board-toggle')) $('bs-board-toggle').setAttribute('aria-pressed', 'false');
       lastSummary = session.summary();
@@ -1568,6 +1623,36 @@
     });
 
     $('bs-toggle-inverse').addEventListener('click', cycleBalanceStep);
+    if ($('bs-visual')) {
+      var handleBsAction = function (action) {
+        if (!session || session.done()) return;
+        tiltDemoOn = false;
+        if (action === 'split-var') {
+          twoStepStage = 2;
+          if (!session.hintShown() && typeof session.toggleInverse === 'function') session.toggleInverse();
+        } else if (action === 'remove-const' || action === 'zero-pair') {
+          twoStepStage = twoStepStage === 1 ? 0 : 1;
+          if (twoStepStage === 1 && !session.hintShown() && typeof session.toggleInverse === 'function') session.toggleInverse();
+          else if (twoStepStage === 0 && session.hintShown() && typeof session.toggleInverse === 'function') session.toggleInverse();
+        } else {
+          cycleBalanceStep();
+          return;
+        }
+        if (session.phase() === 'check' && !session.revealed() && twoStepStage > 0 && typeof session.noteHint === 'function') {
+          session.noteHint();
+        }
+        renderLive();
+      };
+      $('bs-visual').addEventListener('click', function (ev) {
+        var btn = ev.target && typeof ev.target.closest === 'function' ? ev.target.closest('[data-bs-action]') : null;
+        if (btn) handleBsAction(btn.getAttribute('data-bs-action'));
+      });
+      $('bs-visual').addEventListener('keydown', function (ev) {
+        if (ev.key !== 'Enter' && ev.key !== ' ') return;
+        var btn = ev.target && typeof ev.target.closest === 'function' ? ev.target.closest('[data-bs-action]') : null;
+        if (btn) { ev.preventDefault(); handleBsAction(btn.getAttribute('data-bs-action')); }
+      });
+    }
     if ($('bs-tilt-demo')) {
       $('bs-tilt-demo').addEventListener('click', function () {
         if (!session) return;
@@ -1629,45 +1714,21 @@
       });
     }
 
-    doc.addEventListener('keydown', function (ev) {
-      if ($('bs-live').hidden || !session) return;
-      if (ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
-      if (doc.querySelector && doc.querySelector('dialog[open],[role="dialog"][aria-modal="true"]:not([hidden])')) return;
-      var tgt = ev.target;
-      var tag = tgt && tgt.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
-      if (tgt && typeof tgt.closest === 'function' && tgt.closest('[contenteditable]:not([contenteditable="false"]),dialog,[role="dialog"],[aria-modal="true"]')) return;
-      var k = String(ev.key || '').toLowerCase();
-      var ph = session.phase();
-      if (k === 'escape' && doc.body.classList.contains('bs-board-mode')) { ev.preventDefault(); CORE.wireBoardEscapeFocus(doc, { toggleId: 'bs-board-toggle' }); return; }
-      if (CORE.isSingleKeyDisabled(doc)) return;
-      if (k === 'a' && $('bs-text-size')) { ev.preventDefault(); $('bs-text-size').click(); return; }
-      if (k === 'b') { ev.preventDefault(); $('bs-board-toggle').click(); return; }
-      if (k === 'z' && session.canUndo()) { ev.preventDefault(); if (session.undo()) { resetGroupMarks(); renderLive(); } return; }
-      if (k === 'v' && (ph === 'identify' || ph === 'balance' || ph === 'check')) { ev.preventDefault(); cycleBalanceStep(); return; }
-      if (k === 't' && (ph === 'identify' || ph === 'balance' || ph === 'fix') && $('bs-tilt-demo')) { ev.preventDefault(); $('bs-tilt-demo').click(); return; }
-      if (k === ' ' || k === 'enter') {
-        if (tgt && typeof tgt.closest === 'function' && tgt.closest('button,a[href],summary,[role="button"],[role="tab"],[role="link"]')) return;
-        if (ph === 'identify' || ph === 'balance' || ph === 'fix') { ev.preventDefault(); session.advancePhase(); resetGroupMarks(); renderLive(); }
-      } else if (k === 'r' && ph === 'check' && !session.revealed()) {
-        ev.preventDefault(); session.reveal(); renderLive();
-      } else if ((k === 'g' || k === 'n') && ph === 'check') {
-        ev.preventDefault();
-        if (CORE && typeof CORE.handleGroupMarkShortcut === 'function') {
-          if (CORE.handleGroupMarkShortcut(session, pendingGroupMarks, k)) {
-            resetGroupMarks(); renderLive();
-          } else if (k === 'n' && $('bs-save-group-turn')) {
-            $('bs-save-group-turn').focus();
-          }
-        } else if (k === 'g') {
-          if (hasCustomGroupMarks()) session.markGroup(pendingGroupMarks);
-          else session.mark(true);
-          resetGroupMarks(); renderLive();
-        } else if (hasCustomGroupMarks()) {
-          if ($('bs-save-group-turn')) $('bs-save-group-turn').focus();
-        } else {
-          session.mark(false); resetGroupMarks(); renderLive();
-        }
+    CORE.wireStudioShortcuts(doc, {
+      prefix: 'bs',
+      checkPhase: 'check',
+      advancePhases: ['identify', 'balance', 'fix'],
+      getSession: function () { return session; },
+      getPendingMarks: function () { return pendingGroupMarks; },
+      renderLive: renderLive,
+      onAfterUndo: function () { resetGroupMarks(); renderLive(); },
+      onAdvance: function () { session.advancePhase(); resetGroupMarks(); renderLive(); },
+      onMarked: function () { resetGroupMarks(); renderLive(); },
+      onKey: function (k, ph, ev) {
+        if (k === 'v' && ph === 'check' && session && !session.revealed() && visualShield && visualShield.isHidden()) { ev.preventDefault(); visualShield.toggle(); return true; }
+        if (k === 'v' && (ph === 'identify' || ph === 'balance' || ph === 'check')) { ev.preventDefault(); cycleBalanceStep(); return true; }
+        if (k === 't' && (ph === 'identify' || ph === 'balance' || ph === 'fix') && $('bs-tilt-demo')) { ev.preventDefault(); $('bs-tilt-demo').click(); return true; }
+        return false;
       }
     });
 
@@ -1705,6 +1766,20 @@
       downloadBlob(doc, win, name, JSON.stringify(firmUpStore, null, 2) + '\n', 'application/json;charset=utf-8');
       $('bs-done-status').textContent = 'Saved ' + name + ' (' + activeFirmUpEntries(firmUpStore).length + ' active firm-up equations).';
     });
+    if (SHELL) {
+      shellRecovery = SHELL.createSessionRecovery('alloflow-teach-recovery/bs', {
+        doc: doc,
+        hostEl: $('bs-setup'),
+        restore: function (snap) {
+          if (snap.preset && $('bs-preset')) $('bs-preset').value = snap.preset;
+          if (snap.itemsText && $('bs-equations')) $('bs-equations').value = snap.itemsText;
+          if ($('bs-start')) $('bs-start').click();
+        }
+      });
+      shellRecovery.mountPrompt($('bs-setup'), doc);
+      SHELL.wireCopyRecapButton(doc, 'bs-copy-summary', function () { return lastSummary ? SHELL.buildDefaultRecapText(lastSummary, { title: activeTitle + ' — Recap', date: todayIso() }) : ''; }, 'bs-done-status');
+      visualShield = SHELL.wireAntiSpoilerVisualShield(doc, { prefix: 'bs', visualElId: 'bs-visual', isCheckPhase: function () { return !!(session && session.phase() === 'check'); }, isRevealed: function () { return !!(session && session.revealed()); }, onToggle: function () { if (session && !(typeof session.isDone === 'function' ? session.isDone() : session.done())) renderLive(); } });
+    }
   }
 
   function buildLessonBlockHandoffHref(learners) { return CORE.buildLessonBlockHandoffHref('algebra_balance_20', learners); }

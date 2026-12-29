@@ -890,7 +890,7 @@ describe('Maker UI (#f-manip-labels) — all 5 activities, dynamic helper text, 
 
   it('keeps packets-manipulatives.html CSP, noscript, proof fold, script/file count, and zero-inline-style invariants intact', () => {
     const html = read('packets-manipulatives.html');
-    expect(html).toContain("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'");
+    expect(html).toContain("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'");
     expect(html).toContain('<noscript>');
     expect(html).toContain('<details class="proof">');
     expect(html).toContain('<span id="file-count">fifteen</span>');

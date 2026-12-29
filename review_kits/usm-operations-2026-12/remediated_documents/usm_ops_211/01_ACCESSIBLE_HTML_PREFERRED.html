@@ -1,297 +1,202 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>UMS Aetna Medicare (C02) PPO with Custom Rx Plan Design (2027) | USM &amp; University of Maine System</title>
-  <style>
-    :root {
-      --usm-navy: #003366;
-      --usm-gold: #c69214;
-      --usm-light: #f4f7fb;
-      --ink: #1a202c;
-      --muted: #4a5568;
-      --border: #cbd5e0;
-    }
-    *, *::before, *::after { box-sizing: border-box; }
-    html, body {
-      margin: 0;
-      padding: 0;
-      max-width: 100%;
-      overflow-x: hidden;
-      font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
-      font-size: 15.5px;
-      line-height: 1.55;
-      color: var(--ink);
-      background: #ffffff;
-    }
-    .skip-link {
-      position: absolute;
-      left: -9999px;
-      top: 0;
-      background: var(--usm-navy);
-      color: #ffffff;
-      padding: 0.6rem 1rem;
-      z-index: 1000;
-      text-decoration: none;
-      font-weight: 600;
-    }
-    .skip-link:focus { left: 0.5rem; top: 0.5rem; }
-    header {
-      background: var(--usm-navy);
-      color: #ffffff;
-      padding: 1.35rem 1.25rem;
-      border-bottom: 4px solid var(--usm-gold);
-    }
-    .header-inner, main, footer { max-width: 960px; margin: 0 auto; }
-    .eyebrow {
-      font-size: 0.85rem;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: #e2e8f0;
-      margin: 0 0 0.35rem 0;
-    }
-    h1 { font-size: 1.65rem; line-height: 1.25; margin: 0 0 0.45rem 0; color: #ffffff; }
-    .subtitle { margin: 0; font-size: 0.98rem; color: #edf2f7; }
-    main { padding: 1.35rem 1.25rem 2.25rem; }
-    section { margin-bottom: 1.6rem; }
-    h2 {
-      font-size: 1.25rem;
-      color: var(--usm-navy);
-      border-bottom: 2px solid var(--usm-gold);
-      padding-bottom: 0.25rem;
-      margin: 1.45rem 0 0.7rem;
-    }
-    h3 { font-size: 1.06rem; color: var(--usm-navy); margin: 1.05rem 0 0.45rem; }
-    p { margin: 0 0 0.8rem; overflow-wrap: break-word; }
-    ul, ol { margin: 0.45rem 0 0.9rem; padding-left: 1.4rem; }
-    li { margin-bottom: 0.4rem; overflow-wrap: break-word; }
-    a { color: #004488; text-decoration: underline; overflow-wrap: break-word; }
-    a:focus-visible, .table-wrap:focus-visible { outline: 3px solid var(--usm-gold); outline-offset: 2px; }
-    .meta-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 0.7rem;
-      background: var(--usm-light);
-      border: 1px solid var(--border);
-      padding: 0.85rem 1rem;
-      border-radius: 4px;
-      margin-bottom: 1.1rem;
-    }
-    .meta-item p { margin: 0; }
-    .meta-item strong { color: var(--usm-navy); }
-    .callout {
-      background: var(--usm-light);
-      border-left: 4px solid var(--usm-navy);
-      padding: 0.85rem 1rem;
-      margin: 0.9rem 0;
-      border-radius: 0 4px 4px 0;
-    }
-    .table-wrap {
-      width: 100%;
-      max-width: 100%;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      margin: 0.65rem 0 1.15rem;
-      border: 1px solid var(--border);
-      border-radius: 4px;
-    }
-    table { width: 100%; border-collapse: collapse; font-size: 0.91rem; }
-    caption {
-      text-align: left;
-      font-weight: 700;
-      color: var(--usm-navy);
-      background: var(--usm-light);
-      padding: 0.5rem 0.7rem;
-      border-bottom: 1px solid var(--border);
-    }
-    th, td {
-      padding: 0.5rem 0.65rem;
-      text-align: left;
-      vertical-align: top;
-      border-bottom: 1px solid var(--border);
-      overflow-wrap: break-word;
-    }
-    thead th { background: #e9eff6; color: var(--usm-navy); font-weight: 700; }
-    tbody th { font-weight: 600; color: var(--ink); }
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 1rem 1.25rem 2rem;
-      font-size: 0.88rem;
-      color: var(--muted);
-    }
-    @media print {
-      html, body { padding: 0; margin: 0; max-width: none; overflow: visible; }
-      header { padding: 0.85rem 1rem; }
-      main, footer { padding: 0.7rem 0; max-width: none; }
-      .table-wrap { overflow: visible; border: none; }
-      .skip-link { display: none; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';">
+<title>UMS Aetna Medicare (C02) PPO with Custom Rx Plan Design (2027)</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 56rem; padding: 1.75rem 1.25rem 3.5rem; line-height: 1.62; overflow-wrap: break-word; }
+  nav.skip-nav { position: relative; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #ffffff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; outline: 3px solid #ffd166; outline-offset: 2px; }
+  header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.4rem; }
+  .kicker { font-size: 0.8rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.35rem; }
+  h1 { font-size: 1.7rem; color: #0b2545; margin: 0 0 0.45rem; line-height: 1.24; }
+  h2 { font-size: 1.28rem; color: #0b2545; border-left: 4px solid #005a8d; padding-left: 10px; margin: 1.8rem 0 0.7rem; line-height: 1.3; }
+  h3 { font-size: 1.08rem; color: #0b2545; margin: 1.3rem 0 0.5rem; line-height: 1.35; }
+  p { margin: 0 0 0.85rem; }
+  ul, ol { margin: 0 0 1rem; padding-left: 1.45rem; }
+  li { margin: 0.25rem 0; }
+  nav.toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 1rem 1.2rem; margin: 1.2rem 0 1.6rem; }
+  nav.toc h2 { border: 0; padding: 0; margin: 0 0 0.55rem; font-size: 1.04rem; }
+  nav.toc ol { margin: 0; padding-left: 1.3rem; }
+  nav.toc a { display: inline-block; padding: 2px 0; }
+  .meta-note { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.75rem 1rem; font-size: 0.88rem; color: #334155; margin: 0.8rem 0 1.2rem; }
+  .table-wrap { position: relative; overflow-x: auto; max-width: 100%; margin: 1rem 0 1.3rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; background: #ffffff; }
+  caption { text-align: left; font-weight: 700; color: #0b2545; padding: 6px 0; }
+  th, td { border: 1px solid #cbd5e1; padding: 7px 9px; text-align: left; vertical-align: top; }
+  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
+  tbody th[scope="row"] { background: #f8fafc; font-weight: 600; color: #0f172a; }
+  a { color: #1e3a8a; text-decoration: underline; overflow-wrap: anywhere; }
+  a:focus-visible, .table-wrap:focus-visible { outline: 3px solid #1e3a8a; outline-offset: 2px; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88em; background: #f1f5f9; padding: 1px 4px; border-radius: 4px; }
+  footer { margin-top: 2.4rem; border-top: 1px solid #cbd5e1; padding-top: 0.9rem; font-size: 0.84rem; color: #475569; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+  @media (forced-colors: active) { a:focus-visible, .table-wrap:focus-visible { outline: 3px solid Highlight; } th, td, nav.toc, .meta-note { border: 1px solid CanvasText; } }
+</style>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to main content</a>
-  <header>
-    <div class="header-inner">
-      <p class="eyebrow">University of Maine System | Employee Benefits (Effective Jan 1 - Dec 31, 2027)</p>
-      <h1>UMS Aetna Medicare (C02) PPO with Custom Rx Plan Design (2027)</h1>
-      <p class="subtitle">Complete 2027 Medical, Preventive, Telehealth, and 4-Tier Prescription Drug ($9-$10/$25/$40/$55) Plan Design</p>
-    </div>
-  </header>
-  <main id="main-content">
-    
-    <section aria-labelledby="aet-intro">
-      <h2 id="aet-intro">Plan Overview and Key Cost-Sharing Limits (2027)</h2>
-      <div class="meta-grid">
-        <div class="meta-item"><p><strong>Plan Name:</strong> University of Maine System Aetna Medicare (PPO), Medicare (C02) PPO</p></div>
-        <div class="meta-item"><p><strong>Custom Rx Tiers:</strong> $9-$10 / $25 / $40 / $55 (Pharmacy Network P1; Classic Plus Formulary)</p></div>
-        <div class="meta-item"><p><strong>Effective Period:</strong> January 1, 2027 through December 31, 2027 (Provided by Aetna Life Insurance Company)</p></div>
-      </div>
-      <ul>
-        <li><strong>Primary Care Physician (PCP):</strong> You have the option to choose a PCP so Aetna can better support your care.</li>
-        <li><strong>Referrals:</strong> Your plan does not require a referral from a PCP to see a specialist (some providers may still require a recommendation or treatment plan).</li>
-        <li><strong>Prior Authorizations:</strong> Benefits that may require prior authorization are marked with an asterisk (*) in the benefits tables below.</li>
-      </ul>
-      
-      <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table 1: Plan features and limits">
-        <table>
-          <caption>Plan Features: Annual Deductible and Maximum Out-of-Pocket Limits (2027)</caption>
-          <thead><tr><th scope="col">Plan Feature</th><th scope="col">In-Network Cost Share</th><th scope="col">Out-of-Network Cost Share</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Annual Deductible (Medicare Part A &amp; B)</th><td>$300</td><td>$300</td></tr>
-            <tr><th scope="row">Annual Maximum Out-of-Pocket (MOOP) Limit</th><td>$2,750 (includes deductible, copays, coinsurance; excludes Part D Rx)</td><td>$2,750 combined for in-network and out-of-network services</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p><strong>In-Network Services Exempt from Deductible:</strong> Annual wellness exams, routine physical exam, routine and diagnostic mammograms, routine hearing exam, routine colorectal screening, routine prostate screening, bone mass measurement, immunization, routine GYN, routine eye care, kidney disease education, Medicare Diabetes Prevention Program (MDPP), Medicare-covered $0 preventive services, additional Medicare preventive care services, Medicare Part B Rx, Part B Drugs - Insulin, Continuous Glucose Monitors (CGMs), diabetic supplies, emergency room, emergency ambulance services, select Medicare-covered diagnostic tests and labs (Urine protein, Prothrombin testing, HBA1C, FIT Screening, Fundus Testing, gFOBT Testing, and COVID lab tests), Wigs, Teladoc, urgently needed care, and renal dialysis.</p>
-      <p><strong>Out-of-Network Services Exempt from Deductible:</strong> Annual wellness exams, routine physical exam, routine mammograms, routine hearing exam, routine colorectal screening, routine prostate screening, bone mass measurement, immunization, routine GYN, routine eye care, kidney disease education, MDPP, Medicare-covered $0 preventive services, additional Medicare preventive care services, emergency room, emergency ambulance services, Part B Drugs - Insulin, Wigs, and urgently needed care.</p>
-    </section>
-
-    <section aria-labelledby="aet-medical">
-      <h2 id="aet-medical">Hospital, Physician, Emergency, Diagnostic, and Specialty Services</h2>
-      
-      <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table 2: Hospital, physician, emergency, and diagnostic benefits">
-        <table>
-          <caption>Hospital Care, Physician Services, Emergency/Urgent Care, and Diagnostic Procedures</caption>
-          <thead><tr><th scope="col">Covered Service (* = Prior Auth May Apply)</th><th scope="col">In-Network Cost Share</th><th scope="col">Out-of-Network Cost Share</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Inpatient Hospital Care*</th><td>$200 per stay</td><td>20% per stay</td></tr>
-            <tr><th scope="row">Observation Stay*</th><td>Based upon services received (per stay)</td><td>Based upon services received (per stay)</td></tr>
-            <tr><th scope="row">Outpatient Services &amp; Surgery*</th><td>10%</td><td>20%</td></tr>
-            <tr><th scope="row">Ambulatory Surgery Center*</th><td>10%</td><td>20%</td></tr>
-            <tr><th scope="row">Primary Care Physician (PCP) Visits</th><td>$20</td><td>20%</td></tr>
-            <tr><th scope="row">Physician Specialist Visits</th><td>$35</td><td>20%</td></tr>
-            <tr><th scope="row">Emergency Care (Worldwide)</th><td>$100</td><td>$100</td></tr>
-            <tr><th scope="row">Urgently Needed Care (Worldwide)</th><td>$40</td><td>$40</td></tr>
-            <tr><th scope="row">Diagnostic Radiology (CT scans &amp; other)*</th><td>$50</td><td>20%</td></tr>
-            <tr><th scope="row">Lab Services*</th><td>$0</td><td>20%</td></tr>
-            <tr><th scope="row">Diagnostic Testing &amp; Procedures*</th><td>$20</td><td>20%</td></tr>
-            <tr><th scope="row">Outpatient X-rays*</th><td>$20</td><td>20%</td></tr>
-            <tr><th scope="row">Routine Hearing Screening (1 exam / 12 mos)</th><td>$0</td><td>20%</td></tr>
-            <tr><th scope="row">Medicare Covered Hearing Examination</th><td>$35</td><td>20%</td></tr>
-            <tr><th scope="row">Medicare Covered Dental (non-routine)*</th><td>$35</td><td>20%</td></tr>
-            <tr><th scope="row">Routine Eye Exams (1 / 12 mos) &amp; Diabetic Eye Exams</th><td>$0</td><td>20%</td></tr>
-            <tr><th scope="row">Medicare Covered Eye Exam</th><td>$35</td><td>20%</td></tr>
-            <tr><th scope="row">Inpatient Mental Health &amp; Inpatient Substance Abuse*</th><td>0% per stay</td><td>20% per stay</td></tr>
-            <tr><th scope="row">Outpatient Mental Health, Partial Hospitalization, Intensive Outpatient, Outpatient Substance Abuse*</th><td>$0</td><td>20%</td></tr>
-            <tr><th scope="row">Skilled Nursing Facility (SNF) Care* (up to 100 days/benefit period)</th><td>$0/day (days 1-20); $100/day (days 21-100)</td><td>20% per day (days 1-100)</td></tr>
-            <tr><th scope="row">Outpatient Rehabilitation Services (Speech, PT, OT)*</th><td>$20</td><td>20%</td></tr>
-            <tr><th scope="row">Ambulance Services</th><td>10%</td><td>20%</td></tr>
-            <tr><th scope="row">Transportation (Non-Emergency)</th><td>24 one-way trips (60 miles allowed per trip)</td><td>Not specified out-of-network</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <section aria-labelledby="aet-prev">
-      <h2 id="aet-prev">Preventive Care Services</h2>
-      
-      <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table 3: Preventive care services">
-        <table>
-          <caption>Medicare-Covered Preventive Care Services and Cost Sharing</caption>
-          <thead><tr><th scope="col">Preventive Service</th><th scope="col">In-Network Cost Share &amp; Frequency</th><th scope="col">Out-of-Network</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Alcohol Misuse Screening &amp; Counseling</th><td>$0 (1 screening + up to 4 counseling sessions / 12 mos)</td><td>20%</td></tr>
-            <tr><th scope="row">Annual Wellness Visit</th><td>$0 (1 visit / 12 mos)</td><td>20%</td></tr>
-            <tr><th scope="row">Bone Mass Measurement</th><td>$0 (1 visit / 24 mos or as medically necessary)</td><td>20%</td></tr>
-            <tr><th scope="row">Cardiovascular Disease Screening / Cervical Cancer (HPV)</th><td>$0 (1 test/visit every 5 years / 60 mos)</td><td>20%</td></tr>
-            <tr><th scope="row">Colorectal Cancer Screening</th><td>$0 (every 120 mos, or 48 mos post-sigmoidoscopy, or 24 mos high-risk)</td><td>20%</td></tr>
-            <tr><th scope="row">Counseling to Prevent Tobacco Use</th><td>$0 (2 cessation attempts/yr, up to 8 sessions/yr)</td><td>20%</td></tr>
-            <tr><th scope="row">COVID-19, Flu, Hepatitis B, and Pneumococcal Vaccines &amp; Administration</th><td>$0 (per FDA/Medicare guidelines)</td><td>$0</td></tr>
-            <tr><th scope="row">Depression, Hepatitis B/C, HIV/PrEP, Prostate, STI, Lung (LDCT) Screenings</th><td>$0 (per Medicare frequency schedule)</td><td>20%</td></tr>
-            <tr><th scope="row">Diabetes Screening &amp; Diabetes Self-Management Training (DSMT)</th><td>$0 (2 screenings/12 mos; DSMT up to 10 hrs yr 1, 2 hrs/yr after)</td><td>20%</td></tr>
-            <tr><th scope="row">Glaucoma Screening &amp; Mammography Screening</th><td>$0 (1 per year; diagnostic mammogram $0 when medically necessary)</td><td>20%</td></tr>
-            <tr><th scope="row">Intensive Behavior Therapy (IBT) for CVD &amp; Obesity</th><td>$0 (CVD: 1/yr; Obesity: up to 22 visits/12 mos)</td><td>20%</td></tr>
-            <tr><th scope="row">Initial Preventive Physical Exam (IPPE) &amp; AAA Ultrasound</th><td>$0 (1-time within first 12 mos of Part B / 1 per lifetime)</td><td>20%</td></tr>
-            <tr><th scope="row">Medical Nutritional Therapy</th><td>$0 (3 hrs yr 1; up to 2 hrs/yr thereafter)</td><td>20%</td></tr>
-            <tr><th scope="row">Medicare Diabetes Prevention Program (MDPP)</th><td>$0 (1 per lifetime)</td><td>$0</td></tr>
-            <tr><th scope="row">Screening Pap Test &amp; Pelvic Exams / Prolonged Preventive Services</th><td>$0 (every 24 mos, or 12 mos high-risk)</td><td>20%</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <section aria-labelledby="aet-add">
-      <h2 id="aet-add">Medicare Part B Drugs, Additional Programs, Telehealth, and Optional Benefits</h2>
-      
-      <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table 4: Part B drugs, telehealth, and additional benefits">
-        <table>
-          <caption>Additional Medicare-Covered, Non-Medicare, Telehealth, and Optional Benefits</caption>
-          <thead><tr><th scope="col">Program / Service (* = Prior Auth May Apply)</th><th scope="col">In-Network Cost Share</th><th scope="col">Out-of-Network Cost Share</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Medicare Part B Prescription Drugs*</th><td>$0</td><td>20%</td></tr>
-            <tr><th scope="row">Medicare Part B Prescription Drugs - Insulin*</th><td>$0</td><td>$0</td></tr>
-            <tr><th scope="row">Allergy Shots, Allergy Testing, CGMs*, CGM Supplies, Diabetic Supplies*, Outpatient Dialysis*, Urine Test Strips</th><td>$0</td><td>$0</td></tr>
-            <tr><th scope="row">Blood (first pint+), Home Health Agency Care*</th><td>$0</td><td>20%</td></tr>
-            <tr><th scope="row">Acupuncture (Medicare-covered &amp; Non-Medicare chronic pain/anesthesia)</th><td>$25 (non-Medicare: unlimited visits/yr)</td><td>20%</td></tr>
-            <tr><th scope="row">Cardiac/Pulmonary Rehab, Chiropractic*, Enhanced Chiropractic (unlimited/yr), Radiation Therapy*, SET for PAD</th><td>$20</td><td>20%</td></tr>
-            <tr><th scope="row">Durable Medical Equipment / Prosthetic Devices*</th><td>10%</td><td>20%</td></tr>
-            <tr><th scope="row">Podiatry Services (Medicare-covered only)</th><td>$35</td><td>20%</td></tr>
-            <tr><th scope="row">Hospice Care</th><td>Covered by Original Medicare at a Medicare-certified hospice</td><td>Covered by Original Medicare</td></tr>
-            <tr><th scope="row">Telehealth: PCP / OT / PT &amp; SP</th><td>$20</td><td>20%</td></tr>
-            <tr><th scope="row">Telehealth: Specialist / Other Providers</th><td>$35</td><td>20%</td></tr>
-            <tr><th scope="row">Telehealth: Mental Health, Psychiatric, Substance Abuse, Kidney Ed, DSMT, Opioid Treatment</th><td>$0</td><td>20%</td></tr>
-            <tr><th scope="row">Telehealth: Urgent Care</th><td>$40</td><td>$40</td></tr>
-            <tr><th scope="row">Routine Physical Exam (1/yr) &amp; Smoking Cessation Supplies (unlimited/yr)</th><td>$0</td><td>20%</td></tr>
-            <tr><th scope="row">Teladoc Telemedicine Services</th><td>$0</td><td>Not applicable</td></tr>
-            <tr><th scope="row">Wigs* ($400 annual maximum)</th><td>$0</td><td>$0</td></tr>
-            <tr><th scope="row">Post-Discharge Meals (NationsMarket: 14 meals / 7 days after acute, psych, or SNF stay)</th><td>$0</td><td>Not applicable</td></tr>
-            <tr><th scope="row">Fitness Benefit (SilverSneakers), Healthy Rewards, Resources For Living</th><td>Covered</td><td>Not applicable</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <section aria-labelledby="aet-rx">
-      <h2 id="aet-rx">Pharmacy: Medicare Part D Prescription Drug Benefits (Custom Rx)</h2>
-      <p><strong>Pharmacy Network:</strong> P1 (<a href="https://www.aetnaretireeplans.com">Aetna Retiree Plans Pharmacy Lookup &amp; Formulary</a>). <strong>Formulary:</strong> Classic Plus. <strong>Calendar-Year Rx Deductible:</strong> $0. <strong>Insulin Cap:</strong> No more than $35 for a 1-month supply or $105 for up to a 3-month supply of covered insulin regardless of tier. <strong>Catastrophic Coverage:</strong> $0 for covered Part D drugs once the CMS annual out-of-pocket threshold of $2,400 is reached. Precertification and Step-Therapy apply.</p>
-      
-      <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table 5: 4-Tier Custom Rx cost sharing">
-        <table>
-          <caption>4-Tier Custom Rx Initial Coverage Cost Sharing (30-Day Retail and 90-Day Retail or Mail)</caption>
-          <thead><tr><th scope="col">Drug Tier</th><th scope="col">30-Day Preferred Retail</th><th scope="col">30-Day Standard Retail</th><th scope="col">90-Day Preferred Retail</th><th scope="col">90-Day Preferred Mail</th><th scope="col">90-Day Standard Retail/Mail</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Tier 1 - Generic Drugs</th><td>$9</td><td>$10</td><td>$18</td><td>$18</td><td>$20</td></tr>
-            <tr><th scope="row">Tier 2 - Preferred Brand Drugs</th><td>$25</td><td>$25</td><td>$50</td><td>$50</td><td>$50</td></tr>
-            <tr><th scope="row">Tier 3 - Non-Preferred Brand Drugs</th><td>$40</td><td>$40</td><td>$80</td><td>$80</td><td>$80</td></tr>
-            <tr><th scope="row">Tier 4 - Specialty (high-cost/unique generic &amp; brand)</th><td>$55</td><td>$55</td><td>Limited to 1-month supply</td><td>Limited to 1-month supply</td><td>Limited to 1-month supply</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p>Long-term care facility residents pay the 30-day standard network retail cost share for up to a 31-day supply. Non-Part D Supplemental Benefit includes coverage (at plan copays, not counting toward Part D TrOOP) for agents for cosmetic/hair growth, fertility, cough and colds, sexual/erectile dysfunction, weight loss, miscellaneous agents, and prescription vitamins/minerals (except prenatal vitamins and fluoride).</p>
-    </section>
-
-    <section aria-labelledby="aet-disc">
-      <h2 id="aet-disc">Medical, Pharmacy, and Plan Disclaimers and Member Contacts</h2>
-      <p>In an emergency, call <a href="tel:911">911</a> or go directly to an emergency care facility. The complete list of covered services, exclusions (such as non-medically necessary services, cosmetic surgery, custodial care, experimental treatments, and drugs purchased outside the U.S.), and limitations appears in the Evidence of Coverage (EOC); if there is any difference between this plan design and the EOC, the EOC is considered correct. This document is not intended to be member-facing as it does not include all required CMS disclosures (Y0001_GRP_1099_3732a_2021_M; &copy; 2026 Aetna Inc.).</p>
-      <ul>
-        <li><strong>Medicare &amp; You 2027 Handbook:</strong> Visit the <a href="https://www.medicare.gov">Official U.S. Government Medicare Website</a> or call <a href="tel:+18006334227">1-800-MEDICARE (1-800-633-4227)</a>, 24/7 (TTY: <a href="tel:+18774862048">1-877-486-2048</a>).</li>
-        <li><strong>Aetna Provider Directory &amp; Formulary:</strong> Visit <a href="https://www.aetnaretireeplans.com">Aetna Retiree Plans</a> or the <a href="https://www.aetna.com">Aetna Main Website</a>.</li>
-      </ul>
-    </section>
-  </main>
-  <footer>
-    <p><strong>Accessibility Remediation Notice (Unsigned Working Draft):</strong> This accessible HTML edition and its companion PDF/UA-2 tagged document were produced for human assistive-technology review from the official <a href="https://www.maine.edu/human-resources/wp-content/uploads/sites/7/2026/10/U-of-M-Systems-PPO-Opt2-w-Rx-Plan-Design-2027.pdf">UMS Aetna Medicare (C02) PPO with Custom Rx Plan Design (2027) source PDF</a>. All policies, rates, benefits, and procedures preserve the original publication.</p>
-  </footer>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
+<header>
+  <p class="kicker">University of Maine System · Employee &amp; Retiree Benefits</p>
+  <h1>University of Maine System — Aetna Medicare (C02) PPO with Custom Rx Plan Design (2027)</h1>
+  <p class="meta-note"><strong>Full Verbatim Accessible Edition</strong> (18 source pages &middot; Document ID: <code>usm_ops_211</code>). Remediated from <a href="00_ORIGINAL_SOURCE.pdf">Original Source PDF (<code>00_ORIGINAL_SOURCE.pdf</code>)</a> (<a href="https://www.maine.edu/human-resources/wp-content/uploads/sites/7/2026/10/U-of-M-Systems-PPO-Opt2-w-Rx-Plan-Design-2027.pdf">Public Source Document</a>). Unsigned draft held for human assistive-technology review.</p>
+</header>
+<nav class="toc" aria-label="Table of contents">
+  <h2>Table of Contents</h2>
+  <ol>
+    <li><a href="#ums-aetna-medicare-c02-ppo-plan-overview-deducti">UMS Aetna Medicare (C02) PPO Plan Overview &amp; Deductible</a></li>
+    <li><a href="#preventive-care-physician-office-services">Preventive Care &amp; Physician Office Services</a></li>
+    <li><a href="#emergency-urgent-care-diagnostic-services">Emergency, Urgent Care &amp; Diagnostic Services</a></li>
+    <li><a href="#hospital-mental-health-rehabilitation-services">Hospital, Mental Health &amp; Rehabilitation Services</a></li>
+    <li><a href="#vision-hearing-dental-additional-medical-benefit">Vision, Hearing, Dental &amp; Additional Medical Benefits</a></li>
+    <li><a href="#additional-coverage-provisions-prior-authorizati">Additional Coverage Provisions &amp; Prior Authorization</a></li>
+    <li><a href="#custom-prescription-drug-rx-plan-design-4-tier-f">Custom Prescription Drug (Rx) Plan Design — 4-Tier Formulary</a></li>
+    <li><a href="#pharmacy-cost-sharing-mail-order-specialty-drugs">Pharmacy Cost-Sharing, Mail Order &amp; Specialty Drugs</a></li>
+    <li><a href="#plan-exclusions-limitations-member-disclosures">Plan Exclusions, Limitations &amp; Member Disclosures</a></li>
+  </ol>
+</nav>
+<main id="main-content">
+<section id="ums-aetna-medicare-c02-ppo-plan-overview-deducti" aria-labelledby="ums-aetna-medicare-c02-ppo-plan-overview-deducti-h">
+<h2 id="ums-aetna-medicare-c02-ppo-plan-overview-deducti-h">UMS Aetna Medicare (C02) PPO Plan Overview &amp; Deductible</h2>
+<p>UNIVERSITY OF MAINE SYSTEM Aetna MedicareSM Plan (PPO) Medicare (C02) PPO Custom Rx: $9-$10/$25/$40/$55 Benefits and Premiums are effective January 1, 2027 through December 31, 2027 PLAN DESIGN PROVIDED BY AETNA LIFE INSURANCE COMPANY Primary Care Physician (PCP): You have the option to choose a PCP. When we know who your provider is, we can better support your care.</p>
+<p>Referrals: Your plan doesn't require a referral from a PCP to see a specialist. Keep in mind, some providers may require a recommendation or treatment plan from your doctor in order to see you. Prior Authorizations: Your doctor will work with us to get approval before you receive certain services or drugs. Benefits that may require a prior authorization are listed with an asterisk (*) in the benefits grid.</p>
+<p>PLAN FEATURES This is what you pay This is what you pay for for network providers. out-of-network Annual Deductible $300 $300 This is the amount you have to pay out of pocket before the plan will pay its share for your covered Medicare Part A and B services.</p>
+<p><strong>Services Exempt from Deductible:</strong></p>
+<p>Annual wellness exams, routine physical exam, routine mammograms, diagnostic mammogram, routine hearing exam, routine colorectal screening, routine prostate screening, bone mass measurement, immunization, routine GYN, routine eye care, kidney disease education, Medicare diabetic prevention program (MDPP), Medicare-covered $0 preventive services, additional Medicare preventive care services, Medicare Part B Rx, Part B Drugs - Insulin, Continuous Glucose Monitors (CGMs), diabetic supplies, emergency room, emergency ambulance services, some Medicare-covered diagnostic tests and labs (Urine protein, Prothrombin testing, HBA1C, FIT Screening, Fundus Testing, gFOBT Testing and COVID lab tests), Wigs, Teladoc, urgently needed care and renal dialysis.</p>
+<p><strong>Out-of-network services exempt from Deductible:</strong></p>
+<p>July 2026 42757_1_42756_1</p>
+</section>
+<section id="preventive-care-physician-office-services" aria-labelledby="preventive-care-physician-office-services-h">
+<h2 id="preventive-care-physician-office-services-h">Preventive Care &amp; Physician Office Services</h2>
+<p>Aetna MedicareSM Plan (PPO) Annual wellness exams, routine physical exam, routine mammograms, routine hearing exam, routine colorectal screening, routine prostate screening, bone mass measurement, immunization, routine GYN, routine eye care, kidney disease education, Medicare diabetic prevention program (MDPP), Medicare-covered $0 preventive services, additional Medicare preventive care services, emergency room, emergency ambulance services, Part B Drugs - Insulin, Wigs, and urgently needed care.</p>
+<p>Annual Maximum Out-of-Pocket Amount Network Services: Network and out-of-</p>
+<p><strong>network services:</strong></p>
+<p>Annual maximum out-of-pocket limit amount $2,750 $2,750 for in and out-ofincludes any deductible, copayment or network services combined coinsurance that you pay. It will apply to all medical expenses except Medicare prescription drug coverage that may be available on your plan. HOSPITAL CARE* This is what you pay This is what you pay for for network providers. out-of-network Inpatient Hospital Care $200 per stay 20% per stay The member cost sharing applies to covered benefits incurred during a member's inpatient stay.</p>
+<p>Observation Stay Your cost share for Your cost share for Observation Care is Observation Care is based based upon the services upon the services you you receive receive Frequency: per stay per stay Outpatient Services &amp; Surgery 10% 20% Ambulatory Surgery Center 10% 20% PHYSICIAN SERVICES This is what you pay This is what you pay for for network providers. out-of-network Primary Care Physician Visits $20 20% Includes services of an internist, general physician, family practitioner for routine care as well as diagnosis and treatment of an illness or injury and in-office surgery.</p>
+<p>Physician Specialist Visits $35 20%</p>
+</section>
+<section id="emergency-urgent-care-diagnostic-services" aria-labelledby="emergency-urgent-care-diagnostic-services-h">
+<h2 id="emergency-urgent-care-diagnostic-services-h">Emergency, Urgent Care &amp; Diagnostic Services</h2>
+<p>Aetna MedicareSM Plan (PPO) PREVENTIVE CARE This is what you pay This is what you pay for for network providers. out-of-network Alcohol Misuse Screening &amp; Counseling $0 - 1 screening and up 20% to 4 counseling sessions every 12 months for those who qualify Annual Wellness Visit $0 - 1 visit every 12 20% months Bone Mass Measurement $0 - 1 visit every 24 20% months or more frequently if medically necessary Cardiovascular Disease Screening Test $0 - 1 test every 5 years 20% (60 months) Cervical Cancer Screening with Human $0 - 1 visit every 5 years 20% Papillomavirus (HPV) Test (60 months) Colorectal Cancer Screening $0 - Once every 120 20% months (10 years) or 48 months after a previous sigmoidoscopy; $0 - Once every 24 months (unless patient got a screening flexible sigmoidoscopy; then we may cover a screening colonoscopy only after at least 47 months) Counseling to Prevent Tobacco Use $0 - 2 cessation 20% attempts per year (each attempt may include a maximum of 4 intermediate or intensive sessions, with the patient getting up to 8 sessions per year)</p>
+</section>
+<section id="hospital-mental-health-rehabilitation-services" aria-labelledby="hospital-mental-health-rehabilitation-services-h">
+<h2 id="hospital-mental-health-rehabilitation-services-h">Hospital, Mental Health &amp; Rehabilitation Services</h2>
+<p>Aetna MedicareSM Plan (PPO) COVID-19 Vaccine &amp; Administration $0 - Review the FDA $0 emergency use authorization (EUA) criteria for each vaccine Depression Screening $0 - 1 screening every 12 20% months in a primary care setting Diabetes Screening $0 - 2 screenings within 20% the 12-month period following the date of the patient's most recent diabetes screening test Diabetes Self-Management Training (DSMT) $0 - up to 10 hours 20% within the first 12 months of the first year and 2 hours of follow-up training every following year Flu Shot &amp; Administration $0 - 1 per year or more if $0 medically necessary Glaucoma Screening $0 - 1 glaucoma 20% screening each year Hepatitis B Screening $0 - 1 screening every 12 20% months, 2 screenings every 12 months if pregnant Hepatitis B Shot &amp; Administration $0 - 2, 3, or 4 doses $0 depending on vaccine or condition Hepatitis C Screening $0 - 1 screening every 12 20% months, if qualified</p>
+</section>
+<section id="vision-hearing-dental-additional-medical-benefit" aria-labelledby="vision-hearing-dental-additional-medical-benefit-h">
+<h2 id="vision-hearing-dental-additional-medical-benefit-h">Vision, Hearing, Dental &amp; Additional Medical Benefits</h2>
+<p>Aetna MedicareSM Plan (PPO) HIV screening &amp; HIV PrEP $0 - 1 screening exam 20% every 12 months; $0 - Up to 3 screening exams during a pregnancy. Up to 8 screening exams and/or counseling sessions when using FDA-approved lab tests and point-of-care tests. Intensive Behavior Therapy (IBT) for $0 - 1 visit every 12 20% Cardiovascular Disease (CVD) months with your PCP Intensive Behavior Therapy (IBT) for Obesity $0 - Up to 22 visits every 20% 12 months for those who qualify Initial Preventive Physical Exam (IPPE) $0 - 1 time visit within 20% the first 12 months you have Medicare Part B.</p>
+<p>Lung Cancer Screening with Low Dose $0 - 1 screening every 12 20% Computed Tomography (LDCT) months, if qualified Mammography Screening $0 - 1 screening exam 20% every 12 months; $0 - each diagnostic mammogram when medically necessary Medical Nutritional Therapy $0 - up to 12 15-minute 20% session or 3 hours within the first 12 months of the first year and up to 2 hours every following year for those with a qualifying diagnosis Medicare Diabetes Prevention Program $0 - 1 per lifetime per $0 (MDPP) procedure for those who qualify Pneumococcal Shot &amp; Administration $0 - 1 per year or more if $0 medically necessary</p>
+<p>Aetna MedicareSM Plan (PPO) Prolonged Preventive Services $0 - Frequency varies 20% according to the specific Medicare preventive service. Prostate Cancer Screening $0 - 1 screening every 12 20% months Screening Pap Test $0 - 1 every 24 months 20% or one every 12 months if at high risk Screening Pelvic Exams $0 - 1 every 24 months 20% or one every 12 months if at high risk Sexually Transmitted Infection Screening &amp; $0 - 1 screening every 12 20% High Intensity Behavioral Counseling(HIBC) to months or at certain Prevent STI times during pregnancy.</p>
+<p>Ultrasound Abdominal Aortic Aneurysm (AAA) $0 - one screening per 20% Screening lifetime EMERGENCY AND URGENT MEDICAL CARE This is what you pay This is what you pay for for network providers. out-of-network Emergency Care; Worldwide $100 $100 Urgently Needed Care; Worldwide $40 $40 DIAGNOSTIC PROCEDURES* This is what you pay This is what you pay for for network providers. out-of-network Diagnostic Radiology $50 20% CT scans Diagnostic Radiology $50 20% Other than CT scans Lab Services $0 20% Diagnostic testing &amp; procedures $20 20% Outpatient X-rays $20 20%</p>
+</section>
+<section id="additional-coverage-provisions-prior-authorizati" aria-labelledby="additional-coverage-provisions-prior-authorizati-h">
+<h2 id="additional-coverage-provisions-prior-authorizati-h">Additional Coverage Provisions &amp; Prior Authorization</h2>
+<p>Aetna MedicareSM Plan (PPO) HEARING SERVICES This is what you pay This is what you pay for for network providers. out-of-network Routine Hearing Screening $0 20% We cover 1 exam every 12 months Medicare Covered Hearing Examination $35 20% DENTAL SERVICES This is what you pay This is what you pay for for network providers. out-of-network Medicare Covered Dental* $35 20% Non-routine care covered by Medicare.</p>
+<p>VISION SERVICES This is what you pay This is what you pay for for network providers. out-of-network Routine Eye Exams $0 20% One annual exam every 12 months. Diabetic Eye Exams $0 20% Medicare Covered Eye Exam $35 20% MENTAL HEALTH SERVICES* This is what you pay This is what you pay for for network providers. out-of-network Inpatient Mental Health Care 0% per stay 20% per stay The member cost sharing applies to covered benefits incurred during a member's inpatient stay.</p>
+<p>Outpatient Mental Health Care $0 20% Individual visit Partial Hospitalization $0 20% Intensive Outpatient Services $0 20% Inpatient Substance Abuse 0% per stay 20% per stay The member cost sharing applies to covered benefits incurred during a member's inpatient stay. Outpatient Substance Abuse $0 20% Individual visit</p>
+<p>Aetna MedicareSM Plan (PPO) SKILLED NURSING SERVICES* This is what you pay This is what you pay for for network providers. out-of-network Skilled Nursing Facility (SNF) Care $0 per day, 20% per day, days 1-100 days 1-20; $100 per day, days 21-100 Limited to 100 days per Medicare Benefit Period. The member cost sharing applies to covered benefits incurred during a member's inpatient stay.</p>
+<p>A benefit period begins the day you go into a hospital or skilled nursing facility. The benefit period ends when you haven’t received any inpatient hospital care (or skilled care in a SNF) for 60 days in a row. If you go into a hospital or a skilled nursing facility after one benefit period has ended, a new benefit period begins. There is no limit to the number of benefit periods.</p>
+<p>OUTPATIENT REHABILITATION SERVICES* This is what you pay This is what you pay for for network providers. out-of-network Outpatient Rehabilitation Services $20 20% (Speech, physical, and occupational therapy) AMBULANCE SERVICES This is what you pay This is what you pay for for network providers. out-of-network Ambulance Services 10% 20% Prior authorization rules may apply for non-emergency transportation services received in-network.</p>
+<p>Your network provider is responsible for requesting prior authorization. Our plan recommends preauthorization of non-emergency transportation services when provided by an out-of-network provider. TRANSPORTATION SERVICES This is what you pay This is what you pay for for network providers. out-of-network Transportation (non-emergency) 24 one-way trips with 60 miles allowed per trip</p>
+</section>
+<section id="custom-prescription-drug-rx-plan-design-4-tier-f" aria-labelledby="custom-prescription-drug-rx-plan-design-4-tier-f-h">
+<h2 id="custom-prescription-drug-rx-plan-design-4-tier-f-h">Custom Prescription Drug (Rx) Plan Design — 4-Tier Formulary</h2>
+<p>Aetna MedicareSM Plan (PPO) MEDICARE PART B PRESCRIPTION DRUGS* This is what you pay This is what you pay for for network providers. out-of-network Medicare Part B Prescription Drugs $0 20% Medicare Part B Prescription Drugs - Insulin $0 $0 MEDICARE PART D PRESCRIPTION DRUGS This is what you pay This is what you pay for for network providers. out-of-network Part D drugs are covered. See PHARMACY - PRESCRIPTION DRUG BENEFITS section below for your plan benefits at each part D stage, including cost share and other important pharmacy benefit information.</p>
+<p>ADDITIONAL PROGRAMS AND SERVICES This is what you pay This is what you pay for (MEDICARE‑COVERED) for network providers. out-of-network Acupuncture $25 20% Medicare covered benefits only. Allergy Shots $0 $0 Allergy Testing $0 $0 Blood $0 20% All components of blood are covered beginning with the first pint. Cardiac Rehabilitation Services $20 20% Intensive Cardiac Rehabilitation Services $20 20% Chiropractic Services* $20 20% Medicare covered benefits only.</p>
+<p>Continuous Glucose Monitors* $0 $0 Continuous Glucose Supplies $0 $0 Diabetic Supplies* $0 $0 Includes supplies to monitor your blood glucose. Durable Medical Equipment/ Prosthetic 10% 20% Devices* Home Health Agency Care* $0 20% Hospice Care Covered by Original Medicare at a Medicare certified hospice.</p>
+<p>Aetna MedicareSM Plan (PPO) Medical Supplies* Your cost share is based Your cost share is based upon the provider of upon the provider of services services Outpatient Dialysis Treatments* $0 $0 Podiatry Services $35 20% Medicare covered benefits only. Pulmonary Rehabilitation Services $20 20% Radiation Therapy* $20 20% Supervised Exercise Therapy (SET) for PAD $20 20% Services Telehealth Covered Telemedicine Services. Member cost share will apply based on services rendered.</p>
+<p>Telehealth PCP $20 20% Telehealth Specialist $35 20% Telehealth Occupational Therapy Services $20 20% Telehealth PT and SP Services $20 20% Telehealth Other Health care Providers $35 20% Telehealth Individual Mental Health $0 20% Telehealth Group Mental Health $0 20% Telehealth Individual Psychiatric Services $0 20% Telehealth Group Psychiatric Services $0 20% Telehealth Individual Substance Abuse $0 20% Services Telehealth Group Substance Abuse Services $0 20% Telehealth Kidney Disease Education Services $0 20% Telehealth Diabetes Self-Management $0 20% Training Telehealth Opioid Treatment Program $0 20% Services Telehealth Urgent care $40 $40</p>
+<p>Aetna MedicareSM Plan (PPO) ADDITIONAL PROGRAMS AND SERVICES This is what you pay This is what you pay for (NOT COVERED BY ORIGINAL MEDICARE) for network providers. out-of-network Routine Physical Exams $0 20% One exam per calendar year Smoking and Tobacco Use Cessation $0 20% Supplies Frequency unlimited visits every unlimited visits every year year Teladoc™ $0 Telemedicine services with a Teladoc™ provider. State mandates may apply.</p>
+<p>Wigs* $0 $0 Maximum $400 Frequency every year</p>
+</section>
+<section id="pharmacy-cost-sharing-mail-order-specialty-drugs" aria-labelledby="pharmacy-cost-sharing-mail-order-specialty-drugs-h">
+<h2 id="pharmacy-cost-sharing-mail-order-specialty-drugs-h">Pharmacy Cost-Sharing, Mail Order &amp; Specialty Drugs</h2>
+<p>Aetna MedicareSM Plan (PPO) OPTIONAL PROGRAMS AND SERVICES This is what you pay This is what you pay for (NOT COVERED BY ORIGINAL MEDICARE) for network providers. out-of-network Acupuncture - Non-Medicare Covered $25 20% Coverage in lieu of anesthesia and in lieu of anesthesia and for for treatment of chronic treatment of chronic pain pain Frequency unlimited visits every unlimited visits every year year Enhanced Chiropractic Services $20 20% Visits: unlimited visits every year Cervical and Vaginal Cancer Screening $0 20% (non-Medicare covered) In addition to the Medicare-covered services listed above, we cover 1 exam every 12 months Fitness Benefit SilverSneakers® Healthy Rewards Covered Meals $0 Discharge Type Inpatient Acute Hospital, Inpatient Psychiatric Hospital or Skilled Nursing Facility Number of meals 14 Number of Days 7 Vendor NationsMarket Resources For Living® Covered For help locating resources for every day needs.</p>
+<p>Urine Test Strips $0 $0 Benefits that may require a prior authorization are listed with an asterisk (*) in the benefits grid. See next page for Pharmacy-Prescription Drug Benefits.</p>
+<p>Aetna MedicareSM Plan (PPO) PHARMACY - PRESCRIPTION DRUG BENEFITS Pharmacy Network P1 Your Medicare Part D plan uses the network above. To find a network pharmacy, you can visit our website (<a href="http://www.aetnaretireeplans.com">aetnaretireeplans.com website</a>.) Formulary (Drug List) Classic Plus Calendar-Year Deductible for Prescription Drugs $0 Prescription drug calendar year deductible must be satisfied before any Medicare Prescription Drug benefits are paid. Covered Medicare Prescription Drug expenses will accumulate toward the pharmacy deductible. The deductible does not apply to covered insulins and most Part D vaccines.</p>
+<p>Initial Coverage Phase - The table below represents cost sharing after the deductible, if applicable, has been reached. 4 Tier Plan Preferred Standard Preferred Preferred Standard Retail Mail Retail or Mail Tier 1 - Generic $9 $10 $18 $18 $20 Tier 2 - Preferred Brand $25 $25 $50 $50 $50 Tier 3 - Non-Preferred $40 $40 $80 $80 $80 Brand Drugs Tier 4 - Specialty $55 $55 Limited to Limited to Limited to Includes highone-month one-month one-month cost/unique generic and supply supply supply If you reside in a long-term care facility, your cost share is the same as a 30 day supply at a standard network retail pharmacy and you may receive up to a 31 day supply.</p>
+<div class="table-wrap" tabindex="0"><table><caption>UMS Aetna Medicare (C02) PPO Schedule — 4 Tier Plan (Table 20)</caption><thead><tr><th scope="col">4 Tier Plan</th><th scope="col">30-day Supply through Retail</th><th scope="col">Out-of-Network Coverage</th><th scope="col">90-day Supply through Retail or Mail</th><th scope="col">Notes</th><th scope="col">Detail 6</th></tr></thead><tbody><tr><th scope="row">—</th><td>Preferred</td><td>Standard</td><td>Preferred Retail</td><td>Preferred Mail</td><td>Standard Retail or Mail</td></tr>
+<tr><th scope="row">Tier 1 - Generic Generic Drugs</th><td>$9</td><td>$10</td><td>$18</td><td>$18</td><td>$20</td></tr>
+<tr><th scope="row">Tier 2 - Preferred Brand Preferred Brand Drugs</th><td>$25</td><td>$25</td><td>$50</td><td>$50</td><td>$50</td></tr>
+<tr><th scope="row">Tier 3 - Non-Preferred Brand Non-Preferred Brand Drugs</th><td>$40</td><td>$40</td><td>$80</td><td>$80</td><td>$80</td></tr>
+<tr><th scope="row">Tier 4 - Specialty Includes high- cost/unique generic and brand drugs</th><td>$55</td><td>$55</td><td>Limited to one-month supply</td><td>Limited to one-month supply</td><td>Limited to one-month supply</td></tr></tbody></table></div>
+<p>Aetna MedicareSM Plan (PPO) You won't pay more than $35 for a one‑month supply or $105 for up to a three‑month supply of each covered insulin product regardless of the cost‑sharing tier. Catastrophic Coverage: You pay $0 for covered Part D prescription drugs. Catastrophic Coverage benefits start once the CMS-determined annual out-of-pocket threshold of $2,400 for covered Part D prescription drugs is reached.</p>
+<p><strong>Requirements:</strong></p>
+<p>Precertification Applies Step-Therapy Applies Non-Part D Supplemental Benefit</p>
+<ul>
+  <li>Agents used for cosmetic purposes or hair growth</li>
+  <li>Agents used to promote fertility</li>
+  <li>Agents when used for the symptomatic relief of cough and colds</li>
+  <li>Agents when used for the treatment of sexual or erectile dysfunction (ED)</li>
+  <li>Agents when used for weight loss</li>
+  <li>Miscellaneous agents</li>
+  <li>Prescription vitamins and mineral products, except prenatal vitamins and fluoride preparations</li>
+</ul>
+<p>Medical Disclaimers Not all PPO Plans are available in all areas The provider network may change at any time. You will receive notice when necessary. Participating physicians, hospitals and other health care providers are independent contractors and are neither agents nor employees of Aetna. The availability of any particular provider cannot be</p>
+</section>
+<section id="plan-exclusions-limitations-member-disclosures" aria-labelledby="plan-exclusions-limitations-member-disclosures-h">
+<h2 id="plan-exclusions-limitations-member-disclosures-h">Plan Exclusions, Limitations &amp; Member Disclosures</h2>
+<p>Aetna MedicareSM Plan (PPO) guaranteed, and provider network composition is subject to change. In case of emergency, you should call 911 or the local emergency hotline. Or you should go directly to an emergency care facility. The complete list of services can be found in the Evidence of Coverage (EOC). The following is a partial list of what isn’t covered or limits to coverage under this plan:</p>
+<ul>
+  <li>Services that are not medically necessary unless the service is covered by Original Medicare</li>
+</ul>
+<p>or otherwise noted in your Evidence of Coverage</p>
+<ul>
+  <li>Plastic or cosmetic surgery unless it is covered by Original Medicare</li>
+  <li>Custodial care</li>
+  <li>Experimental procedures or treatments that Original Medicare doesn’t cover</li>
+  <li>Outpatient prescription drugs unless covered under Original Medicare Part B</li>
+</ul>
+<p>You may pay more for out-of-network services. Prior approval from Aetna is required for some network services. For services from a non-network provider, prior approval from Aetna is recommended. Providers must be licensed and eligible to receive payment under the federal Medicare program and willing to accept the plan.</p>
+<p>Out-of-network/non-contracted providers are under no obligation to treat Aetna members, except in emergency situations. Please call our Customer Service number or see your Evidence of Coverage for more information, including the cost-sharing that applies to out-of-network services. Aetna will pay any non contracted provider (that is eligible for Medicare payment and is willing to accept the Aetna Medicare Plan) the same as they would receive under Original Medicare for Medicare covered services under the plan.</p>
+<p>Pharmacy Disclaimers Aetna’s retiree pharmacy coverage is an enhanced Part D Employer Group Waiver Plan that is offered as a single integrated product. The enhanced Part D plan consists of two components: basic Medicare Part D benefits and supplemental benefits. Basic Medicare Part D benefits are offered by Aetna based on our contract with CMS. We receive monthly payments from CMS to pay for basic Part D benefits. Supplemental benefits are non-Medicare benefits that provide enhanced coverage beyond basic Part D. Supplemental benefits are paid for by plan sponsors or members and may include benefits for non-Part D drugs. Aetna reports claim information to CMS according to the</p>
+<p>Aetna MedicareSM Plan (PPO) source of applicable payment (Medicare Part D, plan sponsor or member). The formulary and/or pharmacy network may change at any time. You will receive notice when necessary. You must use network pharmacies to receive plan benefits except in limited, non-routine circumstances as defined in the EOC. In these situations, you are limited to a 30 day supply.</p>
+<p>Pharmacy clinical programs such as precertification, step therapy and quantity limits may apply to your prescription drug coverage. Members who get “extra help” don’t need to fill prescriptions at preferred network pharmacies to get Low Income Subsidy (LIS) copays. Specialty pharmacies fill high-cost specialty drugs that require special handling. Although specialty pharmacies may deliver covered medicines through the mail, they are not considered “mail-order pharmacies.” Therefore, most specialty drugs are not available at the mail-order cost share.</p>
+<p>The typical number of business days after the mail order pharmacy receives an order to receive your shipment is up to 10 days. Enrollees have the option to sign up for automated mail order delivery. There are three general rules about drugs that Medicare drug plans will not cover under Part D. This</p>
+<p><strong>plan cannot:</strong></p>
+<ul>
+  <li>Cover a drug that would be covered under Medicare Part A or Part B.</li>
+  <li>Cover a drug purchased outside the United States and its territories.</li>
+  <li>Generally cover drugs prescribed for “off label” use, (any use of the drug other than indicated</li>
+</ul>
+<p>on a drug's label as approved by the Food and Drug Administration) unless supported by criteria included in certain reference books like the American Hospital Formulary Service Drug Information, the DRUGDEX Information System and the USPDI or its successor. Additionally, by law, the following categories of drugs are not normally covered by a Medicare prescription drug plan unless we offer enhanced drug coverage for which additional premium may be charged. These drugs are not considered Part D drugs and may be referred to as “exclusions” or</p>
+<p><strong>“non-Part D drugs”. These drugs include:</strong></p>
+<ul>
+  <li>Drugs used for the treatment of weight loss, weight gain or anorexia</li>
+  <li>Drugs used for cosmetic purposes or to promote hair growth</li>
+  <li>Prescription vitamins and mineral products, except prenatal vitamins and fluoride preparations</li>
+</ul>
+<p>Aetna MedicareSM Plan (PPO)</p>
+<ul>
+  <li>Outpatient drugs that the manufacturer seeks to require that associated tests or monitoring</li>
+</ul>
+<p>services be purchased exclusively from the manufacturer as a condition of sale</p>
+<ul>
+  <li>Drugs used to promote fertility</li>
+  <li>Drugs used to relieve the symptoms of cough and colds</li>
+  <li>Non-prescription drugs, also called over-the-counter (OTC) drugs</li>
+  <li>Drugs when used for the treatment of sexual or erectile dysfunction</li>
+</ul>
+<p>Your plan includes supplemental coverage for some drugs not typically covered by a Medicare Part D plan. Refer to the &quot;Non-Part D Supplemental Benefit&quot; section in the chart above. Non-Part D drugs covered under the enhanced drug benefit can be purchased at the appropriate plan copay. Copayments and other costs for these prescription drugs will not apply toward the deductible, initial coverage limit or true out-of-pocket threshold. Some drugs may require prior authorization before they are covered under the plan.</p>
+<p>Plan Disclaimers Aetna Medicare is a PPO plan with a Medicare contract. Enrollment in our plans depends on contract renewal. Participating physicians, hospitals and other health care providers are independent contractors and are neither agents nor employees of Aetna. The availability of any particular provider cannot be guaranteed, and provider network composition is subject to change. Plans are offered by Aetna Health Inc., Aetna Health of California Inc., and/or Aetna Life Insurance Company (Aetna).</p>
+<p>You must be entitled to Medicare Part A and continue to pay your Part B premium and Part A, if applicable. See Evidence of Coverage for a complete description of plan benefits, exclusions, limitations and conditions of coverage. Plan features and availability may vary by service area. If there is a difference between this document and the Evidence of Coverage (EOC), the EOC is considered correct.</p>
+<p>You can read the Medicare &amp; You 2027 Handbook. Every year in the fall, this booklet is mailed to people with Medicare. It has a summary of Medicare benefits, rights and protections, and answers to the most frequently asked questions about Medicare. If you don’t have a copy of this booklet, you can get it at the Medicare website (<a href="http://www.medicare.gov">medicare.gov website</a>) or by calling 1-800-MEDICARE (1- <a href="tel:+18006334227">800-633-4227</a>), 24 hours a day, 7 days a week. TTY users should call <a href="tel:+18774862048">1-877-486-2048</a>.</p>
+<p>You can also visit our website at <a href="http://www.aetnaretireeplans.com">aetnaretireeplans.com website</a>. As a reminder, our website has</p>
+<p>Aetna MedicareSM Plan (PPO) the most up-to-date information about our provider network (Provider Directory) and our list of covered drugs (Formulary/Drug List). Information is believed to be accurate as of the production date; however, it is subject to change. For more information about Aetna plans, go to <a href="http://www.aetna.com">aetna.com website</a>.</p>
+<p>This document is not intended to be member-facing as it does not include the required disclosures. ***This is the end of this plan design*** ©2026 Aetna Inc. Y0001_GRP_1099_3732a_2021_M</p>
+<p><strong>Approved By:</strong></p>
+<p><strong>Date:</strong></p>
+</section>
+</main>
+<footer>
+  <p>Remediated locally by AlloFlow for University of Southern Maine accessibility review. Complete verbatim content preserved from <code>00_ORIGINAL_SOURCE.pdf</code>. Draft remains unsigned (<code>humanReviewed: false</code>).</p>
+</footer>
 </body>
 </html>

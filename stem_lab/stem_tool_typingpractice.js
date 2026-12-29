@@ -371,6 +371,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     sessions: [],              // array of completed session records
     personalBest: {},          // { drillId: { wpm, accuracy, date } }
     keyboardLayout: 'qwerty-us', // selectable cue profile for the on-screen keyboard
+    drillLanguage: 'auto',     // 'auto' (match layout) | 'en' | 'es' | 'fr' | 'de'
     accommodations: {
       dyslexiaFont: false,
       largeKeys: false,
@@ -402,7 +403,25 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       bounceMs: 0,             // 0 | 150 | 300 | 500: drop same-key re-press inside window
       acceptDelayMs: 0,        // 0 | 150 | 300 | 500: slow keys, count on keyup after hold
       stickyShift: false,      // Shift pressed alone shifts the next character
-      keyboardFade: false      // on-screen key hints dim, then hide, as each key stays accurate
+      keyboardFade: false,     // on-screen key hints dim, then hide, as each key stays accurate
+      readingRuler: false,     // 3-line sliding focus window so long passages keep the keyboard in view
+      readableFont: 'lexend',  // 'lexend' | 'atkinson' | 'opendyslexic' — local accessible typeface choice
+      dictationMode: false,    // listen-and-type mode: masks upcoming letters, reads each word aloud, F1 peeks
+      readAheadSpeech: false,  // bimodal sight+sound mode: speaks each word as you reach it without masking text
+      eyesFreeSpeech: false,   // ChromeVox / NVDA / VoiceOver eyes-free next-key + word-boundary audio guidance
+      copyTypingMode: false,   // split-screen transfer mode: clean reference passage above, blank typing box below
+      showHandGuide: true,     // visual 2-hand/1-hand silhouette finger guide below the keyboard
+      ghostPacer: false,       // calm dotted target-pace caret (opt-in)
+      switchScanning: false,   // single-switch / 2-switch row-column auto-scanning on-screen keyboard
+      scanSpeedMs: 1200        // 800 | 1200 | 1800 ms row/column scan step interval
+    },
+    clinicianObservations: {   // optional OT / SPED ergonomic rubric that flows into AT Trial Report
+      posture: '',
+      handUse: '',
+      gazeShift: '',
+      stamina: '',
+      notes: '',
+      updatedAt: null
     },
     accommodationBadges: [],   // badge ids earned for TRYING an accommodation
     // masteryChecks: { drillId: [{ date, wpm, accuracy, wpmMet, accMet, text }] },
@@ -414,6 +433,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     baseline: null,            // first-ever session snapshot — anchor for IEP trend
     iepGoal: null,             // { targetWpm, targetAccuracy, notes } set by clinician
     dailyGoal: null,           // { targetSessions, targetWpm, date } — expires next day
+    weeklyGoalMinutes: 15,     // null | 10 | 15 | 20 | 30 — equitable weekly active typing minutes goal
     motivationStatement: '',   // student-authored "why I'm practicing" shown on menu + IEP
     aiPassage: null,           // { text, gradeLevel, topic, generatedAt } — currently active
     aiPassageLibrary: [],      // array of saved passages for reuse (capped at MAX_PASSAGE_LIBRARY)
@@ -459,6 +479,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     // probe: { formId, band, durationSec } plus netWpm / uncorrectedErrors.
     probeBaseline: null,       // first counted check { date, formId, band, netWpm, wpm, accuracy }
     probeBand: null,           // teacher-chosen band for checks; null = first check's band or host grade
+    probeStyle: 'word-list',   // 'word-list' (classic frozen forms) | 'prose' (coherent connected sentences)
     probeLastFormId: null,     // form started last, so the next check uses a different form
     activeProbe: null,         // { formId, band } while a check is open
     placement: null,           // { date, placedLevel, previousLevel, appliedLevel, results }
@@ -493,12 +514,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     // accommodation-friendly first plays.
     battle: {
       view: 'menu',              // 'menu' | 'playing' | 'summary'
-      mode: 'solo',              // 'solo' | 'vs-bot'
+      mode: 'solo',              // 'solo' | 'vs-bot' | 'rail-runner' | 'sky-drift' | 'turbo-relay'
       botSpeed: 'medium',        // 'slow' | 'medium' | 'fast' (WPM 15/30/50)
       difficulty: 'mercy',       // 'mercy' | 'standard' | 'challenge'
       lastResult: null,          // last match summary
       personalBest: { cleared: 0, longestStreak: 0, durationSec: 0 },
-      personalBestVsBot: { wins: 0, losses: 0, ties: 0 }
+      personalBestVsBot: { wins: 0, losses: 0, ties: 0 },
+      personalBestRail: { score: 0, cleared: 0, bestWpm: 0, bestAccuracy: 0 },
+      personalBestSky: { score: 0, cleared: 0, golden: 0, bestAccuracy: 0 },
+      personalBestRelay: { bestWpm: 0, bestAccuracy: 0, bestTimeSec: 0, runs: 0 }
     },
     // favoriteDrills — drill IDs the student has starred. Sort first on menu.
     favoriteDrills: [],
@@ -613,7 +637,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       });
     }
     if (backupState.battle) {
-      ['personalBest', 'personalBestVsBot'].forEach(function(key) {
+      ['personalBest', 'personalBestVsBot', 'personalBestRail', 'personalBestSky', 'personalBestRelay'].forEach(function(key) {
         var value = backupState.battle[key];
         if (value !== undefined && (!value || typeof value !== 'object' || Array.isArray(value))) {
           throw new Error('battle.' + key + ' must be an object.');
@@ -687,6 +711,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       ? backupState.battle : {};
     normalized.battle.personalBest = typingPracticeMergeKnownBackupFields(DEFAULT_STATE.battle.personalBest, importedBattle.personalBest);
     normalized.battle.personalBestVsBot = typingPracticeMergeKnownBackupFields(DEFAULT_STATE.battle.personalBestVsBot, importedBattle.personalBestVsBot);
+    normalized.battle.personalBestRail = typingPracticeMergeKnownBackupFields(DEFAULT_STATE.battle.personalBestRail, importedBattle.personalBestRail);
+    normalized.battle.personalBestSky = typingPracticeMergeKnownBackupFields(DEFAULT_STATE.battle.personalBestSky, importedBattle.personalBestSky);
+    normalized.battle.personalBestRelay = typingPracticeMergeKnownBackupFields(DEFAULT_STATE.battle.personalBestRelay, importedBattle.personalBestRelay);
     normalized.view = 'menu';
     normalized.currentDrill = null;
     normalized.battle.view = 'menu';
@@ -837,7 +864,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     [
       'startedAt', 'lastRiseAt', 'pauseUntil', 'botLastRiseAt',
       'botNextKeyAt', 'incomingFlashTo', 'outgoingFlashTo', 'clearBurstAt',
-      'pickerOpenedAt'
+      'pickerOpenedAt', 'lastTickAt'
     ].forEach(function(field) {
       var value = Number(next[field]) || 0;
       if (value > 0) next[field] = value + duration;
@@ -1076,6 +1103,988 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     next.feedback = wordCleared ? null : feedback;
     next.lastWasWrong = steps.length ? !steps[steps.length - 1].correct : !!current.lastWasWrong;
     return { state: next, steps: steps, wordCleared: wordCleared };
+  }
+
+  // ── Rail Runner (Opt-In Sky-Rail Arcade Mode) ──
+  // Pure deterministic helpers for the 3-lane perspective word-drone arcade.
+  // Words draw from the learner's weak keys, grade band, and active skill focus.
+  // High accuracy (>= 92%) builds combo shields and score multipliers so
+  // key-mashing never wins.
+  var RAIL_RUNNER_DIFFICULTY = {
+    mercy:     { speed: 0.042, maxDrones: 3, startShield: 4, maxShield: 5 },
+    standard:  { speed: 0.064, maxDrones: 4, startShield: 3, maxShield: 5 },
+    challenge: { speed: 0.092, maxDrones: 4, startShield: 3, maxShield: 4 }
+  };
+
+  function typingPracticeRailLaneCoords(lane, z) {
+    var l = Math.max(0, Math.min(2, Number(lane) || 0));
+    var zc = Math.max(0, Math.min(1, Number(z) || 0));
+    var spread = 0.22 + 0.78 * zc;
+    return {
+      x: Math.round(380 + (l - 1) * 228 * spread),
+      y: Math.round(82 + 236 * Math.pow(zc, 1.12)),
+      scale: Math.round((0.68 + 0.44 * zc) * 100) / 100
+    };
+  }
+
+  function typingPracticeRailThemeColors(themeName, isHc) {
+    if (isHc) {
+      return {
+        skyTop: '#000000', skyMid: '#000000', skyHorizon: '#000000',
+        glow: '#ffff00', planetFill: '#000000', planetStroke: '#ffffff', ridgeFill: '#000000',
+        rail: '#ffffff', railGlow: '#ffff00', grid: 'rgba(255,255,255,0.55)',
+        star: '#ffffff', shipHull: '#ffff00', shipWing: '#ffffff', shipCanopy: '#000000', thruster: '#00ff99',
+        laserOuter: '#00ff99', burstPrimary: '#00ff99', burstSecondary: '#ffff00',
+        plateBg: '#000000', plateLocked: '#ffff00', plateIdle: '#ffffff',
+        typed: '#00ff99', nextChar: '#ffff00', restChar: '#ffffff', warnHalo: '#ffff00',
+        shieldRing: '#00ff99', label: 'High Contrast'
+      };
+    }
+    if (themeName === 'oceanic') {
+      return {
+        skyTop: '#020c18', skyMid: '#062038', skyHorizon: '#0c4a6e',
+        glow: '#22d3ee', planetFill: '#083344', planetStroke: '#67e8f9', ridgeFill: '#041626',
+        rail: '#22d3ee', railGlow: '#06b6d4', grid: 'rgba(103,232,249,0.28)',
+        star: '#cffafe', shipHull: '#38bdf8', shipWing: '#0284c7', shipCanopy: '#e0f2fe', thruster: '#2dd4bf',
+        laserOuter: '#22d3ee', burstPrimary: '#2dd4bf', burstSecondary: '#67e8f9',
+        plateBg: '#071525', plateLocked: '#22d3ee', plateIdle: '#64748b',
+        typed: '#34d399', nextChar: '#fde047', restChar: '#ffffff', warnHalo: '#fb923c',
+        shieldRing: '#2dd4bf', label: 'Deep Reef'
+      };
+    }
+    if (themeName === 'steampunk') {
+      return {
+        skyTop: '#120a05', skyMid: '#26170b', skyHorizon: '#5c3416',
+        glow: '#f59e0b', planetFill: '#3b210e', planetStroke: '#fbbf24', ridgeFill: '#1a0f08',
+        rail: '#fbbf24', railGlow: '#d97706', grid: 'rgba(251,191,36,0.26)',
+        star: '#fef3c7', shipHull: '#f59e0b', shipWing: '#b45309', shipCanopy: '#fef3c7', thruster: '#38bdf8',
+        laserOuter: '#fbbf24', burstPrimary: '#34d399', burstSecondary: '#fbbf24',
+        plateBg: '#140c07', plateLocked: '#fbbf24', plateIdle: '#92400e',
+        typed: '#34d399', nextChar: '#fde047', restChar: '#ffffff', warnHalo: '#f97316',
+        shieldRing: '#34d399', label: 'Brass Skies'
+      };
+    }
+    if (themeName === 'cyberpunk') {
+      return {
+        skyTop: '#080314', skyMid: '#1a0836', skyHorizon: '#4c1d95',
+        glow: '#f43f5e', planetFill: '#be123c', planetStroke: '#fb7185', ridgeFill: '#110624',
+        rail: '#22d3ee', railGlow: '#ec4899', grid: 'rgba(236,72,153,0.32)',
+        star: '#f5d0fe', shipHull: '#22d3ee', shipWing: '#e11d48', shipCanopy: '#fdf4ff', thruster: '#f472b6',
+        laserOuter: '#f472b6', burstPrimary: '#34d399', burstSecondary: '#22d3ee',
+        plateBg: '#0b0618', plateLocked: '#22d3ee', plateIdle: '#a855f7',
+        typed: '#34d399', nextChar: '#fde047', restChar: '#ffffff', warnHalo: '#fb7185',
+        shieldRing: '#22d3ee', label: 'Synth Grid'
+      };
+    }
+    if (themeName === 'kawaii') {
+      return {
+        skyTop: '#130b24', skyMid: '#281747', skyHorizon: '#5b2869',
+        glow: '#f472b6', planetFill: '#4a1d66', planetStroke: '#f9a8d4', ridgeFill: '#1c1033',
+        rail: '#f9a8d4', railGlow: '#c084fc', grid: 'rgba(249,168,212,0.28)',
+        star: '#fce7f3', shipHull: '#f472b6', shipWing: '#a855f7', shipCanopy: '#fff1f2', thruster: '#38bdf8',
+        laserOuter: '#f472b6', burstPrimary: '#34d399', burstSecondary: '#f9a8d4',
+        plateBg: '#120a21', plateLocked: '#f9a8d4', plateIdle: '#9333ea',
+        typed: '#34d399', nextChar: '#fde047', restChar: '#ffffff', warnHalo: '#fb923c',
+        shieldRing: '#34d399', label: 'Starlight'
+      };
+    }
+    return {
+      skyTop: '#050b1a', skyMid: '#0d1b38', skyHorizon: '#1e3a5f',
+      glow: '#38bdf8', planetFill: '#172554', planetStroke: '#7dd3fc', ridgeFill: '#071124',
+      rail: '#38bdf8', railGlow: '#0ea5e9', grid: 'rgba(148,163,184,0.28)',
+      star: '#e2e8f0', shipHull: '#38bdf8', shipWing: '#0284c7', shipCanopy: '#e0f2fe', thruster: '#60a5fa',
+      laserOuter: '#38bdf8', burstPrimary: '#34d399', burstSecondary: '#38bdf8',
+      plateBg: '#0a1224', plateLocked: '#38bdf8', plateIdle: '#64748b',
+      typed: '#34d399', nextChar: '#fde047', restChar: '#ffffff', warnHalo: '#f59e0b',
+      shieldRing: '#34d399', label: 'Deep Space'
+    };
+  }
+
+  var ARCADE_WORLD_WORDS = {
+    es: [
+      'luna', 'agua', 'casa', 'flor', 'tren', 'nube', 'libro', 'bosque', 'estrella', 'camino',
+      'escuela', 'ventana', 'puente', 'planeta', 'viaje', 'historia', 'verano', 'ciencia', 'aventura', 'brisa',
+      'cielo', 'hoja', 'mano', 'arte', 'fuego', 'nieve', 'plaza', 'valle', 'monte', 'campo', 'barco', 'torre'
+    ],
+    fr: [
+      'lune', 'vent', 'fleur', 'livre', 'pont', 'train', 'nuage', 'jardin', 'soleil', 'chemin',
+      'musique', 'voyage', 'montagne', 'histoire', 'chanson', 'science', 'nature', 'matin', 'arbre', 'pluie',
+      'porte', 'table', 'plume', 'monde', 'terre', 'rouge', 'bleu', 'vert', 'jour', 'nuit', 'paix', 'lac'
+    ],
+    de: [
+      'mond', 'wind', 'baum', 'buch', 'haus', 'stern', 'fluss', 'wolke', 'sonne', 'garten',
+      'schule', 'musik', 'reise', 'wald', 'licht', 'berg', 'fenster', 'planet', 'sommer', 'wasser',
+      'farben', 'kraft', 'freund', 'klasse', 'wissen', 'regen', 'blume', 'abend', 'traum', 'takt', 'feuer', 'stein'
+    ]
+  };
+
+  function typingPracticeArcadeLang(st) {
+    st = st || {};
+    var dl = String(st.drillLanguage || 'auto').toLowerCase();
+    if (dl === 'es' || dl === 'fr' || dl === 'de' || dl === 'en') return dl;
+    var lay = String(st.keyboardLayout || '').toLowerCase();
+    if (lay === 'azerty-fr') return 'fr';
+    if (lay === 'qwertz-de') return 'de';
+    return 'en';
+  }
+
+  function typingPracticeBuildRailWordPool(st) {
+    st = st || {};
+    var lang = typingPracticeArcadeLang(st);
+    var band = String(st.probeBand || (st.passagePrefs && st.passagePrefs.gradeLevel) || '4-5');
+    var base = [];
+    if (lang !== 'en' && ARCADE_WORLD_WORDS[lang]) {
+      base = ARCADE_WORLD_WORDS[lang].slice();
+    } else if (band === 'K' || band === '1' || band === '2-3') {
+      base = BATTLE_WORDBANK.short.concat(BATTLE_WORDBANK.medium.slice(0, 12));
+    } else if (band === '6-8' || band === '9-12') {
+      base = BATTLE_WORDBANK.short.slice(12).concat(BATTLE_WORDBANK.medium, BATTLE_WORDBANK.long);
+    } else {
+      base = BATTLE_WORDBANK.short.concat(BATTLE_WORDBANK.medium, BATTLE_WORDBANK.long.slice(0, 8));
+    }
+    var customWords = [];
+    if (st.activeCustomDrillId && Array.isArray(st.customDrillLibrary)) {
+      var activeCustom = st.customDrillLibrary.filter(function(item) { return item && item.id === st.activeCustomDrillId; })[0];
+      if (activeCustom && typeof activeCustom.text === 'string') {
+        activeCustom.text.toLowerCase().split(/[^a-z]+/).forEach(function(w) {
+          if (w.length >= 3 && w.length <= 10 && customWords.indexOf(w) === -1) customWords.push(w);
+        });
+      }
+    }
+    var agg = (st.aggregateErrors && typeof st.aggregateErrors === 'object') ? st.aggregateErrors : {};
+    var weakKeys = Object.keys(agg)
+      .filter(function(k) { return /^[a-z]$/i.test(k) && Number(agg[k]) > 0; })
+      .sort(function(a, b) { return (Number(agg[b]) || 0) - (Number(agg[a]) || 0); })
+      .slice(0, 5)
+      .map(function(k) { return k.toLowerCase(); });
+    var combined = customWords.concat(base);
+    if (!weakKeys.length) return combined.length ? combined : BATTLE_WORDBANK.short.slice();
+    var targeted = [];
+    var rest = [];
+    combined.forEach(function(w) {
+      var hitsWeak = weakKeys.some(function(wk) { return w.indexOf(wk) >= 0; });
+      if (hitsWeak) targeted.push(w);
+      else rest.push(w);
+    });
+    var weighted = targeted.concat(targeted, rest);
+    return weighted.length ? weighted : BATTLE_WORDBANK.short.slice();
+  }
+
+  function typingPracticePickRailWord(pool, existingDrones) {
+    var list = (Array.isArray(pool) && pool.length) ? pool : BATTLE_WORDBANK.short;
+    var usedWords = Object.create(null);
+    var usedFirst = Object.create(null);
+    (existingDrones || []).forEach(function(d) {
+      if (!d || !d.word) return;
+      var w = String(d.word).toLowerCase();
+      usedWords[w] = true;
+      usedFirst[w.charAt(0)] = true;
+    });
+    for (var attempt = 0; attempt < 24; attempt++) {
+      var cand = list[Math.floor(Math.random() * list.length)];
+      var low = String(cand || '').toLowerCase();
+      if (low && !usedWords[low] && !usedFirst[low.charAt(0)]) return low;
+    }
+    for (var i = 0; i < list.length; i++) {
+      var fb = String(list[i] || '').toLowerCase();
+      if (fb && !usedWords[fb] && !usedFirst[fb.charAt(0)]) return fb;
+    }
+    return String(list[Math.floor(Math.random() * list.length)] || 'star').toLowerCase();
+  }
+
+  function typingPracticeCreateRailState(now, difficultyKey, wordPool) {
+    var cfg = RAIL_RUNNER_DIFFICULTY[difficultyKey] || RAIL_RUNNER_DIFFICULTY.mercy;
+    var drones = [];
+    var initDepths = [0.06, 0.18, 0.30];
+    for (var lane = 0; lane < 3; lane++) {
+      var w = typingPracticePickRailWord(wordPool, drones);
+      drones.push({ id: lane + 1, lane: lane, z: initDepths[lane], word: w });
+    }
+    return {
+      isRailRunner: true,
+      stack: [], botStack: [], botTyped: '', botCleared: 0, botLastRiseAt: now, botNextKeyAt: 0, botClearedSinceSend: 0,
+      incomingFlashTo: 0, outgoingFlashTo: 0, pickerOpen: false, pickerOptions: [], pickerOpenedAt: 0,
+      drones: drones,
+      nextDroneId: 4,
+      targetLockId: null,
+      typed: '',
+      score: 0,
+      shield: cfg.startShield,
+      maxShield: cfg.maxShield,
+      cleared: 0,
+      wave: 1,
+      waveBannerAt: 0,
+      railPhase: 0,
+      totalHits: 0,
+      errors: 0,
+      combo: 0,
+      bestCombo: 0,
+      missed: 0,
+      startedAt: now,
+      lastRiseAt: now,
+      lastTickAt: now,
+      pauseUntil: 0,
+      paused: false, pausedAt: 0, pausedMs: 0, autoPaused: false,
+      ended: false, endedAt: 0, outcome: null,
+      laser: null,
+      burst: null,
+      popups: [],
+      shieldBoostAt: 0,
+      feedback: null,
+      lastWasWrong: false,
+      assistedInput: false,
+      inputMethods: { keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0 },
+      inputGraphemes: { keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0 }
+    };
+  }
+
+  function typingPracticeAdvanceRailTick(current, now, opts, wordPool) {
+    if (!current || !current.isRailRunner || current.ended || current.paused) return current;
+    var dtMs = Math.max(0, Math.min(250, now - (Number(current.lastTickAt) || now)));
+    if (dtMs < 15) return current;
+    var baseSpeed = Number(opts && opts.speed) || 0.042;
+    var wave = Math.max(1, Number(current.wave) || 1);
+    var speed = baseSpeed * (1 + Math.min(5, wave - 1) * 0.08);
+    var maxDrones = Math.max(2, Math.min(4, Number(opts && opts.maxDrones) || 3));
+    var dz = (dtMs / 1000) * speed;
+    var railPhase = ((Number(current.railPhase) || 0) + (dtMs / 1000) * (0.45 + Math.min(4, wave - 1) * 0.07)) % 1;
+    var activePopups = (Array.isArray(current.popups) ? current.popups : []).filter(function(p) {
+      return p && (now - (Number(p.at) || 0)) < 950;
+    });
+    var nextDrones = [];
+    var shield = Number(current.shield) || 0;
+    var missed = Number(current.missed) || 0;
+    var combo = Number(current.combo) || 0;
+    var targetLockId = current.targetLockId;
+    var typed = current.typed || '';
+    var nextDroneId = Number(current.nextDroneId) || 1;
+    var breached = false;
+
+    (current.drones || []).forEach(function(d) {
+      var nz = d.z + dz;
+      if (nz >= 0.96) {
+        shield = Math.max(0, shield - 1);
+        missed += 1;
+        combo = 0;
+        breached = true;
+        if (targetLockId === d.id) {
+          targetLockId = null;
+          typed = '';
+        }
+      } else {
+        nextDrones.push({ id: d.id, lane: d.lane, z: nz, word: d.word });
+      }
+    });
+
+    if (shield <= 0) {
+      return Object.assign({}, current, {
+        drones: nextDrones,
+        targetLockId: null,
+        typed: '',
+        shield: 0,
+        missed: missed,
+        combo: 0,
+        lastTickAt: now,
+        ended: true,
+        endedAt: now,
+        outcome: 'rail-complete'
+      });
+    }
+
+    var minZ = nextDrones.reduce(function(m, d) { return Math.min(m, d.z); }, 1);
+    if (nextDrones.length < maxDrones && (nextDrones.length < 2 || minZ > 0.22)) {
+      var laneCounts = [0, 0, 0];
+      nextDrones.forEach(function(d) { if (d.lane >= 0 && d.lane <= 2) laneCounts[d.lane] += 1; });
+      var minCount = Math.min(laneCounts[0], laneCounts[1], laneCounts[2]);
+      var openLanes = [0, 1, 2].filter(function(l) { return laneCounts[l] === minCount; });
+      var pickLane = openLanes[Math.floor(Math.random() * openLanes.length)];
+      var newWord = typingPracticePickRailWord(wordPool, nextDrones);
+      nextDrones.push({ id: nextDroneId, lane: pickLane, z: 0.02, word: newWord });
+      nextDroneId += 1;
+    }
+
+    return Object.assign({}, current, {
+      drones: nextDrones,
+      nextDroneId: nextDroneId,
+      targetLockId: targetLockId,
+      typed: typed,
+      shield: shield,
+      missed: missed,
+      combo: combo,
+      railPhase: railPhase,
+      popups: activePopups,
+      lastTickAt: now,
+      feedback: breached ? { expected: '', actual: '', message: 'A drone slipped past your shield — keep locking onto the next word.' } : current.feedback
+    });
+  }
+
+  function typingPracticeApplyRailInput(current, rawText, now, wordPool, maxDrones) {
+    if (!current || !current.isRailRunner || current.ended || current.paused) {
+      return { state: current, steps: [], wordCleared: false, shieldBoosted: false };
+    }
+    var chars = typingPracticeGraphemes(rawText || '').filter(function(c) { return c && !/\s/.test(c); });
+    if (!chars.length) return { state: current, steps: [], wordCleared: false, shieldBoosted: false };
+
+    var drones = (current.drones || []).slice();
+    var targetLockId = current.targetLockId;
+    var typed = current.typed || '';
+    var score = Number(current.score) || 0;
+    var shield = Number(current.shield) || 0;
+    var maxShield = Number(current.maxShield) || 5;
+    var cleared = Number(current.cleared) || 0;
+    var totalHits = Number(current.totalHits) || 0;
+    var errors = Number(current.errors) || 0;
+    var combo = Number(current.combo) || 0;
+    var bestCombo = Number(current.bestCombo) || 0;
+    var nextDroneId = Number(current.nextDroneId) || 1;
+    var laser = current.laser;
+    var burst = current.burst;
+    var popups = (Array.isArray(current.popups) ? current.popups : []).filter(function(p) {
+      return p && (now - (Number(p.at) || 0)) < 950;
+    });
+    var wave = Math.max(1, Number(current.wave) || 1);
+    var waveBannerAt = Number(current.waveBannerAt) || 0;
+    var waveAdvanced = false;
+    var shieldBoostAt = Number(current.shieldBoostAt) || 0;
+    var feedback = null;
+    var steps = [];
+    var wordCleared = false;
+    var shieldBoosted = false;
+
+    for (var i = 0; i < chars.length; i++) {
+      var ch = String(chars[i]).toLowerCase();
+      var locked = targetLockId != null ? drones.filter(function(d) { return d.id === targetLockId; })[0] : null;
+      if (!locked) {
+        targetLockId = null;
+        typed = '';
+        var matches = drones
+          .filter(function(d) { return d.word && d.word.charAt(0).toLowerCase() === ch; })
+          .sort(function(a, b) { return b.z - a.z; });
+        if (matches.length) {
+          locked = matches[0];
+          targetLockId = locked.id;
+          typed = ch;
+          totalHits += 1;
+          var lc = typingPracticeRailLaneCoords(locked.lane, locked.z);
+          laser = { x: lc.x, y: lc.y, lane: locked.lane, at: now };
+          steps.push({ correct: true, char: ch, word: locked.word });
+          if (typed.length >= locked.word.length) {
+            wordCleared = true;
+          }
+        } else {
+          errors += 1;
+          combo = 0;
+          feedback = { expected: '', actual: ch, message: 'No drone starts with "' + ch + '" — type the first letter of any incoming word.' };
+          steps.push({ correct: false, char: ch });
+        }
+      } else {
+        var expected = locked.word.charAt(typed.length).toLowerCase();
+        if (ch === expected) {
+          typed += ch;
+          totalHits += 1;
+          var lc2 = typingPracticeRailLaneCoords(locked.lane, locked.z);
+          laser = { x: lc2.x, y: lc2.y, lane: locked.lane, at: now };
+          steps.push({ correct: true, char: ch, word: locked.word });
+          if (typed.length >= locked.word.length) {
+            wordCleared = true;
+          }
+        } else {
+          errors += 1;
+          combo = 0;
+          feedback = { expected: expected, actual: ch, message: 'Next letter is "' + expected + '" (Backspace unlocks target).' };
+          steps.push({ correct: false, char: ch, expected: expected });
+        }
+      }
+      if (wordCleared && locked) {
+        var bc = typingPracticeRailLaneCoords(locked.lane, locked.z);
+        drones = drones.filter(function(d) { return d.id !== locked.id; });
+        targetLockId = null;
+        typed = '';
+        cleared += 1;
+        combo += 1;
+        if (combo > bestCombo) bestCombo = combo;
+        var liveAcc = Math.round((totalHits / Math.max(1, totalHits + errors)) * 100);
+        var mult = liveAcc >= 92 ? (1 + Math.min(3, Math.floor(combo / 3)) * 0.25) : 0.75;
+        var ptsAwarded = Math.round(locked.word.length * 10 * mult);
+        score += ptsAwarded;
+        burst = { x: bc.x, y: bc.y, word: locked.word, pts: ptsAwarded, at: now };
+        popups = popups.concat([{ id: 'p-' + now + '-' + cleared, x: bc.x, y: Math.max(54, bc.y - 26), text: '+' + ptsAwarded, tone: 'score', at: now }]).slice(-4);
+        var nextWave = Math.floor(cleared / 8) + 1;
+        if (nextWave > wave) {
+          wave = nextWave;
+          waveBannerAt = now;
+          waveAdvanced = true;
+        }
+        if (combo > 0 && combo % 4 === 0 && liveAcc >= 92 && shield < maxShield) {
+          shield += 1;
+          shieldBoostAt = now;
+          shieldBoosted = true;
+          popups = popups.concat([{ id: 's-' + now + '-' + cleared, x: 380, y: 312, text: 'SHIELD +1', tone: 'shield', at: now }]).slice(-4);
+        }
+        if (drones.length < Math.min(2, maxDrones || 3)) {
+          var laneCounts = [0, 0, 0];
+          drones.forEach(function(d) { if (d.lane >= 0 && d.lane <= 2) laneCounts[d.lane] += 1; });
+          var minC = Math.min(laneCounts[0], laneCounts[1], laneCounts[2]);
+          var open = [0, 1, 2].filter(function(l) { return laneCounts[l] === minC; });
+          var pickLane = open[Math.floor(Math.random() * open.length)];
+          drones.push({ id: nextDroneId, lane: pickLane, z: 0.04, word: typingPracticePickRailWord(wordPool, drones) });
+          nextDroneId += 1;
+        }
+        break;
+      }
+    }
+
+    return {
+      state: Object.assign({}, current, {
+        drones: drones,
+        nextDroneId: nextDroneId,
+        targetLockId: targetLockId,
+        typed: typed,
+        score: score,
+        shield: shield,
+        cleared: cleared,
+        wave: wave,
+        waveBannerAt: waveBannerAt,
+        totalHits: totalHits,
+        errors: errors,
+        combo: combo,
+        bestCombo: bestCombo,
+        laser: laser,
+        burst: burst,
+        popups: popups,
+        shieldBoostAt: shieldBoostAt,
+        feedback: wordCleared ? null : feedback,
+        lastWasWrong: steps.length ? !steps[steps.length - 1].correct : !!current.lastWasWrong
+      }),
+      steps: steps,
+      wordCleared: wordCleared,
+      shieldBoosted: shieldBoosted,
+      waveAdvanced: waveAdvanced
+    };
+  }
+
+  function typingPracticeBuildRailResult(finalState, battlePrefs) {
+    finalState = finalState || {};
+    battlePrefs = battlePrefs || {};
+    var base = typingPracticeBuildBattleResult(finalState, battlePrefs);
+    var totalHits = Math.max(0, Number(finalState.totalHits) || 0);
+    var errors = Math.max(0, Number(finalState.errors) || 0);
+    var activeSec = Math.max(1, base.durationSec || 1);
+    var wpm = Math.round((totalHits / 5) / (activeSec / 60));
+    var accuracy = totalHits + errors > 0 ? Math.round((totalHits / (totalHits + errors)) * 100) : 100;
+    return Object.assign({}, base, {
+      mode: 'rail-runner',
+      outcome: 'rail-complete',
+      score: Math.max(0, Number(finalState.score) || 0),
+      missed: Math.max(0, Number(finalState.missed) || 0),
+      wpm: wpm,
+      accuracy: accuracy
+    });
+  }
+
+  // ── Sky Lanterns (Opt-In Calm Accuracy Mode: key 'sky-drift') ──
+  // Trains gentle K-5 accuracy and calm rhythm. 4 spacious columns of glowing
+  // paper sky lanterns float upward; >= 95% accuracy lights Golden Lanterns.
+  var SKY_DRIFT_DIFFICULTY = {
+    mercy:     { speed: 0.030, maxLanterns: 4, maxBreezes: 5, sessionSec: 75 },
+    standard:  { speed: 0.044, maxLanterns: 4, maxBreezes: 5, sessionSec: 90 },
+    challenge: { speed: 0.062, maxLanterns: 4, maxBreezes: 5, sessionSec: 90 }
+  };
+
+  function typingPracticeSkyColX(col) {
+    var xs = [118, 292, 468, 642];
+    return xs[Math.max(0, Math.min(3, Number(col) || 0))];
+  }
+
+  function typingPracticeCreateSkyState(now, difficultyKey, wordPool) {
+    var cfg = SKY_DRIFT_DIFFICULTY[difficultyKey] || SKY_DRIFT_DIFFICULTY.mercy;
+    var shortFirst = (Array.isArray(wordPool) && wordPool.length ? wordPool : BATTLE_WORDBANK.short).filter(function(w) { return w && w.length <= 7; });
+    var pool = shortFirst.length >= 8 ? shortFirst : BATTLE_WORDBANK.short;
+    var lanterns = [];
+    var initY = [0.84, 0.68, 0.52, 0.76];
+    for (var col = 0; col < 4; col++) {
+      var w = typingPracticePickRailWord(pool, lanterns);
+      lanterns.push({ id: col + 1, col: col, y: initY[col], word: w });
+    }
+    return {
+      isRailRunner: false,
+      isSkyDrift: true,
+      isTurboRelay: false,
+      stack: [], botStack: [], botTyped: '', botCleared: 0, botLastRiseAt: now, botNextKeyAt: 0, botClearedSinceSend: 0,
+      incomingFlashTo: 0, outgoingFlashTo: 0, pickerOpen: false, pickerOptions: [], pickerOpenedAt: 0,
+      lanterns: lanterns,
+      nextLanternId: 5,
+      targetLockId: null,
+      typed: '',
+      score: 0,
+      goldenCount: 0,
+      cleared: 0,
+      breezesLeft: cfg.maxBreezes,
+      maxBreezes: cfg.maxBreezes,
+      sessionSec: cfg.sessionSec,
+      elapsedMs: 0,
+      cloudPhase: 0,
+      totalHits: 0,
+      errors: 0,
+      combo: 0,
+      bestCombo: 0,
+      sparkles: [],
+      startedAt: now,
+      lastRiseAt: now,
+      lastTickAt: now,
+      pauseUntil: 0,
+      paused: false, pausedAt: 0, pausedMs: 0, autoPaused: false,
+      ended: false, endedAt: 0, outcome: null,
+      feedback: null,
+      lastWasWrong: false,
+      assistedInput: false,
+      inputMethods: { keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0 },
+      inputGraphemes: { keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0 }
+    };
+  }
+
+  function typingPracticeAdvanceSkyTick(current, now, opts, wordPool) {
+    if (!current || !current.isSkyDrift || current.ended || current.paused) return current;
+    var dtMs = Math.max(0, Math.min(250, now - (Number(current.lastTickAt) || now)));
+    if (dtMs < 15) return current;
+    var speed = Number(opts && opts.speed) || 0.030;
+    var maxLanterns = Math.max(2, Math.min(4, Number(opts && opts.maxLanterns) || 4));
+    var sessionSec = Math.max(30, Number(current.sessionSec) || 75);
+    var dy = (dtMs / 1000) * speed;
+    var elapsedMs = (Number(current.elapsedMs) || 0) + dtMs;
+    var cloudPhase = ((Number(current.cloudPhase) || 0) + (dtMs / 1000) * 0.04) % 1;
+    var breezesLeft = Number(current.breezesLeft) || 0;
+    var combo = Number(current.combo) || 0;
+    var targetLockId = current.targetLockId;
+    var typed = current.typed || '';
+    var nextLanternId = Number(current.nextLanternId) || 1;
+    var nextLanterns = [];
+    var driftedAway = false;
+
+    (current.lanterns || []).forEach(function(l) {
+      var ny = l.y - dy;
+      if (ny <= 0.06) {
+        breezesLeft = Math.max(0, breezesLeft - 1);
+        combo = 0;
+        driftedAway = true;
+        if (targetLockId === l.id) {
+          targetLockId = null;
+          typed = '';
+        }
+      } else {
+        nextLanterns.push({ id: l.id, col: l.col, y: ny, word: l.word });
+      }
+    });
+
+    var activeSparkles = (Array.isArray(current.sparkles) ? current.sparkles : []).filter(function(sp) {
+      return sp && (now - (Number(sp.at) || 0)) < 1100;
+    });
+
+    if (breezesLeft <= 0 || elapsedMs >= sessionSec * 1000) {
+      return Object.assign({}, current, {
+        lanterns: nextLanterns,
+        targetLockId: null,
+        typed: '',
+        breezesLeft: breezesLeft,
+        elapsedMs: elapsedMs,
+        cloudPhase: cloudPhase,
+        sparkles: activeSparkles,
+        combo: 0,
+        lastTickAt: now,
+        ended: true,
+        endedAt: now,
+        outcome: 'sky-complete'
+      });
+    }
+
+    var maxY = nextLanterns.reduce(function(m, l) { return Math.max(m, l.y); }, 0);
+    if (nextLanterns.length < maxLanterns && (nextLanterns.length < 3 || maxY < 0.84)) {
+      var colCounts = [0, 0, 0, 0];
+      nextLanterns.forEach(function(l) { if (l.col >= 0 && l.col <= 3) colCounts[l.col] += 1; });
+      var minC = Math.min(colCounts[0], colCounts[1], colCounts[2], colCounts[3]);
+      var openCols = [0, 1, 2, 3].filter(function(c) { return colCounts[c] === minC; });
+      var pickCol = openCols[Math.floor(Math.random() * openCols.length)];
+      var shortPool = (Array.isArray(wordPool) && wordPool.length ? wordPool : BATTLE_WORDBANK.short).filter(function(w) { return w && w.length <= 7; });
+      var w = typingPracticePickRailWord(shortPool.length >= 6 ? shortPool : BATTLE_WORDBANK.short, nextLanterns);
+      nextLanterns.push({ id: nextLanternId, col: pickCol, y: 0.96, word: w });
+      nextLanternId += 1;
+    }
+
+    return Object.assign({}, current, {
+      lanterns: nextLanterns,
+      nextLanternId: nextLanternId,
+      targetLockId: targetLockId,
+      typed: typed,
+      breezesLeft: breezesLeft,
+      elapsedMs: elapsedMs,
+      cloudPhase: cloudPhase,
+      sparkles: activeSparkles,
+      combo: combo,
+      lastTickAt: now,
+      feedback: driftedAway ? { expected: '', actual: '', message: 'A lantern floated peacefully into the upper sky — lock onto the next word.' } : current.feedback
+    });
+  }
+
+  function typingPracticeApplySkyInput(current, rawText, now, wordPool, maxLanterns) {
+    if (!current || !current.isSkyDrift || current.ended || current.paused) {
+      return { state: current, steps: [], wordCleared: false, goldenLit: false };
+    }
+    var chars = typingPracticeGraphemes(rawText || '').filter(function(c) { return c && !/\s/.test(c); });
+    if (!chars.length) return { state: current, steps: [], wordCleared: false, goldenLit: false };
+
+    var lanterns = (current.lanterns || []).slice();
+    var targetLockId = current.targetLockId;
+    var typed = current.typed || '';
+    var score = Number(current.score) || 0;
+    var goldenCount = Number(current.goldenCount) || 0;
+    var cleared = Number(current.cleared) || 0;
+    var totalHits = Number(current.totalHits) || 0;
+    var errors = Number(current.errors) || 0;
+    var combo = Number(current.combo) || 0;
+    var bestCombo = Number(current.bestCombo) || 0;
+    var nextLanternId = Number(current.nextLanternId) || 1;
+    var sparkles = (Array.isArray(current.sparkles) ? current.sparkles : []).filter(function(sp) {
+      return sp && (now - (Number(sp.at) || 0)) < 1100;
+    });
+    var feedback = null;
+    var steps = [];
+    var wordCleared = false;
+    var goldenLit = false;
+
+    for (var i = 0; i < chars.length; i++) {
+      var ch = String(chars[i]).toLowerCase();
+      var locked = targetLockId != null ? lanterns.filter(function(l) { return l.id === targetLockId; })[0] : null;
+      if (!locked) {
+        targetLockId = null;
+        typed = '';
+        var matches = lanterns
+          .filter(function(l) { return l.word && l.word.charAt(0).toLowerCase() === ch; })
+          .sort(function(a, b) { return a.y - b.y; });
+        if (matches.length) {
+          locked = matches[0];
+          targetLockId = locked.id;
+          typed = ch;
+          totalHits += 1;
+          steps.push({ correct: true, char: ch, word: locked.word });
+          if (typed.length >= locked.word.length) wordCleared = true;
+        } else {
+          errors += 1;
+          combo = 0;
+          feedback = { expected: '', actual: ch, message: 'No lantern starts with "' + ch + '" — try the first letter of any floating word.' };
+          steps.push({ correct: false, char: ch });
+        }
+      } else {
+        var expected = locked.word.charAt(typed.length).toLowerCase();
+        if (ch === expected) {
+          typed += ch;
+          totalHits += 1;
+          steps.push({ correct: true, char: ch, word: locked.word });
+          if (typed.length >= locked.word.length) wordCleared = true;
+        } else {
+          errors += 1;
+          combo = 0;
+          feedback = { expected: expected, actual: ch, message: 'Next letter is "' + expected + '" (Backspace unlocks lantern).' };
+          steps.push({ correct: false, char: ch, expected: expected });
+        }
+      }
+      if (wordCleared && locked) {
+        var sx = typingPracticeSkyColX(locked.col);
+        var sy = Math.round(58 + locked.y * 280);
+        lanterns = lanterns.filter(function(l) { return l.id !== locked.id; });
+        targetLockId = null;
+        typed = '';
+        cleared += 1;
+        combo += 1;
+        if (combo > bestCombo) bestCombo = combo;
+        var liveAcc = Math.round((totalHits / Math.max(1, totalHits + errors)) * 100);
+        goldenLit = liveAcc >= 95;
+        var pts = Math.round(locked.word.length * 10 * (goldenLit ? 1.5 : 1));
+        score += pts;
+        if (goldenLit) goldenCount += 1;
+        sparkles = sparkles.concat([{
+          id: 'sp-' + now + '-' + cleared,
+          x: sx, y: sy,
+          text: goldenLit ? ('★ +' + pts) : ('+' + pts),
+          golden: goldenLit,
+          at: now
+        }]).slice(-5);
+        if (lanterns.length < Math.min(3, maxLanterns || 4)) {
+          var colCounts = [0, 0, 0, 0];
+          lanterns.forEach(function(l) { if (l.col >= 0 && l.col <= 3) colCounts[l.col] += 1; });
+          var minC = Math.min(colCounts[0], colCounts[1], colCounts[2], colCounts[3]);
+          var open = [0, 1, 2, 3].filter(function(c) { return colCounts[c] === minC; });
+          var pickCol = open[Math.floor(Math.random() * open.length)];
+          var shortPool = (Array.isArray(wordPool) && wordPool.length ? wordPool : BATTLE_WORDBANK.short).filter(function(w) { return w && w.length <= 7; });
+          lanterns.push({ id: nextLanternId, col: pickCol, y: 0.94, word: typingPracticePickRailWord(shortPool.length >= 6 ? shortPool : BATTLE_WORDBANK.short, lanterns) });
+          nextLanternId += 1;
+        }
+        break;
+      }
+    }
+
+    return {
+      state: Object.assign({}, current, {
+        lanterns: lanterns,
+        nextLanternId: nextLanternId,
+        targetLockId: targetLockId,
+        typed: typed,
+        score: score,
+        goldenCount: goldenCount,
+        cleared: cleared,
+        totalHits: totalHits,
+        errors: errors,
+        combo: combo,
+        bestCombo: bestCombo,
+        sparkles: sparkles,
+        feedback: wordCleared ? null : feedback,
+        lastWasWrong: steps.length ? !steps[steps.length - 1].correct : !!current.lastWasWrong
+      }),
+      steps: steps,
+      wordCleared: wordCleared,
+      goldenLit: goldenLit
+    };
+  }
+
+  function typingPracticeBuildSkyResult(finalState, battlePrefs) {
+    finalState = finalState || {};
+    battlePrefs = battlePrefs || {};
+    var base = typingPracticeBuildBattleResult(finalState, battlePrefs);
+    var totalHits = Math.max(0, Number(finalState.totalHits) || 0);
+    var errors = Math.max(0, Number(finalState.errors) || 0);
+    var activeSec = Math.max(1, base.durationSec || 1);
+    var wpm = Math.round((totalHits / 5) / (activeSec / 60));
+    var accuracy = totalHits + errors > 0 ? Math.round((totalHits / (totalHits + errors)) * 100) : 100;
+    return Object.assign({}, base, {
+      mode: 'sky-drift',
+      outcome: 'sky-complete',
+      score: Math.max(0, Number(finalState.score) || 0),
+      goldenCount: Math.max(0, Number(finalState.goldenCount) || 0),
+      wpm: wpm,
+      accuracy: accuracy
+    });
+  }
+
+  // ── Turbo Relay (Opt-In Sentence Flow Mode: key 'turbo-relay') ──
+  // Trains real sentence flow, common bigrams, and smooth spacebar cadence.
+  // 3-lane Solar/Maglev Speedway with 2 fair goal-scaled pacer bots.
+  var RELAY_PASSAGES = {
+    early: [
+      'the green train glides past the wide river and climbs the sunny hill to reach the town station on time',
+      'a bright yellow kite rides the cool breeze above the tall pine trees while birds sing along the trail',
+      'our class garden grows sweet red berries fresh mint and tall sunflowers every warm spring afternoon'
+    ],
+    mid: [
+      'steady fingers build real speed when every letter and spacebar tap lands in a calm even rhythm across the whole track',
+      'solar powered trains glide quietly over magnetic rails carrying travelers across mountain valleys and sunlit coastal bridges',
+      'scientists test careful ideas each day by measuring clear data recording honest notes and sharing discoveries with their team'
+    ],
+    upper: [
+      'smooth keyboarding fluency grows from accurate muscle memory rather than frantic rushing so keep your wrists relaxed and eyes ahead',
+      'modern maglev corridors convert clean renewable power into near silent momentum connecting libraries laboratories and schools across the region',
+      'clear communication pairs thoughtful pacing with steady accuracy allowing writers to focus on creative reasoning instead of hunting for keys'
+    ]
+  };
+
+  var RELAY_WORLD_PASSAGES = {
+    es: [
+      'el tren verde cruza el puente alto y sube la colina bajo el cielo azul de la tarde tranquila',
+      'las flores del campo crecen cerca del camino mientras las nubes blancas viajan con la brisa suave',
+      'cuando tus manos siguen un ritmo constante cada palabra y cada espacio fluyen con calma y claridad'
+    ],
+    fr: [
+      'le train vert glisse sur le grand pont et traverse la plaine sous un ciel bleu clair et calme',
+      'les fleurs du jardin poussent le long du chemin pendant que les nuages blancs flottent dans le vent doux',
+      'un rythme calme et fluide guide tes mains pour trouver chaque lettre et chaque espace avec aisance'
+    ],
+    de: [
+      'der schnelle zug gleitet ruhig durch das weite tal und erreicht den bahnhof im klaren morgenlicht',
+      'bunte blumen wachsen neben dem kleinen pfad im garten und weiche wolken ziehen langsam am himmel vorbei',
+      'ein ruhiger takt und sichere finger bringen klare worte und guten fluss auf jeder langen strecke'
+    ]
+  };
+
+  function typingPracticeBuildRelayPassage(st, difficultyKey) {
+    st = st || {};
+    var lang = typingPracticeArcadeLang(st);
+    var band = String(st.probeBand || (st.passagePrefs && st.passagePrefs.gradeLevel) || '4-5');
+    var bucket = (lang !== 'en' && RELAY_WORLD_PASSAGES[lang])
+      ? RELAY_WORLD_PASSAGES[lang]
+      : (band === 'K' || band === '1' || band === '2-3') ? RELAY_PASSAGES.early
+      : (band === '6-8' || band === '9-12') ? RELAY_PASSAGES.upper
+      : RELAY_PASSAGES.mid;
+    var text = bucket[Math.floor(Math.random() * bucket.length)];
+    if (difficultyKey === 'challenge') {
+      var second = bucket[(bucket.indexOf(text) + 1) % bucket.length];
+      text = text + ' ' + second.split(' ').slice(0, 10).join(' ');
+    }
+    var iepWpm = st.iepGoal && Number(st.iepGoal.targetWpm);
+    var defaultGoal = difficultyKey === 'challenge' ? 46 : difficultyKey === 'standard' ? 32 : 20;
+    var goalWpm = (isFinite(iepWpm) && iepWpm >= 10 && iepWpm <= 100) ? Math.round(iepWpm) : defaultGoal;
+    return { text: text, goalWpm: goalWpm };
+  }
+
+  function typingPracticeCreateRelayState(now, difficultyKey, passageText, goalWpm) {
+    var cleanText = String(passageText || RELAY_PASSAGES.mid[0]).replace(/\s+/g, ' ').trim();
+    var targetWpm = Math.max(12, Math.min(100, Math.round(Number(goalWpm) || 24)));
+    return {
+      isRailRunner: false,
+      isSkyDrift: false,
+      isTurboRelay: true,
+      stack: [], botStack: [], botTyped: '', botCleared: 0, botLastRiseAt: now, botNextKeyAt: 0, botClearedSinceSend: 0,
+      incomingFlashTo: 0, outgoingFlashTo: 0, pickerOpen: false, pickerOptions: [], pickerOpenedAt: 0,
+      passage: cleanText,
+      typedCount: 0,
+      typed: '',
+      goalWpm: targetWpm,
+      steadyBotWpm: Math.max(10, Math.round(targetWpm * 0.85)),
+      goalBotWpm: targetWpm,
+      steadyBotPct: 0,
+      goalBotPct: 0,
+      trackPhase: 0,
+      draftBoost: false,
+      cleared: 0,
+      totalHits: 0,
+      errors: 0,
+      combo: 0,
+      bestCombo: 0,
+      place: 1,
+      startedAt: now,
+      lastRiseAt: now,
+      lastTickAt: now,
+      pauseUntil: 0,
+      paused: false, pausedAt: 0, pausedMs: 0, autoPaused: false,
+      ended: false, endedAt: 0, outcome: null,
+      feedback: null,
+      lastWasWrong: false,
+      assistedInput: false,
+      inputMethods: { keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0 },
+      inputGraphemes: { keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0 }
+    };
+  }
+
+  function typingPracticeAdvanceRelayTick(current, now) {
+    if (!current || !current.isTurboRelay || current.ended || current.paused) return current;
+    var dtMs = Math.max(0, Math.min(250, now - (Number(current.lastTickAt) || now)));
+    if (dtMs < 15) return current;
+    var len = Math.max(1, String(current.passage || '').length);
+    var activeSec = Math.max(0, (now - (Number(current.startedAt) || now)) / 1000);
+    var steadyChars = (Number(current.steadyBotWpm) || 18) * 5 * (activeSec / 60);
+    var goalChars = (Number(current.goalBotWpm) || 24) * 5 * (activeSec / 60);
+    var steadyPct = Math.min(100, (steadyChars / len) * 100);
+    var goalPct = Math.min(100, (goalChars / len) * 100);
+    var playerPct = Math.min(100, ((Number(current.typedCount) || 0) / len) * 100);
+    var ahead = (steadyPct > playerPct ? 1 : 0) + (goalPct > playerPct ? 1 : 0);
+    var trackPhase = ((Number(current.trackPhase) || 0) + (dtMs / 1000) * 0.75) % 1;
+    return Object.assign({}, current, {
+      steadyBotPct: Math.round(steadyPct * 10) / 10,
+      goalBotPct: Math.round(goalPct * 10) / 10,
+      place: 1 + ahead,
+      trackPhase: trackPhase,
+      lastTickAt: now
+    });
+  }
+
+  function typingPracticeApplyRelayInput(current, rawText, now) {
+    if (!current || !current.isTurboRelay || current.ended || current.paused) {
+      return { state: current, steps: [], wordCleared: false, finished: false };
+    }
+    var chars = typingPracticeGraphemes(rawText || '');
+    if (!chars.length) return { state: current, steps: [], wordCleared: false, finished: false };
+
+    var passage = String(current.passage || '');
+    var typedCount = Math.max(0, Number(current.typedCount) || 0);
+    var totalHits = Number(current.totalHits) || 0;
+    var errors = Number(current.errors) || 0;
+    var combo = Number(current.combo) || 0;
+    var bestCombo = Number(current.bestCombo) || 0;
+    var cleared = Number(current.cleared) || 0;
+    var feedback = null;
+    var steps = [];
+    var wordCleared = false;
+    var finished = false;
+
+    for (var i = 0; i < chars.length; i++) {
+      if (typedCount >= passage.length) break;
+      var ch = chars[i];
+      var expected = passage.charAt(typedCount);
+      if (ch === expected) {
+        typedCount += 1;
+        totalHits += 1;
+        combo += 1;
+        if (combo > bestCombo) bestCombo = combo;
+        if (expected === ' ' || typedCount >= passage.length) {
+          cleared += 1;
+          wordCleared = true;
+        }
+        steps.push({ correct: true, char: ch });
+        if (typedCount >= passage.length) {
+          finished = true;
+          break;
+        }
+      } else {
+        errors += 1;
+        combo = 0;
+        feedback = {
+          expected: expected,
+          actual: ch,
+          message: expected === ' '
+            ? 'Tap the Spacebar (␣) to glide to the next word.'
+            : ('Next key is "' + expected + '" — keep a smooth cadence.')
+        };
+        steps.push({ correct: false, char: ch, expected: expected });
+        break;
+      }
+    }
+
+    var liveAcc = totalHits + errors > 0 ? Math.round((totalHits / (totalHits + errors)) * 100) : 100;
+    var draftBoost = liveAcc >= 94 && combo >= 8;
+    var playerPct = Math.min(100, (typedCount / Math.max(1, passage.length)) * 100);
+    var steadyPct = Number(current.steadyBotPct) || 0;
+    var goalPct = Number(current.goalBotPct) || 0;
+    var place = finished
+      ? (1 + (steadyPct >= 100 ? 1 : 0) + (goalPct >= 100 ? 1 : 0))
+      : (1 + (steadyPct > playerPct ? 1 : 0) + (goalPct > playerPct ? 1 : 0));
+
+    return {
+      state: Object.assign({}, current, {
+        typedCount: typedCount,
+        typed: passage.slice(0, typedCount),
+        totalHits: totalHits,
+        errors: errors,
+        combo: combo,
+        bestCombo: bestCombo,
+        cleared: cleared,
+        draftBoost: draftBoost,
+        place: place,
+        feedback: feedback,
+        lastWasWrong: steps.length ? !steps[steps.length - 1].correct : !!current.lastWasWrong,
+        ended: finished,
+        endedAt: finished ? now : 0,
+        outcome: finished ? 'relay-complete' : null
+      }),
+      steps: steps,
+      wordCleared: wordCleared,
+      finished: finished
+    };
+  }
+
+  function typingPracticeBuildRelayResult(finalState, battlePrefs) {
+    finalState = finalState || {};
+    battlePrefs = battlePrefs || {};
+    var base = typingPracticeBuildBattleResult(finalState, battlePrefs);
+    var totalHits = Math.max(0, Number(finalState.totalHits) || 0);
+    var errors = Math.max(0, Number(finalState.errors) || 0);
+    var activeSec = Math.max(1, base.durationSec || 1);
+    var wpm = Math.round((totalHits / 5) / (activeSec / 60));
+    var accuracy = totalHits + errors > 0 ? Math.round((totalHits / (totalHits + errors)) * 100) : 100;
+    return Object.assign({}, base, {
+      mode: 'turbo-relay',
+      outcome: 'relay-complete',
+      wpm: wpm,
+      accuracy: accuracy,
+      place: Math.max(1, Math.min(3, Number(finalState.place) || 1)),
+      goalWpm: Math.max(12, Number(finalState.goalWpm) || 24)
+    });
   }
 
   // ──────────────────────────────────────────────────────────
@@ -2065,9 +3074,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     {
       id: 'dyslexia',
       label: '🧠 Dyslexia-friendly',
-      hint: 'OpenDyslexic font, high contrast, audio, error-tolerant',
+      hint: 'Lexend font, high contrast, audio, error-tolerant',
       apply: {
         dyslexiaFont: true,
+        readableFont: 'lexend',
         highContrast: true,
         audioCues: true,
         errorTolerant: true,
@@ -2080,9 +3090,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     {
       id: 'low-vision',
       label: '👓 Low vision',
-      hint: 'Large keys, high contrast, audio cues',
+      hint: 'Atkinson Hyperlegible font, large keys, high contrast, audio cues',
       apply: {
-        dyslexiaFont: false,
+        dyslexiaFont: true,
+        readableFont: 'atkinson',
         highContrast: true,
         audioCues: true,
         largeKeys: true,
@@ -2120,6 +3131,25 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         predictiveAssist: false,
         paceTargetWpm: 20,
         restBreakMinutes: 10
+      }
+    },
+    {
+      id: 'screen-reader',
+      label: '🔊 Eyes-free / Screen-reader',
+      hint: 'ChromeVox/NVDA ARIA-only next-key + word-boundary speech, high contrast (no dual-voice TTS overlap)',
+      apply: {
+        dyslexiaFont: false,
+        highContrast: true,
+        audioCues: true,
+        largeKeys: false,
+        showKeyboard: false,
+        showHandGuide: false,
+        readAheadSpeech: false,
+        eyesFreeSpeech: true,
+        errorTolerant: false,
+        predictiveAssist: false,
+        paceTargetWpm: null,
+        restBreakMinutes: null
       }
     }
   ];
@@ -2166,8 +3196,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       id: 'maine',
       label: 'Maine Pack',
       icon: '🦞',
-      accent: '#0ea5e9',
-      accentSoft: 'rgba(14,165,233,0.12)',
+      accent: '#38bdf8',
+      accentSoft: 'rgba(56,189,248,0.12)',
       description: 'Seven hand-written passages about Maine — lighthouses, lobstering, Mount Katahdin, the Penobscot River, Wabanaki history, blueberry barrens, Portland fog. One per grade band, K through high school.',
       author: 'AlloFlow editorial team, Portland ME',
       passages: [
@@ -2205,8 +3235,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       id: 'self-advocacy',
       label: 'Self-Advocacy Phrases',
       icon: '🗣️',
-      accent: '#14b8a6',
-      accentSoft: 'rgba(20,184,166,0.12)',
+      accent: '#2dd4bf',
+      accentSoft: 'rgba(45,212,191,0.12)',
       description: 'Seven sentences a student with a disability might actually need to say to a teacher, peer, or clinician — typing practice and language rehearsal at once. Covers needing help, asking for breaks, audio learning, fidget tools, IEP testing accommodations, sensory recess needs, and medical lighting accommodations. K through high school.',
       author: 'AlloFlow editorial team — designed with school-psych guidance for IEP/504 self-advocacy',
       passages: [
@@ -2283,8 +3313,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       id: 'growth-mindset',
       label: 'Growth Mindset & "Yet"',
       icon: '🌱',
-      accent: '#22c55e',
-      accentSoft: 'rgba(34,197,94,0.14)',
+      accent: '#4ade80',
+      accentSoft: 'rgba(74,222,128,0.14)',
       description: 'Seven passages on effort, struggle, and the small word YET. Built on Carol Dweck\'s growth-mindset research and current brain-plasticity science. Pairs with Mind & Body Calming (regulate) and Self-Advocacy (speak up) to form a complete SEL arc — regulate, reframe, advocate. K through high school.',
       author: 'AlloFlow editorial team — aligned with EL Education Habits of Heart and Mind',
       passages: [
@@ -2315,6 +3345,169 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         {
           gradeLevel: '9-12', topic: 'frustration is the sound of learning', difficulty: 'on-level', language: 'en',
           text: 'My brain is still forming. Current neuroscience research shows it keeps changing well into my twenties, and continues changing in smaller ways for the rest of my life. When I struggle with something hard and stick with it anyway, I am literally helping it grow new connections. The frustration I feel right now is not a sign that I am failing at this. It is part of how learning actually happens inside a brain. I get to choose to stay with it a little longer.'
+        }
+      ]
+    },
+    {
+      id: 'everyday-life',
+      label: 'Everyday Life & Work',
+      icon: '💼',
+      accent: '#fbbf24',
+      accentSoft: 'rgba(251,191,36,0.14)',
+      description: 'Seven practical passages for real-world keyboarding — polite messages, schedules, notes, forms, and workplace communication from kindergarten through high school transition.',
+      author: 'AlloFlow editorial team — functional keyboarding & transition skills',
+      passages: [
+        {
+          gradeLevel: 'K', topic: 'my school day', difficulty: 'on-level', language: 'en',
+          text: 'I pack my bag for school. I put in my book and my lunch. I am ready to learn today.'
+        },
+        {
+          gradeLevel: '1', topic: 'thank you note', difficulty: 'on-level', language: 'en',
+          text: 'Dear Coach Sam, thank you for helping me after class today. I had fun learning the new game.'
+        },
+        {
+          gradeLevel: '2-3', topic: 'library book note', difficulty: 'on-level', language: 'en',
+          text: 'Hello Ms. Rivera, I finished my library book about sea turtles. May I check out the next book in the series on Friday morning?'
+        },
+        {
+          gradeLevel: '4-5', topic: 'science lab checklist', difficulty: 'on-level', language: 'en',
+          text: 'Step 1: Measure 50 mL of warm water into the clear cup. Step 2: Add one spoon of salt and stir slowly for 20 seconds. Step 3: Write down what you notice in your notebook.'
+        },
+        {
+          gradeLevel: '6-8', topic: 'asking about homework', difficulty: 'on-level', language: 'en',
+          text: 'Hello Mr. Chen, I missed third period today because of a dentist appointment. Could you please let me know which math problems we should finish before Thursday? Thank you for your time.'
+        },
+        {
+          gradeLevel: '9-12', topic: 'volunteer application', difficulty: 'on-level', language: 'en',
+          text: 'Dear Community Library Coordinator, I am a tenth-grade student interested in volunteering after school on Tuesdays and Thursdays from 3:30 to 5:00 PM. I enjoy organizing shelves, helping younger readers find books, and keeping study spaces welcoming.'
+        },
+        {
+          gradeLevel: '9-12', topic: 'workplace schedule update', difficulty: 'on-level', language: 'en',
+          text: 'Good morning Jordan, I checked the weekend schedule and confirmed that I can cover the Saturday shift from 9:00 AM to 1:00 PM. Please let me know if any closing checklist items changed this week so I can prepare ahead of time.'
+        }
+      ]
+    },
+    {
+      id: 'bilingual-es',
+      label: 'Español Cotidiano',
+      icon: '🌎',
+      accent: '#f472b6',
+      accentSoft: 'rgba(244,114,182,0.14)',
+      description: 'Five hand-written Spanish passages from early elementary through high school for bilingual homes, dual-language classrooms, and offline Spanish keyboarding practice.',
+      author: 'AlloFlow editorial team — offline multilingual keyboarding',
+      passages: [
+        {
+          gradeLevel: '1', topic: 'el sol y el parque', difficulty: 'on-level', language: 'es',
+          text: 'Hoy hace buen sol en el parque. Los niños caminan con calma y miran los árboles verdes.'
+        },
+        {
+          gradeLevel: '2-3', topic: 'la biblioteca del barrio', difficulty: 'on-level', language: 'es',
+          text: 'Cada martes visitamos la biblioteca del barrio. Me gusta leer cuentos sobre animales, estrellas y barcos grandes.'
+        },
+        {
+          gradeLevel: '4-5', topic: 'el ciclo del agua', difficulty: 'on-level', language: 'es',
+          text: 'El agua del mar sube al cielo cuando el sol la calienta. Luego forma nubes grises y cae otra vez sobre la tierra como lluvia fresca.'
+        },
+        {
+          gradeLevel: '6-8', topic: 'aprender a mi ritmo', difficulty: 'on-level', language: 'es',
+          text: 'Escribir en el teclado toma práctica constante. Cuando cometo un error, respiro despacio, miro la tecla correcta y sigo adelante sin prisa.'
+        },
+        {
+          gradeLevel: '9-12', topic: 'comunicación clara', difficulty: 'on-level', language: 'es',
+          text: 'Una buena comunicación en la escuela y en el trabajo empieza por escuchar con atención y expresar nuestras necesidades con respeto y claridad.'
+        }
+      ]
+    },
+    {
+      id: 'bilingual-fr',
+      label: 'Français Quotidien',
+      icon: '🥐',
+      accent: '#60a5fa',
+      accentSoft: 'rgba(96,165,250,0.14)',
+      description: 'Five hand-written French passages (grades 1 through 12) for French immersion, AZERTY keyboarding, and bilingual homes — works completely offline.',
+      author: 'AlloFlow editorial team — offline French keyboarding',
+      passages: [
+        {
+          gradeLevel: '1', topic: 'le jardin du matin', difficulty: 'on-level', language: 'fr',
+          text: 'Le soleil brille sur le petit jardin. Un oiseau bleu chante près de la fenêtre ouverte.'
+        },
+        {
+          gradeLevel: '2-3', topic: 'à la bibliothèque', difficulty: 'on-level', language: 'fr',
+          text: 'Chaque mercredi matin, nous choisissons deux livres à la bibliothèque du quartier. J\'aime les histoires de mer et de forêts.'
+        },
+        {
+          gradeLevel: '4-5', topic: 'le cycle de l\'eau', difficulty: 'on-level', language: 'fr',
+          text: 'L\'eau des océans s\'évapore sous la chaleur du soleil. Elle forme des nuages légers dans le ciel avant de retomber en pluie douce sur les collines.'
+        },
+        {
+          gradeLevel: '6-8', topic: 'progresser à son rythme', difficulty: 'on-level', language: 'fr',
+          text: 'Apprendre à taper sans regarder le clavier demande de la patience. Quand une touche résiste, on ralentit un peu, on respire calmement et on recommence.'
+        },
+        {
+          gradeLevel: '9-12', topic: 'l\'accessibilité numérique', difficulty: 'on-level', language: 'fr',
+          text: 'Concevoir un outil numérique accessible signifie penser d\'abord à la clarté, au contraste et au contrôle au clavier. Ces choix aident chaque élève à travailler avec autonomie.'
+        }
+      ]
+    },
+    {
+      id: 'bilingual-de',
+      label: 'Deutsch im Alltag',
+      icon: '🌲',
+      accent: '#34d399',
+      accentSoft: 'rgba(52,211,153,0.14)',
+      description: 'Five hand-written German passages (grades 1 through 12) for German learners and QWERTZ keyboarding — works completely offline without AI.',
+      author: 'AlloFlow editorial team — offline German keyboarding',
+      passages: [
+        {
+          gradeLevel: '1', topic: 'im grünen Park', difficulty: 'on-level', language: 'de',
+          text: 'Heute scheint die warme Sonne im Park. Zwei kleine Hunde laufen fröhlich über das Gras.'
+        },
+        {
+          gradeLevel: '2-3', topic: 'der Weg zur Schule', difficulty: 'on-level', language: 'de',
+          text: 'Jeden Morgen gehe ich mit meiner Freundin zur Schule. Wir zählen die roten Fahrräder und grüßen den Bäcker an der Ecke.'
+        },
+        {
+          gradeLevel: '4-5', topic: 'Wetter und Wolken', difficulty: 'on-level', language: 'de',
+          text: 'Wenn warme Luft nach oben steigt, kühlt sie langsam ab und bildet weiße Wolken. Am Nachmittag bringt der Wind oft einen kurzen Regenschauer über die Stadt.'
+        },
+        {
+          gradeLevel: '6-8', topic: 'ruhig und sicher tippen', difficulty: 'on-level', language: 'de',
+          text: 'Schnelles Tippen entsteht zuerst durch ruhige Genauigkeit. Wer seine Finger regelmäßig auf der Grundreihe ausruht, findet bald jede Taste ganz ohne Hektik.'
+        },
+        {
+          gradeLevel: '9-12', topic: 'klare Kommunikation', difficulty: 'on-level', language: 'de',
+          text: 'In der Schule und im Beruf hilft eine klare schriftliche Nachricht allen Beteiligten. Kurze Sätze, eindeutige Termine und höfliche Fragen sparen Zeit und vermeiden Missverständnisse.'
+        }
+      ]
+    },
+    {
+      id: 'school-email-writing',
+      label: 'School Email & Everyday Forms',
+      icon: '✉️',
+      accent: '#38bdf8',
+      accentSoft: 'rgba(56,189,248,0.14)',
+      description: 'Five practical school, email, and real-world communication passages (grades 4 through 12) for digital citizenship and transition readiness — works offline without AI.',
+      author: 'AlloFlow editorial team — digital literacy & transition writing',
+      passages: [
+        {
+          gradeLevel: '4-5', topic: 'emailing a teacher about a question', difficulty: 'on-level', language: 'en',
+          text: 'Hello Ms. Patel, I have a question about number four on our science reading sheet. Could you please check it with me during homeroom tomorrow? Thank you, Sam.'
+        },
+        {
+          gradeLevel: '6-8', topic: 'requesting extra time on a quiz', difficulty: 'on-level', language: 'en',
+          text: 'Dear Mr. Rivera, I am writing to confirm my extra time accommodation for Friday\'s history quiz. Should I start in room 204 or stay in class first? Thank you for your help.'
+        },
+        {
+          gradeLevel: '6-8', topic: 'group project check-in', difficulty: 'on-level', language: 'en',
+          text: 'Hi team, I finished the two slides on ocean currents and added our chart. Please check the dates on slide three before we practice our presentation on Thursday afternoon.'
+        },
+        {
+          gradeLevel: '9-12', topic: 'missed class follow-up', difficulty: 'on-level', language: 'en',
+          text: 'Dear Dr. Lin, I missed third-period biology today due to a medical appointment. I copied the lab notes from our class folder and can make up the quiz during Thursday study hall.'
+        },
+        {
+          gradeLevel: '9-12', topic: 'library volunteer inquiry', difficulty: 'on-level', language: 'en',
+          text: 'Hello Volunteer Coordinator, I am a tenth-grade student interested in helping shelve books on Tuesday afternoons from 3:30 to 5:00 PM. Please let me know what form to submit next.'
         }
       ]
     }
@@ -2516,7 +3709,197 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       locked: false,
       isPlacement: true,
       hiddenFromLibrary: true
+    },
+    'timed-test': {
+      id: 'timed-test',
+      name: 'Timed Typing Test',
+      icon: '⏱️',
+      tier: null,
+      description: 'Standard 1-, 3-, or 5-minute connected-prose typing check. Type steadily until the timer finishes; pause any time.',
+      samples: null,
+      locked: false,
+      isTimedTest: true,
+      hiddenFromLibrary: true
+    },
+    'numpad': {
+      id: 'numpad',
+      name: '10-Key Number Pad',
+      icon: '🔢',
+      tier: null,
+      description: 'Right-hand 10-key numeric entry (4-5-6 home row with bump on 5). Great for math, CTE, budgets, dates, and forms.',
+      isNumpad: true,
+      cteTrack: true,
+      locked: false,
+      samples: [
+        '456 546 654 455 655 456 546 654',
+        '147 258 369 456 789 123 0.50 4.25',
+        '12.50 48.75 104.20 39.95 250.00 8.40',
+        '2026-09-14 2026-10-28 2026-11-03 2026-12-19',
+        '14 + 28 = 42  95 - 37 = 58  12 * 6 = 72',
+        '97204 97211 97214 97227 503-555-0148 45.80'
+      ]
+    },
+    'code-syntax': {
+      id: 'code-syntax',
+      name: 'Code & Syntax Fluency',
+      icon: '💻',
+      tier: null,
+      description: 'Real Python, HTML, and JavaScript lines for grades 6–12 CTE & CS classes. Press Enter at ↵ for real multi-line code.',
+      cteTrack: true,
+      multiLine: true,
+      locked: false,
+      samples: [
+        'def greet(name):\nreturn f"Hello, {name}!"',
+        'const total = scores.filter((n) => n >= 90).length;\nconsole.log(total);',
+        '<section class="card" aria-label="Study notes">\nReady\n</section>',
+        'for item in sorted(words):\nprint(item.upper())',
+        'if (count !== 0 && ready === true) {\nsave(data[0]);\n}',
+        'const ratio = Math.round((done / total) * 100);'
+      ]
+    },
+    'email-multiline': {
+      id: 'email-multiline',
+      name: 'Email & Multi-Line Paragraphs',
+      icon: '📧',
+      tier: null,
+      description: 'Real-world school emails and notes with Enter (↵) line breaks. Builds everyday writing and transition habits.',
+      cteTrack: true,
+      multiLine: true,
+      locked: false,
+      samples: [
+        'Hello Ms. Patel,\nI have a question about question four on our science sheet.\nThank you,\nSam',
+        'Dear Mr. Rivera,\nI would like to confirm my extra time for Friday\'s quiz.\nBest,\nAlex',
+        'Hi team,\nI added our chart to slide three.\nLet us review it before class tomorrow.\nThanks!',
+        'Dear Dr. Lin,\nI copied the lab notes from our class folder.\nCan I make up the check on Thursday?\nThank you,'
+      ]
+    },
+    'picture-words': {
+      id: 'picture-words',
+      name: 'Picture Words (K–2)',
+      icon: '🐣',
+      tier: null,
+      description: 'Early-learner picture cards with large letter tiles (cat, sun, bus, apple). Great for K–2, ELL, and emerging readers.',
+      isPictureWords: true,
+      locked: false,
+      samples: [
+        'cat dog sun bus hat bee',
+        'fish tree star frog duck book',
+        'home car apple moon cake bike',
+        'rain kite owl fox turtle rainbow'
+      ]
+    },
+    'state-test-writing': {
+      id: 'state-test-writing',
+      name: 'State Test Writing (OSAS / SBAC)',
+      icon: '📝',
+      tier: null,
+      description: 'Multi-paragraph Claim–Evidence–Reasoning constructed-response stamina practice with Enter (↵) breaks, quotes, and citations (CCSS W.3.6–W.6.6).',
+      cteTrack: true,
+      multiLine: true,
+      locked: false,
+      samples: [
+        'Claim: Urban trees cool neighborhood streets during summer heat.\nEvidence: In Source 2, shaded sidewalks measured 12 degrees cooler than open asphalt.\nReasoning: Because tree canopies block direct sunlight, planting street trees protects students walking to school.',
+        'Claim: School libraries strengthen reading growth across every grade.\nEvidence: According to the passage, "students who choose two books each week read 40 percent more minutes."\nReasoning: Choice builds motivation, and steady daily reading improves both vocabulary and comprehension.',
+        'Claim: Renewable solar microgrids keep community centers open during storms.\nEvidence: Table 1 shows that battery storage supplied 18 hours of backup power after the winter outage.\nReasoning: Storing clean energy locally reduces disruption for families who rely on clinics and shelters.',
+        'Claim: Clear keyboarding habits help writers share stronger ideas on state assessments.\nEvidence: When students do not have to hunt for punctuation or Enter keys, they spend more time revising evidence.\nReasoning: Automatic typing frees working memory for organization, vocabulary, and complete explanations.'
+      ]
+    },
+    'es-accents': {
+      id: 'es-accents',
+      name: 'Spanish Accents (DLI Chromebook)',
+      icon: '🌎',
+      tier: null,
+      description: 'Dual-Language Immersion Spanish practice (á, é, í, ó, ú, ñ, ü, ¿, ¡) on standard US Chromebooks with live US-INTL dead-key coaching and clickable accent helpers.',
+      cteTrack: true,
+      isSpanishAccents: true,
+      locked: false,
+      samples: [
+        '¡Hola! ¿Cómo estás hoy? Mi niño estudia español y música en la escuela.',
+        'La mañana está fría pero el árbol del jardín tiene pájaros rápidos.',
+        '¿Qué canción cantará Sofía el sábado? También leerá una página de biología.',
+        'El pingüino vive cerca del océano; cada niño aprendió una lección útil hoy.'
+      ]
     }
+  };
+
+  var SPANISH_US_INTL_COMBOS = {
+    'á': "' then a",
+    'é': "' then e",
+    'í': "' then i",
+    'ó': "' then o",
+    'ú': "' then u",
+    'ñ': '~ then n',
+    'ü': '" then u',
+    '¿': 'AltGr + ?',
+    '¡': 'AltGr + 1',
+    'Á': "' then Shift+A",
+    'É': "' then Shift+E",
+    'Í': "' then Shift+I",
+    'Ó': "' then Shift+O",
+    'Ú': "' then Shift+U",
+    'Ñ': '~ then Shift+N',
+    'Ü': '" then Shift+U'
+  };
+
+  var FRENCH_US_INTL_COMBOS = {
+    'é': "' then e",
+    'è': '` then e',
+    'ê': '^ then e',
+    'ë': '" then e',
+    'à': '` then a',
+    'â': '^ then a',
+    'ç': "' then c (or AltGr + ,)",
+    'ô': '^ then o',
+    'ù': '` then u',
+    'û': '^ then u',
+    'ï': '" then i',
+    'œ': 'AltGr + k (or tap œ)',
+    'É': "' then Shift+E",
+    'È': '` then Shift+E',
+    'Ê': '^ then Shift+E',
+    'Ë': '" then Shift+E',
+    'À': '` then Shift+A',
+    'Â': '^ then Shift+A',
+    'Ç': "' then Shift+C",
+    'Ô': '^ then Shift+O',
+    'Ù': '` then Shift+U',
+    'Û': '^ then Shift+U',
+    'Ï': '" then Shift+I',
+    'Œ': 'AltGr + Shift+K (or tap Œ)'
+  };
+
+  var GERMAN_US_INTL_COMBOS = {
+    'ä': '" then a',
+    'ö': '" then o',
+    'ü': '" then u',
+    'ß': 'AltGr + s',
+    'Ä': '" then Shift+A',
+    'Ö': '" then Shift+O',
+    'Ü': '" then Shift+U'
+  };
+
+  var WORLD_US_INTL_COMBOS = Object.assign({}, SPANISH_US_INTL_COMBOS, FRENCH_US_INTL_COMBOS, GERMAN_US_INTL_COMBOS);
+
+  function typingPracticeDetectAccentLang(text, drill, langTag) {
+    if (drill && (drill.isSpanishAccents || drill.id === 'es-accents')) return 'es';
+    var str = String(text || '');
+    var tag = String(langTag || '').toLowerCase();
+    if (/[äößÄÖ]/.test(str)) return 'de';
+    if (/[èêëàâçôùûïœÈÊËÀÂÇÔÙÛÏŒ]/.test(str)) return 'fr';
+    if (/[áíóúñ¿¡ÁÍÓÚÑ]/.test(str)) return 'es';
+    if (/[éüÉÜ]/.test(str)) {
+      if (tag.indexOf('fr') === 0) return 'fr';
+      if (tag.indexOf('de') === 0) return 'de';
+      return 'es';
+    }
+    return '';
+  }
+
+  var TYPING_PRACTICE_PICTURE_WORDS = {
+    cat: '🐱', dog: '🐶', sun: '☀️', bus: '🚌', hat: '🎩', bee: '🐝',
+    fish: '🐟', tree: '🌳', star: '⭐', frog: '🐸', duck: '🦆', book: '📖',
+    home: '🏠', car: '🚗', apple: '🍎', moon: '🌙', cake: '🧁', bike: '🚲',
+    rain: '🌧️', kite: '🎈', owl: '🦉', fox: '🦊', turtle: '🐢', rainbow: '🌈'
   };
 
   // Tier progression ordering for the skill tree and mastery-advance logic.
@@ -2785,6 +4168,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   // Shift. Returns { k, f, label, code, ch, shift, altGr, dead, move,
   // stickyAdvised } or null when the layout cannot type it.
   function findKeyMeta(char, layoutId, opts) {
+    if (char === '\n') {
+      return { k: 'Enter', f: 'RP', label: 'Enter ↵', code: 'Enter', ch: '\n', shift: null, altGr: false, dead: false, move: 0, stickyAdvised: false };
+    }
     var g = typingPracticeKeyGuide(char, layoutId, opts);
     if (!g) return null;
     return { k: g.k, f: g.f, label: g.code === 'Space' ? 'space' : undefined, code: g.code, ch: g.ch, shift: g.shift, altGr: g.altGr, dead: g.dead, move: g.move, stickyAdvised: g.stickyAdvised };
@@ -2926,16 +4312,87 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     return 'standard';   // 'medium', null and unknown values all mean standard
   }
 
-  // Real words that use only the allowed lowercase letters. Cached per set.
+  // Native-language everyday word banks for non-English keyboard layouts & bilingual learners.
+  // typingPracticeWordsFor() strictly filters to words whose characters are all in letterSet,
+  // preserving the key-set invariant across every lesson, layout, and one-hand track.
+  var TYPING_PRACTICE_WORDS_BY_LANG = {
+    fr: (
+      'la le les de des du un une et en au aux ou mais donc car ne pas plus dans sur sous avec sans pour par vers chez ' +
+      'je tu il elle on nous vous ils elles mon ton son ma ta sa mes tes ses ce cet cette ces qui que quoi dont ' +
+      'suis es est sommes sont ai as a avons avez ont fais fait vont dit lire dire voir venir aller venir prendre mettre ' +
+      'salle table chaise classe sac livre cahier stylo crayon feuille carte lampe porte mur sol cour jeu ami amie ' +
+      'maman papa famille maison jardin fleur arbre vent pluie soleil lune mer lac eau feu terre ciel nuage matin soir nuit ' +
+      'jour mois an temps heure minute semaine lundi mardi mercredi jeudi vendredi samedi dimanche ' +
+      'pain lait fruit pomme poire banane orange repas eau soupe fromage sucre sel repas cuisine salon chambre ' +
+      'chat chien oiseau poisson cheval lapin renard loup ours abeille papillon tortue grenouille ' +
+      'rouge bleu vert jaune noir blanc gris rose brun grand petit long court haut bas bon beau doux clair calme fort lent vite ' +
+      'tout bien mal ici loin haut bas avant apres pendant toujours jamais souvent parfois encore deja aussi tres trop peu ' +
+      'ecole eleve classe lecon cahier texte phrase lettre mot son nom date note page ligne titre travail devoir projet ' +
+      'ville rue pont gare train bus velo voiture route chemin parc place marche magasin poste banque ' +
+      'main doigt bras pied tete nez bouche oeil oreille coeur voix rire sourire marcher courir sauter jouer chanter dessiner ' +
+      'ecrire taper clavier touche ecran souris bureau fenetre chaise cahier dossier fichier image photo musique film ' +
+      'été école café déjà père mère frère sœur élève fenêtre tête forêt où là ça français garçon leçon vélo zéro ' +
+      'idées météo musée cinéma théâtre rivière lumière matière première derrière fenêtre poème problème système ' +
+      'après près très fête être forêt hôtel côté bientôt garçon leçon façon reçu aperçu façade'
+    ).split(' '),
+    de: (
+      'der die das ein eine und oder aber denn weil wenn als wie was wer wo wann warum nicht kein kein mal nur noch schon ' +
+      'ich du er sie es wir ihr sie mein dein sein unser euer mit von zu bei nach aus vor unter neben zwischen durch gegen ' +
+      'bin bist ist sind seid war hat habe haben kann muss will soll darf mag geht gehen kommen sehen lesen schreiben lernen ' +
+      'schule klasse tisch stuhl buch heft stift blatt karte tafel lampe fenster wand boden hof pause spiel freund freundin ' +
+      'mama papa eltern kind kinder familie haus zimmer garten blume baum wald berg fluss see meer wasser feuer erde luft ' +
+      'sonne mond stern himmel wolke regen schnee wind tag morgen mittag abend nacht zeit stunde minute woche monat jahr ' +
+      'montag dienstag mittwoch donnerstag freitag samstag sonntag heute gestern morgen immer oft manchmal selten nie ' +
+      'brot milch obst apfel birne banane suppe kuchen wasser saft tee salz zucker teller tasse löffel gabel messer ' +
+      'hund katze vogel fisch pferd hase fuchs wolf bär biene ente maus kuh schaf schwein ' +
+      'rot blau grün gelb schwarz weiß grau braun rosa groß klein lang kurz hoch tief gut schön lieb ruhig stark schnell ' +
+      'stadt straße weg platz park brücke bahn zug bus rad auto laden markt post bank schule kino ' +
+      'hand finger arm bein fuß kopf nase mund auge ohr herz stimme lachen gehen laufen springen spielen singen malen ' +
+      'tippen taste bild text wort satz brief seite zeile name datum plan arbeit aufgabe projekt musik film foto ' +
+      'öl für tür küche bücher schüler mädchen bäcker straße groß weiß fuß spaß schön hören können möchten müssen ' +
+      'über üben früh grün fünf zwölf köpfe vögel dörfer wörter länder hände bäume träume räume häuser mäuse ' +
+      'spät käse nähe fähre zähne pläne gärten äpfel wärme stärke größe süß heiß fleißig draußen schließen'
+    ).split(' '),
+    es: (
+      'el la los las un una unos unas y o pero porque cuando donde como que quien cual con sin para por sobre bajo entre ' +
+      'yo tu el ella nosotros ustedes ellos ellas mi tu su mis tus sus este esta estos estas ese esa eso aqui alli alla ' +
+      'soy eres es somos son estoy estas esta tengo tienes tiene hago haces hace voy vas va ver leer decir venir salir dar ' +
+      'sala mesa silla clase libro cuaderno lapiz papel mapa carta puerta pared piso patio juego amigo amiga grupo ' +
+      'mama papa familia casa cuarto cocina jardin flor arbol bosque monte rio lago mar agua fuego tierra aire cielo nube ' +
+      'sol luna estrella lluvia viento nieve dia manana tarde noche hora minuto semana mes ano hoy ayer siempre nunca ' +
+      'lunes martes miercoles jueves viernes sabado domingo pronto luego antes despues cerca lejos dentro fuera ' +
+      'pan leche fruta manzana pera naranja sopa queso arroz huevo sal miel plato vaso taza cuchara tenedor ' +
+      'perro gato pajaro pez caballo conejo zorro lobo oso abeja pato raton vaca oveja tortuga rana ' +
+      'rojo azul verde amarillo negro blanco gris cafe rosa grande chico largo corto alto bajo bueno lindo suave claro fuerte ' +
+      'ciudad calle camino puente tren bus bici carro plaza parque tienda mercado correo banco escuela biblioteca ' +
+      'mano dedo brazo pierna pie cabeza nariz boca ojo oreja voz reir caminar correr saltar jugar cantar dibujar ' +
+      'escribir teclear tecla texto palabra frase letra nombre fecha nota pagina linea tarea trabajo proyecto musica foto ' +
+      'calma ritmo pausa meta logro paso nivel prueba practica lectura estudio ciencia historia arte deporte salud vida'
+    ).split(' ')
+  };
+
+  function typingPracticeDrillLanguageFor(layoutId, explicitLang) {
+    var lang = typeof explicitLang === 'string' ? explicitLang.toLowerCase().trim() : '';
+    if (lang === 'en' || lang === 'fr' || lang === 'de' || lang === 'es') return lang;
+    if (layoutId === 'azerty-fr') return 'fr';
+    if (layoutId === 'qwertz-de') return 'de';
+    return 'en';
+  }
+
+  // Real words that use only the allowed lowercase letters. Cached per set + language.
   var typingPracticeWordCache = {};
-  function typingPracticeWordsFor(letterSet) {
-    var keyId = Object.keys(letterSet).sort().join('');
+  function typingPracticeWordsFor(letterSet, lang) {
+    var resolvedLang = (lang && TYPING_PRACTICE_WORDS_BY_LANG[lang]) ? lang : 'en';
+    var keyId = resolvedLang + '|' + Object.keys(letterSet).sort().join('');
     if (typingPracticeWordCache[keyId]) return typingPracticeWordCache[keyId];
+    var bank = resolvedLang === 'en' ? TYPING_PRACTICE_WORDS : TYPING_PRACTICE_WORDS_BY_LANG[resolvedLang];
     var out = [];
-    for (var i = 0; i < TYPING_PRACTICE_WORDS.length; i++) {
-      var w = TYPING_PRACTICE_WORDS[i], fits = true;
+    var seen = {};
+    for (var i = 0; i < bank.length; i++) {
+      var w = bank[i], fits = true;
+      if (!w || seen[w]) continue;
       for (var j = 0; j < w.length; j++) { if (!letterSet[w.charAt(j)]) { fits = false; break; } }
-      if (fits) out.push({ w: w, rank: i });
+      if (fits) { seen[w] = true; out.push({ w: w, rank: i }); }
     }
     typingPracticeWordCache[keyId] = out;
     return out;
@@ -2963,7 +4420,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     var lengthId = typingPracticeLengthId(opts.length);
     var spec = TYPING_PRACTICE_LENGTHS[lengthId];
     var mode = opts.mode || 'auto';
-    var rng = typingPracticeRng(String(opts.seed == null ? 0 : opts.seed) + '|' + allowedList.sort().join('') + '|' + focus.join('') + '|' + lengthId + '|' + mode);
+    var drillLang = typingPracticeDrillLanguageFor(opts.layoutId, opts.lang);
+    var rng = typingPracticeRng(String(opts.seed == null ? 0 : opts.seed) + '|' + allowedList.sort().join('') + '|' + focus.join('') + '|' + lengthId + '|' + mode + (drillLang !== 'en' ? '|' + drillLang : ''));
 
     var letters = {}, hasUpper = false, digits = [], focusDigits = [];
     allowedList.forEach(function(k) {
@@ -2987,8 +4445,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     // Two pools: words that use a focus key, and all fitting words. About 70%
     // of words come from the focus pool, so even a rare key (z, q) is
     // practised often instead of being drowned out by common words.
-    var candidates = typingPracticeWordsFor(letters);
-    var nWords = TYPING_PRACTICE_WORDS.length || 1;
+    var candidates = typingPracticeWordsFor(letters, drillLang);
+    var nWords = (drillLang !== 'en' && TYPING_PRACTICE_WORDS_BY_LANG[drillLang] ? TYPING_PRACTICE_WORDS_BY_LANG[drillLang].length : TYPING_PRACTICE_WORDS.length) || 1;
     var focusPool = [], focusWeights = [];
     var wordWeights = candidates.map(function(c) {
       var w = c.w;
@@ -3275,10 +4733,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   // Text for one step of a lesson. newKeyReps = the new keys alone (with home
   // anchors); bigrams = new keys paired with known keys; words = real words
   // that use a new key; sentence = a longer line with every allowed key.
-  function typingPracticeLessonStepText(lesson, step, seed, length) {
+  function typingPracticeLessonStepText(lesson, step, seed, length, lang) {
     if (!lesson) return '';
     var newLetters = lesson.newKeys.filter(function(k) { return k === ';' || typingPracticeIsLowerLetter(k); });
-    var base = { allowedKeys: lesson.allowedKeys, focusKeys: lesson.newKeys, anchorKeys: lesson.anchors, seed: String(seed) + '|' + lesson.id + '|' + step };
+    var base = { allowedKeys: lesson.allowedKeys, focusKeys: lesson.newKeys, anchorKeys: lesson.anchors, layoutId: lesson.layoutId, lang: lang, seed: String(seed) + '|' + lesson.id + '|' + step };
     if (step === 'newKeyReps') {
       if (newLetters.length) return typingPracticeGenerateLessonText(Object.assign({}, base, { mode: 'patterns', length: length || 'short', punctuation: false }));
       return typingPracticeGenerateLessonText(Object.assign({}, base, { length: length || 'short', punctuation: 'focus' }));
@@ -3290,7 +4748,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
   // One lesson run = its steps in order, joined into one practice line.
   // Sample length: short skips the bigram step; long uses a long sentence.
-  function typingPracticeLessonRunText(lesson, seed, lengthPref) {
+  function typingPracticeLessonRunText(lesson, seed, lengthPref, lang) {
     if (!lesson) return '';
     var lengthId = typingPracticeLengthId(lengthPref);
     var tokens = [];
@@ -3298,7 +4756,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     lesson.steps.filter(function(step) {
       return !(lengthId === 'short' && step === 'bigrams');
     }).forEach(function(step) {
-      typingPracticeLessonStepText(lesson, step, seed, step === 'sentence' ? lengthId : 'short').split(' ').forEach(function(tok) {
+      typingPracticeLessonStepText(lesson, step, seed, step === 'sentence' ? lengthId : 'short', lang).split(' ').forEach(function(tok) {
         // Where two steps meet, skip a word that repeats the one before it.
         if (tok && !(tokens.length && bare(tokens[tokens.length - 1]) === bare(tok))) tokens.push(tok);
       });
@@ -3306,14 +4764,16 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     return tokens.join(' ');
   }
 
-  // Saved lesson completions: { lessonId: { date, accuracy } } for known ids.
+  // Saved lesson completions: { lessonId: { date, accuracy, stars } } for known ids.
   function typingPracticeNormalizeLessonsDone(raw) {
     var out = {};
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
     Object.keys(raw).forEach(function(id) {
       if (!typingPracticeLessonById(id)) return;
       var rec = raw[id] && typeof raw[id] === 'object' ? raw[id] : {};
-      out[id] = { date: typeof rec.date === 'string' ? rec.date.slice(0, 40) : '', accuracy: Math.round(typingPracticeNum(rec.accuracy, 0, 100, 0)) };
+      var normalized = { date: typeof rec.date === 'string' ? rec.date.slice(0, 40) : '', accuracy: Math.round(typingPracticeNum(rec.accuracy, 0, 100, 0)) };
+      if (rec.stars !== undefined && rec.stars !== null) normalized.stars = Math.max(1, Math.min(5, Math.round(typingPracticeNum(rec.stars, 1, 5, 1))));
+      out[id] = normalized;
     });
     return out;
   }
@@ -3321,13 +4781,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   // Text for a tier's mastery drill: every key the tier ends with, weighted
   // toward the keys the tier introduces. Replaces the fixed sample pools.
   // layoutId / hand (optional): the same tier on another layout or one hand.
-  function typingPracticeTierText(tierId, seed, length, layoutId, hand) {
+  function typingPracticeTierText(tierId, seed, length, layoutId, hand, lang) {
     var lessons = typingPracticeLessonsForTier(tierId, layoutId, hand);
     if (!lessons.length) return '';
     var last = lessons[lessons.length - 1];
     var focus = [];
     lessons.forEach(function(l) { focus = focus.concat(l.newKeys); });
-    return typingPracticeGenerateLessonText({ allowedKeys: last.allowedKeys, focusKeys: focus.length > 12 ? [] : focus, anchorKeys: last.anchors, seed: String(seed) + '|' + tierId, length: length, punctuation: true });
+    return typingPracticeGenerateLessonText({ allowedKeys: last.allowedKeys, focusKeys: focus.length > 12 ? [] : focus, anchorKeys: last.anchors, layoutId: layoutId, lang: lang, seed: String(seed) + '|' + tierId, length: length, punctuation: true });
   }
 
   // Keys for one-handed practice: only the hand's own letters and marks.
@@ -3802,6 +5262,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       ewmaErrRate: typingPracticeNum(rec.ewmaErrRate, 0, 1, 0),
       lastSeen: typingPracticeNum(rec.lastSeen, 0, 1e15, 0)
     };
+    if (rec.ewmaMs !== undefined && rec.ewmaMs !== null) {
+      var ms = typingPracticeNum(rec.ewmaMs, 0, 10000, 0);
+      var ls = Math.floor(typingPracticeNum(rec.latencySamples, 0, 1e9, 0));
+      if (ms > 0 && ls > 0) { out.ewmaMs = Math.round(ms); out.latencySamples = ls; }
+    }
     if (withBox) {
       out.box = Math.floor(typingPracticeNum(rec.box, 0, 3, 0));
       out.nextReviewAt = typingPracticeNum(rec.nextReviewAt, 0, 1e15, 0);
@@ -3860,16 +5325,31 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     });
     var span = Math.min(chars.length, Math.max(Math.floor(Number(session.typedLength) || 0), maxIdx + 1));
     if (span <= 0) return stats;
-    var keyCounts = {}, bigramCounts = {};
+    var keyTimes = Array.isArray(session.keystrokeTimes) ? session.keystrokeTimes : null;
+    var acceptDelayOffset = Math.max(0, Number(session.motorAcceptDelayMs) || 0);
+    var keyCounts = {}, bigramCounts = {}, keyLatency = {}, bigramLatency = {};
     for (var i = 0; i < span; i++) {
       var ch = chars[i];
       if (!typingPracticeSafeStatKey(ch) || Array.from(ch).length !== 1) continue;
       var kc = keyCounts[ch] || (keyCounts[ch] = { a: 0, e: 0 });
       kc.a++; if (errIdx[i]) kc.e++;
+      var adjDt = 0;
+      if (keyTimes && i > 0 && typeof keyTimes[i] === 'number' && typeof keyTimes[i - 1] === 'number') {
+        var rawDt = keyTimes[i] - keyTimes[i - 1];
+        if (rawDt > 30 && rawDt <= 5000) {
+          adjDt = acceptDelayOffset > 0 ? Math.max(50, rawDt - acceptDelayOffset) : rawDt;
+          var kl = keyLatency[ch] || (keyLatency[ch] = { sum: 0, n: 0 });
+          kl.sum += adjDt; kl.n += 1;
+        }
+      }
       if (i > 0 && ch !== ' ' && chars[i - 1] !== ' ' && typingPracticeSafeStatKey(chars[i - 1]) && Array.from(chars[i - 1]).length === 1) {
         var bg = chars[i - 1] + ch;
         var bc = bigramCounts[bg] || (bigramCounts[bg] = { a: 0, e: 0 });
         bc.a++; if (errIdx[i]) bc.e++;
+        if (adjDt > 0) {
+          var bl = bigramLatency[bg] || (bigramLatency[bg] = { sum: 0, n: 0 });
+          bl.sum += adjDt; bl.n += 1;
+        }
       }
     }
     Object.keys(keyCounts).forEach(function(k) {
@@ -3878,6 +5358,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       var rec = prev ? Object.assign({}, prev) : { attempts: 0, errors: 0, ewmaErrRate: 0, lastSeen: 0, box: 0, nextReviewAt: 0 };
       rec.ewmaErrRate = typingPracticeRound(typingPracticeEwma(prev, c.a, c.e), 4);
       rec.attempts += c.a; rec.errors += c.e; rec.lastSeen = now;
+      if (keyLatency[k] && keyLatency[k].n > 0) {
+        var sessAvgMs = keyLatency[k].sum / keyLatency[k].n;
+        var prevMs = prev && prev.ewmaMs > 0 ? prev.ewmaMs : 0;
+        var prevLatN = prev && prev.latencySamples > 0 ? prev.latencySamples : 0;
+        var latAlpha = prevMs > 0 ? Math.min(0.5, Math.max(0.15, keyLatency[k].n / (keyLatency[k].n + 8))) : 1;
+        rec.ewmaMs = Math.round(prevMs > 0 ? ((1 - latAlpha) * prevMs + latAlpha * sessAvgMs) : sessAvgMs);
+        rec.latencySamples = prevLatN + keyLatency[k].n;
+      }
       // Leitner: a clean run on a DUE key moves it up a box; a hard run moves
       // it down one. Clean runs before the key is due do not skip ahead.
       if (c.a >= 3) {
@@ -3895,6 +5383,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       var rec = prev ? Object.assign({}, prev) : { attempts: 0, errors: 0, ewmaErrRate: 0, lastSeen: 0 };
       rec.ewmaErrRate = typingPracticeRound(typingPracticeEwma(prev, c.a, c.e), 4);
       rec.attempts += c.a; rec.errors += c.e; rec.lastSeen = now;
+      if (bigramLatency[bg] && bigramLatency[bg].n > 0) {
+        var bgAvgMs = bigramLatency[bg].sum / bigramLatency[bg].n;
+        var prevBgMs = prev && prev.ewmaMs > 0 ? prev.ewmaMs : 0;
+        var prevBgN = prev && prev.latencySamples > 0 ? prev.latencySamples : 0;
+        var bgAlpha = prevBgMs > 0 ? Math.min(0.5, Math.max(0.15, bigramLatency[bg].n / (bigramLatency[bg].n + 6))) : 1;
+        rec.ewmaMs = Math.round(prevBgMs > 0 ? ((1 - bgAlpha) * prevBgMs + bgAlpha * bgAvgMs) : bgAvgMs);
+        rec.latencySamples = prevBgN + bigramLatency[bg].n;
+      }
       stats.bigrams[bg] = rec;
     });
     // Keep the bigram map small: drop the oldest, least-typed pairs.
@@ -3944,6 +5440,34 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     return opts.limit ? ranked.slice(0, opts.limit) : ranked;
   }
 
+  // Per-key hesitation latency diagnostics: finds keys a student types accurately
+  // but hesitates on relative to their own median inter-key speed.
+  function typingPracticeSlowKeys(stats, now, unlockedKeys, opts) {
+    stats = typingPracticeNormalizeKeyStats(stats);
+    opts = opts || {};
+    now = typingPracticeNum(now, 0, 1e15, Date.now());
+    var minSamples = opts.minSamples || 5;
+    var minMs = opts.minMs || 320;
+    var ratio = opts.ratio || 1.3;
+    var recentMs = (opts.recentDays || 21) * TYPING_PRACTICE_DAY_MS;
+    var unlocked = unlockedKeys ? typingPracticeKeySet(unlockedKeys) : null;
+    var measured = Object.keys(stats.keys).filter(function(k) {
+      var s = stats.keys[k];
+      return k !== ' ' && (!unlocked || unlocked[k]) && s.ewmaMs > 0 && (s.latencySamples || 0) >= minSamples && (now - s.lastSeen <= recentMs);
+    });
+    if (measured.length < 3) return [];
+    var vals = measured.map(function(k) { return stats.keys[k].ewmaMs; }).sort(function(a, b) { return a - b; });
+    var mid = Math.floor(vals.length / 2);
+    var medianMs = vals.length % 2 ? vals[mid] : Math.round((vals[mid - 1] + vals[mid]) / 2);
+    var threshold = Math.max(minMs, Math.round(medianMs * ratio));
+    var slow = measured.filter(function(k) { return stats.keys[k].ewmaMs >= threshold; }).map(function(k) {
+      var s = stats.keys[k];
+      return { key: k, reason: 'slow', ewmaMs: s.ewmaMs, medianMs: medianMs, ratio: typingPracticeRound(s.ewmaMs / Math.max(1, medianMs), 2), samples: s.latencySamples || 0 };
+    });
+    slow.sort(function(a, b) { return (b.ewmaMs - a.ewmaMs) || (a.key < b.key ? -1 : 1); });
+    return opts.limit ? slow.slice(0, opts.limit) : slow;
+  }
+
   function typingPracticeWeakBigrams(stats, unlockedKeys, now) {
     stats = typingPracticeNormalizeKeyStats(stats);
     var unlocked = unlockedKeys ? typingPracticeKeySet(unlockedKeys) : null;
@@ -3955,19 +5479,64 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     }).sort(function(a, b) { return stats.bigrams[b].ewmaErrRate - stats.bigrams[a].ewmaErrRate; }).slice(0, 3);
   }
 
+  // Per-bigram transition latency diagnostics: identifies letter-pair transitions
+  // (e.g. 'th', 'qu', 'er') where a student hesitates relative to their own median.
+  function typingPracticeSlowBigrams(stats, now, unlockedKeys, opts) {
+    stats = typingPracticeNormalizeKeyStats(stats);
+    opts = opts || {};
+    now = typingPracticeNum(now, 0, 1e15, Date.now());
+    var minSamples = opts.minSamples || 4;
+    var minMs = opts.minMs || 300;
+    var ratio = opts.ratio || 1.35;
+    var recentMs = (opts.recentDays || 21) * TYPING_PRACTICE_DAY_MS;
+    var unlocked = unlockedKeys ? typingPracticeKeySet(unlockedKeys) : null;
+    var measured = Object.keys(stats.bigrams).filter(function(bg) {
+      var s = stats.bigrams[bg];
+      return /^\p{Ll}{2}$/u.test(bg)
+        && (!unlocked || (unlocked[bg.charAt(0)] && unlocked[bg.charAt(1)]))
+        && s.ewmaMs > 0 && (s.latencySamples || 0) >= minSamples && (now - s.lastSeen <= recentMs);
+    });
+    if (measured.length < 3) return [];
+    var vals = measured.map(function(bg) { return stats.bigrams[bg].ewmaMs; }).sort(function(a, b) { return a - b; });
+    var mid = Math.floor(vals.length / 2);
+    var medianMs = vals.length % 2 ? vals[mid] : Math.round((vals[mid - 1] + vals[mid]) / 2);
+    var threshold = Math.max(minMs, Math.round(medianMs * ratio));
+    var slow = measured.filter(function(bg) { return stats.bigrams[bg].ewmaMs >= threshold; }).map(function(bg) {
+      var s = stats.bigrams[bg];
+      return { bigram: bg, reason: 'slow-bigram', ewmaMs: s.ewmaMs, medianMs: medianMs, ratio: typingPracticeRound(s.ewmaMs / Math.max(1, medianMs), 2), samples: s.latencySamples || 0 };
+    });
+    slow.sort(function(a, b) { return (b.ewmaMs - a.ewmaMs) || (a.bigram < b.bigram ? -1 : 1); });
+    return opts.limit ? slow.slice(0, opts.limit) : slow;
+  }
+
   // Focused Practice text built from real words that use the student's
   // weakest keys (or keys due for review), limited to keys they have met.
-  function typingPracticeBuildAdaptivePractice(stats, unlockedKeys, seed, length, now) {
+  function typingPracticeBuildAdaptivePractice(stats, unlockedKeys, seed, length, now, layoutId, lang) {
     var ranked = typingPracticeWeakKeys(stats, now, unlockedKeys);
     var byRate = ranked.filter(function(w) { return w.reason === 'error-rate'; }).slice(0, 3);
     var byReview = ranked.filter(function(w) { return w.reason === 'review'; }).slice(0, 4);
+    var bySlow = (!byRate.length && !byReview.length) ? typingPracticeSlowKeys(stats, now, unlockedKeys, { limit: 3 }) : [];
+    var slowBgs = typingPracticeSlowBigrams(stats, now, unlockedKeys, { limit: 3 });
     var focus, reason;
     if (byRate.length) { focus = byRate.map(function(w) { return w.key; }); reason = 'weak-keys'; }
     else if (byReview.length) { focus = byReview.map(function(w) { return w.key; }); reason = 'review'; }
+    else if (bySlow.length) { focus = bySlow.map(function(w) { return w.key; }); reason = 'slow-keys'; }
+    else if (slowBgs.length) {
+      var bgKeys = [];
+      slowBgs.forEach(function(sb) {
+        Array.from(sb.bigram).forEach(function(ch) { if (bgKeys.indexOf(ch) === -1) bgKeys.push(ch); });
+      });
+      focus = bgKeys.slice(0, 4);
+      reason = 'slow-bigrams';
+    }
     else { focus = []; reason = 'general'; }
     var focusBigrams = reason === 'general' ? [] : typingPracticeWeakBigrams(stats, unlockedKeys, now);
+    if (!focusBigrams.length && slowBgs.length) {
+      focusBigrams = slowBgs.map(function(sb) { return sb.bigram; });
+    }
     var text = typingPracticeGenerateLessonText({
       allowedKeys: unlockedKeys, focusKeys: focus, focusBigrams: focusBigrams,
+      layoutId: layoutId, lang: lang,
       seed: String(seed) + '|adaptive', length: length, punctuation: true
     });
     return { text: text, focusKeys: focus, focusBigrams: focusBigrams, reason: reason };
@@ -4040,7 +5609,22 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   function typingPracticeFocusPractice(state, seed, lengthPref) {
     state = state || {};
     var unlocked = typingPracticeStateUnlockedKeys(state);
-    var plan = typingPracticeBuildAdaptivePractice(state.keyStats, unlocked, seed, lengthPref);
+    var layoutId = typingPracticeStateLayoutId(state);
+    var explicitLang = state.drillLanguage && state.drillLanguage !== 'auto' ? state.drillLanguage : null;
+    var pinKey = (typeof state.focusPinKey === 'string' && state.focusPinKey.trim().length === 1)
+      ? state.focusPinKey.trim().toLowerCase() : '';
+    if (pinKey) {
+      var pinAllowed = unlocked.indexOf(pinKey) === -1 ? unlocked.concat([pinKey]) : unlocked;
+      return {
+        text: typingPracticeGenerateLessonText({
+          allowedKeys: pinAllowed, focusKeys: [pinKey], focusBigrams: [],
+          layoutId: layoutId, lang: explicitLang,
+          seed: String(seed) + '|pin|' + pinKey, length: lengthPref, punctuation: true
+        }),
+        focusKeys: [pinKey], focusBigrams: [], reason: 'pinned-key'
+      };
+    }
+    var plan = typingPracticeBuildAdaptivePractice(state.keyStats, unlocked, seed, lengthPref, undefined, layoutId, explicitLang);
     if (plan.reason === 'general') {
       var agg = state.aggregateErrors || {};
       var unlockedSet = typingPracticeKeySet(unlocked);
@@ -4048,7 +5632,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         .sort(function(a, b) { return agg[b] - agg[a]; }).slice(0, 3);
       if (legacy.length) {
         plan = {
-          text: typingPracticeGenerateLessonText({ allowedKeys: unlocked, focusKeys: legacy, seed: String(seed) + '|adaptive', length: lengthPref, punctuation: true }),
+          text: typingPracticeGenerateLessonText({ allowedKeys: unlocked, focusKeys: legacy, layoutId: layoutId, lang: explicitLang, seed: String(seed) + '|adaptive', length: lengthPref, punctuation: true }),
           focusKeys: legacy, focusBigrams: [], reason: 'past-errors'
         };
       }
@@ -4068,14 +5652,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     if (!drill) return null;
     var seed = (state && state.drillRunId) || 0;
     var len = state && state.accommodations ? state.accommodations.sampleLength : null;
-    if (drill.id === 'lesson') return typingPracticeLessonRunText(typingPracticeActiveLesson(state), seed, len);
+    var explicitLang = state && state.drillLanguage && state.drillLanguage !== 'auto' ? state.drillLanguage : null;
+    if (drill.id === 'lesson') return typingPracticeLessonRunText(typingPracticeActiveLesson(state), seed, len, explicitLang);
     if (drill.id === 'focus-errors') return typingPracticeFocusPractice(state, seed, len).text;
     if (drill.oneHanded) {
       // One-hand track stage, or the classic own-side keys.
       var stage = typingPracticeOneHandStage(state, drill.oneHanded);
-      return stage ? typingPracticeLessonRunText(stage, seed, len) : typingPracticeOneHandClassicText(state, drill.oneHanded, seed, len);
+      return stage ? typingPracticeLessonRunText(stage, seed, len, explicitLang) : typingPracticeOneHandClassicText(state, drill.oneHanded, seed, len);
     }
-    if (TYPING_PRACTICE_TIER_IDS.indexOf(drill.id) !== -1) return typingPracticeTierText(drill.id, seed, len, typingPracticeStateLayoutId(state));
+    if (TYPING_PRACTICE_TIER_IDS.indexOf(drill.id) !== -1) return typingPracticeTierText(drill.id, seed, len, typingPracticeStateLayoutId(state), null, explicitLang);
     return null;
   }
 
@@ -4562,6 +6147,25 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       warn:      '#c89860',   // warm gold
       danger:    '#d38e86',   // dusty rose
       onAccent:  '#1a1a1a'
+    },
+
+    // ☀️ Classroom Light · crisp, calm bright classroom palette matching Packets shell.
+    // Every foreground/background pair verified >= 4.5:1 WCAG 2.1 AA.
+    'classroom': {
+      isLight:   true,
+      bg:        '#ffffff',
+      surface:   '#f8fafc',
+      surface2:  '#e2e8f0',
+      border:    '#64748b',
+      text:      '#0f172a',
+      textDim:   '#1e293b',
+      textMute:  '#334155',
+      accent:    '#1d4ed8',
+      accentDim: '#1e40af',
+      success:   '#15803d',
+      warn:      '#92400e',
+      danger:    '#b91c1c',
+      onAccent:  '#ffffff'
     }
   };
 
@@ -4601,7 +6205,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     // Accent override: if the student has also picked an accent color,
     // overlay just the accent pair on top of the theme. This stacks so
     // they can pick 'Steampunk' + 'Violet' if they want (unusual but valid).
-    var accent = themeName === 'kawaii' ? LIGHT_ACCENT_THEMES[accentChoice] : ACCENT_THEMES[accentChoice];
+    var accent = (themeName === 'kawaii' || themeName === 'classroom') ? LIGHT_ACCENT_THEMES[accentChoice] : ACCENT_THEMES[accentChoice];
     if (accent && accentChoice !== 'blue') {
       return Object.assign({}, base, { accent: accent.accent, accentDim: accent.accentDim });
     }
@@ -4627,6 +6231,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   // Single source of truth so the two surfaces can't drift apart.
   var THEME_OPTIONS = [
     { id: 'default',   label: 'Default',   sub: 'cool dark blue',    bgSample: '#0f172a', accentSample: '#60a5fa' },
+    { id: 'classroom', label: '☀️ Classroom', sub: 'clean white · LIGHT', bgSample: '#ffffff', accentSample: '#1d4ed8' },
     { id: 'steampunk', label: '🔩 Steampunk', sub: 'brass + leather',  bgSample: '#1a1108', accentSample: '#d4884c' },
     { id: 'cyberpunk', label: '🌃 Cyberpunk', sub: 'neon magenta',     bgSample: '#0a0514', accentSample: '#ff00a8' },
     { id: 'kawaii',    label: '🍓 Kawaii',    sub: 'pastel · LIGHT',   bgSample: '#fff5fa', accentSample: '#e85a8a' },
@@ -4636,8 +6241,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
   function getFontFamily(accommodations, themeName) {
     if (accommodations && accommodations.dyslexiaFont) {
-      // OpenDyslexic preferred; fallback to system safe-list with increased letter spacing.
-      return '"OpenDyslexic", "Comic Sans MS", "Lexend", system-ui, sans-serif';
+      var pick = String(accommodations.readableFont || 'lexend').toLowerCase();
+      if (pick === 'atkinson') return '"Atkinson Hyperlegible", "Lexend", system-ui, sans-serif';
+      if (pick === 'opendyslexic') return '"OpenDyslexic", "Lexend", "Atkinson Hyperlegible", system-ui, sans-serif';
+      return '"Lexend", "Atkinson Hyperlegible", "OpenDyslexic", system-ui, sans-serif';
     }
     return THEME_FONT_STACKS[themeName] || THEME_FONT_STACKS['default'];
   }
@@ -4824,6 +6431,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       '.tp-root.tp-theme-neutral [role="switch"]:focus-visible,',
       '.tp-root.tp-theme-neutral a:focus-visible,',
       '.tp-root.tp-theme-neutral summary:focus-visible { outline-color: #d4a060; }',
+      '.tp-root.tp-theme-classroom button:focus-visible,',
+      '.tp-root.tp-theme-classroom [tabindex]:focus-visible,',
+      '.tp-root.tp-theme-classroom input:focus-visible,',
+      '.tp-root.tp-theme-classroom select:focus-visible,',
+      '.tp-root.tp-theme-classroom textarea:focus-visible,',
+      '.tp-root.tp-theme-classroom [role="switch"]:focus-visible,',
+      '.tp-root.tp-theme-classroom a:focus-visible,',
+      '.tp-root.tp-theme-classroom summary:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; box-shadow: 0 0 0 5px #ffffff; }',
       '.tp-root button:focus:not(:focus-visible),',
       '.tp-root [tabindex]:focus:not(:focus-visible) { outline: none; }',
 
@@ -6104,6 +7719,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var useEffect = React.useEffect;
         var useRef = React.useRef;
         var useCallback = React.useCallback;
+        var useMemo = React.useMemo;
 
         // Mascot gallery dev surface — a static grid of every mascot in
         // every state. Triggered by a URL hash (#mascot-gallery), so it
@@ -6173,11 +7789,17 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         };
         var addToast = ctx.addToast || function(msg) { console.log('[TypingPractice]', msg); };
 
-        var hostContrast = !!ctx.isContrast || (typeof ctx.theme === 'string' && ctx.theme.indexOf('contrast') !== -1) || (typeof document !== 'undefined' && document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('theme-contrast'));
+        var hostContrast = !!ctx.isContrast || ctx.hostTheme === 'contrast' || (typeof ctx.theme === 'string' && ctx.theme.indexOf('contrast') !== -1) || (typeof document !== 'undefined' && document.documentElement && (document.documentElement.getAttribute('data-theme') === 'contrast' || document.documentElement.getAttribute('data-reading-theme') === 'highContrast' || (document.documentElement.classList && document.documentElement.classList.contains('theme-contrast'))));
+        var hostDark = !hostContrast && (!!ctx.isDark || ctx.hostTheme === 'dark' || (typeof document !== 'undefined' && document.documentElement && (document.documentElement.getAttribute('data-theme') === 'dark' || document.documentElement.getAttribute('data-reading-theme') === 'dark' || (document.documentElement.classList && document.documentElement.classList.contains('theme-dark')))));
         var effectiveAccommodations = hostContrast ? Object.assign({}, state.accommodations, { highContrast: true }) : state.accommodations;
-        var palette = getPalette(effectiveAccommodations, state.accentColor, state.theme);
-        var fontFamily = getFontFamily(effectiveAccommodations, state.theme);
-        var rootBackground = getThemeBackgroundTexture(palette, state.theme);
+        var resolvedTheme = hostContrast
+          ? 'default'
+          : ((state.theme && state.theme !== 'default')
+            ? (hostDark && (state.theme === 'classroom' || state.theme === 'kawaii') ? 'default' : state.theme)
+            : (hostDark ? 'default' : (ctx.preferLightTheme ? 'classroom' : 'default')));
+        var palette = getPalette(effectiveAccommodations, state.accentColor, resolvedTheme);
+        var fontFamily = getFontFamily(effectiveAccommodations, resolvedTheme);
+        var rootBackground = getThemeBackgroundTexture(palette, resolvedTheme);
 
         // ── Drill-local state (hooks must be called unconditionally every render) ──
         var typedTuple = useState('');
@@ -6239,8 +7861,24 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var drillFilter = drillFilterTuple[0], setDrillFilter = drillFilterTuple[1];
         var drillQueryTuple = useState('');
         var drillQuery = drillQueryTuple[0], setDrillQuery = drillQueryTuple[1];
-        var drillSortTuple = useState('recommended');
-        var drillSort = drillSortTuple[0], setDrillSort = drillSortTuple[1];
+          var drillSortTuple = useState('recommended');
+          var drillSort = drillSortTuple[0], setDrillSort = drillSortTuple[1];
+          var zenExpandedTuple = useState(false);
+          var zenExpanded = zenExpandedTuple[0], setZenExpanded = zenExpandedTuple[1];
+          var quickPrefsOpenTuple = useState(false);
+          var quickPrefsOpen = quickPrefsOpenTuple[0], setQuickPrefsOpen = quickPrefsOpenTuple[1];
+          var capsLockOnTuple = useState(false);
+          var capsLockOn = capsLockOnTuple[0], setCapsLockOn = capsLockOnTuple[1];
+          var isZenMode = !!(ctx.zenMode === true && !zenExpanded);
+          var dictationPeekTuple = useState(false);
+          var dictationPeek = dictationPeekTuple[0], setDictationPeek = dictationPeekTuple[1];
+          var dictationSpokenWordIdxRef = useRef(-1);
+          var shortcutLabIdxTuple = useState(0);
+          var shortcutLabIdx = shortcutLabIdxTuple[0], setShortcutLabIdx = shortcutLabIdxTuple[1];
+          var shortcutLabDoneTuple = useState({});
+          var shortcutLabDone = shortcutLabDoneTuple[0], setShortcutLabDone = shortcutLabDoneTuple[1];
+          var shortcutLabFeedbackTuple = useState('');
+          var shortcutLabFeedback = shortcutLabFeedbackTuple[0], setShortcutLabFeedback = shortcutLabFeedbackTuple[1];
         var drillSearchRef = useRef(null);
         var viewRegionRef = useRef(null);
         var typingRootRef = useRef(null);
@@ -6290,20 +7928,28 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         // stress. Flag lives in local state because it's per-drill-entry only.
         var isWarmupTuple = useState(false);
         var isWarmup = isWarmupTuple[0], setIsWarmup = isWarmupTuple[1];
+        var timedTestExpiredTuple = useState(false);
+        var timedTestExpired = timedTestExpiredTuple[0], setTimedTestExpired = timedTestExpiredTuple[1];
+        var timedTestRemainingTuple = useState(0);
+        var timedTestRemaining = timedTestRemainingTuple[0], setTimedTestRemaining = timedTestRemainingTuple[1];
+        var homeCheckHitsTuple = useState({});
+        var homeCheckHits = homeCheckHitsTuple[0], setHomeCheckHits = homeCheckHitsTuple[1];
+        var showStretchCardTuple = useState(false);
+        var showStretchCard = showStretchCardTuple[0], setShowStretchCard = showStretchCardTuple[1];
         var pauseStartedAtTuple = useState(null);
         var pauseStartedAt = pauseStartedAtTuple[0], setPauseStartedAt = pauseStartedAtTuple[1];
 
-        // Announcer for screen readers. Setting this string renders into an
-        // aria-live region so assistive tech reads milestones aloud.
-        var announceTuple = useState('');
-        var announceText = announceTuple[0], setAnnounceTextState = announceTuple[1];
-        var announceNonceTuple = useState(0);
-        var announceNonce = announceNonceTuple[0], setAnnounceNonce = announceNonceTuple[1];
-        // Remount the live node for every announcement, including repeated
-        // text, so assistive technology does not suppress an identical status.
+        // Persistent dual-slot announcer for screen readers (ChromeVox / NVDA / JAWS).
+        // Alternating between two permanently mounted live regions forces repeat
+        // announcements without destroying and recreating DOM nodes.
+        var announceSlotsTuple = useState(['', '']);
+        var announceSlots = announceSlotsTuple[0], setAnnounceSlots = announceSlotsTuple[1];
+        var announceSlotIdxRef = useRef(0);
         var setAnnounceText = function(nextText) {
-          setAnnounceTextState(nextText);
-          setAnnounceNonce(function(previous) { return previous + 1; });
+          var msg = String(nextText || '');
+          var nextSlot = announceSlotIdxRef.current === 0 ? 1 : 0;
+          announceSlotIdxRef.current = nextSlot;
+          setAnnounceSlots(nextSlot === 0 ? [msg, ''] : ['', msg]);
         };
         // Avoid interrupting a learner for every rapid repeat of the same
         // mistake. A correct key or a different mistake resets this throttle.
@@ -6353,6 +7999,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var noteQueryTuple = useState('');
         var noteQuery = noteQueryTuple[0], setNoteQuery = noteQueryTuple[1];
         var restNudgeShownRef = useRef(false);
+        // Animated post-drill typing replay & calm ghost pacer state (UI-only)
+        var replayPlayingTuple = useState(false);
+        var replayPlaying = replayPlayingTuple[0], setReplayPlaying = replayPlayingTuple[1];
+        var replayCursorTuple = useState(-1);
+        var replayCursor = replayCursorTuple[0], setReplayCursor = replayCursorTuple[1];
+        var replaySpeedTuple = useState(1);
+        var replaySpeed = replaySpeedTuple[0], setReplaySpeed = replaySpeedTuple[1];
+        var ghostTickTuple = useState(0);
+        var ghostTick = ghostTickTuple[0], setGhostTick = ghostTickTuple[1];
 
         // Passage-generation-local state (separate from persistent state so
         // loading flag and draft topic don't get written to ctx.toolData)
@@ -6386,6 +8041,24 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var captureRef = useRef(null);
         var captureNeedsTapTuple = useState(false);
         var captureNeedsTap = captureNeedsTapTuple[0], setCaptureNeedsTap = captureNeedsTapTuple[1];
+        // Single-switch / 2-switch row-column scanning state (active only when accommodations.switchScanning is true)
+        var scanPhaseTuple = useState('row'); // 'row' | 'col'
+        var scanPhase = scanPhaseTuple[0], setScanPhase = scanPhaseTuple[1];
+        var scanRowTuple = useState(0);
+        var scanRow = scanRowTuple[0], setScanRow = scanRowTuple[1];
+        var scanColTuple = useState(0);
+        var scanCol = scanColTuple[0], setScanCol = scanColTuple[1];
+        var scanPausedTuple = useState(false);
+        var scanPaused = scanPausedTuple[0], setScanPaused = scanPausedTuple[1];
+        var scanShiftArmedTuple = useState(false);
+        var scanShiftArmed = scanShiftArmedTuple[0], setScanShiftArmed = scanShiftArmedTuple[1];
+        // iPad / touch-screen tap-keyboard mode: auto-detected on coarse pointers
+        // so tapping visual keys suppresses the OS soft keyboard via inputMode="none".
+        var touchKeysModeTuple = useState(function() { return typingPracticeUsesCoarsePointer(); });
+        var touchKeysMode = touchKeysModeTuple[0], setTouchKeysMode = touchKeysModeTuple[1];
+        var touchShiftArmedTuple = useState(false);
+        var touchShiftArmed = touchShiftArmedTuple[0], setTouchShiftArmed = touchShiftArmedTuple[1];
+        var tapKeyPressRef = useRef(null);
         // Keyboard fade: "Show the keyboard again" for the rest of this visit.
         var keyboardRevealTuple = useState(false);
         var keyboardReveal = keyboardRevealTuple[0], setKeyboardReveal = keyboardRevealTuple[1];
@@ -6395,6 +8068,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var layoutSuggestionTuple = useState(null);
         var layoutSuggestion = layoutSuggestionTuple[0], setLayoutSuggestion = layoutSuggestionTuple[1];
         var composingInputRef = useRef(false);
+        var lastDeadKeyAtRef = useRef(0);
+        var cancelBrowserSpeech = function() {
+          try {
+            if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') {
+              window.speechSynthesis.cancel();
+            }
+          } catch (_) {}
+        };
         // Motor timing windows (physical keyboard only): last accepted press
         // for bounce keys, presses waiting for keyup under slow keys, and
         // sticky-Shift state.
@@ -6461,6 +8142,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           targetStr = probeForm.text;
         } else if (activeDrill && activeDrill.isPlacement) {
           targetStr = typingPracticePlacementText((state.placementRun && state.placementRun.step) || 0, state.keyboardLayout);
+        } else if (activeDrill && activeDrill.isTimedTest) {
+          var ttCfg = state.activeTimedTest && typeof state.activeTimedTest === 'object' ? state.activeTimedTest : null;
+          targetStr = (ttCfg && ttCfg.text) || typingPracticeBuildTimedTestText(typingPracticeProbeBand(state, hostGradeBand), (ttCfg && ttCfg.durationSec) || 60, state.drillRunId || 0);
         } else if (activeDrill) {
           // Generated from the drill's keys (lessons, tiers, one-hand, Focused
           // Practice). Seeded on drillRunId — same text on "Drill again"
@@ -6489,11 +8173,56 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           : uiLanguage;
         // Benchmark checks always hide live speed and accuracy.
         var assessmentDisplay = !!(state.accommodations.assessmentMode || (activeDrill && activeDrill.isProbe));
-        var targetChars = typingPracticeGraphemes(targetStr);
+        var targetChars = useMemo(function() {
+          return typingPracticeGraphemes(targetStr);
+        }, [targetStr]);
+        var focusTargetKeys = useMemo(function() {
+          if (!activeDrill || activeDrill.id !== 'focus-errors') return [];
+          if (typeof state.focusPinKey === 'string' && state.focusPinKey.trim().length === 1) {
+            return [state.focusPinKey.trim().toLowerCase()];
+          }
+          var unlocked = typingPracticeStateUnlockedKeys(state);
+          var nowTs = Date.now();
+          var ranked = typingPracticeWeakKeys(state.keyStats, nowTs, unlocked);
+          var byRate = ranked.filter(function(w) { return w.reason === 'error-rate'; }).slice(0, 3);
+          var byReview = ranked.filter(function(w) { return w.reason === 'review'; }).slice(0, 4);
+          var bySlow = (!byRate.length && !byReview.length) ? typingPracticeSlowKeys(state.keyStats, nowTs, unlocked, { limit: 3 }) : [];
+          var slowBgs = typingPracticeSlowBigrams(state.keyStats, nowTs, unlocked, { limit: 3 });
+          var keys = [];
+          if (byRate.length) keys = byRate.map(function(w) { return w.key; });
+          else if (byReview.length) keys = byReview.map(function(w) { return w.key; });
+          else if (bySlow.length) keys = bySlow.map(function(w) { return w.key; });
+          else if (slowBgs.length) {
+            slowBgs.forEach(function(sb) {
+              Array.from(sb.bigram).forEach(function(ch) { if (keys.indexOf(ch) === -1) keys.push(ch); });
+            });
+            keys = keys.slice(0, 4);
+          }
+          if (!keys.length) {
+            var agg = state.aggregateErrors || {};
+            var unlockedSet = typingPracticeKeySet(unlocked);
+            keys = Object.keys(agg).filter(function(k) { return agg[k] > 0 && k !== ' ' && unlockedSet[k]; })
+              .sort(function(a, b) { return agg[b] - agg[a]; }).slice(0, 4);
+          }
+          if (!keys.length) {
+            var recentErrs = Object.create(null);
+            (state.sessions || []).slice(-3).forEach(function(sess) {
+              var ec = sess && sess.errorChars;
+              if (!ec) return;
+              Object.keys(ec).forEach(function(k) {
+                if (k && k !== ' ' && ec[k] > 0) recentErrs[k] = (recentErrs[k] || 0) + ec[k];
+              });
+            });
+            keys = Object.keys(recentErrs).sort(function(a, b) { return recentErrs[b] - recentErrs[a]; }).slice(0, 4);
+          }
+          return keys;
+        }, [activeDrill && activeDrill.id, state.focusPinKey, state.keyStats, state.aggregateErrors, state.masteryLevel, state.keyboardLayout, state.sessions]);
         var typedChars = typingPracticeGraphemes(typed);
         var targetLength = targetChars.length;
         var typedLength = typedChars.length;
-        var drillComplete = state.view === 'drill' && targetLength > 0 && typedLength >= targetLength;
+        var timedTestLimitSec = (activeDrill && activeDrill.isTimedTest && state.activeTimedTest && Number(state.activeTimedTest.durationSec) > 0)
+          ? Math.round(Number(state.activeTimedTest.durationSec)) : 0;
+        var drillComplete = state.view === 'drill' && targetLength > 0 && (typedLength >= targetLength || (timedTestLimitSec > 0 && timedTestExpired));
 
         // Keep a current-value snapshot for lifecycle listeners. Merely
         // installing a fresh closure after each render is not enough: pagehide
@@ -6543,11 +8272,17 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
         // ── Reset drill state when entering the drill view with a new drill ──
         useEffect(function() {
+          if (state.view !== 'drill') {
+            cancelBrowserSpeech();
+            return;
+          }
           if (state.view === 'drill') {
+            cancelBrowserSpeech();
             var resumeDraft = interruptedDraftMatches(state.interruptedDrill, state.currentDrill, state.drillRunId) ? state.interruptedDrill : null;
             var resumedTyped = resumeDraft ? typingPracticeNormalizeText(resumeDraft.typed) : '';
+            var resumedStart = resumeDraft && Number(resumeDraft.startedAt) > 0 ? Number(resumeDraft.startedAt) : null;
             setTyped(resumedTyped);
-            setStartTime(resumeDraft && Number(resumeDraft.startedAt) > 0 ? Number(resumeDraft.startedAt) : null);
+            setStartTime(resumedStart);
             setErrorCount(resumeDraft ? Math.max(0, Number(resumeDraft.errorCount) || 0) : 0);
             setErrorChars(resumeDraft && resumeDraft.errorChars && typeof resumeDraft.errorChars === 'object' ? Object.assign({}, resumeDraft.errorChars) : {});
             mistakeEventsRef.current = resumeDraft && Array.isArray(resumeDraft.mistakeEvents) ? resumeDraft.mistakeEvents.slice(0, MAX_TYPING_MISTAKE_EVENTS) : [];
@@ -6560,10 +8295,21 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               var draftSavedAt = Date.parse(resumeDraft.savedAt);
               if (Number.isFinite(draftSavedAt)) resumePausedMs += Math.max(0, Date.now() - draftSavedAt);
             }
+            var initialTimedRem = timedTestLimitSec || 0;
+            if (timedTestLimitSec > 0 && resumedStart) {
+              var resumedElapsedMs = Math.max(0, Date.now() - resumedStart - resumePausedMs);
+              initialTimedRem = Math.max(1, Math.ceil((timedTestLimitSec * 1000 - resumedElapsedMs) / 1000));
+            }
+            setTimedTestExpired(false);
+            setTimedTestRemaining(initialTimedRem);
             setPausedMs(resumePausedMs);
             setPauseStartedAt(null);
             setWordPulse({ start: -1, end: -1, key: 0 });
             setStreak(0);
+            setScanPhase('row');
+            setScanRow(0);
+            setScanCol(0);
+            setScanShiftArmed(false);
             if (resumeDraft) setAnnounceText(__alloTPT('stem.typingpractice.sr_saved_typing_draft_restored_continue_when_you_are', 'Saved typing draft restored. Continue when you are ready.'));
             else setAnnounceText('');
             setMistakeLiveText('');
@@ -6577,6 +8323,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             keystrokeTimesRef.current = [];
             keyFilterMemoryRef.current = {}; slowKeysPendingRef.current = {};
             shiftAloneRef.current = false; stickyShiftArmedRef.current = false;
+            composingInputRef.current = false;
+            lastDeadKeyAtRef.current = 0;
             pendingInputKindRef.current = 'text-input';
             skipComposedInputRef.current = '';
             inputMethodCountsRef.current = resumeDraft && resumeDraft.inputMethods && typeof resumeDraft.inputMethods === 'object'
@@ -6661,8 +8409,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           var activeMs = Math.max(Date.now() - startTime - pausedMs, 0);
           if (activeMs < restMins * 60000) return;
           restNudgeShownRef.current = true;
-          addToast('⏸ ' + restMins + ' minutes of typing — consider a short break. Your WPM won\'t be affected.');
-          setAnnounceText(restMins + ' minutes of typing. Consider a short break. Your WPM will not be affected.');
+          setShowStretchCard(true);
+          addToast('⏸ ' + restMins + ' minutes of typing — consider a 30-second wrist & eye stretch. Your WPM won\'t be affected.');
+          setAnnounceText(restMins + ' minutes of typing. A 30-second wrist and eye stretch card is ready. Your WPM will not be affected.');
         }, [state.view, drillComplete, paused, startTime, pausedMs, state.accommodations.restBreakMinutes, _nowTick]);
 
         // Track only this tool's active viewport. The variable follows the
@@ -6783,6 +8532,59 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // eslint-disable-next-line
         }, [state.view, state.sessions, state.masteryLevel, state.theme, state.accommodations]);
 
+        // ── Summary-view zero-mouse keyboard shortcuts (WCAG 2.1.4 Level A compliant) ──
+        // Uses Alt-modified keys so single-key screen-reader quick-nav and speech
+        // input (Voice Control) are never hijacked:
+        //   Alt+N : start Next Lesson or Tier Check
+        //   Alt+R : retry the same drill text
+        //   Alt+M : return to Menu
+        useEffect(function() {
+          if (state.view !== 'summary') return;
+          if (state.accommodations && (state.accommodations.switchScanning || state.accommodations.eyesFreeSpeech)) return;
+          var activeSum = lastSummary || ((state.sessions && state.sessions.length > 0) ? state.sessions[state.sessions.length - 1] : null);
+          var summaryHandler = function(e) {
+            if (e.isComposing || e.keyCode === 229 || !e.altKey || e.ctrlKey || e.metaKey) return;
+            if (!typingPracticeTargetInTool(e.target)) return;
+            var tag = e.target && e.target.tagName;
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || tag === 'A' || tag === 'SUMMARY' || (e.target && e.target.isContentEditable)) return;
+            var k = e.key;
+            if (k === 'm' || k === 'M') {
+              e.preventDefault();
+              go('menu');
+            } else if (k === 'r' || k === 'R') {
+              if (!activeSum || !activeSum.drillId || activeSum.probe) return;
+              e.preventDefault();
+              beginPreparedDrill({ view: 'drill', currentDrill: activeSum.drillId });
+            } else if (k === 'n' || k === 'N') {
+              if (activeSum && activeSum.probe) {
+                e.preventDefault();
+                go('progress');
+                return;
+              }
+              var nl = typingPracticeStateNextLesson(state);
+              if (activeSum && activeSum.lessonId) {
+                if (nl && nl.id !== activeSum.lessonId) {
+                  e.preventDefault();
+                  startDrill('lesson', { lessonId: nl.id });
+                  return;
+                }
+                var tierId = TYPING_PRACTICE_TIER_IDS[Math.max(0, Math.floor(Number(state.masteryLevel) || 0))];
+                if (!nl && tierId && DRILLS[tierId]) {
+                  e.preventDefault();
+                  startDrill(tierId);
+                  return;
+                }
+              } else if (nl) {
+                e.preventDefault();
+                startDrill('lesson', { lessonId: nl.id });
+              }
+            }
+          };
+          window.addEventListener('keydown', summaryHandler);
+          return function() { window.removeEventListener('keydown', summaryHandler); };
+          // eslint-disable-next-line
+        }, [state.view, lastSummary, state.sessions, state.masteryLevel, state.lessonsDone, state.keyboardLayout, state.accommodations]);
+
         // ── Track menu stats-strip previous values for the tp-live-tick
         // 'only pulse on actual change' gating. Runs after every render;
         // the nulls-on-first-mount path suppresses the initial pulse so
@@ -6802,6 +8604,73 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           prevPracticeRef.current = Object.keys(uniq).length;
         });
 
+        useEffect(function() {
+          if (state.view !== 'drill' || !state.accommodations.readingRuler) return;
+          if (typeof document === 'undefined') return;
+          var shell = document.querySelector('.tp-reading-ruler');
+          var activeChar = shell ? shell.querySelector('.tp-current-char') : null;
+          if (shell && activeChar) {
+            var targetTop = Math.max(0, activeChar.offsetTop - Math.round((shell.clientHeight - activeChar.offsetHeight) / 2));
+            try {
+              if (typeof shell.scrollTo === 'function') {
+                shell.scrollTo({ top: targetTop, behavior: effectiveAccommodations.reducedMotion ? 'auto' : 'smooth' });
+              } else {
+                shell.scrollTop = targetTop;
+              }
+            } catch (_) {
+              try { shell.scrollTop = targetTop; } catch (__) {}
+            }
+          }
+        }, [state.view, state.accommodations.readingRuler, typedLength, effectiveAccommodations.reducedMotion]);
+
+        // Dictation mode helper: resolves the word boundaries around a character index
+        // and speaks the current word aloud via ctx.callTTS (or browser speechSynthesis fallback).
+        var getDictationWordRange = function(str, pos) {
+          var chars = typingPracticeGraphemes(str || '');
+          var n = chars.length;
+          if (!n || pos >= n) return null;
+          var idx = Math.max(0, Math.min(n - 1, pos));
+          if (chars[idx] === ' ') return { start: idx, end: idx, word: 'space', wordIndex: idx };
+          var start = idx;
+          while (start > 0 && chars[start - 1] !== ' ') start--;
+          var end = idx;
+          while (end + 1 < n && chars[end + 1] !== ' ') end++;
+          return { start: start, end: end, word: chars.slice(start, end + 1).join(''), wordIndex: start };
+        };
+        var speakDictationWord = useCallback(function(wordText) {
+          if (!wordText || _tpIsGlobalMuted()) return;
+          if (typeof window !== 'undefined' && window._alloQrBlocked === true) return;
+          if (typeof ctx.callTTS === 'function') {
+            try { ctx.callTTS(wordText, null, 0.95, { force: true, language: activeTargetLanguage }).catch(function() {}); } catch (_) {}
+            return;
+          }
+          if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
+            try {
+              window.speechSynthesis.cancel();
+              var utt = new window.SpeechSynthesisUtterance(String(wordText));
+              utt.lang = activeTargetLanguage || 'en';
+              utt.rate = 0.92;
+              window.speechSynthesis.speak(utt);
+            } catch (_) {}
+          }
+        }, [ctx.callTTS, activeTargetLanguage]);
+
+        useEffect(function() {
+          var activeWordAudio = !!(state.view === 'drill' && (state.accommodations.dictationMode || state.accommodations.readAheadSpeech) && !drillComplete && !paused && sightReadLeft <= 0 && activeDrill && !activeDrill.isProbe && !activeDrill.isPlacement);
+          if (!activeWordAudio) {
+            dictationSpokenWordIdxRef.current = -1;
+            setDictationPeek(false);
+            return;
+          }
+          var wr = getDictationWordRange(targetStr, typedLength);
+          if (!wr || wr.word === 'space') return;
+          if (dictationSpokenWordIdxRef.current !== wr.wordIndex) {
+            dictationSpokenWordIdxRef.current = wr.wordIndex;
+            setDictationPeek(false);
+            speakDictationWord(wr.word);
+          }
+        }, [state.view, state.accommodations.dictationMode, state.accommodations.readAheadSpeech, drillComplete, paused, sightReadLeft, targetStr, typedLength, activeDrill, speakDictationWord]);
+
         // ── Sight-read countdown tick: count down by 1 each second until 0 ──
         useEffect(function() {
           if (state.view !== 'drill' || sightReadLeft <= 0 || drillComplete) return;
@@ -6812,6 +8681,31 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           }, 1000);
           return function() { clearInterval(iv); };
         }, [state.view, sightReadLeft, drillComplete]);
+
+        // Ensure any queued browser speech stops cleanly when the component unmounts.
+        useEffect(function() {
+          return function() { cancelBrowserSpeech(); };
+        }, []);
+
+        // ── Standardized Timed Typing Test countdown (1 / 3 / 5 min) ──
+        useEffect(function() {
+          if (state.view !== 'drill' || timedTestLimitSec <= 0 || drillComplete) return;
+          if (!startTime) {
+            setTimedTestRemaining(timedTestLimitSec);
+            return;
+          }
+          if (paused || pauseStartedAt || sightReadLeft > 0) return;
+          var iv = setInterval(function() {
+            if ((typeof document !== 'undefined' && document.hidden) || interruptionPauseRef.current) return;
+            var elapsedMs = Math.max(0, Date.now() - startTime - pausedMs);
+            var remSec = Math.max(0, Math.ceil((timedTestLimitSec * 1000 - elapsedMs) / 1000));
+            setTimedTestRemaining(remSec);
+            if (elapsedMs >= timedTestLimitSec * 1000) {
+              setTimedTestExpired(true);
+            }
+          }, 250);
+          return function() { clearInterval(iv); };
+        }, [state.view, timedTestLimitSec, startTime, paused, pauseStartedAt, pausedMs, sightReadLeft, drillComplete]);
 
         // Announce only the beginning and end of reading time. The visible
         // countdown changes every second, but speaking every tick is noisy.
@@ -6846,6 +8740,24 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           progressMilestoneRef.current = milestone;
           setAnnounceText(milestone + ' percent complete.');
         }, [state.view, drillComplete, typedLength, targetStr]);
+
+        // Eyes-free / ChromeVox next-character & word-boundary guidance:
+        // announces each upcoming key (and Enter / next word) without requiring visual tracking.
+        useEffect(function() {
+          if (state.view !== 'drill' || !state.accommodations.eyesFreeSpeech || drillComplete || paused || sightReadLeft > 0 || !targetStr) return;
+          if (typedLength >= targetLength) return;
+          var chNow = targetChars[typedLength];
+          if (chNow === '\n') {
+            setAnnounceText('New line. Press Enter with your right pinky.');
+            return;
+          }
+          if (chNow === ' ') {
+            var nextWordInfo = getDictationWordRange(targetStr, typedLength + 1);
+            setAnnounceText('Space.' + (nextWordInfo && nextWordInfo.word && nextWordInfo.word !== 'space' ? (' Next word: ' + nextWordInfo.word + '.') : ''));
+            return;
+          }
+          setAnnounceText(typingPracticeTargetCue(targetStr, typedLength, state.keyboardLayout, activeDrill && activeDrill.oneHanded));
+        }, [state.view, state.accommodations.eyesFreeSpeech, drillComplete, paused, sightReadLeft, targetStr, typedLength, targetLength, state.keyboardLayout, activeDrill]);
 
         // ── Handle drill completion: save session, update best, route to summary ──
         useEffect(function() {
@@ -6974,6 +8886,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             errorChars: errorChars,  // per-char error map: { 'a': 2, 'd': 1, ... }
             mistakeEvents: mistakeEventsRef.current.slice(),
             mistakeEventsOmitted: Math.max(0, errorCount - mistakeEventsRef.current.length),
+            replayStrip: typingPracticeBuildReplayStrip(targetStr, typedLength, keystrokeTimesRef.current.slice(), mistakeEventsRef.current.slice(), state.accommodations.acceptDelayMs || 0),
             practiceMode: state.accommodations.errorTolerant ? 'keep-going' : 'correct-as-you-go',
             paceBuckets: paceBuckets, // chars typed per 10-second bucket
             charCount: typedLength,
@@ -7026,6 +8939,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               targetChars: targetChars,
               typedLength: typedLength,
               mistakes: mistakeEventsRef.current,
+              keystrokeTimes: keystrokeTimesRef.current.slice(),
+              motorAcceptDelayMs: state.accommodations.acceptDelayMs || 0,
               now: Date.parse(summary.date) || Date.now(),
               layoutRows: typingPracticeKeyboardLayout(state.keyboardLayout).rows
             });
@@ -7035,10 +8950,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var lessonRun = typingPracticeActiveLesson(state);
             summary.lessonId = lessonRun.id;
             summary.lessonName = lessonRun.name;
-            // A finished lesson counts as done; tier mastery stays on the tier drill.
+            // A finished lesson counts as done; persist calm 1-5 star rating for Lesson Path.
             if (summary.measurementComparable !== false) {
               var lessonsDone = typingPracticeNormalizeLessonsDone(state.lessonsDone);
-              lessonsDone[lessonRun.id] = { date: summary.date, accuracy: accuracy };
+              var earnedStars = typingPracticeStarRating(summary, activeDrill).stars;
+              var prevLessonRec = lessonsDone[lessonRun.id];
+              var bestStars = prevLessonRec && prevLessonRec.stars ? Math.max(prevLessonRec.stars, earnedStars) : earnedStars;
+              lessonsDone[lessonRun.id] = { date: summary.date, accuracy: accuracy, stars: bestStars };
               nextUpdates.lessonsDone = lessonsDone;
             }
           }
@@ -7186,6 +9104,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           nextUpdates.view = 'summary';
           updMulti(nextUpdates);
           setLastSummary(summary);
+          try {
+            if (typingPracticeHubSync && typeof typingPracticeHubSync.enqueueAndFlush === 'function') {
+              typingPracticeHubSync.enqueueAndFlush(summary, Object.assign({}, state, nextUpdates), activeDrill);
+            }
+          } catch (_) {}
           if (typeof ctx.awardXP === 'function') {
             xpPlan.grants.forEach(function(grant) {
               try { ctx.awardXP(grant.id, grant.points, grant.reason); } catch (e) {}
@@ -7262,6 +9185,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             setAnnounceText(__alloTPT('stem.typingpractice.sr_typing_resumed', 'Typing resumed.'));
           } else {
             // Pause: mark start-of-pause.
+            cancelBrowserSpeech();
             interruptionPauseRef.current = true;
             var manualPauseAt = Date.now();
             latestDrillSnapshotRef.current = Object.assign({}, latestDrillSnapshotRef.current || {}, { pauseStartedAt: manualPauseAt });
@@ -7393,6 +9317,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var exitAnnouncement = isWarmup
               ? 'Drill exited without saving. Returning to Typing Practice home.'
               : 'Drill exited. A private resume draft was saved; no completed session was counted. Returning to Typing Practice home.';
+            cancelBrowserSpeech();
             setAnnounceText(exitAnnouncement);
             upd('view', 'menu');
             return true;
@@ -7475,25 +9400,208 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           if (paused || sightReadLeft > 0) return;
           var current = typingPracticeGraphemes(typed);
           if (!current.length) return;
-          var nextTyped = current.slice(0, -1).join('');
+          var nextLen = current.length - 1;
+          var nextTyped = current.slice(0, nextLen).join('');
+          if (uncorrectedRef.current && Object.prototype.hasOwnProperty.call(uncorrectedRef.current, nextLen)) {
+            delete uncorrectedRef.current[nextLen];
+          }
           latestDrillSnapshotRef.current = Object.assign({}, latestDrillSnapshotRef.current || {}, {
-            typed: nextTyped, typedLength: typingPracticeGraphemes(nextTyped).length
+            typed: nextTyped, typedLength: nextLen
           });
           setTyped(nextTyped); setMistakeFeedback(null); setLastWasWrong(false);
           if (keystrokeTimesRef.current.length > 0) keystrokeTimesRef.current.pop();
         }, [typed, paused, sightReadLeft]);
 
+        var removeLastTypedWord = useCallback(function() {
+          if (paused || sightReadLeft > 0) return;
+          var current = typingPracticeGraphemes(typed);
+          if (!current.length) return;
+          var idx = current.length;
+          while (idx > 0 && current[idx - 1] === ' ') idx -= 1;
+          while (idx > 0 && current[idx - 1] !== ' ') idx -= 1;
+          var removed = current.length - idx;
+          if (removed <= 0) return;
+          for (var ri = idx; ri < current.length; ri++) {
+            if (uncorrectedRef.current && Object.prototype.hasOwnProperty.call(uncorrectedRef.current, ri)) {
+              delete uncorrectedRef.current[ri];
+            }
+          }
+          var nextTyped = current.slice(0, idx).join('');
+          latestDrillSnapshotRef.current = Object.assign({}, latestDrillSnapshotRef.current || {}, {
+            typed: nextTyped, typedLength: idx
+          });
+          setTyped(nextTyped); setMistakeFeedback(null); setLastWasWrong(false);
+          if (keystrokeTimesRef.current.length > 0) {
+            keystrokeTimesRef.current = keystrokeTimesRef.current.slice(0, Math.max(0, keystrokeTimesRef.current.length - removed));
+          }
+        }, [typed, paused, sightReadLeft]);
+
+        var switchScanRows = (function() {
+          var lo = typingPracticeKeyboardLayout(state.keyboardLayout);
+          var baseRows = (lo && Array.isArray(lo.rows) ? lo.rows.slice(1, 4) : []).map(function(row, idx) {
+            return {
+              label: idx === 0 ? 'Top Row' : (idx === 1 ? 'Home Row' : 'Bottom Row'),
+              keys: row.filter(function(k) { return k && k.k; }).map(function(k) {
+                var rawCh = String(k.k);
+                var shiftedCh = scanShiftArmed ? typingPracticeApplyStickyShift(rawCh, state.keyboardLayout) : rawCh;
+                return { label: scanShiftArmed ? shiftedCh : rawCh.toUpperCase(), value: rawCh };
+              })
+            };
+          });
+          baseRows.push({
+            label: 'Numbers & Punct',
+            keys: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', ',', '.', '?', '!', "'", '-'].map(function(ch) {
+              var out = scanShiftArmed ? typingPracticeApplyStickyShift(ch, state.keyboardLayout) : ch;
+              return { label: out, value: ch };
+            })
+          });
+          baseRows.push({
+            label: 'Actions & Space',
+            keys: [
+              { label: 'Space', value: ' ' },
+              { label: scanShiftArmed ? 'Shift: ON' : 'Shift', value: '__TOGGLE_SHIFT__' },
+              { label: 'Backspace', value: 'Backspace' },
+              { label: 'Enter ↵', value: '\n' },
+              { label: '↩ Rows', value: '__BACK_TO_ROWS__' }
+            ]
+          });
+          return baseRows;
+        })();
+
+        var triggerSwitchScanSelect = useCallback(function() {
+          if (!state.accommodations.switchScanning || state.view !== 'drill' || drillComplete) return;
+          if (scanPhase === 'row') {
+            setScanPhase('col');
+            setScanCol(0);
+            var rowMeta = switchScanRows[scanRow % switchScanRows.length];
+            setAnnounceText('Selected ' + (rowMeta ? rowMeta.label : 'row') + '. Press Space or Enter when your key is highlighted.');
+          } else {
+            var curRow = switchScanRows[scanRow % switchScanRows.length];
+            var keys = (curRow && curRow.keys) || [];
+            var chosen = keys[scanCol % Math.max(1, keys.length)];
+            setScanPhase('row');
+            setScanCol(0);
+            if (!chosen || chosen.value === '__BACK_TO_ROWS__') {
+              setAnnounceText('Returned to row scanning.');
+              return;
+            }
+            if (chosen.value === '__TOGGLE_SHIFT__') {
+              var nextShift = !scanShiftArmed;
+              setScanShiftArmed(nextShift);
+              setAnnounceText(nextShift ? 'Shift on for next switch key.' : 'Shift off.');
+              return;
+            }
+            if (chosen.value === 'Backspace') {
+              removeLastTypedCharacter();
+              setAnnounceText('Backspace.');
+            } else {
+              var emitVal = scanShiftArmed ? typingPracticeApplyStickyShift(chosen.value, state.keyboardLayout) : chosen.value;
+              if (scanShiftArmed) setScanShiftArmed(false);
+              commitTypingText(emitVal, 'switch');
+              setAnnounceText('Typed ' + chosen.label + '. Scanning rows.');
+            }
+          }
+        }, [state.accommodations.switchScanning, state.view, drillComplete, scanPhase, scanRow, scanCol, scanShiftArmed, state.keyboardLayout, switchScanRows, removeLastTypedCharacter, commitTypingText]);
+
+        var stepSwitchScan = useCallback(function() {
+          if (!state.accommodations.switchScanning || state.view !== 'drill' || drillComplete) return;
+          if (scanPhase === 'row') {
+            setScanRow(function(r) { return (r + 1) % Math.max(1, switchScanRows.length); });
+          } else {
+            var curRow = switchScanRows[scanRow % switchScanRows.length];
+            var len = (curRow && curRow.keys && curRow.keys.length) || 1;
+            setScanCol(function(c) { return (c + 1) % len; });
+          }
+        }, [state.accommodations.switchScanning, state.view, drillComplete, scanPhase, scanRow, switchScanRows]);
+
+        useEffect(function() {
+          if (!state.accommodations.switchScanning || state.view !== 'drill' || drillComplete || paused || sightReadLeft > 0) return;
+          // Move focus onto the capture surface if it currently sits on a toggle button
+          // so pressing an external switch (Space/Enter) scans rows instead of toggling off.
+          try {
+            var activeEl = typeof document !== 'undefined' ? document.activeElement : null;
+            var activeTag = activeEl && activeEl.tagName ? String(activeEl.tagName).toUpperCase() : '';
+            if (captureRef.current && typeof captureRef.current.focus === 'function' && (activeTag === 'BUTTON' || activeTag === 'BODY' || !activeTag)) {
+              captureRef.current.focus();
+            }
+          } catch (_) {}
+          var onWinSwitchKey = function(e) {
+            if (!e || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+            var tag = e.target && e.target.tagName ? String(e.target.tagName).toUpperCase() : '';
+            if (tag === 'BUTTON' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+            if (e.key === ' ' || e.key === 'Enter') {
+              e.preventDefault();
+              triggerSwitchScanSelect();
+            } else if (e.key === 'ArrowRight') {
+              e.preventDefault();
+              stepSwitchScan();
+            }
+          };
+          window.addEventListener('keydown', onWinSwitchKey);
+          var timer = null;
+          if (!scanPaused) {
+            var speed = Math.max(500, Math.min(3000, Number(state.accommodations.scanSpeedMs) || 1200));
+            timer = setInterval(stepSwitchScan, speed);
+          }
+          return function() {
+            window.removeEventListener('keydown', onWinSwitchKey);
+            if (timer) clearInterval(timer);
+          };
+        }, [state.accommodations.switchScanning, state.accommodations.scanSpeedMs, state.view, drillComplete, paused, scanPaused, sightReadLeft, stepSwitchScan, triggerSwitchScanSelect]);
+
         var onKeyDown = useCallback(function(e) {
           if (state.view !== 'drill' || drillComplete || !targetStr) return;
-          if (e.ctrlKey || e.metaKey || e.altKey) return;
+          if (typeof e.getModifierState === 'function') {
+            var capsNow = !!e.getModifierState('CapsLock');
+            setCapsLockOn(function(prev) { return prev === capsNow ? prev : capsNow; });
+          }
+          if ((e.ctrlKey || e.altKey) && !e.metaKey && e.key === 'Backspace') {
+            if (!paused && sightReadLeft <= 0) {
+              e.preventDefault();
+              removeLastTypedWord();
+            }
+            return;
+          }
+          var isAltGrPrintable = !e.metaKey && (
+            (typeof e.getModifierState === 'function' && e.getModifierState('AltGraph')) ||
+            (e.ctrlKey && e.altKey)
+          ) && typeof e.key === 'string' && typingPracticeGraphemes(e.key).length === 1;
+          if ((e.ctrlKey || e.metaKey || e.altKey) && !isAltGrPrintable) return;
           var key = e.key;
-          if (e.isComposing || e.keyCode === 229 || key === 'Process' || key === 'Dead') return;
+          if (key === 'Dead') {
+            lastDeadKeyAtRef.current = Date.now();
+            return;
+          }
+          if (e.isComposing || e.keyCode === 229 || key === 'Process') return;
           if (key === 'Escape') {
             e.preventDefault();
             requestDrillExit();
             return;
           }
+          if (state.accommodations.switchScanning && !paused && sightReadLeft <= 0) {
+            if (key === ' ' || key === 'Enter') {
+              e.preventDefault();
+              triggerSwitchScanSelect();
+              return;
+            }
+            if (key === 'ArrowRight') {
+              e.preventDefault();
+              stepSwitchScan();
+              return;
+            }
+          }
+          if (key === 'F1' && state.accommodations.dictationMode) {
+            e.preventDefault();
+            setDictationPeek(function(v) { return !v; });
+            return;
+          }
           if (key === 'F2') { e.preventDefault(); setAnnounceText(typingPracticeTargetCue(targetStr, typedLength, state.keyboardLayout, activeDrill && activeDrill.oneHanded)); return; }
+          if (key === 'F3' && (state.accommodations.dictationMode || state.accommodations.readAheadSpeech)) {
+            e.preventDefault();
+            var wrRepeat = getDictationWordRange(targetStr, typedLength);
+            if (wrRepeat && wrRepeat.word && wrRepeat.word !== 'space') speakDictationWord(wrRepeat.word);
+            return;
+          }
           if (paused || sightReadLeft > 0) { e.preventDefault(); return; }
           // Motor timing windows apply only to physical keys (they report a
           // key code); touch keyboards, IME, paste, dictation and switch input
@@ -7506,8 +9614,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           }
           shiftAloneRef.current = false;
           var isBackspace = key === 'Backspace';
-          if (!isBackspace && typingPracticeGraphemes(key).length !== 1) return;
+          var isReturnKey = key === 'Enter' && (targetChars[typedLength] === '\n' || (activeDrill && activeDrill.multiLine));
+          if (!isBackspace && !isReturnKey && typingPracticeGraphemes(key).length !== 1) return;
           e.preventDefault();
+          if (isReturnKey) {
+            commitTypingText('\n', 'keyboard');
+            return;
+          }
           if (physicalKey && !e.repeat && layoutSamplesRef.current.length < 30) {
             var layoutSample = typingPracticeLayoutSample(e);
             if (layoutSample) {
@@ -7533,7 +9646,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             if (!e.shiftKey) committedKey = typingPracticeApplyStickyShift(key, state.keyboardLayout);
           }
           commitTypingText(committedKey, 'keyboard');
-        }, [state.view, drillComplete, targetStr, typedLength, startTime, isWarmup, state.lifetime, state.theme, state.accommodations, state.keyboardLayout, state.layoutSuggestDismissed, layoutSuggestion, activeDrill, paused, sightReadLeft, removeLastTypedCharacter, commitTypingText, requestDrillExit]);
+        }, [state.view, drillComplete, targetStr, typedLength, startTime, isWarmup, state.lifetime, state.theme, state.accommodations, state.keyboardLayout, state.layoutSuggestDismissed, layoutSuggestion, activeDrill, paused, sightReadLeft, removeLastTypedCharacter, commitTypingText, requestDrillExit, triggerSwitchScanSelect, stepSwitchScan]);
 
         var onKeyUp = function(e) {
           if (state.view !== 'drill' || drillComplete || !targetStr) return;
@@ -7573,8 +9686,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           }
           var nativeEvent = e.nativeEvent || e;
           var inputType = nativeEvent.inputType || '';
+          var fromRecentDeadKey = lastDeadKeyAtRef.current > 0 && (Date.now() - lastDeadKeyAtRef.current) <= 1500 && typingPracticeGraphemes(value).length <= 2;
+          if (fromRecentDeadKey) lastDeadKeyAtRef.current = 0;
           var detectedInputKind = typingPracticeInputKindFromType(inputType);
-          var inputKind = typingPracticeInputKindFromType(inputType, value, detectedInputKind || pendingInputKindRef.current || 'text-input') || 'text-input';
+          var inputKind = fromRecentDeadKey
+            ? 'ime'
+            : (typingPracticeInputKindFromType(inputType, value, detectedInputKind || pendingInputKindRef.current || 'text-input') || 'text-input');
           pendingInputKindRef.current = 'text-input';
           commitTypingText(value, inputKind);
         };
@@ -7584,6 +9701,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         };
         var onCompositionEnd = function(e) {
           composingInputRef.current = false;
+          lastDeadKeyAtRef.current = 0;
           var value = e.currentTarget.value || (e.data || ''); e.currentTarget.value = '';
           pendingInputKindRef.current = 'text-input';
           if (value) {
@@ -7629,14 +9747,34 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var go = function(view) { upd('view', view); };
         // Benchmark check: the next form in the band, never the one started
         // last. Placement check: part 1 of 4. Neither offers warmup.
-        var startBenchmark = function() {
+        var startBenchmark = function(styleOverride) {
+          var chosenStyle = styleOverride === 'prose' || styleOverride === 'word-list'
+            ? styleOverride
+            : (state.probeStyle === 'prose' ? 'prose' : 'word-list');
           var form = typingPracticeNextProbeForm(typingPracticeProbeBand(state, hostGradeBand), state.probeLastFormId);
+          if (chosenStyle === 'prose') form = typingPracticeNextProbeForm(typingPracticeProbeBand(state, hostGradeBand), state.probeLastFormId, 'prose');
           setIsWarmup(false);
-          updMulti({ view: 'drill-intro', currentDrill: 'benchmark', activeProbe: { formId: form.id, band: form.band }, probeLastFormId: form.id, drillRunId: (state.drillRunId || 0) + 1 });
+          updMulti({ view: 'drill-intro', currentDrill: 'benchmark', probeStyle: chosenStyle, activeProbe: { formId: form.id, band: form.band, formStyle: form.formStyle || chosenStyle }, probeLastFormId: form.id, drillRunId: (state.drillRunId || 0) + 1 });
         };
         var startPlacement = function() {
           setIsWarmup(false);
           updMulti({ view: 'drill-intro', currentDrill: 'placement', placementRun: { step: 0, results: [] }, onboardingSeen: true, drillRunId: (state.drillRunId || 0) + 1 });
+        };
+        var startTimedTest = function(durationSec) {
+          var sec = (durationSec === 180 || durationSec === 300) ? durationSec : 60;
+          var band = typingPracticeProbeBand(state, hostGradeBand);
+          var nextRun = (state.drillRunId || 0) + 1;
+          var text = typingPracticeBuildTimedTestText(band, sec, nextRun);
+          setIsWarmup(false);
+          setTimedTestExpired(false);
+          setTimedTestRemaining(sec);
+          updMulti({
+            view: 'drill-intro',
+            currentDrill: 'timed-test',
+            activeTimedTest: { durationSec: sec, band: band, text: text },
+            onboardingSeen: true,
+            drillRunId: nextRun
+          });
         };
         var startDrill = function(drillId, opts) {
           var drill = DRILLS[drillId];
@@ -7647,7 +9785,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           if (drill.isLesson) {
             var chosenLesson = opts && typingPracticeLessonById(opts.lessonId);
             if (!chosenLesson || !typingPracticeLessonOpen(state, chosenLesson)) chosenLesson = typingPracticeActiveLesson(Object.assign({}, state, { currentLesson: null }));
-            updMulti({ view: 'drill-intro', currentDrill: drillId, currentLesson: chosenLesson.id, drillRunId: (state.drillRunId || 0) + 1 });
+            updMulti({ view: 'drill-intro', currentDrill: drillId, currentLesson: chosenLesson.id, focusPinKey: null, drillRunId: (state.drillRunId || 0) + 1 });
             return;
           }
           if (drill.locked && state.masteryLevel < drill.tier) {
@@ -7656,13 +9794,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           }
           // AI passages go through setup first (grade + topic), then generate, then drill.
           if (drill.requiresAI) {
-            updMulti({ view: 'passage-setup', currentDrill: drillId });
+            updMulti({ view: 'passage-setup', currentDrill: drillId, focusPinKey: null });
             return;
           }
           // Custom drill: route to custom-setup for authoring text. If already
           // saved, setup offers "drill this" vs "edit" options.
           if (drill.requiresCustom) {
-            updMulti({ view: 'custom-setup', currentDrill: drillId });
+            updMulti({ view: 'custom-setup', currentDrill: drillId, focusPinKey: null });
             return;
           }
           // Increment drillRunId so a fresh text is picked. Route to the intro
@@ -7672,7 +9810,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // "Drill again" from summary does NOT call startDrill — it directly
           // restores view='drill' without bumping drillRunId, so retries use
           // the same text AND skip the intro.
-          var startUpdates = { view: 'drill-intro', currentDrill: drillId, drillRunId: (state.drillRunId || 0) + 1 };
+          var pinKeyVal = (drillId === 'focus-errors' && opts && typeof opts.focusKey === 'string' && opts.focusKey.trim().length === 1)
+            ? opts.focusKey.trim().toLowerCase() : null;
+          var startUpdates = { view: 'drill-intro', currentDrill: drillId, focusPinKey: pinKeyVal, drillRunId: (state.drillRunId || 0) + 1 };
           // One-hand track: pin the next unfinished stage (or keep classic) so
           // "Drill again" repeats the same stage. The intro can change it.
           if (drill.oneHanded) {
@@ -7685,6 +9825,104 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           }
           updMulti(startUpdates);
         };
+
+        // Zero-navigation teacher QR launch (#autoStart=...): consumes pendingAutoStart once
+        // on mount so scanning a student desk card drops directly into the assigned activity.
+        var autoStartConsumedRef = useRef(false);
+        useEffect(function() {
+          if (autoStartConsumedRef.current || !state.pendingAutoStart) return;
+          autoStartConsumedRef.current = true;
+          var target = String(state.pendingAutoStart || '').trim().toLowerCase();
+          if (target === 'next-lesson') { startDrill('lesson'); return; }
+          if (target === 'benchmark') { startBenchmark(); return; }
+          if (target === 'timed-1') { startTimedTest(60); return; }
+          if (target === 'timed-3') { startTimedTest(180); return; }
+          if (target === 'timed-5') { startTimedTest(300); return; }
+          if (target === 'picture-words') { startDrill('picture-words'); return; }
+          if (target === 'numpad') { startDrill('numpad'); return; }
+          if (target === 'state-test') { startDrill('state-test-writing'); return; }
+          if (target === 'es-accents') { startDrill('es-accents'); return; }
+          if (target === 'custom') {
+            if (state.activeCustomDrillId) {
+              updMulti({ view: 'drill-intro', currentDrill: 'custom', pendingAutoStart: null, drillRunId: (state.drillRunId || 0) + 1 });
+            } else {
+              startDrill('custom');
+            }
+          }
+        }, [state.pendingAutoStart]);
+
+        // Animated post-drill replay timer (steps through recorded keystroke cadence at 1x or 2x).
+        useEffect(function() {
+          if (!replayPlaying || state.view !== 'summary') return;
+          var activeSummary = lastSummary || ((state.sessions && state.sessions.length > 0) ? state.sessions[state.sessions.length - 1] : null);
+          var rs = activeSummary && activeSummary.replayStrip;
+          var items = rs && Array.isArray(rs.items) ? rs.items : [];
+          if (!items.length) { setReplayPlaying(false); return; }
+          if (replayCursor >= items.length - 1) { setReplayPlaying(false); return; }
+          var nextIdx = replayCursor < 0 ? 0 : (replayCursor + 1);
+          var rawMs = (items[nextIdx] && items[nextIdx].ms) || (rs && rs.medianMs) || 200;
+          var delay = Math.max(45, Math.min(650, Math.round(rawMs / (replaySpeed === 2 ? 2 : 1))));
+          var timer = setTimeout(function() { setReplayCursor(nextIdx); }, delay);
+          return function() { clearTimeout(timer); };
+        }, [replayPlaying, replayCursor, replaySpeed, state.view, lastSummary, state.sessions]);
+
+        // Reset replay player whenever leaving summary view.
+        useEffect(function() {
+          if (state.view !== 'summary') {
+            setReplayPlaying(false);
+            setReplayCursor(-1);
+          }
+        }, [state.view]);
+
+        // Calm ghost pacer heartbeat while actively typing with ghostPacer enabled.
+        useEffect(function() {
+          var gWpm = Number(state.accommodations && state.accommodations.paceTargetWpm) || Number(state.iepGoal && state.iepGoal.targetWpm) || 0;
+          if (state.view !== 'drill' || drillComplete || paused || !startTime || !(state.accommodations && state.accommodations.ghostPacer) || gWpm < 5) return;
+          var iv = setInterval(function() { setGhostTick(function(n) { return (n + 1) % 100000; }); }, 250);
+          return function() { clearInterval(iv); };
+        }, [state.view, drillComplete, paused, startTime, state.accommodations && state.accommodations.ghostPacer, state.accommodations && state.accommodations.paceTargetWpm, state.iepGoal && state.iepGoal.targetWpm]);
+
+        // TypingClub-style instant start from drill-intro: pressing Enter (when not inside a form
+        // control or AT switch/eyes-free mode) jumps straight into typing without an extra mouse click.
+        useEffect(function() {
+          if (state.view !== 'drill-intro') return;
+          if (state.accommodations && (state.accommodations.switchScanning || state.accommodations.eyesFreeSpeech)) return;
+          var onIntroKey = function(e) {
+            if (!e || e.key !== 'Enter' || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+            var tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+            if (tag === 'BUTTON' || tag === 'A' || tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+            e.preventDefault();
+            beginPreparedDrill({ view: 'drill' });
+          };
+          window.addEventListener('keydown', onIntroKey);
+          return function() { window.removeEventListener('keydown', onIntroKey); };
+        }, [state.view, state.currentDrill, state.drillRunId, state.accommodations && state.accommodations.switchScanning, state.accommodations && state.accommodations.eyesFreeSpeech]);
+
+        // Hands-free Enter on Summary screen: launches Next Lesson (or retries drill) without lifting hands off home row.
+        useEffect(function() {
+          if (state.view !== 'summary' || !lastSummary) return;
+          if (state.accommodations && (state.accommodations.switchScanning || state.accommodations.eyesFreeSpeech)) return;
+          var onSummaryKey = function(e) {
+            if (!e || e.key !== 'Enter' || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+            var tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+            if (tag === 'BUTTON' || tag === 'A' || tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+            e.preventDefault();
+            if (lastSummary.lessonId) {
+              var nextL = typingPracticeStateNextLesson(state);
+              if (nextL && nextL.id !== lastSummary.lessonId) {
+                startDrill('lesson', { lessonId: nextL.id });
+                return;
+              }
+            }
+            if (lastSummary.probe) {
+              go('progress');
+              return;
+            }
+            beginPreparedDrill({ view: 'drill', currentDrill: lastSummary.drillId });
+          };
+          window.addEventListener('keydown', onSummaryKey);
+          return function() { window.removeEventListener('keydown', onSummaryKey); };
+        }, [state.view, lastSummary, state.masteryLevel, state.currentLesson, state.accommodations && state.accommodations.switchScanning, state.accommodations && state.accommodations.eyesFreeSpeech]);
 
         // The saved-draft decision happens only when capture is about to begin,
         // after browsing/setup is complete. Warmups coexist with saved work.
@@ -7761,8 +9999,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var query = (drillQuery || '').trim().toLowerCase();
             if (query && (drill.name + ' ' + drill.description).toLowerCase().indexOf(query) === -1) return false;
             if (drillFilter === 'favorites') return (state.favoriteDrills || []).indexOf(drillId) !== -1;
-            if (drillFilter === 'foundations') return drill.tier !== null && drill.tier !== undefined && drillId !== 'passage';
+            if (drillFilter === 'foundations') return (drill.tier !== null && drill.tier !== undefined && drillId !== 'passage') || !!drill.isPictureWords;
             if (drillFilter === 'personalized') return drillId === 'passage' || drillId === 'custom' || drillId === 'focus-errors';
+            if (drillFilter === 'cte') return !!drill.cteTrack || drillId === 'number-row' || drillId === 'symbols';
             if (drillFilter === 'access') return drillId === 'one-hand-left' || drillId === 'one-hand-right';
             if (drillFilter === 'recommended') {
               return drillId === menuRecommendation.drillId || drillId === currentTierIdForMenu || (state.favoriteDrills || []).indexOf(drillId) !== -1;
@@ -7786,7 +10025,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           });
           var drillFilterLabels = {
             all: 'all drills', recommended: 'recommended drills', foundations: 'foundation drills',
-            personalized: 'personalized drills', access: 'one-hand drills', favorites: 'favorite drills'
+            personalized: 'personalized drills', cte: 'CTE, test & language drills', access: 'one-hand drills', favorites: 'favorite drills'
           };
           var drillSortLabels = {
             recommended: 'recommended first', alphabetical: 'A to Z',
@@ -7974,10 +10213,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     })())
                   )
                 ),
-                // Live non-spoiler telemetry pills
+                // Live non-spoiler telemetry pills + compact secondary studio links
+                // (duplicate launch buttons removed so [data-tp-quickstart-row] below is the single focal point)
                 (function() {
                   var activeLayoutLabel = String(state.keyboardLayout || 'qwerty').toUpperCase();
                   var tierNum = Math.min(TIER_ORDER.length, Math.max(1, (state.masteryLevel || 0) + 1));
+                  var doneLessonsQuick = Object.keys(typingPracticeNormalizeLessonsDone(state.lessonsDone)).length;
                   var pillStyle = {
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -7991,6 +10232,18 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     fontWeight: 700,
                     fontVariantNumeric: 'tabular-nums'
                   };
+                  var heroLinkBtnStyle = {
+                    minHeight: '44px',
+                    padding: '6px 12px',
+                    borderRadius: '10px',
+                    border: '1px solid ' + palette.border,
+                    background: palette.surface2,
+                    color: palette.text,
+                    fontSize: '12px',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    fontFamily: 'inherit'
+                  };
                   return h('div', {
                     'aria-label': __alloT('stem.typingpractice.studio_telemetry', 'Keyboarding studio summary'),
                     style: { display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }
@@ -7998,35 +10251,72 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     h('span', { style: Object.assign({}, pillStyle, { color: palette.accent }) }, activeLayoutLabel),
                     h('span', { style: pillStyle }, __alloT('stem.typingpractice.pill_tier', 'Tier') + ' ' + tierNum + '/' + TIER_ORDER.length),
                     h('span', { style: pillStyle }, sessionCount + ' ' + (sessionCount === 1 ? __alloT('stem.typingpractice.pill_session', 'session') : __alloT('stem.typingpractice.pill_sessions', 'sessions'))),
-                    badgeCount > 0 ? h('span', { style: Object.assign({}, pillStyle, { color: palette.success }) }, badgeCount + ' ' + __alloT('stem.typingpractice.pill_badges', 'badges')) : null
+                    badgeCount > 0 ? h('span', { style: Object.assign({}, pillStyle, { color: palette.success }) }, badgeCount + ' ' + __alloT('stem.typingpractice.pill_badges', 'badges')) : null,
+                    !isZenMode ? h('button', {
+                      type: 'button',
+                      onClick: function() { go('lessons'); },
+                      style: heroLinkBtnStyle
+                    }, __alloT('stem.typingpractice.qs_lessons', 'Lesson Path') + ' (' + doneLessonsQuick + '/' + TYPING_PRACTICE_LESSONS.length + ')') : null,
+                    !isZenMode ? h('button', {
+                      type: 'button',
+                      onClick: function() { go('progress'); },
+                      style: heroLinkBtnStyle
+                    }, __alloT('stem.typingpractice.qs_progress', 'Progress & IEP')) : null,
+                    !isZenMode ? h('button', {
+                      type: 'button',
+                      'data-tp-arcade-entry': 'true',
+                      onClick: function() { updMulti({ view: 'battle', battle: Object.assign({}, state.battle, { view: 'menu' }) }); },
+                      style: heroLinkBtnStyle
+                    }, __alloT('stem.typingpractice.qs_arcade', '🚀 Arcade (Optional)')) : null
                   );
                 })()
               ),
-              // Upgraded Visual Stage: Home-Row Tactile Anchor & Finger-Zone Strip + 44px Quick-Start Chips
-              (function() {
-                var layoutId = state.keyboardLayout || 'qwerty';
-                var homeKeys = layoutId === 'dvorak'
-                  ? ['A', 'O', 'E', 'U', 'I', 'D', 'H', 'T', 'N', 'S']
-                  : layoutId === 'colemak'
-                    ? ['A', 'R', 'S', 'T', 'D', 'H', 'N', 'E', 'I', 'O']
-                    : ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';'];
-                var fingerLabels = ['L4', 'L3', 'L2', 'L1', 'L1', 'R1', 'R1', 'R2', 'R3', 'R4'];
-                var fingerCodes = ['LP', 'LR', 'LM', 'LI', 'LI', 'RI', 'RI', 'RM', 'RR', 'RP'];
+              // Collapsible 2D / 3D Home-Row Model disclosure (keeps hero compact above the 768px fold)
+              !isZenMode ? (function() {
+                var layoutObj = typingPracticeKeyboardLayout(state.keyboardLayout);
+                var homeRowObjs = (layoutObj && layoutObj.rows && layoutObj.rows[2]) ? layoutObj.rows[2].slice(0, 10) : [];
+                var homeKeys = homeRowObjs.length === 10
+                  ? homeRowObjs.map(function(obj) { return String(obj.k || '').toUpperCase(); })
+                  : ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';'];
+                var fingerLabels = layoutObj && layoutObj.oneHand
+                  ? homeRowObjs.map(function(obj) { return String(obj.f || ''); })
+                  : ['L4', 'L3', 'L2', 'L1', 'L1', 'R1', 'R1', 'R2', 'R3', 'R4'];
+                var fingerCodes = homeRowObjs.length === 10
+                  ? homeRowObjs.map(function(obj) { return obj.f || 'LI'; })
+                  : ['LP', 'LR', 'LM', 'LI', 'LI', 'RI', 'RI', 'RM', 'RR', 'RP'];
+                var anchorCodes = { KeyF: true, KeyJ: true };
                 var hcHr = !!effectiveAccommodations.highContrast;
                 return h('div', {
                   style: {
-                    marginTop: '14px',
-                    paddingTop: '12px',
+                    marginTop: '10px',
+                    paddingTop: '8px',
                     borderTop: '1px solid ' + palette.border,
                     display: 'flex',
                     flexDirection: 'column',
-                    gap: '10px'
+                    gap: '6px'
                   }
                 },
+                  h('details', {
+                    className: 'tp-studio-disclosure',
+                    style: {
+                      marginTop: '2px',
+                      borderRadius: '10px',
+                      border: '1px solid ' + palette.border,
+                      background: palette.bg,
+                      padding: '4px 10px'
+                    }
+                  },
+                    h('summary', {
+                      style: {
+                        cursor: 'pointer', minHeight: '38px', display: 'flex', alignItems: 'center',
+                        fontSize: '12px', fontWeight: 700, color: palette.textDim
+                      }
+                    }, '⌨️ Explore 2D / 3D Home-Row Model (' + ((layoutObj && layoutObj.label) || 'US QWERTY') + ')'),
+                    h('div', { style: { paddingTop: '8px', paddingBottom: '6px' } },
                   (function () {
                     var tp2d = h('svg', {
                       viewBox: '0 0 640 76', width: '100%', role: 'img',
-                      'aria-label': __alloT('stem.typingpractice.homerow_svg_aria', 'Home-row tactile reference diagram showing the ten anchor keys with tactile bumps on the left and right index-finger keys'),
+                      'aria-label': __alloT('stem.typingpractice.homerow_svg_aria', 'Home-row tactile reference diagram showing the ten anchor keys with tactile bumps on the left and right index-finger keys') + (layoutObj && layoutObj.label ? ' (' + layoutObj.label + ')' : ''),
                       style: { display: 'block', maxHeight: '84px' }
                     },
                     !hcHr ? h('defs', null,
@@ -8056,7 +10346,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     homeKeys.map(function(k, idx) {
                       var gapOffset = idx >= 5 ? 24 : 0;
                       var kx = 26 + idx * 56 + gapOffset;
-                      var isAnchor = idx === 3 || idx === 6;
+                      var codeAtIdx = homeRowObjs[idx] && homeRowObjs[idx].code;
+                      var isAnchor = codeAtIdx ? !!anchorCodes[codeAtIdx] : (idx === 3 || idx === 6);
                       var fColor = FINGER_COLOR[fingerCodes[idx]] || palette.accent;
                       return h('g', { key: k + '-' + idx },
                         // Soft beacon halo under anchor F / J keycaps
@@ -8105,7 +10396,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     if (!(window.StemLab && window.StemLab.StudyStage)) return tp2d;
                     var tpModel = {
                       sig: [homeKeys.join(''), hcHr ? 1 : 0].join('|'),
-                      hc: hcHr, keys: homeKeys, layout: homeKeys[1] === 'R' ? 'Colemak' : 'QWERTY'
+                      hc: hcHr, keys: homeKeys, layout: (layoutObj && layoutObj.label) || 'US QWERTY'
                     };
                     var tpCap = '3D tactile home-row keycap deck with raised homing bars on index-finger anchor keys (drag to orbit).';
                     var tpLeg = [
@@ -8124,45 +10415,232 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                           { label: __alloT('stem.typingpractice.study_compare', 'Compare'), paired: true, description: tpCap, caption: tpCap, legend: tpLeg, model: tpModel }
                         ]
                       }, tp2d));
-                  })(),
-                  h('div', {
-                    role: 'group',
-                    'aria-label': __alloT('stem.typingpractice.quick_start_group', 'Quick-start studio drills'),
-                    style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }
-                  },
-                    h('span', { style: { fontSize: '0.75rem', fontWeight: 800, color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.06em' } },
-                      __alloT('stem.typingpractice.quick_launch', 'Quick start')),
-                    h('button', {
-                      type: 'button',
-                      onClick: function() { startDrill('home-row'); },
-                      style: {
-                        minHeight: '44px', padding: '8px 14px', borderRadius: '10px',
-                        border: '1px solid ' + palette.accent, background: palette.accent, color: palette.onAccent,
-                        fontSize: '12px', fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit'
-                      }
-                    }, __alloT('stem.typingpractice.qs_homerow', 'Home Row Warmup')),
-                    h('button', {
-                      type: 'button',
-                      onClick: function() { go('lessons'); },
-                      style: {
-                        minHeight: '44px', padding: '8px 14px', borderRadius: '10px',
-                        border: '1px solid ' + palette.border, background: palette.surface2, color: palette.text,
-                        fontSize: '12px', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit'
-                      }
-                    }, __alloT('stem.typingpractice.qs_lessons', 'Lesson Path')),
-                    h('button', {
-                      type: 'button',
-                      onClick: function() { go('progress'); },
-                      style: {
-                        minHeight: '44px', padding: '8px 14px', borderRadius: '10px',
-                        border: '1px solid ' + palette.border, background: palette.surface2, color: palette.text,
-                        fontSize: '12px', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit'
-                      }
-                    }, __alloT('stem.typingpractice.qs_progress', 'Progress & IEP'))
+                  })()
+                    )
                   )
                 );
-              })()
+              })() : null
             ),
+
+            // 3-Card Student Quick-Start Row — immediate above-the-fold clarity
+            // so students see 3 obvious choices in under 2 seconds without
+            // scrolling past the full studio & 15-drill library.
+            (function() {
+              var nextLessonCard = typingPracticeStateNextLesson(state);
+              var nextLessonNum = nextLessonCard ? (nextLessonCard.index + 1) : TYPING_PRACTICE_LESSONS.length;
+              var nextLessonTitle = nextLessonCard ? typingPracticeLessonName(nextLessonCard) : 'Home Row';
+              var qsCardStyle = {
+                flex: '1 1 200px',
+                minHeight: '64px',
+                padding: '12px 14px',
+                borderRadius: '12px',
+                background: palette.surface,
+                border: '1.5px solid ' + palette.border,
+                color: palette.text,
+                textAlign: 'left',
+                cursor: 'pointer',
+                fontFamily: 'inherit',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'center',
+                gap: '3px'
+              };
+              return h('div', {
+                role: 'group',
+                'aria-label': 'Quick start typing choices',
+                'data-tp-quickstart-row': 'true',
+                style: {
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: '10px',
+                  marginBottom: '16px'
+                }
+              },
+                h('button', {
+                  type: 'button',
+                  onClick: function() {
+                    if (nextLessonCard) startDrill('lesson', { lessonId: nextLessonCard.id });
+                    else startDrill('lesson');
+                  },
+                  style: Object.assign({}, qsCardStyle, {
+                    background: palette.accent,
+                    borderColor: palette.accent,
+                    color: palette.onAccent
+                  })
+                },
+                  h('span', { style: { fontSize: '14px', fontWeight: 800 } }, __alloT('stem.typingpractice.qs_card1_prefix', '▶ 1. Continue Lesson') + ' ' + nextLessonNum + ' (' + nextLessonTitle + ')'),
+                  h('span', { style: { fontSize: '12px', opacity: 0.92 } }, __alloT('stem.typingpractice.qs_card1_sub', 'Guided step-by-step keys & finger colors'))
+                ),
+                h('button', {
+                  type: 'button',
+                  onClick: function() { startTimedTest(60); },
+                  style: qsCardStyle
+                },
+                  h('span', { style: { fontSize: '14px', fontWeight: 800, color: palette.text } }, __alloT('stem.typingpractice.qs_card2_title', '⏱ 2. 1-Minute Timed Test')),
+                  h('span', { style: { fontSize: '12px', color: palette.textMute } }, __alloT('stem.typingpractice.qs_card2_sub', 'Quick WPM & accuracy check with certificate'))
+                ),
+                h('button', {
+                  type: 'button',
+                  onClick: function() { go('passage-setup'); },
+                  style: qsCardStyle
+                },
+                  h('span', { style: { fontSize: '14px', fontWeight: 800, color: palette.text } }, __alloT('stem.typingpractice.qs_card3_title', '📚 3. Offline Stories & Spanish')),
+                  h('span', { style: { fontSize: '12px', color: palette.textMute } }, __alloT('stem.typingpractice.qs_card3_sub', 'Real-world passages (EN / ES / FR / DE)'))
+                )
+              );
+            })(),
+
+            ctx.zenMode ? h('div', {
+              role: 'region',
+              'aria-label': 'Student focus view',
+              style: {
+                marginBottom: '16px',
+                padding: '10px 14px',
+                borderRadius: '10px',
+                background: palette.surface,
+                border: '1px solid ' + palette.border,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '10px',
+                flexWrap: 'wrap'
+              }
+            },
+              h('span', { style: { fontSize: '12px', color: palette.textDim } },
+                isZenMode
+                  ? 'Focus view is on — jump right into today\'s practice below.'
+                  : 'Showing all drills and studio tools.'),
+              h('button', {
+                type: 'button',
+                onClick: function() { setZenExpanded(function(v) { return !v; }); },
+                style: Object.assign({}, secondaryBtnStyle(palette), { minHeight: '44px', fontSize: '12px', padding: '6px 12px' })
+              }, isZenMode ? 'Show all drills & studio' : 'Return to focus view')
+            ) : null,
+
+            // Weekly active practice minutes bar (equitable across all typing speeds; stays visible above the fold)
+            (function() {
+              var goalMin = state.weeklyGoalMinutes === null ? 0 : Math.max(0, Number(state.weeklyGoalMinutes || 15));
+              var timeStats = typingPracticeActiveMinutesSummary(state.sessions || [], Date.now());
+              if (!goalMin && timeStats.weekSec <= 0) return null;
+              if (sessionCount === 0 && !state.weeklyGoalMinutesExplicit) return null;
+              var pct = goalMin > 0 ? Math.min(100, Math.round((timeStats.weekMin / goalMin) * 100)) : 0;
+              var met = goalMin > 0 && timeStats.weekMin >= goalMin;
+              return h('div', {
+                'data-tp-weekly-minutes': 'true',
+                style: {
+                  marginBottom: '10px', padding: '8px 12px', borderRadius: '10px',
+                  background: palette.surface, border: '1px solid ' + palette.border,
+                  borderLeft: '3px solid ' + (met ? palette.success : palette.accent)
+                }
+              },
+                h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap', fontSize: '12px', color: palette.text, fontWeight: 700, marginBottom: goalMin > 0 ? '5px' : '0' } },
+                  h('span', null, '⏱ Active typing time · Today: ' + timeStats.todayMin + ' min · This week: ' + timeStats.weekMin + (goalMin > 0 ? (' / ' + goalMin + ' min') : ' min')),
+                  met ? h('span', { style: { color: palette.success } }, '✓ Weekly goal met') : null
+                ),
+                goalMin > 0 ? h('div', {
+                  role: 'progressbar', 'aria-valuenow': pct, 'aria-valuemin': 0, 'aria-valuemax': 100,
+                  'aria-label': 'Weekly active typing minutes goal',
+                  style: { height: '6px', borderRadius: '999px', background: palette.bg, border: '1px solid ' + palette.border, overflow: 'hidden' }
+                }, h('div', { style: { width: pct + '%', height: '100%', background: met ? palette.success : palette.accent, transition: 'width 200ms ease' } })) : null
+              );
+            })(),
+
+            // Interrupted-practice card — preserved visibly whenever an unfinished draft exists.
+            (function() {
+              var draft = state.interruptedDrill;
+              if (!draft || !draft.drillId || !draft.typed || !DRILLS[draft.drillId]) return null;
+              var draftDrill = DRILLS[draft.drillId];
+              var draftTypedLength = typingPracticeGraphemes(draft.typed).length;
+              var draftTargetLength = typingPracticeGraphemes(draft.target || '').length;
+              if (draftTargetLength < 1 || draftTypedLength < 1 || draftTypedLength >= draftTargetLength) return null;
+              var draftPct = Math.min(99, Math.round((draftTypedLength / draftTargetLength) * 100));
+              var savedAt = draft.savedAt ? new Date(draft.savedAt).getTime() : 0;
+              var ageMins = savedAt ? Math.max(0, Math.round((Date.now() - savedAt) / 60000)) : 0;
+              var ageLabel = ageMins < 1 ? 'just now' : ageMins < 60 ? ageMins + ' min ago' : ageMins < 1440 ? Math.round(ageMins / 60) + ' hr ago' : Math.round(ageMins / 1440) + ' day' + (ageMins >= 2880 ? 's' : '') + ' ago';
+              var resumeDraft = function() {
+                updMulti({ view: 'drill', currentDrill: draft.drillId, drillRunId: draft.drillRunId || 0 });
+                setAnnounceText('Resuming saved ' + draftDrill.name + ' practice. ' + draftPct + ' percent complete.');
+              };
+              var discardDraft = async function() {
+                if (!(await askTypingPracticeConfirmation('Discard this private resume draft? Completed sessions are unchanged.', { title: 'Discard saved practice?', confirmText: 'Discard draft' }))) return;
+                upd('interruptedDrill', null);
+                setAnnounceText(__alloTPT('stem.typingpractice.sr_saved_practice_draft_discarded_completed_sessions', 'Saved practice draft discarded. Completed sessions are unchanged.'));
+              };
+              return h('div', {
+                role: 'region',
+                'aria-label': __alloTPT('stem.typingpractice.a11y_resume_saved_practice', 'Resume saved practice'),
+                style: { marginBottom: '12px', padding: '12px 14px', background: palette.surface, border: '1px solid ' + palette.accent, borderLeft: '3px solid ' + palette.accent, borderRadius: '10px', display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }
+              },
+                h('div', { 'aria-hidden': 'true', style: { width: '40px', height: '40px', borderRadius: '50%', background: palette.accent + '22', border: '1.5px solid ' + palette.accent, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px', flexShrink: 0, lineHeight: 1 } }, draftDrill.icon),
+                h('div', { style: { flex: '1 1 220px', minWidth: 0 } },
+                  h('div', { style: { fontSize: '0.75rem', color: palette.accent, textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700, marginBottom: '2px' } }, 'Saved practice · ' + ageLabel),
+                  h('div', { style: { fontSize: '14px', fontWeight: 600, color: palette.text, lineHeight: '1.3' } }, draftDrill.name),
+                  h('div', { style: { fontSize: '0.75rem', color: palette.textMute, marginTop: '2px', fontVariantNumeric: 'tabular-nums' } }, draftPct + '% complete · ' + draftTypedLength + ' of ' + draftTargetLength + ' characters · not counted yet')
+                ),
+                h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
+                  h('button', { type: 'button', onClick: resumeDraft, style: Object.assign({}, primaryBtnStyle(palette), { fontSize: '12px', padding: '8px 16px' }) }, '▶ Resume'),
+                  h('button', { type: 'button', onClick: discardDraft, style: Object.assign({}, secondaryBtnStyle(palette), { fontSize: '0.75rem', padding: '7px 10px' }) }, 'Discard')
+                )
+              );
+            })(),
+
+            // Keyboard layout suggestion from the keys pressed (if any).
+            renderLayoutSuggestion(),
+
+            // Calm student-first 1-line summary bar + expandable details drawer:
+            // consolidates greeting, look switcher, today micro-strip, strength note,
+            // week-at-a-glance, 30-day stats, daily goal, welcome card, Drill of the Day,
+            // and Quick Resume so 11" Chromebooks (1366x768) show the 3-Card Quick-Start
+            // Row + Drill Library immediately above the fold.
+            (function() {
+              var todayKeyBar = new Date().toLocaleDateString();
+              var todayCountBar = (state.sessions || []).filter(function(s) {
+                return new Date(s.date).toLocaleDateString() === todayKeyBar;
+              }).length;
+              var goalMinBar = state.weeklyGoalMinutes === null ? 0 : Math.max(0, Number(state.weeklyGoalMinutes || 15));
+              var timeStatsBar = typingPracticeActiveMinutesSummary(state.sessions || [], Date.now());
+              var goalSummaryText = goalMinBar > 0
+                ? (timeStatsBar.weekMin + '/' + goalMinBar + ' min weekly goal')
+                : (timeStatsBar.weekMin + ' min this week');
+              return h('details', {
+                'data-tp-menu-stats-drawer': 'true',
+                style: {
+                  marginBottom: '14px',
+                  borderRadius: '10px',
+                  background: palette.surface,
+                  border: '1px solid ' + palette.border,
+                  overflow: 'hidden'
+                }
+              },
+                h('summary', {
+                  style: {
+                    padding: '9px 14px',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '10px',
+                    flexWrap: 'wrap',
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    color: palette.text,
+                    listStyle: 'none',
+                    minHeight: '40px',
+                    fontVariantNumeric: 'tabular-nums'
+                  }
+                },
+                  h('span', null,
+                    'Today: ' + todayCountBar + ' session' + (todayCountBar === 1 ? '' : 's') +
+                    ' · ' + goalSummaryText
+                  ),
+                  h('span', { style: { color: palette.accent, fontWeight: 700 } }, 'More stats & daily pick ▾')
+                ),
+                h('div', {
+                  style: {
+                    padding: '12px 14px 4px',
+                    borderTop: '1px solid ' + palette.border
+                  }
+                },
 
             // Menu theme quick-switcher — fast-path for the 5-palette chooser
             // that used to live only deep in Settings. Horizontal strip of
@@ -8171,7 +10649,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             // and stronger border. This stays understandable in monochrome,
             // forced-colors mode, and for touch users without hover titles.
             // Full picker (with accent-color control) still lives in Settings.
-            !state.accommodations.highContrast ? h('div', {
+            (!state.accommodations.highContrast && !isZenMode) ? h('div', {
               role: 'group',
               'aria-label': __alloT('stem.typingpractice.visual_theme_quick_switcher', 'Visual theme quick-switcher'),
               style: {
@@ -8904,12 +11382,6 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               )
             ) : null,
 
-            // Keyboard layout suggestion from the keys pressed (if any).
-            renderLayoutSuggestion(),
-
-            // Check-ins: benchmark check, placement check, teacher unlock.
-            renderCheckInCard(),
-
             // Week-at-a-glance card — 7-day rollup on menu. Sits above the
             // 30-day stats strip so students see recent activity first and
             // clinicians get a quick "how's this week going" read without
@@ -9138,47 +11610,6 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               );
             })(),
 
-            // Interrupted-practice card — preserves partial work without
-            // pretending it is a completed session. The learner chooses when
-            // to resume or discard it; nothing is auto-counted in progress.
-            (function() {
-              var draft = state.interruptedDrill;
-              if (!draft || !draft.drillId || !draft.typed || !DRILLS[draft.drillId]) return null;
-              var draftDrill = DRILLS[draft.drillId];
-              var draftTypedLength = typingPracticeGraphemes(draft.typed).length;
-              var draftTargetLength = typingPracticeGraphemes(draft.target || '').length;
-              if (draftTargetLength < 1 || draftTypedLength < 1 || draftTypedLength >= draftTargetLength) return null;
-              var draftPct = Math.min(99, Math.round((draftTypedLength / draftTargetLength) * 100));
-              var savedAt = draft.savedAt ? new Date(draft.savedAt).getTime() : 0;
-              var ageMins = savedAt ? Math.max(0, Math.round((Date.now() - savedAt) / 60000)) : 0;
-              var ageLabel = ageMins < 1 ? 'just now' : ageMins < 60 ? ageMins + ' min ago' : ageMins < 1440 ? Math.round(ageMins / 60) + ' hr ago' : Math.round(ageMins / 1440) + ' day' + (ageMins >= 2880 ? 's' : '') + ' ago';
-              var resumeDraft = function() {
-                updMulti({ view: 'drill', currentDrill: draft.drillId, drillRunId: draft.drillRunId || 0 });
-                setAnnounceText('Resuming saved ' + draftDrill.name + ' practice. ' + draftPct + ' percent complete.');
-              };
-              var discardDraft = async function() {
-                if (!(await askTypingPracticeConfirmation('Discard this private resume draft? Completed sessions are unchanged.', { title: 'Discard saved practice?', confirmText: 'Discard draft' }))) return;
-                upd('interruptedDrill', null);
-                setAnnounceText(__alloTPT('stem.typingpractice.sr_saved_practice_draft_discarded_completed_sessions', 'Saved practice draft discarded. Completed sessions are unchanged.'));
-              };
-              return h('div', {
-                role: 'region',
-                'aria-label': __alloTPT('stem.typingpractice.a11y_resume_saved_practice', 'Resume saved practice'),
-                style: { marginBottom: '16px', padding: '14px 16px', background: palette.surface, border: '1px solid ' + palette.accent, borderLeft: '3px solid ' + palette.accent, borderRadius: '10px', display: 'flex', gap: '14px', alignItems: 'center', flexWrap: 'wrap' }
-              },
-                h('div', { 'aria-hidden': 'true', style: { width: '44px', height: '44px', borderRadius: '50%', background: palette.accent + '22', border: '1.5px solid ' + palette.accent, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px', flexShrink: 0, lineHeight: 1 } }, draftDrill.icon),
-                h('div', { style: { flex: '1 1 220px', minWidth: 0 } },
-                  h('div', { style: { fontSize: '0.75rem', color: palette.accent, textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700, marginBottom: '2px' } }, 'Saved practice · ' + ageLabel),
-                  h('div', { style: { fontSize: '14px', fontWeight: 600, color: palette.text, lineHeight: '1.3' } }, draftDrill.name),
-                  h('div', { style: { fontSize: '0.75rem', color: palette.textMute, marginTop: '2px', fontVariantNumeric: 'tabular-nums' } }, draftPct + '% complete · ' + draftTypedLength + ' of ' + draftTargetLength + ' characters · not counted yet')
-                ),
-                h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
-                  h('button', { type: 'button', onClick: resumeDraft, style: Object.assign({}, primaryBtnStyle(palette), { fontSize: '12px', padding: '8px 16px' }) }, '▶ Resume'),
-                  h('button', { type: 'button', onClick: discardDraft, style: Object.assign({}, secondaryBtnStyle(palette), { fontSize: '0.75rem', padding: '7px 10px' }) }, 'Discard')
-                )
-              );
-            })(),
-
             // Quick-resume card — surfaces the last drill the student did so
             // they can re-enter with one click instead of hunting on the grid.
             (function() {
@@ -9245,111 +11676,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   style: Object.assign({}, primaryBtnStyle(palette), { fontSize: '12px', padding: '8px 16px' })
                 }, __alloT('stem.typingpractice.continue', '▶ Continue'))
               );
-            })(),
-
-            // Coach pick: one primary next step, selected from mastery,
-            // recency, accuracy, and error-pattern data. This is intentionally
-            // more prominent than the full library so students can begin
-            // without first comparing every available drill.
-            (function() {
-              var rec = menuRecommendation;
-              if (!rec) return null;
-              var recDrill = rec.drillId ? DRILLS[rec.drillId] : null;
-              var recText = '';
-              if (recDrill) {
-                if (recDrill.id === 'passage' && state.aiPassage) recText = state.aiPassage.text || '';
-                else if (recDrill.id === 'custom') {
-                  var customLib = state.customDrillLibrary || [];
-                  var activeCustom = customLib.filter(function(e) { return e.id === state.activeCustomDrillId; })[0] || customLib[0];
-                  recText = activeCustom ? activeCustom.text : '';
-                } else recText = typingPracticeDrillText(rec.lessonId ? Object.assign({}, state, { currentLesson: rec.lessonId }) : state, recDrill);
-              }
-              var estimate = recDrill ? estimateTypingPracticeDuration(state, recDrill, recText) : null;
-              var pb = recDrill ? (state.personalBest || {})[recDrill.id] : null;
-              var startLabel = recDrill && recDrill.requiresAI ? 'Build a passage'
-                : recDrill && recDrill.requiresCustom ? 'Choose custom text'
-                : 'Start ' + (recDrill ? recDrill.name : 'practice');
-              return h('section', {
-                id: 'tp-coach-pick',
-                'aria-labelledby': 'tp-coach-pick-title',
-                style: {
-                  marginBottom: '18px',
-                  padding: '20px',
-                  background: 'linear-gradient(135deg, ' + palette.surface + ' 0%, ' + palette.bg + ' 100%)',
-                  border: '1px solid ' + palette.border,
-                  borderLeft: '5px solid ' + (rec.kind === 'rest' ? palette.success : palette.accent),
-                  borderRadius: '14px',
-                  boxShadow: '0 8px 24px rgba(15,23,42,0.08)'
-                }
-              },
-                h('div', {
-                  className: 'tp-coach-layout',
-                  style: { display: 'flex', gap: '16px', alignItems: 'flex-start', flexWrap: 'wrap' }
-                },
-                  h('div', {
-                    'aria-hidden': 'true',
-                    style: {
-                      width: '52px', height: '52px', borderRadius: '14px', flexShrink: 0,
-                      display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      background: (rec.kind === 'rest' ? palette.success : palette.accent) + '22',
-                      border: '1px solid ' + (rec.kind === 'rest' ? palette.success : palette.accent),
-                      fontSize: '26px', fontWeight: 800, color: palette.text
-                    }
-                  }, rec.kind === 'rest' ? '\u23F8' : (recDrill ? recDrill.icon : '\u2192')),
-                  h('div', { style: { flex: '1 1 320px', minWidth: 0 } },
-                    h('div', {
-                      style: {
-                        marginBottom: '4px', fontSize: '12px', fontWeight: 800,
-                        color: rec.kind === 'rest' ? palette.success : palette.accent,
-                        textTransform: 'uppercase', letterSpacing: '0.1em'
-                      }
-                    }, 'Coach pick - ' + rec.eyebrow),
-                    h('h3', {
-                      id: 'tp-coach-pick-title',
-                      style: { margin: '0 0 6px', color: palette.text, fontSize: '19px', lineHeight: '1.25' }
-                    }, rec.kind === 'rest' ? 'Take a recovery break' : (rec.title || recDrill.name)),
-                    h('p', {
-                      style: { margin: 0, color: palette.textDim, fontSize: '13px', lineHeight: '1.55', maxWidth: '650px' }
-                    }, rec.text),
-                    recDrill ? h('div', {
-                      style: { display: 'flex', gap: '7px', flexWrap: 'wrap', marginTop: '12px' }
-                    },
-                      estimate ? h('span', {
-                        style: { padding: '4px 9px', borderRadius: '999px', background: palette.surface2, color: palette.textDim, fontSize: '0.75rem', border: '1px solid ' + palette.border }
-                      }, estimate.label + (estimate.personalized ? ' for you' : ' estimated')) : null,
-                      recText ? h('span', {
-                        style: { padding: '4px 9px', borderRadius: '999px', background: palette.surface2, color: palette.textDim, fontSize: '0.75rem', border: '1px solid ' + palette.border }
-                      }, recText.length + ' characters') : null,
-                      pb ? h('span', {
-                        style: { padding: '4px 9px', borderRadius: '999px', background: palette.surface2, color: palette.success, fontSize: '0.75rem', border: '1px solid ' + palette.border, fontWeight: 700 }
-                      }, 'Best: ' + pb.wpm + ' WPM at ' + pb.accuracy + '%') : h('span', {
-                        style: { padding: '4px 9px', borderRadius: '999px', background: palette.surface2, color: palette.textMute, fontSize: '0.75rem', border: '1px solid ' + palette.border }
-                      }, 'No score yet')
-                    ) : null
-                  ),
-                  h('div', {
-                    className: 'tp-coach-actions',
-                    style: { display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }
-                  },
-                    recDrill ? h('button', { type: 'button',
-                      onClick: function() { startDrill(recDrill.id, rec.lessonId ? { lessonId: rec.lessonId } : null); },
-                      style: Object.assign({}, primaryBtnStyle(palette), { minHeight: '44px' })
-                    }, startLabel) : null,
-                    h('button', { type: 'button',
-                      onClick: function() {
-                        var library = document.getElementById('tp-drill-library');
-                        if (recDrill) setDrillFilter('recommended');
-                        setTimeout(function() { focusTypingPracticeLibrary(library); }, 0);
-                      },
-                      style: Object.assign({}, secondaryBtnStyle(palette), { minHeight: '44px' })
-                    }, recDrill ? 'Show similar options' : 'Browse gentle options')
-                  )
+            })()
                 )
               );
             })(),
 
-            // Drill cards
-            h('section', { id: 'tp-drill-library', tabIndex: -1, 'aria-labelledby': 'tp-drill-library-title', style: { marginBottom: '24px', scrollMarginTop: '16px' } },
+            // Drill cards (hidden in Focus/Zen view until expanded so ADHD/EF learners land cleanly on Coach Pick)
+            !isZenMode ? h('section', { id: 'tp-drill-library', tabIndex: -1, 'aria-labelledby': 'tp-drill-library-title', style: { marginBottom: '24px', scrollMarginTop: '16px' } },
               (function() {
                 // Theme-flavored section header with ornamental divider.
                 var tm = state.theme || 'default';
@@ -9422,6 +11755,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     { id: 'recommended', label: 'For you', hidden: !menuRecommendation.drillId },
                     { id: 'foundations', label: 'Foundations' },
                     { id: 'personalized', label: 'Personalized' },
+                    { id: 'cte', label: 'Career & Tech' },
                     { id: 'access', label: 'One-hand' },
                     { id: 'favorites', label: 'Favorites', hidden: (state.favoriteDrills || []).length === 0 }
                   ].filter(function(item) { return !item.hidden; }).map(function(item) {
@@ -9623,10 +11957,120 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       preview = nextText.length > 42 ? nextText.slice(0, 42) + '…' : nextText;
                     }
                   }
-                  return renderDrillCard(drill, unlocked, palette, startDrill, unlockHint, stats, preview, isFavorite, toggleFavorite, state.theme);
+                  var cardDrill = (!tpTextAiOn && drill.id === 'passage')
+                    ? Object.assign({}, drill, {
+                        name: __alloT('stem.typingpractice.curated_passages_title', 'Curated Passages'),
+                        icon: '📚',
+                        description: __alloT('stem.typingpractice.curated_passages_desc', 'Hand-written, grade-banded passages that work without AI — Maine, Self-Advocacy, Calming, Growth Mindset, Everyday Life & Español.'),
+                        requiresAI: false
+                      })
+                    : drill;
+                  return renderDrillCard(cardDrill, unlocked, palette, startDrill, unlockHint, stats, preview, isFavorite, toggleFavorite, state.theme);
                 })
               )
-            ),
+            ) : null,
+
+            // Coach pick: one primary next step, selected from mastery,
+            // recency, accuracy, and error-pattern data.
+            (function() {
+              var rec = menuRecommendation;
+              if (!rec) return null;
+              var recDrill = rec.drillId ? DRILLS[rec.drillId] : null;
+              var recText = '';
+              if (recDrill) {
+                if (recDrill.id === 'passage' && state.aiPassage) recText = state.aiPassage.text || '';
+                else if (recDrill.id === 'custom') {
+                  var customLib = state.customDrillLibrary || [];
+                  var activeCustom = customLib.filter(function(e) { return e.id === state.activeCustomDrillId; })[0] || customLib[0];
+                  recText = activeCustom ? activeCustom.text : '';
+                } else recText = typingPracticeDrillText(rec.lessonId ? Object.assign({}, state, { currentLesson: rec.lessonId }) : state, recDrill);
+              }
+              var estimate = recDrill ? estimateTypingPracticeDuration(state, recDrill, recText) : null;
+              var pb = recDrill ? (state.personalBest || {})[recDrill.id] : null;
+              var startLabel = recDrill && recDrill.requiresAI ? 'Build a passage'
+                : recDrill && recDrill.requiresCustom ? 'Choose custom text'
+                : 'Start ' + (recDrill ? recDrill.name : 'practice');
+              return h('section', {
+                id: 'tp-coach-pick',
+                'aria-labelledby': 'tp-coach-pick-title',
+                style: {
+                  marginBottom: '18px',
+                  padding: '20px',
+                  background: 'linear-gradient(135deg, ' + palette.surface + ' 0%, ' + palette.bg + ' 100%)',
+                  border: '1px solid ' + palette.border,
+                  borderLeft: '5px solid ' + (rec.kind === 'rest' ? palette.success : palette.accent),
+                  borderRadius: '14px',
+                  boxShadow: '0 8px 24px rgba(15,23,42,0.08)'
+                }
+              },
+                h('div', {
+                  className: 'tp-coach-layout',
+                  style: { display: 'flex', gap: '16px', alignItems: 'flex-start', flexWrap: 'wrap' }
+                },
+                  h('div', {
+                    'aria-hidden': 'true',
+                    style: {
+                      width: '52px', height: '52px', borderRadius: '14px', flexShrink: 0,
+                      display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      background: (rec.kind === 'rest' ? palette.success : palette.accent) + '22',
+                      border: '1px solid ' + (rec.kind === 'rest' ? palette.success : palette.accent),
+                      fontSize: '26px', fontWeight: 800, color: palette.text
+                    }
+                  }, rec.kind === 'rest' ? '\u23F8' : (recDrill ? recDrill.icon : '\u2192')),
+                  h('div', { style: { flex: '1 1 320px', minWidth: 0 } },
+                    h('div', {
+                      style: {
+                        marginBottom: '4px', fontSize: '12px', fontWeight: 800,
+                        color: rec.kind === 'rest' ? palette.success : palette.accent,
+                        textTransform: 'uppercase', letterSpacing: '0.1em'
+                      }
+                    }, 'Coach pick - ' + rec.eyebrow),
+                    h('h3', {
+                      id: 'tp-coach-pick-title',
+                      style: { margin: '0 0 6px', color: palette.text, fontSize: '19px', lineHeight: '1.25' }
+                    }, rec.kind === 'rest' ? 'Take a recovery break' : (rec.title || recDrill.name)),
+                    h('p', {
+                      style: { margin: 0, color: palette.textDim, fontSize: '13px', lineHeight: '1.55', maxWidth: '650px' }
+                    }, rec.text),
+                    recDrill ? h('div', {
+                      style: { display: 'flex', gap: '7px', flexWrap: 'wrap', marginTop: '12px' }
+                    },
+                      estimate ? h('span', {
+                        style: { padding: '4px 9px', borderRadius: '999px', background: palette.surface2, color: palette.textDim, fontSize: '0.75rem', border: '1px solid ' + palette.border }
+                      }, estimate.label + (estimate.personalized ? ' for you' : ' estimated')) : null,
+                      recText ? h('span', {
+                        style: { padding: '4px 9px', borderRadius: '999px', background: palette.surface2, color: palette.textDim, fontSize: '0.75rem', border: '1px solid ' + palette.border }
+                      }, recText.length + ' characters') : null,
+                      pb ? h('span', {
+                        style: { padding: '4px 9px', borderRadius: '999px', background: palette.surface2, color: palette.success, fontSize: '0.75rem', border: '1px solid ' + palette.border, fontWeight: 700 }
+                      }, 'Best: ' + pb.wpm + ' WPM at ' + pb.accuracy + '%') : h('span', {
+                        style: { padding: '4px 9px', borderRadius: '999px', background: palette.surface2, color: palette.textMute, fontSize: '0.75rem', border: '1px solid ' + palette.border }
+                      }, 'No score yet')
+                    ) : null
+                  ),
+                  h('div', {
+                    className: 'tp-coach-actions',
+                    style: { display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }
+                  },
+                    recDrill ? h('button', { type: 'button',
+                      onClick: function() { startDrill(recDrill.id, rec.lessonId ? { lessonId: rec.lessonId } : null); },
+                      style: Object.assign({}, primaryBtnStyle(palette), { minHeight: '44px' })
+                    }, startLabel) : null,
+                    h('button', { type: 'button',
+                      onClick: function() {
+                        var library = document.getElementById('tp-drill-library');
+                        if (recDrill) setDrillFilter('recommended');
+                        setTimeout(function() { focusTypingPracticeLibrary(library); }, 0);
+                      },
+                      style: Object.assign({}, secondaryBtnStyle(palette), { minHeight: '44px' })
+                    }, recDrill ? 'Show similar options' : 'Browse gentle options')
+                  )
+                )
+              );
+            })(),
+
+            // Check-ins: timed test bar, benchmark check, placement check, teacher unlock.
+            renderCheckInCard(),
 
             // Secondary navigation
             h('div', {
@@ -9756,6 +12200,25 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       },
                       style: Object.assign({}, primaryBtnStyle(palette), { minHeight: '44px', fontSize: '0.75rem', padding: '8px 12px' })
                     }, __alloT('stem.typingpractice.drill', 'Drill')),
+                    h('button', {
+                      type: 'button',
+                      'aria-label': 'Copy standalone student link for ' + (entry.label || 'untitled custom drill'),
+                      onClick: function() {
+                        var base = (typeof window !== 'undefined' && window.location && /^https?:/.test(window.location.protocol))
+                          ? window.location.href.replace(/[^/]*([?#].*)?$/, '').replace(/\/app\/$/, '/')
+                          : '';
+                        var shareUrl = base + 'packets-typing.html#custom=' + encodeURIComponent(entry.text) +
+                          (entry.label ? ('&customLabel=' + encodeURIComponent(entry.label)) : '') + '&zen=1';
+                        var writeFn = (window.StemLab && window.StemLab.writeClipboard) || function(v) { return navigator.clipboard.writeText(v); };
+                        Promise.resolve(writeFn(shareUrl)).then(function() {
+                          addToast('Standalone zero-AI student link copied.');
+                          setAnnounceText('Standalone zero-AI student link copied to clipboard.');
+                        }).catch(function() {
+                          addToast('Copy link: ' + shareUrl);
+                        });
+                      },
+                      style: Object.assign({}, secondaryBtnStyle(palette), { minHeight: '44px', fontSize: '0.75rem', padding: '8px 12px' })
+                    }, '🔗 Share'),
                     h('button', {
                       type: 'button',
                       'aria-label': 'Edit ' + (entry.label || 'untitled custom drill'),
@@ -10117,8 +12580,47 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('p', { style: { margin: 0, fontSize: '12px', color: palette.textMute, lineHeight: '1.5' } },
                     __alloT('stem.typingpractice.lesson_steps_note', 'The practice moves from the new keys, to key pairs, to real words, to a short sentence. It only uses keys you have met. Take your time.')),
                   lesson.index === 0 ? renderTypingPracticePostureCard(state.keyboardLayout, null, palette) : null,
+                  lesson.index === 0 ? (function() {
+                    var bumps = (typingPracticeKeyboardLayout(state.keyboardLayout).bumps || ['f', 'j']).slice(0, 2);
+                    var bothHit = bumps.every(function(b) { return !!homeCheckHits[String(b).toLowerCase()]; });
+                    return h('div', {
+                      'data-tp-home-check': 'true',
+                      style: {
+                        margin: '10px 0 12px', padding: '12px 14px', borderRadius: '10px',
+                        background: palette.surface,
+                        border: '1px solid ' + (bothHit ? palette.success : palette.accent),
+                        textAlign: 'center'
+                      }
+                    },
+                      h('div', { style: { fontSize: '13px', fontWeight: 700, color: bothHit ? palette.success : palette.text, marginBottom: '8px' } },
+                        bothHit
+                          ? '✓ Hands on home row! Press Enter or click Start when ready.'
+                          : ('Find the bumps on ' + bumps.map(function(b) { return String(b).toUpperCase(); }).join(' and ') + ' — tap each key once (or click Start to skip):')),
+                      h('div', { style: { display: 'inline-flex', gap: '14px', justifyContent: 'center', alignItems: 'center' } },
+                        bumps.map(function(b) {
+                          var norm = String(b).toLowerCase();
+                          var hit = !!homeCheckHits[norm];
+                          return h('span', {
+                            key: 'hc-' + norm,
+                            'data-home-key': norm,
+                            'data-home-hit': hit ? 'true' : 'false',
+                            style: {
+                              display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                              minWidth: '48px', height: '48px', borderRadius: '10px',
+                              fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+                              fontSize: '20px', fontWeight: 800,
+                              background: hit ? palette.success : palette.bg,
+                              color: hit ? '#0f172a' : palette.text,
+                              border: '2px solid ' + (hit ? palette.success : palette.accent),
+                              boxShadow: 'inset 0 -3px 0 rgba(15,23,42,0.35)'
+                            }
+                          }, hit ? ('✓ ' + norm.toUpperCase()) : norm.toUpperCase());
+                        })
+                      )
+                    );
+                  })() : null,
                   lesson.newKeys.length && acc.showKeyboard !== false
-                    ? renderOnScreenKeyboard(null, palette, false, state.keyboardLayout, lesson.newKeys)
+                    ? renderOnScreenKeyboard(null, palette, false, state.keyboardLayout, lesson.newKeys, { showHandGuide: acc.showHandGuide !== false })
                     : null
                 );
               })() : null,
@@ -10183,7 +12685,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               drill.id === 'focus-errors' ? (function() {
                 var plan = typingPracticeFocusPractice(state, state.drillRunId, acc.sampleLength);
                 var keysShown = plan.focusKeys.map(function(k) { return /^[A-Z]$/.test(k) ? 'Shift+' + k : k.toUpperCase(); }).join(', ');
-                var why = plan.reason === 'weak-keys' ? __alloT('stem.typingpractice.focus_reason_weak', 'Built around keys you are still learning, from your recent sessions:')
+                var why = plan.reason === 'pinned-key' ? __alloT('stem.typingpractice.focus_reason_pinned', 'Targeted single-key fluency warmup built around:')
+                  : plan.reason === 'weak-keys' ? __alloT('stem.typingpractice.focus_reason_weak', 'Built around keys you are still learning, from your recent sessions:')
                   : plan.reason === 'review' ? __alloT('stem.typingpractice.focus_reason_review', 'A short spaced review of keys you learned earlier:')
                   : plan.reason === 'past-errors' ? __alloT('stem.typingpractice.focus_reason_past', 'Built around keys you missed before:')
                   : __alloT('stem.typingpractice.focus_reason_general', 'General practice with the keys you have met. It will adapt after a few sessions.');
@@ -10586,7 +13089,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     if (tm === 'kawaii')    return '✨ Let\'s go!';
                     if (tm === 'oceanic')   return '🌊 Dive in';
                     if (tm === 'neutral')   return '▶ Start';
-                    return '▶ Start drill';
+                    return __alloT('stem.typingpractice.start_drill', '▶ Start drill');
                   })()),
 
                 // "Listen first" — for students who benefit from hearing the
@@ -10630,14 +13133,29 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         // eslint-disable-next-line
         }, [state.view, state.currentDrill, state.drillRunId]);
 
-        // ── Keyboard shortcut: space/enter on the intro screen starts the drill ──
+        // ── Keyboard shortcut: space/enter on the intro screen starts the drill;
+        //    tapping the layout's home-row bump keys completes the quick F & J check. ──
         useEffect(function() {
-          if (state.view !== 'drill-intro') return;
-          // Route entry remains on the labelled preparation view so its
-          // context is announced once. Enter or Space still starts the drill
-          // from non-interactive space; controls keep their native behavior.
+          if (state.view !== 'drill-intro') {
+            setHomeCheckHits({});
+            return;
+          }
+          var bumps = (typingPracticeKeyboardLayout(state.keyboardLayout).bumps || ['f', 'j']).map(function(b) { return String(b).toLowerCase(); });
           var handler = function(e) {
             if (e.isComposing || e.keyCode === 229) return;
+            var kLow = typeof e.key === 'string' ? e.key.toLowerCase() : '';
+            if (kLow && bumps.indexOf(kLow) !== -1 && !e.ctrlKey && !e.metaKey && !e.altKey && !typingPracticeIsInteractiveTarget(e.target)) {
+              setHomeCheckHits(function(prev) {
+                if (prev[kLow]) return prev;
+                var next = Object.assign({}, prev);
+                next[kLow] = true;
+                if (bumps.every(function(b) { return !!next[b]; })) {
+                  setAnnounceText('Hands on home row! Both anchor keys found. Press Enter or click Start.');
+                }
+                return next;
+              });
+              return;
+            }
             if (e.key === ' ' || e.key === 'Enter') {
               // Let buttons, toggles, links, and form fields handle their own
               // activation. The page-level shortcut is only for quiet space.
@@ -10653,7 +13171,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           window.addEventListener('keydown', handler);
           return function() { window.removeEventListener('keydown', handler); };
         // eslint-disable-next-line
-        }, [state.view, state.currentDrill, state.drillRunId, state.interruptedDrill, isWarmup]);
+        }, [state.view, state.currentDrill, state.drillRunId, state.interruptedDrill, state.keyboardLayout, isWarmup]);
 
         // ═════════════════════════════════════════════════════
         // AI PASSAGE GENERATION — uses ctx.callGemini with jsonMode=FALSE
@@ -10883,6 +13401,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               )
             ),
             h('h2', { id: 'tp-passage-setup-title', style: { margin: '8px 0 4px 0', color: palette.text, textAlign: 'center', fontSize: '21px' } }, (function() {
+              if (!tpTextAiOn) return '📚  Curated Passages';
               var tm = state.theme || 'default';
               if (tm === 'steampunk') return '⚙  Bespoke Passage';
               if (tm === 'cyberpunk') return '[AI PASSAGE :: PERSONALIZED]';
@@ -10894,6 +13413,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('p', {
               style: { margin: '0 0 20px 0', fontSize: '12px', color: palette.textMute, lineHeight: '1.5', textAlign: 'center' }
             }, (function() {
+              if (!tpTextAiOn) return 'Hand-written, grade-banded passages that run completely without AI. Open any pack below to practice a passage right away, or import favorites into your saved library.';
               // UDL framing: "thoughtfully written" / "age-appropriate"
               // describe HOW the AI writes, not WHO the writing is for.
               // No condition-naming.
@@ -10906,6 +13426,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               return 'Generate a passage at your grade level about something you care about. Passages are always age-appropriate and calmly written.';
             })()),
 
+            // AI Passage generator form — only rendered when text AI is enabled so zero-AI / student-AI-off users never hit a dead-end form.
+            tpTextAiOn ? h('div', { 'data-tp-ai-passage-form': 'true' },
             // Grade selector
             h('div', { role: 'group', 'aria-labelledby': 'tp-passage-grade-title', style: { marginBottom: '18px' } },
               h('div', { id: 'tp-passage-grade-title', style: { fontSize: '13px', fontWeight: 600, marginBottom: '8px', color: palette.text } }, __alloT('stem.typingpractice.grade_level', 'Grade level')),
@@ -11127,7 +13649,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('div', { id: 'tp-passage-topic-count', style: { fontSize: '12px', color: palette.textMute, fontVariantNumeric: 'tabular-nums' } },
                   draftTopic.length + ' of 80 characters')
               )
-            ),
+            )
+            ) : null,
 
             // Error message
             genError ? h('div', {
@@ -11269,8 +13792,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   var snippet = firstSentenceEnd > 0
                     ? midPassage.text.slice(0, firstSentenceEnd + 1)
                     : (midPassage.text.length > 80 ? midPassage.text.slice(0, 78) + '…' : midPassage.text);
-                  var accent = pack.accent || palette.accent;
-                  var accentSoft = pack.accentSoft || (accent + '20');
+                  var useThemeAccent = !!(state.accommodations.highContrast || palette.isLight);
+                  var accent = useThemeAccent ? palette.accent : (pack.accent || palette.accent);
+                  var accentOnBtn = useThemeAccent ? palette.onAccent : '#0f172a';
+                  var accentSoft = useThemeAccent ? palette.surface : (pack.accentSoft || (accent + '20'));
                   return h('div', {
                     key: 'pack-' + pack.id,
                     className: 'tp-pack-card',
@@ -11358,6 +13883,66 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       h('div', { style: { fontSize: '12px', color: palette.textMute, fontStyle: 'normal', marginTop: '4px', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 700 } },
                         'sample · grade ' + midPassage.gradeLevel)
                     ),
+                    // Direct browse & 1-click practice (works offline without consuming the 12-slot saved library)
+                    h('details', { style: { marginTop: '4px' } },
+                      h('summary', {
+                        style: {
+                          cursor: 'pointer', fontSize: '12px', fontWeight: 700,
+                          color: palette.accent, padding: '6px 0', minHeight: '36px'
+                        }
+                      }, 'Browse & practice ' + pack.passages.length + ' passages'),
+                      h('div', {
+                        role: 'list',
+                        'aria-label': pack.label + ' passages',
+                        style: { display: 'flex', flexDirection: 'column', gap: '6px', marginTop: '6px' }
+                      },
+                        pack.passages.map(function(p, pIdx) {
+                          return h('div', {
+                            key: 'direct-' + pack.id + '-' + pIdx,
+                            role: 'listitem',
+                            style: {
+                              display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px',
+                              padding: '8px 10px', borderRadius: '8px',
+                              background: palette.surface, border: '1px solid ' + palette.border
+                            }
+                          },
+                            h('div', { style: { minWidth: 0, flex: 1 } },
+                              h('div', { style: { fontSize: '12px', fontWeight: 700, color: palette.text } },
+                                'Grade ' + p.gradeLevel + ' · ' + p.topic),
+                              h('div', {
+                                lang: typingPracticeNormalizeLanguageTag(p.language, 'en'),
+                                dir: 'auto',
+                                style: { fontSize: '11px', color: palette.textMute, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }
+                              }, p.text)
+                            ),
+                            h('button', {
+                              type: 'button',
+                              'aria-label': 'Practice ' + p.topic + ' (Grade ' + p.gradeLevel + ')',
+                              onClick: function() {
+                                var directPassage = {
+                                  id: 'curated-' + pack.id + '-' + pIdx,
+                                  text: p.text,
+                                  gradeLevel: p.gradeLevel,
+                                  topic: p.topic,
+                                  difficulty: p.difficulty || 'on-level',
+                                  language: p.language || 'en',
+                                  generatedAt: new Date().toISOString(),
+                                  source: 'curated:' + pack.id
+                                };
+                                setAnnounceText('Selected ' + p.topic + '. Preparation screen opened.');
+                                updMulti({
+                                  aiPassage: directPassage,
+                                  view: 'drill-intro',
+                                  currentDrill: 'passage',
+                                  drillRunId: (state.drillRunId || 0) + 1
+                                });
+                              },
+                              style: Object.assign({}, primaryBtnStyle(palette), { minHeight: '44px', fontSize: '12px', padding: '6px 12px', flexShrink: 0 })
+                            }, 'Practice')
+                          );
+                        })
+                      )
+                    ),
                     // Footer row — author + import button
                     h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', marginTop: 'auto' } },
                       h('div', { style: { fontSize: '12px', color: palette.textMute, fontStyle: 'italic', flex: 1, lineHeight: 1.4 } }, pack.author),
@@ -11402,7 +13987,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                           padding: '8px 12px',
                           flexShrink: 0,
                           background: allPresent || libraryFull ? palette.surface : accent,
-                          color: allPresent || libraryFull ? palette.textMute : '#0f172a',
+                          color: allPresent || libraryFull ? palette.textMute : accentOnBtn,
                           border: '1px solid ' + (allPresent || libraryFull ? palette.border : accent),
                           cursor: allPresent || libraryFull ? 'not-allowed' : 'pointer',
                           opacity: allPresent || libraryFull ? 0.65 : 1,
@@ -11722,13 +14307,61 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             else                  predictiveCount = 3;
           }
 
+          var dictationActive = !!(state.accommodations.dictationMode && !drill.isProbe && !drill.isPlacement);
+          var dictationWordRange = dictationActive ? getDictationWordRange(targetStr, typedLength) : null;
+          var dictationAutoReveal = !!(dictationActive && (dictationPeek || stuckKeyCount >= 2));
+          var ghostTargetWpm = Number(state.accommodations.paceTargetWpm) || Number(state.iepGoal && state.iepGoal.targetWpm) || 0;
+          var ghostIdx = -1;
+          if (state.accommodations.ghostPacer && ghostTargetWpm >= 5 && startTime && !paused && !drillComplete && !state.accommodations.assessmentMode && ghostTick >= 0) {
+            var ghostElapsedSec = Math.max(0, (Date.now() - startTime - pausedMs) / 1000);
+            ghostIdx = Math.min(targetLength - 1, Math.floor((ghostElapsedSec / 60) * ghostTargetWpm * 5));
+          }
+
           // ── Character rendering: already-typed / current / preview / upcoming ──
+          // Windowed long-drill rendering (> 420 chars, e.g. 3-min/5-min Timed
+          // Tests or State Test Writing) keeps per-keystroke React work fast
+          // (< 8ms on 4GB Chromebooks) while #tp-target-transcript retains full
+          // passage text for screen readers.
+          var winStart = 0;
+          var winEnd = targetLength;
+          var isWindowed = targetLength > 420;
+          if (isWindowed) {
+            winStart = Math.max(0, typedLength - 140);
+            if (winStart > 0) {
+              var backLimit = Math.max(0, winStart - 24);
+              while (winStart > backLimit && targetChars[winStart - 1] !== ' ' && targetChars[winStart - 1] !== '\n') {
+                winStart--;
+              }
+            }
+            winEnd = Math.min(targetLength, typedLength + 340);
+            if (winEnd < targetLength) {
+              var fwdLimit = Math.min(targetLength, winEnd + 24);
+              while (winEnd < fwdLimit && targetChars[winEnd] !== ' ' && targetChars[winEnd] !== '\n') {
+                winEnd++;
+              }
+            }
+          }
           var chars = [];
-          for (var i = 0; i < targetLength; i++) {
+          if (isWindowed && winStart > 0) {
+            chars.push(h('span', {
+              key: 'win-start',
+              'data-tp-windowed': 'true',
+              'aria-hidden': 'true',
+              style: {
+                color: palette.textMute,
+                opacity: 0.65,
+                marginRight: '6px',
+                fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+                fontSize: state.accommodations.largeKeys ? '24px' : '18px'
+              }
+            }, '…'));
+          }
+          for (var i = winStart; i < winEnd; i++) {
             var ch = targetChars[i];
             var charState;
             if (i < typedLength) {
-              charState = state.accommodations.errorTolerant && lastWasWrong && i === typedLength - 1
+              var isUncorrectedHere = !!(state.accommodations.errorTolerant && uncorrectedRef.current && uncorrectedRef.current[i]);
+              charState = (isUncorrectedHere || (state.accommodations.errorTolerant && lastWasWrong && i === typedLength - 1))
                 ? 'done-error'
                 : 'done';
             }
@@ -11760,12 +14393,21 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               charStyle.borderRadius = '3px';
             }
             else { charStyle.color = palette.textMute; charStyle.opacity = 0.55; }
+            if (ghostIdx === i && i !== typedLength) {
+              charStyle.outline = '2px dashed ' + palette.accent;
+              charStyle.outlineOffset = '1px';
+              charStyle.borderRadius = '3px';
+            }
 
             // Render space as a visible middle-dot at ALL states (not just current)
             // so students can see word boundaries and count remaining words.
             // Opacity varies by state so the dots stay subtle.
             var display;
-            if (ch === ' ') {
+            if (ch === '\n') {
+              display = '↵';
+              charStyle.padding = '2px 5px';
+              charStyle.fontWeight = 700;
+            } else if (ch === ' ') {
               display = '·';
               // Space-dot opacity: done=0.3, current=1, preview=0.5, upcoming=0.25
               if (charState === 'done') charStyle.opacity = 0.35;
@@ -11774,6 +14416,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               // For spaces in 'done' state, color them accent-dim so they don't
               // blend into the success green stream
               if (charState === 'done') charStyle.color = palette.textMute;
+            } else if (dictationActive && i >= typedLength && !dictationAutoReveal) {
+              display = '•';
             } else {
               display = ch;
             }
@@ -11804,6 +14448,21 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               'aria-hidden': 'true',
               style: charStyle
             }, display));
+            if (ch === '\n') chars.push(h('br', { key: 'br-' + i }));
+          }
+          if (isWindowed && winEnd < targetLength) {
+            chars.push(h('span', {
+              key: 'win-end',
+              'data-tp-windowed': 'true',
+              'aria-hidden': 'true',
+              style: {
+                color: palette.textMute,
+                opacity: 0.65,
+                marginLeft: '6px',
+                fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+                fontSize: state.accommodations.largeKeys ? '24px' : '18px'
+              }
+            }, '…'));
           }
 
           var paceHint = state.accommodations.paceTargetWpm
@@ -12052,7 +14711,46 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   cursor: 'pointer',
                   fontFamily: 'inherit'
                 }
-              }, paused ? '▶ Resume' : '⏸ Pause') : null,
+              }, paused ? __alloT('stem.typingpractice.resume_btn', '▶ Resume') : __alloT('stem.typingpractice.pause_btn', '⏸ Pause')) : null,
+              // 1-Click Restart drill button (hidden on formal benchmark probes so assessments stay clean)
+              (startTime && !drill.isProbe && !drill.isPlacement) ? h('button', {
+                type: 'button',
+                'data-tp-restart-btn': 'true',
+                onClick: function() {
+                  beginPreparedDrill({ view: 'drill', currentDrill: drill.id, drillRunId: (state.drillRunId || 0) + 1 });
+                },
+                style: {
+                  background: 'transparent',
+                  color: palette.textDim,
+                  border: '1px solid ' + palette.border,
+                  borderRadius: '8px',
+                  padding: '6px 12px',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  fontFamily: 'inherit'
+                }
+              }, __alloT('stem.typingpractice.restart_btn', '↻ Restart')) : null,
+              // In-Drill Quick Display & Audio toggle — lets students adjust
+              // sound, keyboard guide, large keys, ruler, error mode, or theme
+              // mid-drill without exiting and losing their place.
+              h('button', {
+                type: 'button',
+                'data-tp-quick-prefs-btn': 'true',
+                'aria-expanded': quickPrefsOpen ? 'true' : 'false',
+                onClick: function() { setQuickPrefsOpen(function(v) { return !v; }); },
+                style: {
+                  background: quickPrefsOpen ? palette.accent : 'transparent',
+                  color: quickPrefsOpen ? palette.onAccent : palette.textDim,
+                  border: '1px solid ' + (quickPrefsOpen ? palette.accent : palette.border),
+                  borderRadius: '8px',
+                  padding: '6px 12px',
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  fontFamily: 'inherit'
+                }
+              }, quickPrefsOpen ? __alloT('stem.typingpractice.close_display_btn', '✕ Close display') : __alloT('stem.typingpractice.display_sound_btn', '⚙ Display & sound')),
               (function() {
                 // Keep autosave reassurance visible without using a live region;
                 // checkpoints can occur frequently and should not interrupt typing.
@@ -12145,7 +14843,18 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   return '🔥 ' + streak + ' in a row';
                 })()) : null,
                 h('span', { style: { color: palette.textMute } }, '·'),
-                h('span', null, formatDuration(liveSec)),
+                timedTestLimitSec > 0
+                  ? h('span', {
+                      'data-tp-timed-countdown': 'true',
+                      style: {
+                        fontWeight: 800,
+                        color: timedTestRemaining <= 10 ? palette.warn : palette.accent,
+                        padding: '1px 8px',
+                        borderRadius: '999px',
+                        border: '1px solid ' + (timedTestRemaining <= 10 ? palette.warn : palette.accent)
+                      }
+                    }, '⏱ ' + formatDuration(timedTestRemaining) + ' left')
+                  : h('span', null, formatDuration(liveSec)),
                 // Completion ETA — only meaningful for longer drills (≥100
                 // chars remaining) where the estimate is stable. Uses the
                 // student's live WPM to project seconds-to-finish. Hidden
@@ -12253,8 +14962,306 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   fontWeight: 600,
                   textAlign: 'center'
                 }, extraStyle)
-              }, msg);
+              },
+                h('div', null, msg),
+                !showStretchCard ? h('button', {
+                  type: 'button',
+                  onClick: function() { setShowStretchCard(true); },
+                  style: { marginTop: '8px', minHeight: '44px', padding: '6px 14px', borderRadius: '999px', border: '1px solid ' + palette.onAccent, background: 'transparent', color: palette.onAccent, fontSize: '12px', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }
+                }, '🧘 30-second wrist & eye stretch') : null
+              );
             })() : null,
+
+            // Calm 30-second guided ergonomic stretch break card (wrist, fingers, 20-20-20 eyes)
+            showStretchCard ? h('section', {
+              'data-tp-stretch-card': 'true',
+              'aria-labelledby': 'tp-stretch-title',
+              style: {
+                marginBottom: '12px', padding: '14px 16px', borderRadius: '10px',
+                background: palette.surface, border: '1px solid ' + palette.success,
+                borderLeft: '4px solid ' + palette.success, textAlign: 'left'
+              }
+            },
+              h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' } },
+                h('h3', { id: 'tp-stretch-title', style: { margin: 0, fontSize: '14px', color: palette.text } }, '🧘 30-Second Ergonomic Micro-Break'),
+                h('button', {
+                  type: 'button',
+                  onClick: function() { setShowStretchCard(false); if (captureRef.current) captureRef.current.focus(); },
+                  style: Object.assign({}, secondaryBtnStyle(palette), { minHeight: '44px', fontSize: '12px', padding: '6px 14px' })
+                }, 'Back to typing')
+              ),
+              h('ol', { style: { margin: '4px 0 0', paddingLeft: '20px', fontSize: '12px', color: palette.textDim, lineHeight: '1.6' } },
+                h('li', null, 'Shake out both hands and wiggle your fingers loosely (10 seconds).'),
+                h('li', null, 'Make slow, gentle circles with your wrists and drop your shoulders (10 seconds).'),
+                h('li', null, '20-20-20 eye rest: look at something across the room and blink slowly (10 seconds).')
+              )
+            ) : null,
+
+            // Live Caps Lock Warning Banner — solves the #1 K-12 Chromebook typing interruption
+            capsLockOn ? h('div', {
+              role: 'alert',
+              'data-tp-capslock-warn': 'true',
+              style: {
+                marginBottom: '12px',
+                padding: '9px 14px',
+                borderRadius: '10px',
+                background: palette.warn,
+                color: palette.onAccent,
+                fontSize: '13px',
+                fontWeight: 800,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '10px',
+                flexWrap: 'wrap'
+              }
+            },
+              h('span', null, __alloT('stem.typingpractice.capslock_warn', '⚠ Caps Lock is ON — press Search + Alt on a Chromebook (or Caps Lock) to turn it off.')),
+              h('button', {
+                type: 'button',
+                onClick: function() { setCapsLockOn(false); if (captureRef.current) captureRef.current.focus(); },
+                style: {
+                  minHeight: '44px',
+                  minWidth: '44px',
+                  padding: '6px 12px',
+                  borderRadius: '999px',
+                  border: '1px solid ' + palette.onAccent,
+                  background: 'transparent',
+                  color: palette.onAccent,
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  fontFamily: 'inherit'
+                }
+              }, __alloT('stem.typingpractice.dismiss_btn', 'Dismiss'))
+            ) : null,
+
+            // In-drill Quick Display & Audio panel (adjust supports mid-drill without losing progress)
+            quickPrefsOpen ? (function() {
+              var acc = state.accommodations || {};
+              var toggleAcc = function(k) {
+                var patch = {};
+                patch[k] = !acc[k];
+                upd('accommodations', Object.assign({}, acc, patch));
+                if (captureRef.current) captureRef.current.focus();
+              };
+              var chipStyle = function(active) {
+                return {
+                  minHeight: '44px',
+                  padding: '6px 12px',
+                  borderRadius: '999px',
+                  border: '1.5px solid ' + (active ? palette.accent : palette.border),
+                  background: active ? palette.accent : palette.bg,
+                  color: active ? palette.onAccent : palette.text,
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  fontFamily: 'inherit'
+                };
+              };
+              return h('div', {
+                role: 'region',
+                'aria-label': 'In-drill display and audio quick controls',
+                'data-tp-quick-prefs': 'true',
+                style: {
+                  marginBottom: '12px',
+                  padding: '10px 12px',
+                  borderRadius: '10px',
+                  background: palette.surface,
+                  border: '1.5px solid ' + palette.accent,
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: '8px',
+                  alignItems: 'center'
+                }
+              },
+                (function() {
+                  var curTheme = state.audioTheme || 'chime';
+                  var soundLabel = !acc.audioCues ? '🔇 Sound: Off'
+                    : (curTheme === 'clack' ? '🔊 Sound: Mechanical'
+                      : (curTheme === 'soft' ? '🔊 Sound: Soft' : '🔊 Sound: Chime'));
+                  var cycleSound = function() {
+                    if (!acc.audioCues) {
+                      updMulti({ audioTheme: 'clack', accommodations: Object.assign({}, acc, { audioCues: true }) });
+                      audioCorrect('clack');
+                    } else if (curTheme === 'clack') {
+                      upd('audioTheme', 'chime');
+                      audioCorrect('chime');
+                    } else if (curTheme === 'chime') {
+                      upd('audioTheme', 'soft');
+                      audioCorrect('soft');
+                    } else {
+                      upd('accommodations', Object.assign({}, acc, { audioCues: false }));
+                    }
+                    if (captureRef.current) captureRef.current.focus();
+                  };
+                  return h('button', {
+                    type: 'button',
+                    'data-tp-sound-style-btn': 'true',
+                    'aria-pressed': acc.audioCues ? 'true' : 'false',
+                    onClick: cycleSound,
+                    style: chipStyle(!!acc.audioCues)
+                  }, soundLabel);
+                })(),
+                h('button', { type: 'button', 'aria-pressed': acc.showKeyboard ? 'true' : 'false', onClick: function() { toggleAcc('showKeyboard'); }, style: chipStyle(!!acc.showKeyboard) }, acc.showKeyboard ? '⌨ Keyboard: On' : '⌨ Keyboard: Off'),
+                h('button', { type: 'button', 'aria-pressed': acc.showHandGuide ? 'true' : 'false', onClick: function() { toggleAcc('showHandGuide'); }, style: chipStyle(!!acc.showHandGuide) }, acc.showHandGuide ? '🖐 Hands: On' : '🖐 Hands: Off'),
+                h('button', { type: 'button', 'aria-pressed': acc.largeKeys ? 'true' : 'false', onClick: function() { toggleAcc('largeKeys'); }, style: chipStyle(!!acc.largeKeys) }, acc.largeKeys ? '🔎 Large text: On' : '🔎 Large text: Off'),
+                h('button', { type: 'button', 'aria-pressed': acc.readingRuler ? 'true' : 'false', onClick: function() { toggleAcc('readingRuler'); }, style: chipStyle(!!acc.readingRuler) }, acc.readingRuler ? '📏 Ruler: On' : '📏 Ruler: Off'),
+                h('button', { type: 'button', 'aria-pressed': acc.errorTolerant ? 'true' : 'false', onClick: function() { toggleAcc('errorTolerant'); }, style: chipStyle(!!acc.errorTolerant) }, acc.errorTolerant ? 'Flow errors' : 'Stop on error'),
+                h('button', {
+                  type: 'button',
+                  'aria-pressed': (state.theme === 'classroom' && !acc.highContrast) ? 'true' : 'false',
+                  onClick: function() {
+                    var nextLight = state.theme !== 'classroom';
+                    updMulti({ theme: nextLight ? 'classroom' : 'default', accommodations: Object.assign({}, acc, { highContrast: false }) });
+                    if (captureRef.current) captureRef.current.focus();
+                  },
+                  style: chipStyle(state.theme === 'classroom' && !acc.highContrast)
+                }, state.theme === 'classroom' ? '☀️ Light theme' : '🌙 Dark theme'),
+                h('button', { type: 'button', 'aria-pressed': acc.highContrast ? 'true' : 'false', onClick: function() { toggleAcc('highContrast'); }, style: chipStyle(!!acc.highContrast) }, '◐ High contrast'),
+                h('button', {
+                  type: 'button',
+                  'data-tp-calm-celebration-btn': 'true',
+                  'aria-pressed': state.festivalMode ? 'true' : 'false',
+                  onClick: function() {
+                    if (state.festivalMode) upd('festivalMode', false);
+                    else updMulti({ festivalMode: true, festivalIntensity: 'themed' });
+                    if (captureRef.current && !touchKeysMode) captureRef.current.focus();
+                  },
+                  style: chipStyle(!!state.festivalMode)
+                }, state.festivalMode ? '✨ Calm celebration: On' : '✨ Calm celebration: Off'),
+                h('button', {
+                  type: 'button',
+                  'data-tp-touch-keys-btn': 'true',
+                  'aria-pressed': touchKeysMode ? 'true' : 'false',
+                  onClick: function() {
+                    setTouchKeysMode(function(v) { return !v; });
+                  },
+                  style: chipStyle(!!touchKeysMode)
+                }, touchKeysMode ? '📱 Touch keys: On' : '📱 Touch keys: Off')
+              );
+            })() : null,
+
+            // Compact 1-line row above the prompt: 3-Step Guided Lesson Micro-Stages
+            // (for structured lessons) alongside the Next-Key Finger Cue Pill.
+            (function() {
+              var lessonStageEl = drill.isLesson ? (function() {
+                var lessonPct = targetLength > 0 ? Math.min(100, Math.floor((typedLength / targetLength) * 100)) : 0;
+                var activeStage = drillComplete ? 3 : (lessonPct < 25 ? 0 : (lessonPct < 65 ? 1 : 2));
+                var stages = [
+                  { idx: 0, label: __alloT('stem.typingpractice.lesson_stage_1', '1. Meet Keys') },
+                  { idx: 1, label: __alloT('stem.typingpractice.lesson_stage_2', '2. Guided Reach') },
+                  { idx: 2, label: __alloT('stem.typingpractice.lesson_stage_3', '3. Real Words') }
+                ];
+                return h('div', {
+                  'data-tp-lesson-stage': 'true',
+                  role: 'group',
+                  'aria-label': 'Lesson progress stages',
+                  style: {
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    flexWrap: 'wrap',
+                    padding: '4px 8px',
+                    borderRadius: '999px',
+                    background: palette.surface,
+                    border: '1px solid ' + palette.border,
+                    fontSize: '12px'
+                  }
+                },
+                  stages.map(function(st) {
+                    var isDone = activeStage > st.idx;
+                    var isActive = activeStage === st.idx;
+                    return h('span', {
+                      key: 'ls-' + st.idx,
+                      'aria-current': isActive ? 'step' : undefined,
+                      style: {
+                        padding: '2px 9px',
+                        borderRadius: '999px',
+                        background: isActive ? palette.accent : (isDone ? palette.bg : 'transparent'),
+                        color: isActive ? palette.onAccent : (isDone ? palette.success : palette.textDim),
+                        border: '1px solid ' + (isActive ? palette.accent : (isDone ? palette.success : palette.border)),
+                        fontWeight: isActive ? 800 : (isDone ? 700 : 600),
+                        lineHeight: '1.4'
+                      }
+                    }, (isDone ? '✓ ' : '') + st.label);
+                  })
+                );
+              })() : null;
+
+              var nextKeyEl = (!assessmentDisplay && !drillComplete && nextChar && !dictationActive) ? (function() {
+                var displayKey = nextChar === ' ' ? __alloT('stem.typingpractice.spacebar_key', 'Spacebar') : (nextChar === '\n' ? 'Enter ↵' : nextChar);
+                var accentTip = WORLD_US_INTL_COMBOS[nextChar] || WORLD_US_INTL_COMBOS[nextChar.toLowerCase()];
+                var fingerText = accentTip
+                  ? ('US-INTL: ' + accentTip)
+                  : (nextKeyMeta ? (fingerLabel(nextKeyMeta.f) + (nextKeyMeta.shift ? ' + Shift' : '')) : '');
+                if (!fingerText) return null;
+                return h('div', {
+                  'data-tp-next-key-pill': 'true',
+                  'aria-hidden': 'true',
+                  style: {
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    padding: '5px 12px',
+                    borderRadius: '999px',
+                    background: palette.surface,
+                    border: '1px solid ' + palette.border,
+                    fontSize: '12px',
+                    color: palette.textDim
+                  }
+                },
+                  h('span', { style: { fontWeight: 700, color: palette.textMute } }, __alloT('stem.typingpractice.next_key_label', 'Next key:')),
+                  h('kbd', {
+                    style: {
+                      padding: '1px 7px',
+                      borderRadius: '5px',
+                      background: palette.accent,
+                      color: palette.onAccent,
+                      fontWeight: 800,
+                      fontFamily: 'ui-monospace, monospace'
+                    }
+                  }, displayKey),
+                  h('span', { style: { fontWeight: 700, color: palette.text } }, fingerText)
+                );
+              })() : null;
+
+              var focusTargetsEl = (drill.id === 'focus-errors') ? (function() {
+                var formatted = focusTargetKeys.map(function(k) {
+                  return /^[A-Z]$/.test(k) ? ('Shift+' + k) : String(k).toUpperCase();
+                }).join(', ');
+                var label = formatted
+                  ? ('🎯 Targeting your focus keys: ' + formatted + ' — steady accuracy builds speed')
+                  : '🎯 Targeting your recent practice keys — steady accuracy builds speed';
+                return h('div', {
+                  'data-tp-focus-targets': 'true',
+                  role: 'note',
+                  style: {
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    padding: '5px 12px',
+                    borderRadius: '999px',
+                    background: palette.surface,
+                    border: '1px solid ' + palette.accent,
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    color: palette.text
+                  }
+                }, label);
+              })() : null;
+
+              if (!lessonStageEl && !focusTargetsEl && !nextKeyEl) return null;
+              return h('div', {
+                style: {
+                  marginBottom: '10px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  flexWrap: 'wrap'
+                }
+              }, lessonStageEl, focusTargetsEl, nextKeyEl);
+            })(),
 
             // Description
             h('p', {
@@ -12346,13 +15353,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('span', { 'aria-hidden': 'true', style: { color: palette.danger, fontWeight: 800, fontSize: '16px' } }, '!'),
               h('span', null, typingPracticeMistakeMessage(mistakeFeedback))
             ) : null,
-            mistakeLiveText ? h('div', {
+            h('div', {
               id: 'tp-mistake-feedback-status',
               role: 'status',
               'aria-live': 'polite',
               'aria-atomic': 'true',
               className: 'sr-only'
-            }, mistakeLiveText) : null,
+            }, mistakeLiveText || ''),
 
             // Optional nonvisual equivalents for the visual character stream.
             // aria-details exposes the full passage without forcing a long
@@ -12369,18 +15376,129 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               className: 'sr-only'
             }, typingPracticeTargetCue(targetStr, typedLength, state.keyboardLayout, drill.oneHanded)),
 
+            // Dictation / Listen-and-Type toolbar (hear current word or peek spelling)
+            dictationActive ? h('div', {
+              role: 'group',
+              'aria-label': 'Dictation controls',
+              style: {
+                marginBottom: '12px', padding: '10px 14px', borderRadius: '10px',
+                background: palette.surface, border: '1px solid ' + palette.accent,
+                display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                gap: '10px', flexWrap: 'wrap'
+              }
+            },
+              h('span', { style: { fontSize: '12px', color: palette.textDim } },
+                dictationAutoReveal
+                  ? '🎧 Dictation mode — spelling shown for support.'
+                  : '🎧 Dictation mode — listen and type from memory (F3 repeats word, F1 peeks).'),
+              h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
+                h('button', {
+                  type: 'button',
+                  onClick: function() {
+                    if (dictationWordRange && dictationWordRange.word && dictationWordRange.word !== 'space') {
+                      speakDictationWord(dictationWordRange.word);
+                    }
+                    if (captureRef.current) captureRef.current.focus();
+                  },
+                  style: Object.assign({}, secondaryBtnStyle(palette), { minHeight: '44px', fontSize: '12px', padding: '6px 12px' })
+                }, '🔊 Hear word (F3)'),
+                h('button', {
+                  type: 'button',
+                  'aria-pressed': dictationPeek ? 'true' : 'false',
+                  onClick: function() {
+                    setDictationPeek(function(v) { return !v; });
+                    if (captureRef.current) captureRef.current.focus();
+                  },
+                  style: Object.assign({}, secondaryBtnStyle(palette), { minHeight: '44px', fontSize: '12px', padding: '6px 12px' })
+                }, dictationPeek ? '🙈 Hide letters (F1)' : '👁 Peek letters (F1)')
+              )
+            ) : null,
+
+            // K–2 Early-Learner Picture-Word Visual Card
+            drill.isPictureWords ? (function() {
+              var wr = getDictationWordRange(targetStr, typedLength);
+              var curWord = (wr && wr.word && wr.word !== 'space') ? wr.word.toLowerCase() : '';
+              var emoji = (curWord && TYPING_PRACTICE_PICTURE_WORDS[curWord]) || '⭐';
+              var wordChars = curWord ? Array.from(curWord) : [];
+              var localOffset = wr ? Math.max(0, typedLength - wr.start) : 0;
+              return h('div', {
+                'data-tp-picture-card': 'true',
+                style: {
+                  marginBottom: '12px', padding: '14px 16px', borderRadius: '12px',
+                  background: palette.surface, border: '2px solid ' + palette.accent,
+                  display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                  gap: '14px', flexWrap: 'wrap'
+                }
+              },
+                h('div', { style: { display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' } },
+                  h('span', { 'aria-hidden': 'true', style: { fontSize: '48px', lineHeight: 1 } }, emoji),
+                  h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
+                    wordChars.length ? wordChars.map(function(wc, wi) {
+                      var doneLetter = wi < localOffset;
+                      var isNow = wi === localOffset;
+                      return h('span', {
+                        key: 'pw-' + wi,
+                        style: {
+                          display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                          width: '40px', height: '44px', borderRadius: '8px',
+                          fontFamily: fontFamily, fontSize: '22px', fontWeight: 800,
+                          background: doneLetter ? palette.success : (isNow ? palette.accent : palette.bg),
+                          color: (doneLetter || isNow) ? '#0f172a' : palette.text,
+                          border: '2px solid ' + (doneLetter ? palette.success : (isNow ? '#ffffff' : palette.border))
+                        }
+                      }, wc);
+                    }) : h('span', { style: { fontSize: '15px', fontWeight: 700, color: palette.accent } }, 'Press Space for the next picture!')
+                  )
+                ),
+                curWord ? h('button', {
+                  type: 'button',
+                  onClick: function() { speakDictationWord(curWord); if (captureRef.current) captureRef.current.focus(); },
+                  style: Object.assign({}, secondaryBtnStyle(palette), { minHeight: '44px', fontSize: '12px', padding: '6px 12px' })
+                }, '🔊 Hear "' + curWord + '"') : null
+              );
+            })() : null,
+
+            // Split-Screen Copy-Typing Reference Card (transfer bridge to real Google Docs writing)
+            (state.accommodations.copyTypingMode && !dictationActive && !drill.isPictureWords) ? h('section', {
+              'data-tp-copy-typing': 'true',
+              'aria-label': 'Reference passage to copy',
+              style: {
+                marginBottom: '10px', padding: '14px 16px', borderRadius: '12px',
+                background: palette.bg, border: '1px solid ' + palette.border,
+                borderLeft: '4px solid ' + palette.accent, textAlign: 'left'
+              }
+            },
+              h('div', { style: { fontSize: '11px', fontWeight: 700, color: palette.accent, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '6px' } },
+                '📄 Reference text — read above and type in the blank box below'),
+              h('div', {
+                style: {
+                  fontFamily: fontFamily, fontSize: state.accommodations.largeKeys ? '22px' : '17px',
+                  lineHeight: '1.7', color: palette.text, whiteSpace: 'pre-wrap'
+                }
+              }, targetStr)
+            ) : null,
+
             // Visual target plus a real textarea input surface.
             h('div', {
-              className: 'tp-capture-shell',
-              style: { background: palette.surface, border: '2px solid ' + (lastWasWrong ? palette.danger : palette.border), borderRadius: '14px', padding: state.accommodations.largeKeys ? '28px 22px' : '22px 18px', lineHeight: '1.8', letterSpacing: '0.04em', cursor: 'text', minHeight: '100px', transition: 'border-color 120ms ease', userSelect: 'none', position: 'relative' },
+              className: 'tp-capture-shell' + (state.accommodations.readingRuler ? ' tp-reading-ruler' : ''),
+              style: Object.assign({ background: palette.surface, border: '2px solid ' + (lastWasWrong ? palette.danger : palette.border), borderRadius: '14px', padding: state.accommodations.largeKeys ? '28px 22px' : '22px 18px', lineHeight: '1.8', letterSpacing: '0.04em', cursor: 'text', minHeight: '100px', transition: 'border-color 120ms ease', userSelect: 'none', position: 'relative' },
+                state.accommodations.readingRuler ? { maxHeight: state.accommodations.largeKeys ? '168px' : '136px', overflowY: 'auto' } : null),
               onMouseDown: function() { if (captureRef.current) captureRef.current.focus(); },
               onPointerDown: function() { if (captureRef.current) captureRef.current.focus(); }
             },
-              h('div', { 'aria-hidden': 'true', style: { pointerEvents: 'none' } }, chars),
+              h('div', { 'aria-hidden': 'true', style: { pointerEvents: 'none' } },
+                (state.accommodations.copyTypingMode && !dictationActive && !drill.isPictureWords)
+                  ? [
+                      h('span', { key: 'ct-typed', style: { fontFamily: fontFamily, fontSize: state.accommodations.largeKeys ? '26px' : '20px', color: palette.success, whiteSpace: 'pre-wrap' } }, typed),
+                      h('span', { key: 'ct-caret', style: { display: 'inline-block', width: '10px', height: '1.15em', verticalAlign: 'text-bottom', marginLeft: '2px', borderRadius: '2px', background: lastWasWrong ? palette.danger : palette.accent } }, ''),
+                      typedLength === 0 ? h('span', { key: 'ct-ph', style: { marginLeft: '8px', fontSize: '14px', color: palette.textMute, fontStyle: 'italic' } }, 'Start typing the reference passage here…') : null
+                    ]
+                  : chars
+              ),
               h('span', { id: 'tp-typing-capture-label', className: 'sr-only', lang: uiLanguage },
                 (paused ? 'Typing paused. Use Resume to continue. ' : sightReadLeft > 0 ? 'Reading time. Typing begins when the countdown ends. ' : 'Typing target ready. ') + (drill.name || 'drill') + '. ' + (state.accommodations.errorTolerant ? 'Keep going is on; mistakes are recorded and reviewed at the end without stopping progress. ' : '') + 'Physical keyboards, touch keyboards, switch input, paste, and input methods are supported. Press F2 to repeat the next key. Press Escape to open an exit confirmation.'),
               h('textarea', {
-                id: 'tp-typing-capture', ref: captureRef, defaultValue: '', rows: 1, inputMode: 'text', autoCapitalize: 'none', autoCorrect: 'off', spellCheck: false,
+                id: 'tp-typing-capture', ref: captureRef, defaultValue: '', rows: 1, inputMode: touchKeysMode ? 'none' : 'text', autoCapitalize: 'none', autoCorrect: 'off', spellCheck: false,
                 lang: activeTargetLanguage,
                 dir: 'auto',
                 'aria-labelledby': 'tp-typing-capture-label',
@@ -12397,26 +15515,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               })
             ),
 
-            h('p', { id: 'tp-input-method-help', style: { margin: '10px 0 0', fontSize: '0.75rem', lineHeight: '1.5', color: palette.textMute } }, 'Use a physical keyboard or tap the typing area for your on-screen keyboard. Switch controls, dictation, paste, and language input methods are supported. Tap outside to dismiss the on-screen keyboard; use the button below to continue.'),
-            h('button', {
-              type: 'button',
-              className: 'tp-touch-keyboard-action',
-              'aria-controls': 'tp-typing-capture',
-              'aria-label': captureNeedsTap ? __alloT('stem.typingpractice.a11y_open_osk_dismissed', 'Open the on-screen keyboard after it was dismissed') : __alloT('stem.typingpractice.a11y_open_osk', 'Open the on-screen keyboard'),
-              onClick: function() {
-                if (!captureRef.current) return;
-                if (typeof document !== 'undefined' && document.activeElement === captureRef.current && captureRef.current.blur) captureRef.current.blur();
-                captureRef.current.focus();
-                setCaptureNeedsTap(false);
-                setAnnounceText(__alloTPT('stem.typingpractice.sr_typing_area_focused_the_on_screen_keyboard_is_rea', 'Typing area focused. The on-screen keyboard is ready.'));
-              },
-              style: Object.assign({}, secondaryBtnStyle(palette), { padding: '8px 14px', fontSize: '12px' })
-            }, 'Show keyboard'),
-
-            // Hint row + pace beat dot
+            // Compact progress & pace row directly under the typing box (keeps typing box + visual keyboard locked together on Chromebooks)
             h('div', {
               style: {
-                marginTop: '10px',
+                marginTop: '8px',
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
@@ -12439,9 +15541,26 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     '--tp-pace-beat-duration': paceBeatDuration + 'ms'
                   }
                 }) : null,
-                h('span', { id: 'tp-capture-help' }, paceHint + ' - F2 repeats the next key - Esc opens exit confirmation.')
+                h('span', { id: 'tp-capture-help' }, paceHint + ' · F2 repeats key · Esc exits')
               ),
-              h('div', { id: 'tp-capture-progress-text' }, typedLength + ' / ' + targetLength + ' characters')
+              h('div', { style: { display: 'flex', alignItems: 'center', gap: '10px' } },
+                h('span', { id: 'tp-capture-progress-text' }, typedLength + ' / ' + targetLength + ' characters'),
+                h('button', {
+                  type: 'button',
+                  className: 'tp-touch-keyboard-action',
+                  'aria-controls': 'tp-typing-capture',
+                  'aria-label': touchKeysMode ? 'Switch to system keyboard' : (captureNeedsTap ? __alloT('stem.typingpractice.a11y_open_osk_dismissed', 'Open the on-screen keyboard after it was dismissed') : __alloT('stem.typingpractice.a11y_open_osk', 'Open the on-screen keyboard')),
+                  onClick: function() {
+                    if (touchKeysMode) setTouchKeysMode(false);
+                    if (!captureRef.current) return;
+                    if (typeof document !== 'undefined' && document.activeElement === captureRef.current && captureRef.current.blur) captureRef.current.blur();
+                    setTimeout(function() { if (captureRef.current) captureRef.current.focus(); }, 0);
+                    setCaptureNeedsTap(false);
+                    setAnnounceText(__alloTPT('stem.typingpractice.sr_typing_area_focused_the_on_screen_keyboard_is_rea', 'Typing area focused. The on-screen keyboard is ready.'));
+                  },
+                  style: Object.assign({}, secondaryBtnStyle(palette), { padding: '6px 12px', fontSize: '12px', minHeight: '44px' })
+                }, touchKeysMode ? 'Use system keyboard' : 'Show keyboard')
+              )
             ),
 
             // Thin progress bar — visual feedback on how far through the drill
@@ -12505,8 +15624,100 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               }));
             })() : null,
 
-            // On-screen keyboard (large-keys accommodation)
+            // Universal World-Language & DLI Diacritic Bar (ES / FR / DE) on US Chromebooks:
+            // auto-appears whenever targetStr or drill.id === 'es-accents' uses Spanish, French,
+            // or German accented characters, with live US-INTL dead-key coaching + >= 44px tap keys.
+            (function() {
+              var accentLang = typingPracticeDetectAccentLang(targetStr, drill, activeTargetLanguage);
+              if (!accentLang && WORLD_US_INTL_COMBOS[nextChar]) {
+                accentLang = typingPracticeDetectAccentLang(nextChar, null, activeTargetLanguage) || 'es';
+              }
+              if (!accentLang) return null;
+              var langConfigs = {
+                es: {
+                  name: 'Spanish',
+                  heading: '🌎 Spanish Accents Helper (US-INTL shortcut or tap any accent key below)',
+                  keys: ['á', 'é', 'í', 'ó', 'ú', 'ñ', 'ü', '¿', '¡'],
+                  combos: SPANISH_US_INTL_COMBOS
+                },
+                fr: {
+                  name: 'French',
+                  heading: '🌎 French Accents Helper (US-INTL shortcut or tap any accent key below)',
+                  keys: ['é', 'è', 'ê', 'ë', 'à', 'â', 'ç', 'ô', 'ù', 'û', 'ï', 'œ'],
+                  combos: FRENCH_US_INTL_COMBOS
+                },
+                de: {
+                  name: 'German',
+                  heading: '🌎 German Umlauts & ß Helper (US-INTL shortcut or tap any key below)',
+                  keys: ['ä', 'ö', 'ü', 'ß'],
+                  combos: GERMAN_US_INTL_COMBOS
+                }
+              };
+              var cfg = langConfigs[accentLang] || langConfigs.es;
+              var comboHint = cfg.combos[nextChar] || WORLD_US_INTL_COMBOS[nextChar] || '';
+              return h('section', {
+                'data-tp-es-accents': 'true',
+                'data-tp-accent-lang': accentLang,
+                'aria-label': cfg.name + ' accents helper for US Chromebooks',
+                style: {
+                  marginTop: '10px', padding: '10px 12px', borderRadius: '10px',
+                  background: palette.surface, border: '1.5px solid ' + palette.accent,
+                  display: 'flex', flexDirection: 'column', gap: '8px'
+                }
+              },
+                h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap', fontSize: '12px' } },
+                  h('strong', { style: { color: palette.text } },
+                    comboHint
+                      ? ('🌎 Next accent "' + nextChar + '": US-INTL Chromebook shortcut → ' + comboHint)
+                      : cfg.heading),
+                  h('span', { style: { color: palette.textMute, fontSize: '11px' } }, 'Tip: Ctrl+Space switches to US-INTL on Chromebooks')
+                ),
+                h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
+                  cfg.keys.map(function(ak) {
+                    var isNext = nextChar && nextChar.toLowerCase() === ak;
+                    var akCombo = cfg.combos[ak] || WORLD_US_INTL_COMBOS[ak];
+                    return h('button', {
+                      key: 'wl-ak-' + accentLang + '-' + ak,
+                      type: 'button',
+                      onClick: function() {
+                        var outCh = (nextChar && nextChar.toLowerCase() === ak) ? nextChar : ak;
+                        commitTypingText(outCh, 'touch');
+                        if (captureRef.current) captureRef.current.focus();
+                      },
+                      'aria-label': 'Insert ' + cfg.name + ' character ' + ak + (akCombo ? (' (' + akCombo + ')') : ''),
+                      style: {
+                        minWidth: '44px', minHeight: '44px', padding: '4px 10px', borderRadius: '8px',
+                        border: '1.5px solid ' + (isNext ? palette.accent : palette.border),
+                        background: isNext ? palette.accent : palette.bg,
+                        color: isNext ? palette.onAccent : palette.text,
+                        fontWeight: 800, fontSize: '16px', cursor: 'pointer', fontFamily: 'inherit'
+                      }
+                    }, ak);
+                  })
+                )
+              );
+            })(),
+
+            // On-screen keyboard (large-keys / showKeyboard accommodation)
             (state.accommodations.largeKeys || state.accommodations.showKeyboard) ? (function() {
+              // Stabilize tap handler via ref so _tpOnScreenKbCache hits during active typing.
+              tapKeyPressRef.current = function(ch) {
+                if (paused || drillComplete || sightReadLeft > 0 || !ch) return;
+                if (ch === 'Backspace') {
+                  removeLastTypedCharacter();
+                } else if (ch === '__TOGGLE_SHIFT__') {
+                  setTouchShiftArmed(function(prev) {
+                    var nextVal = !prev;
+                    setAnnounceText(nextVal ? 'Shift on for next key.' : 'Shift off.');
+                    return nextVal;
+                  });
+                } else {
+                  var outChar = touchShiftArmed ? typingPracticeApplyStickyShift(ch, state.keyboardLayout) : ch;
+                  if (touchShiftArmed) setTouchShiftArmed(false);
+                  commitTypingText(outChar, 'touch');
+                }
+                if (captureRef.current && !touchKeysMode) captureRef.current.focus();
+              };
               // Keyboard fade: hints of keys the student types accurately
               // dim, then hide. A stuck key and the lesson's new keys always
               // show; the button brings every key back for this visit.
@@ -12530,9 +15741,109 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     style: Object.assign({}, secondaryBtnStyle(palette), { fontSize: '14px' })
                   }, __alloT('stem.typingpractice.keyboard_show_again', 'Show the keyboard again'))
                 ) : null,
-                renderOnScreenKeyboard(nextKeyMeta, palette, state.accommodations.focusKeyboard, state.keyboardLayout, null, { hand: drill.oneHanded || null, fade: fade })
+                drill.isNumpad
+                  ? renderNumpadKeyboard(nextChar, palette, (lastWasWrong && mistakeFeedback && mistakeFeedback.actual) ? mistakeFeedback.actual : null, function(ch) {
+                      if (!paused && !drillComplete && sightReadLeft <= 0 && ch) {
+                        commitTypingText(ch, 'touch');
+                        if (captureRef.current && !touchKeysMode) captureRef.current.focus();
+                      }
+                    })
+                  : renderOnScreenKeyboard(nextKeyMeta, palette, state.accommodations.focusKeyboard, state.keyboardLayout, null, {
+                      hand: drill.oneHanded || null,
+                      largeKeys: !!state.accommodations.largeKeys,
+                      touchKeys: !!touchKeysMode,
+                      shiftArmed: !!touchShiftArmed,
+                      fade: fade,
+                      fadeEnabled: fadeOn,
+                      fadeStuck: stuckKeyCount >= 2,
+                      fadeReveal: !!keyboardReveal,
+                      fadeStats: state.keyStats,
+                      showHandGuide: state.accommodations.showHandGuide !== false,
+                      wrongKey: (lastWasWrong && mistakeFeedback && mistakeFeedback.actual && mistakeFeedback.actual.length === 1) ? mistakeFeedback.actual.toLowerCase() : null,
+                      onKeyPressRef: tapKeyPressRef
+                    })
               );
-            })() : null
+            })() : null,
+            // Row-column Switch Scanning renders independently of showKeyboard / largeKeys
+            // so switch users who hide the visual keyboard still have full access.
+            state.accommodations.switchScanning ? h('section', {
+              'data-tp-switch-scan': 'true',
+              'aria-label': 'Row-column switch scanning keyboard',
+              style: {
+                marginTop: '14px', padding: '14px', borderRadius: '12px',
+                background: palette.surface, border: '2px solid ' + palette.accent
+              }
+            },
+              h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' } },
+                h('div', { style: { fontSize: '13px', fontWeight: 800, color: palette.text } },
+                  '♿ Switch Scanning (' + (scanPhase === 'row' ? 'Step 1: Scanning Rows' : 'Step 2: Scanning Keys') + ')' + (scanShiftArmed ? ' · Shift ON' : '') + ' · Press Space or Enter to select'),
+                h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
+                  h('button', {
+                    type: 'button',
+                    onClick: triggerSwitchScanSelect,
+                    style: Object.assign({}, primaryBtnStyle(palette), { minHeight: '44px', fontSize: '12px', padding: '6px 12px' })
+                  }, scanPhase === 'row' ? 'Select Row (Space)' : 'Type Key (Space)'),
+                  h('button', {
+                    type: 'button',
+                    onClick: stepSwitchScan,
+                    style: Object.assign({}, secondaryBtnStyle(palette), { minHeight: '44px', fontSize: '12px', padding: '6px 12px' })
+                  }, 'Step →'),
+                  h('button', {
+                    type: 'button',
+                    'aria-pressed': scanPaused ? 'true' : 'false',
+                    onClick: function() { setScanPaused(function(p) { return !p; }); },
+                    style: Object.assign({}, secondaryBtnStyle(palette), { minHeight: '44px', fontSize: '12px', padding: '6px 12px' })
+                  }, scanPaused ? 'Resume Auto-Scan' : 'Pause Auto-Scan')
+                )
+              ),
+              h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px' } },
+                switchScanRows.map(function(rObj, rIdx) {
+                  var rowActive = (scanRow % switchScanRows.length) === rIdx;
+                  return h('div', {
+                    key: 'scan-row-' + rIdx,
+                    'data-tp-scan-row-active': rowActive ? 'true' : 'false',
+                    style: {
+                      display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap',
+                      padding: '6px 8px', borderRadius: '8px',
+                      border: rowActive ? ('2px solid ' + palette.accent) : ('1px solid ' + palette.border),
+                      background: rowActive ? palette.bg : 'transparent'
+                    }
+                  },
+                    h('span', { style: { minWidth: '104px', fontSize: '11px', fontWeight: 700, color: rowActive ? palette.accent : palette.textMute } }, rObj.label),
+                    rObj.keys.map(function(kObj, cIdx) {
+                      var keyActive = rowActive && scanPhase === 'col' && (scanCol % Math.max(1, rObj.keys.length)) === cIdx;
+                      return h('button', {
+                        key: 'scan-k-' + rIdx + '-' + cIdx,
+                        type: 'button',
+                        'data-tp-scan-key-active': keyActive ? 'true' : 'false',
+                        onClick: function() {
+                          if (kObj.value === '__BACK_TO_ROWS__') { setScanPhase('row'); return; }
+                          if (kObj.value === '__TOGGLE_SHIFT__') { setScanShiftArmed(function(v) { return !v; }); setScanPhase('row'); return; }
+                          if (kObj.value === 'Backspace') removeLastTypedCharacter();
+                          else {
+                            var emitKey = scanShiftArmed ? typingPracticeApplyStickyShift(kObj.value, state.keyboardLayout) : kObj.value;
+                            if (scanShiftArmed) setScanShiftArmed(false);
+                            commitTypingText(emitKey, 'switch');
+                          }
+                          setScanPhase('row');
+                        },
+                        style: {
+                          minWidth: '44px', minHeight: '44px', padding: '6px 10px', borderRadius: '6px',
+                          border: keyActive ? ('2px solid ' + palette.accent) : ('1px solid ' + palette.border),
+                          background: keyActive ? palette.accent : palette.surface2,
+                          color: keyActive ? (palette.onAccent || '#0f172a') : palette.text,
+                          fontWeight: keyActive ? 800 : 600, fontSize: '13px', cursor: 'pointer', fontFamily: 'inherit'
+                        }
+                      }, kObj.label);
+                    })
+                  );
+                })
+              )
+            ) : null,
+            h('p', {
+              id: 'tp-input-method-help',
+              style: { margin: '12px 0 0', fontSize: '0.72rem', lineHeight: '1.45', color: palette.textMute, textAlign: 'center' }
+            }, 'Physical keyboard, touch keyboard, switch controls, dictation, and language input methods are supported.')
           );
         }
 
@@ -12749,7 +16060,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 nextStepHint = _nd.icon + ' ' + _nd.name + ' is now unlocked. When you\'re ready, it\'s waiting on the menu.';
               }
             } else if (s.newMasteryLevel >= 7) {
-              if (_hintTm === 'steampunk') {
+              if (!tpTextAiOn) {
+                nextStepHint = '🏆 All structured tiers cleared! Try a Curated Passage at your grade level next — that\'s where typing meets real reading.';
+              } else if (_hintTm === 'steampunk') {
                 nextStepHint = 'Every tier on the mastery ladder stands cleared. Generate a personalised passage at your grade — the bridge between the workshop and real prose.';
               } else if (_hintTm === 'cyberpunk') {
                 nextStepHint = '[ALL TIERS CLEARED] :: next-step :: AI-passage @ grade-level :: typing meets live reading';
@@ -12937,6 +16250,20 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 (s.inputMethods && s.inputMethods.length ? s.inputMethods.join(', ') + '. ' : '') + s.measurementNote
               ) : null,
 
+              (!s.isWarmup && !s.probe) ? (function() {
+                var rating = typingPracticeStarRating(s, DRILLS[s.drillId]);
+                return h('div', {
+                  'data-tp-star-rating': 'true',
+                  role: 'img',
+                  'aria-label': rating.stars + ' out of 5 stars — ' + rating.label,
+                  style: { display: 'inline-flex', alignItems: 'center', gap: '6px', marginBottom: '16px', padding: '5px 14px', borderRadius: '999px', background: palette.bg, border: '1px solid ' + palette.border }
+                },
+                  h('span', { 'aria-hidden': 'true', style: { fontSize: '18px', letterSpacing: '2px', color: palette.warn } },
+                    '★'.repeat(rating.stars) + '☆'.repeat(5 - rating.stars)),
+                  h('span', { style: { fontSize: '12px', fontWeight: 700, color: palette.textDim } }, rating.label)
+                );
+              })() : null,
+
               h('dl', {
                 className: 'tp-stat-stagger',
                 'aria-label': __alloTPT('stem.typingpractice.a11y_session_results', 'Session results'),
@@ -12947,17 +16274,135 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   display: 'grid',
                   gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))',
                   gap: '12px',
-                  marginBottom: '24px',
+                  marginBottom: '16px',
                   position: 'relative',
                   zIndex: 1
                 }
               },
-                renderMetric(s.metricUnit || 'WPM', s.metricValue == null ? s.wpm : s.metricValue, palette, state.theme),
+                renderMetric(s.metricUnit ? (s.metricUnit === 'WPM' ? __alloT('stem.typingpractice.metric_wpm', 'WPM') : s.metricUnit) : __alloT('stem.typingpractice.metric_wpm', 'WPM'), s.metricValue == null ? s.wpm : s.metricValue, palette, state.theme),
                 (s.netWpm !== undefined && s.netWpm !== null && s.metricUnit !== 'CPM') ? renderMetric(__alloT('stem.typingpractice.metric_net_wpm', 'Net WPM'), s.netWpm, palette, state.theme) : null,
-                renderMetric('Accuracy', s.accuracy + '%', palette, state.theme),
-                renderMetric('Time', formatDuration(s.durationSec), palette, state.theme),
-                renderMetric('Errors', s.errors, palette, state.theme)
+                renderMetric(__alloT('stem.typingpractice.metric_accuracy', 'Accuracy'), s.accuracy + '%', palette, state.theme),
+                renderMetric(__alloT('stem.typingpractice.metric_time', 'Time'), formatDuration(s.durationSec), palette, state.theme),
+                renderMetric(__alloT('stem.typingpractice.metric_errors', 'Errors'), s.errors, palette, state.theme)
               ),
+
+              // Student-first primary actions directly beneath Star Rating & 4 Core Metrics
+              // so learners can jump to the next lesson or retry without scrolling past clinical forms.
+              h('div', {
+                role: 'group',
+                'data-tp-summary-primary-actions': 'true',
+                'aria-label': __alloTPT('stem.typingpractice.a11y_session_actions', 'Session actions'),
+                style: { display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap', marginBottom: '10px', position: 'relative', zIndex: 1 }
+              },
+                s.lessonId ? (function() {
+                  var nl = typingPracticeStateNextLesson(state);
+                  if (nl && nl.id !== s.lessonId) {
+                    return h('button', { type: 'button',
+                      onClick: function() { startDrill('lesson', { lessonId: nl.id }); },
+                      style: primaryBtnStyle(palette)
+                    }, '▶ ' + __alloT('stem.typingpractice.lesson_next_button', 'Next lesson:') + ' ' + typingPracticeLessonName(nl));
+                  }
+                  var tierId = TYPING_PRACTICE_TIER_IDS[Math.max(0, Math.floor(Number(state.masteryLevel) || 0))];
+                  if (!nl && tierId && DRILLS[tierId]) {
+                    return h('button', { type: 'button',
+                      onClick: function() { startDrill(tierId); },
+                      style: primaryBtnStyle(palette)
+                    }, '▶ ' + __alloT('stem.typingpractice.lesson_tier_check_button', 'Tier check') + ': ' + DRILLS[tierId].name);
+                  }
+                  return null;
+                })() : null,
+                s.probe ? h('button', {
+                  type: 'button',
+                  onClick: function() { go('progress'); },
+                  style: primaryBtnStyle(palette)
+                }, __alloT('stem.typingpractice.see_benchmark_progress', 'See benchmark progress')) : h('button', { type: 'button',
+                  onClick: function() { beginPreparedDrill({ view: 'drill', currentDrill: s.drillId }); },
+                  'aria-label': __alloT('stem.typingpractice.a11y_retry_same_aria', 'Retry {name} with the same text').replace('{name}', function () { return s.drillName; }),
+                  style: s.lessonId ? secondaryBtnStyle(palette) : primaryBtnStyle(palette),
+                  title: __alloT('stem.typingpractice.retry_the_same_text_to_beat_your_score', 'Retry the same text to beat your score')
+                }, __alloT('stem.typingpractice.drill_again', 'Drill again')),
+                (s.masteryAdvanced || s.drillId === 'timed-test' || (Number(s.accuracy) >= 90 && !s.isWarmup)) ? h('button', {
+                  type: 'button',
+                  'data-tp-summary-cert-btn': 'true',
+                  onClick: function() { printTypingCertificate(state, addToast); },
+                  style: secondaryBtnStyle(palette)
+                }, __alloT('stem.typingpractice.print_certificate', '🏅 Print certificate')) : null,
+                (function() {
+                  if (!s.errorChars) return null;
+                  var uniqueErrKeys = Object.keys(s.errorChars).filter(function(k) { return s.errorChars[k] > 0; });
+                  if (uniqueErrKeys.length < 3) return null;
+                  var tm = state.theme || 'default';
+                  var label;
+                  if (tm === 'steampunk')      label = '⚙ Practice the snags';
+                  else if (tm === 'cyberpunk') label = '[RETRY :: KEYS]';
+                  else if (tm === 'kawaii')    label = '💕 Retry tricky keys ✨';
+                  else if (tm === 'oceanic')   label = '🌊 Retry the slips';
+                  else if (tm === 'neutral')   label = 'Practice missed keys';
+                  else                         label = '🎯 Practice the tricky keys';
+                  return h('button', { type: 'button',
+                    onClick: function() {
+                      updMulti({
+                        view: 'drill-intro',
+                        currentDrill: 'focus-errors',
+                        drillRunId: (state.drillRunId || 0) + 1
+                      });
+                    },
+                    'aria-label': __alloT('stem.typingpractice.a11y_practice_missed_aria', 'Practice the {count} keys missed in this session').replace('{count}', uniqueErrKeys.length),
+                    style: Object.assign({}, secondaryBtnStyle(palette), {
+                      borderColor: palette.accent,
+                      color: palette.accent
+                    }),
+                    title: __alloT('stem.typingpractice.a11y_autobuild_missed_keys', 'Auto-build a short drill from the {count} keys you missed this session').replace('{count}', uniqueErrKeys.length)
+                  }, label);
+                })(),
+                (function() {
+                  var uniqueErrCount = s.errorChars ? Object.keys(s.errorChars).filter(function(k) { return s.errorChars[k] > 0; }).length : 0;
+                  if (uniqueErrCount >= 3) return null;
+                  var slowList = typingPracticeSlowKeys(state.keyStats, Date.now(), null, { limit: 3 });
+                  if (!slowList || slowList.length < 2) return null;
+                  var keyPreview = slowList.map(function(x) { return String(x.key || '').toUpperCase(); }).join(', ');
+                  return h('button', {
+                    type: 'button',
+                    onClick: function() {
+                      updMulti({
+                        view: 'drill-intro',
+                        currentDrill: 'focus-errors',
+                        drillRunId: (state.drillRunId || 0) + 1
+                      });
+                    },
+                    'aria-label': 'Practice your slowest keys: ' + keyPreview,
+                    style: Object.assign({}, secondaryBtnStyle(palette), {
+                      borderColor: palette.accent,
+                      color: palette.accent
+                    }),
+                    title: 'Auto-build a short fluency drill targeting your slowest keys (' + keyPreview + ')'
+                  }, '🐢 Practice slowest keys (' + keyPreview + ')');
+                })(),
+                (s.drillId !== 'passage' && !s.probe) ? h('button', { type: 'button',
+                  onClick: function() {
+                    beginPreparedDrill({
+                      view: 'drill',
+                      currentDrill: s.drillId,
+                      drillRunId: (state.drillRunId || 0) + 1
+                    });
+                  },
+                  style: secondaryBtnStyle(palette),
+                  title: __alloT('stem.typingpractice.pick_a_different_sample', 'Pick a different sample')
+                }, __alloT('stem.typingpractice.different_sample', '🔀 Different sample')) : null,
+                s.drillId === 'passage' ? h('button', { type: 'button',
+                  onClick: function() { updMulti({ view: 'passage-setup', currentDrill: 'passage' }); },
+                  style: secondaryBtnStyle(palette)
+                }, __alloT('stem.typingpractice.new_passage', '✨ New passage')) : null,
+                h('button', { type: 'button',
+                  onClick: function() { go('menu'); },
+                  style: secondaryBtnStyle(palette)
+                }, __alloT('stem.typingpractice.menu', 'Menu'))
+              ),
+              (!state.accommodations.switchScanning && !state.accommodations.eyesFreeSpeech) ? h('p', {
+                'data-tp-summary-enter-hint': 'true',
+                'data-tp-summary-shortcuts': 'true',
+                style: { margin: '0 0 18px', fontSize: '12px', color: palette.textMute, textAlign: 'center', position: 'relative', zIndex: 1 }
+              }, 'Shortcuts: Alt+N Next · Alt+R Retry · Alt+M Menu · Enter Continue') : null,
 
               // Benchmark check result: which form, whether it counted, and
               // the goal status (gentle wording for students).
@@ -13285,18 +16730,242 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       );
                     })
                   ),
-                  h('div', { style: { fontSize: '12px', color: palette.textMute, marginTop: '6px', fontStyle: 'italic' } },
-                    (function() {
-                      var tm = state.theme || 'default';
-                      if (tm === 'steampunk') return 'These entries join the grand heatmap on the Progress ledger. A short pass on each tightens the gearwork.';
-                      if (tm === 'cyberpunk') return '[INFO] aggregates into all-time heatmap :: targeted retry → compounding gain';
-                      if (tm === 'kawaii')    return '💕 These add to your Progress heatmap. A quick retry with these keys adds up over time! ✨';
-                      if (tm === 'oceanic')   return '🌊 These flow into the all-time heatmap on Progress. A short targeted run shifts the chart.';
-                      if (tm === 'neutral')   return 'Aggregated into all-time heatmap on Progress view.';
-                      return 'These feed the all-time heatmap on the Progress view. A short retry focused on these keys can compound over time.';
-                    })())
+                  h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', marginTop: '8px' } },
+                    h('div', { style: { fontSize: '12px', color: palette.textMute, fontStyle: 'italic' } },
+                      (function() {
+                        var tm = state.theme || 'default';
+                        if (tm === 'steampunk') return 'These entries join the grand heatmap on the Progress ledger. A short pass on each tightens the gearwork.';
+                        if (tm === 'cyberpunk') return '[INFO] aggregates into all-time heatmap :: targeted retry → compounding gain';
+                        if (tm === 'kawaii')    return '💕 These add to your Progress heatmap. A quick retry with these keys adds up over time! ✨';
+                        if (tm === 'oceanic')   return '🌊 These flow into the all-time heatmap on Progress. A short targeted run shifts the chart.';
+                        if (tm === 'neutral')   return 'Aggregated into all-time heatmap on Progress view.';
+                        return 'These feed the all-time heatmap on the Progress view. A short retry focused on these keys can compound over time.';
+                      })()),
+                    !s.isWarmup ? h('button', {
+                      type: 'button',
+                      onClick: function() { startDrill('focus-errors'); },
+                      style: Object.assign({}, secondaryBtnStyle(palette), { minHeight: '44px', fontSize: '12px', padding: '6px 12px', borderColor: palette.accent, color: palette.text })
+                    }, '🎯 Practice these tricky keys') : null
+                  )
                 );
               })(),
+
+              // Post-Drill WPM Rhythm Sparkline (pure inline SVG, WCAG-AA palette tokens)
+              (function() {
+                var rsItems = (s.replayStrip && Array.isArray(s.replayStrip.items) && s.replayStrip.items.length >= 8)
+                  ? s.replayStrip.items : null;
+                var pbList = (!rsItems && Array.isArray(s.paceBuckets) && s.paceBuckets.length >= 3)
+                  ? s.paceBuckets : null;
+                if (!rsItems && !pbList) return null;
+                var segWpms = [];
+                if (rsItems) {
+                  var segCount = Math.max(3, Math.min(8, Math.floor(rsItems.length / 4)));
+                  var fallbackMs = (s.replayStrip && s.replayStrip.medianMs > 0)
+                    ? s.replayStrip.medianMs
+                    : (s.wpm > 0 ? Math.round(12000 / Math.max(1, s.wpm)) : 300);
+                  for (var k = 0; k < segCount; k++) {
+                    var startI = Math.floor((k * rsItems.length) / segCount);
+                    var endI = Math.floor(((k + 1) * rsItems.length) / segCount);
+                    var sumMs = 0, validN = 0;
+                    for (var idxSeg = startI; idxSeg < endI; idxSeg++) {
+                      var itemMs = rsItems[idxSeg] && Number(rsItems[idxSeg].ms);
+                      if (itemMs > 0) { sumMs += itemMs; validN += 1; }
+                    }
+                    var avgMs = validN > 0 ? (sumMs / validN) : fallbackMs;
+                    segWpms.push(Math.max(1, Math.min(200, Math.round(12000 / Math.max(60, avgMs)))));
+                  }
+                } else {
+                  var maxPts = Math.min(8, pbList.length);
+                  for (var p = 0; p < maxPts; p++) {
+                    var bStart = Math.floor((p * pbList.length) / maxPts);
+                    var bEnd = Math.max(bStart + 1, Math.floor(((p + 1) * pbList.length) / maxPts));
+                    var bSum = 0;
+                    for (var bi = bStart; bi < bEnd; bi++) bSum += Number(pbList[bi] || 0);
+                    var avgChars = bSum / (bEnd - bStart);
+                    segWpms.push(Math.max(1, Math.round((avgChars / 5) * 6)));
+                  }
+                }
+                if (segWpms.length < 3) return null;
+                var startWpm = segWpms[0];
+                var finishWpm = segWpms[segWpms.length - 1];
+                var peakWpm = Math.max.apply(null, segWpms);
+                var minWpm = Math.min.apply(null, segWpms);
+                var span = Math.max(4, peakWpm - minWpm);
+                var svgW = 280, svgH = 64, padX = 12, padTop = 10, padBot = 10;
+                var plotW = svgW - padX * 2;
+                var plotH = svgH - padTop - padBot;
+                var coords = segWpms.map(function(val, idxP) {
+                  var x = padX + (segWpms.length === 1 ? plotW / 2 : (idxP / (segWpms.length - 1)) * plotW);
+                  var y = padTop + plotH - (((val - minWpm) / span) * plotH);
+                  return { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, wpm: val };
+                });
+                var linePts = coords.map(function(pt) { return pt.x + ',' + pt.y; }).join(' ');
+                var areaPts = coords[0].x + ',' + (svgH - padBot) + ' ' + linePts + ' ' + coords[coords.length - 1].x + ',' + (svgH - padBot);
+                var takeaway = finishWpm >= startWpm + 3
+                  ? ('Strong finish: ' + startWpm + ' WPM start → ' + finishWpm + ' WPM finish (peak ' + peakWpm + ' WPM)')
+                  : (Math.abs(finishWpm - startWpm) <= 2
+                    ? ('Steady rhythm: ' + startWpm + ' WPM start → ' + finishWpm + ' WPM finish')
+                    : ('Strong start (' + startWpm + ' WPM) — slowing slightly to ' + finishWpm + ' WPM on tricky keys keeps accuracy high'));
+                var ariaDesc = 'Typing rhythm sparkline: ' + startWpm + ' WPM at start, ' + peakWpm + ' WPM peak, ' + finishWpm + ' WPM at finish.';
+                return h('section', {
+                  'data-tp-pacing-chart': 'true',
+                  'aria-labelledby': 'tp-pacing-chart-title',
+                  style: {
+                    margin: '0 0 16px',
+                    padding: '12px 14px',
+                    background: palette.bg,
+                    border: '1px solid ' + palette.border,
+                    borderRadius: '10px',
+                    textAlign: 'left'
+                  }
+                },
+                  h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' } },
+                    h('h3', {
+                      id: 'tp-pacing-chart-title',
+                      style: { margin: 0, fontSize: '0.75rem', fontWeight: 700, color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.06em' }
+                    }, '📈 Typing rhythm (Start → Middle → Finish)'),
+                    h('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: palette.accent, fontVariantNumeric: 'tabular-nums' } },
+                      'Peak ' + peakWpm + ' WPM')
+                  ),
+                  h('svg', {
+                    viewBox: '0 0 ' + svgW + ' ' + svgH,
+                    width: '100%',
+                    height: '64',
+                    role: 'img',
+                    'aria-label': ariaDesc,
+                    style: { display: 'block', width: '100%', height: '64px', overflow: 'visible' }
+                  },
+                    h('line', {
+                      x1: padX, y1: svgH - padBot, x2: svgW - padX, y2: svgH - padBot,
+                      stroke: palette.border, strokeWidth: '1', strokeDasharray: '3 3'
+                    }),
+                    h('polygon', {
+                      points: areaPts,
+                      fill: palette.accent,
+                      fillOpacity: '0.14'
+                    }),
+                    h('polyline', {
+                      points: linePts,
+                      fill: 'none',
+                      stroke: palette.accent,
+                      strokeWidth: '2.5',
+                      strokeLinecap: 'round',
+                      strokeLinejoin: 'round'
+                    }),
+                    coords.map(function(pt, idxP) {
+                      var isPeak = pt.wpm === peakWpm;
+                      return h('circle', {
+                        key: 'pc-' + idxP,
+                        cx: pt.x,
+                        cy: pt.y,
+                        r: isPeak ? '4' : '3',
+                        fill: isPeak ? palette.success : palette.bg,
+                        stroke: isPeak ? palette.success : palette.accent,
+                        strokeWidth: '2'
+                      }, h('title', null, 'Segment ' + (idxP + 1) + ': ' + pt.wpm + ' WPM'));
+                    })
+                  ),
+                  h('div', {
+                    style: {
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      gap: '8px',
+                      marginTop: '4px',
+                      fontSize: '11px',
+                      color: palette.textMute,
+                      fontVariantNumeric: 'tabular-nums'
+                    }
+                  },
+                    h('span', null, 'Start · ' + startWpm + ' WPM'),
+                    h('span', null, 'Middle'),
+                    h('span', null, 'Finish · ' + finishWpm + ' WPM')
+                  ),
+                  h('p', {
+                    style: {
+                      margin: '6px 0 0',
+                      fontSize: '12px',
+                      color: palette.textDim,
+                      lineHeight: '1.45'
+                    }
+                  }, takeaway)
+                );
+              })(),
+
+              // Character-by-character fluency replay heat-strip (smooth vs pause vs missed)
+              (s.replayStrip && Array.isArray(s.replayStrip.items) && s.replayStrip.items.length >= 6) ? (function() {
+                var rs = s.replayStrip;
+                return h('section', {
+                  'data-tp-fluency-replay': 'true',
+                  'aria-labelledby': 'tp-replay-title',
+                  style: {
+                    margin: '0 0 16px', padding: '12px 14px', background: palette.bg,
+                    border: '1px solid ' + palette.border, borderRadius: '10px', textAlign: 'left'
+                  }
+                },
+                  h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '8px' } },
+                    h('h3', { id: 'tp-replay-title', style: { margin: 0, fontSize: '0.75rem', fontWeight: 700, color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.06em' } },
+                      '🔍 Keystroke fluency replay (median ' + rs.medianMs + ' ms)'),
+                    h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } },
+                      h('button', {
+                        type: 'button',
+                        'data-tp-replay-play': 'true',
+                        onClick: function() {
+                          if (replayPlaying) { setReplayPlaying(false); return; }
+                          if (replayCursor >= rs.items.length - 1) setReplayCursor(-1);
+                          setReplayPlaying(true);
+                        },
+                        style: Object.assign({}, secondaryBtnStyle(palette), { fontSize: '12px', padding: '4px 10px', minHeight: '32px' })
+                      }, replayPlaying ? '⏸ Pause replay' : '▶ Watch replay'),
+                      h('button', {
+                        type: 'button',
+                        onClick: function() { setReplaySpeed(replaySpeed === 2 ? 1 : 2); },
+                        'aria-label': 'Replay playback speed ' + replaySpeed + 'x',
+                        style: Object.assign({}, secondaryBtnStyle(palette), { fontSize: '12px', padding: '4px 8px', minHeight: '32px' })
+                      }, replaySpeed + '×'),
+                      replayCursor >= 0 ? h('button', {
+                        type: 'button',
+                        onClick: function() { setReplayPlaying(false); setReplayCursor(-1); },
+                        style: Object.assign({}, secondaryBtnStyle(palette), { fontSize: '12px', padding: '4px 8px', minHeight: '32px' })
+                      }, '↺ Reset') : null,
+                      h('div', { style: { display: 'flex', gap: '8px', fontSize: '11px', color: palette.textMute } },
+                        h('span', null, '🟢 Smooth (' + rs.counts.fast + ')'),
+                        h('span', null, '🟡 Pause (' + rs.counts.slow + ')'),
+                        h('span', null, '🔴 Missed (' + rs.counts.missed + ')')
+                      )
+                    )
+                  ),
+                  h('div', {
+                    style: {
+                      fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+                      fontSize: '14px', lineHeight: '1.85', wordBreak: 'break-word'
+                    }
+                  },
+                    rs.items.map(function(item, idx) {
+                      var bg = item.status === 'missed' ? (palette.danger + '33') : (item.status === 'slow' ? (palette.warn + '33') : 'transparent');
+                      var col = item.status === 'missed' ? palette.danger : (item.status === 'slow' ? palette.warn : palette.success);
+                      var glyph = item.ch === ' ' ? '·' : (item.ch === '\n' ? '↵' : item.ch);
+                      var detail = (item.ch === ' ' ? 'space' : (item.ch === '\n' ? 'Enter' : item.ch))
+                        + (item.actual ? (' — pressed ' + item.actual) : '')
+                        + (item.ms > 0 ? (' · ' + item.ms + ' ms') : '');
+                      var isActiveCursor = replayCursor === idx;
+                      var isFuture = replayCursor >= 0 && idx > replayCursor;
+                      return h('span', {
+                        key: 'rp-' + idx,
+                        title: detail,
+                        style: {
+                          display: 'inline-block', padding: '0 2px', borderRadius: '3px',
+                          background: isActiveCursor ? palette.accent : bg,
+                          color: isActiveCursor ? palette.onAccent : col,
+                          opacity: isFuture ? 0.25 : 1,
+                          outline: isActiveCursor ? ('2px solid ' + palette.accent) : 'none',
+                          borderBottom: item.status === 'missed' ? ('2px solid ' + palette.danger) : (item.status === 'slow' ? ('2px dotted ' + palette.warn) : 'none'),
+                          fontWeight: (isActiveCursor || item.status !== 'fast') ? 800 : 500
+                        }
+                      }, glyph);
+                    })
+                  )
+                );
+              })() : null,
 
               // Pace graph - visual bars plus keyboard-accessible numeric details.
               (s.paceBuckets && s.paceBuckets.length >= 2) ? (function() {
@@ -13361,12 +17030,27 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 );
               })() : null,
 
-              // Session metadata is available only for saved runs. Warmups stay
-              // intentionally off-record and therefore omit these controls.
-              !s.isWarmup ? h('section', {
+              // Clinician & reflection details collapsed cleanly so K–8 learners
+              // see results + actions first while clinicians retain 1-click access.
+              !s.isWarmup ? h('details', {
+                'data-tp-summary-details': 'true',
+                style: {
+                  marginBottom: '16px', padding: '10px 14px', background: palette.bg,
+                  border: '1px solid ' + palette.border, borderRadius: '10px', textAlign: 'left',
+                  position: 'relative', zIndex: 1
+                }
+              },
+                h('summary', {
+                  style: {
+                    cursor: 'pointer', minHeight: '44px', display: 'flex', alignItems: 'center',
+                    fontSize: '13px', fontWeight: 700, color: palette.text
+                  }
+                }, '📝 Reflection, clinician tag & session notes'),
+                h('div', { style: { marginTop: '10px' } },
+              h('section', {
                 'aria-labelledby': 'tp-summary-session-tag-title',
                 style: {
-                  marginBottom: '12px', padding: '12px 14px', background: palette.bg,
+                  marginBottom: '12px', padding: '12px 14px', background: palette.surface,
                   border: '1px solid ' + palette.border, borderRadius: '10px', textAlign: 'left'
                 }
               },
@@ -13410,12 +17094,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     }
                   }, opt.label);
                 }))
-              ) : null,
+              ) ,
 
-              !s.isWarmup ? h('section', {
+              h('section', {
                 'aria-labelledby': 'tp-summary-reflection-title',
                 style: {
-                  marginBottom: '16px', padding: '12px 14px', background: palette.bg,
+                  marginBottom: '12px', padding: '12px 14px', background: palette.surface,
                   border: '1px solid ' + palette.border, borderRadius: '10px', textAlign: 'left'
                 }
               },
@@ -13463,12 +17147,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   id: 'tp-summary-reflection-help',
                   style: { fontSize: '12px', color: palette.textMute, margin: '6px 0 0', fontStyle: 'italic', lineHeight: '1.45' }
                 }, 'Your answer adds context to progress reports. Select the active answer again to clear it.')
-              ) : null,
+              ) ,
 
-              !s.isWarmup ? h('section', {
+              h('section', {
                 'aria-labelledby': 'tp-summary-note-label',
                 style: {
-                  marginBottom: '20px', padding: '12px 14px', background: palette.bg,
+                  marginBottom: '10px', padding: '12px 14px', background: palette.surface,
                   border: '1px solid ' + palette.border, borderRadius: '10px', textAlign: 'left'
                 }
               },
@@ -13532,6 +17216,28 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     role: noteSaved ? 'status' : undefined,
                     style: { fontSize: '0.75rem', color: palette.success, fontWeight: 700 }
                   }, noteSaved ? 'Saved just now' : 'Saved')
+                )
+              ),
+                (state.sessions && state.sessions.length > 0 && state.sessions[state.sessions.length - 1].date === s.date) ? h('div', { style: { marginTop: '10px', display: 'flex', justifyContent: 'flex-end' } },
+                  h('button', { type: 'button',
+                    onClick: async function() {
+                      if (!(await askTypingPracticeConfirmation('Session results, notes, and error history from this run will be removed. Baseline, personal-best, goal, and mastery records will be recalculated. This cannot be undone.', {
+                        title: __alloT('stem.typingpractice.a11y_discard_session_title', 'Discard this session?'), confirmText: 'Discard session'
+                      }))) return;
+                      var updates = typingPracticeDiscardSessionUpdates(state, s);
+                      setAnnounceText(__alloTPT('stem.typingpractice.sr_session_discarded_returning_to_typing_practice_ho', 'Session discarded. Returning to Typing Practice home.'));
+                      updMulti(updates);
+                      addToast('Session discarded.');
+                    },
+                    style: Object.assign({}, secondaryBtnStyle(palette), {
+                      borderColor: palette.danger,
+                      color: palette.danger,
+                      fontSize: '0.75rem',
+                      padding: '10px 14px'
+                    }),
+                    title: __alloT('stem.typingpractice.undo_this_session_entirely', 'Undo this session entirely')
+                  }, __alloT('stem.typingpractice.discard_this_session', '🗑 Discard this session'))
+                ) : null
                 )
               ) : null,
 
@@ -13799,122 +17505,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     title: __alloT('stem.typingpractice.a11y_open_drill', 'Open {name}').replace('{name}', recDrill.name)
                   }, __alloT('stem.typingpractice.try_this_drill', 'Try this drill →'))
                 );
-              })(),
-
-              h('div', {
-                role: 'group',
-                'aria-label': __alloTPT('stem.typingpractice.a11y_session_actions', 'Session actions'),
-                style: { display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap', marginTop: '14px' }
-              },
-                // A benchmark form is never retried; the next check uses a new form.
-                s.probe ? h('button', {
-                  type: 'button',
-                  onClick: function() { go('progress'); },
-                  style: primaryBtnStyle(palette)
-                }, __alloT('stem.typingpractice.see_benchmark_progress', 'See benchmark progress')) : h('button', { type: 'button',
-                  onClick: function() { beginPreparedDrill({ view: 'drill', currentDrill: s.drillId }); },
-                  'aria-label': __alloT('stem.typingpractice.a11y_retry_same_aria', 'Retry {name} with the same text').replace('{name}', function () { return s.drillName; }),
-                  style: primaryBtnStyle(palette),
-                  title: __alloT('stem.typingpractice.retry_the_same_text_to_beat_your_score', 'Retry the same text to beat your score')
-                }, __alloT('stem.typingpractice.drill_again', 'Drill again')),
-                // Lesson path: the next lesson, or the tier check once the
-                // tier's lessons are done.
-                s.lessonId ? (function() {
-                  var nl = typingPracticeStateNextLesson(state);
-                  if (nl && nl.id !== s.lessonId) {
-                    return h('button', { type: 'button',
-                      onClick: function() { startDrill('lesson', { lessonId: nl.id }); },
-                      style: secondaryBtnStyle(palette)
-                    }, __alloT('stem.typingpractice.lesson_next_button', 'Next lesson:') + ' ' + typingPracticeLessonName(nl));
-                  }
-                  var tierId = TYPING_PRACTICE_TIER_IDS[Math.max(0, Math.floor(Number(state.masteryLevel) || 0))];
-                  if (!nl && tierId && DRILLS[tierId]) {
-                    return h('button', { type: 'button',
-                      onClick: function() { startDrill(tierId); },
-                      style: secondaryBtnStyle(palette)
-                    }, __alloT('stem.typingpractice.lesson_tier_check_button', 'Tier check') + ': ' + DRILLS[tierId].name);
-                  }
-                  return null;
-                })() : null,
-                // Retry-the-tricky-keys: one-tap launch of the auto-generated
-                // focused-practice drill whenever this session logged errors
-                // on ≥3 unique characters. Skips the menu round-trip so the
-                // student can hit the keys they just missed while muscle
-                // memory is hot. Theme-voiced label.
-                (function() {
-                  if (!s.errorChars) return null;
-                  var uniqueErrKeys = Object.keys(s.errorChars).filter(function(k) { return s.errorChars[k] > 0; });
-                  if (uniqueErrKeys.length < 3) return null;
-                  var tm = state.theme || 'default';
-                  var label;
-                  if (tm === 'steampunk')      label = '⚙ Practice the snags';
-                  else if (tm === 'cyberpunk') label = '[RETRY :: KEYS]';
-                  else if (tm === 'kawaii')    label = '💕 Retry tricky keys ✨';
-                  else if (tm === 'oceanic')   label = '🌊 Retry the slips';
-                  else if (tm === 'neutral')   label = 'Practice missed keys';
-                  else                         label = '🎯 Practice the tricky keys';
-                  return h('button', { type: 'button',
-                    onClick: function() {
-                      updMulti({
-                        view: 'drill-intro',
-                        currentDrill: 'focus-errors',
-                        drillRunId: (state.drillRunId || 0) + 1
-                      });
-                    },
-                    'aria-label': __alloT('stem.typingpractice.a11y_practice_missed_aria', 'Practice the {count} keys missed in this session').replace('{count}', uniqueErrKeys.length),
-                    style: Object.assign({}, secondaryBtnStyle(palette), {
-                      borderColor: palette.accent,
-                      color: palette.accent
-                    }),
-                    title: __alloT('stem.typingpractice.a11y_autobuild_missed_keys', 'Auto-build a short drill from the {count} keys you missed this session').replace('{count}', uniqueErrKeys.length)
-                  }, label);
-                })(),
-                // Discard: lets the student undo an accidental session. Removes
-                // the latest session, rewinds lifetime totals + mastery advance
-                // + personal-best if it was set by this session. Only visible
-                // for the most-recent session to keep the fix surgical.
-                (state.sessions && state.sessions.length > 0 && state.sessions[state.sessions.length - 1].date === s.date) ? h('button', { type: 'button',
-                  onClick: async function() {
-                    if (!(await askTypingPracticeConfirmation('Session results, notes, and error history from this run will be removed. Baseline, personal-best, goal, and mastery records will be recalculated. This cannot be undone.', {
-                      title: __alloT('stem.typingpractice.a11y_discard_session_title', 'Discard this session?'), confirmText: 'Discard session'
-                    }))) return;
-                    var updates = typingPracticeDiscardSessionUpdates(state, s);
-                    setAnnounceText(__alloTPT('stem.typingpractice.sr_session_discarded_returning_to_typing_practice_ho', 'Session discarded. Returning to Typing Practice home.'));
-                    updMulti(updates);
-                    addToast('Session discarded.');
-                  },
-                  style: Object.assign({}, secondaryBtnStyle(palette), {
-                    borderColor: palette.danger,
-                    color: palette.danger,
-                    fontSize: '0.75rem',
-                    padding: '10px 14px'
-                  }),
-                  title: __alloT('stem.typingpractice.undo_this_session_entirely', 'Undo this session entirely')
-                }, __alloT('stem.typingpractice.discard_this_session', '🗑 Discard this session')) : null,
-                // Structured drills (not AI passages): let the student shuffle
-                // to a different sample if they want variety instead of retry.
-                (s.drillId !== 'passage' && !s.probe) ? h('button', { type: 'button',
-                  onClick: function() {
-                    beginPreparedDrill({
-                      view: 'drill',
-                      currentDrill: s.drillId,
-                      drillRunId: (state.drillRunId || 0) + 1
-                    });
-                  },
-                  style: secondaryBtnStyle(palette),
-                  title: __alloT('stem.typingpractice.pick_a_different_sample', 'Pick a different sample')
-                }, __alloT('stem.typingpractice.different_sample', '🔀 Different sample')) : null,
-                // For AI passages: offer generating a fresh passage instead of
-                // re-drilling the same cached text.
-                s.drillId === 'passage' ? h('button', { type: 'button',
-                  onClick: function() { updMulti({ view: 'passage-setup', currentDrill: 'passage' }); },
-                  style: secondaryBtnStyle(palette)
-                }, __alloT('stem.typingpractice.new_passage', '✨ New passage')) : null,
-                h('button', { type: 'button',
-                  onClick: function() { go('menu'); },
-                  style: secondaryBtnStyle(palette)
-                }, __alloT('stem.typingpractice.menu', 'Menu'))
-              )
+              })()
             )
           );
         }
@@ -14036,9 +17627,56 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('h3', { id: 'tp-checkin-title', style: { margin: '0 0 6px', fontSize: '16px', color: palette.text } }, __alloT('stem.typingpractice.checkins_title', 'Check-ins')),
             h('p', { style: { margin: '0 0 10px', fontSize: '13px', color: palette.textDim, lineHeight: '1.55' } },
               __alloT('stem.typingpractice.checkins_help', 'A benchmark check measures growth on a fixed passage, with no time limit. The placement check finds a good starting point and never lowers progress.')),
+            h('div', { role: 'group', 'aria-label': 'Benchmark passage style', style: { display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '10px', alignItems: 'center' } },
+              h('span', { style: { fontSize: '12px', color: palette.textMute, fontWeight: 600 } }, 'Benchmark text:'),
+              [
+                { id: 'prose', label: '📖 Connected prose (sentences)' },
+                { id: 'word-list', label: '📋 Classic word-list forms' }
+              ].map(function(opt) {
+                var active = (state.probeStyle || 'word-list') === opt.id;
+                return h('button', {
+                  key: 'probe-style-' + opt.id,
+                  type: 'button',
+                  'aria-pressed': active ? 'true' : 'false',
+                  onClick: function() {
+                    upd('probeStyle', opt.id);
+                    setAnnounceText('Benchmark text set to ' + opt.label.replace(/^[^A-Za-z]+/, '') + '.');
+                  },
+                  style: {
+                    minHeight: '44px', padding: '6px 12px', borderRadius: '999px',
+                    border: '1px solid ' + (active ? palette.accent : palette.border),
+                    background: active ? palette.accent : 'transparent',
+                    color: active ? (palette.onAccent || '#0f172a') : palette.textDim,
+                    fontSize: '12px', fontWeight: active ? 700 : 500, cursor: 'pointer', fontFamily: 'inherit'
+                  }
+                }, opt.label);
+              })
+            ),
             h('div', { role: 'group', 'aria-label': __alloTPT('stem.typingpractice.a11y_checkin_choices', 'Check-in choices'), style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
-              h('button', { type: 'button', onClick: startBenchmark, style: Object.assign({}, secondaryBtnStyle(palette), { minHeight: '44px', fontSize: '13px' }) }, __alloT('stem.typingpractice.start_benchmark', '📏 Start a benchmark check')),
+              h('button', { type: 'button', onClick: function() { startBenchmark(); }, style: Object.assign({}, secondaryBtnStyle(palette), { minHeight: '44px', fontSize: '13px' }) }, __alloT('stem.typingpractice.start_benchmark', '📏 Start a benchmark check')),
               h('button', { type: 'button', onClick: startPlacement, style: Object.assign({}, secondaryBtnStyle(palette), { minHeight: '44px', fontSize: '13px' }) }, __alloT('stem.typingpractice.start_placement', '🧭 Placement check (about 2 minutes)'))
+            ),
+            h('div', {
+              'data-tp-timed-test-bar': 'true',
+              style: { marginTop: '12px', paddingTop: '12px', borderTop: '1px solid ' + palette.border }
+            },
+              h('div', { style: { fontSize: '12px', fontWeight: 700, color: palette.text, marginBottom: '6px' } }, '⏱️ Timed Typing Tests (standard 1-, 3-, and 5-minute prose checks)'),
+              h('div', { role: 'group', 'aria-label': 'Timed typing test durations', style: { display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' } },
+                [
+                  { sec: 60, label: '1-Minute Test' },
+                  { sec: 180, label: '3-Minute Test' },
+                  { sec: 300, label: '5-Minute Test' }
+                ].map(function(opt) {
+                  return h('button', {
+                    key: 'tt-' + opt.sec,
+                    type: 'button',
+                    onClick: function() { startTimedTest(opt.sec); },
+                    style: Object.assign({}, secondaryBtnStyle(palette), { minHeight: '44px', fontSize: '12px', padding: '6px 12px' })
+                  }, '⏱ ' + opt.label);
+                })
+              ),
+              h('p', { style: { margin: 0, fontSize: '12px', color: palette.textMute, lineHeight: '1.45' } },
+                'Typical K–12 grade-level targets (accuracy 95%+ first): K–2: 10–15 WPM · Gr 3–5: 15–25 WPM · Gr 6–8: 30–40 WPM · Gr 9–12: 40–50+ WPM. Need untimed practice? Use Benchmark check above.')
             ),
             state.placement ? h('p', { style: { margin: '8px 0 0', fontSize: '12px', color: palette.textMute } },
               String(__alloT('stem.typingpractice.placement_last', 'Last placement check: {date}, starting point {tier}.'))
@@ -14467,9 +18105,53 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ),
 
             renderTypingPracticeSettingsAnchor('tp-s-toggles', __alloT('stem.typingpractice.toggles', 'Typing supports'), palette),
-            renderToggleRow('Dyslexia-friendly font', 'Switches to a font designed to reduce letter-confusion (b/d, p/q).', acc.dyslexiaFont, function() { toggle('dyslexiaFont', 'Dyslexia-friendly font'); }, palette),
+            renderToggleRow('Dyslexia-friendly font', 'Switches to an evidence-based accessible typeface (Lexend or Atkinson Hyperlegible) with wider spacing to reduce letter confusion.', acc.dyslexiaFont, function() { toggle('dyslexiaFont', 'Dyslexia-friendly font'); }, palette),
+            acc.dyslexiaFont ? h('div', { style: { padding: '10px 0 12px', borderBottom: '1px solid ' + palette.border } },
+              h('div', { id: 'tp-readable-font-label', style: { fontSize: '12px', color: palette.textMute, marginBottom: '6px' } }, 'Accessible typeface choice'),
+              h('div', { role: 'group', 'aria-labelledby': 'tp-readable-font-label', style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
+                [
+                  { id: 'lexend', label: 'Lexend (dyslexia & reading fluency)' },
+                  { id: 'atkinson', label: 'Atkinson Hyperlegible (low vision)' },
+                  { id: 'opendyslexic', label: 'OpenDyslexic (if installed)' }
+                ].map(function(opt) {
+                  var active = (acc.readableFont || 'lexend') === opt.id;
+                  return h('button', {
+                    key: 'rfont-' + opt.id,
+                    type: 'button',
+                    'aria-pressed': active ? 'true' : 'false',
+                    onClick: function() {
+                      upd('accommodations', Object.assign({}, acc, { readableFont: opt.id }));
+                      setAnnounceText('Accessible typeface set to ' + opt.label + '.');
+                    },
+                    style: { padding: '7px 12px', minHeight: '44px', borderRadius: '999px', border: '1px solid ' + (active ? palette.accent : palette.border), background: active ? palette.accent : 'transparent', color: active ? (palette.onAccent || '#0f172a') : palette.textDim, fontSize: '12px', fontWeight: active ? 700 : 500, cursor: 'pointer', fontFamily: 'inherit' }
+                  }, opt.label);
+                })
+              )
+            ) : null,
             renderToggleRow('On-screen keyboard', 'Shows a finger-color-coded keyboard with the next key highlighted (does not enlarge the drill text).', acc.showKeyboard, function() { toggle('showKeyboard', 'On-screen keyboard'); }, palette),
+            (acc.largeKeys || acc.showKeyboard) ? renderToggleRow('Visual 2-hand finger guide', 'Shows silhouette hands beneath the keyboard lighting up the exact finger (and Shift pinky) for the next key. Turn off for extra vertical room on compact screens.', acc.showHandGuide !== false, function() { upd('accommodations', Object.assign({}, acc, { showHandGuide: acc.showHandGuide === false })); setAnnounceText('Visual 2-hand finger guide ' + (acc.showHandGuide === false ? 'enabled' : 'disabled') + '.'); }, palette) : null,
             renderToggleRow('Large-key visual keyboard', 'The same keyboard PLUS enlarged drill text and bigger keys.', acc.largeKeys, function() { toggle('largeKeys', 'Large-key visual keyboard'); }, palette),
+            renderToggleRow('Reading ruler (3-line focus window)', 'Keeps long passages inside a calm 3-line window so the on-screen keyboard stays visible on smaller screens.', acc.readingRuler, function() { toggle('readingRuler', 'Reading ruler'); }, palette),
+            renderToggleRow('Dictation mode (listen & type)', 'Masks upcoming letters and reads each word aloud so you can practice spelling and auditory-to-keyboard writing. Press F1 to peek or F3 to repeat.', acc.dictationMode, function() { toggle('dictationMode', 'Dictation mode'); }, palette),
+            renderToggleRow('Read-ahead voice (hear each word while seeing it)', 'Keeps all letters visible while speaking each new word aloud as you reach it — bimodal sight + sound scaffolding for dyslexia and emerging readers. Press F3 to repeat.', acc.readAheadSpeech, function() { toggle('readAheadSpeech', 'Read-ahead voice'); }, palette),
+            renderToggleRow('Eyes-free / screen-reader cues (ChromeVox & NVDA)', 'Announces each upcoming key, finger cue, and word boundary via assistive speech so blind and severely low-vision learners can type completely eyes-free.', acc.eyesFreeSpeech, function() { toggle('eyesFreeSpeech', 'Eyes-free screen-reader cues'); }, palette),
+            renderToggleRow('Copy-typing mode (reference above, blank box below)', 'Hides inline letter tracing and shows a clean reference card above a blank writing box — transfers typing skills to real Google Docs and classroom essays.', acc.copyTypingMode, function() { toggle('copyTypingMode', 'Copy-typing mode'); }, palette),
+            h('div', { style: { padding: '12px 0', borderBottom: '1px solid ' + palette.border } },
+              h('div', { id: 'tp-weekly-min-label', style: { fontSize: '12px', color: palette.textMute, marginBottom: '4px' } }, 'Weekly active typing minutes goal'),
+              h('div', { id: 'tp-weekly-min-desc', style: { fontSize: '0.75rem', color: palette.textMute, lineHeight: '1.4', marginBottom: '8px' } }, 'Equitable across every typing speed: tracks active practice minutes rather than drill count.'),
+              h('div', { role: 'group', 'aria-labelledby': 'tp-weekly-min-label', 'aria-describedby': 'tp-weekly-min-desc', style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
+                [null, 10, 15, 20, 30].map(function(minOpt) {
+                  var active = (state.weeklyGoalMinutes === undefined ? 15 : state.weeklyGoalMinutes) === minOpt;
+                  return h('button', {
+                    key: 'wmin-' + String(minOpt),
+                    type: 'button',
+                    'aria-pressed': active ? 'true' : 'false',
+                    onClick: function() { updMulti({ weeklyGoalMinutes: minOpt, weeklyGoalMinutesExplicit: true }); setAnnounceText(minOpt ? ('Weekly active minutes goal set to ' + minOpt + ' minutes.') : 'Weekly minutes goal turned off.'); },
+                    style: { minHeight: '44px', padding: '8px 12px', borderRadius: '999px', border: '1px solid ' + (active ? palette.accent : palette.border), background: active ? palette.accent : 'transparent', color: active ? (palette.onAccent || '#0f172a') : palette.textDim, fontSize: '0.75rem', fontWeight: active ? 700 : 500, cursor: 'pointer', fontFamily: 'inherit' }
+                  }, minOpt ? (minOpt + ' min / wk') : 'Off');
+                })
+              )
+            ),
             // Focus-mode is a child toggle of the keyboard — only meaningful when
             // a keyboard is shown. Hide it otherwise to reduce clutter.
             (acc.largeKeys || acc.showKeyboard) ? renderToggleRow('Focus mode on keyboard', 'When the on-screen keyboard is on, heavily dims all keys except the next target. Same-finger keys stay slightly visible as a motor-planning hint.', acc.focusKeyboard, function() { toggle('focusKeyboard', 'Focus mode on keyboard'); }, palette) : null,
@@ -14494,6 +18176,28 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     type: 'button',
                     'aria-pressed': active ? 'true' : 'false',
                     onClick: function() { upd('keyboardLayout', opt.id); layoutSamplesRef.current = []; setLayoutSuggestion(null); setAnnounceText('Keyboard layout set to ' + opt.label + '.'); },
+                    style: { padding: '6px 10px', borderRadius: '999px', border: '1px solid ' + (active ? palette.accent : palette.border), background: active ? palette.accent : 'transparent', color: active ? (palette.onAccent || '#0f172a') : palette.textDim, fontSize: '0.75rem', fontWeight: active ? 700 : 500, cursor: 'pointer', fontFamily: 'inherit' }
+                  }, opt.label);
+                })
+              )
+            ),
+            h('div', { style: { padding: '12px 0', borderBottom: '1px solid ' + palette.border } },
+              h('div', { id: 'tp-drill-lang-label', style: { fontSize: '12px', color: palette.textMute, marginBottom: '4px' } }, 'Lesson drill word bank language'),
+              h('div', { id: 'tp-drill-lang-desc', style: { fontSize: '0.75rem', color: palette.textMute, lineHeight: '1.4', marginBottom: '8px' } }, 'Matches generated curriculum words to your keyboard layout automatically (French on AZERTY, German on QWERTZ, English on QWERTY/Dvorak/Colemak) or lets bilingual learners pick Spanish, French, or German words directly.'),
+              h('div', { role: 'group', 'aria-labelledby': 'tp-drill-lang-label', 'aria-describedby': 'tp-drill-lang-desc', style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
+                [
+                  { id: 'auto', label: 'Auto (match layout)' },
+                  { id: 'en', label: 'English' },
+                  { id: 'es', label: 'Español' },
+                  { id: 'fr', label: 'Français' },
+                  { id: 'de', label: 'Deutsch' }
+                ].map(function(opt) {
+                  var active = (state.drillLanguage || 'auto') === opt.id;
+                  return h('button', {
+                    key: 'drill-lang-' + opt.id,
+                    type: 'button',
+                    'aria-pressed': active ? 'true' : 'false',
+                    onClick: function() { upd('drillLanguage', opt.id); setAnnounceText('Drill word bank language set to ' + opt.label + '.'); },
                     style: { padding: '6px 10px', borderRadius: '999px', border: '1px solid ' + (active ? palette.accent : palette.border), background: active ? palette.accent : 'transparent', color: active ? (palette.onAccent || '#0f172a') : palette.textDim, fontSize: '0.75rem', fontWeight: active ? 700 : 500, cursor: 'pointer', fontFamily: 'inherit' }
                   }, opt.label);
                 })
@@ -14618,6 +18322,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               })
             ) : null,
             renderToggleRow('Keep going after mistakes', 'Maintains typing flow after a wrong key, records what differed, and reviews mistakes at the end.', acc.errorTolerant, function() { toggle('errorTolerant', 'Keep going after mistakes'); }, palette),
+            renderToggleRow('Calm Ghost Pacer caret', 'Shows a subtle dotted target-pace outline gliding along the passage when a pace reference or IEP WPM goal is set. Off by default.', !!acc.ghostPacer, function() { toggle('ghostPacer', 'Calm Ghost Pacer caret'); }, palette),
             renderToggleRow('Predictive assist', 'Shows the next 1–3 characters with a soft highlight so emerging typists can plan the next move. Auto-fades as your accuracy on this drill improves.', acc.predictiveAssist, function() { toggle('predictiveAssist', 'Predictive assist'); }, palette),
             tpImageAiOn && renderToggleRow('🎨 Story mode (illustrate passages)', 'After you finish a personalized-passage drill, offer a button to illustrate the passage with an AI-generated image. Educational-illustration style, student-friendly. Off by default.', acc.storyModeImage, function() { toggle('storyModeImage', 'Story mode'); }, palette),
             tpImageAiOn && renderToggleRow('🎨 Prompt mode (art from custom drills)', 'After you finish a custom-drill session, your drill text becomes an AI image prompt. Drill again and the image refines via image-to-image — typing becomes the brushstroke. Off by default.', acc.promptModeImage, function() { toggle('promptModeImage', 'Prompt mode'); }, palette),
@@ -14647,6 +18352,33 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               __alloT('stem.typingpractice.sticky_shift_desc', 'Press and let go of Shift, then type the next key. That one character comes out as a capital or shifted symbol, so you do not need to hold two keys at once.'),
               motorSettings.stickyShift,
               function() { toggle('stickyShift', __alloTPT('stem.typingpractice.sticky_shift', 'Sticky Shift')); }, palette),
+            renderToggleRow('Single-switch / row-column scanning',
+              'Highlights keyboard rows, then keys, automatically so students using a single switch (Space/Enter) or 2-switch setup (ArrowRight + Space) can practice typing without standard finger placement.',
+              acc.switchScanning === true,
+              function() { toggle('switchScanning', 'Row-column switch scanning'); }, palette),
+            acc.switchScanning ? h('div', { style: { padding: '10px 0 14px', borderBottom: '1px solid ' + palette.border, display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } },
+              h('span', { style: { fontSize: '12px', fontWeight: 700, color: palette.text } }, 'Switch scan speed:'),
+              [800, 1200, 1800].map(function(ms) {
+                var activeSpeed = (Number(acc.scanSpeedMs) || 1200) === ms;
+                return h('button', {
+                  key: 'scan-speed-' + ms,
+                  type: 'button',
+                  'aria-pressed': activeSpeed ? 'true' : 'false',
+                  onClick: function() {
+                    var nextAcc = Object.assign({}, acc, { scanSpeedMs: ms });
+                    upd('accommodations', nextAcc);
+                    setAnnounceText('Switch scan speed set to ' + (ms / 1000) + ' seconds.');
+                  },
+                  style: {
+                    minHeight: '38px', padding: '5px 12px', borderRadius: '999px',
+                    border: '1px solid ' + (activeSpeed ? palette.accent : palette.border),
+                    background: activeSpeed ? palette.accent : 'transparent',
+                    color: activeSpeed ? (palette.onAccent || '#0f172a') : palette.textDim,
+                    fontSize: '12px', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit'
+                  }
+                }, (ms / 1000).toFixed(1) + 's');
+              })
+            ) : null,
 
             renderTypingPracticeSettingsAnchor('tp-s-sight', __alloT('stem.typingpractice.sight_read', 'Sight-read'), palette),
             // ── Sight-read count-in: read the passage first, then type ──
@@ -15750,9 +19482,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     minWidth: '110px',
                     padding: '12px',
                     borderRadius: '10px',
-                    border: '2px solid ' + nodeColor,
+                    border: (locked ? '2px dashed ' : '2px solid ') + nodeColor,
                     background: cleared || current ? palette.bg : 'transparent',
-                    opacity: locked ? 0.55 : 1,
+                    opacity: 1,
                     position: 'relative',
                     transition: 'box-shadow 160ms ease'
                   };
@@ -17133,9 +20865,235 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       }, recUnlocked ? 'Try it' : '🔒 Locked');
                     })()
                   ) : null
-                ) : null
+                ) : null,
+
+                // Hesitation latency card — surfaces accurate-but-slow keys so hunt-and-peck bottlenecks become actionable
+                (function() {
+                  var slowList = typingPracticeSlowKeys(state.keyStats, Date.now(), null, { limit: 5 });
+                  var slowBgList = typingPracticeSlowBigrams(state.keyStats, Date.now(), null, { limit: 5 });
+                  if (!slowList.length && !slowBgList.length) return null;
+                  return h('div', {
+                    'data-tp-slow-keys-card': 'true',
+                    style: {
+                      marginTop: '16px',
+                      padding: '12px 14px',
+                      background: palette.bg,
+                      border: '1px solid ' + palette.border,
+                      borderLeft: '3px solid ' + palette.warn,
+                      borderRadius: '8px'
+                    }
+                  },
+                    h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap', marginBottom: '8px' } },
+                      h('div', { style: { fontSize: '0.75rem', color: palette.warn, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' } },
+                        slowList.length
+                          ? ('⏱ Slowest keys (fluency bottlenecks · median ' + slowList[0].medianMs + ' ms)')
+                          : ('⏱ Slowest letter pairs (transition bottlenecks · median ' + slowBgList[0].medianMs + ' ms)')),
+                      h('button', {
+                        type: 'button',
+                        onClick: function() { startDrill('focus-errors'); },
+                        style: Object.assign({}, secondaryBtnStyle(palette), { minHeight: '44px', fontSize: '12px', padding: '6px 12px', borderColor: palette.warn, color: palette.text })
+                      }, '🎯 Practice slow keys')
+                    ),
+                    slowList.length ? h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '8px' } },
+                      slowList.map(function(sk) {
+                        return h('span', {
+                          key: 'slow-' + sk.key,
+                          style: {
+                            padding: '5px 10px', borderRadius: '8px',
+                            background: palette.surface, border: '1px solid ' + palette.border,
+                            fontSize: '12px', color: palette.text, fontVariantNumeric: 'tabular-nums'
+                          }
+                        }, sk.key.toUpperCase() + ' · ' + sk.ewmaMs + ' ms (' + sk.ratio + '×)');
+                      })
+                    ) : null,
+                    slowBgList.length ? h('div', { style: { marginTop: slowList.length ? '10px' : '0' } },
+                      slowList.length ? h('div', { style: { fontSize: '12px', color: palette.textMute, marginBottom: '6px', fontWeight: 600 } }, 'Slowest letter pairs (transitions):') : null,
+                      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '8px' } },
+                        slowBgList.map(function(sb) {
+                          return h('span', {
+                            key: 'slowbg-' + sb.bigram,
+                            style: {
+                              padding: '5px 10px', borderRadius: '8px',
+                              background: palette.surface, border: '1px dashed ' + palette.warn,
+                              fontSize: '12px', color: palette.text, fontVariantNumeric: 'tabular-nums'
+                            }
+                          }, sb.bigram.toUpperCase() + ' · ' + sb.ewmaMs + ' ms (' + sb.ratio + '×)');
+                        })
+                      )
+                    ) : null
+                  );
+                })(),
+
+                (function() {
+                  var mixups = typingPracticeSubstitutionPairs(state.sessions || [], 6);
+                  if (!mixups.length) return null;
+                  return h('div', {
+                    'data-tp-mixups-card': 'true',
+                    style: {
+                      marginTop: '14px',
+                      padding: '12px 14px',
+                      background: palette.bg,
+                      border: '1px solid ' + palette.border,
+                      borderLeft: '3px solid ' + palette.accent,
+                      borderRadius: '8px'
+                    }
+                  },
+                    h('div', { style: { fontSize: '0.75rem', color: palette.accent, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '8px' } },
+                      '🔀 Top key mix-ups (substitution patterns)'),
+                    h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '8px' } },
+                      mixups.map(function(m) {
+                        return h('span', {
+                          key: 'mix-' + m.expected + '-' + m.actual,
+                          style: {
+                            padding: '5px 10px', borderRadius: '8px',
+                            background: palette.surface, border: '1px solid ' + palette.border,
+                            fontSize: '12px', color: palette.text, fontVariantNumeric: 'tabular-nums'
+                          }
+                        }, 'Pressed ' + m.actual.toUpperCase() + ' instead of ' + m.expected.toUpperCase() + ' (' + m.count + '×)');
+                      })
+                    )
+                  );
+                })()
               );
             })(),
+
+            // Keybr-style A–Z Per-Key Confidence & Speed Mastery Board (shown whenever any session exists, including 100% accuracy learners)
+            allSessions.length > 0 ? (function() {
+              var az = typingPracticePerKeyMastery(state.keyStats);
+              var masteredCount = az.filter(function(item) { return item.confidence === 'mastered'; }).length;
+              return h('section', {
+                'data-tp-az-mastery': 'true',
+                'aria-label': 'A to Z key mastery board',
+                style: {
+                  marginBottom: '24px', padding: '16px', background: palette.surface,
+                  border: '1px solid ' + palette.border, borderRadius: '12px'
+                }
+              },
+                h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '10px' } },
+                  h('div', { style: { fontSize: '0.75rem', color: palette.text, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' } },
+                    '🔤 A–Z Key Mastery Board (' + masteredCount + ' / 26 mastered)'),
+                  h('div', { style: { fontSize: '11px', color: palette.textMute } }, 'Tap any key to practice it')
+                ),
+                h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(56px, 1fr))', gap: '6px' } },
+                  az.map(function(item) {
+                    var borderCol = item.confidence === 'mastered' ? palette.success
+                      : item.confidence === 'building' ? palette.accent
+                      : item.confidence === 'needs-focus' ? palette.warn
+                      : palette.border;
+                    return h('button', {
+                      key: 'az-' + item.key,
+                      type: 'button',
+                      onClick: function() {
+                        var targetWords = typingPracticeGenerateLessonText({
+                          allowedKeys: 'abcdefghijklmnopqrstuvwxyz'.split(''),
+                          focusKeys: [item.key],
+                          seed: 'az|' + item.key + '|' + Date.now(),
+                          length: 'standard',
+                          punctuation: false
+                        });
+                        var entry = { id: 'cd-az-' + item.key + '-' + Date.now(), text: targetWords, label: 'Key focus: ' + item.key.toUpperCase(), savedAt: new Date().toISOString() };
+                        var nextLib = [entry].concat((state.customDrillLibrary || []).filter(function(x) { return x && x.label !== entry.label; })).slice(0, 5);
+                        updMulti({ customDrillLibrary: nextLib, activeCustomDrillId: entry.id });
+                        startDrill('custom');
+                      },
+                      title: item.attempts > 0
+                        ? (item.key.toUpperCase() + ': ' + item.accuracyPct + '% acc' + (item.wpm ? (' · ~' + item.wpm + ' WPM') : '') + ' (' + item.attempts + ' tries) — click to practice')
+                        : (item.key.toUpperCase() + ': not measured yet — click to practice'),
+                      style: {
+                        padding: '6px 4px', borderRadius: '8px', background: palette.bg,
+                        border: '1.5px solid ' + borderCol, color: palette.text,
+                        cursor: 'pointer', fontFamily: 'inherit', textAlign: 'center',
+                        minHeight: '46px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '1px'
+                      }
+                    },
+                      h('span', { style: { fontSize: '14px', fontWeight: 800, fontFamily: 'ui-monospace, monospace' } }, item.key.toUpperCase()),
+                      h('span', { style: { fontSize: '10px', color: item.confidence === 'unseen' ? palette.textMute : borderCol, fontVariantNumeric: 'tabular-nums' } },
+                        item.wpm ? (item.wpm + 'w') : (item.attempts > 0 ? (item.accuracyPct + '%') : '—'))
+                    );
+                  })
+                )
+              );
+            })() : null,
+
+            // 8-Finger Mastery, Left/Right Hand Balance & K-12 Proficiency Rubric (EdClub / Typing.com parity)
+            allSessions.length > 0 ? (function() {
+              var fm = typingPracticeFingerMastery(state.keyStats, state.keyboardLayout || 'qwerty-us');
+              var compSess = typingPracticeComparableSessions(allSessions);
+              var bestW = compSess.reduce(function(m, s) { return Math.max(m, Math.round(Number(s.wpm) || 0)); }, 0);
+              var avgA = compSess.length ? Math.round(compSess.reduce(function(sum, s) { return sum + (Number(s.accuracy) || 0); }, 0) / compSess.length) : 0;
+              var prof = typingPracticeGradeProficiency(bestW, avgA, state.probeBand || hostGradeBand || '4-5');
+              var profCol = prof.tier === 'Exceeding' || prof.tier === 'Proficient' ? palette.success : (prof.tier === 'Approaching' ? palette.warn : palette.accent);
+              return h('section', {
+                'data-tp-finger-mastery': 'true',
+                'aria-label': '8-Finger Mastery and K-12 Proficiency Rubric',
+                style: {
+                  marginBottom: '24px',
+                  padding: '16px',
+                  background: palette.surface,
+                  borderRadius: '12px',
+                  border: '1px solid ' + palette.border
+                }
+              },
+                h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '12px' } },
+                  h('div', null,
+                    h('div', { style: { fontSize: '0.75rem', color: palette.text, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' } },
+                      '🖐️ 8-Finger Mastery & Hand Balance'),
+                    h('div', { style: { fontSize: '12px', color: palette.textMute, marginTop: '2px' } }, fm.balanceNote)
+                  ),
+                  h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } },
+                    h('span', {
+                      'data-tp-proficiency-badge': prof.tier,
+                      style: {
+                        padding: '4px 10px', borderRadius: '999px', fontSize: '12px', fontWeight: 700,
+                        border: '1.5px solid ' + profCol, color: profCol, background: palette.bg
+                      }
+                    }, prof.bandLabel + ': ' + prof.tier + ' (goal ' + prof.targetWpm + ' WPM / ' + prof.targetAcc + '%)'),
+                    fm.weakestFinger ? h('button', {
+                      type: 'button',
+                      onClick: function() {
+                        var wf = fm.weakestFinger;
+                        var text = typingPracticeGenerateLessonText({
+                          layoutId: state.keyboardLayout || 'qwerty-us',
+                          language: state.drillLanguage || 'auto',
+                          allowedKeys: wf.keys.concat(['a', 's', 'd', 'f', 'j', 'k', 'l', 'e', 'i', 'o']),
+                          focusKeys: wf.keys,
+                          seed: 'finger|' + wf.code + '|' + Date.now(),
+                          length: 'standard',
+                          punctuation: false
+                        });
+                        var entry = { id: 'cd-fg-' + wf.code + '-' + Date.now(), text: text, label: 'Finger focus: ' + wf.label, savedAt: new Date().toISOString() };
+                        var nextLib = [entry].concat((state.customDrillLibrary || []).filter(function(x) { return x && x.label !== entry.label; })).slice(0, 5);
+                        updMulti({ customDrillLibrary: nextLib, activeCustomDrillId: entry.id });
+                        startDrill('custom');
+                      },
+                      style: Object.assign({}, secondaryBtnStyle(palette), { fontSize: '12px', padding: '6px 12px', borderColor: palette.accent, color: palette.accent })
+                    }, '🎯 Practice weakest finger (' + fm.weakestFinger.short + ')') : null
+                  )
+                ),
+                h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: '8px' } },
+                  fm.fingers.map(function(fg) {
+                    var pct = fg.accuracyPct == null ? 0 : fg.accuracyPct;
+                    var col = fg.accuracyPct == null ? palette.textMute : (fg.accuracyPct >= 94 ? palette.success : (fg.accuracyPct >= 86 ? palette.warn : palette.danger));
+                    return h('div', {
+                      key: 'fg-' + fg.code,
+                      style: {
+                        padding: '8px 10px', borderRadius: '8px', background: palette.bg,
+                        border: '1px solid ' + palette.border, textAlign: 'left'
+                      }
+                    },
+                      h('div', { style: { fontSize: '12px', fontWeight: 700, color: palette.text } }, fg.short),
+                      h('div', { style: { fontSize: '13px', fontWeight: 800, color: col, fontVariantNumeric: 'tabular-nums', marginTop: '2px' } },
+                        fg.accuracyPct == null ? '—' : (fg.accuracyPct + '%')),
+                      h('div', { style: { height: '5px', borderRadius: '999px', background: palette.border, marginTop: '4px', overflow: 'hidden' } },
+                        h('div', { style: { width: pct + '%', height: '100%', background: col } })
+                      ),
+                      h('div', { style: { fontSize: '11px', color: palette.textMute, marginTop: '4px', fontVariantNumeric: 'tabular-nums' } },
+                        fg.avgMs ? (fg.avgMs + ' ms · ' + fg.attempts + 'k') : (fg.attempts ? (fg.attempts + ' keys') : 'Not yet measured'))
+                    );
+                  })
+                )
+              );
+            })() : null,
 
             // Practice calendar — 30-day grid colored by session intensity.
             // Uses ALL sessions (not filtered) because "when did I practice"
@@ -17661,6 +21619,56 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('button', {
                   type: 'button',
                   onClick: function() {
+                    var started = downloadPacketsResultsJSON(state, filterOpts, addToast);
+                    setAnnounceText(started
+                      ? 'Teacher Results JSON download started.'
+                      : 'Teacher Results JSON download could not start.');
+                  },
+                  style: Object.assign({}, secondaryBtnStyle(palette), {
+                    fontSize: '0.75rem',
+                    padding: '7px 12px'
+                  }),
+                  title: 'Download a local JSON result file teachers can drop into Add up results (packets-results.html)'
+                }, '📦 Teacher Results (.json)'),
+                h('button', {
+                  type: 'button',
+                  onClick: function() { printTypingCertificate(state, addToast); },
+                  style: Object.assign({}, secondaryBtnStyle(palette), {
+                    fontSize: '0.75rem',
+                    padding: '7px 12px'
+                  }),
+                  title: 'Open a printable K–12 Typing Achievement Certificate for this learner'
+                }, '🏅 Print certificate'),
+                h('button', {
+                  type: 'button',
+                  onClick: function() { printFamilyProgressNote(state, addToast); },
+                  style: Object.assign({}, secondaryBtnStyle(palette), {
+                    fontSize: '0.75rem',
+                    padding: '7px 12px'
+                  }),
+                  title: 'Open a plain-language 1-page printable progress note for families and guardians'
+                }, '🏠 Print family note'),
+                h('button', {
+                  type: 'button',
+                  onClick: function() { printAtTrialReport(state, addToast); },
+                  style: Object.assign({}, secondaryBtnStyle(palette), {
+                    fontSize: '0.75rem',
+                    padding: '7px 12px'
+                  }),
+                  title: 'Open a printable SETT-framework IEP / 504 Assistive Technology Trial Summary comparing baseline vs. accommodated sessions'
+                }, '📋 Print AT trial report'),
+                h('button', {
+                  type: 'button',
+                  onClick: function() { printDeskMat(state, addToast); },
+                  style: Object.assign({}, secondaryBtnStyle(palette), {
+                    fontSize: '0.75rem',
+                    padding: '7px 12px'
+                  }),
+                  title: 'Print a landscape colorblind-safe finger-zone desk mat and posture poster matching this keyboard layout'
+                }, '🖨️ Print desk mat'),
+                h('button', {
+                  type: 'button',
+                  onClick: function() {
                     var summary = buildParentSummary(state);
                     copyTextToClipboard(summary, addToast).then(function(copied) {
                       setAnnounceText(copied
@@ -17676,6 +21684,71 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 }, __alloT('stem.typingpractice.parent_summary', '📧 Parent summary'))
               )
             ) : null,
+
+            // OT / Clinician Ergonomic Observation Rubric (flows directly into Print AT Trial Report)
+            h('details', {
+              'data-tp-ot-rubric': 'true',
+              style: {
+                marginBottom: '16px', padding: '10px 14px', borderRadius: '10px',
+                border: '1px solid ' + palette.border, background: palette.surface
+              }
+            },
+              h('summary', {
+                style: { cursor: 'pointer', fontWeight: 700, fontSize: '13px', color: palette.text, minHeight: '36px', display: 'flex', alignItems: 'center' }
+              }, '🩺 OT / Clinician Ergonomic Observation Rubric (optional — feeds IEP / 504 AT Trial Report)'),
+              (function() {
+                var obs = (state.clinicianObservations && typeof state.clinicianObservations === 'object') ? state.clinicianObservations : {};
+                var updateObs = function(field, val) {
+                  var nextObs = Object.assign({}, obs);
+                  nextObs[field] = val;
+                  nextObs.updatedAt = new Date().toISOString();
+                  upd('clinicianObservations', nextObs);
+                };
+                var selectStyle = {
+                  minHeight: '40px', padding: '6px 8px', borderRadius: '8px',
+                  border: '1px solid ' + palette.border, background: palette.bg, color: palette.text,
+                  fontSize: '12px', fontFamily: 'inherit', width: '100%'
+                };
+                var rubricFields = [
+                  ['posture', 'Posture & positioning', ['Not recorded', 'Independent upright posture', 'Needs occasional verbal cue', 'Uses adapted seating / slant board']],
+                  ['handUse', 'Hand & finger access', ['Not recorded', 'Bilateral home-row touch typing', 'Visual search / hunt-and-peck', 'One-handed / adapted layout', 'Single-switch / alternative access']],
+                  ['gazeShift', 'Visual gaze shifts', ['Not recorded', 'Eyes primarily on screen', 'Alternates smoothly between screen and keys', 'Requires key-by-key visual search']],
+                  ['stamina', 'Endurance & fatigue', ['Not recorded', 'Steady fluency for 10+ min', 'Benefits from micro-break every 5 min', 'Motor/visual fatigue under 3 min']]
+                ];
+                return h('div', { style: { marginTop: '10px' } },
+                  h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '10px' } },
+                    rubricFields.map(function(rf) {
+                      var id = 'tp-ot-' + rf[0];
+                      return h('div', { key: id },
+                        h('label', { htmlFor: id, style: { display: 'block', fontSize: '12px', fontWeight: 700, color: palette.textDim, marginBottom: '4px' } }, rf[1]),
+                        h('select', {
+                          id: id,
+                          value: obs[rf[0]] || '',
+                          onChange: function(e) { updateObs(rf[0], e.target.value); },
+                          style: selectStyle
+                        },
+                          rf[2].map(function(opt, idx) {
+                            return h('option', { key: opt, value: idx === 0 ? '' : opt }, opt);
+                          })
+                        )
+                      );
+                    })
+                  ),
+                  h('div', { style: { marginTop: '10px' } },
+                    h('label', { htmlFor: 'tp-ot-notes', style: { display: 'block', fontSize: '12px', fontWeight: 700, color: palette.textDim, marginBottom: '4px' } }, 'Clinician / OT observation note (saved locally only)'),
+                    h('input', {
+                      id: 'tp-ot-notes',
+                      type: 'text',
+                      maxLength: 240,
+                      value: obs.notes || '',
+                      placeholder: 'e.g., Reduced wrist fatigue with 150ms bounce filter and Lexend font…',
+                      onChange: function(e) { updateObs('notes', e.target.value); },
+                      style: selectStyle
+                    })
+                  )
+                );
+              })()
+            ),
 
             // Empty states: no sessions at all vs. sessions exist but filter excludes them all
             (sessions.length === 0 && allSessions.length === 0) ? h('section', {
@@ -18014,6 +22087,96 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               __alloT('stem.typingpractice.lesson_path_title', 'Lesson path')),
             h('p', { style: { margin: '0 0 18px', fontSize: '14px', color: palette.textDim, lineHeight: '1.55' } },
               __alloT('stem.typingpractice.lesson_path_intro', 'Each lesson adds one or two keys and uses only keys you have met. Lessons open with their tier; take them in any order and repeat any of them. Each tier ends with a tier check that opens the next tier when pace and accuracy are both ready.')),
+            (function() {
+              var allL = typingPracticeLessonsForLayout(state.keyboardLayout);
+              var doneCount = allL.filter(function(l) { return !!done[l.id] || l.tier < level; }).length;
+              var pct = allL.length ? Math.round((doneCount / allL.length) * 100) : 0;
+              return h('div', {
+                'data-tp-curriculum-progress': 'true',
+                style: { marginBottom: '16px', padding: '12px 14px', background: palette.surface, border: '1px solid ' + palette.border, borderRadius: '10px' }
+              },
+                h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginBottom: '6px', fontSize: '13px', fontWeight: 700, color: palette.text } },
+                  h('span', null, 'Curriculum progress: ' + doneCount + ' of ' + allL.length + ' lessons (' + pct + '%)'),
+                  h('span', { style: { fontSize: '12px', color: palette.accent } }, 'Current tier: ' + tierLabel(level))
+                ),
+                h('div', {
+                  role: 'progressbar',
+                  'aria-valuenow': pct,
+                  'aria-valuemin': 0,
+                  'aria-valuemax': 100,
+                  'aria-label': 'Typing curriculum completion',
+                  style: { height: '10px', borderRadius: '999px', background: palette.bg, border: '1px solid ' + palette.border, overflow: 'hidden' }
+                },
+                  h('div', { style: { width: pct + '%', height: '100%', background: palette.success, transition: 'width 220ms ease' } })
+                )
+              );
+            })(),
+            // Keybr-style interactive A–Z per-key mastery confidence ribbon on Lesson Path
+            (function() {
+              var azList = typingPracticePerKeyMastery(state.keyStats);
+              var practicedCount = azList.filter(function(item) { return item.confidence !== 'unseen'; }).length;
+              var masteredCount = azList.filter(function(item) { return item.confidence === 'mastered'; }).length;
+              var unlockedKeysMap = typingPracticeKeySet(typingPracticeStateUnlockedKeys(state));
+              return h('section', {
+                'data-tp-lesson-az-ribbon': 'true',
+                'aria-label': 'A to Z key fluency confidence ribbon',
+                style: { marginBottom: '16px', padding: '12px 14px', background: palette.surface, border: '1px solid ' + palette.border, borderRadius: '10px' }
+              },
+                h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '8px' } },
+                  h('div', null,
+                    h('span', { style: { fontSize: '12px', fontWeight: 800, color: palette.text } },
+                      'A–Z Key Fluency (' + masteredCount + ' fluent · ' + practicedCount + '/26 practiced)'),
+                    h('span', { style: { display: 'block', fontSize: '11px', color: palette.textMute, marginTop: '2px' } },
+                      'Select any unlocked key to launch a targeted warmup for that letter.')
+                  ),
+                  practicedCount > 0 ? h('button', {
+                    type: 'button',
+                    onClick: function() { startDrill('focus-errors'); },
+                    style: Object.assign({}, secondaryBtnStyle(palette), { minHeight: '44px', fontSize: '12px', padding: '6px 12px' })
+                  }, '🎯 Practice tricky / slow keys') : null
+                ),
+                h('div', { role: 'group', 'aria-label': 'Interactive A to Z key practice selector', style: { display: 'flex', flexWrap: 'wrap', gap: '6px' } },
+                  azList.map(function(item) {
+                    var bg = item.confidence === 'mastered' ? palette.success
+                      : item.confidence === 'building' ? palette.accent
+                      : item.confidence === 'needs-focus' ? palette.warn
+                      : palette.bg;
+                    // palette.onAccent guarantees >= 4.5:1 WCAG AA contrast on accent/success/warn across all light, dark, and high-contrast themes.
+                    var fg = item.confidence === 'unseen' ? palette.textMute : palette.onAccent;
+                    var isInteractive = item.confidence !== 'unseen' || !!unlockedKeysMap[item.key];
+                    var tip = item.key.toUpperCase() + ': ' + (item.confidence === 'unseen' ? 'not yet practiced' : (item.confidence + ' (' + item.accuracyPct + '% acc' + (item.wpm ? (', ~' + item.wpm + ' WPM') : '') + ')'));
+                    var tileMinPx = touchKeysMode ? '44px' : '36px';
+                    var tileStyle = {
+                      display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                      minWidth: tileMinPx, minHeight: tileMinPx, padding: '0 6px', borderRadius: '6px',
+                      background: bg, color: fg,
+                      border: '1.5px solid ' + (item.confidence === 'unseen' ? palette.border : bg),
+                      fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+                      fontSize: '12px', fontWeight: 800, textTransform: 'uppercase'
+                    };
+                    if (isInteractive) {
+                      return h('button', {
+                        key: 'laz-' + item.key,
+                        type: 'button',
+                        'data-tp-ribbon-key': item.key,
+                        title: tip + ' — click to practice ' + item.key.toUpperCase(),
+                        'aria-label': 'Practice key ' + item.key.toUpperCase() + ' (' + tip + ')',
+                        onClick: function() { startDrill('focus-errors', { focusKey: item.key }); },
+                        style: Object.assign({}, tileStyle, { cursor: 'pointer' })
+                      }, item.key);
+                    }
+                    return h('span', {
+                      key: 'laz-' + item.key,
+                      role: 'img',
+                      'data-tp-ribbon-key': item.key,
+                      title: tip + ' (unlocks in a later tier)',
+                      'aria-label': tip + ', locked until a later tier',
+                      style: Object.assign({}, tileStyle, { opacity: 0.65 })
+                    }, item.key);
+                  })
+                )
+              );
+            })(),
             (state.keyboardLayout && state.keyboardLayout !== 'qwerty-us') ? h('p', { style: { margin: '0 0 12px', fontSize: '14px', color: palette.textDim, lineHeight: '1.55' } },
               String(typingPracticeKeyboardLayout(state.keyboardLayout).oneHand
                 ? __alloT('stem.typingpractice.lesson_path_one_hand_layout_note', 'Lessons follow your {layout} keyboard: they start where your hand rests, near the middle, and reach outward.')
@@ -18035,10 +22198,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               },
                 h('h3', { id: headingId, style: { margin: '0 0 2px', fontSize: '16px', color: palette.text } }, (tierDrill ? tierDrill.icon + ' ' + tierDrill.name : tierId)),
                 h('p', { style: { margin: '0 0 10px', fontSize: '12px', color: palette.textMute } }, tierStatus),
-                h('ol', { style: { listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: '8px' } },
+                h('ol', {
+                  'data-tp-lesson-tile-grid': 'true',
+                  style: { listStyle: 'none', margin: 0, padding: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(195px, 1fr))', gap: '10px' }
+                },
                   lessons.map(function(lesson) {
                     var isDone = !!done[lesson.id];
                     var isNext = nextLesson && nextLesson.id === lesson.id;
+                    var stars = isDone && done[lesson.id].stars ? done[lesson.id].stars : (isDone ? typingPracticeStarRating({ accuracy: done[lesson.id].accuracy || 90, wpm: (state.lessonBests[lesson.id] && state.lessonBests[lesson.id].wpm) || 15 }, tierDrill).stars : 0);
                     var status = isDone ? __alloT('stem.typingpractice.lesson_status_done', 'Done')
                       : isNext ? __alloT('stem.typingpractice.lesson_status_next', 'Suggested next')
                       : tierCleared ? __alloT('stem.typingpractice.lesson_status_covered', 'Covered by your tier progress')
@@ -18046,20 +22213,42 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     var nameText = typingPracticeLessonName(lesson);
                     return h('li', {
                       key: lesson.id,
-                      style: { display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', padding: '8px 10px', borderRadius: '8px', background: palette.bg, border: '1px solid ' + (isNext ? palette.accent : palette.border) }
+                      style: {
+                        display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '8px',
+                        padding: '12px', borderRadius: '10px', background: palette.bg,
+                        border: isNext ? ('2px solid ' + palette.accent) : ('1px solid ' + (isDone ? palette.success : palette.border))
+                      }
                     },
-                      h('div', { style: { flex: '1 1 220px', minWidth: 0 } },
-                        h('div', { style: { fontSize: '14px', fontWeight: 700, color: palette.text } }, (lesson.index + 1) + '. ' + nameText),
-                        h('div', { style: { fontSize: '12px', color: palette.textMute, marginTop: '2px' } },
-                          (lesson.newKeys.length ? __alloT('stem.typingpractice.lesson_new_keys_label', 'New keys:') + ' ' + keysLabel(lesson.newKeys) : __alloT('stem.typingpractice.lesson_no_new_keys', 'Review of every letter')) +
-                          (status ? ' · ' + status : '') +
-                          (isDone && done[lesson.id].accuracy ? ' · ' + done[lesson.id].accuracy + '% ' + __alloT('stem.typingpractice.lesson_accuracy_word', 'accuracy') : '') +
-                          (state.lessonBests[lesson.id] ? ' · ' + __alloT('stem.typingpractice.lesson_best_word', 'best') + ' ' + state.lessonBests[lesson.id].wpm + ' WPM / ' + state.lessonBests[lesson.id].accuracy + '%' : ''))
+                      h('div', null,
+                        h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px', marginBottom: '4px' } },
+                          h('span', { style: { fontSize: '11px', fontWeight: 800, color: isNext ? palette.accent : palette.textMute, textTransform: 'uppercase', letterSpacing: '0.04em' } }, 'Lesson ' + (lesson.index + 1)),
+                          stars > 0 ? h('span', { 'aria-label': stars + ' of 5 stars', style: { fontSize: '12px', color: palette.warn, letterSpacing: '1px' } }, '★'.repeat(stars) + '☆'.repeat(5 - stars)) : null
+                        ),
+                        h('div', { style: { fontSize: '14px', fontWeight: 700, color: palette.text, marginBottom: '6px' } }, nameText),
+                        lesson.newKeys.length ? h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '4px', marginBottom: '6px' } },
+                          lesson.newKeys.slice(0, 8).map(function(k) {
+                            return h('kbd', {
+                              key: 'lk-' + lesson.id + '-' + k,
+                              style: {
+                                display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                                minWidth: '24px', height: '24px', padding: '0 5px', borderRadius: '5px',
+                                background: palette.surface, border: '1px solid ' + palette.border,
+                                borderLeft: '3px solid ' + (FINGER_COLOR[lesson.fingers && lesson.fingers[k]] || palette.accent),
+                                fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+                                fontSize: '12px', fontWeight: 800, color: palette.text
+                              }
+                            }, /^[A-Z]$/.test(k) ? k : k.toUpperCase());
+                          })
+                        ) : null,
+                        h('div', { style: { fontSize: '11px', color: palette.textMute, lineHeight: '1.4' } },
+                          (status || __alloT('stem.typingpractice.lesson_no_new_keys', 'Review of every letter')) +
+                          (isDone && done[lesson.id].accuracy ? ' · ' + done[lesson.id].accuracy + '%' : '') +
+                          (state.lessonBests[lesson.id] ? ' · ' + state.lessonBests[lesson.id].wpm + ' WPM' : ''))
                       ),
                       tierOpen ? h('button', { type: 'button',
                         onClick: function() { startDrill('lesson', { lessonId: lesson.id }); },
                         'aria-label': (isDone ? __alloT('stem.typingpractice.lesson_practice_again', 'Practice again') : __alloT('stem.typingpractice.lesson_start', 'Start lesson')) + ': ' + nameText,
-                        style: Object.assign({}, isNext ? primaryBtnStyle(palette) : secondaryBtnStyle(palette), { minHeight: '44px', fontSize: '14px' })
+                        style: Object.assign({}, isNext ? primaryBtnStyle(palette) : secondaryBtnStyle(palette), { minHeight: '44px', fontSize: '13px', width: '100%' })
                       }, isDone ? __alloT('stem.typingpractice.lesson_practice_again', 'Practice again') : __alloT('stem.typingpractice.lesson_start', 'Start lesson')) : null
                     );
                   })
@@ -18098,7 +22287,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             { heading: __alloT('stem.typingpractice.while_drilling', 'While drilling'), items: [
               { keys: ['Any letter/number/symbol'], desc: __alloT('stem.typingpractice.types_the_next_character', 'Types the next character') },
               { keys: ['Backspace'],               desc: __alloT('stem.typingpractice.undo_last_character', 'Undo last character') },
+              { keys: ['F1'],                      desc: 'Peek or hide letters when Dictation mode is on' },
               { keys: ['F2'],                      desc: 'Repeat the next target key and character position' },
+              { keys: ['F3'],                      desc: 'Repeat the current spoken word when Dictation mode is on' },
               { keys: ['Esc'],                     desc: __alloT('stem.typingpractice.save_private_resume_draft_and_return', 'Save a private resume draft and return to the menu') }
             ]},
             { heading: __alloT('stem.typingpractice.on_any_screen_with_a_form', 'On any screen with a form'), items: [
@@ -18122,6 +22313,116 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('p', {
               style: { margin: '0 0 20px 0', fontSize: '12px', color: palette.textMute, lineHeight: '1.5' }
             }, __alloT('stem.typingpractice.everything_in_typing_practice_can_be_r', 'Everything in Typing Practice can be reached with the keyboard — that\'s by design for screen-reader users and motor-planning accommodations.')),
+
+            // Interactive Everyday Shortcuts Trainer (Enter, Tab, Shift+Tab, Copy/Paste/Undo/Select All/Find)
+            (function() {
+              var isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/i.test(String(navigator.platform || navigator.userAgent || ''));
+              var modName = isMac ? '⌘ Cmd' : 'Ctrl';
+              var tasks = [
+                { id: 'enter',     label: 'New line / Submit',    keysLabel: 'Enter',              hint: 'Starts a new paragraph or confirms a button.',             match: function(e) { return e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.altKey; } },
+                { id: 'tab',       label: 'Next field',           keysLabel: 'Tab',                hint: 'Moves forward to the next button or form box.',            match: function(e) { return e.key === 'Tab' && !e.shiftKey && !e.ctrlKey && !e.metaKey; } },
+                { id: 'shift-tab', label: 'Previous field',       keysLabel: 'Shift + Tab',        hint: 'Moves backward to the previous button or form box.',       match: function(e) { return e.key === 'Tab' && e.shiftKey && !e.ctrlKey && !e.metaKey; } },
+                { id: 'select-all',label: 'Select all text',      keysLabel: modName + ' + A',     hint: 'Highlights everything in a box before copying or editing.', match: function(e) { return (e.ctrlKey || e.metaKey) && String(e.key || '').toLowerCase() === 'a'; } },
+                { id: 'copy',      label: 'Copy selection',       keysLabel: modName + ' + C',     hint: 'Copies highlighted text to the clipboard.',                match: function(e) { return (e.ctrlKey || e.metaKey) && String(e.key || '').toLowerCase() === 'c'; } },
+                { id: 'paste',     label: 'Paste text',           keysLabel: modName + ' + V',     hint: 'Pastes copied text where your cursor is.',                 match: function(e) { return (e.ctrlKey || e.metaKey) && !e.shiftKey && String(e.key || '').toLowerCase() === 'v'; } },
+                { id: 'paste-plain', label: 'Paste plain text',   keysLabel: modName + ' + Shift + V', hint: 'Pastes text cleanly into Google Docs without odd fonts.', match: function(e) { return (e.ctrlKey || e.metaKey) && e.shiftKey && String(e.key || '').toLowerCase() === 'v'; } },
+                { id: 'undo',      label: 'Undo last change',     keysLabel: modName + ' + Z',     hint: 'Safely reverses an accidental edit or delete.',            match: function(e) { return (e.ctrlKey || e.metaKey) && String(e.key || '').toLowerCase() === 'z'; } },
+                { id: 'find',      label: 'Find on page',         keysLabel: modName + ' + F',     hint: 'Jumps straight to a word on a long reading or website.',   match: function(e) { return (e.ctrlKey || e.metaKey) && String(e.key || '').toLowerCase() === 'f'; } },
+                { id: 'bold',      label: 'Bold text',            keysLabel: modName + ' + B',     hint: 'Makes selected heading or key word bold in docs.',         match: function(e) { return (e.ctrlKey || e.metaKey) && String(e.key || '').toLowerCase() === 'b'; } },
+                { id: 'italic',    label: 'Italic text',          keysLabel: modName + ' + I',     hint: 'Italicizes book titles or emphasis in school writing.',    match: function(e) { return (e.ctrlKey || e.metaKey) && String(e.key || '').toLowerCase() === 'i'; } },
+                { id: 'underline', label: 'Underline text',       keysLabel: modName + ' + U',     hint: 'Underlines selected text in Google Docs or slides.',       match: function(e) { return (e.ctrlKey || e.metaKey) && String(e.key || '').toLowerCase() === 'u'; } }
+              ];
+              var safeIdx = Math.max(0, Math.min(tasks.length - 1, shortcutLabIdx));
+              var currentTask = tasks[safeIdx];
+              var doneCount = tasks.filter(function(t) { return !!shortcutLabDone[t.id]; }).length;
+              return h('section', {
+                'aria-labelledby': 'tp-shortcut-trainer-title',
+                'data-tp-shortcut-trainer': 'true',
+                style: {
+                  marginBottom: '22px',
+                  padding: '16px',
+                  background: palette.surface,
+                  border: '1px solid ' + palette.accent,
+                  borderLeft: '4px solid ' + palette.accent,
+                  borderRadius: '12px'
+                }
+              },
+                h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '8px' } },
+                  h('h4', { id: 'tp-shortcut-trainer-title', style: { margin: 0, fontSize: '15px', color: palette.text } }, '🛠 Everyday Shortcut Practice (' + doneCount + ' / ' + tasks.length + ')'),
+                  doneCount > 0 ? h('button', {
+                    type: 'button',
+                    onClick: function() { setShortcutLabDone({}); setShortcutLabIdx(0); setShortcutLabFeedback('Shortcut practice reset.'); },
+                    style: Object.assign({}, secondaryBtnStyle(palette), { minHeight: '36px', fontSize: '12px', padding: '4px 10px' })
+                  }, 'Reset') : null
+                ),
+                h('p', { style: { margin: '0 0 12px', fontSize: '12px', color: palette.textDim, lineHeight: '1.5' } },
+                  'Click or focus the practice pad below and press the requested shortcut. Browser actions are safely caught inside the pad so you can practice freely.'),
+                h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '12px' } },
+                  tasks.map(function(task, idx) {
+                    var isDone = !!shortcutLabDone[task.id];
+                    var isCur = idx === safeIdx;
+                    return h('button', {
+                      key: 'stask-' + task.id,
+                      type: 'button',
+                      'aria-pressed': isCur ? 'true' : 'false',
+                      onClick: function() { setShortcutLabIdx(idx); setShortcutLabFeedback(''); },
+                      style: {
+                        minHeight: '38px', padding: '5px 10px', borderRadius: '999px',
+                        border: '1px solid ' + (isCur ? palette.accent : (isDone ? palette.success : palette.border)),
+                        background: isCur ? palette.accent : (isDone ? palette.surface2 : 'transparent'),
+                        color: isCur ? (palette.onAccent || '#0f172a') : (isDone ? palette.success : palette.textDim),
+                        fontSize: '12px', fontWeight: isCur || isDone ? 700 : 500, cursor: 'pointer', fontFamily: 'inherit'
+                      }
+                    }, (isDone ? '✓ ' : '') + task.keysLabel);
+                  })
+                ),
+                h('div', {
+                  id: 'tp-shortcut-practice-pad',
+                  tabIndex: 0,
+                  role: 'application',
+                  'aria-label': 'Shortcut practice pad. Current target: ' + currentTask.label + ', press ' + currentTask.keysLabel,
+                  onKeyDown: function(e) {
+                    if (e.key === 'Escape') return;
+                    if (e.key === 'Tab' || e.key === 'Enter' || e.ctrlKey || e.metaKey) e.preventDefault();
+                    if (currentTask.match(e)) {
+                      var nextDone = Object.assign({}, shortcutLabDone);
+                      nextDone[currentTask.id] = true;
+                      setShortcutLabDone(nextDone);
+                      if (state.accommodations.audioCues) audioCorrect(state.audioTheme);
+                      var msg = 'Nice! ' + currentTask.keysLabel + ' (' + currentTask.label + ') completed.';
+                      setShortcutLabFeedback(msg);
+                      setAnnounceText(msg);
+                      if (safeIdx + 1 < tasks.length) setShortcutLabIdx(safeIdx + 1);
+                    } else if (!/^(Shift|Control|Meta|Alt)$/.test(e.key)) {
+                      var tryMsg = 'Pressed ' + (e.ctrlKey || e.metaKey ? modName + ' + ' : '') + (e.shiftKey ? 'Shift + ' : '') + e.key + '. Try ' + currentTask.keysLabel + '.';
+                      setShortcutLabFeedback(tryMsg);
+                    }
+                  },
+                  style: {
+                    padding: '16px',
+                    borderRadius: '10px',
+                    background: palette.bg,
+                    border: '2px dashed ' + palette.accent,
+                    textAlign: 'center',
+                    cursor: 'pointer'
+                  }
+                },
+                  h('div', { style: { fontSize: '12px', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '4px' } },
+                    'Focus here and press:'),
+                  h('div', { style: { fontSize: '20px', fontWeight: 800, color: palette.accent, fontFamily: 'ui-monospace, monospace', marginBottom: '4px' } },
+                    currentTask.keysLabel),
+                  h('div', { style: { fontSize: '13px', fontWeight: 600, color: palette.text, marginBottom: '4px' } },
+                    currentTask.label),
+                  h('div', { style: { fontSize: '12px', color: palette.textDim } },
+                    currentTask.hint)
+                ),
+                shortcutLabFeedback ? h('div', {
+                  role: 'status',
+                  'aria-live': 'polite',
+                  style: { marginTop: '10px', fontSize: '12px', fontWeight: 700, color: palette.success }
+                }, shortcutLabFeedback) : null
+              );
+            })(),
 
             rows.map(function(section, sidx) {
               return h('div', {
@@ -18361,14 +22662,46 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         }
 
         function startBattle() {
-          var diff = BATTLE_DIFFICULTY[(state.battle && state.battle.difficulty) || 'mercy'];
+          var diffKey = (state.battle && state.battle.difficulty) || 'mercy';
+          var now = Date.now();
+          if (state.battle && state.battle.mode === 'rail-runner') {
+            var railPool = typingPracticeBuildRailWordPool(state);
+            setBattleSt(typingPracticeCreateRailState(now, diffKey, railPool));
+            battlePauseInterruptionRef.current = false;
+            battleCompletionSavedRef.current = false;
+            battleMistakeAnnouncementRef.current = { signature: '', at: 0 };
+            setAnnounceText('Rail Runner started. Type the first letter of any incoming word to lock on and fire. Press Escape to pause.');
+            updMulti({ battle: Object.assign({}, state.battle, { view: 'playing' }) });
+            return;
+          }
+          if (state.battle && state.battle.mode === 'sky-drift') {
+            var skyPool = typingPracticeBuildRailWordPool(state);
+            setBattleSt(typingPracticeCreateSkyState(now, diffKey, skyPool));
+            battlePauseInterruptionRef.current = false;
+            battleCompletionSavedRef.current = false;
+            battleMistakeAnnouncementRef.current = { signature: '', at: 0 };
+            setAnnounceText('Sky Lanterns started. Type the first letter of any floating lantern to light and release it. Press Escape to pause.');
+            updMulti({ battle: Object.assign({}, state.battle, { view: 'playing' }) });
+            return;
+          }
+          if (state.battle && state.battle.mode === 'turbo-relay') {
+            var relaySpec = typingPracticeBuildRelayPassage(state, diffKey);
+            setBattleSt(typingPracticeCreateRelayState(now, diffKey, relaySpec.text, relaySpec.goalWpm));
+            battlePauseInterruptionRef.current = false;
+            battleCompletionSavedRef.current = false;
+            battleMistakeAnnouncementRef.current = { signature: '', at: 0 };
+            setAnnounceText('Turbo Relay started. Type the sentence smoothly including spaces to race the pacer pods. Press F2 to hear the next words or Escape to pause.');
+            updMulti({ battle: Object.assign({}, state.battle, { view: 'playing' }) });
+            return;
+          }
+          var diff = BATTLE_DIFFICULTY[diffKey];
           var initialStack = [pickBattleWord(diff.lengthMix), pickBattleWord(diff.lengthMix), pickBattleWord(diff.lengthMix)];
           var isVsBot = state.battle.mode === 'vs-bot';
           var botInitial = isVsBot ? [pickBattleWord(diff.lengthMix), pickBattleWord(diff.lengthMix), pickBattleWord(diff.lengthMix)] : [];
           var bot = isVsBot ? BATTLE_BOTS[state.battle.botSpeed || 'medium'] : null;
           var firstKeyDelay = bot ? Math.round(60000 / bot.wpm / 5) : 0; // ms per char at WPM
-          var now = Date.now();
           setBattleSt({
+            isRailRunner: false, isSkyDrift: false, isTurboRelay: false,
             stack: initialStack, typed: '', startedAt: now, lastRiseAt: now, pauseUntil: 0,
             cleared: 0, errors: 0, combo: 0, bestCombo: 0,
             paused: false, pausedAt: 0, pausedMs: 0, autoPaused: false, ended: false, endedAt: 0, outcome: null,
@@ -18391,6 +22724,40 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         // updater prevents bot work from rolling back a just-entered character.
         useEffect(function() {
           if (state.battle.view !== 'playing' || battleSt.ended || battleSt.paused || battleSt.pickerOpen) return;
+          if (state.battle.mode === 'rail-runner') {
+            var railCfg = RAIL_RUNNER_DIFFICULTY[state.battle.difficulty || 'mercy'] || RAIL_RUNNER_DIFFICULTY.mercy;
+            var railPool = typingPracticeBuildRailWordPool(state);
+            var railIv = setInterval(function() {
+              if (typeof document !== 'undefined' && document.hidden) return;
+              var now = Date.now();
+              setBattleSt(function(current) {
+                return typingPracticeAdvanceRailTick(current, now, railCfg, railPool);
+              });
+            }, 80);
+            return function() { clearInterval(railIv); };
+          }
+          if (state.battle.mode === 'sky-drift') {
+            var skyCfg = SKY_DRIFT_DIFFICULTY[state.battle.difficulty || 'mercy'] || SKY_DRIFT_DIFFICULTY.mercy;
+            var skyPool = typingPracticeBuildRailWordPool(state);
+            var skyIv = setInterval(function() {
+              if (typeof document !== 'undefined' && document.hidden) return;
+              var now = Date.now();
+              setBattleSt(function(current) {
+                return typingPracticeAdvanceSkyTick(current, now, skyCfg, skyPool);
+              });
+            }, 90);
+            return function() { clearInterval(skyIv); };
+          }
+          if (state.battle.mode === 'turbo-relay') {
+            var relayIv = setInterval(function() {
+              if (typeof document !== 'undefined' && document.hidden) return;
+              var now = Date.now();
+              setBattleSt(function(current) {
+                return typingPracticeAdvanceRelayTick(current, now);
+              });
+            }, 90);
+            return function() { clearInterval(relayIv); };
+          }
           var diff = BATTLE_DIFFICULTY[state.battle.difficulty || 'mercy'];
           var isVsBot = state.battle.mode === 'vs-bot';
           var bot = isVsBot ? BATTLE_BOTS[state.battle.botSpeed || 'medium'] : null;
@@ -18423,28 +22790,64 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         useEffect(function() {
           if (!battleSt.ended || !battleSt.endedAt || battleCompletionSavedRef.current) return;
           battleCompletionSavedRef.current = true;
-          var result = typingPracticeBuildBattleResult(battleSt, {
-            mode: state.battle.mode,
-            difficulty: state.battle.difficulty,
-            botSpeed: state.battle.botSpeed
-          });
+          var isRail = state.battle.mode === 'rail-runner' || !!battleSt.isRailRunner;
+          var isSky = state.battle.mode === 'sky-drift' || !!battleSt.isSkyDrift;
+          var isRelay = state.battle.mode === 'turbo-relay' || !!battleSt.isTurboRelay;
+          var result = isRail
+            ? typingPracticeBuildRailResult(battleSt, { mode: 'rail-runner', difficulty: state.battle.difficulty })
+            : isSky
+              ? typingPracticeBuildSkyResult(battleSt, { mode: 'sky-drift', difficulty: state.battle.difficulty })
+              : isRelay
+                ? typingPracticeBuildRelayResult(battleSt, { mode: 'turbo-relay', difficulty: state.battle.difficulty })
+                : typingPracticeBuildBattleResult(battleSt, {
+                    mode: state.battle.mode,
+                    difficulty: state.battle.difficulty,
+                    botSpeed: state.battle.botSpeed
+                  });
           var comparableBattle = result.measurementComparable !== false;
           var pb = state.battle.personalBest || { cleared: 0, longestStreak: 0, durationSec: 0 };
-          var newPb = comparableBattle ? {
+          var newPb = comparableBattle ? ((!isRail && !isSky && !isRelay) ? {
             cleared: Math.max(pb.cleared, result.cleared),
             longestStreak: Math.max(pb.longestStreak, result.bestCombo),
             durationSec: Math.max(pb.durationSec, result.durationSec)
-          } : pb;
+          } : pb) : pb;
           var pbBot = state.battle.personalBestVsBot || { wins: 0, losses: 0, ties: 0 };
           var newPbBot = state.battle.mode === 'vs-bot' && comparableBattle ? {
             wins: pbBot.wins + (result.outcome === 'win' ? 1 : 0),
             losses: pbBot.losses + (result.outcome === 'loss' ? 1 : 0),
             ties: pbBot.ties + (result.outcome === 'tie' ? 1 : 0)
           } : pbBot;
-          setAnnounceText(state.battle.mode === 'vs-bot'
-            ? ('Battle complete. ' + (result.outcome === 'win' ? 'You won.' : result.outcome === 'loss' ? 'The bot won this round.' : 'The match was a tie.') + ' You cleared ' + result.cleared + ' words; the bot cleared ' + result.botCleared + '. Results summary ready.')
-            : ('Battle complete. You cleared ' + result.cleared + ' word' + (result.cleared === 1 ? '' : 's') + '. Results summary ready.'));
-          updMulti({ battle: Object.assign({}, state.battle, { view: 'summary', lastResult: result, personalBest: newPb, personalBestVsBot: newPbBot }) });
+          var pbRail = state.battle.personalBestRail || { score: 0, cleared: 0, bestWpm: 0, bestAccuracy: 0 };
+          var newPbRail = (isRail && comparableBattle) ? {
+            score: Math.max(pbRail.score || 0, result.score || 0),
+            cleared: Math.max(pbRail.cleared || 0, result.cleared || 0),
+            bestWpm: Math.max(pbRail.bestWpm || 0, result.wpm || 0),
+            bestAccuracy: Math.max(pbRail.bestAccuracy || 0, result.accuracy || 0)
+          } : pbRail;
+          var pbSky = state.battle.personalBestSky || { score: 0, cleared: 0, golden: 0, bestAccuracy: 0 };
+          var newPbSky = (isSky && comparableBattle) ? {
+            score: Math.max(pbSky.score || 0, result.score || 0),
+            cleared: Math.max(pbSky.cleared || 0, result.cleared || 0),
+            golden: Math.max(pbSky.golden || 0, result.goldenCount || 0),
+            bestAccuracy: Math.max(pbSky.bestAccuracy || 0, result.accuracy || 0)
+          } : pbSky;
+          var pbRelay = state.battle.personalBestRelay || { bestWpm: 0, bestAccuracy: 0, bestTimeSec: 0, runs: 0 };
+          var newPbRelay = (isRelay && comparableBattle) ? {
+            bestWpm: Math.max(pbRelay.bestWpm || 0, result.wpm || 0),
+            bestAccuracy: Math.max(pbRelay.bestAccuracy || 0, result.accuracy || 0),
+            bestTimeSec: pbRelay.bestTimeSec > 0 ? Math.min(pbRelay.bestTimeSec, Math.max(1, result.durationSec || 1)) : Math.max(1, result.durationSec || 1),
+            runs: (pbRelay.runs || 0) + 1
+          } : pbRelay;
+          setAnnounceText(isRail
+            ? ('Rail Runner flight complete. ' + result.cleared + ' words cleared, ' + result.wpm + ' WPM, ' + result.accuracy + '% accuracy, score ' + result.score + '. Results summary ready.')
+            : isSky
+              ? ('Sky Lanterns complete. ' + result.cleared + ' lanterns lit, ' + result.goldenCount + ' golden, ' + result.accuracy + '% accuracy. Results summary ready.')
+              : isRelay
+                ? ('Turbo Relay sprint complete! Finished ' + (result.place === 1 ? '1st' : result.place === 2 ? '2nd' : '3rd') + ' at ' + result.wpm + ' WPM and ' + result.accuracy + '% accuracy. Results summary ready.')
+                : state.battle.mode === 'vs-bot'
+                  ? ('Battle complete. ' + (result.outcome === 'win' ? 'You won.' : result.outcome === 'loss' ? 'The bot won this round.' : 'The match was a tie.') + ' You cleared ' + result.cleared + ' words; the bot cleared ' + result.botCleared + '. Results summary ready.')
+                  : ('Battle complete. You cleared ' + result.cleared + ' word' + (result.cleared === 1 ? '' : 's') + '. Results summary ready.'));
+          updMulti({ battle: Object.assign({}, state.battle, { view: 'summary', lastResult: result, personalBest: newPb, personalBestVsBot: newPbBot, personalBestRail: newPbRail, personalBestSky: newPbSky, personalBestRelay: newPbRelay }) });
         }, [battleSt.ended, battleSt.endedAt, state.battle.view]);
 
         // A match must never progress while it is hidden or while its window
@@ -18492,6 +22895,95 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var commitBattleText = useCallback(function(rawText, inputKind) {
           if (state.battle.view !== 'playing' || battleSt.ended || battleSt.paused || battleSt.pickerOpen) return;
           var now = Date.now();
+          if (state.battle.mode === 'rail-runner' || battleSt.isRailRunner) {
+            var railCfg = RAIL_RUNNER_DIFFICULTY[state.battle.difficulty || 'mercy'] || RAIL_RUNNER_DIFFICULTY.mercy;
+            var railPool = typingPracticeBuildRailWordPool(state);
+            var railTx = typingPracticeApplyRailInput(battleSt, rawText, now, railPool, railCfg.maxDrones);
+            if (!railTx.steps.length) return;
+            inputKind = inputKind || 'text-input';
+            inputKind = typingPracticeInputKindFromType('', rawText, inputKind) || 'text-input';
+            if (['keyboard', 'text-input', 'ime', 'dictation', 'paste'].indexOf(inputKind) === -1) inputKind = 'text-input';
+            var rNext = railTx.state;
+            var rMethods = Object.assign({ keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0 }, battleSt.inputMethods || {});
+            rMethods[inputKind] = (rMethods[inputKind] || 0) + 1;
+            rNext.inputMethods = rMethods;
+            var rGraphemes = Object.assign({ keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0 }, battleSt.inputGraphemes || {});
+            rGraphemes[inputKind] = (rGraphemes[inputKind] || 0) + railTx.steps.length;
+            rNext.inputGraphemes = rGraphemes;
+            rNext.assistedInput = !!battleSt.assistedInput || inputKind === 'paste' || inputKind === 'dictation';
+            setBattleSt(rNext);
+            if (effectiveAccommodations.audioCues && state.audioTheme !== 'mute') {
+              if (railTx.wordCleared) {
+                audioCelebrate(state.audioTheme || 'chime');
+              } else if (railTx.steps[railTx.steps.length - 1].correct) {
+                audioCorrect(state.audioTheme || 'chime');
+              } else {
+                audioError(state.audioTheme || 'chime');
+              }
+            }
+            if (railTx.waveAdvanced) {
+              setAnnounceText('Wave ' + rNext.wave + ' reached! ' + rNext.cleared + ' words cleared, score ' + rNext.score + '.');
+            } else if (railTx.shieldBoosted) {
+              setAnnounceText('Combo shield restored! ' + rNext.cleared + ' words cleared, score ' + rNext.score + '.');
+            } else if (railTx.wordCleared && rNext.cleared > 0 && rNext.cleared % 5 === 0) {
+              setAnnounceText(rNext.cleared + ' words cleared! Score ' + rNext.score + '.');
+            }
+            return;
+          }
+          if (state.battle.mode === 'sky-drift' || battleSt.isSkyDrift) {
+            var skyCfg = SKY_DRIFT_DIFFICULTY[state.battle.difficulty || 'mercy'] || SKY_DRIFT_DIFFICULTY.mercy;
+            var skyPool = typingPracticeBuildRailWordPool(state);
+            var skyTx = typingPracticeApplySkyInput(battleSt, rawText, now, skyPool, skyCfg.maxLanterns);
+            if (!skyTx.steps.length) return;
+            inputKind = inputKind || 'text-input';
+            inputKind = typingPracticeInputKindFromType('', rawText, inputKind) || 'text-input';
+            if (['keyboard', 'text-input', 'ime', 'dictation', 'paste'].indexOf(inputKind) === -1) inputKind = 'text-input';
+            var sNext = skyTx.state;
+            var sMethods = Object.assign({ keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0 }, battleSt.inputMethods || {});
+            sMethods[inputKind] = (sMethods[inputKind] || 0) + 1;
+            sNext.inputMethods = sMethods;
+            var sGraphemes = Object.assign({ keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0 }, battleSt.inputGraphemes || {});
+            sGraphemes[inputKind] = (sGraphemes[inputKind] || 0) + skyTx.steps.length;
+            sNext.inputGraphemes = sGraphemes;
+            sNext.assistedInput = !!battleSt.assistedInput || inputKind === 'paste' || inputKind === 'dictation';
+            setBattleSt(sNext);
+            if (effectiveAccommodations.audioCues && state.audioTheme !== 'mute') {
+              if (skyTx.wordCleared) audioCelebrate(state.audioTheme || 'chime');
+              else if (skyTx.steps[skyTx.steps.length - 1].correct) audioCorrect(state.audioTheme || 'chime');
+              else audioError(state.audioTheme || 'chime');
+            }
+            if (skyTx.wordCleared && sNext.cleared > 0 && sNext.cleared % 5 === 0) {
+              setAnnounceText(sNext.cleared + ' lanterns lit! ' + sNext.goldenCount + ' golden, score ' + sNext.score + '.');
+            }
+            return;
+          }
+          if (state.battle.mode === 'turbo-relay' || battleSt.isTurboRelay) {
+            var relTx = typingPracticeApplyRelayInput(battleSt, rawText, now);
+            if (!relTx.steps.length) return;
+            inputKind = inputKind || 'text-input';
+            inputKind = typingPracticeInputKindFromType('', rawText, inputKind) || 'text-input';
+            if (['keyboard', 'text-input', 'ime', 'dictation', 'paste'].indexOf(inputKind) === -1) inputKind = 'text-input';
+            var trNext = relTx.state;
+            var trMethods = Object.assign({ keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0 }, battleSt.inputMethods || {});
+            trMethods[inputKind] = (trMethods[inputKind] || 0) + 1;
+            trNext.inputMethods = trMethods;
+            var trGraphemes = Object.assign({ keyboard: 0, 'text-input': 0, ime: 0, dictation: 0, paste: 0 }, battleSt.inputGraphemes || {});
+            trGraphemes[inputKind] = (trGraphemes[inputKind] || 0) + relTx.steps.length;
+            trNext.inputGraphemes = trGraphemes;
+            trNext.assistedInput = !!battleSt.assistedInput || inputKind === 'paste' || inputKind === 'dictation';
+            setBattleSt(trNext);
+            if (effectiveAccommodations.audioCues && state.audioTheme !== 'mute') {
+              if (relTx.finished) audioCelebrate(state.audioTheme || 'chime');
+              else if (relTx.steps[relTx.steps.length - 1].correct) audioCorrect(state.audioTheme || 'chime');
+              else audioError(state.audioTheme || 'chime');
+            }
+            var prevPct = Math.floor(((Number(battleSt.typedCount) || 0) / Math.max(1, String(battleSt.passage || '').length)) * 4);
+            var nextPct = Math.floor(((Number(trNext.typedCount) || 0) / Math.max(1, String(trNext.passage || '').length)) * 4);
+            if (!relTx.finished && nextPct > prevPct && nextPct < 4) {
+              setAnnounceText((nextPct * 25) + '% of track complete, currently in ' + (trNext.place === 1 ? '1st' : trNext.place === 2 ? '2nd' : '3rd') + ' place.');
+            }
+            return;
+          }
           var diff = BATTLE_DIFFICULTY[state.battle.difficulty || 'mercy'];
           var transition = typingPracticeApplyBattleTextInput(battleSt, rawText, now, diff.postClearPauseMs);
           if (!transition.steps.length) return;
@@ -18529,11 +23021,25 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           } else {
             battleMistakeAnnouncementRef.current = { signature: '', at: 0 };
           }
-        }, [state.battle.view, state.battle.mode, state.battle.difficulty, state.theme, battleSt]);
+        }, [state.battle.view, state.battle.mode, state.battle.difficulty, state.theme, state.audioTheme, effectiveAccommodations.audioCues, battleSt]);
 
         var removeBattleCharacter = useCallback(function() {
           if (state.battle.view !== 'playing' || battleSt.ended || battleSt.paused || battleSt.pickerOpen) return;
           var characters = typingPracticeGraphemes(battleSt.typed || '');
+          if (battleSt.isRailRunner || battleSt.isSkyDrift) {
+            var trimmed = characters.length > 1 ? characters.slice(0, -1).join('') : '';
+            setBattleSt(Object.assign({}, battleSt, {
+              typed: trimmed,
+              targetLockId: trimmed ? battleSt.targetLockId : null,
+              feedback: null,
+              lastWasWrong: false
+            }));
+            return;
+          }
+          if (battleSt.isTurboRelay) {
+            setBattleSt(Object.assign({}, battleSt, { feedback: null, lastWasWrong: false }));
+            return;
+          }
           if (!characters.length) return;
           setBattleSt(Object.assign({}, battleSt, {
             typed: characters.slice(0, -1).join(''),
@@ -18551,6 +23057,31 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           }
           if (e.key === 'F2') {
             e.preventDefault(); e.stopPropagation();
+            if (battleSt.isRailRunner) {
+              var lockedD = (battleSt.drones || []).filter(function(d) { return d.id === battleSt.targetLockId; })[0];
+              if (lockedD) {
+                setAnnounceText(typingPracticeTargetCue(lockedD.word, typingPracticeGraphemes(battleSt.typed || '').length, state.keyboardLayout));
+              } else {
+                var visibleWords = (battleSt.drones || []).map(function(d) { return d.word; }).join(', ');
+                setAnnounceText(visibleWords ? ('Incoming words: ' + visibleWords + '. Type any first letter to lock on.') : 'No drones on screen yet.');
+              }
+              return;
+            }
+            if (battleSt.isSkyDrift) {
+              var lockedL = (battleSt.lanterns || []).filter(function(l) { return l.id === battleSt.targetLockId; })[0];
+              if (lockedL) {
+                setAnnounceText(typingPracticeTargetCue(lockedL.word, typingPracticeGraphemes(battleSt.typed || '').length, state.keyboardLayout));
+              } else {
+                var skyWords = (battleSt.lanterns || []).map(function(l) { return l.word; }).join(', ');
+                setAnnounceText(skyWords ? ('Floating lanterns: ' + skyWords + '. Type any first letter to lock on.') : 'Waiting for lanterns.');
+              }
+              return;
+            }
+            if (battleSt.isTurboRelay) {
+              var remWords = String(battleSt.passage || '').slice(battleSt.typedCount || 0).trim().split(/\s+/).slice(0, 4).join(' ');
+              setAnnounceText(remWords ? ('Next words: ' + remWords) : 'Almost at the finish line.');
+              return;
+            }
             setAnnounceText(typingPracticeTargetCue(battleSt.stack[0] || '', typingPracticeGraphemes(battleSt.typed || '').length, state.keyboardLayout));
             return;
           }
@@ -18694,12 +23225,23 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     id: 'tp-battle-menu-title',
                     ref: battleMenuHeadingRef,
                     tabIndex: -1,
-                    onFocus: function(e) { e.currentTarget.style.outlineColor = heroAccent; },
+                    onFocus: function(e) {
+                      var showRing = false;
+                      try { showRing = typeof e.currentTarget.matches === 'function' && e.currentTarget.matches(':focus-visible'); } catch (_) {}
+                      e.currentTarget.style.outlineColor = showRing ? heroAccent : 'transparent';
+                    },
                     onBlur: function(e) { e.currentTarget.style.outlineColor = 'transparent'; },
                     style: { margin: 0, color: heroText, fontSize: 22, fontWeight: 900, letterSpacing: '-0.01em', outline: '3px solid transparent', outlineOffset: '4px', borderRadius: 4 }
                   }, heroHeadline),
                   h('p', { style: { margin: '4px 0 0', fontSize: 12, color: palette.textMute, lineHeight: 1.55 } },
-                    __alloT('stem.typingpractice.optional_game_mode_words_rise_from_the', 'Optional game mode. Words rise from the bottom; type the top word to clear it. Stack hits the ceiling and the match ends. No leaderboard, no streak guilt — just personal best.'))
+                    (function() {
+                      var selMode = (state.battle && state.battle.mode) || 'solo';
+                      if (selMode === 'rail-runner') return 'Opt-in sky-rail arcade. Type any incoming word to auto-lock lasers — hold >= 92% accuracy to charge combo shields. No leaderboard, no streak guilt.';
+                      if (selMode === 'sky-drift') return 'Calm twilight lantern practice. Type any floating word to light and release it — >= 95% accuracy earns Golden Lanterns. No rush, no streak guilt.';
+                      if (selMode === 'turbo-relay') return '3-lane sentence speedway. Type smooth sentences including spaces against fair goal-scaled pacer bots — >= 94% streak activates Turbo Draft.';
+                      if (selMode === 'vs-bot') return 'Race a steady NPC bot. Clear 4 words in a row to open an untimed attack picker and send a challenge word. Personal best tracked locally.';
+                      return __alloT('stem.typingpractice.optional_game_mode_words_rise_from_the', 'Optional game mode. Words rise from the bottom; type the top word to clear it. Stack hits the ceiling and the match ends. No leaderboard, no streak guilt — just personal best.');
+                    })())
                 )
               );
             })(),
@@ -18718,26 +23260,74 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                             :                            '🌊 Solo Cascade';
               return h('div', { style: { marginBottom: 16 } },
                 h('div', { style: { fontSize: 11, color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 800, marginBottom: 8 } }, __alloT('stem.typingpractice.pick_a_mode', 'Pick a mode')),
-                h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 8 } },
+                h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 205px), 1fr))', gap: 10 } },
                   [
-                    { key: 'solo', label: soloLabel, blurb: 'Survive as long as you can. No opponent. Personal best tracked.' },
-                    { key: 'vs-bot', label: __alloT('stem.typingpractice.vs_bot', '🤖 vs Bot'), blurb: 'Race an NPC. Build a 4-clear combo to open the attack picker — pick 1 of 3 hard words to send to the bot. Bot sends back automatically.' }
+                    { key: 'solo', label: soloLabel, badge: 'Trains: Calm word accuracy', blurb: 'Survive as long as you can. No opponent. Personal best tracked.' },
+                    { key: 'vs-bot', label: __alloT('stem.typingpractice.vs_bot', '🤖 vs Bot'), badge: 'Trains: Steady cadence vs NPC', blurb: 'Race an NPC. Build a 4-clear combo to open the attack picker and send hard words.' },
+                    { key: 'rail-runner', label: __alloT('stem.typingpractice.rail_runner', '🚀 Rail Runner'), badge: 'Trains: Fast weak-key lock-on', blurb: '3-lane starfighter arcade. Auto-lock incoming drones — accuracy >= 92% charges combo shields.' },
+                    { key: 'sky-drift', label: __alloT('stem.typingpractice.sky_lanterns', '🎈 Sky Lanterns'), badge: 'Trains: Gentle K–5 accuracy & calm rhythm', blurb: 'Serene floating sky lanterns. Light words peacefully — >= 95% accuracy earns Golden Lanterns.' },
+                    { key: 'turbo-relay', label: __alloT('stem.typingpractice.turbo_relay', '⚡ Turbo Relay'), badge: 'Trains: Sentence flow, bigrams & spacebar', blurb: '3-lane Solar Speedway sprint against 2 fair goal-scaled pacer bots using real sentences.' }
                   ].map(function(m) {
                     var active = (state.battle.mode || 'solo') === m.key;
+                    var emblem = m.key === 'rail-runner'
+                      ? h('svg', { viewBox: '0 0 28 28', width: 28, height: 28, 'aria-hidden': 'true', style: { flexShrink: 0 } },
+                          h('rect', { x: 1, y: 1, width: 26, height: 26, rx: 7, fill: active ? modeAcc.border : palette.bg, opacity: active ? 0.18 : 0.9, stroke: active ? modeAcc.border : palette.border, strokeWidth: 1 }),
+                          h('line', { x1: 14, y1: 4, x2: 5, y2: 24, stroke: active ? modeAcc.border : palette.textMute, strokeWidth: 1, opacity: 0.6 }),
+                          h('line', { x1: 14, y1: 4, x2: 23, y2: 24, stroke: active ? modeAcc.border : palette.textMute, strokeWidth: 1, opacity: 0.6 }),
+                          h('polygon', { points: '14,7 21,21 14,17 7,21', fill: active ? modeAcc.border : palette.accent })
+                        )
+                      : m.key === 'sky-drift'
+                        ? h('svg', { viewBox: '0 0 28 28', width: 28, height: 28, 'aria-hidden': 'true', style: { flexShrink: 0 } },
+                            h('rect', { x: 1, y: 1, width: 26, height: 26, rx: 7, fill: active ? modeAcc.border : palette.bg, opacity: active ? 0.18 : 0.9, stroke: active ? modeAcc.border : palette.border, strokeWidth: 1 }),
+                            h('ellipse', { cx: 14, cy: 12, rx: 6.5, ry: 7.5, fill: active ? modeAcc.border : palette.accent, opacity: 0.9 }),
+                            h('line', { x1: 14, y1: 4.5, x2: 14, y2: 19.5, stroke: palette.bg, strokeWidth: 1, opacity: 0.6 }),
+                            h('rect', { x: 11.5, y: 19.5, width: 5, height: 2.2, rx: 0.8, fill: active ? modeAcc.border : palette.accent }),
+                            h('line', { x1: 14, y1: 21.7, x2: 14, y2: 24.5, stroke: active ? modeAcc.border : palette.accent, strokeWidth: 1.4 })
+                          )
+                        : m.key === 'turbo-relay'
+                          ? h('svg', { viewBox: '0 0 28 28', width: 28, height: 28, 'aria-hidden': 'true', style: { flexShrink: 0 } },
+                              h('rect', { x: 1, y: 1, width: 26, height: 26, rx: 7, fill: active ? modeAcc.border : palette.bg, opacity: active ? 0.18 : 0.9, stroke: active ? modeAcc.border : palette.border, strokeWidth: 1 }),
+                              h('line', { x1: 4, y1: 10, x2: 24, y2: 10, stroke: active ? modeAcc.border : palette.textMute, strokeWidth: 1, opacity: 0.45 }),
+                              h('line', { x1: 4, y1: 18, x2: 24, y2: 18, stroke: active ? modeAcc.border : palette.textMute, strokeWidth: 1, opacity: 0.45 }),
+                              h('polygon', { points: '9,14 21,10 23,14 21,18', fill: active ? modeAcc.border : palette.accent }),
+                              h('line', { x1: 4, y1: 14, x2: 9, y2: 14, stroke: active ? modeAcc.border : palette.accent, strokeWidth: 2, strokeLinecap: 'round' })
+                            )
+                          : m.key === 'vs-bot'
+                            ? h('svg', { viewBox: '0 0 28 28', width: 28, height: 28, 'aria-hidden': 'true', style: { flexShrink: 0 } },
+                                h('rect', { x: 1, y: 1, width: 26, height: 26, rx: 7, fill: active ? modeAcc.border : palette.bg, opacity: active ? 0.18 : 0.9, stroke: active ? modeAcc.border : palette.border, strokeWidth: 1 }),
+                                h('rect', { x: 6, y: 8, width: 16, height: 12, rx: 4, fill: 'none', stroke: active ? modeAcc.border : palette.accent, strokeWidth: 1.8 }),
+                                h('circle', { cx: 11, cy: 14, r: 2, fill: active ? modeAcc.border : palette.accent }),
+                                h('circle', { cx: 17, cy: 14, r: 2, fill: active ? modeAcc.border : palette.accent }),
+                                h('line', { x1: 14, y1: 4, x2: 14, y2: 8, stroke: active ? modeAcc.border : palette.accent, strokeWidth: 1.6 })
+                              )
+                            : h('svg', { viewBox: '0 0 28 28', width: 28, height: 28, 'aria-hidden': 'true', style: { flexShrink: 0 } },
+                                h('rect', { x: 1, y: 1, width: 26, height: 26, rx: 7, fill: active ? modeAcc.border : palette.bg, opacity: active ? 0.18 : 0.9, stroke: active ? modeAcc.border : palette.border, strokeWidth: 1 }),
+                                h('rect', { x: 6, y: 18, width: 16, height: 4, rx: 1.5, fill: active ? modeAcc.border : palette.accent }),
+                                h('rect', { x: 8, y: 12, width: 12, height: 4, rx: 1.5, fill: active ? modeAcc.border : palette.accent, opacity: 0.78 }),
+                                h('rect', { x: 10, y: 6, width: 8, height: 4, rx: 1.5, fill: active ? modeAcc.border : palette.accent, opacity: 0.55 })
+                              );
                     return h('button', { type: 'button',
                       key: 'mode-' + m.key,
                       onClick: function() { updMulti({ battle: Object.assign({}, state.battle, { mode: m.key }) }); },
                       'aria-pressed': active ? 'true' : 'false',
                       style: {
+                        minHeight: 44,
                         padding: '12px 14px', borderRadius: 10,
                         border: '1.5px solid ' + (active ? modeAcc.border : palette.border),
                         background: active ? modeAcc.soft : palette.surface,
                         color: active ? modeAcc.text : palette.text,
                         fontSize: 13, fontWeight: active ? 800 : 600, textAlign: 'left', cursor: 'pointer',
-                        fontFamily: 'inherit'
+                        fontFamily: 'inherit',
+                        display: 'flex', flexDirection: 'column', gap: 6
                       }
                     },
-                      h('div', { style: { fontSize: 14, fontWeight: 800, marginBottom: 4 } }, m.label),
+                      h('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } },
+                        emblem,
+                        h('div', { style: { minWidth: 0, flex: 1 } },
+                          h('div', { style: { fontSize: 14, fontWeight: 800, lineHeight: 1.2 } }, m.label),
+                          h('span', { style: { fontSize: 10, fontWeight: 700, letterSpacing: '0.03em', color: active ? modeAcc.text : palette.textMute } }, m.badge)
+                        )
+                      ),
                       h('div', { style: { fontSize: 11, color: palette.textMute, fontStyle: 'italic', lineHeight: 1.5 } }, m.blurb)
                     );
                   })
@@ -18826,6 +23416,59 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('span', { style: { fontSize: 12, color: palette.textDim } }, h('strong', { style: { color: palette.textMute, fontWeight: 800 } }, pbBot.ties), ' ties')
               );
             })(),
+            // Rail Runner personal best chip — only when rail-runner selected and any prior play
+            (function() {
+              var pbRail = state.battle.personalBestRail || { score: 0, cleared: 0, bestWpm: 0, bestAccuracy: 0 };
+              if (state.battle.mode !== 'rail-runner' || !(pbRail.cleared > 0)) return null;
+              return h('div', {
+                style: {
+                  marginBottom: 16, padding: '10px 14px', borderRadius: 8,
+                  background: 'rgba(56,189,248,0.10)', border: '1px solid rgba(56,189,248,0.35)',
+                  display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'center', fontVariantNumeric: 'tabular-nums'
+                }
+              },
+                h('span', { style: { fontSize: 11, color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 800 } }, __alloT('stem.typingpractice.rail_runner_best', '🚀 Rail Runner best')),
+                h('span', { style: { fontSize: 12, color: palette.textDim } }, h('strong', { style: { color: palette.accent, fontWeight: 800 } }, pbRail.score), ' pts'),
+                h('span', { style: { fontSize: 12, color: palette.textDim } }, h('strong', { style: { color: palette.success, fontWeight: 800 } }, pbRail.cleared), ' cleared'),
+                h('span', { style: { fontSize: 12, color: palette.textDim } }, h('strong', { style: { color: palette.text, fontWeight: 800 } }, pbRail.bestWpm), ' WPM'),
+                h('span', { style: { fontSize: 12, color: palette.textDim } }, h('strong', { style: { color: palette.text, fontWeight: 800 } }, pbRail.bestAccuracy), '% acc')
+              );
+            })(),
+            // Sky Lanterns personal best chip
+            (function() {
+              var pbSky = state.battle.personalBestSky || { score: 0, cleared: 0, golden: 0, bestAccuracy: 0 };
+              if (state.battle.mode !== 'sky-drift' || !(pbSky.cleared > 0)) return null;
+              return h('div', {
+                style: {
+                  marginBottom: 16, padding: '10px 14px', borderRadius: 8,
+                  background: 'rgba(251,191,36,0.10)', border: '1px solid rgba(251,191,36,0.35)',
+                  display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'center', fontVariantNumeric: 'tabular-nums'
+                }
+              },
+                h('span', { style: { fontSize: 11, color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 800 } }, '🎈 Sky Lanterns best'),
+                h('span', { style: { fontSize: 12, color: palette.textDim } }, h('strong', { style: { color: palette.accent, fontWeight: 800 } }, pbSky.score), ' pts'),
+                h('span', { style: { fontSize: 12, color: palette.textDim } }, h('strong', { style: { color: palette.success, fontWeight: 800 } }, pbSky.cleared), ' lit'),
+                h('span', { style: { fontSize: 12, color: palette.textDim } }, h('strong', { style: { color: palette.text, fontWeight: 800 } }, pbSky.golden), ' golden'),
+                h('span', { style: { fontSize: 12, color: palette.textDim } }, h('strong', { style: { color: palette.text, fontWeight: 800 } }, pbSky.bestAccuracy), '% acc')
+              );
+            })(),
+            // Turbo Relay personal best chip
+            (function() {
+              var pbRelay = state.battle.personalBestRelay || { bestWpm: 0, bestAccuracy: 0, bestTimeSec: 0, runs: 0 };
+              if (state.battle.mode !== 'turbo-relay' || !(pbRelay.runs > 0)) return null;
+              return h('div', {
+                style: {
+                  marginBottom: 16, padding: '10px 14px', borderRadius: 8,
+                  background: 'rgba(34,197,94,0.10)', border: '1px solid rgba(34,197,94,0.35)',
+                  display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'center', fontVariantNumeric: 'tabular-nums'
+                }
+              },
+                h('span', { style: { fontSize: 11, color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 800 } }, '⚡ Turbo Relay best'),
+                h('span', { style: { fontSize: 12, color: palette.textDim } }, h('strong', { style: { color: palette.accent, fontWeight: 800 } }, pbRelay.bestWpm), ' WPM'),
+                h('span', { style: { fontSize: 12, color: palette.textDim } }, h('strong', { style: { color: palette.success, fontWeight: 800 } }, pbRelay.bestAccuracy), '% acc'),
+                pbRelay.bestTimeSec > 0 ? h('span', { style: { fontSize: 12, color: palette.textDim } }, h('strong', { style: { color: palette.text, fontWeight: 800 } }, pbRelay.bestTimeSec + 's'), ' fastest') : null
+              );
+            })(),
             h('button', { type: 'button',
               onClick: startBattle,
               style: Object.assign({}, primaryBtnStyle(palette), {
@@ -18833,6 +23476,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 background: palette.accent, borderColor: palette.accent, color: palette.onAccent || '#0f172a'
               })
             }, (function() {
+              if (state.battle.mode === 'rail-runner') return '🚀 Launch Rail Runner';
+              if (state.battle.mode === 'sky-drift') return '🎈 Launch Sky Lanterns';
+              if (state.battle.mode === 'turbo-relay') return '⚡ Start Turbo Relay';
               var startTm = state.theme || 'default';
               return startTm === 'oceanic'   ? '🌊 Begin the dive'
                    : startTm === 'steampunk' ? '⚙ Engage'
@@ -18911,7 +23557,962 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           );
         }
 
+        function renderRailRunnerPlay() {
+          var nowMs = Date.now();
+          var diff = BATTLE_DIFFICULTY[state.battle.difficulty || 'mercy'] || BATTLE_DIFFICULTY.mercy;
+          var drones = (battleSt.drones || []).slice().sort(function(a, b) { return a.z - b.z; });
+          var lockedDrone = drones.filter(function(d) { return d.id === battleSt.targetLockId; })[0] || null;
+          var totalHits = Number(battleSt.totalHits) || 0;
+          var totalErrs = Number(battleSt.errors) || 0;
+          var liveAcc = totalHits + totalErrs > 0 ? Math.round((totalHits / (totalHits + totalErrs)) * 100) : 100;
+          var elapsedMin = Math.max(1 / 60, (nowMs - (Number(battleSt.startedAt) || nowMs)) / 60000);
+          var liveWpm = totalHits > 0 ? Math.round((totalHits / 5) / elapsedMin) : 0;
+          var wave = Math.max(1, Number(battleSt.wave) || 1);
+          var railPhase = Number(battleSt.railPhase) || 0;
+          var calmMotion = !!(effectiveAccommodations.reducedMotion || effectiveAccommodations.calmCelebration ||
+            (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches));
+          var isHc = !!(effectiveAccommodations.highContrast || (ctx && ctx.isContrast));
+          var rt = typingPracticeRailThemeColors(state.theme || 'default', isHc);
+          var shipTilt = lockedDrone ? (lockedDrone.lane === 0 ? -12 : lockedDrone.lane === 2 ? 12 : 0) : 0;
+          var laserActive = !!(battleSt.laser && (nowMs - battleSt.laser.at) < 220);
+          var burstActive = !!(battleSt.burst && (nowMs - battleSt.burst.at) < 380);
+          var shieldBoostFresh = !!(battleSt.shieldBoostAt && (nowMs - battleSt.shieldBoostAt) < 1600);
+          var waveBannerFresh = !!(battleSt.waveBannerAt && (nowMs - battleSt.waveBannerAt) < 2200);
+          var activePopups = (Array.isArray(battleSt.popups) ? battleSt.popups : []).filter(function(p) {
+            return p && (nowMs - (Number(p.at) || 0)) < 950;
+          });
+          var shieldCharge = shieldBoostFresh ? 4 : (liveAcc >= 92 ? ((Number(battleSt.combo) || 0) % 4) : 0);
+          var farStars = [
+            [38, 26, 1.1], [88, 56, 1.0], [142, 20, 1.3], [198, 44, 1.1], [254, 16, 1.4],
+            [316, 36, 1.0], [442, 22, 1.2], [504, 48, 1.4], [568, 18, 1.1], [628, 40, 1.3],
+            [692, 24, 1.2], [734, 58, 1.0], [64, 102, 1.0], [698, 96, 1.1]
+          ];
+          var midStars = [
+            [118, 34, 1.8], [286, 52, 1.6], [476, 30, 1.9], [656, 62, 1.7], [174, 86, 1.5], [594, 82, 1.5]
+          ];
+          var shieldHearts = [];
+          for (var si = 0; si < (battleSt.maxShield || 5); si++) {
+            shieldHearts.push(si < (battleSt.shield || 0) ? '♥' : '♡');
+          }
+          var lockedLabel = lockedDrone ? ('Locked on ' + lockedDrone.word + ', typed ' + (battleSt.typed || '')) : 'Type the first letter of any incoming word';
+          var tieSlots = [0, 1, 2, 3, 4, 5].map(function(idx) {
+            var t = (idx + (calmMotion ? 0 : railPhase)) / 6;
+            var yTie = Math.round(78 + 318 * Math.pow(t, 1.42));
+            var spreadTie = 0.22 + 0.78 * Math.pow(t, 1.12);
+            var xLeft = Math.round(380 - 344 * spreadTie);
+            var xRight = Math.round(380 + 344 * spreadTie);
+            return { y: yTie, x1: xLeft, x2: xRight, opacity: Math.min(0.65, 0.16 + t * 0.45) };
+          });
+          var hexShieldPts = [
+            [0, -40, 34, -20],
+            [34, -20, 34, 18],
+            [34, 18, 0, 34],
+            [0, 34, -34, 18],
+            [-34, 18, -34, -20],
+            [-34, -20, 0, -40]
+          ];
+          var activeHexCount = shieldBoostFresh ? 6 : Math.round((shieldCharge / 4) * 6);
+          return h('div', {
+            className: 'tp-battle-stage tp-rail-runner-stage',
+            'data-tp-rail-runner': 'true',
+            role: 'region',
+            'aria-label': __alloTPT('stem.typingpractice.a11y_rail_runner_stage', 'Rail Runner typing arcade play area'),
+            'aria-describedby': 'tp-rail-play-help',
+            style: { padding: 18, maxWidth: 820, margin: '0 auto', color: palette.text, fontFamily: fontFamily, background: palette.bg, minHeight: '60vh', position: 'relative' }
+          },
+            // Cockpit Telemetry HUD
+            h('div', { className: 'tp-battle-hud', style: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10, flexWrap: 'wrap' } },
+              h('button', {
+                ref: battlePauseButtonRef,
+                type: 'button',
+                'aria-keyshortcuts': 'Escape',
+                'aria-label': battleSt.paused ? 'Resume Rail Runner' : 'Pause Rail Runner',
+                onClick: function() {
+                  if (battleSt.paused && battleCaptureRef.current) battleCaptureRef.current.focus();
+                  setBattlePaused(!battleSt.paused);
+                },
+                style: Object.assign({}, secondaryBtnStyle(palette), { fontSize: 12, padding: '8px 12px', minWidth: 44, minHeight: 44 })
+              }, battleSt.paused ? '▶ Resume' : '⏸ Pause'),
+              h('button', {
+                type: 'button',
+                'aria-haspopup': 'dialog',
+                onClick: requestBattleExit,
+                style: Object.assign({}, secondaryBtnStyle(palette), { fontSize: 12, padding: '8px 12px', minWidth: 44, minHeight: 44 })
+              }, __alloT('stem.typingpractice.quit', '✕ Quit')),
+              h('span', {
+                style: {
+                  padding: '4px 9px', borderRadius: 999, fontSize: 11, fontWeight: 800,
+                  background: palette.surface, border: '1px solid ' + palette.accent, color: palette.accent,
+                  letterSpacing: '0.04em', textTransform: 'uppercase'
+                }
+              }, 'Wave ' + wave),
+              h('div', { style: { marginLeft: 'auto', display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', fontSize: 12, fontVariantNumeric: 'tabular-nums' } },
+                h('span', { style: { color: palette.textMute } }, 'WPM: ', h('strong', { style: { color: palette.text } }, liveWpm)),
+                h('span', { style: { color: palette.textMute } }, 'Score: ', h('strong', { style: { color: palette.accent, fontSize: 14 } }, battleSt.score || 0)),
+                h('span', { style: { color: palette.textMute } }, 'Acc: ', h('strong', { style: { color: liveAcc >= 92 ? palette.success : palette.text } }, liveAcc + '%')),
+                h('span', { style: { color: palette.textMute } }, 'Cleared: ', h('strong', { style: { color: palette.text } }, battleSt.cleared || 0)),
+                h('span', {
+                  title: '4 consecutive clears at >= 92% accuracy restores +1 hull shield',
+                  'aria-label': 'Combo shield charge: ' + shieldCharge + ' of 4',
+                  style: {
+                    display: 'inline-flex', alignItems: 'center', gap: 3, padding: '3px 7px', borderRadius: 999,
+                    background: palette.surface, border: '1px solid ' + (liveAcc >= 92 ? palette.success : palette.border),
+                    fontSize: 11, fontWeight: 700, color: palette.textMute
+                  }
+                },
+                  '🛡',
+                  [0, 1, 2, 3].map(function(ci) {
+                    return h('span', {
+                      key: 'sc-' + ci,
+                      'aria-hidden': 'true',
+                      style: {
+                        display: 'inline-block', width: 7, height: 7, borderRadius: 2,
+                        background: ci < shieldCharge ? (isHc ? '#00ff99' : palette.success) : palette.border
+                      }
+                    });
+                  })
+                ),
+                h('span', {
+                  'aria-label': 'Hull shields remaining: ' + (battleSt.shield || 0) + ' of ' + (battleSt.maxShield || 5),
+                  style: {
+                    padding: '3px 8px', borderRadius: 999,
+                    background: palette.surface, border: '1px solid ' + (shieldBoostFresh ? palette.success : palette.border),
+                    color: (battleSt.shield || 0) <= 1 ? palette.danger : palette.accent, fontWeight: 800, letterSpacing: '0.08em'
+                  }
+                }, shieldHearts.join(''))
+              )
+            ),
+            waveBannerFresh ? h('div', {
+              role: 'note',
+              style: { marginBottom: 8, padding: '6px 12px', borderRadius: 8, background: palette.surface, border: '1.5px solid ' + palette.accent, color: palette.text, fontSize: 12, fontWeight: 700, textAlign: 'center' }
+            }, '✦ Wave ' + wave + ' — Sector pace gently rises · Hold >= 92% accuracy to charge shields') : null,
+            shieldBoostFresh ? h('div', {
+              role: 'note',
+              style: { marginBottom: 8, padding: '6px 12px', borderRadius: 8, background: 'rgba(34,197,94,0.14)', border: '1px solid ' + palette.success, color: palette.text, fontSize: 12, fontWeight: 700, textAlign: 'center' }
+            }, '🛡 Accuracy combo (>= 92%) restored +1 Shield!') : null,
+            h('div', {
+              style: {
+                position: 'relative',
+                borderRadius: 16,
+                overflow: 'hidden',
+                border: '2px solid ' + (isHc ? '#ffffff' : palette.border),
+                background: rt.skyTop,
+                boxShadow: isHc ? 'none' : '0 14px 34px rgba(2, 6, 23, 0.42)',
+                cursor: 'text'
+              },
+              onMouseDown: function() { if (battleCaptureRef.current) battleCaptureRef.current.focus(); }
+            },
+              h('svg', {
+                viewBox: '0 0 760 400',
+                width: '100%',
+                role: 'img',
+                'aria-label': 'Sky-rail perspective arcade scene, Wave ' + wave + '. ' + lockedLabel,
+                style: { display: 'block', width: '100%', height: 'auto', maxHeight: 420 }
+              },
+                h('defs', null,
+                  h('linearGradient', { id: 'tp-rr-sky', x1: '0', y1: '0', x2: '0', y2: '1' },
+                    h('stop', { offset: '0%', stopColor: rt.skyTop }),
+                    h('stop', { offset: '24%', stopColor: rt.skyMid }),
+                    h('stop', { offset: '34%', stopColor: rt.skyHorizon }),
+                    h('stop', { offset: '100%', stopColor: rt.skyTop })
+                  ),
+                  h('radialGradient', { id: 'tp-rr-horizon-glow', cx: '50%', cy: '20%', r: '48%' },
+                    h('stop', { offset: '0%', stopColor: rt.glow, stopOpacity: isHc ? '0' : '0.34' }),
+                    h('stop', { offset: '55%', stopColor: rt.glow, stopOpacity: isHc ? '0' : '0.08' }),
+                    h('stop', { offset: '100%', stopColor: rt.skyTop, stopOpacity: '0' })
+                  ),
+                  h('linearGradient', { id: 'tp-rr-rail-fade', x1: '0', y1: '0', x2: '0', y2: '1' },
+                    h('stop', { offset: '0%', stopColor: rt.rail, stopOpacity: isHc ? '0.9' : '0.25' }),
+                    h('stop', { offset: '100%', stopColor: rt.rail, stopOpacity: '0.95' })
+                  )
+                ),
+                // Sky backdrop + atmospheric horizon glow
+                h('rect', { x: 0, y: 0, width: 760, height: 400, fill: 'url(#tp-rr-sky)' }),
+                h('rect', { x: 0, y: 0, width: 760, height: 220, fill: 'url(#tp-rr-horizon-glow)' }),
+                // Distant planet / moon + horizon ridge silhouette
+                h('g', { 'aria-hidden': 'true' },
+                  h('circle', { cx: 380, cy: 66, r: 34, fill: rt.planetFill, stroke: rt.planetStroke, strokeWidth: isHc ? 1.5 : 1, opacity: isHc ? 0.85 : 0.72 }),
+                  !isHc ? h('ellipse', { cx: 380, cy: 69, rx: 56, ry: 8, fill: 'none', stroke: rt.planetStroke, strokeWidth: 1.2, opacity: 0.45 }) : null,
+                  h('polygon', {
+                    points: '0,78 72,62 144,74 226,56 308,73 380,68 462,74 548,55 636,72 706,60 760,76 760,84 0,84',
+                    fill: rt.ridgeFill
+                  })
+                ),
+                // Multi-depth starfield (far + mid parallax dots, static under calmMotion)
+                farStars.map(function(stPt, idx) {
+                  return h('circle', {
+                    key: 'fstar-' + idx,
+                    cx: stPt[0], cy: stPt[1], r: stPt[2],
+                    fill: rt.star, opacity: isHc ? 0.85 : 0.52
+                  });
+                }),
+                midStars.map(function(stPt, idx) {
+                  var drift = calmMotion ? 0 : Math.sin((railPhase * Math.PI * 2) + idx) * 0.2;
+                  return h('circle', {
+                    key: 'mstar-' + idx,
+                    cx: stPt[0], cy: stPt[1], r: stPt[2],
+                    fill: rt.star, opacity: isHc ? 0.95 : Math.max(0.45, Math.min(0.95, 0.76 + drift))
+                  });
+                }),
+                // Horizon baseline
+                h('line', { x1: 0, y1: 76, x2: 760, y2: 76, stroke: rt.grid, strokeWidth: 1.5 }),
+                // Perspective scrolling cross-ties (static in calmMotion)
+                tieSlots.map(function(tie, idx) {
+                  return h('line', {
+                    key: 'tie-' + idx,
+                    x1: tie.x1, y1: tie.y, x2: tie.x2, y2: tie.y,
+                    stroke: rt.grid, strokeWidth: idx > 3 ? 1.4 : 1,
+                    opacity: isHc ? 0.5 : tie.opacity
+                  });
+                }),
+                // 3-lane glowing perspective sky-rails converging to vanishing point (380, 74)
+                [
+                  [380, 74, 36, 400],
+                  [380, 74, 266, 400],
+                  [380, 74, 494, 400],
+                  [380, 74, 724, 400]
+                ].map(function(seg, idx) {
+                  return h('g', { key: 'rail-' + idx, 'aria-hidden': 'true' },
+                    !isHc ? h('line', {
+                      x1: seg[0], y1: seg[1], x2: seg[2], y2: seg[3],
+                      stroke: rt.railGlow, strokeWidth: (idx === 1 || idx === 2) ? 5 : 3.5, opacity: 0.16
+                    }) : null,
+                    h('line', {
+                      x1: seg[0], y1: seg[1], x2: seg[2], y2: seg[3],
+                      stroke: 'url(#tp-rr-rail-fade)',
+                      strokeWidth: (idx === 1 || idx === 2) ? 2 : 1.3
+                    })
+                  );
+                }),
+                // Dual-layer plasma laser beam + impact spark bloom on accurate keystroke
+                laserActive ? h('g', { 'aria-hidden': 'true' },
+                  h('line', {
+                    x1: 380, y1: 334,
+                    x2: battleSt.laser.x, y2: battleSt.laser.y,
+                    stroke: rt.laserOuter,
+                    strokeWidth: calmMotion ? 3 : 6,
+                    strokeLinecap: 'round',
+                    opacity: isHc ? 0.95 : 0.55
+                  }),
+                  h('line', {
+                    x1: 380, y1: 334,
+                    x2: battleSt.laser.x, y2: battleSt.laser.y,
+                    stroke: '#ffffff',
+                    strokeWidth: 2,
+                    strokeLinecap: 'round'
+                  }),
+                  h('polygon', {
+                    points: (battleSt.laser.x) + ',' + (battleSt.laser.y - 10) + ' ' +
+                      (battleSt.laser.x + 3) + ',' + (battleSt.laser.y - 3) + ' ' +
+                      (battleSt.laser.x + 10) + ',' + (battleSt.laser.y) + ' ' +
+                      (battleSt.laser.x + 3) + ',' + (battleSt.laser.y + 3) + ' ' +
+                      (battleSt.laser.x) + ',' + (battleSt.laser.y + 10) + ' ' +
+                      (battleSt.laser.x - 3) + ',' + (battleSt.laser.y + 3) + ' ' +
+                      (battleSt.laser.x - 10) + ',' + (battleSt.laser.y) + ' ' +
+                      (battleSt.laser.x - 3) + ',' + (battleSt.laser.y - 3),
+                    fill: '#ffffff',
+                    stroke: rt.laserOuter,
+                    strokeWidth: 1.2
+                  })
+                ) : null,
+                // Concentric shockwave + subtle vector shards on word clear (calm/static under reduced motion)
+                burstActive ? (function() {
+                  var bx = battleSt.burst.x;
+                  var by = battleSt.burst.y;
+                  var shards = [
+                    [-26, -18], [26, -18], [-34, 4], [34, 4], [-18, 24], [18, 24]
+                  ];
+                  return h('g', { 'aria-hidden': 'true' },
+                    h('circle', {
+                      cx: bx, cy: by, r: calmMotion ? 24 : 30,
+                      fill: 'none', stroke: rt.burstPrimary, strokeWidth: 3, opacity: 0.9
+                    }),
+                    !calmMotion ? h('circle', {
+                      cx: bx, cy: by, r: 46,
+                      fill: 'none', stroke: rt.burstSecondary, strokeWidth: 1.6, strokeDasharray: '7 5', opacity: 0.72
+                    }) : null,
+                    !calmMotion ? shards.map(function(sh, si) {
+                      return h('line', {
+                        key: 'sh-' + si,
+                        x1: bx + Math.round(sh[0] * 0.45), y1: by + Math.round(sh[1] * 0.45),
+                        x2: bx + sh[0], y2: by + sh[1],
+                        stroke: si % 2 === 0 ? rt.burstPrimary : rt.burstSecondary,
+                        strokeWidth: 2, strokeLinecap: 'round', opacity: 0.85
+                      });
+                    }) : null
+                  );
+                })() : null,
+                // Incoming enemy drones (3 distinct vector silhouettes, back-to-front)
+                drones.map(function(drone) {
+                  var pos = typingPracticeRailLaneCoords(drone.lane, drone.z);
+                  var isLocked = drone.id === battleSt.targetLockId;
+                  var isNear = drone.z > 0.72;
+                  var word = String(drone.word || '');
+                  var typedLen = isLocked ? typingPracticeGraphemes(battleSt.typed || '').length : 0;
+                  var pctDone = word.length ? Math.min(1, typedLen / word.length) : 0;
+                  var prefix = word.slice(0, typedLen);
+                  var nextCh = word.slice(typedLen, typedLen + 1);
+                  var rest = word.slice(typedLen + 1);
+                  var plateW = Math.max(82, Math.round(word.length * 13.5 + 30));
+                  var plateH = 36;
+                  var halfW = Math.round(plateW / 2);
+                  var droneClass = word.length <= 4 ? 'scout' : word.length <= 7 ? 'interceptor' : 'cruiser';
+                  var hullFill = isLocked ? (isHc ? '#ffff00' : rt.shipHull) : (isHc ? '#ffffff' : (droneClass === 'cruiser' ? '#475569' : '#334155'));
+                  var hullStroke = isLocked ? rt.plateLocked : (isNear ? rt.warnHalo : '#94a3b8');
+                  var craftSvg = droneClass === 'scout'
+                    ? h('g', { 'aria-hidden': 'true' },
+                        h('polygon', { points: '0,-42 16,-24 0,-29 -16,-24', fill: hullFill, stroke: hullStroke, strokeWidth: 1.5 }),
+                        h('circle', { cx: 0, cy: -31, r: 2.5, fill: isHc ? '#000000' : '#ffffff' })
+                      )
+                    : droneClass === 'interceptor'
+                      ? h('g', { 'aria-hidden': 'true' },
+                          h('polygon', { points: '-26,-28 -10,-36 -6,-22 -22,-20', fill: hullFill, stroke: hullStroke, strokeWidth: 1.3 }),
+                          h('polygon', { points: '26,-28 10,-36 6,-22 22,-20', fill: hullFill, stroke: hullStroke, strokeWidth: 1.3 }),
+                          h('polygon', { points: '0,-44 9,-22 0,-26 -9,-22', fill: hullFill, stroke: hullStroke, strokeWidth: 1.6 }),
+                          h('circle', { cx: 0, cy: -31, r: 3, fill: isHc ? '#000000' : rt.nextChar })
+                        )
+                      : h('g', { 'aria-hidden': 'true' },
+                          h('polygon', { points: '-32,-30 -14,-40 14,-40 32,-30 24,-20 -24,-20', fill: hullFill, stroke: hullStroke, strokeWidth: 1.8 }),
+                          h('rect', { x: -16, y: -35, width: 32, height: 8, rx: 3, fill: isHc ? '#000000' : '#0f172a', stroke: hullStroke, strokeWidth: 1 }),
+                          h('rect', { x: -14, y: -33, width: Math.max(4, Math.round(28 * (1 - pctDone))), height: 4, rx: 1.5, fill: isLocked ? rt.typed : rt.warnHalo })
+                        );
+                  return h('g', {
+                    key: 'drone-' + drone.id,
+                    transform: 'translate(' + pos.x + ',' + pos.y + ') scale(' + pos.scale + ')'
+                  },
+                    // Calm proximity warning halo past z > 0.72 (steady, zero strobe)
+                    isNear ? h('ellipse', {
+                      cx: 0, cy: -4, rx: halfW + 12, ry: 28,
+                      fill: 'none', stroke: rt.warnHalo, strokeWidth: 2, strokeDasharray: '6 4', opacity: 0.8
+                    }) : null,
+                    craftSvg,
+                    // Lock-on corner bracket reticle + completion progress bar
+                    isLocked ? h('g', { stroke: rt.plateLocked, strokeWidth: 2.5, fill: 'none' },
+                      h('path', { d: 'M ' + (-halfW - 8) + ' -8 L ' + (-halfW - 8) + ' -21 L ' + (-halfW + 6) + ' -21' }),
+                      h('path', { d: 'M ' + (halfW + 8) + ' -8 L ' + (halfW + 8) + ' -21 L ' + (halfW - 6) + ' -21' }),
+                      h('path', { d: 'M ' + (-halfW - 8) + ' 8 L ' + (-halfW - 8) + ' 22 L ' + (-halfW + 6) + ' 22' }),
+                      h('path', { d: 'M ' + (halfW + 8) + ' 8 L ' + (halfW + 8) + ' 22 L ' + (halfW - 6) + ' 22' })
+                    ) : null,
+                    // High-contrast word nameplate (>= 13:1 contrast in all themes)
+                    h('rect', {
+                      x: -halfW, y: -18, width: plateW, height: plateH, rx: 9,
+                      fill: rt.plateBg,
+                      stroke: isLocked ? rt.plateLocked : (isNear ? rt.warnHalo : rt.plateIdle),
+                      strokeWidth: isLocked ? 2.6 : 1.6
+                    }),
+                    // Live lock-on progress strip along bottom of nameplate
+                    isLocked ? h('rect', {
+                      x: -halfW + 6, y: 12, width: Math.max(6, Math.round((plateW - 12) * pctDone)), height: 3, rx: 1.5,
+                      fill: rt.typed
+                    }) : null,
+                    h('text', {
+                      x: 0, y: 5,
+                      textAnchor: 'middle',
+                      fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+                      fontSize: 18,
+                      fontWeight: 800,
+                      letterSpacing: '0.05em'
+                    },
+                      prefix ? h('tspan', { fill: rt.typed }, prefix) : null,
+                      nextCh ? h('tspan', { fill: rt.nextChar, textDecoration: 'underline' }, nextCh) : null,
+                      rest ? h('tspan', { fill: rt.restChar }, rest) : null
+                    )
+                  );
+                }),
+                // Floating +pts / SHIELD +1 popups
+                activePopups.map(function(pop) {
+                  var age = Math.min(1, Math.max(0, (nowMs - (Number(pop.at) || nowMs)) / 950));
+                  var py = calmMotion ? pop.y : Math.round(pop.y - age * 22);
+                  return h('text', {
+                    key: pop.id,
+                    x: pop.x, y: py,
+                    textAnchor: 'middle',
+                    fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+                    fontSize: pop.tone === 'shield' ? 14 : 15,
+                    fontWeight: 900,
+                    fill: pop.tone === 'shield' ? rt.shieldRing : rt.nextChar,
+                    stroke: '#000000',
+                    strokeWidth: 3,
+                    paintOrder: 'stroke',
+                    opacity: calmMotion ? 0.95 : Math.max(0.2, 1 - age * 0.8)
+                  }, pop.text);
+                }),
+                // Banked Vector Starfighter + Accuracy-Charged Hexagonal Energy Shield
+                h('g', {
+                  transform: 'translate(380, 352) rotate(' + (calmMotion ? 0 : shipTilt) + ')',
+                  'aria-hidden': 'true'
+                },
+                  // Hexagonal accuracy-charged shield ring (6 segments)
+                  hexShieldPts.map(function(seg, idx) {
+                    var lit = idx < activeHexCount;
+                    return h('line', {
+                      key: 'hex-' + idx,
+                      x1: seg[0], y1: seg[1], x2: seg[2], y2: seg[3],
+                      stroke: lit ? rt.shieldRing : rt.grid,
+                      strokeWidth: lit ? 2.6 : 1,
+                      strokeLinecap: 'round',
+                      opacity: lit ? 0.92 : 0.35
+                    });
+                  }),
+                  // Twin ion thrusters (brighten on keystroke)
+                  h('polygon', {
+                    points: laserActive ? '-12,18 -6,18 -9,34' : '-12,18 -6,18 -9,27',
+                    fill: rt.thruster, opacity: laserActive ? 0.98 : 0.72
+                  }),
+                  h('polygon', {
+                    points: laserActive ? '6,18 12,18 9,34' : '6,18 12,18 9,27',
+                    fill: rt.thruster, opacity: laserActive ? 0.98 : 0.72
+                  }),
+                  // Swept outer wings
+                  h('polygon', {
+                    points: '0,-18 32,18 14,14 0,6 -14,14 -32,18',
+                    fill: rt.shipWing, stroke: '#ffffff', strokeWidth: 1.5
+                  }),
+                  // Main fuselage
+                  h('polygon', {
+                    points: '0,-28 14,16 0,10 -14,16',
+                    fill: rt.shipHull, stroke: '#ffffff', strokeWidth: 1.8
+                  }),
+                  // Cockpit canopy + highlight
+                  h('polygon', {
+                    points: '0,-14 6,4 0,0 -6,4',
+                    fill: rt.shipCanopy
+                  }),
+                  h('line', { x1: 0, y1: -11, x2: 0, y2: -2, stroke: '#ffffff', strokeWidth: 1.4, opacity: 0.85 })
+                )
+              ),
+              h('textarea', {
+                id: 'tp-battle-capture',
+                ref: battleCaptureRef,
+                defaultValue: '',
+                rows: 1,
+                inputMode: 'text',
+                autoComplete: 'off',
+                autoCapitalize: 'none',
+                autoCorrect: 'off',
+                spellCheck: false,
+                'aria-label': (battleSt.paused ? 'Rail Runner paused. ' : 'Rail Runner typing target. ') + lockedLabel,
+                'aria-describedby': 'tp-rail-play-help' + (battleSt.paused ? ' tp-battle-pause-status' : ''),
+                'aria-keyshortcuts': 'Escape F2',
+                'aria-disabled': battleSt.paused ? 'true' : 'false',
+                onKeyDown: onBattleKeyDown,
+                onBeforeInput: onBattleBeforeInput,
+                onInput: onBattleAssistiveInput,
+                onPaste: onBattlePaste,
+                onCompositionStart: onBattleCompositionStart,
+                onCompositionEnd: onBattleCompositionEnd,
+                onFocus: function(e) { e.currentTarget.style.outlineColor = palette.accent; },
+                onBlur: function(e) { e.currentTarget.style.outlineColor = 'transparent'; },
+                style: { position: 'absolute', inset: 0, width: '100%', height: '100%', boxSizing: 'border-box', resize: 'none', border: 0, padding: 0, margin: 0, background: 'transparent', color: 'transparent', caretColor: 'transparent', opacity: 0.02, cursor: 'text', zIndex: 2, outline: '3px solid transparent', outlineOffset: '-3px' }
+              })
+            ),
+            battleSt.feedback && battleSt.feedback.message ? h('div', {
+              id: 'tp-battle-mistake-feedback',
+              role: 'note',
+              style: { marginTop: 10, padding: '8px 12px', borderRadius: 8, background: palette.surface, border: '1.5px solid ' + palette.accent, color: palette.text, fontSize: 12, fontWeight: 700, textAlign: 'center' }
+            }, battleSt.feedback.message) : null,
+            battleSt.paused ? h('div', {
+              id: 'tp-battle-pause-status',
+              role: 'note',
+              style: { marginTop: 10, padding: 10, borderRadius: 8, background: palette.surface, border: '1.5px solid ' + palette.accent, textAlign: 'center', color: palette.text, fontSize: 13, fontWeight: 700 }
+            }, '⏸ Rail Runner paused — drones and clock are frozen. Press Resume or Esc to continue.') : null,
+            h('div', { id: 'tp-rail-play-help', style: { marginTop: 10, fontSize: 12, color: palette.textMute, textAlign: 'center', lineHeight: 1.5 } },
+              'Type the first letter of any incoming word to auto-lock and fire. Accuracy >= 92% charges your hexagonal shield. Backspace unlocks · F2 hears target · Esc pauses · ' + diff.label + ' · ' + rt.label)
+          );
+        }
+
+        function renderSkyDriftPlay() {
+          var nowMs = Date.now();
+          var diff = BATTLE_DIFFICULTY[state.battle.difficulty || 'mercy'] || BATTLE_DIFFICULTY.mercy;
+          var lanterns = (battleSt.lanterns || []).slice();
+          var locked = lanterns.filter(function(l) { return l.id === battleSt.targetLockId; })[0] || null;
+          var totalHits = Number(battleSt.totalHits) || 0;
+          var totalErrs = Number(battleSt.errors) || 0;
+          var liveAcc = totalHits + totalErrs > 0 ? Math.round((totalHits / (totalHits + totalErrs)) * 100) : 100;
+          var secLeft = Math.max(0, Math.ceil((Math.max(30, Number(battleSt.sessionSec) || 75) * 1000 - (Number(battleSt.elapsedMs) || 0)) / 1000));
+          var calmMotion = !!(effectiveAccommodations.reducedMotion || effectiveAccommodations.calmCelebration ||
+            (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches));
+          var isHc = !!(effectiveAccommodations.highContrast || (ctx && ctx.isContrast));
+          var rt = typingPracticeRailThemeColors(state.theme || 'default', isHc);
+          var cloudShift = calmMotion ? 0 : Math.round((Number(battleSt.cloudPhase) || 0) * 120);
+          var sparkles = (Array.isArray(battleSt.sparkles) ? battleSt.sparkles : []).filter(function(sp) {
+            return sp && (nowMs - (Number(sp.at) || 0)) < 1100;
+          });
+          var breezes = [];
+          for (var bi = 0; bi < (battleSt.maxBreezes || 5); bi++) {
+            breezes.push(bi < (battleSt.breezesLeft || 0) ? '☁' : '·');
+          }
+          var lockedLabel = locked ? ('Locked on ' + locked.word + ', typed ' + (battleSt.typed || '')) : 'Type the first letter of any floating lantern';
+          return h('div', {
+            className: 'tp-battle-stage tp-sky-drift-stage',
+            'data-tp-sky-drift': 'true',
+            role: 'region',
+            'aria-label': 'Sky Lanterns calm accuracy arcade play area',
+            'aria-describedby': 'tp-sky-play-help',
+            style: { padding: 18, maxWidth: 820, margin: '0 auto', color: palette.text, fontFamily: fontFamily, background: palette.bg, minHeight: '60vh', position: 'relative' }
+          },
+            h('div', { className: 'tp-battle-hud', style: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10, flexWrap: 'wrap' } },
+              h('button', {
+                ref: battlePauseButtonRef,
+                type: 'button',
+                'aria-keyshortcuts': 'Escape',
+                'aria-label': battleSt.paused ? 'Resume Sky Lanterns' : 'Pause Sky Lanterns',
+                onClick: function() {
+                  if (battleSt.paused && battleCaptureRef.current) battleCaptureRef.current.focus();
+                  setBattlePaused(!battleSt.paused);
+                },
+                style: Object.assign({}, secondaryBtnStyle(palette), { fontSize: 12, padding: '8px 12px', minWidth: 44, minHeight: 44 })
+              }, battleSt.paused ? '▶ Resume' : '⏸ Pause'),
+              h('button', {
+                type: 'button',
+                'aria-haspopup': 'dialog',
+                onClick: requestBattleExit,
+                style: Object.assign({}, secondaryBtnStyle(palette), { fontSize: 12, padding: '8px 12px', minWidth: 44, minHeight: 44 })
+              }, __alloT('stem.typingpractice.quit', '✕ Quit')),
+              h('span', {
+                style: {
+                  padding: '4px 9px', borderRadius: 999, fontSize: 11, fontWeight: 800,
+                  background: palette.surface, border: '1px solid ' + palette.accent, color: palette.accent, fontVariantNumeric: 'tabular-nums'
+                }
+              }, '⏱ ' + secLeft + 's'),
+              h('div', { style: { marginLeft: 'auto', display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', fontSize: 12, fontVariantNumeric: 'tabular-nums' } },
+                h('span', { style: { color: palette.textMute } }, 'Score: ', h('strong', { style: { color: palette.accent, fontSize: 14 } }, battleSt.score || 0)),
+                h('span', { style: { color: palette.textMute } }, 'Acc: ', h('strong', { style: { color: liveAcc >= 95 ? palette.success : palette.text } }, liveAcc + '%')),
+                h('span', { style: { color: palette.textMute } }, 'Lit: ', h('strong', { style: { color: palette.text } }, battleSt.cleared || 0)),
+                h('span', { style: { color: palette.textMute } }, '★ Golden: ', h('strong', { style: { color: '#f59e0b' } }, battleSt.goldenCount || 0)),
+                h('span', {
+                  'aria-label': 'Calm breezes remaining: ' + (battleSt.breezesLeft || 0) + ' of ' + (battleSt.maxBreezes || 5),
+                  style: {
+                    padding: '3px 8px', borderRadius: 999,
+                    background: palette.surface, border: '1px solid ' + palette.border,
+                    color: palette.accent, fontWeight: 800, letterSpacing: '0.08em'
+                  }
+                }, breezes.join(''))
+              )
+            ),
+            h('div', {
+              style: {
+                position: 'relative', borderRadius: 16, overflow: 'hidden',
+                border: '2px solid ' + (isHc ? '#ffffff' : palette.border),
+                background: rt.skyTop,
+                boxShadow: isHc ? 'none' : '0 14px 34px rgba(2, 6, 23, 0.36)',
+                cursor: 'text'
+              },
+              onMouseDown: function() { if (battleCaptureRef.current) battleCaptureRef.current.focus(); }
+            },
+              h('svg', {
+                viewBox: '0 0 760 400', width: '100%', role: 'img',
+                'aria-label': 'Twilight valley sky lanterns scene. ' + lockedLabel,
+                style: { display: 'block', width: '100%', height: 'auto', maxHeight: 420 }
+              },
+                h('defs', null,
+                  h('linearGradient', { id: 'tp-sky-grad', x1: '0', y1: '0', x2: '0', y2: '1' },
+                    h('stop', { offset: '0%', stopColor: rt.skyTop }),
+                    h('stop', { offset: '42%', stopColor: rt.skyMid }),
+                    h('stop', { offset: '78%', stopColor: rt.skyHorizon }),
+                    h('stop', { offset: '100%', stopColor: isHc ? '#000000' : '#2a1d42' })
+                  ),
+                  h('radialGradient', { id: 'tp-sky-dusk', cx: '50%', cy: '86%', r: '58%' },
+                    h('stop', { offset: '0%', stopColor: isHc ? '#000000' : '#fb923c', stopOpacity: isHc ? '0' : '0.32' }),
+                    h('stop', { offset: '55%', stopColor: isHc ? '#000000' : '#f472b6', stopOpacity: isHc ? '0' : '0.12' }),
+                    h('stop', { offset: '100%', stopColor: rt.skyTop, stopOpacity: '0' })
+                  ),
+                  h('radialGradient', { id: 'tp-lantern-glow', cx: '50%', cy: '44%', r: '56%' },
+                    h('stop', { offset: '0%', stopColor: isHc ? '#ffff00' : '#fef9c3' }),
+                    h('stop', { offset: '48%', stopColor: isHc ? '#ffff00' : '#fbbf24' }),
+                    h('stop', { offset: '86%', stopColor: isHc ? '#ffffff' : '#ea580c' }),
+                    h('stop', { offset: '100%', stopColor: isHc ? '#ffffff' : '#9a3412' })
+                  ),
+                  h('radialGradient', { id: 'tp-lantern-aura', cx: '50%', cy: '50%', r: '50%' },
+                    h('stop', { offset: '0%', stopColor: isHc ? '#ffff00' : '#fde047', stopOpacity: isHc ? '0.12' : '0.38' }),
+                    h('stop', { offset: '100%', stopColor: isHc ? '#000000' : '#f59e0b', stopOpacity: '0' })
+                  )
+                ),
+                h('rect', { x: 0, y: 0, width: 760, height: 400, fill: 'url(#tp-sky-grad)' }),
+                h('rect', { x: 0, y: 0, width: 760, height: 400, fill: 'url(#tp-sky-dusk)' }),
+                // Alto's-Odyssey-style twilight vista: twinkling stars, crescent moon, 2.5D mountains, lake shimmer & fireflies
+                h('g', { 'aria-hidden': 'true' },
+                  [
+                    [44, 28, 1.3], [98, 52, 1.1], [166, 22, 1.6], [234, 44, 1.2], [312, 18, 1.5],
+                    [398, 36, 1.2], [472, 24, 1.6], [546, 50, 1.1], [608, 22, 1.4], [716, 38, 1.3],
+                    [132, 96, 1.0], [362, 74, 1.2], [588, 92, 1.1]
+                  ].map(function(stPt, idx) {
+                    var tw = calmMotion ? 0.8 : Math.max(0.35, Math.min(0.95, 0.72 + Math.sin((Number(battleSt.cloudPhase) || 0) * Math.PI * 16 + idx) * 0.22));
+                    return h('circle', { key: 'skystar-' + idx, cx: stPt[0], cy: stPt[1], r: stPt[2], fill: rt.star, opacity: isHc ? 0.9 : tw });
+                  }),
+                  // Soft glowing crescent moon
+                  !isHc ? h('circle', { cx: 652, cy: 62, r: 42, fill: 'url(#tp-lantern-aura)', opacity: 0.65 }) : null,
+                  h('circle', { cx: 652, cy: 62, r: 24, fill: isHc ? '#000000' : '#fef3c7', stroke: isHc ? '#ffff00' : '#fde68a', strokeWidth: 2, opacity: 0.94 }),
+                  h('circle', { cx: 662, cy: 56, r: 20, fill: rt.skyTop }),
+                  // Drifting twilight clouds (static in calmMotion)
+                  h('ellipse', { cx: (146 + cloudShift) % 760, cy: 86, rx: 64, ry: 14, fill: rt.star, opacity: isHc ? 0.16 : 0.14 }),
+                  h('ellipse', { cx: (488 + cloudShift) % 760, cy: 116, rx: 78, ry: 16, fill: rt.star, opacity: isHc ? 0.16 : 0.11 }),
+                  // Layer 1: Far misty mountain peaks
+                  h('polygon', {
+                    points: '0,334 86,274 178,314 282,252 388,308 498,262 612,306 704,268 760,298 760,400 0,400',
+                    fill: rt.ridgeFill, opacity: isHc ? 0.45 : 0.52
+                  }),
+                  // Layer 2: Mid alpine silhouette ridge
+                  h('polygon', {
+                    points: '0,352 112,306 218,338 336,296 446,336 568,298 672,334 760,312 760,400 0,400',
+                    fill: rt.ridgeFill, opacity: isHc ? 0.72 : 0.78
+                  }),
+                  // Layer 3: Foreground valley hills framing lake basin
+                  h('path', { d: 'M 0 364 Q 140 326 286 364 L 286 400 L 0 400 Z', fill: rt.skyTop, opacity: 0.94 }),
+                  h('path', { d: 'M 474 364 Q 620 328 760 360 L 760 400 L 474 400 Z', fill: rt.skyTop, opacity: 0.94 }),
+                  // Serene valley lake band + gentle reflection shimmer
+                  h('rect', { x: 0, y: 364, width: 760, height: 36, fill: isHc ? '#000000' : rt.skyMid, opacity: isHc ? 0.9 : 0.88 }),
+                  h('line', { x1: 0, y1: 364, x2: 760, y2: 364, stroke: isHc ? '#ffffff' : '#fde68a', strokeWidth: 1, opacity: 0.35 }),
+                  [
+                    [292, 372, 176], [326, 380, 114], [352, 388, 66], [620, 374, 62], [634, 383, 36]
+                  ].map(function(sh, si) {
+                    return h('line', {
+                      key: 'lake-' + si,
+                      x1: sh[0], y1: sh[1], x2: sh[0] + sh[2], y2: sh[1],
+                      stroke: isHc ? '#ffff00' : '#fef08a', strokeWidth: si === 0 ? 1.8 : 1.2,
+                      strokeLinecap: 'round', opacity: isHc ? 0.65 : 0.32
+                    });
+                  }),
+                  // Gentle golden firefly motes near the valley hills (static in calmMotion)
+                  [
+                    [68, 332], [186, 344], [254, 326], [516, 338], [612, 322], [708, 342]
+                  ].map(function(ff, fi) {
+                    var fy = calmMotion ? ff[1] : Math.round(ff[1] + Math.sin((Number(battleSt.cloudPhase) || 0) * Math.PI * 14 + fi * 1.7) * 5);
+                    return h('circle', { key: 'ff-' + fi, cx: ff[0], cy: fy, r: 2.1, fill: isHc ? '#ffff00' : '#fde047', opacity: isHc ? 0.9 : 0.72 });
+                  })
+                ),
+                // Gentle sparkle trails on released lanterns
+                sparkles.map(function(sp) {
+                  var age = Math.min(1, Math.max(0, (nowMs - (Number(sp.at) || nowMs)) / 1100));
+                  var sy = calmMotion ? sp.y : Math.round(sp.y - age * 28);
+                  return h('g', { key: sp.id, 'aria-hidden': 'true' },
+                    h('circle', { cx: sp.x, cy: sy + 14, r: sp.golden ? 24 : 17, fill: 'none', stroke: sp.golden ? '#fde047' : rt.typed, strokeWidth: 2, opacity: Math.max(0.2, 1 - age) }),
+                    h('text', {
+                      x: sp.x, y: sy, textAnchor: 'middle',
+                      fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', fontSize: 15, fontWeight: 900,
+                      fill: sp.golden ? '#fde047' : rt.typed, stroke: '#000000', strokeWidth: 3, paintOrder: 'stroke',
+                      opacity: calmMotion ? 0.95 : Math.max(0.2, 1 - age * 0.8)
+                    }, sp.text)
+                  );
+                }),
+                // Floating glowing paper sky lanterns with warm radial aura, delicate ribs & tassels
+                lanterns.map(function(lantern) {
+                  var lx = typingPracticeSkyColX(lantern.col);
+                  var ly = Math.round(58 + lantern.y * 270);
+                  var isLocked = lantern.id === battleSt.targetLockId;
+                  var word = String(lantern.word || '');
+                  var typedLen = isLocked ? typingPracticeGraphemes(battleSt.typed || '').length : 0;
+                  var prefix = word.slice(0, typedLen);
+                  var nextCh = word.slice(typedLen, typedLen + 1);
+                  var rest = word.slice(typedLen + 1);
+                  var plateW = Math.max(82, Math.round(word.length * 13.5 + 28));
+                  var halfW = Math.round(plateW / 2);
+                  return h('g', { key: 'lan-' + lantern.id, transform: 'translate(' + lx + ',' + ly + ')' },
+                    // Warm radial outer aura halo
+                    h('circle', { cx: 0, cy: -36, r: isLocked ? 44 : 34, fill: 'url(#tp-lantern-aura)', 'aria-hidden': 'true' }),
+                    // Soft golden dashed halo when locked
+                    isLocked ? h('ellipse', {
+                      cx: 0, cy: -36, rx: 32, ry: 37,
+                      fill: 'none', stroke: rt.nextChar, strokeWidth: 2.4, strokeDasharray: '6 4', opacity: 0.92
+                    }) : null,
+                    // Sculpted tapered paper sky lantern body + warm inner flame + curved ribs + 3 delicate tassels
+                    h('path', {
+                      d: 'M -15 -56 Q 0 -64 15 -56 Q 24 -38 14 -14 L -14 -14 Q -24 -38 -15 -56 Z',
+                      fill: isHc ? '#000000' : 'url(#tp-lantern-glow)',
+                      stroke: isLocked ? rt.nextChar : (isHc ? '#ffffff' : '#fde68a'),
+                      strokeWidth: isLocked ? 2.6 : 1.5
+                    }),
+                    h('ellipse', { cx: 0, cy: -36, rx: 9, ry: 22, fill: 'none', stroke: isHc ? '#ffffff' : '#fef3c7', strokeWidth: 1, opacity: 0.55 }),
+                    h('line', { x1: 0, y1: -58, x2: 0, y2: -14, stroke: isHc ? '#ffffff' : '#fef3c7', strokeWidth: 0.9, opacity: 0.45 }),
+                    !isHc ? h('ellipse', { cx: 0, cy: -22, rx: 5, ry: 7, fill: '#fffbeb', opacity: 0.72 }) : null,
+                    h('rect', { x: -11, y: -15, width: 22, height: 5, rx: 2, fill: isHc ? '#ffff00' : '#78350f', stroke: isHc ? '#ffffff' : '#fbbf24', strokeWidth: 0.8 }),
+                    h('line', { x1: -4, y1: -10, x2: -6, y2: -2, stroke: isHc ? '#ffff00' : '#fbbf24', strokeWidth: 1.2, opacity: 0.8 }),
+                    h('line', { x1: 0, y1: -10, x2: 0, y2: -1, stroke: isHc ? '#ffff00' : '#fde047', strokeWidth: 1.6 }),
+                    h('line', { x1: 4, y1: -10, x2: 6, y2: -2, stroke: isHc ? '#ffff00' : '#fbbf24', strokeWidth: 1.2, opacity: 0.8 }),
+                    // High-contrast >= 13:1 word nameplate
+                    h('rect', {
+                      x: -halfW, y: 0, width: plateW, height: 34, rx: 9,
+                      fill: rt.plateBg, stroke: isLocked ? rt.nextChar : rt.plateIdle, strokeWidth: isLocked ? 2.6 : 1.6
+                    }),
+                    h('text', {
+                      x: 0, y: 22, textAnchor: 'middle',
+                      fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', fontSize: 18, fontWeight: 800, letterSpacing: '0.05em'
+                    },
+                      prefix ? h('tspan', { fill: rt.typed }, prefix) : null,
+                      nextCh ? h('tspan', { fill: rt.nextChar, textDecoration: 'underline' }, nextCh) : null,
+                      rest ? h('tspan', { fill: rt.restChar }, rest) : null
+                    )
+                  );
+                })
+              ),
+              h('textarea', {
+                id: 'tp-battle-capture',
+                ref: battleCaptureRef,
+                defaultValue: '',
+                rows: 1, inputMode: 'text', autoComplete: 'off', autoCapitalize: 'none', autoCorrect: 'off', spellCheck: false,
+                'aria-label': (battleSt.paused ? 'Sky Lanterns paused. ' : 'Sky Lanterns typing target. ') + lockedLabel,
+                'aria-describedby': 'tp-sky-play-help' + (battleSt.paused ? ' tp-battle-pause-status' : ''),
+                'aria-keyshortcuts': 'Escape F2',
+                'aria-disabled': battleSt.paused ? 'true' : 'false',
+                onKeyDown: onBattleKeyDown, onBeforeInput: onBattleBeforeInput, onInput: onBattleAssistiveInput,
+                onPaste: onBattlePaste, onCompositionStart: onBattleCompositionStart, onCompositionEnd: onBattleCompositionEnd,
+                onFocus: function(e) { e.currentTarget.style.outlineColor = palette.accent; },
+                onBlur: function(e) { e.currentTarget.style.outlineColor = 'transparent'; },
+                style: { position: 'absolute', inset: 0, width: '100%', height: '100%', boxSizing: 'border-box', resize: 'none', border: 0, padding: 0, margin: 0, background: 'transparent', color: 'transparent', caretColor: 'transparent', opacity: 0.02, cursor: 'text', zIndex: 2, outline: '3px solid transparent', outlineOffset: '-3px' }
+              })
+            ),
+            battleSt.feedback && battleSt.feedback.message ? h('div', {
+              id: 'tp-battle-mistake-feedback', role: 'note',
+              style: { marginTop: 10, padding: '8px 12px', borderRadius: 8, background: palette.surface, border: '1.5px solid ' + palette.accent, color: palette.text, fontSize: 12, fontWeight: 700, textAlign: 'center' }
+            }, battleSt.feedback.message) : null,
+            battleSt.paused ? h('div', {
+              id: 'tp-battle-pause-status', role: 'note',
+              style: { marginTop: 10, padding: 10, borderRadius: 8, background: palette.surface, border: '1.5px solid ' + palette.accent, textAlign: 'center', color: palette.text, fontSize: 13, fontWeight: 700 }
+            }, '⏸ Sky Lanterns paused — lanterns and timer are frozen. Press Resume or Esc to continue.') : null,
+            h('div', { id: 'tp-sky-play-help', style: { marginTop: 10, fontSize: 12, color: palette.textMute, textAlign: 'center', lineHeight: 1.5 } },
+              'Type the first letter of any lantern to light and release it gently. >= 95% accuracy earns Golden Lanterns. Backspace unlocks · F2 hears words · Esc pauses · ' + diff.label)
+          );
+        }
+
+        function renderTurboRelayPlay() {
+          var nowMs = Date.now();
+          var passage = String(battleSt.passage || '');
+          var typedCount = Math.max(0, Math.min(passage.length, Number(battleSt.typedCount) || 0));
+          var playerPct = Math.min(100, Math.round((typedCount / Math.max(1, passage.length)) * 100));
+          var steadyPct = Math.min(100, Number(battleSt.steadyBotPct) || 0);
+          var goalPct = Math.min(100, Number(battleSt.goalBotPct) || 0);
+          var totalHits = Number(battleSt.totalHits) || 0;
+          var totalErrs = Number(battleSt.errors) || 0;
+          var liveAcc = totalHits + totalErrs > 0 ? Math.round((totalHits / (totalHits + totalErrs)) * 100) : 100;
+          var elapsedMin = Math.max(1 / 60, (nowMs - (Number(battleSt.startedAt) || nowMs)) / 60000);
+          var liveWpm = totalHits > 0 ? Math.round((totalHits / 5) / elapsedMin) : 0;
+          var placeLabel = battleSt.place === 1 ? '1st' : battleSt.place === 2 ? '2nd' : '3rd';
+          var calmMotion = !!(effectiveAccommodations.reducedMotion || effectiveAccommodations.calmCelebration ||
+            (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches));
+          var isHc = !!(effectiveAccommodations.highContrast || (ctx && ctx.isContrast));
+          var rt = typingPracticeRailThemeColors(state.theme || 'default', isHc);
+          var startX = 148;
+          var finishX = 712;
+          var spanX = finishX - startX;
+          var podX = function(pct) { return Math.round(startX + (Math.max(0, Math.min(100, pct)) / 100) * spanX); };
+          var playerX = podX(playerPct);
+          var steadyX = podX(steadyPct);
+          var goalX = podX(goalPct);
+          var slipLen = calmMotion ? 14 : Math.min(60, Math.max(12, Math.round(liveWpm * 1.05)));
+          // Sliding sentence ribbon window around current cursor for crisp readability
+          var winStart = Math.max(0, typedCount - 20);
+          var winEnd = Math.min(passage.length, winStart + 58);
+          var ribbonTyped = passage.slice(winStart, typedCount);
+          var nextCharRaw = passage.slice(typedCount, typedCount + 1);
+          var nextCharDisplay = nextCharRaw === ' ' ? '␣' : nextCharRaw;
+          var ribbonRest = passage.slice(typedCount + 1, winEnd);
+          return h('div', {
+            className: 'tp-battle-stage tp-turbo-relay-stage',
+            'data-tp-turbo-relay': 'true',
+            role: 'region',
+            'aria-label': 'Turbo Relay sentence speedway play area',
+            'aria-describedby': 'tp-relay-play-help',
+            style: { padding: 18, maxWidth: 820, margin: '0 auto', color: palette.text, fontFamily: fontFamily, background: palette.bg, minHeight: '60vh', position: 'relative' }
+          },
+            h('div', { className: 'tp-battle-hud', style: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10, flexWrap: 'wrap' } },
+              h('button', {
+                ref: battlePauseButtonRef,
+                type: 'button',
+                'aria-keyshortcuts': 'Escape',
+                'aria-label': battleSt.paused ? 'Resume Turbo Relay' : 'Pause Turbo Relay',
+                onClick: function() {
+                  if (battleSt.paused && battleCaptureRef.current) battleCaptureRef.current.focus();
+                  setBattlePaused(!battleSt.paused);
+                },
+                style: Object.assign({}, secondaryBtnStyle(palette), { fontSize: 12, padding: '8px 12px', minWidth: 44, minHeight: 44 })
+              }, battleSt.paused ? '▶ Resume' : '⏸ Pause'),
+              h('button', {
+                type: 'button',
+                'aria-haspopup': 'dialog',
+                onClick: requestBattleExit,
+                style: Object.assign({}, secondaryBtnStyle(palette), { fontSize: 12, padding: '8px 12px', minWidth: 44, minHeight: 44 })
+              }, __alloT('stem.typingpractice.quit', '✕ Quit')),
+              h('span', {
+                style: {
+                  padding: '4px 9px', borderRadius: 999, fontSize: 11, fontWeight: 800,
+                  background: palette.surface, border: '1px solid ' + palette.accent, color: palette.accent
+                }
+              }, 'Place: ' + placeLabel),
+              battleSt.draftBoost ? h('span', {
+                style: {
+                  padding: '4px 9px', borderRadius: 999, fontSize: 11, fontWeight: 800,
+                  background: 'rgba(34,197,94,0.16)', border: '1px solid ' + palette.success, color: palette.success
+                }
+              }, '⚡ TURBO DRAFT') : null,
+              h('div', { style: { marginLeft: 'auto', display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', fontSize: 12, fontVariantNumeric: 'tabular-nums' } },
+                h('span', { style: { color: palette.textMute } }, 'WPM: ', h('strong', { style: { color: palette.accent, fontSize: 14 } }, liveWpm)),
+                h('span', { style: { color: palette.textMute } }, 'Acc: ', h('strong', { style: { color: liveAcc >= 94 ? palette.success : palette.text } }, liveAcc + '%')),
+                h('span', { style: { color: palette.textMute } }, 'Track: ', h('strong', { style: { color: palette.text } }, playerPct + '%'))
+              )
+            ),
+            // Top 3-lane Solar/Maglev Speedway SVG (760x235)
+            h('div', {
+              style: {
+                borderRadius: 14, overflow: 'hidden', marginBottom: 12,
+                border: '2px solid ' + (isHc ? '#ffffff' : palette.border),
+                background: rt.skyTop,
+                boxShadow: isHc ? 'none' : '0 10px 26px rgba(2, 6, 23, 0.36)'
+              }
+            },
+              h('svg', {
+                viewBox: '0 0 760 235', width: '100%', role: 'img',
+                'aria-label': 'Three-lane Solar Speedway track. You are at ' + playerPct + ' percent in ' + placeLabel + ' place.',
+                style: { display: 'block', width: '100%', height: 'auto', maxHeight: 245 }
+              },
+                h('rect', { x: 0, y: 0, width: 760, height: 235, fill: rt.skyTop }),
+                // Dedicated left telemetry column (x=14..122) so pods at 0% (x=148) never overlap labels
+                h('rect', { x: 14, y: 24, width: 108, height: 190, rx: 10, fill: isHc ? '#000000' : '#081021', stroke: rt.grid, strokeWidth: 1 }),
+                h('line', { x1: 126, y1: 24, x2: 126, y2: 214, stroke: rt.grid, strokeWidth: 1.5, opacity: 0.7 }),
+                // Distance markers (0%, 25%, 50%, 75%)
+                [0, 25, 50, 75].map(function(mark) {
+                  var mx = podX(mark);
+                  return h('g', { key: 'mk-' + mark, 'aria-hidden': 'true' },
+                    h('line', { x1: mx, y1: 24, x2: mx, y2: 214, stroke: rt.grid, strokeWidth: mark === 0 ? 1.5 : 1, strokeDasharray: mark === 0 ? undefined : '4 4' }),
+                    h('text', { x: mx, y: 16, textAnchor: 'middle', fill: rt.star, fontSize: 10, fontFamily: 'ui-monospace, Menlo, monospace', opacity: 0.78 }, mark === 0 ? 'START' : (mark + '%'))
+                  );
+                }),
+                // Checkered finish gate
+                h('g', { 'aria-hidden': 'true' },
+                  [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(function(ci) {
+                    return h('rect', {
+                      key: 'chk-' + ci,
+                      x: finishX + (ci % 2 === 0 ? 0 : 7), y: 24 + ci * 16,
+                      width: 7, height: 16,
+                      fill: ci % 2 === 0 ? '#ffffff' : (isHc ? '#ffff00' : rt.rail)
+                    });
+                  }),
+                  h('text', { x: finishX + 7, y: 16, textAnchor: 'middle', fill: rt.nextChar, fontSize: 10, fontWeight: 800, fontFamily: 'ui-monospace, Menlo, monospace' }, 'FINISH')
+                ),
+                // 3 Parallel Solar/Maglev Speedway Lanes with multi-part vector pods
+                [
+                  { y: 58, title: 'STEADY', wpmText: (battleSt.steadyBotWpm || 18) + ' WPM', x: steadyX, isPlayer: false, hull: isHc ? '#ffffff' : '#94a3b8', wing: isHc ? '#ffffff' : '#475569', core: isHc ? '#ffff00' : '#38bdf8' },
+                  { y: 120, title: 'YOU', wpmText: liveWpm + ' WPM', x: playerX, isPlayer: true, hull: rt.shipHull, wing: rt.shipWing, core: battleSt.draftBoost ? rt.typed : rt.thruster },
+                  { y: 182, title: 'GOAL', wpmText: (battleSt.goalBotWpm || 24) + ' WPM', x: goalX, isPlayer: false, hull: isHc ? '#ffff00' : '#a78bfa', wing: isHc ? '#ffffff' : '#6d28d9', core: isHc ? '#00ff99' : '#e879f9' }
+                ].map(function(lane, idx) {
+                  return h('g', { key: 'rlane-' + idx },
+                    // Left column label block (x=14..122, zero overlap with racers)
+                    h('text', {
+                      x: 24, y: lane.y - 3, fill: lane.isPlayer ? rt.nextChar : rt.star,
+                      fontSize: 11, fontWeight: 900, fontFamily: 'ui-monospace, Menlo, monospace'
+                    }, lane.title),
+                    h('text', {
+                      x: 24, y: lane.y + 12, fill: lane.isPlayer ? rt.typed : rt.star,
+                      fontSize: 10, fontWeight: 700, fontFamily: 'ui-monospace, Menlo, monospace', opacity: lane.isPlayer ? 1 : 0.78
+                    }, lane.wpmText),
+                    // Track lane strip (x=130..742)
+                    h('rect', {
+                      x: 130, y: lane.y - 22, width: 612, height: 44, rx: 10,
+                      fill: lane.isPlayer ? (isHc ? '#000000' : '#0f223d') : (isHc ? '#000000' : '#0b1426'),
+                      stroke: lane.isPlayer ? rt.plateLocked : rt.grid,
+                      strokeWidth: lane.isPlayer ? 2 : 1
+                    }),
+                    // Glowing maglev center guide rail
+                    !isHc && lane.isPlayer ? h('line', { x1: startX, y1: lane.y, x2: finishX, y2: lane.y, stroke: rt.railGlow, strokeWidth: 5, opacity: 0.18 }) : null,
+                    h('line', { x1: startX, y1: lane.y, x2: finishX, y2: lane.y, stroke: lane.isPlayer ? rt.rail : rt.grid, strokeWidth: lane.isPlayer ? 2 : 1, opacity: 0.55 }),
+                    // Slipstream ribbons + Turbo Draft aura behind Player Solar Pod
+                    lane.isPlayer ? h('g', { 'aria-hidden': 'true' },
+                      h('line', { x1: Math.max(134, lane.x - 22 - slipLen), y1: lane.y - 6, x2: lane.x - 20, y2: lane.y - 6, stroke: battleSt.draftBoost ? rt.typed : rt.rail, strokeWidth: 2.6, strokeLinecap: 'round', opacity: 0.85 }),
+                      h('line', { x1: Math.max(134, lane.x - 16 - Math.round(slipLen * 0.72)), y1: lane.y + 6, x2: lane.x - 20, y2: lane.y + 6, stroke: battleSt.draftBoost ? rt.typed : rt.rail, strokeWidth: 2, strokeLinecap: 'round', opacity: 0.65 }),
+                      battleSt.draftBoost ? h('ellipse', { cx: lane.x, cy: lane.y, rx: 30, ry: 16, fill: 'none', stroke: rt.typed, strokeWidth: 2.2, opacity: 0.92 }) : null
+                    ) : null,
+                    // Sleek Multi-Part Vector Solar/Maglev Pod
+                    h('g', { transform: 'translate(' + lane.x + ',' + lane.y + ')', 'aria-hidden': 'true' },
+                      // Glowing rear ion thruster core
+                      h('polygon', { points: '-21,-4 -15,-2 -15,2 -21,4 -25,0', fill: lane.core, opacity: 0.92 }),
+                      // Rear stabilizer fins
+                      h('polygon', { points: '-17,-13 -6,-8 -12,-3 -19,-7', fill: lane.wing, stroke: '#ffffff', strokeWidth: 0.9 }),
+                      h('polygon', { points: '-17,13 -6,8 -12,3 -19,7', fill: lane.wing, stroke: '#ffffff', strokeWidth: 0.9 }),
+                      // Aerodynamic fuselage body
+                      h('polygon', {
+                        points: '-18,-8 8,-9 24,0 8,9 -18,8 -14,0',
+                        fill: lane.hull, stroke: '#ffffff', strokeWidth: lane.isPlayer ? 1.8 : 1.2
+                      }),
+                      // Glass cockpit canopy + white specular highlight
+                      h('polygon', { points: '-3,-4 12,0 -3,4 -6,0', fill: isHc ? '#000000' : '#0f172a' }),
+                      h('line', { x1: 0, y1: -1.8, x2: 8, y2: -0.4, stroke: '#ffffff', strokeWidth: 1.3, strokeLinecap: 'round', opacity: 0.85 })
+                    )
+                  );
+                })
+              )
+            ),
+            // High-Contrast Sentence Typing Ribbon directly beneath track SVG
+            h('div', {
+              style: {
+                position: 'relative',
+                padding: '18px 20px',
+                borderRadius: 14,
+                background: rt.plateBg,
+                border: '2px solid ' + (battleSt.draftBoost ? rt.typed : rt.plateLocked),
+                fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+                fontSize: 22,
+                fontWeight: 800,
+                lineHeight: 1.5,
+                letterSpacing: '0.03em',
+                whiteSpace: 'pre-wrap',
+                overflowWrap: 'anywhere',
+                cursor: 'text'
+              },
+              onMouseDown: function() { if (battleCaptureRef.current) battleCaptureRef.current.focus(); }
+            },
+              h('div', { 'aria-hidden': 'true' },
+                winStart > 0 ? h('span', { style: { color: '#94a3b8' } }, '…') : null,
+                h('span', { style: { color: rt.typed } }, ribbonTyped),
+                nextCharDisplay ? h('span', {
+                  style: {
+                    color: rt.nextChar,
+                    textDecoration: 'underline',
+                    background: isHc ? '#000000' : 'rgba(253,224,71,0.18)',
+                    borderRadius: 4,
+                    padding: '0 2px'
+                  }
+                }, nextCharDisplay) : null,
+                h('span', { style: { color: rt.restChar } }, ribbonRest),
+                winEnd < passage.length ? h('span', { style: { color: '#94a3b8' } }, '…') : null
+              ),
+              h('textarea', {
+                id: 'tp-battle-capture',
+                ref: battleCaptureRef,
+                defaultValue: '',
+                rows: 1, inputMode: 'text', autoComplete: 'off', autoCapitalize: 'none', autoCorrect: 'off', spellCheck: false,
+                'aria-label': (battleSt.paused ? 'Turbo Relay paused. ' : 'Turbo Relay sentence ribbon. ') + 'Next text: ' + passage.slice(typedCount, typedCount + 28),
+                'aria-describedby': 'tp-relay-play-help' + (battleSt.paused ? ' tp-battle-pause-status' : ''),
+                'aria-keyshortcuts': 'Escape F2',
+                'aria-disabled': battleSt.paused ? 'true' : 'false',
+                onKeyDown: onBattleKeyDown, onBeforeInput: onBattleBeforeInput, onInput: onBattleAssistiveInput,
+                onPaste: onBattlePaste, onCompositionStart: onBattleCompositionStart, onCompositionEnd: onBattleCompositionEnd,
+                onFocus: function(e) { e.currentTarget.style.outlineColor = palette.accent; },
+                onBlur: function(e) { e.currentTarget.style.outlineColor = 'transparent'; },
+                style: { position: 'absolute', inset: 0, width: '100%', height: '100%', boxSizing: 'border-box', resize: 'none', border: 0, padding: 0, margin: 0, background: 'transparent', color: 'transparent', caretColor: 'transparent', opacity: 0.02, cursor: 'text', zIndex: 2, outline: '3px solid transparent', outlineOffset: '-3px' }
+              })
+            ),
+            battleSt.feedback && battleSt.feedback.message ? h('div', {
+              id: 'tp-battle-mistake-feedback', role: 'note',
+              style: { marginTop: 10, padding: '8px 12px', borderRadius: 8, background: palette.surface, border: '1.5px solid ' + palette.accent, color: palette.text, fontSize: 12, fontWeight: 700, textAlign: 'center' }
+            }, battleSt.feedback.message) : null,
+            battleSt.paused ? h('div', {
+              id: 'tp-battle-pause-status', role: 'note',
+              style: { marginTop: 10, padding: 10, borderRadius: 8, background: palette.surface, border: '1.5px solid ' + palette.accent, textAlign: 'center', color: palette.text, fontSize: 13, fontWeight: 700 }
+            }, '⏸ Turbo Relay paused — pacer pods and clock are frozen. Press Resume or Esc to continue.') : null,
+            h('div', { id: 'tp-relay-play-help', style: { marginTop: 10, fontSize: 12, color: palette.textMute, textAlign: 'center', lineHeight: 1.5 } },
+              'Type the glowing sentence smoothly (including spaces ␣). Streak accuracy >= 94% activates Turbo Draft! F2 hears next words · Esc pauses.')
+          );
+        }
+
         function renderBattlePlay() {
+          if (state.battle.mode === 'rail-runner' || battleSt.isRailRunner) {
+            return renderRailRunnerPlay();
+          }
+          if (state.battle.mode === 'sky-drift' || battleSt.isSkyDrift) {
+            return renderSkyDriftPlay();
+          }
+          if (state.battle.mode === 'turbo-relay' || battleSt.isTurboRelay) {
+            return renderTurboRelayPlay();
+          }
           var topWord = battleSt.stack[0] || '';
           var stack = battleSt.stack;
           var risePct = Math.min(100, (stack.length / BATTLE_STACK_LIMIT) * 100);
@@ -19315,21 +24916,41 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
         function renderBattleSummary() {
           var r = state.battle.lastResult || { cleared: 0, errors: 0, bestCombo: 0, durationSec: 0, difficulty: 'mercy', mode: 'solo', outcome: 'solo' };
+          var isRail = r.mode === 'rail-runner';
+          var isSky = r.mode === 'sky-drift';
+          var isRelay = r.mode === 'turbo-relay';
           var pb = state.battle.personalBest || { cleared: 0, longestStreak: 0, durationSec: 0 };
-          var newPbCleared = r.measurementComparable !== false && r.cleared > 0 && r.cleared >= pb.cleared;
-          var newPbStreak = r.measurementComparable !== false && r.bestCombo > 0 && r.bestCombo >= pb.longestStreak;
-          var diff = BATTLE_DIFFICULTY[r.difficulty || 'mercy'];
+          var pbRail = state.battle.personalBestRail || { score: 0, cleared: 0, bestWpm: 0, bestAccuracy: 0 };
+          var pbSky = state.battle.personalBestSky || { score: 0, cleared: 0, golden: 0, bestAccuracy: 0 };
+          var pbRelay = state.battle.personalBestRelay || { bestWpm: 0, bestAccuracy: 0, bestTimeSec: 0, runs: 0 };
+          var newPbCleared = r.measurementComparable !== false && r.cleared > 0 && r.cleared >= (isRail ? (pbRail.cleared || 0) : isSky ? (pbSky.cleared || 0) : pb.cleared);
+          var newPbStreak = !isRail && !isSky && !isRelay && r.measurementComparable !== false && r.bestCombo > 0 && r.bestCombo >= pb.longestStreak;
+          var newPbScore = (isRail || isSky) && r.measurementComparable !== false && (r.score || 0) > 0 && (r.score || 0) >= (isRail ? (pbRail.score || 0) : (pbSky.score || 0));
+          var newPbRelayWpm = isRelay && r.measurementComparable !== false && (r.wpm || 0) > 0 && (r.wpm || 0) >= (pbRelay.bestWpm || 0);
+          var diff = BATTLE_DIFFICULTY[r.difficulty || 'mercy'] || BATTLE_DIFFICULTY.mercy;
           var isVsBot = r.mode === 'vs-bot';
           var bot = isVsBot ? BATTLE_BOTS[r.botSpeed || 'medium'] : null;
           var summaryThemeName = state.theme || 'default';
           var summaryBattleColors = typingPracticeBattleSemanticColors(palette, summaryThemeName);
-          // Outcome theming for vs-bot. Mascot state mapped to outcome
-          // (win → celebrate; loss → droop; tie/solo → idle).
-          // Solo summaries use the active verified accent, including high
-          // contrast and user-selected accent overrides.
+          // Outcome theming for rail-runner / sky-drift / turbo-relay / vs-bot / solo.
           var outcomeIcon, outcomeTitle, outcomeAccent, outcomeMascotState;
           var _outTm = state.theme || 'default';
-          if (isVsBot) {
+          if (isRail) {
+            outcomeIcon = '🚀';
+            outcomeTitle = 'Flight complete';
+            outcomeAccent = palette.accent;
+            outcomeMascotState = r.cleared > 0 ? 'win' : 'idle';
+          } else if (isSky) {
+            outcomeIcon = '🎈';
+            outcomeTitle = 'Lanterns released';
+            outcomeAccent = palette.accent;
+            outcomeMascotState = r.cleared > 0 ? 'win' : 'idle';
+          } else if (isRelay) {
+            outcomeIcon = '⚡';
+            outcomeTitle = 'Sprint complete · ' + (r.place === 1 ? '1st place' : r.place === 2 ? '2nd place' : '3rd place');
+            outcomeAccent = r.place === 1 ? summaryBattleColors.easy : palette.accent;
+            outcomeMascotState = r.place === 1 ? 'win' : 'idle';
+          } else if (isVsBot) {
             if (r.outcome === 'win') {
               outcomeIcon = '🏆'; outcomeAccent = summaryBattleColors.easy; outcomeMascotState = 'win';
               outcomeTitle = (_outTm === 'oceanic')   ? 'You surfaced first'
@@ -19416,9 +25037,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 style: { margin: '0 0 4px', color: outcomeAccent, fontSize: 22, fontWeight: 900, outline: '3px solid transparent', outlineOffset: '4px', borderRadius: 4 }
               }, outcomeTitle),
               h('p', { id: 'tp-battle-summary-result', style: { margin: '0 0 16px', fontSize: 12, color: palette.textMute, fontStyle: 'italic', lineHeight: 1.5 } },
-                isVsBot
-                  ? ('You cleared ' + r.cleared + ' vs the bot\'s ' + (r.botCleared || 0) + ' on ' + diff.label + ' against ' + bot.label + '. Every match resets both stacks.')
-                  : ('You cleared ' + r.cleared + ' word' + (r.cleared === 1 ? '' : 's') + ' on ' + diff.label + '. Every run resets the stack.'))
+                isRail
+                  ? ('You cleared ' + r.cleared + ' word' + (r.cleared === 1 ? '' : 's') + ' at ' + (r.wpm || 0) + ' WPM (' + (r.accuracy || 0) + '% accuracy) on ' + diff.label + '. No streak guilt — every flight starts fresh.')
+                  : isSky
+                    ? ('You lit ' + r.cleared + ' lantern' + (r.cleared === 1 ? '' : 's') + ' (' + (r.goldenCount || 0) + ' golden) at ' + (r.accuracy || 0) + '% accuracy on ' + diff.label + '. Calm, steady progress.')
+                    : isRelay
+                      ? ('Finished ' + (r.place === 1 ? '1st' : r.place === 2 ? '2nd' : '3rd') + ' at ' + (r.wpm || 0) + ' WPM (' + (r.accuracy || 0) + '% accuracy) in ' + r.durationSec + 's against goal-scaled pacer bots.')
+                      : isVsBot
+                        ? ('You cleared ' + r.cleared + ' vs the bot\'s ' + (r.botCleared || 0) + ' on ' + diff.label + ' against ' + bot.label + '. Every match resets both stacks.')
+                        : ('You cleared ' + r.cleared + ' word' + (r.cleared === 1 ? '' : 's') + ' on ' + diff.label + '. Every run resets the stack.'))
             ),
             r.measurementComparable === false ? h('div', {
               role: 'note',
@@ -19428,9 +25055,30 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               (r.measurementNote || 'Assistive multi-character input was used, so this match is excluded from Battle records.'),
               ' Input methods: ' + ((r.inputMethods || []).join(', ') || 'not detected') + '.'
             ) : null,
-            // Stat grid — adds Bot Cleared column when vs-bot
+            // Stat grid — tailored for Rail Runner / Sky Lanterns / Turbo Relay / vs-Bot / Solo
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 10, marginTop: 14, marginBottom: 14 } },
-              [
+              (isRail ? [
+                { label: 'Score', value: r.score || 0, color: palette.accent, isPb: newPbScore },
+                { label: 'WPM', value: r.wpm || 0, color: palette.text, isPb: false },
+                { label: 'Accuracy', value: (r.accuracy != null ? r.accuracy : 100) + '%', color: (r.accuracy || 0) >= 92 ? palette.success : palette.text, isPb: false },
+                { label: 'Words cleared', value: r.cleared, color: palette.success, isPb: newPbCleared },
+                { label: __alloT('stem.typingpractice.best_streak', 'Best streak'), value: r.bestCombo, color: palette.accent, isPb: false },
+                { label: __alloT('stem.typingpractice.duration', 'Duration'), value: r.durationSec + 's', color: palette.textMute, isPb: false }
+              ] : isSky ? [
+                { label: 'Score', value: r.score || 0, color: palette.accent, isPb: newPbScore },
+                { label: 'Lanterns lit', value: r.cleared, color: palette.success, isPb: newPbCleared },
+                { label: 'Golden', value: r.goldenCount || 0, color: '#f59e0b', isPb: false },
+                { label: 'Accuracy', value: (r.accuracy != null ? r.accuracy : 100) + '%', color: (r.accuracy || 0) >= 95 ? palette.success : palette.text, isPb: false },
+                { label: 'WPM', value: r.wpm || 0, color: palette.text, isPb: false },
+                { label: __alloT('stem.typingpractice.duration', 'Duration'), value: r.durationSec + 's', color: palette.textMute, isPb: false }
+              ] : isRelay ? [
+                { label: 'Finish place', value: r.place === 1 ? '1st' : r.place === 2 ? '2nd' : '3rd', color: r.place === 1 ? palette.success : palette.accent, isPb: false },
+                { label: 'Sentence WPM', value: r.wpm || 0, color: palette.accent, isPb: newPbRelayWpm },
+                { label: 'Accuracy', value: (r.accuracy != null ? r.accuracy : 100) + '%', color: (r.accuracy || 0) >= 94 ? palette.success : palette.text, isPb: false },
+                { label: 'Words typed', value: r.cleared, color: palette.text, isPb: false },
+                { label: 'Time', value: r.durationSec + 's', color: palette.text, isPb: false },
+                { label: 'Errors', value: r.errors, color: palette.textMute, isPb: false }
+              ] : [
                 { label: isVsBot ? 'You cleared' : 'Cleared', value: r.cleared, color: palette.success, isPb: newPbCleared }
               ].concat(isVsBot ? [
                 { label: __alloT('stem.typingpractice.bot_cleared', 'Bot cleared'), value: r.botCleared || 0, color: summaryBattleColors.botText, isPb: false }
@@ -19438,7 +25086,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 { label: __alloT('stem.typingpractice.best_streak', 'Best streak'), value: r.bestCombo, color: palette.accent, isPb: newPbStreak },
                 { label: __alloT('stem.typingpractice.duration', 'Duration'), value: r.durationSec + 's', color: palette.text, isPb: false },
                 { label: __alloT('stem.typingpractice.errors', 'Errors'), value: r.errors, color: palette.textMute, isPb: false }
-              ]).map(function(s, i) {
+              ])).map(function(s, i) {
                 // PB cells get a soft success-colored glow + a one-shot
                 // celebration on the value (scale-pop) + the ★ label flips
                 // in. Non-PB cells stay quiet so the PBs visually pop.
@@ -19676,7 +25324,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var rootLang = uiLanguage;
         return h('div', {
           ref: typingRootRef,
-          className: 'tp-root tp-theme-' + (state.theme || 'default') + (state.accommodations && state.accommodations.reducedMotion ? ' tp-reduce-motion' : ''),
+          className: 'tp-root tp-theme-' + (resolvedTheme || 'default') + (state.accommodations && state.accommodations.reducedMotion ? ' tp-reduce-motion' : ''),
           lang: rootLang,
           style: {
             background: rootBackground,
@@ -19691,22 +25339,27 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             fontFamily: fontFamily
           }
         },
-          h('div', {
-            key: 'tp-announcement-' + announceNonce,
-            role: 'status',
-            'aria-live': 'polite',
-            'aria-atomic': 'true',
-            style: {
-              position: 'absolute',
-              insetInlineStart: 0,
-              top: 0,
-              width: '1px',
-              height: '1px',
-              overflow: 'hidden',
-              clipPath: 'inset(50%)',
-              whiteSpace: 'nowrap'
-            }
-          }, announceText),
+          // Two permanently mounted live regions alternate so ChromeVox, NVDA,
+          // and JAWS reliably speak repeat announcements without DOM remount drops.
+          [0, 1].map(function(slotIdx) {
+            return h('div', {
+              key: 'tp-announcement-slot-' + slotIdx,
+              id: 'tp-announcement-slot-' + slotIdx,
+              role: 'status',
+              'aria-live': 'polite',
+              'aria-atomic': 'true',
+              style: {
+                position: 'absolute',
+                insetInlineStart: 0,
+                top: 0,
+                width: '1px',
+                height: '1px',
+                overflow: 'hidden',
+                clipPath: 'inset(50%)',
+                whiteSpace: 'nowrap'
+              }
+            }, announceSlots[slotIdx] || '');
+          }),
           // key={state.view} forces React to remount this wrapper on every
           // navigation so the tp-view-enter CSS animation retriggers.
           // Skip the animation during an active drill (view === 'drill') so
@@ -19717,7 +25370,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ref: viewRegionRef,
             role: 'group',
             tabIndex: -1,
-            'aria-label': typingPracticeViewLabel(state.view),
+            'aria-label': typingPracticeViewLabel(state.view, tpTextAiOn),
             'data-tp-view': state.view,
             className: 'tp-view-shell' + (state.view === 'drill' ? '' : ' tp-view-enter')
           }, viewContent)
@@ -20271,7 +25924,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     return typingPracticeNormalizeLanguageTag(documentLanguage || contextLanguage || 'en', 'en');
   }
 
-  function typingPracticeViewLabel(view) {
+  function typingPracticeViewLabel(view, aiOn) {
     var labels = {
       menu: 'Typing Practice home',
       'drill-intro': 'Drill preparation',
@@ -20281,7 +25934,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       'placement-result': 'Placement check results',
       settings: 'Typing Practice settings',
       progress: 'Progress and goals',
-      'passage-setup': 'AI passage setup',
+      'passage-setup': aiOn ? 'AI passage setup' : 'Curated passages',
       'custom-setup': 'Custom drill setup',
       shortcuts: 'Keyboard shortcuts',
       achievements: 'Achievements',
@@ -20398,10 +26051,30 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   // hand's fingers (one-hand track); { fade: { enabled, keyStats, newKeys,
   // stuck, revealAll } } fades the hints of keys the student knows well
   // (typingPracticeFadeLevel). Never fades on the intro screen.
+  var _tpOnScreenKbCache = { sig: '', el: null };
   function renderOnScreenKeyboard(nextKeyMeta, palette, focusMode, keyboardLayoutId, introKeys, opts) {
+    var kbCacheSig = '';
+    if (!opts || (!opts.onKeyPress && !opts.onResetFade)) {
+      kbCacheSig = [
+        nextKeyMeta ? (nextKeyMeta.k + '|' + (nextKeyMeta.code || '') + '|' + (nextKeyMeta.shift || '') + '|' + (nextKeyMeta.altGr ? 1 : 0) + '|' + (nextKeyMeta.f || '') + '|' + (nextKeyMeta.move || 0)) : 'none',
+        palette ? (palette.bg + '|' + palette.surface + '|' + palette.accent + '|' + palette.text + '|' + palette.border) : '',
+        focusMode ? 1 : 0,
+        keyboardLayoutId || 'qwerty-us',
+        Array.isArray(introKeys) ? introKeys.join(',') : '',
+        opts ? ((opts.largeKeys ? 1 : 0) + '|' + (opts.touchKeys ? 1 : 0) + '|' + (opts.shiftArmed ? 1 : 0) + '|' + (opts.onKeyPressRef ? 1 : 0) + '|' + (opts.hand || '') + '|' + (opts.wrongKey || '') + '|' + (opts.showHandGuide === false ? 0 : 1) + '|' + (opts.fadeEnabled ? 1 : 0) + '|' + (opts.fadeStuck ? 1 : 0) + '|' + (opts.fadeReveal ? 1 : 0) + '|' + (opts.fadeStats && opts.fadeStats.updatedAt || 0)) : ''
+      ].join('::');
+      if (kbCacheSig && _tpOnScreenKbCache.sig === kbCacheSig && _tpOnScreenKbCache.el) {
+        return _tpOnScreenKbCache.el;
+      }
+    }
     var React = window.React;
     var h = React.createElement;
     opts = opts || {};
+    var hasTapHandler = !!(typeof opts.onKeyPress === 'function' || opts.onKeyPressRef);
+    var invokeTap = function(val) {
+      if (opts.onKeyPressRef && typeof opts.onKeyPressRef.current === 'function') opts.onKeyPressRef.current(val);
+      else if (typeof opts.onKeyPress === 'function') opts.onKeyPress(val);
+    };
     var layout = typingPracticeKeyboardLayout(keyboardLayoutId);
     var hand = layout.oneHand || (opts.hand === 'left' || opts.hand === 'right' ? opts.hand : null);
     var fingerFor = function(keyObj) {
@@ -20424,6 +26097,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     var highlightFinger = nextKeyMeta && !nextHidden ? nextKeyMeta.f : null;
     var highlightShift = nextKeyMeta && !nextHidden ? nextKeyMeta.shift : null;
     var highlightAltGr = !!(nextKeyMeta && !nextHidden && nextKeyMeta.altGr);
+    var wrongKeyNorm = (opts.wrongKey && typeof opts.wrongKey === 'string') ? opts.wrongKey.toLowerCase() : null;
     var nextLabel = '';
     if (nextKeyMeta) {
       nextLabel = nextKeyMeta.label || nextKeyMeta.k.toUpperCase();
@@ -20431,21 +26105,30 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       if (nextKeyMeta.shift) nextLabel = __alloTPT('stem.typingpractice.key_with_shift', 'Shift +') + ' ' + nextLabel;
       if (nextKeyMeta.altGr) nextLabel = __alloTPT('stem.typingpractice.key_with_altgr', 'AltGr +') + ' ' + nextLabel;
     }
-    // Shift on both sides of the bottom row, AltGr beside the space bar on
-    // layouts that use it. Highlighted when the next key needs them.
+    // Shift on both sides of the bottom row, plus tappable Backspace (row 0) and Enter (row 2)
+    // when interactive tap mode is available.
     var layoutRows = layout.rows.map(function(row, rowIdx) {
-      if (rowIdx === 3) return [{ k: 'ShiftLeft', label: 'Shift', f: 'LP', wide: 2, modifier: 'left' }].concat(row, [{ k: 'ShiftRight', label: 'Shift', f: 'RP', wide: 2, modifier: 'right' }]);
+      if (rowIdx === 0 && hasTapHandler) return row.concat([{ k: 'Backspace', label: '⌫', f: 'RP', wide: 1.6, action: 'Backspace' }]);
+      if (rowIdx === 2 && hasTapHandler) return row.concat([{ k: 'Enter', label: '↵', f: 'RP', wide: 1.6, action: '\n' }]);
+      if (rowIdx === 3) return [{ k: 'ShiftLeft', label: opts.shiftArmed ? 'Shift •' : 'Shift', f: 'LP', wide: 1.8, modifier: 'left' }].concat(row, [{ k: 'ShiftRight', label: opts.shiftArmed ? 'Shift •' : 'Shift', f: 'RP', wide: 1.8, modifier: 'right' }]);
       if (rowIdx === 4 && layout.hasAltGr) return row.concat([{ k: 'AltRight', label: 'AltGr', f: 'T', wide: 2, modifier: 'altgr' }]);
       return row;
     });
     var homeCodes = hand ? TYPING_PRACTICE_HOME_CODES[hand] : TYPING_PRACTICE_HOME_CODES.both;
+    var keyHeightPx = opts.largeKeys ? '48px' : (opts.touchKeys ? '44px' : '34px');
+    var keyFontPx = opts.largeKeys ? '16px' : (opts.touchKeys ? '14px' : '13px');
+    var maxUnitPx = opts.largeKeys ? 52 : (opts.touchKeys ? 46 : 38);
 
-    return h('div', {
+    var kbResult = h('div', {
       className: 'tp-visual-keyboard',
-      'aria-hidden': 'true',  // keyboard is visual-only; real typing is via real keys
+      role: hasTapHandler ? 'group' : undefined,
+      'aria-label': hasTapHandler ? 'On-screen keyboard' : undefined,
+      'aria-hidden': hasTapHandler ? undefined : 'true',
+      'data-tp-large-keys': opts.largeKeys ? 'true' : undefined,
+      'data-tp-touch-keys': opts.touchKeys ? 'true' : undefined,
       style: {
         marginTop: '18px',
-        padding: '14px',
+        padding: '12px',
         background: palette.surface,
         borderRadius: '12px',
         border: '1px solid ' + palette.border,
@@ -20461,24 +26144,26 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           : nextKeyMeta && nextHidden
           ? ('Next key: ' + nextLabel + ' · ' + __alloTPT('stem.typingpractice.keyboard_find_without_looking', 'find it without looking. If you get stuck, the key will show.'))
           : nextKeyMeta
-          ? ('Next key: ' + nextLabel + ' · use your ' + fingerLabel(nextKeyMeta.f))
+          ? (nextKeyMeta.f === 'T'
+              ? ('Next key: ' + nextLabel + ' · press with ' + fingerLabel(nextKeyMeta.f))
+              : ('Next key: ' + nextLabel + ' · use your ' + fingerLabel(nextKeyMeta.f)))
           : 'Keep going!'),
 
       // Home-row finger guide — the touch-typing fundamental the keyboard's
-      // per-finger colors reference but never spelled out. The resting keys
-      // (8 for two hands, 4 for one hand) colored by finger, with the finger
-      // name below. The two keys with bumps (F and J positions) are marked.
-      h('div', { style: { marginBottom: '12px', textAlign: 'center' } },
+      // per-finger colors reference but never spelled out. Hidden when the
+      // 2-hand silhouette SVG is shown on compact viewports via CSS class
+      // .tp-homerow-legend to preserve above-the-fold fit on Chromebooks.
+      h('div', { className: 'tp-homerow-legend', style: { marginBottom: '10px', textAlign: 'center' } },
         h('div', { style: { fontSize: '12px', color: palette.textMute, marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.5px' } }, 'Home row · ' + layout.label + ' — rest your fingers here'),
-        h('div', { style: { display: 'inline-flex', flexWrap: 'wrap', justifyContent: 'center', gap: '3px', alignItems: 'flex-end' } },
+        h('div', { style: { display: 'inline-flex', flexWrap: 'wrap', justifyContent: 'center', gap: '6px', alignItems: 'flex-end' } },
           homeCodes.map(function(code, i) {
             var homeKey = layout.byCode[code].base;
             var homeFinger = fingerFor({ code: code, f: layout.byCode[code].f });
             var homeAnchor = code === 'KeyF' || code === 'KeyJ';
-            var fl = fingerLabel(homeFinger), shortFl = fl.indexOf(' ') >= 0 ? fl.slice(fl.indexOf(' ') + 1) : fl;
-            var cell = h('div', { key: code, style: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px' } },
+            var shortFl = ({ LP: 'Pinky', LR: 'Ring', LM: 'Middle', LI: 'Index', RI: 'Index', RM: 'Middle', RR: 'Ring', RP: 'Pinky', T: 'Thumb' })[homeFinger] || '';
+            var cell = h('div', { key: code, style: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px', minWidth: '38px' } },
               h('div', { style: { width: '22px', height: '22px', borderRadius: '4px', background: FINGER_COLOR[homeFinger], color: '#0f172a', fontSize: '12px', fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: homeAnchor ? 'inset 0 -2px 0 rgba(15,23,42,0.5)' : 'none' } }, homeKey.toUpperCase()),
-              h('div', { style: { fontSize: '12px', color: palette.textMute } }, shortFl)
+              h('div', { style: { fontSize: '11px', color: palette.textMute } }, shortFl)
             );
             return homeCodes.length === 8 && i === 4 ? [h('div', { key: 'gap', style: { width: '12px' } }), cell] : cell;
           })
@@ -20488,60 +26173,208 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       layoutRows.map(function(row, rowIdx) {
         return h('div', {
           key: 'row-' + rowIdx,
+          className: 'tp-kb-row',
           style: {
             display: 'flex',
             justifyContent: 'center',
             gap: '4px',
-            marginBottom: '4px',
-            marginLeft: rowIdx === 1 ? '8px' : rowIdx === 2 ? '16px' : '0'
+            marginBottom: '4px'
           }
         },
           row.map(function(keyObj) {
             var isModifier = !!keyObj.modifier;
+            var isShiftMod = keyObj.modifier === 'left' || keyObj.modifier === 'right';
+            var isAction = !!keyObj.action;
             var isNext = isModifier
-              ? (!introSet && ((keyObj.modifier === 'altgr' && highlightAltGr) || (keyObj.modifier !== 'altgr' && highlightShift === keyObj.modifier)))
+              ? (!introSet && ((keyObj.modifier === 'altgr' && highlightAltGr) || (isShiftMod && (highlightShift === keyObj.modifier || !!opts.shiftArmed))))
+              : isAction
+              ? (keyObj.action === '\n' && nextKeyMeta && nextKeyMeta.ch === '\n')
               : introSet ? !!introSet[keyObj.k] : keyObj.k === highlightKey;
-            var finger = isModifier ? keyObj.f : fingerFor(keyObj);
-            var level = isModifier ? 'full' : fadeLevel(keyObj.k);
+            var isWrongPressed = !isModifier && !isAction && !isNext && !!wrongKeyNorm && String(keyObj.k || '').toLowerCase() === wrongKeyNorm;
+            var finger = (isModifier || isAction) ? keyObj.f : fingerFor(keyObj);
+            var level = (isModifier || isAction) ? 'full' : fadeLevel(keyObj.k);
             var fingerColor = level === 'hidden' ? palette.border : (FINGER_COLOR[finger] || palette.textMute);
-            // Focus-mode dims non-target keys aggressively. Same-finger keys
-            // stay a bit more visible (they're "primed" for the finger that's
-            // about to act) — that's a light motor-planning hint.
             var dimOpacity = 1;
-            if (focusMode && !isNext) {
+            if (focusMode && !isNext && !isWrongPressed) {
               dimOpacity = (finger === highlightFinger) ? 0.55 : 0.2;
             }
-            if (level === 'dim' && !isNext) dimOpacity = Math.min(dimOpacity, 0.45);
-            return h('div', {
+            if (level === 'dim' && !isNext && !isWrongPressed) dimOpacity = Math.min(dimOpacity, 0.45);
+            var tapEnabled = !!(hasTapHandler && keyObj.modifier !== 'altgr');
+            var weight = keyObj.wide || 1;
+            var keyTag = tapEnabled ? 'button' : 'div';
+            var displayGlyph = level === 'hidden'
+              ? ''
+              : (keyObj.label ? keyObj.label : (opts.shiftArmed && keyObj.s ? keyObj.s : keyObj.k));
+            return h(keyTag, {
               key: 'k-' + (keyObj.code || keyObj.k),
-              className: isNext ? 'tp-key-active' : undefined,
-              title: level === 'hidden' ? '' : fingerLabel(finger),
-              'aria-label': (keyObj.label || keyObj.k) + ' — ' + fingerLabel(finger),
+              type: tapEnabled ? 'button' : undefined,
+              className: 'tp-kb-key' + (isNext ? ' tp-key-active' : (isWrongPressed ? ' tp-key-wrong' : '')),
+              title: level === 'hidden' ? '' : (isWrongPressed ? ('Pressed: ' + (keyObj.label || keyObj.k).toUpperCase() + ' · ' + fingerLabel(finger)) : fingerLabel(finger)),
+              'aria-label': (keyObj.k === 'Backspace' ? 'Backspace' : (keyObj.k === 'Enter' ? 'Enter' : (keyObj.label || keyObj.k))) + ' — ' + fingerLabel(finger),
+              'aria-pressed': (tapEnabled && isShiftMod) ? (opts.shiftArmed ? 'true' : 'false') : undefined,
               'data-fade': level === 'full' ? undefined : level,
+              'data-wrong-key': isWrongPressed ? 'true' : undefined,
+              'data-tp-tap-key': tapEnabled ? (keyObj.action || (isShiftMod ? '__TOGGLE_SHIFT__' : keyObj.k)) : undefined,
+              onMouseDown: tapEnabled ? function(ev) { ev.preventDefault(); } : undefined,
+              onClick: tapEnabled ? function() {
+                if (isShiftMod) { invokeTap('__TOGGLE_SHIFT__'); return; }
+                if (isAction) { invokeTap(keyObj.action); return; }
+                var outCh = (isNext && nextKeyMeta && nextKeyMeta.ch && !opts.shiftArmed) ? nextKeyMeta.ch : (keyObj.k === ' ' ? ' ' : keyObj.k);
+                invokeTap(outCh);
+              } : undefined,
               style: Object.assign({
-                width: keyObj.wide ? ((keyObj.wide * 32) + (keyObj.wide - 1) * 4) + 'px' : '32px',
-                height: '32px',
+                flex: weight + ' 1 0',
+                maxWidth: Math.round(weight * maxUnitPx) + 'px',
+                minWidth: keyObj.wide ? '42px' : '22px',
+                height: keyHeightPx,
+                minHeight: keyHeightPx,
+                padding: '0 2px',
+                cursor: tapEnabled ? 'pointer' : 'default',
                 borderRadius: '6px',
                 background: isNext ? fingerColor : palette.bg,
-                border: '1.5px solid ' + (isNext ? '#ffffff' : palette.border),
-                color: isNext ? (palette.onAccent || '#0f172a') : palette.textDim,
+                border: isWrongPressed ? ('2px dashed ' + palette.warn) : ('1.5px solid ' + (isNext ? '#ffffff' : palette.border)),
+                color: isNext ? (palette.onAccent || '#0f172a') : (isWrongPressed ? palette.warn : palette.textDim),
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
-                fontSize: isModifier ? '12px' : '13px',
-                fontWeight: isNext ? 800 : 500,
-                textTransform: isModifier ? 'none' : 'uppercase',
-                boxShadow: isNext ? 'inset 0 1px 0 rgba(255,255,255,0.45), 0 0 0 2px ' + fingerColor + '66, 0 0 12px ' + fingerColor + '99' : 'inset 0 1px 0 rgba(255,255,255,0.08)',
-                // Left border slim color-band shows finger color even when not next
-                borderLeft: '3px solid ' + fingerColor,
+                fontSize: isModifier ? '11px' : keyFontPx,
+                fontWeight: (isNext || isWrongPressed) ? 800 : 500,
+                textTransform: (isModifier || isAction || opts.shiftArmed) ? 'none' : 'uppercase',
+                boxShadow: isNext
+                  ? ('inset 0 1px 0 rgba(255,255,255,0.45), 0 0 0 2px ' + fingerColor + '66, 0 0 12px ' + fingerColor + '99')
+                  : (isWrongPressed ? ('0 0 0 2px ' + palette.warn + '55') : 'inset 0 1px 0 rgba(255,255,255,0.08)'),
+                borderLeft: isWrongPressed ? ('3px solid ' + palette.warn) : ('3px solid ' + fingerColor),
                 opacity: dimOpacity,
                 transition: 'background 120ms ease, box-shadow 120ms ease, opacity 120ms ease'
               }, isNext ? { '--tp-key-glow': fingerColor } : null)
-            }, level === 'hidden' ? '' : keyObj.label ? keyObj.label : keyObj.k);
+            }, displayGlyph);
+          })
+        );
+      }),
+      opts.showHandGuide !== false ? renderHandGuideSvg(nextKeyMeta && !nextHidden ? nextKeyMeta : null, palette, hand) : null
+    );
+    if (kbCacheSig) { _tpOnScreenKbCache.sig = kbCacheSig; _tpOnScreenKbCache.el = kbResult; }
+    return kbResult;
+  }
+
+  // Dedicated 10-Key Numeric Keypad guide (4-5-6 home row with bump on 5).
+  function renderNumpadKeyboard(nextChar, palette, wrongKey, onKeyPress) {
+    var React = window.React;
+    var h = React.createElement;
+    var rows = [
+      [{ k: '/', f: 'RM' }, { k: '*', f: 'RR' }, { k: '-', f: 'RP' }],
+      [{ k: '7', f: 'RI' }, { k: '8', f: 'RM' }, { k: '9', f: 'RR' }, { k: '+', f: 'RP' }],
+      [{ k: '4', f: 'RI' }, { k: '5', f: 'RM', bump: true }, { k: '6', f: 'RR' }, { k: '=', f: 'RP' }],
+      [{ k: '1', f: 'RI' }, { k: '2', f: 'RM' }, { k: '3', f: 'RR' }],
+      [{ k: '0', f: 'T', wide: 2 }, { k: '.', f: 'RR' }, { k: ' ', label: 'Space', f: 'T' }]
+    ];
+    var target = String(nextChar || '');
+    var wrong = String(wrongKey || '');
+    var tapEnabled = typeof onKeyPress === 'function';
+    return h('div', {
+      className: 'tp-visual-keyboard',
+      'data-tp-numpad-keyboard': 'true',
+      'aria-hidden': 'true',
+      style: {
+        marginTop: '14px', padding: '14px', background: palette.surface,
+        borderRadius: '12px', border: '1px solid ' + palette.border,
+        userSelect: 'none', textAlign: 'center'
+      }
+    },
+      h('div', { style: { fontSize: '13px', fontWeight: 700, color: palette.text, marginBottom: '8px' } },
+        '10-Key Number Pad · Rest right fingers on 4 (Index), 5 (Middle · bump), 6 (Ring), Thumb on 0'),
+      rows.map(function(row, rIdx) {
+        return h('div', { key: 'np-r-' + rIdx, style: { display: 'flex', justifyContent: 'center', gap: '6px', marginBottom: '6px' } },
+          row.map(function(cell) {
+            var isNext = cell.k === target;
+            var isWrong = !isNext && wrong && cell.k === wrong;
+            var color = FINGER_COLOR[cell.f] || palette.accent;
+            return h('div', {
+              key: 'np-' + cell.k,
+              'data-tp-tap-numpad': tapEnabled ? cell.k : undefined,
+              onMouseDown: tapEnabled ? function(ev) { ev.preventDefault(); } : undefined,
+              onClick: tapEnabled ? function() { onKeyPress(cell.k); } : undefined,
+              style: {
+                width: cell.wide ? '92px' : (cell.label ? '66px' : '44px'),
+                height: '40px',
+                cursor: tapEnabled ? 'pointer' : 'default',
+                padding: cell.label ? '0 8px' : '0',
+                borderRadius: '8px',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+                fontSize: cell.label ? '12px' : '15px', fontWeight: (isNext || cell.bump) ? 800 : 600,
+                background: isNext ? color : palette.bg,
+                color: isNext ? '#0f172a' : (isWrong ? palette.warn : palette.text),
+                border: isWrong ? ('2px dashed ' + palette.warn) : ('1.5px solid ' + (isNext ? '#ffffff' : palette.border)),
+                borderLeft: '3px solid ' + color,
+                boxShadow: cell.bump ? 'inset 0 -3px 0 rgba(15,23,42,0.45)' : 'none'
+              }
+            }, cell.label || cell.k);
           })
         );
       })
+    );
+  }
+
+  // Visual 2-hand (or 1-hand) silhouette finger guide below the on-screen keyboard
+  // (parity with K–12 typing platforms like TypingClub / EdClub). Zero reading needed
+  // to see which finger moves — lights up both the target finger and Shift pinky.
+  function renderHandGuideSvg(nextKeyMeta, palette, hand) {
+    var React = window.React;
+    var h = React.createElement;
+    var activeFinger = nextKeyMeta ? nextKeyMeta.f : null;
+    var shiftFinger = nextKeyMeta && nextKeyMeta.shift === 'left' ? 'LP' : (nextKeyMeta && nextKeyMeta.shift === 'right' ? 'RP' : null);
+    var showLeft = !hand || hand === 'left';
+    var showRight = !hand || hand === 'right';
+    var fillFor = function(fCode) {
+      if (activeFinger === fCode || shiftFinger === fCode) return FINGER_COLOR[fCode] || palette.accent;
+      return palette.bg;
+    };
+    var strokeFor = function(fCode) {
+      if (activeFinger === fCode || shiftFinger === fCode) return '#ffffff';
+      return palette.border;
+    };
+    var fingerRect = function(fCode, x, y, w, ht, rx, label) {
+      var active = activeFinger === fCode || shiftFinger === fCode;
+      return h('g', { key: 'fg-' + fCode + '-' + x },
+        h('rect', {
+          x: x, y: y, width: w, height: ht, rx: rx,
+          fill: fillFor(fCode),
+          stroke: strokeFor(fCode),
+          strokeWidth: active ? 2 : 1.25
+        }),
+        h('text', {
+          x: x + w / 2, y: y + ht - 6,
+          textAnchor: 'middle',
+          fontSize: '9',
+          fontWeight: active ? '800' : '600',
+          fill: active ? '#0f172a' : palette.textMute
+        }, label)
+      );
+    };
+    return h('div', {
+      'data-tp-hand-guide': 'true',
+      style: { marginTop: '10px', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '20px', flexWrap: 'wrap' }
+    },
+      showLeft ? h('svg', { width: '132', height: '74', viewBox: '0 0 132 74', 'aria-hidden': 'true' },
+        h('rect', { x: '22', y: '36', width: '78', height: '32', rx: '14', fill: palette.bg, stroke: palette.border, strokeWidth: '1.25' }),
+        fingerRect('LP', 20, 14, 15, 32, 7, 'P'),
+        fingerRect('LR', 39, 6, 16, 38, 7, 'R'),
+        fingerRect('LM', 59, 2, 16, 42, 7, 'M'),
+        fingerRect('LI', 79, 8, 16, 36, 7, 'I'),
+        fingerRect('T', 100, 34, 24, 15, 7, 'Th'),
+        h('text', { x: '61', y: '60', textAnchor: 'middle', fontSize: '9', fontWeight: '700', fill: palette.textMute }, 'LEFT')
+      ) : null,
+      showRight ? h('svg', { width: '132', height: '74', viewBox: '0 0 132 74', 'aria-hidden': 'true' },
+        h('rect', { x: '32', y: '36', width: '78', height: '32', rx: '14', fill: palette.bg, stroke: palette.border, strokeWidth: '1.25' }),
+        fingerRect('T', 8, 34, 24, 15, 7, 'Th'),
+        fingerRect('RI', 37, 8, 16, 36, 7, 'I'),
+        fingerRect('RM', 57, 2, 16, 42, 7, 'M'),
+        fingerRect('RR', 77, 6, 16, 38, 7, 'R'),
+        fingerRect('RP', 97, 14, 15, 32, 7, 'P'),
+        h('text', { x: '71', y: '60', textAnchor: 'middle', fontSize: '9', fontWeight: '700', fill: palette.textMute }, 'RIGHT')
+      ) : null
     );
   }
 
@@ -21331,6 +27164,59 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       { id: 'g912-f', seed: 2566, text: 'Swear expression you small motion. Likes storm stuff forth numbers together men. Dogs risk tank switched handed. Spell suits. Using silk, playground television. About happy hearts human roses power filled. Demanded lay later corridor save walk spots.' }
     ]
   };
+  // Coherent Connected-Prose Benchmark forms (opt-in via state.probeStyle === 'prose').
+  // Authored as meaningful, grade-banded micro-passages so dyslexic, ADHD, and
+  // language-processing learners can be benchmarked without word-salad decoding overhead.
+  var TYPING_PRACTICE_PROSE_PROBE_FORMS = {
+    'K': [
+      { id: 'pk-a', text: 'the red cat sat on a big mat in the sun' },
+      { id: 'pk-b', text: 'a dog can run and hop to see mom and dad' },
+      { id: 'pk-c', text: 'we got a pet fish in a cup at the top' },
+      { id: 'pk-d', text: 'i can sit on the bus and go to my home' },
+      { id: 'pk-e', text: 'the big pig dug in the mud by the barn' },
+      { id: 'pk-f', text: 'she had a hot bun and a cup of milk' }
+    ],
+    '1': [
+      { id: 'pg1-a', text: 'the small frog sat on a green leaf by the warm pond and sang' },
+      { id: 'pg1-b', text: 'our class walked down the hall to find new books at the shelf' },
+      { id: 'pg1-c', text: 'bright stars came out at night when the cool wind blew past' },
+      { id: 'pg1-d', text: 'my friend made a paper boat and let it float in the clear tub' },
+      { id: 'pg1-e', text: 'we put warm coats on before we stepped out into the white snow' },
+      { id: 'pg1-f', text: 'three brown ducks swam near the dock to look for crumbs of bread' }
+    ],
+    '2-3': [
+      { id: 'pg23-a', text: 'Every Friday morning our class waters the garden behind the school. We check the green leaves and count new buds.' },
+      { id: 'pg23-b', text: 'A small ferry crosses the harbor before breakfast. People wave from the deck while seabirds glide over the calm water.' },
+      { id: 'pg23-c', text: 'Maya packed her sketch book, two sharp pencils, and a warm sweater. She wanted to draw the old stone bridge today.' },
+      { id: 'pg23-d', text: 'Rain tapped softly on the classroom window during reading time. Everyone stayed cozy inside and listened to the next chapter.' },
+      { id: 'pg23-e', text: 'When our bike chain slipped near the park, my older sister showed me how to lift the wheel and fix it safely.' },
+      { id: 'pg23-f', text: 'The town library opens its doors at nine o clock. Children gather on the blue rug to pick stories about space and oceans.' }
+    ],
+    '4-5': [
+      { id: 'pg45-a', text: 'Before scientists launch a weather balloon, they check the wind speed and test each small sensor. As the balloon rises high above the clouds, it sends back steady signals about temperature and air pressure.' },
+      { id: 'pg45-b', text: 'During autumn, squirrels bury acorns in dozens of hidden spots under fallen oak leaves. They do not remember every single hiding place, and the forgotten seeds often sprout into strong young trees the next spring.' },
+      { id: 'pg45-c', text: 'Our robotics club spent two weeks testing a wooden ramp for our rolling cart. Whenever the cart drifted off course, we adjusted one axle at a time and recorded the new distance in our lab chart.' },
+      { id: 'pg45-d', text: 'Early mapmakers drew coastlines from notes written by sailors who watched the stars and measured water depth with weighted ropes. Today satellites scan the same shores in seconds, yet careful observation still matters.' },
+      { id: 'pg45-e', text: 'When a baker kneads bread dough, tiny pockets of air trap gas made by yeast. Warmth helps the dough rise slowly in the bowl, and the oven turns that soft mixture into a golden crust with a tender center.' },
+      { id: 'pg45-f', text: 'Along rocky northern shores, tide pools fill with cold ocean water twice every day. Sea stars, barnacles, and tiny crabs survive crashing waves by gripping tight to smooth stones until the calm water returns.' }
+    ],
+    '6-8': [
+      { id: 'pg68-a', text: 'Bridges must handle both steady weight from traffic and sudden forces from wind or changing temperatures. Engineers leave narrow expansion joints between concrete sections so the roadway can expand in summer heat and contract during winter freezes without cracking.' },
+      { id: 'pg68-b', text: 'When historians study an old town, they rarely rely on a single diary or newspaper. Instead, they compare census tables, maps, letters, and shipping receipts to see whose voices were recorded and whose everyday work was left out.' },
+      { id: 'pg68-c', text: 'Inside a healthy forest, fallen logs do not go to waste. Fungi, beetles, and microscopic bacteria slowly break down tough wood fibers, returning nitrogen and minerals to the soil so new saplings have nutrients to grow.' },
+      { id: 'pg68-d', text: 'Clear note taking is less about copying every word on a slide and more about organizing ideas in your own language. Leaving a narrow margin for summary questions makes reviewing before a lab or quiz much faster.' },
+      { id: 'pg68-e', text: 'Urban planners measure shade, sidewalk width, and crosswalk timing when redesigning busy streets. Small changes such as curb ramps, benches, and clear signs make neighborhoods safer for walkers, cyclists, and people using mobility devices.' },
+      { id: 'pg68-f', text: 'Sound travels faster through solid steel than through open air because molecules in a solid sit much closer together. That same physics explains why whales can communicate across miles of deep ocean water using low frequency calls.' }
+    ],
+    '9-12': [
+      { id: 'pg912-a', text: 'Reliable scientific arguments distinguish between correlation and causation. Two measurements may rise together across a decade because of a shared underlying factor, such as seasonal sunlight or regional population growth, rather than one variable directly driving the other. Controlled experiments and careful longitudinal designs help researchers separate real mechanisms from coincidence.' },
+      { id: 'pg912-b', text: 'Public transit schedules balance frequency, route coverage, and maintenance windows across an entire metropolitan grid. When agencies publish open arrival data and clear transfer maps, commuters can plan trips accurately, reducing road congestion while expanding dependable access to schools, clinics, and workplaces.' },
+      { id: 'pg912-c', text: 'Modern accessibility guidelines treat clear structure as a core engineering requirement rather than a late cosmetic patch. Semantic headings, logical keyboard focus order, readable typography, and descriptive labels allow screen readers, switch devices, and visual browsers to interpret the same document reliably.' },
+      { id: 'pg912-d', text: 'Watershed conservation depends on coordination among upstream farms, riverside towns, and coastal fisheries. Planting native buffer strips along streambanks filters excess fertilizer before heavy rainstorms wash sediment downstream, protecting both drinking water supplies and aquatic habitats.' },
+      { id: 'pg912-e', text: 'Strong collaborative editing starts with concrete feedback anchored to the purpose of the draft. Instead of rewriting a teammate sentence by sentence, reviewers can highlight where evidence is strongest, note any logical gaps, and suggest one specific structural change for the next revision.' },
+      { id: 'pg912-f', text: 'Battery storage has changed how regional electric grids integrate wind and solar generation. Because sunlight and wind fluctuate throughout the day, grid operators pair short-duration lithium banks with demand-response programs and long-distance transmission lines to keep voltage stable during peak evening hours.' }
+    ]
+  };
   var TYPING_PRACTICE_PROBE_CRITERIA = ['3 of 4 consecutive', 'median of last 3'];
   var TYPING_PRACTICE_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -21355,7 +27241,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     var found = null;
     TYPING_PRACTICE_PROBE_BANDS.forEach(function(band) {
       (TYPING_PRACTICE_PROBE_FORMS[band] || []).forEach(function(form) {
-        if (form.id === id) found = { id: form.id, band: band, text: form.text };
+        if (form.id === id) found = { id: form.id, band: band, text: form.text, formStyle: 'word-list' };
+      });
+      (TYPING_PRACTICE_PROSE_PROBE_FORMS[band] || []).forEach(function(form) {
+        if (form.id === id) found = { id: form.id, band: band, text: form.text, formStyle: 'prose' };
       });
     });
     return found;
@@ -21363,13 +27252,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
   // The next form in the band's fixed order, so a student never gets the form
   // they started last time (even if that check was not finished).
-  function typingPracticeNextProbeForm(band, lastFormId) {
-    if (!TYPING_PRACTICE_PROBE_FORMS[band]) band = '2-3';
-    var forms = TYPING_PRACTICE_PROBE_FORMS[band];
+  function typingPracticeNextProbeForm(band, lastFormId, style) {
+    var formStyle = style === 'prose' ? 'prose' : 'word-list';
+    var bank = formStyle === 'prose' ? TYPING_PRACTICE_PROSE_PROBE_FORMS : TYPING_PRACTICE_PROBE_FORMS;
+    if (!bank[band]) band = '2-3';
+    var forms = bank[band];
     var last = -1;
     for (var i = 0; i < forms.length; i++) if (forms[i].id === lastFormId) last = i;
     var next = forms[(last + 1) % forms.length];
-    return { id: next.id, band: band, text: next.text };
+    return { id: next.id, band: band, text: next.text, formStyle: formStyle };
   }
 
   // Gross WPM = (characters typed / 5) / minutes. Net WPM = gross WPM minus
@@ -22188,15 +28079,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         '  dt { font-weight: 700; } dd { margin: 0 0 4pt 0; }',
         '  svg { max-width: 6.5in; height: auto; }',
         '  .meta { font-size: 12pt; color: #444; }',
+        '  .no-print { margin: 0 0 12pt; padding: 6pt 10pt; border-radius: 6pt; background: #eff6ff; border: 1px solid #93c5fd; color: #1e3a8a; font-size: 10.5pt; }',
         '  @media print {',
         '    body { margin: 0.5in; background: #fff !important; color: #111 !important; }',
-        '    button { display: none; }',
+        '    button, .no-print { display: none !important; }',
         '    section { break-inside: avoid-page; }',
         '  }',
-        '  button { position: fixed; top: 8pt; right: 8pt; padding: 6pt 12pt; font: 12pt sans-serif; cursor: pointer; }',
         '</style>',
         '</head><body>',
-        '<button type="button" id="tp-print-btn">🖨 Print now</button>',
+        '<p class="no-print">Press Ctrl+P / Cmd+P to print or save as PDF.</p>',
         '<main>',
         bodyHtml,
         '<p class="meta">Generated by AlloFlow Typing Practice · ' + typingPracticeHtmlEscape(new Date().toLocaleString()) + '</p>',
@@ -22214,12 +28105,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             setTimeout(function () { try { w.print(); } catch (_) {} }, 300);
             return { opened: true, downloaded: false, window: w };
           })();
-      if (res.opened && res.window && res.window.document) {
-        try {
-          var pBtn = res.window.document.getElementById && res.window.document.getElementById('tp-print-btn');
-          if (pBtn) pBtn.addEventListener('click', function () { try { res.window.print(); } catch (_) {} });
-        } catch (_) {}
-      } else if (res.downloaded) {
+      var didOpen = !!(res && (res.opened || (res.ok && res.mode === 'popup')));
+      var didDownload = !!(res && (res.downloaded || (res.ok && res.mode === 'download')));
+      if (didOpen) {
+        if (typeof notify === 'function') notify('🖨 Printable IEP Progress Report ready.');
+      } else if (didDownload) {
         reportTypingPracticeIssue('Pop-ups were blocked — downloaded printable HTML report instead.', notify);
       } else {
         reportTypingPracticeIssue('Please allow popups to print the report, or use Copy and paste into a document.', notify);
@@ -22304,6 +28194,295 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     if (copied) ok(); else fail();
   }
 
+  // ── Zero-Touch District Progress Hub Sync (Dormant by default; zero egress unless configured) ──
+  var TYPING_HUB_QUEUE_KEY = 'alloflow-typing-sync-queue/1';
+  var TYPING_HUB_CFG_KEY = 'alloflow-typing-sync-config/1';
+  var TYPING_HUB_SESSION_KEY = 'alloflow-typing-sync-session/1';
+
+  function typingPracticeValidateHubUrl(rawUrl) {
+    var s = String(rawUrl || '').trim();
+    if (!s) return { ok: false, error: 'Empty hub URL.' };
+    var parsed;
+    try { parsed = new URL(s); } catch (_) { return { ok: false, error: 'Invalid hub URL.' }; }
+    var host = parsed.hostname.toLowerCase();
+    var isLocal = host === 'localhost' || host === '127.0.0.1';
+    if (parsed.protocol !== 'https:' && !(parsed.protocol === 'http:' && isLocal)) {
+      return { ok: false, error: 'Hub URL must use https:// (or http://localhost).' };
+    }
+    if (host === 'script.google.com' && /\/dev\/?$/i.test(parsed.pathname)) {
+      return { ok: false, error: 'Apps Script /dev URLs cannot be used by students; deploy /exec.' };
+    }
+    return { ok: true, url: s.replace(/\/+$/, ''), isAppsScript: host === 'script.google.com' || host === 'script.googleusercontent.com' };
+  }
+
+  function typingPracticeBuildHubSession(summary, state, activeDrill, opts) {
+    var s = summary || {};
+    var st = state || {};
+    var o = opts || {};
+    var learnerCode = String(o.studentCode || st.studentName || '').trim();
+    var drillId = String(s.drillId || (activeDrill && activeDrill.id) || 'drill');
+    var drillName = String(s.drillName || (activeDrill && activeDrill.name) || 'Typing Practice');
+    var finishedIso = String(s.date || new Date().toISOString());
+    var durSec = Math.max(0, Number(s.durationSec) || 0);
+    var accPct = Math.max(0, Math.min(100, Math.round(Number(s.accuracy) || 0)));
+    var wpmVal = Math.max(0, Math.round(Number(s.wpm) || 0));
+    var safeLearner = learnerCode.replace(/[^a-z0-9_-]/gi, '').slice(0, 48) || 'anon';
+    var sessionId = 'tp_' + safeLearner + '_' + finishedIso.replace(/[^0-9a-z]/gi, '').slice(0, 24);
+    return {
+      schemaVersion: 3,
+      domain: 'typing',
+      activity: 'typing_practice',
+      packetId: 'typing-practice-' + drillId,
+      sessionId: sessionId,
+      learner: learnerCode,
+      lessonTitle: drillName,
+      measure: s.isBaseline ? 'typing_benchmark' : (s.practiceMode === 'placement' ? 'typing_placement' : 'typing_drill'),
+      finishedLocal: finishedIso,
+      activeMs: Math.round(durSec * 1000),
+      items: [{
+        activity: 'typing_practice',
+        itemId: drillId,
+        correctFirstTry: s.metricComparable !== false && accPct >= 90,
+        attempts: 1,
+        score: accPct
+      }],
+      typingMetrics: {
+        wpm: wpmVal,
+        accuracyPct: accPct,
+        errors: Math.max(0, Math.round(Number(s.errors) || 0)),
+        charsTyped: Math.max(0, Math.round(Number(s.charCount) || 0)),
+        masteryLevel: Math.max(0, Math.round(Number(s.newMasteryLevel != null ? s.newMasteryLevel : st.masteryLevel) || 0)),
+        masteryAdvanced: Boolean(s.masteryAdvanced),
+        metricComparable: s.metricComparable !== false && s.measurementComparable !== false,
+        keyboardLayout: String(st.keyboardLayout || 'qwerty'),
+        accommodationsUsed: Array.isArray(s.accommodationsUsed) ? s.accommodationsUsed.slice(0, 12) : [],
+        topErrorChars: (s.errorChars && typeof s.errorChars === 'object') ? s.errorChars : {}
+      }
+    };
+  }
+
+  var typingPracticeHubSync = (function () {
+    var activeCfg = null;
+    var lastStatus = { configured: false, synced: 0, queued: 0, error: '' };
+
+    function safeJson(raw, fallback) {
+      try {
+        return JSON.parse(raw, function (k, v) {
+          return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+        });
+      } catch (_) { return fallback; }
+    }
+
+    function readQueue(storage) {
+      var st = storage || (typeof window !== 'undefined' && window.localStorage ? window.localStorage : null);
+      if (!st) return [];
+      var arr = safeJson(st.getItem(TYPING_HUB_QUEUE_KEY) || '[]', []);
+      return Array.isArray(arr) ? arr : [];
+    }
+
+    function writeQueue(list, storage) {
+      var st = storage || (typeof window !== 'undefined' && window.localStorage ? window.localStorage : null);
+      if (!st) return;
+      try { st.setItem(TYPING_HUB_QUEUE_KEY, JSON.stringify((list || []).slice(-50))); } catch (_) {}
+    }
+
+    function configure(cfg, opts) {
+      if (!cfg || !cfg.endpointUrl) {
+        activeCfg = null;
+        lastStatus.configured = false;
+        return { ok: true, configured: false };
+      }
+      var v = typingPracticeValidateHubUrl(cfg.endpointUrl);
+      if (!v.ok) return v;
+      activeCfg = {
+        endpointUrl: v.url,
+        mode: cfg.mode === 'apps_script' || cfg.mode === 'self_hosted' ? cfg.mode : (v.isAppsScript ? 'apps_script' : 'self_hosted'),
+        token: String(cfg.token || cfg.syncToken || '').trim(),
+        studentCode: String(cfg.studentCode || cfg.code || '').trim(),
+        classId: String(cfg.classId || '').trim(),
+        schoolId: String(cfg.schoolId || '').trim()
+      };
+      lastStatus.configured = true;
+      if (typeof window !== 'undefined') {
+        try {
+          if (window.sessionStorage) window.sessionStorage.setItem(TYPING_HUB_SESSION_KEY, JSON.stringify(activeCfg));
+        } catch (_) {}
+        if (opts && opts.persist === true && window.localStorage) {
+          try { window.localStorage.setItem(TYPING_HUB_CFG_KEY, JSON.stringify(activeCfg)); } catch (_) {}
+        }
+      }
+      return { ok: true, configured: true, config: activeCfg };
+    }
+
+    function readStoredConfig() {
+      if (typeof window === 'undefined') return null;
+      var raw = null;
+      try { if (window.sessionStorage) raw = window.sessionStorage.getItem(TYPING_HUB_SESSION_KEY); } catch (_) {}
+      if (!raw) {
+        try { if (window.localStorage) raw = window.localStorage.getItem(TYPING_HUB_CFG_KEY); } catch (_) {}
+      }
+      if (!raw) return null;
+      var parsed = safeJson(raw, null);
+      if (!parsed || typeof parsed !== 'object' || !parsed.endpointUrl) return null;
+      var res = configure(parsed);
+      return (res.ok && res.configured) ? activeCfg : null;
+    }
+
+    function bootstrapFromEnvironment() {
+      if (typeof window === 'undefined') return null;
+      if (activeCfg) return activeCfg;
+      var boot = window.__alloTypingHubBoot;
+      if (boot && boot.hub) {
+        var res = configure({
+          endpointUrl: boot.hub,
+          token: boot.syncToken || boot.token || '',
+          studentCode: boot.code || boot.student || '',
+          classId: boot.classId || '',
+          schoolId: boot.schoolId || '',
+          mode: boot.hubMode || ''
+        });
+        try { delete window.__alloTypingHubBoot; } catch (_) { window.__alloTypingHubBoot = null; }
+        if (res.ok && res.configured) return activeCfg;
+      }
+      if (window.location && window.location.hash) {
+        var hp = new URLSearchParams(String(window.location.hash).replace(/^#/, ''));
+        var hHub = hp.get('hub') || '';
+        var hTok = hp.get('syncToken') || hp.get('token') || '';
+        if (hHub || hTok) {
+          var hRes = configure({
+            endpointUrl: hHub,
+            token: hTok,
+            studentCode: hp.get('student') || hp.get('code') || '',
+            classId: hp.get('classId') || '',
+            schoolId: hp.get('schoolId') || '',
+            mode: hp.get('hubMode') || hp.get('syncMode') || ''
+          });
+          if (window.history && typeof window.history.replaceState === 'function') {
+            try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch (_) {}
+          }
+          if (hRes.ok && hRes.configured) return activeCfg;
+        }
+      }
+      return readStoredConfig();
+    }
+
+    function flush(opts) {
+      var cfg = activeCfg || bootstrapFromEnvironment();
+      var fetchFn = (opts && opts.fetchFn) || (typeof fetch === 'function' ? fetch : null);
+      var storage = opts && opts.storage;
+      if (!cfg || !cfg.endpointUrl || !fetchFn) {
+        return Promise.resolve({ ok: false, sent: 0, remaining: readQueue(storage).length, reason: 'not_configured' });
+      }
+      var q = readQueue(storage);
+      if (!q.length) return Promise.resolve({ ok: true, sent: 0, remaining: 0 });
+      var remaining = [];
+      var sent = 0;
+      var chain = Promise.resolve();
+      q.forEach(function (entry) {
+        chain = chain.then(function () {
+          var payload = {
+            session: entry.session,
+            studentCode: entry.session.learner || cfg.studentCode || '',
+            classId: cfg.classId || undefined,
+            schoolId: cfg.schoolId || undefined
+          };
+          var reqUrl = cfg.mode === 'apps_script' ? cfg.endpointUrl : (cfg.endpointUrl + '/api/v1/sessions');
+          var headers = cfg.mode === 'apps_script'
+            ? { 'Content-Type': 'text/plain;charset=utf-8' }
+            : Object.assign({ 'Content-Type': 'application/json' }, cfg.token ? { Authorization: 'Bearer ' + cfg.token } : {});
+          var bodyObj = cfg.mode === 'apps_script'
+            ? Object.assign({}, payload, { route: 'sessions', token: cfg.token || '' })
+            : payload;
+          return Promise.resolve(fetchFn(reqUrl, {
+            method: 'POST',
+            headers: headers,
+            body: JSON.stringify(bodyObj)
+          })).then(function (resp) {
+            if (resp && resp.ok) { sent += 1; } else { remaining.push(entry); }
+          }).catch(function () {
+            remaining.push(entry);
+          });
+        });
+      });
+      return chain.then(function () {
+        writeQueue(remaining, storage);
+        lastStatus = { configured: true, synced: lastStatus.synced + sent, queued: remaining.length, error: '' };
+        return { ok: remaining.length === 0, sent: sent, remaining: remaining.length };
+      });
+    }
+
+    function enqueueAndFlush(summary, state, activeDrill, opts) {
+      var cfg = activeCfg || bootstrapFromEnvironment();
+      if (!cfg || !cfg.endpointUrl) {
+        return Promise.resolve({ ok: false, sent: 0, remaining: 0, reason: 'not_configured' });
+      }
+      var session = typingPracticeBuildHubSession(summary, state, activeDrill, {
+        studentCode: cfg.studentCode || (state && state.studentName) || ''
+      });
+      if (!session.learner) {
+        return Promise.resolve({ ok: false, sent: 0, remaining: 0, reason: 'missing_learner_code' });
+      }
+      var storage = opts && opts.storage;
+      var q = readQueue(storage).filter(function (e) { return e && e.sessionId !== session.sessionId; });
+      q.push({ sessionId: session.sessionId, session: session, queuedAt: new Date().toISOString() });
+      writeQueue(q, storage);
+      return flush(opts);
+    }
+
+    return {
+      configure: configure,
+      bootstrapFromEnvironment: bootstrapFromEnvironment,
+      buildHubSession: typingPracticeBuildHubSession,
+      validateHubUrl: typingPracticeValidateHubUrl,
+      enqueueAndFlush: enqueueAndFlush,
+      flush: flush,
+      getStatus: function () { return Object.assign({}, lastStatus); },
+      isConfigured: function () { return Boolean(activeCfg || bootstrapFromEnvironment()); },
+      slowKeys: typingPracticeSlowKeys,
+      slowBigrams: typingPracticeSlowBigrams,
+      updateKeyStats: typingPracticeUpdateKeyStats,
+      buildAdaptivePractice: typingPracticeBuildAdaptivePractice,
+      nextProbeForm: typingPracticeNextProbeForm,
+      probeFormById: typingPracticeProbeFormById,
+      wordsFor: typingPracticeWordsFor,
+      drillLanguageFor: typingPracticeDrillLanguageFor,
+      generateLessonText: typingPracticeGenerateLessonText,
+      buildPacketsResultsPayload: buildPacketsResultsPayload,
+      downloadPacketsResultsJSON: downloadPacketsResultsJSON,
+      starRating: typingPracticeStarRating,
+      buildTimedTestText: typingPracticeBuildTimedTestText,
+      buildCertificateHtml: buildTypingCertificateHtml,
+      substitutionPairs: typingPracticeSubstitutionPairs,
+      buildFamilyProgressNoteHtml: buildFamilyProgressNoteHtml,
+      buildReplayStrip: typingPracticeBuildReplayStrip,
+      activeMinutesSummary: typingPracticeActiveMinutesSummary,
+      perKeyMastery: typingPracticePerKeyMastery,
+      fingerMastery: typingPracticeFingerMastery,
+      gradeProficiency: typingPracticeGradeProficiency,
+      buildAtTrialReportHtml: buildAtTrialReportHtml,
+      buildDeskMatHtml: buildDeskMatHtml,
+      reset: function () {
+        activeCfg = null;
+        lastStatus = { configured: false, synced: 0, queued: 0, error: '' };
+        if (typeof window !== 'undefined') {
+          try { if (window.sessionStorage) window.sessionStorage.removeItem(TYPING_HUB_SESSION_KEY); } catch (_) {}
+          try { if (window.localStorage) window.localStorage.removeItem(TYPING_HUB_CFG_KEY); } catch (_) {}
+        }
+      }
+    };
+  })();
+
+  if (typeof window !== 'undefined') {
+    window.AlloTypingPracticeHubSync = typingPracticeHubSync;
+    try { typingPracticeHubSync.bootstrapFromEnvironment(); } catch (_) {}
+    if (!window.__alloTpOnlineFlushAdded && typeof window.addEventListener === 'function') {
+      window.__alloTpOnlineFlushAdded = true;
+      window.addEventListener('online', function () {
+        try { if (typingPracticeHubSync.isConfigured()) typingPracticeHubSync.flush(); } catch (_) {}
+      });
+    }
+  }
+
   // Build a CSV blob of sessions and trigger a browser download.
   // Columns are Excel / Google-Sheets-friendly: one row per session.
   // Optional `opts` = { startDate, endDate, drillId } filters the session set.
@@ -22322,7 +28501,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
       return s;
     };
-    var headers = ['date', 'drill_id', 'drill_name', 'wpm', 'metric_value', 'metric_unit', 'accuracy_pct', 'duration_sec', 'paused_sec', 'errors', 'practice_mode', 'mistake_events_json', 'mistake_events_omitted', 'chars_typed', 'accommodations_used', 'input_methods', 'primary_input_method', 'measurement_comparable', 'metric_comparable', 'measurement_note', 'tag', 'is_new_best', 'is_baseline', 'mastery_advanced', 'new_mastery_level', 'reflection', 'error_chars', 'note', 'input_event_counts', 'input_grapheme_counts', 'measurement_exclusion_reasons'];
+    var headers = ['date', 'drill_id', 'drill_name', 'wpm', 'metric_value', 'metric_unit', 'accuracy_pct', 'duration_sec', 'paused_sec', 'errors', 'practice_mode', 'mistake_events_json', 'mistake_events_omitted', 'chars_typed', 'accommodations_used', 'input_methods', 'primary_input_method', 'measurement_comparable', 'metric_comparable', 'measurement_note', 'tag', 'is_new_best', 'is_baseline', 'mastery_advanced', 'new_mastery_level', 'reflection', 'error_chars', 'note', 'input_event_counts', 'input_grapheme_counts', 'measurement_exclusion_reasons', 'student', 'slowest_keys'];
+    var slowListStr = typingPracticeSlowKeys(state && state.keyStats, Date.now(), null, { limit: 6 }).map(function(sk) {
+      return sk.key + ':' + sk.medianMs + 'ms';
+    }).join('|');
     var rows = sessions.map(function(s) {
       // Serialize per-char errors as "a:2|d:1|k:3" for compact CSV consumption
       var errorChars = s.errorChars ? Object.keys(s.errorChars).map(function(k) {
@@ -22346,7 +28528,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         s.note || '',
         s.inputEventCounts ? Object.keys(s.inputEventCounts).sort().map(function(k) { return k + ':' + s.inputEventCounts[k]; }).join('|') : '',
         s.inputGraphemeCounts ? Object.keys(s.inputGraphemeCounts).sort().map(function(k) { return k + ':' + s.inputGraphemeCounts[k]; }).join('|') : '',
-        (s.measurementExclusionReasons || []).join('|')
+        (s.measurementExclusionReasons || []).join('|'),
+        (state && state.studentName) || '',
+        slowListStr
       ].map(esc).join(',');
     });
     var csv = headers.join(',') + '\n' + rows.join('\n') + '\n';
@@ -22379,6 +28563,712 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       reportTypingPracticeIssue('CSV export failed. Please try again or copy the progress report instead.', notify);
       return false;
     }
+  }
+
+  // Build a compact, zero-PII JSON result payload that teachers can drop straight into
+  // Add up results (packets-results.html) alongside Reading & Math packet files.
+  function buildPacketsResultsPayload(state, opts) {
+    state = state || {};
+    var allSessions = Array.isArray(state.sessions) ? state.sessions : [];
+    var sessions = opts ? applySessionFilters(allSessions, opts) : allSessions;
+    var masteryLevel = Math.max(0, Math.floor(Number(state.masteryLevel) || 0));
+    var tierNames = ['Home Row', 'Top Row', 'Bottom Row', 'All Letters', 'Capitals & Shift', 'Numbers & Symbols', 'Full Keyboard'];
+    var tierLabel = tierNames[Math.min(masteryLevel, tierNames.length - 1)] || ('Tier ' + (masteryLevel + 1));
+    var slowList = typingPracticeSlowKeys(state.keyStats, Date.now(), null, { limit: 6 }).map(function(sk) {
+      return { key: sk.key, medianMs: sk.medianMs, samples: sk.samples };
+    });
+    return {
+      kind: 'alloflow-typing-practice-result',
+      schemaVersion: 1,
+      exportedAt: new Date().toISOString(),
+      learner: String(state.studentName || 'TypingLearner').trim().slice(0, 60) || 'TypingLearner',
+      keyboardLayout: state.keyboardLayout || 'qwerty-us',
+      drillLanguage: state.drillLanguage || 'auto',
+      masteryLevel: masteryLevel,
+      tierLabel: tierLabel,
+      weeklyActiveMin: typingPracticeActiveMinutesSummary(allSessions, Date.now()).weekMin,
+      gradeProficiency: (function() {
+        var comp = typingPracticeComparableSessions(allSessions);
+        var best = comp.reduce(function(m, s) { return Math.max(m, Math.round(Number(s.wpm) || 0)); }, 0);
+        var avgA = comp.length ? Math.round(comp.reduce(function(sum, s) { return sum + (Number(s.accuracy) || 0); }, 0) / comp.length) : 0;
+        return typingPracticeGradeProficiency(best, avgA, state.probeBand || '4-5');
+      })(),
+      fingerMastery: typingPracticeFingerMastery(state.keyStats, state.keyboardLayout || 'qwerty-us'),
+      slowestKeys: slowList,
+      sessions: sessions.map(function(s) {
+        return {
+          date: s.date || new Date().toISOString(),
+          drillId: s.drillId || 'drill',
+          drillName: s.drillName || s.drillId || 'Typing Practice',
+          wpm: Math.max(0, Math.round(Number(s.wpm) || 0)),
+          accuracyPct: Math.max(0, Math.min(100, Math.round(Number(s.accuracy) || 0))),
+          durationSec: Math.max(0, Math.round(Number(s.durationSec) || 0)),
+          errors: Math.max(0, Math.round(Number(s.errors) || 0)),
+          charsTyped: Math.max(0, Math.round(Number(s.charCount) || 0)),
+          metricComparable: s.metricComparable !== false && s.measurementComparable !== false,
+          isBaseline: !!s.isBaseline,
+          isProbe: s.drillId === 'benchmark-probe' || !!s.isProbe,
+          accommodationsUsed: Array.isArray(s.accommodationsUsed) ? s.accommodationsUsed.slice(0, 12) : [],
+          errorChars: s.errorChars && typeof s.errorChars === 'object' ? s.errorChars : {}
+        };
+      })
+    };
+  }
+
+  function downloadPacketsResultsJSON(state, opts, notify) {
+    var payload = buildPacketsResultsPayload(state, opts);
+    if (!payload.sessions.length) {
+      reportTypingPracticeIssue('No sessions match the current filters, so there is no Teacher Results file to save.', notify);
+      return false;
+    }
+    var url = null;
+    var a = null;
+    try {
+      var json = JSON.stringify(payload, null, 2);
+      var blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+      url = URL.createObjectURL(blob);
+      a = document.createElement('a');
+      a.href = url;
+      var student = (payload.learner || 'student').replace(/[^a-z0-9_-]/gi, '_');
+      var stamp = new Date().toISOString().slice(0, 10);
+      a.download = 'typing_results_' + student + '_' + stamp + '.json';
+      document.body.appendChild(a);
+      a.click();
+      if (a.parentNode) a.parentNode.removeChild(a);
+      a = null;
+      var completedUrl = url;
+      url = null;
+      setTimeout(function() {
+        try { URL.revokeObjectURL(completedUrl); } catch (revokeError) {}
+      }, 15000);
+      if (typeof notify === 'function') notify('📦 Saved Teacher Results file (.json) — drop into Add up results');
+      return true;
+    } catch (e) {
+      if (a && a.parentNode) { try { a.parentNode.removeChild(a); } catch (_) {} }
+      if (url) { try { URL.revokeObjectURL(url); } catch (_) {} }
+      console.warn('[TypingPractice] JSON results export failed:', e);
+      reportTypingPracticeIssue('Could not save the Teacher Results JSON file. Try Download CSV instead.', notify);
+      return false;
+    }
+  }
+
+  // Dignified 1–5 star rating (accuracy-first; always >= 1 star for completing).
+  function typingPracticeStarRating(session, drill) {
+    session = session || {};
+    var acc = Math.max(0, Math.min(100, Number(session.accuracy) || 0));
+    var wpm = Math.max(0, Number(session.wpm) || 0);
+    var targetWpm = (drill && drill.masteryWpm) ? drill.masteryWpm : 15;
+    if (acc >= 97 && wpm >= targetWpm) return { stars: 5, label: 'Outstanding accuracy & flow' };
+    if (acc >= 94) return { stars: 4, label: 'Strong accuracy' };
+    if (acc >= 88) return { stars: 3, label: 'Steady progress' };
+    if (acc >= 78) return { stars: 2, label: 'Building muscle memory' };
+    return { stars: 1, label: 'Completed — every run builds skill' };
+  }
+
+  // Chains coherent grade-banded connected-prose passages so a 1-, 3-, or 5-minute
+  // timed typing test never runs out of natural text.
+  function typingPracticeBuildTimedTestText(band, durationSec, seed) {
+    var safeBand = TYPING_PRACTICE_PROSE_PROBE_FORMS[band] ? band : '4-5';
+    var pool = TYPING_PRACTICE_PROSE_PROBE_FORMS[safeBand] || TYPING_PRACTICE_PROSE_PROBE_FORMS['4-5'];
+    var sec = (durationSec === 180 || durationSec === 300) ? durationSec : 60;
+    var minChars = sec === 300 ? 2400 : (sec === 180 ? 1500 : 620);
+    var startIdx = Math.abs(Math.floor(Number(seed) || 0)) % pool.length;
+    var chunks = [];
+    var totalLen = 0;
+    var i = 0;
+    while (totalLen < minChars && i < 24) {
+      var form = pool[(startIdx + i) % pool.length];
+      if (form && form.text) {
+        chunks.push(form.text);
+        totalLen += form.text.length + 1;
+      }
+      i += 1;
+    }
+    return chunks.join(' ');
+  }
+
+  // Printable K–12 Typing Achievement Certificate (zero-PII, offline, frame-worthy).
+  function buildTypingCertificateHtml(state) {
+    state = state || {};
+    var esc = function(v) {
+      return String(v == null ? '' : v).replace(/[&<>"']/g, function(ch) {
+        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
+      });
+    };
+    var learner = String(state.studentName || 'Typing Learner').trim().slice(0, 60) || 'Typing Learner';
+    var sessions = Array.isArray(state.sessions) ? state.sessions : [];
+    var comparable = typingPracticeComparableSessions(sessions);
+    var bestWpm = comparable.reduce(function(m, s) { return Math.max(m, Math.round(Number(s.wpm) || 0)); }, 0);
+    var avgAcc = comparable.length
+      ? Math.round(comparable.reduce(function(sum, s) { return sum + (Number(s.accuracy) || 0); }, 0) / comparable.length)
+      : 0;
+    var level = Math.max(0, Math.floor(Number(state.masteryLevel) || 0));
+    var tierNames = ['Home Row', 'Top Row', 'Bottom Row', 'All Letters', 'Capitals & Shift', 'Numbers & Symbols', 'Full Keyboard'];
+    var highestTier = tierNames[Math.min(level, tierNames.length - 1)] || 'Home Row';
+    var doneCount = Object.keys(typingPracticeNormalizeLessonsDone(state.lessonsDone)).length;
+    var totalLessons = (typeof TYPING_PRACTICE_LESSONS !== 'undefined' && Array.isArray(TYPING_PRACTICE_LESSONS) && TYPING_PRACTICE_LESSONS.length) ? TYPING_PRACTICE_LESSONS.length : 24;
+    var dateStr = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; form-action \'none\'; base-uri \'none\'">' +
+      '<title>Keyboarding Achievement Certificate — ' + esc(learner) + '</title>' +
+      '<style>' +
+      '@page{size:landscape;margin:12mm}' +
+      'body{font-family:Georgia,"Times New Roman",serif;margin:0;padding:24px;background:#fff;color:#0f172a}' +
+      '.no-print{max-width:860px;margin:0 auto 14px;padding:8px 14px;border-radius:8px;background:#eff6ff;border:1px solid #93c5fd;color:#1e3a8a;font-family:system-ui,-apple-system,sans-serif;font-size:.85rem;text-align:center}' +
+      '.frame{max-width:860px;margin:0 auto;padding:36px 44px;border:6px double #1d4ed8;border-radius:14px;text-align:center}' +
+      '.eyebrow{font-family:system-ui,-apple-system,sans-serif;font-size:.82rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#1d4ed8;margin:0 0 8px}' +
+      'h1{font-size:2.1rem;margin:0 0 12px;color:#0f172a}' +
+      '.sub{font-size:1.05rem;color:#475569;margin:0 0 16px}' +
+      '.name{font-size:2.2rem;font-weight:700;color:#0f172a;border-bottom:2px solid #cbd5e1;display:inline-block;padding:4px 36px 8px;margin:4px 0 18px}' +
+      '.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0 26px;font-family:system-ui,-apple-system,sans-serif}' +
+      '.stat{background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px 8px}' +
+      '.stat .v{font-size:1.35rem;font-weight:800;color:#1d4ed8}.stat .l{font-size:.75rem;color:#475569;margin-top:2px}' +
+      '.sigs{display:flex;justify-content:space-between;gap:40px;margin-top:28px;font-family:system-ui,-apple-system,sans-serif;font-size:.82rem;color:#475569}' +
+      '.sig{flex:1;border-top:1px solid #64748b;padding-top:6px}' +
+      '@media print{.no-print{display:none!important}body{padding:0}}' +
+      '</style></head><body>' +
+      '<p class="no-print">Press Ctrl+P / Cmd+P to print or save as PDF.</p>' +
+      '<main class="frame">' +
+      '<p class="eyebrow">AlloFlow Accessible Typing Practice</p>' +
+      '<h1>Certificate of Keyboarding Achievement</h1>' +
+      '<p class="sub">Awarded for steady, accurate keyboarding practice to</p>' +
+      '<div class="name">' + esc(learner) + '</div>' +
+      '<p class="sub">Current mastery tier: <strong>' + esc(highestTier) + '</strong>' +
+      (comparable.length ? (' &middot; Grade ' + esc(state.probeBand || '4-5') + ' Benchmark: <strong>' + esc(typingPracticeGradeProficiency(bestWpm, avgAcc, state.probeBand || '4-5').tier) + '</strong>') : '') +
+      '</p>' +
+      '<section class="stats">' +
+      '<div class="stat"><div class="v">' + bestWpm + ' WPM</div><div class="l">Best Speed</div></div>' +
+      '<div class="stat"><div class="v">' + (avgAcc ? (avgAcc + '%') : '—') + '</div><div class="l">Avg Accuracy</div></div>' +
+      '<div class="stat"><div class="v">' + sessions.length + '</div><div class="l">Sessions Completed</div></div>' +
+      '<div class="stat"><div class="v">' + doneCount + ' / ' + totalLessons + '</div><div class="l">Lessons Completed</div></div>' +
+      '</section>' +
+      '<div class="sigs"><div class="sig">Educator / Clinician Signature</div><div class="sig">Date: ' + esc(dateStr) + '</div></div>' +
+      '</main></body></html>';
+  }
+
+  function printTypingCertificate(state, notify) {
+    var html = buildTypingCertificateHtml(state);
+    var stu = String((state && state.studentName) || 'student').replace(/[^a-z0-9_-]/gi, '_');
+    var fname = 'typing_certificate_' + stu + '_' + new Date().toISOString().slice(0, 10) + '.html';
+    if (typeof window !== 'undefined' && window.StemLab && typeof window.StemLab.openSafePopup === 'function') {
+      window.StemLab.openSafePopup(html, fname, { features: 'width=960,height=700', autoPrint: true });
+      if (typeof notify === 'function') notify('🏅 Printable Typing Achievement Certificate ready.');
+      return true;
+    }
+    return false;
+  }
+
+  // Active practice-minutes summary (today, last 7 days, all-time) — equitable classroom metric.
+  function typingPracticeActiveMinutesSummary(sessions, now) {
+    now = typingPracticeNum(now, 0, 1e15, Date.now());
+    var todayKey = new Date(now).toDateString();
+    var weekAgo = now - 7 * TYPING_PRACTICE_DAY_MS;
+    var todaySec = 0, weekSec = 0, totalSec = 0;
+    (Array.isArray(sessions) ? sessions : []).forEach(function(s) {
+      if (!s) return;
+      var dur = Math.max(0, Math.round(Number(s.durationSec) || 0));
+      totalSec += dur;
+      var ts = Date.parse(s.date || '');
+      if (!isFinite(ts)) return;
+      if (new Date(ts).toDateString() === todayKey) todaySec += dur;
+      if (ts >= weekAgo && ts <= now + 86400000) weekSec += dur;
+    });
+    return {
+      todaySec: todaySec,
+      weekSec: weekSec,
+      totalSec: totalSec,
+      todayMin: Math.round(todaySec / 60),
+      weekMin: Math.round(weekSec / 60),
+      totalMin: Math.round(totalSec / 60)
+    };
+  }
+
+  // Keybr-style per-key A–Z mastery confidence + estimated per-key WPM.
+  function typingPracticePerKeyMastery(keyStats) {
+    var stats = typingPracticeNormalizeKeyStats(keyStats);
+    var letters = 'abcdefghijklmnopqrstuvwxyz'.split('');
+    return letters.map(function(k) {
+      var rec = stats.keys[k];
+      if (!rec || !rec.attempts) {
+        return { key: k, attempts: 0, accuracyPct: 0, wpm: null, confidence: 'unseen' };
+      }
+      var accPct = Math.max(0, Math.min(100, Math.round((1 - (rec.ewmaErrRate || 0)) * 100)));
+      var estWpm = (rec.ewmaMs && rec.ewmaMs > 0) ? Math.min(150, Math.max(5, Math.round(60000 / (5 * rec.ewmaMs)))) : null;
+      var conf = (rec.attempts >= 12 && accPct >= 94 && (!estWpm || estWpm >= 25)) ? 'mastered'
+        : (accPct < 88 ? 'needs-focus' : 'building');
+      return { key: k, attempts: rec.attempts, accuracyPct: accPct, wpm: estWpm, confidence: conf };
+    });
+  }
+
+  // Standard K-12 grade-band keyboarding proficiency rubric (aligned with district expectations).
+  var TYPING_GRADE_BENCHMARKS = {
+    K:     { targetWpm: 8,  targetAcc: 88, label: 'Kindergarten' },
+    '1':   { targetWpm: 10, targetAcc: 88, label: 'Grade 1' },
+    '2-3': { targetWpm: 15, targetAcc: 90, label: 'Grades 2–3' },
+    '4-5': { targetWpm: 25, targetAcc: 92, label: 'Grades 4–5' },
+    '6-8': { targetWpm: 35, targetAcc: 94, label: 'Grades 6–8' },
+    '9-12':{ targetWpm: 45, targetAcc: 95, label: 'Grades 9–12' }
+  };
+
+  function typingPracticeGradeProficiency(wpm, accuracyPct, band) {
+    var safeBand = TYPING_GRADE_BENCHMARKS[band] ? band : '4-5';
+    var spec = TYPING_GRADE_BENCHMARKS[safeBand];
+    var w = Math.max(0, Math.round(Number(wpm) || 0));
+    var a = Math.max(0, Math.min(100, Math.round(Number(accuracyPct) || 0)));
+    var tier = 'Developing';
+    if (w >= Math.round(spec.targetWpm * 1.2) && a >= Math.min(98, spec.targetAcc + 2)) {
+      tier = 'Exceeding';
+    } else if (w >= spec.targetWpm && a >= spec.targetAcc) {
+      tier = 'Proficient';
+    } else if (w >= Math.round(spec.targetWpm * 0.7) && a >= Math.max(82, spec.targetAcc - 5)) {
+      tier = 'Approaching';
+    }
+    return {
+      band: safeBand,
+      bandLabel: spec.label,
+      targetWpm: spec.targetWpm,
+      targetAcc: spec.targetAcc,
+      wpm: w,
+      accuracyPct: a,
+      tier: tier,
+      summary: tier + ' (' + spec.label + ' target: ' + spec.targetWpm + ' WPM at ' + spec.targetAcc + '% accuracy)'
+    };
+  }
+
+  // Aggregates per-finger accuracy, hesitation speed, and Left vs. Right hand balance
+  // from state.keyStats using the active keyboard layout's finger map.
+  function typingPracticeFingerMastery(keyStats, layoutId) {
+    var stats = (keyStats && typeof keyStats === 'object' && keyStats.keys && typeof keyStats.keys === 'object')
+      ? keyStats.keys
+      : ((keyStats && typeof keyStats === 'object') ? keyStats : {});
+    var FINGERS = [
+      { code: 'LP', label: 'Left Pinky',  short: 'L Pinky',  hand: 'left',  color: FINGER_COLOR.LP },
+      { code: 'LR', label: 'Left Ring',   short: 'L Ring',   hand: 'left',  color: FINGER_COLOR.LR },
+      { code: 'LM', label: 'Left Middle', short: 'L Middle', hand: 'left',  color: FINGER_COLOR.LM },
+      { code: 'LI', label: 'Left Index',  short: 'L Index',  hand: 'left',  color: FINGER_COLOR.LI },
+      { code: 'RI', label: 'Right Index', short: 'R Index',  hand: 'right', color: FINGER_COLOR.RI },
+      { code: 'RM', label: 'Right Middle',short: 'R Middle', hand: 'right', color: FINGER_COLOR.RM },
+      { code: 'RR', label: 'Right Ring',  short: 'R Ring',   hand: 'right', color: FINGER_COLOR.RR },
+      { code: 'RP', label: 'Right Pinky', short: 'R Pinky',  hand: 'right', color: FINGER_COLOR.RP }
+    ];
+    var byFinger = Object.create(null);
+    FINGERS.forEach(function(f) {
+      byFinger[f.code] = {
+        code: f.code, label: f.label, short: f.short, hand: f.hand, color: f.color,
+        attempts: 0, errors: 0, msSum: 0, msWeight: 0, keys: []
+      };
+    });
+    var keyToFinger = Object.create(null);
+    KB_LAYOUT.forEach(function(row) {
+      row.forEach(function(item) {
+        if (item && item.k && item.f && byFinger[item.f]) {
+          var ch = String(item.k).toLowerCase();
+          keyToFinger[ch] = item.f;
+          if (/[a-z]/.test(ch) && byFinger[item.f].keys.indexOf(ch) < 0) {
+            byFinger[item.f].keys.push(ch);
+          }
+        }
+      });
+    });
+    if (layoutId && layoutId !== 'qwerty-us' && typeof typingPracticeKeyboardLayout === 'function') {
+      try {
+        var lay = typingPracticeKeyboardLayout(layoutId);
+        if (lay && Array.isArray(lay.rows)) {
+          FINGERS.forEach(function(f) { byFinger[f.code].keys = []; });
+          keyToFinger = Object.create(null);
+          lay.rows.forEach(function(row) {
+            row.forEach(function(item) {
+              var ch = item && (item.base || item.k) ? String(item.base || item.k).toLowerCase() : '';
+              var fc = item && (item.finger || item.f);
+              if (ch && fc && byFinger[fc]) {
+                keyToFinger[ch] = fc;
+                if (/[a-z]/.test(ch) && byFinger[fc].keys.indexOf(ch) < 0) byFinger[fc].keys.push(ch);
+              }
+            });
+          });
+        }
+      } catch (_) {}
+    }
+    Object.keys(stats).forEach(function(k) {
+      var rec = stats[k];
+      if (!rec || typeof rec !== 'object') return;
+      var fc = keyToFinger[String(k).toLowerCase()];
+      if (!fc || !byFinger[fc]) return;
+      var att = Math.max(0, Number(rec.attempts) || 0);
+      var err = (rec.errors !== undefined && rec.errors !== null && isFinite(Number(rec.errors)))
+        ? Math.max(0, Number(rec.errors))
+        : Math.max(0, Math.round(att * (Number(rec.ewmaErrRate) || 0)));
+      var b = byFinger[fc];
+      b.attempts += att;
+      b.errors += err;
+      var ms = Number(rec.ewmaMs) || (rec.latencyCount > 0 ? (Number(rec.latencySum) / Number(rec.latencyCount)) : 0);
+      if (ms > 30 && att > 0) {
+        b.msSum += ms * att;
+        b.msWeight += att;
+      }
+    });
+    var leftAtt = 0, leftErr = 0, leftMsSum = 0, leftMsW = 0;
+    var rightAtt = 0, rightErr = 0, rightMsSum = 0, rightMsW = 0;
+    var list = FINGERS.map(function(f) {
+      var b = byFinger[f.code];
+      var acc = b.attempts > 0 ? Math.max(0, Math.min(100, Math.round(((b.attempts - b.errors) / b.attempts) * 100))) : null;
+      var avgMs = b.msWeight > 0 ? Math.round(b.msSum / b.msWeight) : null;
+      if (b.hand === 'left') { leftAtt += b.attempts; leftErr += b.errors; leftMsSum += b.msSum; leftMsW += b.msWeight; }
+      else { rightAtt += b.attempts; rightErr += b.errors; rightMsSum += b.msSum; rightMsW += b.msWeight; }
+      return {
+        code: b.code, label: b.label, short: b.short, hand: b.hand, color: b.color,
+        attempts: b.attempts, errors: b.errors, accuracyPct: acc, avgMs: avgMs, keys: b.keys.slice()
+      };
+    });
+    var measured = list.filter(function(f) { return f.attempts >= 3 && f.keys.length > 0; });
+    measured.sort(function(a, b) {
+      var scoreA = (a.accuracyPct == null ? 100 : a.accuracyPct) - (a.avgMs ? Math.min(25, a.avgMs / 35) : 0);
+      var scoreB = (b.accuracyPct == null ? 100 : b.accuracyPct) - (b.avgMs ? Math.min(25, b.avgMs / 35) : 0);
+      return scoreA - scoreB;
+    });
+    var leftAcc = leftAtt > 0 ? Math.max(0, Math.min(100, Math.round(((leftAtt - leftErr) / leftAtt) * 100))) : null;
+    var rightAcc = rightAtt > 0 ? Math.max(0, Math.min(100, Math.round(((rightAtt - rightErr) / rightAtt) * 100))) : null;
+    var leftMs = leftMsW > 0 ? Math.round(leftMsSum / leftMsW) : null;
+    var rightMs = rightMsW > 0 ? Math.round(rightMsSum / rightMsW) : null;
+    var balanceNote = 'Keep practicing across both hands to measure hand balance.';
+    if (leftAcc !== null && rightAcc !== null) {
+      var accGap = Math.abs(leftAcc - rightAcc);
+      var msGap = (leftMs && rightMs) ? Math.abs(leftMs - rightMs) : 0;
+      if (accGap <= 4 && msGap <= 60) {
+        balanceNote = 'Balanced left/right hand accuracy (' + leftAcc + '% vs ' + rightAcc + '%).';
+      } else if (leftAcc < rightAcc - 4 || (leftMs && rightMs && leftMs > rightMs + 60)) {
+        balanceNote = 'Left hand needs extra support (' + leftAcc + '% vs ' + rightAcc + '%' + (leftMs && rightMs ? (', ' + leftMs + ' ms vs ' + rightMs + ' ms') : '') + ').';
+      } else {
+        balanceNote = 'Right hand needs extra support (' + rightAcc + '% vs ' + leftAcc + '%' + (leftMs && rightMs ? (', ' + rightMs + ' ms vs ' + leftMs + ' ms') : '') + ').';
+      }
+    }
+    return {
+      fingers: list,
+      weakestFinger: measured.length ? measured[0] : null,
+      leftHand: { attempts: leftAtt, accuracyPct: leftAcc, avgMs: leftMs },
+      rightHand: { attempts: rightAtt, accuracyPct: rightAcc, avgMs: rightMs },
+      balanceNote: balanceNote
+    };
+  }
+
+  // Builds a character-by-character fluency replay strip (smooth vs pause vs missed)
+  // for diagnostic post-drill review by learners and OTs.
+  function typingPracticeBuildReplayStrip(targetStr, typedLength, keystrokeTimes, mistakeEvents, motorAcceptDelayMs) {
+    var chars = typingPracticeGraphemes(targetStr || '');
+    var n = Math.min(chars.length, Math.max(0, Math.floor(Number(typedLength) || 0)), 220);
+    if (!n) return { medianMs: 0, items: [], counts: { fast: 0, slow: 0, missed: 0 } };
+    var times = Array.isArray(keystrokeTimes) ? keystrokeTimes : [];
+    var offset = Math.max(0, Number(motorAcceptDelayMs) || 0);
+    var missedAt = Object.create(null);
+    (Array.isArray(mistakeEvents) ? mistakeEvents : []).forEach(function(m) {
+      if (m && typeof m.index === 'number' && m.index >= 0 && m.index < n && !missedAt[m.index]) {
+        missedAt[m.index] = typeof m.actual === 'string' ? m.actual : '';
+      }
+    });
+    var dts = [];
+    var rawByIdx = [];
+    for (var i = 0; i < n; i++) {
+      var dt = 0;
+      if (i > 0 && typeof times[i] === 'number' && typeof times[i - 1] === 'number') {
+        var r = times[i] - times[i - 1];
+        if (r > 20 && r <= 5000) {
+          dt = offset > 0 ? Math.max(50, r - offset) : r;
+          dts.push(dt);
+        }
+      }
+      rawByIdx.push(Math.round(dt));
+    }
+    dts.sort(function(a, b) { return a - b; });
+    var medianMs = dts.length ? Math.round(dts[Math.floor(dts.length / 2)]) : 220;
+    var slowThreshold = Math.max(380, Math.round(medianMs * 1.45));
+    var items = [];
+    var counts = { fast: 0, slow: 0, missed: 0 };
+    for (var j = 0; j < n; j++) {
+      var isMissed = Object.prototype.hasOwnProperty.call(missedAt, j);
+      var ms = rawByIdx[j] || 0;
+      var status = isMissed ? 'missed' : (ms >= slowThreshold ? 'slow' : 'fast');
+      counts[status] += 1;
+      items.push({ ch: chars[j], status: status, ms: ms, actual: isMissed ? missedAt[j] : '' });
+    }
+    return { medianMs: medianMs, items: items, counts: counts };
+  }
+
+  // Aggregates exact expected -> actual key mix-ups across sessions for OT / clinical insights.
+  function typingPracticeSubstitutionPairs(sessions, limit) {
+    var counts = Object.create(null);
+    (Array.isArray(sessions) ? sessions : []).forEach(function(s) {
+      var events = s && Array.isArray(s.mistakeEvents) ? s.mistakeEvents : [];
+      events.forEach(function(ev) {
+        if (!ev || typeof ev.expected !== 'string' || typeof ev.actual !== 'string') return;
+        var exp = ev.expected.toLowerCase();
+        var act = ev.actual.toLowerCase();
+        if (exp.length !== 1 || act.length !== 1 || exp === act || exp === ' ' || act === ' ') return;
+        var key = exp + '->' + act;
+        counts[key] = (counts[key] || 0) + 1;
+      });
+    });
+    var list = Object.keys(counts).map(function(k) {
+      var parts = k.split('->');
+      return { expected: parts[0], actual: parts[1], count: counts[k] };
+    }).filter(function(item) { return item.count >= 2; });
+    list.sort(function(a, b) { return (b.count - a.count) || (a.expected < b.expected ? -1 : 1); });
+    return limit ? list.slice(0, limit) : list;
+  }
+
+  // Plain-language 1-page printable progress note for families & guardians (zero clinical jargon).
+  function buildFamilyProgressNoteHtml(state) {
+    state = state || {};
+    var esc = function(v) {
+      return String(v == null ? '' : v).replace(/[&<>"']/g, function(ch) {
+        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
+      });
+    };
+    var learner = String(state.studentName || 'Student').trim().slice(0, 60) || 'Student';
+    var sessions = Array.isArray(state.sessions) ? state.sessions : [];
+    var comparable = typingPracticeComparableSessions(sessions);
+    var bestWpm = comparable.reduce(function(m, s) { return Math.max(m, Math.round(Number(s.wpm) || 0)); }, 0);
+    var avgAcc = comparable.length
+      ? Math.round(comparable.reduce(function(sum, s) { return sum + (Number(s.accuracy) || 0); }, 0) / comparable.length)
+      : 0;
+    var level = Math.max(0, Math.floor(Number(state.masteryLevel) || 0));
+    var tierNames = ['Home Row', 'Top Row', 'Bottom Row', 'All Letters', 'Capitals & Shift', 'Numbers & Symbols', 'Full Keyboard'];
+    var tierName = tierNames[Math.min(level, tierNames.length - 1)] || 'Home Row';
+    var doneCount = Object.keys(typingPracticeNormalizeLessonsDone(state.lessonsDone)).length;
+    var dateStr = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
+      '<title>Family Typing Progress Note — ' + esc(learner) + '</title>' +
+      '<style>' +
+      'body{font-family:system-ui,-apple-system,sans-serif;max-width:680px;margin:24px auto;padding:24px;color:#0f172a;line-height:1.6}' +
+      'h1{margin:0 0 4px;font-size:1.5rem;color:#1d4ed8}.meta{color:#475569;font-size:.9rem;margin:0 0 18px}' +
+      '.box{background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px;margin:14px 0}' +
+      'h2{margin:0 0 6px;font-size:1.05rem}ul{margin:6px 0 0;padding-left:20px}li{margin-bottom:4px}' +
+      '</style></head><body>' +
+      '<h1>Keyboarding Progress Note for Families</h1>' +
+      '<p class="meta"><strong>Learner:</strong> ' + esc(learner) + ' · <strong>Date:</strong> ' + esc(dateStr) + '</p>' +
+      '<div class="box"><h2>What ' + esc(learner) + ' has been building</h2>' +
+      '<p>In Accessible Typing Practice, accuracy and comfort come before speed. ' + esc(learner) + ' has completed <strong>' + sessions.length + '</strong> practice session' + (sessions.length === 1 ? '' : 's') + ' and <strong>' + doneCount + ' of 24</strong> structured lessons, working at the <strong>' + esc(tierName) + '</strong> level.' +
+      (bestWpm > 0 ? (' Their strongest pace so far is <strong>' + bestWpm + ' words per minute</strong> with an average accuracy of <strong>' + avgAcc + '%</strong>.') : '') + '</p></div>' +
+      '<div class="box"><h2>Easy ways to support typing at home</h2><ul>' +
+      '<li><strong>Keep practice short and calm:</strong> 5 to 10 minutes a few times a week builds muscle memory better than long sessions.</li>' +
+      '<li><strong>Celebrate accuracy first:</strong> Slow, steady typing with few mistakes naturally turns into faster typing later.</li>' +
+      '<li><strong>No accounts or AI required:</strong> Students can practice privately on any computer keyboard using the school link or saved offline page.</li>' +
+      '</ul></div>' +
+      '</body></html>';
+  }
+
+  function printFamilyProgressNote(state, notify) {
+    var html = buildFamilyProgressNoteHtml(state);
+    var stu = String((state && state.studentName) || 'student').replace(/[^a-z0-9_-]/gi, '_');
+    var fname = 'typing_family_note_' + stu + '_' + new Date().toISOString().slice(0, 10) + '.html';
+    if (typeof window !== 'undefined' && window.StemLab && typeof window.StemLab.openSafePopup === 'function') {
+      window.StemLab.openSafePopup(html, fname, { features: 'width=760,height=760', autoPrint: true });
+      if (typeof notify === 'function') notify('🏠 Printable family progress note ready.');
+      return true;
+    }
+    return false;
+  }
+
+  // Printable IEP / 504 Assistive Technology (AT) Trial Report (SETT Framework):
+  // documents baseline vs. accommodated A/B comparison, motor/hesitation data,
+  // student voice, and draft IEP/504 accommodation wording.
+  function buildAtTrialReportHtml(state) {
+    state = state || {};
+    var esc = function(v) {
+      return String(v == null ? '' : v).replace(/[&<>"']/g, function(ch) {
+        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
+      });
+    };
+    var learner = String(state.studentName || 'Student').trim().slice(0, 60) || 'Student';
+    var sessions = Array.isArray(state.sessions) ? state.sessions : [];
+    var comparable = typingPracticeComparableSessions(sessions);
+    var efficacy = computeAccommodationEfficacy(sessions);
+    var slowKeys = typingPracticeSlowKeys(state.keyStats, Date.now(), null, { limit: 5 });
+    var mixups = typingPracticeSubstitutionPairs(sessions, 5);
+    var fingerData = typingPracticeFingerMastery(state.keyStats, state.keyboardLayout || 'qwerty-us');
+    var bestCompWpm = comparable.reduce(function(m, s) { return Math.max(m, Math.round(Number(s.wpm) || 0)); }, 0);
+    var avgCompAcc = comparable.length ? Math.round(comparable.reduce(function(sum, s) { return sum + (Number(s.accuracy) || 0); }, 0) / comparable.length) : 0;
+    var gradeProf = typingPracticeGradeProficiency(bestCompWpm, avgCompAcc, state.probeBand || '4-5');
+    var timeStats = typingPracticeActiveMinutesSummary(sessions, Date.now());
+    var acc = (state.accommodations && typeof state.accommodations === 'object') ? state.accommodations : {};
+    var activeSupports = [];
+    if (acc.dyslexiaFont) activeSupports.push('Accessible typeface (' + (acc.readableFont || 'Lexend') + ')');
+    if (acc.highContrast) activeSupports.push('High-contrast visual palette');
+    if (acc.largeKeys) activeSupports.push('Enlarged text & on-screen keyboard');
+    if (acc.readingRuler) activeSupports.push('3-line reading ruler');
+    if (acc.errorTolerant) activeSupports.push('Error-tolerant (keep-going) mode');
+    if (acc.predictiveAssist) activeSupports.push('Predictive character scaffolding');
+    if (acc.dictationMode) activeSupports.push('Dictation (listen-and-type)');
+    if (acc.readAheadSpeech) activeSupports.push('Read-ahead bimodal word voice');
+    if (acc.eyesFreeSpeech) activeSupports.push('Eyes-free / screen-reader audio cues');
+    if (acc.copyTypingMode) activeSupports.push('Split-screen copy-typing mode');
+    if (acc.stickyShift) activeSupports.push('Sticky Shift (single-finger capitalization)');
+    if (acc.switchScanning) activeSupports.push('Row-column switch scanning (' + (Number(acc.scanSpeedMs) || 1200) + ' ms)');
+    if (acc.acceptDelayMs > 0) activeSupports.push('Slow keys / motor accept-delay (' + acc.acceptDelayMs + ' ms)');
+    if (acc.bounceMs > 0) activeSupports.push('Bounce-key filter (' + acc.bounceMs + ' ms)');
+    if (state.keyboardLayout && state.keyboardLayout !== 'qwerty-us') activeSupports.push('Alternate layout (' + typingPracticeKeyboardLayout(state.keyboardLayout).label + ')');
+    var firstDate = sessions.length ? new Date(sessions[0].date).toLocaleDateString() : '—';
+    var lastDate = sessions.length ? new Date(sessions[sessions.length - 1].date).toLocaleDateString() : '—';
+    var dateStr = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+    var reflections = sessions.filter(function(s) { return s && (s.reflection || s.note); }).slice(-4);
+    var abRows = efficacy.length ? efficacy.map(function(r) {
+      var wSign = r.wpmDelta >= 0 ? '+' : '';
+      var aSign = r.accDelta >= 0 ? '+' : '';
+      return '<tr><td>' + esc(r.label) + '</td><td>' + r.sessionsWith + ' with / ' + r.sessionsWithout + ' without</td><td>' + r.avgWpmWith + ' vs ' + r.avgWpmWithout + ' WPM (' + wSign + r.wpmDelta + ')</td><td>' + r.avgAccWith + '% vs ' + r.avgAccWithout + '% (' + aSign + r.accDelta + ' pts)</td></tr>';
+    }).join('') : '<tr><td colspan="4">Run at least 1 comparable session with and 1 without an accommodation to populate automated A/B deltas.</td></tr>';
+    var draftWording = activeSupports.length
+      ? (learner + ' benefits from keyboarding and written-expression access supports including: ' + activeSupports.join('; ') + '. Provide untimed or extended-time keyboarded writing assessments and access to these tools across classroom and state assessments as appropriate.')
+      : ('Continue baseline keyboarding data collection to evaluate whether visual, auditory, or motor-timing accommodations improve ' + learner + '\'s written-output accuracy and endurance.');
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
+      '<title>IEP / 504 Assistive Technology Trial Summary — ' + esc(learner) + '</title>' +
+      '<style>' +
+      'body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:20px auto;padding:24px;color:#0f172a;line-height:1.55}' +
+      'h1{margin:0 0 4px;font-size:1.45rem;color:#1d4ed8}.meta{font-size:.88rem;color:#475569;margin:0 0 16px}' +
+      'h2{margin:18px 0 8px;font-size:1.05rem;border-bottom:1.5px solid #cbd5e1;padding-bottom:4px}' +
+      'table{width:100%;border-collapse:collapse;font-size:.86rem;margin:8px 0 12px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}th{background:#f1f5f9}' +
+      '.box{background:#f8fafc;border:1px solid #cbd5e1;border-left:4px solid #1d4ed8;border-radius:8px;padding:12px 14px;margin:10px 0}' +
+      '.sigs{display:flex;gap:32px;margin-top:26px;font-size:.82rem;color:#475569}.sig{flex:1;border-top:1px solid #64748b;padding-top:6px}' +
+      '</style></head><body>' +
+      '<h1>IEP / 504 Assistive Technology (AT) Trial Summary</h1>' +
+      '<p class="meta"><strong>Learner:</strong> ' + esc(learner) + ' · <strong>Trial window:</strong> ' + esc(firstDate) + ' – ' + esc(lastDate) + ' · <strong>Comparable runs:</strong> ' + comparable.length + ' (' + timeStats.totalMin + ' active min) · <strong>Generated:</strong> ' + esc(dateStr) + '</p>' +
+      '<h2>1. Active Keyboarding Accommodations Evaluated (SETT Tools)</h2>' +
+      '<p>' + (activeSupports.length ? esc(activeSupports.join(' · ')) : 'Standard keyboarding configuration (no active accommodations toggled yet).') + '</p>' +
+      '<h2>2. Empirical A/B Accommodation Comparison (With vs. Without Support)</h2>' +
+      '<table><thead><tr><th>Accommodation</th><th>Sessions</th><th>Speed (WPM)</th><th>Accuracy</th></tr></thead><tbody>' + abRows + '</tbody></table>' +
+      '<h2>3. Motor Planning, Hesitation &amp; Error-Pattern Findings</h2>' +
+      '<ul>' +
+      '<li><strong>Slowest keys (hesitation bottlenecks):</strong> ' + (slowKeys.length ? esc(slowKeys.map(function(sk) { return sk.key.toUpperCase() + ' (' + sk.ewmaMs + ' ms, ' + sk.ratio + 'x median)'; }).join(', ')) : 'No elevated hesitation bottlenecks recorded.') + '</li>' +
+      '<li><strong>Top key mix-ups (substitution pairs):</strong> ' + (mixups.length ? esc(mixups.map(function(m) { return 'Pressed ' + m.actual.toUpperCase() + ' for ' + m.expected.toUpperCase() + ' (' + m.count + 'x)'; }).join(', ')) : 'No repeated substitution patterns recorded.') + '</li>' +
+      '<li><strong>Hand balance &amp; weakest finger:</strong> ' + esc(fingerData.balanceNote) + (fingerData.weakestFinger ? (' Weakest finger: ' + esc(fingerData.weakestFinger.label) + ' (' + fingerData.weakestFinger.accuracyPct + '% acc' + (fingerData.weakestFinger.avgMs ? (', ' + fingerData.weakestFinger.avgMs + ' ms') : '') + ').') : '') + '</li>' +
+      '<li><strong>Grade-band proficiency rubric:</strong> ' + esc(gradeProf.summary) + '</li>' +
+      '</ul>' +
+      ((function() {
+        var obs = (state.clinicianObservations && typeof state.clinicianObservations === 'object') ? state.clinicianObservations : {};
+        var obsItems = [];
+        if (obs.posture) obsItems.push('<li><strong>Posture &amp; positioning:</strong> ' + esc(obs.posture) + '</li>');
+        if (obs.handUse) obsItems.push('<li><strong>Hand &amp; finger access:</strong> ' + esc(obs.handUse) + '</li>');
+        if (obs.gazeShift) obsItems.push('<li><strong>Visual gaze shifts:</strong> ' + esc(obs.gazeShift) + '</li>');
+        if (obs.stamina) obsItems.push('<li><strong>Endurance &amp; fatigue:</strong> ' + esc(obs.stamina) + '</li>');
+        if (obs.notes) obsItems.push('<li><strong>Clinician note:</strong> ' + esc(obs.notes) + '</li>');
+        if (!obsItems.length) return '';
+        return '<h2>4. OT / Clinician Ergonomic Observations</h2><ul>' + obsItems.join('') + '</ul>';
+      })()) +
+      ((reflections.length || state.motivationStatement) ? ('<h2>5. Student Voice &amp; Session Reflections</h2><ul>' +
+        (state.motivationStatement ? ('<li><strong>Student goal:</strong> ' + esc(state.motivationStatement) + '</li>') : '') +
+        reflections.map(function(s) {
+          return '<li>' + esc(new Date(s.date).toLocaleDateString()) + ': ' + (s.reflection ? ('Felt "' + esc(s.reflection) + '"') : '') + (s.note ? (' — ' + esc(s.note)) : '') + '</li>';
+        }).join('') + '</ul>') : '') +
+      '<div class="box"><strong>Draft IEP / 504 Accommodation Language (for team review):</strong><p style="margin:6px 0 0">' + esc(draftWording) + '</p></div>' +
+      '<p style="font-size:.78rem;color:#64748b">Generated locally in the browser by AlloFlow Accessible Typing Practice (zero AI, zero student PII transmitted). Caveat: aggregate A/B comparisons may reflect differences in drill difficulty; review alongside clinician observation.</p>' +
+      '<div class="sigs"><div class="sig">OT / AT Specialist / Case Manager</div><div class="sig">Date</div></div>' +
+      '</body></html>';
+  }
+
+  function printAtTrialReport(state, notify) {
+    var html = buildAtTrialReportHtml(state);
+    var stu = String((state && state.studentName) || 'student').replace(/[^a-z0-9_-]/gi, '_');
+    var fname = 'typing_at_trial_report_' + stu + '_' + new Date().toISOString().slice(0, 10) + '.html';
+    if (typeof window !== 'undefined' && window.StemLab && typeof window.StemLab.openSafePopup === 'function') {
+      window.StemLab.openSafePopup(html, fname, { features: 'width=860,height=800', autoPrint: true });
+      if (typeof notify === 'function') notify('📋 Printable IEP / 504 AT Trial Report ready.');
+      return true;
+    }
+    return false;
+  }
+
+  // Printable landscape, colorblind-safe finger-zone Desk Mat & Classroom Wall Poster
+  // matching any supported layout (QWERTY, Dvorak, Colemak, Left/Right 1-Hand, AZERTY, QWERTZ).
+  function buildDeskMatHtml(opts) {
+    opts = opts || {};
+    var esc = function(v) {
+      return String(v == null ? '' : v).replace(/[&<>"']/g, function(ch) {
+        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
+      });
+    };
+    var layout = typingPracticeKeyboardLayout(opts.layout || 'qwerty-us');
+    var student = String(opts.studentName || '').trim().slice(0, 48);
+    var qrUrl = (opts.qrDataUrl && /^data:image\/png;base64,/i.test(String(opts.qrDataUrl))) ? String(opts.qrDataUrl) : '';
+    var zoneStyle = {
+      LP: { bg: '#fee2e2', bd: '#b91c1c', code: 'LP', name: 'Left Pinky' },
+      LR: { bg: '#ffedd5', bd: '#c2410c', code: 'LR', name: 'Left Ring' },
+      LM: { bg: '#fef9c3', bd: '#a16207', code: 'LM', name: 'Left Middle' },
+      LI: { bg: '#dcfce7', bd: '#15803d', code: 'LI', name: 'Left Index' },
+      RI: { bg: '#ccfbf1', bd: '#0f766e', code: 'RI', name: 'Right Index' },
+      RM: { bg: '#dbeafe', bd: '#1d4ed8', code: 'RM', name: 'Right Middle' },
+      RR: { bg: '#ede9fe', bd: '#6d28d9', code: 'RR', name: 'Right Ring' },
+      RP: { bg: '#fce7f3', bd: '#be185d', code: 'RP', name: 'Right Pinky' },
+      T:  { bg: '#f1f5f9', bd: '#334155', code: 'TH', name: 'Thumbs' }
+    };
+    var homeSet = {};
+    (layout.homeCodes || []).forEach(function(c) { homeSet[c] = true; });
+    var bumpSet = { KeyF: true, KeyJ: true };
+    var rowsHtml = (layout.rows || []).map(function(row, rIdx) {
+      var padPx = rIdx === 1 ? 16 : (rIdx === 2 ? 28 : (rIdx === 3 ? 44 : 0));
+      var keysHtml = row.map(function(kObj) {
+        var z = zoneStyle[kObj.f] || zoneStyle.T;
+        var isHome = !!homeSet[kObj.code];
+        var isBump = !!bumpSet[kObj.code];
+        var label = kObj.label ? kObj.label.toUpperCase() : String(kObj.k || '').toUpperCase();
+        var widthStyle = kObj.code === 'Space' ? 'min-width:260px;' : 'min-width:48px;';
+        return '<div class="k' + (isHome ? ' home' : '') + '" style="' + widthStyle + 'background:' + z.bg + ';border-color:' + z.bd + '">' +
+          '<span class="z">' + esc(z.code) + '</span>' +
+          '<span class="ch">' + esc(label) + '</span>' +
+          (isBump ? '<span class="bump" aria-label="Tactile bump">▬</span>' : (isHome ? '<span class="hdot">HOME</span>' : '')) +
+          '</div>';
+      }).join('');
+      return '<div class="row" style="padding-left:' + padPx + 'px">' + keysHtml + '</div>';
+    }).join('');
+    var legendKeys = layout.oneHand === 'left' ? ['LP', 'LR', 'LM', 'LI', 'T']
+      : (layout.oneHand === 'right' ? ['RI', 'RM', 'RR', 'RP', 'T'] : ['LP', 'LR', 'LM', 'LI', 'RI', 'RM', 'RR', 'RP', 'T']);
+    var legendHtml = legendKeys.map(function(fk) {
+      var z = zoneStyle[fk];
+      return '<span class="leg" style="background:' + z.bg + ';border-color:' + z.bd + '"><strong>' + esc(z.code) + '</strong> ' + esc(z.name) + '</span>';
+    }).join('');
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
+      '<title>Keyboarding Desk Mat — ' + esc(layout.label) + '</title>' +
+      '<style>' +
+      '@page{size:landscape;margin:0.4in}' +
+      'body{font-family:system-ui,-apple-system,sans-serif;max-width:1020px;margin:12px auto;padding:14px;color:#0f172a;background:#fff}' +
+      '.head{display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:2px solid #cbd5e1;padding-bottom:8px;margin-bottom:12px}' +
+      'h1{margin:0;font-size:1.35rem;color:#1e3a8a}.sub{margin:2px 0 0;font-size:.86rem;color:#475569}' +
+      '.qr{width:78px;height:78px;border:1px solid #cbd5e1;border-radius:6px;padding:3px}' +
+      '.kb{display:flex;flex-direction:column;gap:6px;padding:12px;border:2px solid #334155;border-radius:12px;background:#f8fafc}' +
+      '.row{display:flex;gap:5px;justify-content:center;flex-wrap:nowrap}' +
+      '.k{position:relative;height:52px;border:2px solid #334155;border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px 4px;box-sizing:border-box}' +
+      '.k.home{box-shadow:inset 0 0 0 2px #0f172a}' +
+      '.k .z{position:absolute;top:2px;left:4px;font-size:.58rem;font-weight:800;color:#334155}' +
+      '.k .ch{font-size:1rem;font-weight:800;line-height:1.1}' +
+      '.k .bump{font-size:.65rem;font-weight:900;color:#0f172a;line-height:1}' +
+      '.k .hdot{font-size:.52rem;font-weight:800;color:#0f172a;letter-spacing:.03em}' +
+      '.legend{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0}' +
+      '.leg{font-size:.76rem;padding:3px 8px;border:1.5px solid #334155;border-radius:999px}' +
+      '.tips{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px;font-size:.8rem}' +
+      '.tip{padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc}' +
+      '</style></head><body>' +
+      '<div class="head"><div><h1>Keyboarding Desk Mat &amp; Finger Guide — ' + esc(layout.label) + '</h1>' +
+      '<p class="sub">' + (student ? ('<strong>Learner:</strong> ' + esc(student) + ' &middot; ') : '') +
+      'Home keys: <strong>' + esc((layout.home || []).join(' ').toUpperCase()) + '</strong> &middot; Tactile bumps on <strong>' + esc((layout.bumps || []).join(' & ').toUpperCase()) + '</strong></p></div>' +
+      (qrUrl ? ('<img class="qr" src="' + qrUrl + '" alt="Student launch QR code">') : '') + '</div>' +
+      '<div class="kb">' + rowsHtml + '</div>' +
+      '<div class="legend">' + legendHtml + '</div>' +
+      '<div class="tips">' +
+      '<div class="tip"><strong>1. Calm Posture:</strong> Feet supported, wrists floating gently off the desk edge, shoulders relaxed.</div>' +
+      '<div class="tip"><strong>2. Feel the Bumps:</strong> Rest index fingers on the raised tactile bumps (' + esc((layout.bumps || []).join(' & ').toUpperCase()) + ') before looking up.</div>' +
+      '<div class="tip"><strong>3. Accuracy First:</strong> Smooth, accurate rhythm builds speed naturally. Take a 20-second stretch break every 10 minutes.</div>' +
+      '</div></body></html>';
+  }
+
+  function printDeskMat(state, notify) {
+    var html = buildDeskMatHtml({
+      layout: (state && state.keyboardLayout) || 'qwerty-us',
+      studentName: (state && state.studentName) || ''
+    });
+    var fname = 'typing_desk_mat_' + String((state && state.keyboardLayout) || 'qwerty-us') + '.html';
+    if (typeof window !== 'undefined' && window.StemLab && typeof window.StemLab.openSafePopup === 'function') {
+      window.StemLab.openSafePopup(html, fname, { features: 'width=1060,height=740', autoPrint: true });
+      if (typeof notify === 'function') notify('🖨️ Printable keyboarding desk mat ready.');
+      return true;
+    }
+    return false;
   }
 
   // Estimate a drill's active typing time from the student's recent pace on
@@ -22636,16 +29526,24 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     sessions = typingPracticeComparableSessions(sessions);
     if (sessions.length < 4) return [];
     var KEYS = [
-      { key: 'dyslexiaFont',   label: 'dyslexia font' },
-      { key: 'largeKeys',      label: 'on-screen keyboard' },
-      { key: 'highContrast',   label: 'high contrast' },
-      { key: 'audioCues',      label: 'audio cues' },
-      { key: 'errorTolerant',  label: 'error-tolerant' },
-      { key: 'paceTargetWpm',  label: 'pace target' },
+      { key: 'dyslexiaFont',     label: 'dyslexia font' },
+      { key: 'readableFont',     label: 'accessible typeface' },
+      { key: 'largeKeys',        label: 'large-key keyboard' },
+      { key: 'readingRuler',     label: 'reading ruler' },
+      { key: 'highContrast',     label: 'high contrast' },
+      { key: 'audioCues',        label: 'audio cues' },
+      { key: 'errorTolerant',    label: 'error-tolerant' },
+      { key: 'paceTargetWpm',    label: 'pace target' },
+      { key: 'ghostPacer',       label: 'ghost pacer' },
       { key: 'predictiveAssist', label: 'predictive assist' },
-      { key: 'bounceMs',       label: 'bounce keys' },
-      { key: 'acceptDelayMs',  label: 'slow keys' },
-      { key: 'stickyShift',    label: 'sticky Shift' }
+      { key: 'dictationMode',    label: 'dictation mode' },
+      { key: 'readAheadSpeech',  label: 'read-ahead voice' },
+      { key: 'eyesFreeSpeech',   label: 'eyes-free speech' },
+      { key: 'copyTypingMode',   label: 'copy-typing mode' },
+      { key: 'switchScanning',   label: 'switch scanning' },
+      { key: 'bounceMs',         label: 'bounce keys' },
+      { key: 'acceptDelayMs',    label: 'slow keys' },
+      { key: 'stickyShift',      label: 'sticky Shift' }
     ];
     var avg = function(arr, k) {
       if (arr.length === 0) return 0;
@@ -22705,15 +29603,24 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     sessions = typingPracticeComparableSessions(sessions);
     if (sessions.length < 2) return [];
     var KEYS = [
-      { key: 'dyslexiaFont',   label: 'dyslexia-friendly font' },
-      { key: 'largeKeys',      label: 'on-screen keyboard' },
-      { key: 'highContrast',   label: 'high contrast' },
-      { key: 'audioCues',      label: 'audio cues' },
-      { key: 'errorTolerant',  label: 'error-tolerant mode' },
-      { key: 'paceTargetWpm',  label: 'pace target' },
-      { key: 'bounceMs',       label: 'bounce keys' },
-      { key: 'acceptDelayMs',  label: 'slow keys' },
-      { key: 'stickyShift',    label: 'sticky Shift' }
+      { key: 'dyslexiaFont',     label: 'dyslexia-friendly font' },
+      { key: 'readableFont',     label: 'accessible typeface' },
+      { key: 'largeKeys',        label: 'large-key keyboard' },
+      { key: 'readingRuler',     label: 'reading ruler' },
+      { key: 'highContrast',     label: 'high contrast' },
+      { key: 'audioCues',        label: 'audio cues' },
+      { key: 'errorTolerant',    label: 'error-tolerant mode' },
+      { key: 'paceTargetWpm',    label: 'pace target' },
+      { key: 'ghostPacer',       label: 'ghost pacer' },
+      { key: 'predictiveAssist', label: 'predictive assist' },
+      { key: 'dictationMode',    label: 'dictation mode' },
+      { key: 'readAheadSpeech',  label: 'read-ahead voice' },
+      { key: 'eyesFreeSpeech',   label: 'eyes-free speech' },
+      { key: 'copyTypingMode',   label: 'copy-typing mode' },
+      { key: 'switchScanning',   label: 'switch scanning' },
+      { key: 'bounceMs',         label: 'bounce keys' },
+      { key: 'acceptDelayMs',    label: 'slow keys' },
+      { key: 'stickyShift',      label: 'sticky Shift' }
     ];
     var avg = function(arr, k) {
       if (arr.length === 0) return 0;
@@ -23117,6 +30024,34 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       }
       lines.push('');
     }
+
+    var slowKeysReport = typingPracticeSlowKeys(state.keyStats, Date.now(), null, { limit: 5 });
+    if (slowKeysReport.length > 0) {
+      lines.push('SLOWEST KEYS (hesitation latency vs. student median ' + slowKeysReport[0].medianMs + ' ms)');
+      slowKeysReport.forEach(function(sk) {
+        lines.push('  ' + sk.key.toUpperCase() + ': avg ' + sk.ewmaMs + ' ms (' + sk.ratio + 'x median, ' + sk.samples + ' keystrokes)');
+      });
+      lines.push('');
+    }
+    var slowBigramsReport = typingPracticeSlowBigrams(state.keyStats, Date.now(), null, { limit: 5 });
+    if (slowBigramsReport.length > 0) {
+      lines.push('SLOWEST LETTER PAIRS (transition latency vs. student median ' + slowBigramsReport[0].medianMs + ' ms)');
+      slowBigramsReport.forEach(function(sb) {
+        lines.push('  ' + sb.bigram.toUpperCase() + ': avg ' + sb.ewmaMs + ' ms (' + sb.ratio + 'x median, ' + sb.samples + ' transitions)');
+      });
+      lines.push('');
+    }
+    var mixupsReport = typingPracticeSubstitutionPairs(state.sessions || [], 5);
+    if (mixupsReport.length > 0) {
+      lines.push('TOP KEY MIX-UPS (substitution patterns)');
+      mixupsReport.forEach(function(m) {
+        lines.push('  Pressed ' + m.actual.toUpperCase() + ' instead of ' + m.expected.toUpperCase() + ' (' + m.count + 'x)');
+      });
+      lines.push('');
+    }
+    var activeTimeRep = typingPracticeActiveMinutesSummary(state.sessions || [], Date.now());
+    lines.push('ACTIVE PRACTICE TIME: ' + activeTimeRep.todayMin + ' min today · ' + activeTimeRep.weekMin + ' min this week · ' + activeTimeRep.totalMin + ' min total');
+    lines.push('');
 
     // Time-of-day performance — groups sessions into rough parts of the day
     // and computes average WPM per part. Reveals whether the student performs

@@ -1102,6 +1102,105 @@
     };
   }
 
+  function computeMarkerSpecificityMatrix(tissueId) {
+    var tObj = tissueById(tissueId);
+    var genes = tObj.genes || [];
+    var cells = tObj.cells || [];
+    var geneStats = genes.map(function (g) {
+      var ranked = cells.map(function (c) {
+        return { cellId: c.id, label: c.label, value: Number((c.evidence && c.evidence[g.id]) || 0) };
+      }).sort(function (a, b) { return b.value - a.value || a.label.localeCompare(b.label); });
+      var top = ranked[0] || { cellId: '', label: '', value: 0 };
+      var second = ranked[1] || { cellId: '', label: '', value: 0 };
+      var margin = top.value - second.value;
+      var specificity = margin >= 60 ? 'specific' : margin >= 25 ? 'shared' : 'broad';
+      return {
+        geneId: g.id,
+        geneName: g.name,
+        peakCellId: top.cellId,
+        peakCellLabel: top.label,
+        peakValue: top.value,
+        runnerUpLabel: second.label,
+        runnerUpValue: second.value,
+        margin: margin,
+        specificity: specificity
+      };
+    });
+    var rows = cells.map(function (c) {
+      return {
+        cellId: c.id,
+        label: c.label,
+        color: c.color,
+        canonicalMarker: c.marker,
+        values: genes.map(function (g) { return Number((c.evidence && c.evidence[g.id]) || 0); })
+      };
+    });
+    return {
+      tissueId: tObj.id,
+      tissueLabel: tObj.label,
+      genes: genes.map(function (g) { return g.id; }),
+      geneStats: geneStats,
+      rows: rows
+    };
+  }
+
+  function calCsvCellSafe(value) {
+    var s = String(value == null ? '' : value);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function markerMatrixToCsv(matrix) {
+    if (!matrix || !Array.isArray(matrix.genes) || !Array.isArray(matrix.rows)) return '';
+    var header = ['tissue', 'cell_type', 'canonical_marker'].concat(matrix.genes);
+    var out = [header];
+    matrix.rows.forEach(function (row) {
+      out.push([matrix.tissueLabel || matrix.tissueId || '', row.label, row.canonicalMarker].concat(row.values));
+    });
+    return out.map(function (r) { return r.map(calCsvCellSafe).join(','); }).join('\n');
+  }
+
+  function coachCellAtlasCer(notebook, lensId, cautionAnswer) {
+    var prog = notebookProgress(notebook || {}, lensId);
+    var claim = String((notebook && notebook.claim) || '').trim();
+    var evidence = String((notebook && notebook.evidence) || '').trim();
+    var reasoning = String((notebook && notebook.reasoning) || '').trim();
+    var hasLimitWord = /\b(limit|limitation|cannot|does not|model|illustrative|protein|lineage|rna|sampling|batch|uncertain)\b/i.test(reasoning + ' ' + claim);
+    var strengths = [];
+    var prompts = [];
+    if (prog.claim) strengths.push('Your claim states a clear testable comparison across organs.');
+    else prompts.push('Sharpen your claim: name the biological job being compared and what is similar or different across the three organs.');
+    if (prog.evidence) strengths.push('Your evidence cites at least two displayed marker genes (' + prog.markerHits + ' marker references detected).');
+    else prompts.push('Cite at least two marker gene symbols and their displayed evidence values (for example, INS vs. GCG or KRT19) from the cards above.');
+    if (prog.reasoning && hasLimitWord) strengths.push('Your reasoning connects the marker pattern to cell function and names an honest model limit.');
+    else if (prog.reasoning) prompts.push('Your reasoning explains the pattern well — add one explicit boundary (e.g., RNA evidence does not prove protein activity or shared developmental lineage).');
+    else prompts.push('Develop your reasoning: explain WHY the cited marker pattern supports your claim, and name one thing this teaching model cannot prove.');
+    if (cautionAnswer === 'cautious') strengths.push('Caution checkpoint passed: you separated evidential support from biological proof.');
+    else prompts.push('Complete the Caution Checkpoint below to test which conclusion stays within the displayed evidence.');
+    var ready = !!(prog.complete && hasLimitWord && cautionAnswer === 'cautious');
+    var nextStep = ready
+      ? 'Ready to copy or download your cross-tissue CER packet and save a portfolio revision attempt.'
+      : (prompts[0] || 'Review your claim, evidence, and limitation before exporting.');
+    return { ready: ready, hasLimitWord: hasLimitWord, markerHits: prog.markerHits, strengths: strengths, prompts: prompts, nextStep: nextStep };
+  }
+
+  function speakCellAtlasText(ctx, text) {
+    if (!text) return;
+    try {
+      if (typeof window !== 'undefined' && (window.__alloGlobalMuted || window._alloGlobalMute)) return;
+      if (typeof window !== 'undefined' && window.StemListen && typeof window.StemListen.speak === 'function') {
+        if (window.StemListen.speak(text)) return;
+      }
+      if (ctx && typeof ctx.handleSpeak === 'function') { ctx.handleSpeak(text); return; }
+      if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(text); return; }
+      if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(new window.SpeechSynthesisUtterance(text));
+      }
+    } catch (_) {}
+  }
+
   try {
     window.__alloCellAtlasPure = {
       SOURCE: SOURCE,
@@ -1118,6 +1217,9 @@
       tissueById: tissueById,
       lensById: lensById,
       notebookProgress: notebookProgress,
+      computeMarkerSpecificityMatrix: computeMarkerSpecificityMatrix,
+      markerMatrixToCsv: markerMatrixToCsv,
+      coachCellAtlasCer: coachCellAtlasCer,
       realEvidence: realEvidence,
       mappedSnapshotCellCount: mappedSnapshotCellCount,
       benchmarkRealMetrics: benchmarkRealMetrics,
@@ -1206,6 +1308,9 @@
       '@media(max-width:850px){.cal-map .cal-lbl-full{font-size:17px}.cal-map .cal-axis{font-size:14px}.cal-crossfig,.cal-fig-split{grid-template-columns:minmax(0,1fr)}}',
       '@media(max-width:560px){.cal-map .cal-lbl-full,.cal-map .cal-axis{display:none}.cal-map .cal-lbl-num{display:inline}.cal-butterfly-wrap{padding:8px}.cal-fig{padding:9px}}',
       '@media screen{.theme-contrast .cal-fig,.theme-contrast .cal-map-key,.theme-contrast .cal-crossfig-panel,.theme-contrast .cal-fig-badge{background:#000!important;border-color:#ffff00!important;color:#ffff00!important}.theme-contrast .cal-fig :is(h4,h5,p,span,summary,li,b,strong,caption,th,td),.theme-contrast .cal-map-key :is(p,span,li,b,strong){color:#ffff00!important}}',
+      '@media screen{.theme-dark .cal-shell,.cal-shell[data-theme="dark"]{--cal-ink:#f1f5f9;--cal-muted:#cbd5e1;--cal-line:#334155;--cal-panel:#0f172a;--cal-soft:#1e293b;color:#f1f5f9}.theme-dark .cal-shell :is(.cal-card,.cal-top,.cal-tissue,.cal-tab,.cal-pill,.cal-secondary,.cal-metric,.cal-route-step,.cal-choice,.cal-rubric-card,.cal-cross-card,.cal-fig,.cal-footer,.cal-self-check,.cal-evidence-map-item,.cal-af-record-item,.cal-pseudo-card),.cal-shell[data-theme="dark"] :is(.cal-card,.cal-top,.cal-tissue,.cal-tab,.cal-pill,.cal-secondary,.cal-metric,.cal-route-step,.cal-choice,.cal-rubric-card,.cal-cross-card,.cal-fig,.cal-footer,.cal-self-check,.cal-evidence-map-item,.cal-af-record-item,.cal-pseudo-card){background:#0f172a!important;background-image:none!important;border-color:#334155!important;color:#f1f5f9!important}.theme-dark .cal-shell :is(.cal-mission,.cal-route,.cal-evidence-switch,.cal-real-meta div,.cal-stage,.cal-design-control,.cal-cer .cal-field,.cal-table th,.cal-map-key,.cal-crossfig-panel,.cal-benchmark-card,.cal-question,.cal-callout,.cal-import-card,.cal-teacher-review),.cal-shell[data-theme="dark"] :is(.cal-mission,.cal-route,.cal-evidence-switch,.cal-real-meta div,.cal-stage,.cal-design-control,.cal-cer .cal-field,.cal-table th,.cal-map-key,.cal-crossfig-panel,.cal-benchmark-card,.cal-question,.cal-callout,.cal-import-card,.cal-teacher-review){background:#1e293b!important;background-image:none!important;border-color:#475569!important;color:#f1f5f9!important}.theme-dark .cal-shell :is(input,select,textarea),.cal-shell[data-theme="dark"] :is(input,select,textarea){background:#020617!important;color:#f8fafc!important;border-color:#475569!important}.theme-dark .cal-shell a,.cal-shell[data-theme="dark"] a{color:#38bdf8!important}}',
+      '@media screen and (max-width:480px){.cal-shell{overflow-x:clip;padding:4px}.cal-shell :is(section,article,div,form,label,header,aside,ul,ol,li){box-sizing:border-box;min-width:0;max-width:100%}.cal-shell :is(button,a,select,input,textarea){max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}.cal-shell table{display:block;max-width:100%;overflow-x:auto}}',
+      '@media print{.cal-shell{background:#fff!important;color:#000!important;width:100%!important}.cal-tabs,.cal-tissues,.cal-actions button,.cal-back,.cal-no-print{display:none!important}.cal-top,.cal-card,.cal-fig,.cal-mission{background:#fff!important;color:#000!important;border-color:#000!important;box-shadow:none!important;break-inside:avoid}.cal-shell *{color:#000!important}}',
       '@media(prefers-reduced-motion:reduce){.cal-shell *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}'
     ].join('');
     if (document.head) document.head.appendChild(style);
@@ -3210,7 +3315,77 @@
             h('p', { className: 'cal-map-note' }, 'Strong claim pattern: identify the difference, cite a marker value, and name one limitation of the teaching model. RNA abundance does not directly measure final protein abundance or activity.')),
           h('div', { className: 'cal-actions', style: { marginTop: '12px' } },
             h('button', { type: 'button', className: 'cal-secondary', onClick: function () { openConnected('dnaLab', 'dnaLab', { tab: 'translate', _cellAtlasGene: tissue.crossGene }, 'DNA Lab translation pathway'); } }, 'DNA to protein \u2192'),
-            h('button', { type: 'button', className: 'cal-secondary', onClick: function () { openConnected('anatomy', 'anatomy', { _activeTab: 'explore' }, 'Human Anatomy Explorer'); } }, 'Zoom out to anatomy \u2192'))
+            h('button', { type: 'button', className: 'cal-secondary', onClick: function () { openConnected('anatomy', 'anatomy', { _activeTab: 'explore' }, 'Human Anatomy Explorer'); } }, 'Zoom out to anatomy \u2192'),
+            h('button', {
+              type: 'button',
+              className: 'cal-secondary cal-no-print',
+              'data-cal-export-matrix': 'csv',
+              onClick: function () {
+                try {
+                  var csv = markerMatrixToCsv(computeMarkerSpecificityMatrix(tissue.id));
+                  if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined') {
+                    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+                    var url = URL.createObjectURL(blob);
+                    var a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'cell-atlas-' + tissue.id + '-markers.csv';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+                    announce('Downloaded ' + tissue.label + ' marker specificity matrix CSV.');
+                  }
+                } catch (_) {}
+              }
+            }, '⬇ Download marker matrix (.csv)'),
+            h('button', {
+              type: 'button',
+              className: 'cal-secondary cal-no-print',
+              onClick: function () { try { if (typeof window !== 'undefined' && typeof window.print === 'function') window.print(); } catch (_) {} }
+            }, '🖨️ Print comparison')),
+          (function () {
+            var mat = computeMarkerSpecificityMatrix(tissue.id);
+            var colW = 54, leftW = 112, topH = 34, rowH = 26;
+            var svgW = leftW + mat.genes.length * colW + 16;
+            var svgH = topH + mat.rows.length * rowH + 14;
+            var specificCount = mat.geneStats.filter(function (g) { return g.specificity === 'specific'; }).length;
+            return h('section', {
+              'data-cal-specificity-matrix': 'true',
+              'aria-labelledby': 'cal-spec-matrix-title',
+              className: 'cal-fig',
+              style: { marginTop: '16px' }
+            },
+              h('div', { className: 'cal-fig-head' },
+                h('h4', { id: 'cal-spec-matrix-title' }, tissue.label + ' Marker Specificity Dot-Plot'),
+                h('span', { className: 'cal-fig-badge', 'data-mode': 'teaching' }, specificCount + '/' + mat.geneStats.length + ' high-specificity markers')),
+              h('p', { className: 'cal-fig-note', style: { marginTop: 0, marginBottom: '8px' } },
+                'Dot size and opacity show 0–100 marker evidence across every cell type. Click any row label to set Cell type A, or inspect specificity margins (peak minus runner-up) below.'),
+              h('svg', { viewBox: '0 0 ' + svgW + ' ' + svgH, role: 'img', 'aria-labelledby': 'cal-spec-matrix-title' },
+                mat.genes.map(function (gid, gi) {
+                  return h('text', { key: 'gh-' + gid, x: leftW + gi * colW + colW / 2, y: 20, textAnchor: 'middle', fontSize: 10.5, fontWeight: 800, fill: 'currentColor' }, gid);
+                }),
+                mat.rows.map(function (row, ri) {
+                  var cy = topH + ri * rowH + rowH / 2;
+                  var isHighlighted = row.cellId === compareA.id || row.cellId === compareB.id;
+                  return h('g', { key: 'mr-' + row.cellId },
+                    isHighlighted && h('rect', { x: 2, y: topH + ri * rowH + 1, width: svgW - 4, height: rowH - 2, rx: 5, fill: '#0f766e', opacity: 0.1 }),
+                    h('text', { x: leftW - 8, y: cy + 4, textAnchor: 'end', fontSize: 10.5, fontWeight: isHighlighted ? 900 : 700, fill: 'currentColor', style: { cursor: 'pointer' }, onClick: function () { patch({ compareA: row.cellId, comparisonViewed: true }); } }, row.label),
+                    row.values.map(function (val, gi) {
+                      var r = Math.max(2.2, (val / 100) * 10);
+                      var op = Math.max(0.18, val / 100);
+                      return h('circle', { key: 'd-' + row.cellId + '-' + gi, cx: leftW + gi * colW + colW / 2, cy: cy, r: r.toFixed(1), fill: row.color || '#0f766e', opacity: op.toFixed(2) });
+                    })
+                  );
+                })
+              ),
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '8px' } },
+                mat.geneStats.map(function (gs) {
+                  return h('span', { key: gs.geneId, className: 'cal-check', 'data-done': gs.specificity === 'specific' ? 'true' : 'false' },
+                    gs.geneId + ' → ' + gs.peakCellLabel + ' (+' + gs.margin + ' margin)');
+                })
+              )
+            );
+          })()
         );
       }
 
@@ -3494,7 +3669,31 @@
               d.crossTissuePacketStatus === 'downloaded-json' && h('span', { className: 'cal-map-note', role: 'status' }, 'Downloaded cell-atlas-cross-tissue-cer.json.'),
               d.crossTissuePacketStatus === 'unavailable' && h('span', { className: 'cal-map-note', role: 'status' }, 'Clipboard unavailable; select the CER text manually.'),
               d.crossTissuePacketStatus === 'failed' && h('span', { className: 'cal-map-note', role: 'status' }, 'Copy failed; select the CER text manually.'),
-              d.crossTissuePacketStatus === 'download-failed' && h('span', { className: 'cal-map-note', role: 'status' }, 'Download unavailable; select the CER text manually.'))),
+              d.crossTissuePacketStatus === 'download-failed' && h('span', { className: 'cal-map-note', role: 'status' }, 'Download unavailable; select the CER text manually.')),
+            (function () {
+              var coach = coachCellAtlasCer(notebook, systemLens.id, cautionAnswer);
+              var coachSpeech = (coach.strengths.concat(coach.prompts).concat(['Next step: ' + coach.nextStep])).join(' ');
+              return h('div', {
+                'data-cal-cer-coach': 'true',
+                'aria-labelledby': 'cal-cer-coach-title',
+                className: 'cal-callout',
+                style: { marginTop: '12px' }
+              },
+                h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '6px' } },
+                  h('strong', { id: 'cal-cer-coach-title' }, 'Offline Socratic CER Coach — ' + (coach.ready ? 'Evidence-ready draft' : 'Revision tips')),
+                  h('button', {
+                    type: 'button',
+                    className: 'cal-secondary cal-no-print',
+                    onClick: function () { speakCellAtlasText(ctx, coachSpeech); }
+                  }, '🔊 Listen to coach')
+                ),
+                coach.strengths.length > 0 && h('ul', { className: 'cal-source-list', style: { marginTop: '4px' } },
+                  coach.strengths.map(function (s, idx) { return h('li', { key: 'st-' + idx }, '✓ ' + s); })),
+                coach.prompts.length > 0 && h('ul', { className: 'cal-source-list', style: { marginTop: '4px' } },
+                  coach.prompts.map(function (p, idx) { return h('li', { key: 'pr-' + idx }, '→ ' + p); })),
+                h('p', { style: { margin: '6px 0 0', fontWeight: 800 } }, 'Next move: ' + coach.nextStep)
+              );
+            })()),
           h('div', { className: 'cal-card cal-caution' },
             h('p', { className: 'cal-kicker' }, 'Caution checkpoint'),
             h('h3', null, 'Which conclusion is scientifically defensible?'),
@@ -3797,7 +3996,7 @@
         { id: 'source', label: '6. Methods + sources' }
       ];
 
-      return h('main', { className: 'cal-shell', 'data-cell-atlas-tool': 'true' },
+      return h('main', { className: 'cal-shell' + (ctx && ctx.isDark ? ' cal-shell--dark' : ''), 'data-theme': ctx && ctx.isContrast ? 'contrast' : (ctx && ctx.isDark ? 'dark' : 'light'), 'data-cell-atlas-tool': 'true' },
         h('header', { className: 'cal-top' },
           (!(ctx && ctx.hostOwnsBack) ? (h('button', { type: 'button', className: 'cal-back', onClick: function () { if (typeof setStemLabTool === 'function') setStemLabTool(null); announce(__alloT('stem.cellatlas.sr_returned_to_steam_lab_tools', 'Returned to STEAM Lab tools.')); }, 'aria-label': __alloT('stem.cellatlas.a11y_back_to_steam_lab_tools', 'Back to STEAM Lab tools') }, '\u2190')) : null),
           h('svg', { width: 42, height: 42, viewBox: '0 0 42 42', 'aria-hidden': 'true', style: { flexShrink: 0 } },

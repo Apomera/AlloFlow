@@ -21,16 +21,17 @@ const reader = require('../packets_results_reader.js');
 const followup = require('../packets_followup.js');
 
 describe('Pillar 2 — Guided Reading Comprehension Bank + Builder', () => {
-  it('ships 54 multi-genre passages (28 Maze refs + 11 literary + 9 paired argumentative + 6 paired synthesis), 270 strictly in-bounds items, and US English hygiene', () => {
-    expect(compBank.PASSAGES).toHaveLength(54);
+  // 2026-12-26 Wave 1: expanded with 24 elementary passages (12 elem_23 + 12 elem_45: 16 Maze refs + 4 literary + 4 paired synthesis).
+  it('ships 78 multi-genre passages (44 Maze refs + 15 literary + 9 paired argumentative + 10 paired synthesis), 390 strictly in-bounds items, and US English hygiene', () => {
+    expect(compBank.PASSAGES).toHaveLength(78);
     const mazeLinked = compBank.PASSAGES.filter((p) => !!p.mazePassageId);
     const literary = compBank.PASSAGES.filter((p) => p.genre === 'literary');
     const argumentative = compBank.PASSAGES.filter((p) => p.genre === 'argumentative');
     const paired = compBank.PASSAGES.filter((p) => p.genre === 'paired_synthesis');
-    expect(mazeLinked).toHaveLength(28);
-    expect(literary).toHaveLength(11);
+    expect(mazeLinked).toHaveLength(44);
+    expect(literary).toHaveLength(15);
     expect(argumentative).toHaveLength(9);
-    expect(paired).toHaveLength(6);
+    expect(paired).toHaveLength(10);
 
     let totalItems = 0;
     for (const p of compBank.PASSAGES) {
@@ -50,7 +51,7 @@ describe('Pillar 2 — Guided Reading Comprehension Bank + Builder', () => {
         }
       }
     }
-    expect(totalItems).toBe(270);
+    expect(totalItems).toBe(390);
 
     const unsafeSinkRe = new RegExp('\\b(' + ['inner' + 'HTML', 'outer' + 'HTML', 'insertAdjacent' + 'HTML', 'document\\.write', 'eval\\s*\\(', 'new\\s+Function'].join('|') + ')\\b');
     for (const file of ['packets_comp_passages.js', 'packet_comprehension_builder.js', 'packets-comprehension.js', 'packets-comprehension.html', 'packets-comprehension.css']) {

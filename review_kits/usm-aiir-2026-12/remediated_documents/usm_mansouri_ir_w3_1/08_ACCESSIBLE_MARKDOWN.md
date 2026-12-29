@@ -1,8 +1,20 @@
-# Introduction to Information Retrieval: Session 13 - PyTerrier Tutorial (Fall 2022)
+University of Southern Maine · Introduction to Information Retrieval (Fall 2022) · AlloFlow Accessible Rebuild (Unsigned Draft)
+
+# Session 13: PyTerrier Tutorial
+
+Instructor: Dr. Behrooz Mansouri · Department of Computer Science, University of Southern Maine · 21 Slides
+
+## Contents
+
+1. 1. Open-Source Search Engines & Why PyTerrier
+2. 2. Getting Started & Useful Resources
+3. 3. Indexing DataFrames & Stack Exchange Collections
+4. 4. Retrieval, Top-k Selection & Reranking Pipelines
+5. 5. Project Part II & Next Session Preview
 
 ## 1. Open-Source Search Engines & Why PyTerrier
 
-In the previous session, students presented Project Part 1. This session introduces **PyTerrier**, a Python framework for expressing and evaluating Information Retrieval (IR) experiments.
+In the previous session, students presented Project Part 1. This session introduces PyTerrier, a Python framework for expressing and evaluating Information Retrieval (IR) experiments.
 
 ### Open-Source Search Engines
 
@@ -13,19 +25,19 @@ In the previous session, students presented Project Part 1. This session introdu
 
 Most neural network implementations are accessed in Python because Python is easy to write, offers dynamic typing, supports interactive REPL tools such as Jupyter notebooks, and integrates easily with native C/C++ libraries (such as NumPy and PyTorch) for speed when needed.
 
-**What is PyTerrier?** PyTerrier is a Python layer above Terrier (and other IR platforms) that provides a declarative Python framework for expressing and evaluating IR experiments.
+What is PyTerrier? PyTerrier is a Python layer above Terrier (and other IR platforms) that provides a declarative Python framework for expressing and evaluating IR experiments.
 
 ## 2. Getting Started & Useful Resources
 
 ### Useful Links to Learn PyTerrier
 
-- [PyTerrier GitHub Repository](https://github.com/terrier-org/pyterrier)
-- [PyTerrier Documentation (v0.8.1 Web Guide)](https://pyterrier.readthedocs.io/en/latest/) and [PyTerrier Documentation PDF](https://pyterrier.readthedocs.io/_/downloads/en/latest/pdf/)
-- [ECIR 2021 PyTerrier Tutorial](https://github.com/terrier-org/ecir2021tutorial) and [CIKM 2021 PyTerrier Tutorial](https://github.com/terrier-org/cikm2021tutorial)
+- PyTerrier GitHub Repository
+- PyTerrier Documentation (v0.8.1 Web Guide) and PyTerrier Documentation PDF
+- ECIR 2021 PyTerrier Tutorial and CIKM 2021 PyTerrier Tutorial
 
 ### Installation and Initialization
 
-Install PyTerrier locally or in Google Colab, optionally upgrade to the latest GitHub commit, and initialize the JVM bridge via `pt.init()`:
+Install PyTerrier locally or in Google Colab, optionally upgrade to the latest GitHub commit, and initialize the JVM bridge via pt.init():
 
 ```
 # Local installation:
@@ -47,7 +59,7 @@ if not pt.started():
 
 ### Preparing and Indexing a Pandas DataFrame
 
-When documents are held in memory, PyTerrier can index standard Pandas DataFrames via `pt.DFIndexer`. The first argument to `index()` is always a `pandas.Series` of document body strings, followed by metadata columns. On Google Colab, save your index directory so files are not lost between sessions.
+When documents are held in memory, PyTerrier can index standard Pandas DataFrames via pt.DFIndexer. The first argument to index() is always a pandas.Series of document body strings, followed by metadata columns. On Google Colab, save your index directory so files are not lost between sessions.
 
 ```
 import pandas as pd
@@ -69,7 +81,7 @@ indexref = pd_indexer.index(df["text"], df)
 
 ### Accessing Index Data Structures
 
-Explore collection statistics via `data.properties` or load an index with `pt.IndexFactory.of()`:
+Explore collection statistics via data.properties or load an index with pt.IndexFactory.of():
 
 ```
 index = pt.IndexFactory.of(indexref)
@@ -79,13 +91,13 @@ for kv in index.getLexicon():
 index.getLexicon()["monei"].toString()
 ```
 
-- N sub t is the number of unique documents in which term t occurs (used for calculating Inverse Document Frequency, IDF).
-- \text{TF ParseError: Unexpected end of input in a macro argument, expected '}' at end of input: \text{TF} is the total number of occurrences across the collection (used by some weighting models instead of N sub t).
-- The numbers inside `@{}` are byte-offset pointers telling Terrier where the postings list for that term resides in the inverted index.
+- $N_t$ is the number of unique documents in which term $t$ occurs (used for calculating Inverse Document Frequency, IDF).
+- $\text{TF}$ is the total number of occurrences across the collection (used by some weighting models instead of $N_t$).
+- The numbers inside @{} are byte-offset pointers telling Terrier where the postings list for that term resides in the inverted index.
 
 ### Specifying Tokenizers and Term Pipelines
 
-The default tokenizer is `EnglishTokeniser`. You can switch to `UTFTokeniser` or configure stemming and stopword pipelines (see the [Terrier Tokenisation Javadoc](http://terrier.org/docs/current/javadoc/org/terrier/indexing/tokenisation/package-summary.html) and [PyTerrier Indexing Documentation](https://github.com/terrier-org/pyterrier/blob/master/docs/terrier-indexing.rst)):
+The default tokenizer is EnglishTokeniser. You can switch to UTFTokeniser or configure stemming and stopword pipelines (see the Terrier Tokenisation Javadoc and PyTerrier Indexing Documentation):
 
 ```
 indexer.setProperty("tokeniser", "UTFTokeniser")
@@ -94,7 +106,7 @@ pd_indexer.setProperty("termpipelines", "Stopwords,PorterStemmer")
 
 ### Indexing a Stack Exchange Collection with IterDictIndexer
 
-Pass a list of Python dictionaries to `pt.IterDictIndexer`, reserving byte lengths for metadata fields in `meta` (default `{"docno": 20}`) and specifying reverse-lookup keys in `meta_reverse` (default `["docno"]`):
+Pass a list of Python dictionaries to pt.IterDictIndexer, reserving byte lengths for metadata fields in meta (default {"docno": 20}) and specifying reverse-lookup keys in meta_reverse (default ["docno"]):
 
 ```
 questions = []
@@ -119,7 +131,7 @@ indexref1 = iter_indexer.index(questions, fields=RETRIEVAL_FIELDS)
 
 ### Single Query and Batch Retrieval
 
-Use `pt.BatchRetrieve` with any supported Terrier weighting model (see the [Terrier Matching Models Javadoc](http://terrier.org/docs/current/javadoc/org/terrier/matching/models/package-summary.html)) and write TREC-formatted result files:
+Use pt.BatchRetrieve with any supported Terrier weighting model (see the Terrier Matching Models Javadoc) and write TREC-formatted result files:
 
 ```
 bm25 = pt.BatchRetrieve(indexref1, wmodel="BM25")
@@ -131,7 +143,7 @@ queries = pd.DataFrame([["1", "coffee"], ["2", "Turkish"]], columns=['qid', 'que
 result = pt.BatchRetrieve(indexref1, wmodel="TF_IDF").transform(queries)
 ```
 
-### Returning Top-k Results
+### Returning Top-$k$ Results
 
 ```
 result = pt.BatchRetrieve(indexref1, num_results=10, wmodel="TF_IDF").transform(queries)
@@ -140,7 +152,7 @@ pl2 = pt.BatchRetrieve("/path/to/data.properties", wmodel="PL2")
 
 ### Two-Stage Reranking Pipeline
 
-Select 2,000 candidates with BM25, truncate to the top 200 with the `%` cutoff operator, and rerank them with TF-IDF using the `>>` pipeline operator:
+Select 2,000 candidates with BM25, truncate to the top 200 with the % cutoff operator, and rerank them with TF-IDF using the >> pipeline operator:
 
 ```
 tf_idf = pt.BatchRetrieve(index, wmodel="TF_IDF")
@@ -152,11 +164,13 @@ pt.io.write_results(result, "res_reranked.txt", format='trec')
 
 ## 5. Project Part II & Next Session Preview
 
+**Table 1. Project Part II Requirements Summary (Deadline: November 10).**
+
 | Component | Requirement |
 | --- | --- |
 | Queries | Same 20 queries from Project Part I |
 | Retrieval Systems | TF-IDF, BM25, and a third model of your choice (reranking BM25 results) |
-| Relevance Assessment | Evaluate top-5 results per system (worst-case 5 times 20 times 3 equals 300 answers) |
-| Evaluation Metrics | cap P at 5 (with `-l1` and `-l2` relevance thresholds) and nDCG at 5 |
+| Relevance Assessment | Evaluate top-5 results per system (worst-case $5 \times 20 \times 3 = 300$ answers) |
+| Evaluation Metrics | $\text{P}@5$ (with -l1 and -l2 relevance thresholds) and $\text{nDCG}@5$ |
 
-**Next Session:** Query Expansion (Query Refinement, Query Expansion, Relevance Feedback, and Personalization / Local Geographic Search).
+Next Session: Query Expansion (Query Refinement, Query Expansion, Relevance Feedback, and Personalization / Local Geographic Search).

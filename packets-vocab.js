@@ -1205,7 +1205,7 @@
   // pictures to choose from would mostly be words the student has not met in this list.
   function hasCustomPictures() { return rows.some(function (r) { return !!(r && r.customPicture); }); }
   function picturesOffered() { return (!!symbols || !!state.diagrams || hasCustomPictures()) && typeof builder.pictureCount === 'function' && builder.pictureCount(rows).offered; }
-  function typesNow() { return state.types.filter(function (id) { var t = builder.TYPES.filter(function (x) { return x.id === id; })[0]; return !!t && (!t.pictures || picturesOffered()); }); }
+  function typesNow() { return state.types.filter(function (id) { var t = builder.TYPES.filter(function (x) { return x.id === id; })[0]; return !!t && (!t.pictures || picturesOffered()) && (!t.practiceOnly || state.mode !== 'check'); }); }
   function drawTypes() {
     var host = $('types');
     host.textContent = '';
@@ -1217,7 +1217,7 @@
       box.value = t.id;
       box.checked = state.types.indexOf(t.id) >= 0;
       box.setAttribute('data-type', t.id);
-      var closed = !!t.pictures && !pics.offered;
+      var closed = (!!t.pictures && !pics.offered) || (!!t.practiceOnly && state.mode === 'check');
       if (closed) { box.disabled = true; box.checked = false; label.classList.add('is-off'); }
       box.addEventListener('change', function () {
         state.types = builder.TYPES.map(function (x) { return x.id; }).filter(function (id) { return id === t.id ? box.checked : state.types.indexOf(id) >= 0; });
@@ -2180,15 +2180,29 @@
   }
   function syncSymbolRunnerLink() {
     var srLink = $('open-symbol-runner');
-    if (!srLink) return;
+    var tpLink = $('open-typing-practice');
     var words = rows.map(function (r) { return String(r.word || '').trim(); })
       .filter(function (w) { return /^[A-Za-z0-9]{1,20}$/.test(w); }).slice(0, 30);
-    if (words.length >= 2) {
-      srLink.setAttribute('href', 'packets-symbol-runner.html#symbols=' + encodeURIComponent(words.join(',')));
-      srLink.hidden = false;
-    } else {
-      srLink.setAttribute('href', 'packets-symbol-runner.html');
-      srLink.hidden = true;
+    if (srLink) {
+      if (words.length >= 2) {
+        srLink.setAttribute('href', 'packets-symbol-runner.html#symbols=' + encodeURIComponent(words.join(',')));
+        srLink.hidden = false;
+      } else {
+        srLink.setAttribute('href', 'packets-symbol-runner.html');
+        srLink.hidden = true;
+      }
+    }
+    if (tpLink) {
+      var typingWords = rows.map(function (r) { return String(r.word || '').trim(); }).filter(Boolean).slice(0, 40);
+      var joined = typingWords.join(' ').slice(0, 500).trim();
+      if (typingWords.length >= 2 && joined.length >= 5) {
+        var listTitle = String(($('v-title') && $('v-title').value) || 'Vocabulary words').replace(/\s+/g, ' ').trim().slice(0, 60) || 'Vocabulary words';
+        tpLink.setAttribute('href', 'packets-typing.html#custom=' + encodeURIComponent(joined) + '&customLabel=' + encodeURIComponent(listTitle) + '&zen=1');
+        tpLink.hidden = false;
+      } else {
+        tpLink.setAttribute('href', 'packets-typing.html');
+        tpLink.hidden = true;
+      }
     }
   }
   function syncMix() {
@@ -2263,6 +2277,11 @@
     show('save', false);
     show('download-bundle', false);
     show('download-week-zip', false);
+    show('download-deep-week-zip', false);
+    show('btn-cognate-detective', false);
+    show('btn-vocab-cognate-poster', false);
+    show('btn-vocab-frayer-cards', false);
+    show('btn-vocab-family-slip', false);
     show('week-prior-fold', false);
     show('send-to-playlist', false);
     show('print-vocab-di-script', false);
@@ -2796,6 +2815,11 @@
     show('download-bundle', !!(window.AlloPacketZip && typeof window.AlloPacketZip.create === 'function' && window.AlloPacketPrintCards && typeof window.AlloPacketPrintCards.buildVocabWorksheetHtml === 'function'));
     var canWeek = !!(state.mode !== 'check' && window.AlloPacketZip && typeof window.AlloPacketZip.create === 'function' && rows && rows.length);
     show('download-week-zip', canWeek);
+    show('download-deep-week-zip', canWeek && typeof builder.buildDeepVocabCycleZip === 'function');
+    show('btn-cognate-detective', state.mode !== 'check');
+    show('btn-vocab-cognate-poster', state.mode !== 'check');
+    show('btn-vocab-frayer-cards', !!(state.mode !== 'check' && rows && rows.length));
+    show('btn-vocab-family-slip', !!(state.mode !== 'check' && rows && rows.length));
     show('week-prior-fold', canWeek);
     show('send-to-playlist', !!(window.AlloPacketHandoff && typeof window.AlloPacketHandoff.sendToPlaylist === 'function'));
     show('print-vocab-di-script', !!(state.mode !== 'check' && window.AlloPacketPrintCards && typeof window.AlloPacketPrintCards.openVocabDiScript === 'function'));
@@ -4133,6 +4157,209 @@
         window.AlloPacketHandoff.sendToPlaylist({ name: built.name || 'vocabulary.html', bytes: bytes.buffer });
       } catch (_) {}
     });
+    if ($('btn-cognate-detective')) $('btn-cognate-detective').addEventListener('click', function () {
+      var btn = $('btn-cognate-detective');
+      if (btn) btn.disabled = true;
+      var loadScript = function (src) {
+        return new Promise(function (resolve, reject) {
+          var ex = doc.querySelector('script[src="' + src + '"]');
+          if (ex && ex.getAttribute('data-loaded') === '1') { resolve(); return; }
+          var s = doc.createElement('script');
+          s.src = src; s.async = false;
+          s.onload = function () { s.setAttribute('data-loaded', '1'); resolve(); };
+          s.onerror = function () { reject(new Error('Could not load ' + src)); };
+          doc.head.appendChild(s);
+        });
+      };
+      loadScript('packets_cognate_bridge.js').then(function () {
+        var api = window.AlloPacketCognateBridge;
+        if (!api || typeof api.buildCognateBridgePacket !== 'function') throw new Error('Cognate bridge did not load.');
+        var langs = cleanHomeLanguages(state.homeLanguages);
+        var pickLang = langs.indexOf('fr') >= 0 ? 'fr' : (langs.indexOf('pt') >= 0 ? 'pt' : 'es');
+        var listWords = (rows || []).map(function (r) { return r && r.word; }).filter(Boolean);
+        var res = api.buildCognateBridgePacket({ loader: loader, lang: pickLang, words: listWords });
+        var url = URL.createObjectURL(new Blob([res.html], { type: 'text/html;charset=utf-8' }));
+        var link = doc.createElement('a');
+        link.href = url; link.download = res.fileName;
+        doc.body.appendChild(link);
+        link.click();
+        doc.body.removeChild(link);
+        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 15000);
+        say('Saved ' + res.fileName + ' (' + res.itemCount + ' bilingual cognate & false-friend items).');
+      }).catch(function (err) {
+        problem('Could not build Cognate Detective: ' + (said(err) || 'try again.'));
+      }).finally(function () { if (btn) btn.disabled = false; });
+    });
+    if ($('btn-vocab-frayer-cards')) $('btn-vocab-frayer-cards').addEventListener('click', function () {
+      var btn = $('btn-vocab-frayer-cards');
+      if (btn) btn.disabled = true;
+      var loadScript = function (src) {
+        return new Promise(function (resolve, reject) {
+          var ex = doc.querySelector('script[src="' + src + '"]');
+          if (ex && ex.getAttribute('data-loaded') === '1') { resolve(); return; }
+          var s = doc.createElement('script');
+          s.src = src; s.async = false;
+          s.onload = function () { s.setAttribute('data-loaded', '1'); resolve(); };
+          s.onerror = function () { reject(new Error('Could not load ' + src)); };
+          doc.head.appendChild(s);
+        });
+      };
+      loadScript('packets_literacy_desk_cards.js').then(function () {
+        var api = window.AlloPacketLiteracyDeskCards;
+        if (!api || typeof api.buildFrayerVocabCardsHtml !== 'function') throw new Error('Frayer card builder did not load.');
+        var activeRows = (state.rows || []).map(function (r) {
+          var wp = (builder && typeof builder.analyzeWordParts === 'function') ? builder.analyzeWordParts(r.word) : null;
+          return {
+            word: r.word,
+            def: r.def || '',
+            parts: wp && wp.partsLabel ? wp.partsLabel : '',
+            example: r.example || (Array.isArray(r.sentences) && r.sentences[0]) || ''
+          };
+        });
+        var title = String(($('f-title') && $('f-title').value) || 'Vocabulary Frayer Study Cards').trim();
+        var res = api.buildFrayerVocabCardsHtml({ title: title, rows: activeRows });
+        var blob = new Blob([res.html], { type: 'text/html;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = doc.createElement('a');
+        a.href = url; a.download = res.fileName;
+        doc.body.appendChild(a); a.click(); doc.body.removeChild(a);
+        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+        setText('making-said', 'Downloaded ' + res.fileName + ' (' + res.cardCount + ' printable Frayer cards).');
+      }).catch(function (err) {
+        setText('making-said', 'Could not build Frayer Study Cards: ' + String((err && err.message) || err));
+      }).finally(function () { if (btn) btn.disabled = false; });
+    });
+    if ($('btn-vocab-cognate-poster')) $('btn-vocab-cognate-poster').addEventListener('click', function () {
+      var btn = $('btn-vocab-cognate-poster');
+      if (btn) btn.disabled = true;
+      var loadScript = function (src) {
+        return new Promise(function (resolve, reject) {
+          var ex = doc.querySelector('script[src="' + src + '"]');
+          if (ex && ex.getAttribute('data-loaded') === '1') { resolve(); return; }
+          var s = doc.createElement('script');
+          s.src = src; s.async = false;
+          s.onload = function () { s.setAttribute('data-loaded', '1'); resolve(); };
+          s.onerror = function () { reject(new Error('Could not load ' + src)); };
+          doc.head.appendChild(s);
+        });
+      };
+      Promise.all([
+        loadScript('packets_cognate_bridge.js'),
+        loadScript('packets_literacy_desk_cards.js'),
+      ]).then(function () {
+        var api = window.AlloPacketLiteracyDeskCards;
+        if (!api || typeof api.buildCognateAnchorPosterHtml !== 'function') throw new Error('Cognate anchor builder did not load.');
+        var res = api.buildCognateAnchorPosterHtml({ cognateBridge: window.AlloPacketCognateBridge || null });
+        var blob = new Blob([res.html], { type: 'text/html;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = doc.createElement('a');
+        a.href = url; a.download = res.fileName;
+        doc.body.appendChild(a); a.click(); doc.body.removeChild(a);
+        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+        setText('making-said', 'Downloaded ' + res.fileName + ' (' + res.cognateCount + ' academic cognates + ' + res.falseFriendCount + ' false-friend watchouts, zero scripts).');
+      }).catch(function (err) {
+        setText('making-said', 'Could not build Cognate Anchor Chart: ' + String((err && err.message) || err));
+      }).finally(function () { if (btn) btn.disabled = false; });
+    });
+    if ($('btn-vocab-family-slip')) $('btn-vocab-family-slip').addEventListener('click', function () {
+      var btn = $('btn-vocab-family-slip');
+      if (btn) btn.disabled = true;
+      var loadScript = function (src) {
+        return new Promise(function (resolve, reject) {
+          var ex = doc.querySelector('script[src="' + src + '"]');
+          if (ex && ex.getAttribute('data-loaded') === '1') { resolve(); return; }
+          var s = doc.createElement('script');
+          s.src = src; s.async = false;
+          s.onload = function () { s.setAttribute('data-loaded', '1'); resolve(); };
+          s.onerror = function () { reject(new Error('Could not load ' + src)); };
+          doc.head.appendChild(s);
+        });
+      };
+      loadScript('packets_family_note.js').then(function () {
+        var fnApi = window.AlloPacketFamilyNote;
+        if (!fnApi || typeof fnApi.buildFamilyPracticeNoteHtml !== 'function') throw new Error('Family note builder did not load.');
+        var items = (state.rows || []).slice(0, 8).map(function (r) {
+          return { primary: r.word, secondary: r.def || '' };
+        });
+        var title = String(($('f-title') && $('f-title').value) || 'Unit Vocabulary').trim();
+        var firstLang = (Array.isArray(state.homeLanguages) && state.homeLanguages[0]) || 'en';
+        var html = fnApi.buildFamilyPracticeNoteHtml({
+          title: title,
+          studioLabel: 'AlloFlow Deep Vocabulary',
+          homeLang: firstLang,
+          literacySkill: 'deep_vocab',
+          items: items,
+          stationBilingual: window.AlloPacketStationBilingual,
+        });
+        var slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'vocabulary';
+        var fname = slug + '__family-vocab-slip.html';
+        var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = doc.createElement('a');
+        a.href = url; a.download = fname;
+        doc.body.appendChild(a); a.click(); doc.body.removeChild(a);
+        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+        setText('making-said', 'Downloaded ' + fname + ' (2-up zero-script Family Vocabulary Slip).');
+      }).catch(function (err) {
+        setText('making-said', 'Could not build Family Vocabulary Slip: ' + String((err && err.message) || err));
+      }).finally(function () { if (btn) btn.disabled = false; });
+    });
+    if ($('download-deep-week-zip')) $('download-deep-week-zip').addEventListener('click', function () {
+      var zipKit = window.AlloPacketZip;
+      if (!zipKit || typeof zipKit.create !== 'function' || !built || !built.lesson || typeof builder.buildDeepVocabCycleZip !== 'function') return;
+      var btn = $('download-deep-week-zip');
+      var prevText = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = 'Building Deep 4-Day Cycle...'; }
+      var restore = function () { if (btn) { btn.disabled = false; btn.textContent = prevText || 'Make a Deep 4-Day Cycle (.zip)'; } };
+      var loadOpt = function (src) {
+        return new Promise(function (resolve) {
+          var ex = doc.querySelector('script[src="' + src + '"]');
+          if (ex && ex.getAttribute('data-loaded') === '1') { resolve(); return; }
+          var s = doc.createElement('script');
+          s.src = src; s.async = false;
+          s.onload = function () { s.setAttribute('data-loaded', '1'); resolve(); };
+          s.onerror = function () { resolve(); };
+          doc.head.appendChild(s);
+        });
+      };
+      Promise.all([
+        loadOpt('packets_cognate_bridge.js'),
+        loadOpt('packets_family_note.js'),
+      ]).then(function () {
+        var readyRows = (rows || []).filter(function (r) { return r && r.def; });
+        if (!readyRows.length) return;
+        var baseTitle = (built.lesson && built.lesson.title) || state.title || 'Unit Vocabulary';
+        var activeLoader = autoQrCtrl ? autoQrCtrl.wrapLoader(loader) : loader;
+        var res = builder.buildDeepVocabCycleZip({
+          zipApi: zipKit,
+          loader: activeLoader,
+          rows: readyRows,
+          bank: bankState === 'ready' ? bank : null,
+          title: baseTitle,
+          clips: built.clips || null,
+          meaningClips: meaningClipsNow || null,
+          voices: state.voices,
+          syllables: sylTbl,
+          stationMode: !!state.stationMode,
+          homeLanguages: cleanHomeLanguages(state.homeLanguages),
+          stationBilingual: window.AlloPacketStationBilingual || null,
+          cognateBridge: window.AlloPacketCognateBridge || null,
+          familyNote: window.AlloPacketFamilyNote || null,
+        });
+        var zipName = fileName(baseTitle, '-deep-4day-cycle.zip');
+        var url = URL.createObjectURL(new Blob(res.parts, { type: 'application/zip' }));
+        var link = doc.createElement('a');
+        link.href = url;
+        link.download = zipName;
+        doc.body.appendChild(link);
+        link.click();
+        doc.body.removeChild(link);
+        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 15000);
+        say('Saved ' + zipName + ' (' + res.files.length + ' files: 4-Day Spaced Cycle + Family Slip & bonus Cognate Detective when matched).');
+      }).catch(function (err) {
+        problem('Could not build Deep 4-Day Cycle: ' + (said(err) || 'try again.'));
+      }).finally(restore);
+    });
     if ($('download-week-zip')) $('download-week-zip').addEventListener('click', function () {
       if (!built || !built.html || state.mode === 'check') return;
       var zipKit = window.AlloPacketZip;
@@ -4659,9 +4886,56 @@
     });
   }
 
+  var VOCAB_FROM_MAP = {
+    results: { label: 'Add up results', href: 'packets-results.html' },
+    console: { label: 'District Console', href: 'packets-district-console.html' },
+    'district-console': { label: 'District Console', href: 'packets-district-console.html' },
+    'week-planner': { label: 'Weekly Rotation Planner', href: 'packets-week-planner.html' },
+    week: { label: 'Weekly Rotation Planner', href: 'packets-week-planner.html' },
+    'lesson-block': { label: 'Small-Group Lesson Block', href: 'packets-lesson-block.html' },
+    block: { label: 'Small-Group Lesson Block', href: 'packets-lesson-block.html' },
+    progress: { label: 'My Reading & Math Progress', href: 'packets-my-progress.html' },
+    alloflow: { label: 'AlloFlow', href: 'packets.html' },
+  };
+
+  function showVocabFromBanner(fromKey, learners, extraMsg) {
+    var fKey = String(fromKey || '').trim().toLowerCase();
+    var ctx = fKey && Object.prototype.hasOwnProperty.call(VOCAB_FROM_MAP, fKey) ? VOCAB_FROM_MAP[fKey] : null;
+    var codes = Array.isArray(learners) ? learners.filter(Boolean) : [];
+    if (!ctx && !codes.length && !extraMsg) return;
+    var step1 = $('step-1');
+    if (!step1) return;
+    var banner = $('vocab-handoff-banner');
+    if (!banner) {
+      banner = el('div', 'note');
+      banner.id = 'vocab-handoff-banner';
+      banner.setAttribute('data-handoff-banner', '');
+      banner.setAttribute('role', 'status');
+      banner.setAttribute('aria-live', 'polite');
+      var anchor = $('step-1-title');
+      if (anchor && anchor.parentNode === step1 && anchor.nextSibling) step1.insertBefore(banner, anchor.nextSibling);
+      else step1.appendChild(banner);
+    }
+    banner.textContent = '';
+    var parts = [];
+    if (ctx) parts.push('Launched from ' + ctx.label + (codes.length ? (' for ' + codes.join(', ')) : '') + '.');
+    else if (codes.length) parts.push('Loaded code name' + (codes.length === 1 ? '' : 's') + ': ' + codes.join(', ') + '.');
+    if (extraMsg) parts.push(extraMsg);
+    if (parts.length) banner.appendChild(el('p', '', parts.join(' ')));
+    if (ctx) {
+      var retRow = el('div', 'actions');
+      var retLink = el('a', 'btn btn-small', 'Return to ' + ctx.label);
+      retLink.href = ctx.href;
+      retLink.setAttribute('data-return-context-link', fKey);
+      retRow.appendChild(retLink);
+      banner.appendChild(retRow);
+    }
+    banner.hidden = false;
+  }
+
   function parseVocabHashParts(rawHash) {
     var hash = String(rawHash || '');
-    var out = { kind: '', rehearse: '', from: '', script: false, step2: false, any: false };
+    var out = { kind: '', rehearse: '', from: '', learners: '', script: false, step2: false, any: false };
     if (!hash || hash.charAt(0) !== '#') return out;
     hash.slice(1).split('&').forEach(function (part) {
       var trimmed = String(part || '').trim();
@@ -4674,10 +4948,35 @@
       var k = trimmed.slice(0, eq).trim().toLowerCase();
       var v = trimmed.slice(eq + 1);
       if ((k === 'rehearse' || k === 'words') && !out.rehearse) { out.rehearse = v; out.any = true; if (k === 'words' && !out.from) out.from = 'alloflow'; }
-      else if (k === 'from') { out.from = String(v || '').trim().toLowerCase(); out.any = true; }
+      else if (/^learners?$/i.test(k)) { out.learners = v; out.any = true; }
+      else if (k === 'from') {
+        var decF = v;
+        try { decF = decodeURIComponent(String(v || '').replace(/\+/g, ' ')); } catch (_) {}
+        out.from = String(decF || '').trim().toLowerCase().slice(0, 40);
+        out.any = true;
+      }
       else if (k === 'script' && String(v).trim() === '1') { out.script = true; out.any = true; }
       else if (k === 'step' && String(v).trim() === '2') { out.step2 = true; out.any = true; }
     });
+    return out;
+  }
+
+  function applyLearnersHash(rawLearners) {
+    if (!rawLearners) return [];
+    var decoded = rawLearners;
+    try { decoded = decodeURIComponent(String(rawLearners).replace(/\+/g, ' ')); } catch (_) {}
+    var seen = Object.create(null);
+    var out = [];
+    decoded.split(/[\r\n,;]+/).forEach(function (tok) {
+      var clean = String(tok || '').replace(/[^\w .-]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
+      if (!clean || /^smallgroup$/i.test(clean) || seen[clean.toLowerCase()] || out.length >= MAX_STUDENTS) return;
+      seen[clean.toLowerCase()] = true;
+      out.push(clean);
+    });
+    if (out.length && $('f-batch-names')) {
+      $('f-batch-names').value = out.join('\n');
+      if ($('batch')) $('batch').open = true;
+    }
     return out;
   }
 
@@ -4686,7 +4985,7 @@
     if (!parts.rehearse) return 0;
     var wantScript = !!parts.script && parts.kind !== 'check';
     var parsed = '';
-    try { parsed = decodeURIComponent(parts.rehearse); } catch (_) { parsed = parts.rehearse; }
+    try { parsed = decodeURIComponent(String(parts.rehearse).replace(/\+/g, ' ')); } catch (_) { parsed = parts.rehearse; }
     var unique = [];
     parsed.split(/[,;\r\n]+/).forEach(function (raw) {
       var word = String(raw || '').replace(/\s+/g, ' ').trim();
@@ -4708,7 +5007,7 @@
       remember();
       drawWords();
     }
-    try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
+    try { window.history.replaceState(null, '', window.location.pathname + (window.location.search || '')); } catch (_) {}
     return unique.length;
   }
 
@@ -4740,23 +5039,25 @@
     if (loader.DEFAULT_LABELS && loader.DEFAULT_LABELS.save_work) setText('csv-label', loader.DEFAULT_LABELS.save_work);
     wire();
     var hashParts = parseVocabHashParts(window.location && window.location.hash ? window.location.hash : '');
+    var hashLearners = applyLearnersHash(hashParts.learners);
     var rehearseCount = applyRehearseHash(hashParts);
     // "#check-mode" / "#practice-mode" (the front door's cards) start on that kind of file, whatever was remembered.
     if (!rehearseCount) {
       if (hashParts.kind === 'check') {
         state.mode = 'check';
         syncMode(); remember();
-        try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch (_) {}
       } else if (hashParts.kind === 'practice' || hashParts.script) {
         state.mode = 'practice';
         if (hashParts.script) pendingAutoScript = true;
         syncMode(); remember();
-        try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch (_) {}
       }
     }
     var wantStep2 = !!hashParts.step2;
-    if (wantStep2) {
-      try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch (_) {}
+    if (hashParts.any) {
+      try { window.history.replaceState(null, '', window.location.pathname + (window.location.search || '')); } catch (_) {}
+    }
+    if (hashLearners.length || hashParts.from) {
+      showVocabFromBanner(hashParts.from, hashLearners, '');
     }
     if ($('batch') && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountStep3AutoQrToggle === 'function') {
       autoQrCtrl = window.AlloPacketHandoff.mountStep3AutoQrToggle($('batch'), {

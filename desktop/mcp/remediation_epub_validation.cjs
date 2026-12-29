@@ -399,10 +399,42 @@ function inspectEpubAccessibilityMetadata(opfXml) {
   if (!accessibilityFeature.length) findings.push({ severity: 'fail', code: 'missing-accessibility-feature', detail: 'OPF missing required schema:accessibilityFeature metadata.' });
   if (!accessibilityHazard.length) findings.push({ severity: 'fail', code: 'missing-accessibility-hazard', detail: 'OPF missing required schema:accessibilityHazard metadata (e.g., none or unknown).' });
   if (!accessibilitySummary.length) findings.push({ severity: 'warn', code: 'missing-accessibility-summary', detail: 'OPF missing recommended schema:accessibilitySummary description.' });
-  if (!conformsTo.length) findings.push({ severity: 'warn', code: 'missing-conforms-to', detail: 'OPF missing dcterms:conformsTo link declaration.' });
+  if (!conformsTo.length) {
+    findings.push({
+      severity: certifiedBy.length ? 'warn' : 'info',
+      code: 'missing-conforms-to',
+      detail: certifiedBy.length
+        ? 'OPF declares a11y:certifiedBy but is missing a dcterms:conformsTo link declaration.'
+        : 'OPF omits dcterms:conformsTo (expected for uncertified automated exports prior to qualified human/AT review).',
+    });
+  }
   const VALID_ACCESS_MODES = new Set(['auditory', 'tactile', 'textual', 'visual', 'chartOnVisual', 'chemOnVisual', 'colorDependent', 'diagramOnVisual', 'mathOnVisual', 'musicOnVisual', 'textOnVisual']);
+  const VALID_SUFFICIENT_MODES = new Set(['auditory', 'tactile', 'textual', 'visual']);
   for (const modeVal of accessMode) {
     if (!VALID_ACCESS_MODES.has(modeVal)) findings.push({ severity: 'warn', code: 'unrecognized-access-mode', detail: `Unrecognized schema:accessMode value: "${modeVal}".` });
+  }
+  for (const suffVal of accessModeSufficient) {
+    const parts = suffVal.split(',').map((s) => s.trim()).filter(Boolean);
+    if (!parts.length || parts.some((p) => !VALID_SUFFICIENT_MODES.has(p))) {
+      findings.push({ severity: 'warn', code: 'unrecognized-access-mode-sufficient', detail: `Unrecognized schema:accessModeSufficient value: "${suffVal}".` });
+    }
+  }
+  const VALID_FEATURES = new Set([
+    'alternativeText', 'annotations', 'ARIA', 'audioDescription', 'braille', 'captions', 'ChemML',
+    'closedCaptions', 'describedMath', 'displayTransformability', 'fullRubyAnnotations', 'highContrastAudio',
+    'highContrastDisplay', 'horizontalWriting', 'index', 'largePrint', 'latex', 'latex-chemistry',
+    'longDescription', 'MathML', 'MathML-chemistry', 'none', 'openCaptions', 'pageBreakMarkers',
+    'pageNavigation', 'printPageNumbers', 'readingOrder', 'rubyAnnotations', 'signLanguage',
+    'structuralNavigation', 'synchronizedAudioText', 'tableOfContents', 'taggedPDF', 'tactileGraphic',
+    'tactileObject', 'timingControl', 'transcript', 'ttsMarkup', 'unlocked', 'verticalWriting', 'withAdditionalWordSegmentation', 'withoutAdditionalWordSegmentation',
+  ]);
+  for (const feat of accessibilityFeature) {
+    if (!VALID_FEATURES.has(feat)) {
+      findings.push({ severity: 'warn', code: 'unrecognized-accessibility-feature', detail: `Unrecognized schema:accessibilityFeature value: "${feat}".` });
+    }
+  }
+  if (accessibilityFeature.includes('none') && accessibilityFeature.length > 1) {
+    findings.push({ severity: 'warn', code: 'conflicting-accessibility-feature-none', detail: 'schema:accessibilityFeature="none" must not be combined with other accessibility features.' });
   }
   const VALID_HAZARDS = new Set(['none', 'noFlashingHazard', 'noMotionSimulationHazard', 'noSoundHazard', 'flashing', 'motionSimulation', 'sound', 'unknown']);
   for (const h of accessibilityHazard) {
@@ -414,9 +446,10 @@ function inspectEpubAccessibilityMetadata(opfXml) {
     }
   }
   const hasFail = findings.some((f) => f.severity === 'fail');
+  const hasWarn = findings.some((f) => f.severity === 'warn');
   return {
     standard: 'EPUB Accessibility 1.1 (schema.org)',
-    status: hasFail ? 'failed' : (findings.length ? 'review-required' : 'passed'),
+    status: hasFail ? 'failed' : (hasWarn ? 'review-required' : 'passed'),
     metadata: { accessMode, accessModeSufficient, accessibilityFeature, accessibilityHazard, accessibilitySummary, conformsTo, ...(certifiedBy.length ? { certifiedBy } : {}) },
     findings,
   };
@@ -447,6 +480,7 @@ function readZipEntryTextBounded(zipPath, targetName, maxBytes = 2 * 1024 * 1024
   for (let i = 0; i < count; i += 1) {
     if (p + 46 > eocd || buf.readUInt32LE(p) !== 0x02014b50) return null;
     const method = buf.readUInt16LE(p + 10);
+    const expectedCrc = buf.readUInt32LE(p + 16);
     const compressed = buf.readUInt32LE(p + 20);
     const expanded = buf.readUInt32LE(p + 24);
     const nameLen = buf.readUInt16LE(p + 28);
@@ -465,6 +499,7 @@ function readZipEntryTextBounded(zipPath, targetName, maxBytes = 2 * 1024 * 1024
     const slice = buf.subarray(dataStart, dataStart + compressed);
     const data = method === 0 ? slice : (method === 8 ? zlib.inflateRawSync(slice, { maxOutputLength: Math.max(1, expanded) }) : null);
     if (!data || data.length !== expanded) return null;
+    if (typeof zlib.crc32 === 'function' && (zlib.crc32(data) >>> 0) !== expectedCrc) return null;
     return data.toString('utf8');
   }
   return null;
@@ -473,7 +508,8 @@ function inspectEpubPackageMetadata(snapshotPath) {
   try {
     const containerXml = readZipEntryTextBounded(snapshotPath, 'META-INF/container.xml', 256 * 1024);
     if (!containerXml) return null;
-    const rfM = /\bfull-path\s*=\s*(?:"([^"]+)"|'([^']+)')/i.exec(containerXml);
+    const cleanContainer = containerXml.replace(/<!--[\s\S]*?-->/g, '');
+    const rfM = /<(?:\w+:)?rootfile\b[^>]*\bfull-path\s*=\s*(?:"([^"]+)"|'([^']+)')/i.exec(cleanContainer);
     const opfPath = rfM ? decodeXmlEntities(rfM[1] || rfM[2] || '').trim().replace(/\\/g, '/') : '';
     if (!opfPath || opfPath.startsWith('/') || opfPath.split('/').some((seg) => seg === '..' || !seg)) return null;
     const opfXml = readZipEntryTextBounded(snapshotPath, opfPath, 2 * 1024 * 1024);
@@ -526,6 +562,15 @@ async function runPlaywrightAxeEpubAudit({ epubPath, resolveChromium, signal, lo
     const extractReal = fs.realpathSync(extractDir);
     const xhtmlFiles = [];
     const cssFiles = [];
+    const imgFiles = [];
+    const IMG_MIME_BY_EXT = {
+      '.png': 'image/png',
+      '.jpg': 'image/jpeg',
+      '.jpeg': 'image/jpeg',
+      '.gif': 'image/gif',
+      '.webp': 'image/webp',
+      '.avif': 'image/avif',
+    };
     const walk = (dir) => {
       for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
         if (entry.isSymbolicLink()) continue;
@@ -533,6 +578,7 @@ async function runPlaywrightAxeEpubAudit({ epubPath, resolveChromium, signal, lo
         if (entry.isDirectory()) walk(full);
         else if (entry.isFile() && /\.(?:xhtml|html|htm)$/i.test(entry.name)) xhtmlFiles.push(full);
         else if (entry.isFile() && /\.css$/i.test(entry.name)) cssFiles.push(full);
+        else if (entry.isFile() && Object.prototype.hasOwnProperty.call(IMG_MIME_BY_EXT, path.extname(entry.name).toLowerCase())) imgFiles.push(full);
       }
     };
     walk(extractDir);
@@ -549,6 +595,20 @@ async function runPlaywrightAxeEpubAudit({ epubPath, resolveChromium, signal, lo
         if (!real.startsWith(extractReal + path.sep)) continue;
         const rel = path.relative(extractDir, cssPath).replace(/\\/g, '/');
         cssByUrl.set(AUDIT_ORIGIN + '/' + encodeVirtualPath(rel), sanitizeEpubCssForAudit(readBoundedRegularFile(real, 2 * 1024 * 1024, 'utf8')));
+      } catch (_) {}
+    }
+    const imgByUrl = new Map();
+    let imgBudgetBytes = 32 * 1024 * 1024;
+    for (const imgPath of imgFiles) {
+      if (imgBudgetBytes <= 0) break;
+      try {
+        const real = fs.realpathSync(imgPath);
+        if (!real.startsWith(extractReal + path.sep)) continue;
+        const bytes = readBoundedRegularFile(real, Math.min(8 * 1024 * 1024, imgBudgetBytes));
+        imgBudgetBytes -= bytes.length;
+        const rel = path.relative(extractDir, imgPath).replace(/\\/g, '/');
+        const ext = path.extname(imgPath).toLowerCase();
+        imgByUrl.set(AUDIT_ORIGIN + '/' + encodeVirtualPath(rel), { body: bytes, contentType: IMG_MIME_BY_EXT[ext] });
       } catch (_) {}
     }
     xhtmlFiles.sort((a, b) => {
@@ -585,7 +645,7 @@ async function runPlaywrightAxeEpubAudit({ epubPath, resolveChromium, signal, lo
     try {
       const axeSrc = readBoundedRegularFile(axePath, 16 * 1024 * 1024, 'utf8');
       const AXE_URL = AUDIT_ORIGIN + '/__alloflow_axe__.js';
-      const AUDIT_CSP = "default-src 'none'; script-src 'self'; script-src-attr 'none'; connect-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; img-src data:; style-src 'self' 'unsafe-inline'; media-src 'none'";
+      const AUDIT_CSP = "default-src 'none'; script-src 'self'; script-src-attr 'none'; connect-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src 'none'";
       const currentDocs = new Map();
       let allowAxeScript = false;
       const context = await browser.newContext({ serviceWorkers: 'block', javaScriptEnabled: true });
@@ -607,6 +667,15 @@ async function runPlaywrightAxeEpubAudit({ epubPath, resolveChromium, signal, lo
             contentType: 'text/css; charset=utf-8',
             headers: { 'X-Content-Type-Options': 'nosniff' },
             body: cssByUrl.get(uNoQuery),
+          });
+        }
+        if (imgByUrl.has(uNoQuery) && req.resourceType() === 'image') {
+          const imgAsset = imgByUrl.get(uNoQuery);
+          return route.fulfill({
+            status: 200,
+            contentType: imgAsset.contentType,
+            headers: { 'X-Content-Type-Options': 'nosniff' },
+            body: imgAsset.body,
           });
         }
         if (allowAxeScript && u === AXE_URL && req.resourceType() === 'script') {
@@ -786,4 +855,4 @@ async function validate(filePath,options={}) {
     }
   }
 }
-module.exports={validate,capabilities,capabilitiesAsync,fingerprint,parseEpubcheck,parseAce,inspectEpubAccessibilityMetadata,run,runPlaywrightAxeEpubAudit,discoverJavaCandidates,javaRuntime,javaRuntimeAsync,javaUnavailableMessage,supportsAceNode};
+module.exports={validate,capabilities,capabilitiesAsync,fingerprint,parseEpubcheck,parseAce,inspectEpubAccessibilityMetadata,inspectEpubPackageMetadata,run,runPlaywrightAxeEpubAudit,discoverJavaCandidates,javaRuntime,javaRuntimeAsync,javaUnavailableMessage,supportsAceNode};

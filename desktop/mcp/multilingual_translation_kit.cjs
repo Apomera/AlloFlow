@@ -432,6 +432,12 @@ function checkTranslationAccuracy(sourceHtml, translatedHtml, targetLangCode, op
       if (scriptCoveragePct < 45) {
         add('fail', 'target-script-low', `Khmer script coverage is only ${scriptCoveragePct}% of letters (expected >= 45%); check for untranslated English.`);
       }
+    } else if (lang.script === 'cjk') {
+      const cjkChars = (letters.match(/[\u3400-\u4DBF\u4E00-\u9FFF\u3040-\u309F\u30A0-\u30FF\uAC00-\uD7AF]/g) || []).length;
+      scriptCoveragePct = Math.round((cjkChars / letters.length) * 100);
+      if (scriptCoveragePct < 35) {
+        add('fail', 'target-script-low', `CJK script coverage is only ${scriptCoveragePct}% of letters (expected >= 35%); check for untranslated English.`);
+      }
     } else if (lang.script === 'vietnamese') {
       const viMarks = (letters.match(/[ăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ]/gi) || []).length;
       scriptCoveragePct = Math.round((viMarks / letters.length) * 100);
@@ -454,8 +460,8 @@ function checkTranslationAccuracy(sourceHtml, translatedHtml, targetLangCode, op
   const missingNumbers = [];
   for (const [tok, cnt] of srcNums.entries()) {
     const have = dstNums.get(tok) || 0;
-    // Allow currency token "$40" to match localized "40" (e.g. "٤٠ دولارًا" + "$40") across both keys
-    const bare = tok.replace(/^\$/, '');
+    // Allow currency token "$40"/"€20"/"£15"/"¥500" to match localized bare "40"/"20" (e.g. "20 euros") across both keys
+    const bare = tok.replace(/^[$€£¥]/, '');
     const combined = tok === bare ? have : have + (dstNums.get(bare) || 0);
     if (combined < cnt) {
       missingNumbers.push(tok);
@@ -590,7 +596,7 @@ function verifyBackTranslationEquivalence(sourceEnglish, backTranslatedEnglish) 
  * - Automatically hidden in `@media print` so printed PDF/UA-2 outputs stay clean.
  * - For non-English drafts, shows a clear unsigned bilingual-review notice.
  */
-function injectLanguageSwitcherBar(html, { currentLang = 'en', availableLangs = [], pdfHref = '', reviewBannerText = '' } = {}) {
+function injectLanguageSwitcherBar(html, { currentLang = 'en', availableLangs = [], pdfHref = '', reviewBannerText = '', orgReviewLabel = '' } = {}) {
   let out = String(html || '');
   // Strip any prior injected switcher so re-runs stay idempotent
   out = out.replace(/<style\b[^>]*data-allo-lang-switcher-css="1"[^>]*>[\s\S]*?<\/style>\s*/gi, '');
@@ -669,11 +675,12 @@ function injectLanguageSwitcherBar(html, { currentLang = 'en', availableLangs = 
     '</nav>',
   ].join('\n');
 
+  const reviewOrg = String(orgReviewLabel || '').trim() || 'PPS Multilingual & Multicultural Center';
   const draftBanner =
     cur.code !== 'en'
       ? `<div class="allo-translation-draft-banner" data-allo-translation-note="true" role="note" dir="ltr"><strong>Unsigned Translation Draft (${escapeHtml(cur.name)} / ${escapeHtml(cur.nativeName)}):</strong> ${escapeHtml(
           reviewBannerText ||
-            'AI-translated draft generated from the verified accessible English document. Automated fidelity checks verified structure, links, numbers, and script formatting, but a qualified bilingual speaker or the PPS Multilingual & Multicultural Center must review wording before official publication.'
+            `AI-translated draft generated from the verified accessible English document. Automated fidelity checks verified structure, links, numbers, and script formatting, but a qualified bilingual speaker or ${reviewOrg} must review wording before official publication.`
         )}</div>`
       : '';
 
@@ -711,10 +718,27 @@ function injectLanguageSwitcherBar(html, { currentLang = 'en', availableLangs = 
  *   the clean Signed Reviewed HTML and a plain-text Before/After Change Log (.txt).
  * - Completely hidden in `@media print` and stripped cleanly from downloaded exports.
  */
-function injectBilingualReviewEditor(html, { currentLang = 'es', sourceEnglishHref = 'accessible_en.html', docSlug = 'document' } = {}) {
+function relaxMetaCspForInlineScript(html) {
+  return String(html || '').replace(
+    /<meta\b[^>]*\bhttp-equiv\s*=\s*(?:"Content-Security-Policy"|'Content-Security-Policy')[^>]*>/gi,
+    (tag) => tag.replace(/\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')/i, (_m, dq, sq) => {
+      const q = dq !== undefined ? '"' : "'";
+      let next = dq !== undefined ? dq : sq;
+      if (/\bscript-src\s+'none'/i.test(next)) {
+        next = next.replace(/\bscript-src\s+'none'/i, "script-src 'unsafe-inline'");
+      } else if (/\bdefault-src\s+'none'/i.test(next) && !/\bscript-src\b/i.test(next)) {
+        next = next.trim().replace(/;?\s*$/, "; script-src 'unsafe-inline';");
+      }
+      return `content=${q}${next}${q}`;
+    }),
+  );
+}
+
+function injectBilingualReviewEditor(html, { currentLang = 'es', sourceEnglishHref = 'accessible_en.html', docSlug = 'document', orgReviewLabel = '' } = {}) {
   let out = String(html || '');
   const cur = getLanguageInfo(currentLang);
   if (cur.code === 'en') return out;
+  out = relaxMetaCspForInlineScript(out);
 
   // Idempotent cleanup of any prior injected bilingual review chrome
   out = out.replace(/<style\b[^>]*data-allo-bi-css="1"[^>]*>[\s\S]*?<\/style>\s*/gi, '');
@@ -725,6 +749,8 @@ function injectBilingualReviewEditor(html, { currentLang = 'es', sourceEnglishHr
   const safeSlug = String(docSlug || 'document').replace(/[^a-zA-Z0-9_-]+/g, '_').slice(0, 64) || 'document';
   const cleanEnHref = sanitizeSwitcherHref(sourceEnglishHref) || 'accessible_en.html';
   const safeEnHref = escapeHtml(cleanEnHref);
+  const reviewOrg = String(orgReviewLabel || '').trim() || 'PPS Multilingual & Multicultural Center';
+  const returnOrg = String(orgReviewLabel || '').trim() || 'PPS Communications / Multilingual & Multicultural Center';
 
   const biCss = [
     '<style data-allo-bi-css="1">',
@@ -780,7 +806,7 @@ function injectBilingualReviewEditor(html, { currentLang = 'es', sourceEnglishHr
     '    </div>',
     '    <div class="allo-bi-grid">',
     '      <div class="allo-bi-field"><label for="allo-bi-name">Reviewer Name</label><input id="allo-bi-name" type="text" autocomplete="name" placeholder="Full name"></div>',
-    '      <div class="allo-bi-field"><label for="allo-bi-role">Role / Organization</label><input id="allo-bi-role" type="text" placeholder="e.g. PPS Multilingual &amp; Multicultural Center"></div>',
+    `      <div class="allo-bi-field"><label for="allo-bi-role">Role / Organization</label><input id="allo-bi-role" type="text" placeholder="e.g. ${escapeHtml(reviewOrg)}"></div>`,
     '      <div class="allo-bi-field"><label for="allo-bi-outcome">Review Status</label><select id="allo-bi-outcome"><option value="edited_ready">Edited wording — ready for PDF/UA-2 rebuild</option><option value="approved_as_is">Approved wording — ready for PDF/UA-2 rebuild</option><option value="needs_followup">Needs further review before publication</option></select></div>',
     '      <div class="allo-bi-field"><label for="allo-bi-notes">Reviewer Notes (optional)</label><input id="allo-bi-notes" type="text" placeholder="Dialect, terminology, or follow-up notes"></div>',
     '    </div>',
@@ -788,7 +814,7 @@ function injectBilingualReviewEditor(html, { currentLang = 'es', sourceEnglishHr
     '      <button type="button" id="allo-bi-dl-html" class="allo-bi-btn dark">Download Signed Reviewed HTML</button>',
     '      <button type="button" id="allo-bi-dl-diff" class="allo-bi-btn">Download Change Log (.txt)</button>',
     '    </div>',
-    '    <p class="allo-bi-note"><strong>Governance note:</strong> Downloading saves your signed copy locally so you can return it to PPS Communications / MMC for deterministic PDF/UA-2 regeneration and final approval. Public site files are never overwritten directly from the browser.</p>',
+    `    <p class="allo-bi-note"><strong>Governance note:</strong> Downloading saves your signed copy locally so you can return it to ${escapeHtml(returnOrg)} for deterministic PDF/UA-2 regeneration and final approval. Public site files are never overwritten directly from the browser.</p>`,
     '  </div>',
     '</section>',
     `<aside id="allo-bi-en-pane" class="allo-bi-en-pane" data-allo-bi-en-pane="1" aria-label="English source document reference" hidden dir="ltr">`,
@@ -798,7 +824,7 @@ function injectBilingualReviewEditor(html, { currentLang = 'es', sourceEnglishHr
   ].join('\n');
 
   const biScript = `<script data-allo-bi-js="1">(function(){
-var LANG=${escapeJsonForHtmlScript(cur.code)},LANG_NAME=${escapeJsonForHtmlScript(cur.name)},SLUG=${escapeJsonForHtmlScript(safeSlug)},EN_HREF=${escapeJsonForHtmlScript(cleanEnHref)};
+var LANG=${escapeJsonForHtmlScript(cur.code)},LANG_NAME=${escapeJsonForHtmlScript(cur.name)},SLUG=${escapeJsonForHtmlScript(safeSlug)},EN_HREF=${escapeJsonForHtmlScript(cleanEnHref)},RETURN_ORG=${escapeJsonForHtmlScript(returnOrg)};
 var EDIT_SEL='h1,h2,h3,h4,h5,h6,p,li,td,th,figcaption,caption,dt,dd';
 var UNSAFE_CHILD='table,ul,ol,form,input,select,textarea,button,img,svg,math,nav,iframe,script,style';
 var editing=false,enLoaded=false,enReady=false,syncEnabled=true,syncRaf=0,baselines=new Map(),baseTokens=null;
@@ -1094,7 +1120,7 @@ if(dlHtml)dlHtml.addEventListener('click',function(){
   }
   var attRet=document.createElement('p');
   attRet.style.cssText='margin:0 0 0.6rem;font-size:0.84rem;color:#334155;';
-  attRet.textContent='Return this file to PPS Communications / Multilingual & Multicultural Center to regenerate and re-validate the paired Tagged PDF/UA-2 before final public release.';
+  attRet.textContent='Return this file to '+RETURN_ORG+' to regenerate and re-validate the paired Tagged PDF/UA-2 before final public release.';
   att.appendChild(attRet);
   if(diffs.length){
     var det=document.createElement('details');det.setAttribute('open','');
@@ -1102,6 +1128,8 @@ if(dlHtml)dlHtml.addEventListener('click',function(){
     sumSt.textContent='Exact Wording Changes ('+diffs.length+')';sum.appendChild(sumSt);det.appendChild(sum);
     var tbl=document.createElement('table');
     tbl.style.cssText='width:100%;border-collapse:collapse;margin-top:0.5rem;font-size:0.84rem;';
+    var cap=document.createElement('caption');cap.style.cssText='text-align:start;font-weight:700;margin-bottom:0.35rem;';
+    cap.textContent='Wording changes made during bilingual review';tbl.appendChild(cap);
     var thead=document.createElement('thead'),hrow=document.createElement('tr');
     ['Block','Before','After'].forEach(function(lbl){
       var th=document.createElement('th');th.setAttribute('scope','col');

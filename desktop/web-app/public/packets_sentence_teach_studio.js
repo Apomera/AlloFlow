@@ -493,19 +493,36 @@
     return (raw.length === 1 && raw[0] === 'SmallGroup' && !/smallgroup/i.test(decoded)) ? [] : raw;
   }
 
+  function parseHashWords(hashStr) {
+    var m = /(?:^|[#&])words=([^&]+)/i.exec(String(hashStr || ''));
+    if (!m) return [];
+    var decoded = '';
+    try { decoded = decodeURIComponent(m[1].replace(/\+/g, ' ')); } catch (_) { return []; }
+    var out = [];
+    var seen = Object.create(null);
+    decoded.split(/[,;\r\n]+/).forEach(function (raw) {
+      var w = cleanStr(raw, 48).replace(/[^A-Za-z'-]/g, '');
+      var k = w.toLowerCase();
+      if (!k || seen[k] || out.length >= 12) return;
+      seen[k] = true;
+      out.push(w);
+    });
+    return out;
+  }
+
+  function parseHashFrom(hashStr) {
+    var m = /(?:^|[#&])from=([^&]+)/i.exec(String(hashStr || ''));
+    if (!m) return '';
+    try { return cleanStr(decodeURIComponent(m[1].replace(/\+/g, ' ')), 40).toLowerCase(); } catch (_) { return ''; }
+  }
+
   function downloadBlob(doc, win, fileName, text, mime) { return CORE.downloadBlob(doc, win, fileName, text, mime); }
 
   function mount(doc, win) {
     if (!doc || !doc.getElementById('se-start')) return;
     var $ = function (id) { return doc.getElementById(id); };
     var firmUpStore = normalizeFirmUpStore(null);
-    try {
-      var saved = win.localStorage && win.localStorage.getItem(STORE_KEY);
-      if (saved) {
-        firmUpStore = normalizeFirmUpStore(safeParseJson(saved));
-        if ($('se-remember-firmup')) $('se-remember-firmup').checked = true;
-      }
-    } catch (_) {}
+    var firmUpCtrl = null;
 
     var presetSel = $('se-preset');
     PRESETS.forEach(function (p) {
@@ -559,6 +576,7 @@
     }
 
     function persistFirmUpIfOptedIn() {
+      if (firmUpCtrl) { firmUpCtrl.setStore(firmUpStore, true); return; }
       try {
         if (!win.localStorage) return;
         if ($('se-remember-firmup') && $('se-remember-firmup').checked) {
@@ -605,6 +623,8 @@
     $('se-stems').value = formatSentenceLines(PRESETS[0].entries);
     var rawHash = String((win.location && win.location.hash) || '').replace(/^#/, '');
     var handedLearners = parseHashLearners(win.location && win.location.hash);
+    var handedWords = parseHashWords(win.location && win.location.hash);
+    var handedFrom = parseHashFrom(win.location && win.location.hash);
     var focusMatch = /(?:^|&)focus=([^&]+)/i.exec(rawHash);
     var handedFocus = '';
     if (focusMatch && focusMatch[1]) {
@@ -625,19 +645,99 @@
         $('se-setup-status').textContent = 'Loaded Grammar focus from Results: ' + handedFocus + ' (Smooth Academic Syntax stems ready).';
       }
     }
-    if ((handedLearners.length || handedFocus)) {
+    if (handedWords.length) {
+      var setupSec = $('se-setup');
+      var stemsField = $('se-stems') && $('se-stems').parentNode;
+      if (setupSec) {
+        var oldTray = $('se-carried-words');
+        if (oldTray && oldTray.parentNode) oldTray.parentNode.removeChild(oldTray);
+        var tray = doc.createElement('div');
+        tray.id = 'se-carried-words';
+        tray.className = 'se-cues-row';
+        tray.setAttribute('data-carried-words', '1');
+        tray.setAttribute('role', 'region');
+        tray.setAttribute('aria-label', 'Carried focus words');
+        var lbl = doc.createElement('strong');
+        lbl.textContent = 'Focus words: ';
+        tray.appendChild(lbl);
+        handedWords.forEach(function (w) {
+          var chip = doc.createElement('span');
+          chip.className = 'se-cue-pill';
+          chip.textContent = w;
+          tray.appendChild(chip);
+        });
+        if (stemsField && stemsField.parentNode === setupSec) setupSec.insertBefore(tray, stemsField);
+        else setupSec.appendChild(tray);
+      }
+      if (!handedFocus) {
+        var connectors = ['because', 'but', 'so'];
+        var generatedStems = handedWords.slice(0, 6).map(function (w, idx) {
+          var isConn = /^(?:because|but|so|although|since|while|however|therefore|unless|before|after)$/i.test(w);
+          if (isConn) {
+            return {
+              mode: 'bbs',
+              stem: 'The class paused ' + w.toLowerCase() + ' ___',
+              cues: [w.toLowerCase()],
+              model: 'The class paused ' + w.toLowerCase() + ' they wanted to verify each detail.'
+            };
+          }
+          var conj = connectors[idx % connectors.length];
+          return {
+            mode: 'bbs',
+            stem: 'We noticed ' + w + ' ' + conj + ' ___',
+            cues: [w, conj],
+            model: 'We noticed ' + w + ' ' + conj + ' it helped explain the main idea clearly.'
+          };
+        });
+        if (generatedStems.length) {
+          presetSel.value = '__custom__';
+          $('se-stems').value = formatSentenceLines(generatedStems);
+        }
+        if ($('se-setup-status')) {
+          $('se-setup-status').textContent = 'Loaded ' + handedWords.length + ' carried focus word(s) into starter sentence stems.';
+        }
+      }
+    }
+    if (handedLearners.length || handedFocus || handedWords.length || handedFrom) {
       try { if (win.history && win.history.replaceState) win.history.replaceState(null, '', String(win.location.href || '').split('#')[0]); } catch (_) {}
+    }
+    if (handedFrom && CORE && typeof CORE.mountReturnContextBanner === 'function') {
+      CORE.mountReturnContextBanner(doc, win, {
+        from: handedFrom,
+        learners: handedLearners,
+        setupHost: $('se-setup'),
+        doneHost: $('se-done')
+      });
+    }
+    if (CORE && typeof CORE.wireFirmUpControls === 'function') {
+      firmUpCtrl = CORE.wireFirmUpControls({
+        doc: doc,
+        win: win,
+        storageKey: STORE_KEY,
+        kind: FIRMUP_KIND,
+        bucket: 'items',
+        rememberCheckbox: $('se-remember-firmup'),
+        moveDaysSelect: $('se-move-days'),
+        bannerEl: $('se-firmup-banner'),
+        learnerInput: $('se-learner'),
+        statusEl: $('se-setup-status'),
+        normalizeStore: normalizeFirmUpStore,
+        mergeStores: mergeFirmUpStores,
+        activeEntries: activeFirmUpEntries,
+        onStoreChange: function (st) { firmUpStore = st; renderFirmUpBanner(); }
+      });
+    } else {
+      if ($('se-remember-firmup')) $('se-remember-firmup').addEventListener('change', persistFirmUpIfOptedIn);
+      if ($('se-move-days')) {
+        $('se-move-days').addEventListener('change', function () {
+          firmUpStore.moveOnDays = Math.max(1, Math.min(3, Number($('se-move-days').value) || DEFAULT_MOVE_ON_DAYS));
+          persistFirmUpIfOptedIn();
+        });
+      }
     }
     updateHint();
     renderFirmUpBanner();
 
-    if ($('se-remember-firmup')) $('se-remember-firmup').addEventListener('change', persistFirmUpIfOptedIn);
-    if ($('se-move-days')) {
-      $('se-move-days').addEventListener('change', function () {
-        firmUpStore.moveOnDays = Math.max(1, Math.min(3, Number($('se-move-days').value) || DEFAULT_MOVE_ON_DAYS));
-        persistFirmUpIfOptedIn();
-      });
-    }
     if ($('se-load-firmup') && $('se-firmup-file')) {
       $('se-load-firmup').addEventListener('click', function () { $('se-firmup-file').click(); });
       $('se-firmup-file').addEventListener('change', function () {
@@ -655,9 +755,13 @@
             $('se-setup-status').textContent = 'That file is not a saved Sentence Building firm-up file.';
             return;
           }
-          firmUpStore = mergeFirmUpStores(firmUpStore, parsed);
-          persistFirmUpIfOptedIn();
-          renderFirmUpBanner();
+          if (firmUpCtrl) {
+            firmUpCtrl.mergeImported(parsed);
+          } else {
+            firmUpStore = mergeFirmUpStores(firmUpStore, parsed);
+            persistFirmUpIfOptedIn();
+            renderFirmUpBanner();
+          }
           $('se-setup-status').textContent = 'Merged saved firm-up file (' + activeFirmUpEntries(firmUpStore).length + ' active firm-up stem(s)).';
         }, function () { $('se-setup-status').textContent = 'Could not read that file.'; });
       });
@@ -1039,6 +1143,95 @@
     }
     if ($('se-open-offline-quiz')) {
       $('se-open-offline-quiz').addEventListener('click', function () { openOfflineQuiz(null, $('se-setup-status'), ' Exit Ticket'); });
+    }
+    if ($('se-save-writing-packet')) {
+      $('se-save-writing-packet').addEventListener('click', function () {
+        var statusEl = $('se-setup-status');
+        var btn = $('se-save-writing-packet');
+        var stems = parseSentenceLines($('se-stems') ? $('se-stems').value : '');
+        if (!stems.length) {
+          if (statusEl) statusEl.textContent = 'Add at least one sentence stem first.';
+          return;
+        }
+        var loadOnce = function (src) {
+          return new Promise(function (resolve, reject) {
+            var ex = doc.querySelector('script[src="' + src + '"]');
+            if (ex && ex.getAttribute('data-loaded') === '1') { resolve(); return; }
+            var s = doc.createElement('script');
+            s.src = src; s.async = false;
+            s.onload = function () { s.setAttribute('data-loaded', '1'); resolve(); };
+            s.onerror = function () { reject(new Error('Could not load ' + src)); };
+            doc.head.appendChild(s);
+          });
+        };
+        btn.disabled = true;
+        if (statusEl) statusEl.textContent = 'Building offline Sentence Combining & Writing packet (.html)...';
+        Promise.all([
+          loadOnce('word_sounds_take_home_loader.js'),
+          loadOnce('packet_sort_write_adapters.js'),
+          loadOnce('packet_choice_builder.js'),
+        ]).then(function () {
+          var choiceApi = win.AlloPacketChoice;
+          var adaptersApi = win.AlloPacketSortWriteAdapters;
+          var loaderApi = win.AlloWordSoundsTakeHome;
+          if (!choiceApi || !adaptersApi || !loaderApi) throw new Error('Writing packet builder could not load.');
+          var combineWarmup = stems.slice(0, 3).map(function (st) {
+            var pieces = String(st.stem || '').split(/\s*[+•;]\s*/);
+            return {
+              a: pieces[0] || st.stem || 'Read the kernel sentence.',
+              b: pieces[1] || ('Expand with: ' + (Array.isArray(st.cues) && st.cues.length ? st.cues.join(', ') : 'because / but / so')),
+              cue: Array.isArray(st.cues) && st.cues.length ? st.cues.join(' / ') : 'because / but / so',
+              model: st.model || '',
+            };
+          });
+          var mentorText = stems.slice(0, 4).filter(function (st) { return !!st.model; }).map(function (st, idx) {
+            return { role: 'Model ' + (idx + 1), text: st.model };
+          });
+          var item = {
+            id: 'tw-live-sent',
+            word: 'Sentence Building & Combining',
+            prompt: 'Complete the sentence-combining warm-up, then write 2 to 4 strong, complete sentences of your own using conjunctions and clear details.',
+            minWords: 16,
+            defaultLevel: 'starters',
+            wordBank: ['because', 'although', 'however', 'therefore', 'for example', 'while'],
+            transitionBank: ['Because', 'Although', 'For example,', 'However,', 'As a result,'],
+            mentorText: mentorText,
+            combineWarmup: combineWarmup,
+            plannerFields: [
+              { id: 'p1', label: 'Main Idea Sentence', placeholder: 'Write one clear topic sentence' },
+              { id: 'p2', label: 'Expanded Detail (because / when / who)', placeholder: 'Add a strong supporting sentence' },
+            ],
+            frames: stems.slice(0, 4).map(function (st) { return String(st.stem || '').replace(/_{2,}/g, '___'); }),
+            starters: stems.slice(0, 4).map(function (st) { return String(st.stem || '').split('___')[0].trim() + '...'; }),
+            checklist: [
+              'Every sentence begins with a capital letter and ends with punctuation.',
+              'I used at least one conjunction or transition word to connect ideas.',
+              'I listened to my draft with the Ear Test and fixed any choppy lines.',
+            ],
+          };
+          var res = choiceApi.buildChoicePacket({
+            activity: 'tiered_writing',
+            item: item,
+            title: 'Sentence Combining & Writing Practice',
+            loader: loaderApi,
+            adapters: adaptersApi,
+            mode: 'practice',
+          });
+          var fname = 'sentence-combining-writing-practice.html';
+          var blob = new Blob([res.html], { type: 'text/html;charset=utf-8' });
+          var u = URL.createObjectURL(blob);
+          var a = doc.createElement('a');
+          a.href = u; a.download = fname; a.hidden = true;
+          doc.body.appendChild(a);
+          try { a.click(); } finally {
+            if (a.parentNode) a.parentNode.removeChild(a);
+            setTimeout(function () { try { URL.revokeObjectURL(u); } catch (_) {} }, 15000);
+          }
+          if (statusEl) statusEl.textContent = 'Downloaded ' + fname + ' (' + combineWarmup.length + ' sentence-combining warm-ups + Mentor Models + Writing Checklist).';
+        }).catch(function (err) {
+          if (statusEl) statusEl.textContent = 'Could not build writing packet: ' + String((err && err.message) || err);
+        }).finally(function () { btn.disabled = false; });
+      });
     }
     if ($('se-done-offline-quiz')) {
       $('se-done-offline-quiz').addEventListener('click', function () {

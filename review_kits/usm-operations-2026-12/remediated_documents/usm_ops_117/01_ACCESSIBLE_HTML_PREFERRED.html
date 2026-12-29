@@ -3,10 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';">
 <title>Active Shooter: How to Respond (DHS Handbook)</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
-  html, body { max-width: 100%; overflow-x: clip; }
+  html, body { max-width: 100%;  }
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 54rem; padding: 2rem 1.25rem 3rem; line-height: 1.62; overflow-wrap: break-word; }
   a { color: #1e3a8a; text-underline-offset: 2px; }
   .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #fff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
@@ -32,10 +34,13 @@
     table { page-break-inside: auto; }
     tr { page-break-inside: avoid; }
   }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) { a:focus-visible { outline: 3px solid Highlight; } th, td { border: 1px solid CanvasText; } }
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 <header class="paper-header">
   <p class="kicker">U.S. Department of Homeland Security (October 2008) · Hosted by USM Public Safety · AlloFlow Accessible Rebuild (Unsigned Draft)</p>
   <h1>Active Shooter: How to Respond (DHS Handbook)</h1>
@@ -60,7 +65,7 @@
   <section id="sec-intro" aria-labelledby="h-intro">
     <h2 id="h-intro">1. Booklet Overview and Emergency Numbers Reference Card</h2>
     <p><em>Active Shooter: How to Respond</em> (U.S. Department of Homeland Security, October 2008; hosted by University of Southern Maine Public Safety) provides guidance to individuals, including managers and employees, who may be caught in an active shooter situation, and discusses how to react when law enforcement responds.</p>
-    <div class="table-wrap" role="region" tabindex="0" aria-label="Emergency Numbers Quick-Reference Card">
+    <div class="table-wrap" tabindex="0">
       <table>
         <caption><strong>Table 1.</strong> Emergency numbers and facility location reference card (Page 3).</caption>
         <thead>

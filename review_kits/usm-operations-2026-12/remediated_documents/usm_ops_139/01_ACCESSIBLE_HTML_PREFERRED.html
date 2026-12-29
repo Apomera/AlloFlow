@@ -3,339 +3,522 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>University of Southern Maine Economic Contribution Analysis 2025</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';">
+<title>University of Southern Maine — Economic Contribution Analysis 2025</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
-  html, body { max-width: 100%; overflow-x: clip; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 54rem; padding: 2rem 1.25rem 3rem; line-height: 1.62; overflow-wrap: break-word; }
-  a { color: #1e3a8a; text-underline-offset: 2px; }
-  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #fff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
-  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
-  .paper-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.5rem; }
-  .kicker { font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
-  h1 { font-size: 1.62rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.5rem; }
-  h2 { font-size: 1.22rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin-top: 1.75rem; }
-  h3 { font-size: 1.04rem; color: #1e3a8a; margin-top: 1.2rem; margin-bottom: 0.4rem; }
-  .subtitle { font-size: 0.92rem; color: #334155; margin: 0.2rem 0; }
-  .toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-size: 0.9rem; }
-  .toc h2 { margin: 0 0 0.5rem; border: 0; font-size: 1rem; }
-  .table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0; }
-  .table-wrap:focus { outline: 2px solid #0b2545; outline-offset: 2px; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-  caption { text-align: left; font-size: 0.88rem; color: #0b2545; margin-bottom: 0.4rem; }
-  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 56rem; padding: 1.75rem 1.25rem 3.5rem; line-height: 1.62; overflow-wrap: break-word; }
+  nav.skip-nav { position: relative; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #ffffff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; outline: 3px solid #ffd166; outline-offset: 2px; }
+  header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.4rem; }
+  .kicker { font-size: 0.8rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.35rem; }
+  h1 { font-size: 1.7rem; color: #0b2545; margin: 0 0 0.45rem; line-height: 1.24; }
+  h2 { font-size: 1.28rem; color: #0b2545; border-left: 4px solid #005a8d; padding-left: 10px; margin: 1.8rem 0 0.7rem; line-height: 1.3; }
+  h3 { font-size: 1.08rem; color: #0b2545; margin: 1.3rem 0 0.5rem; line-height: 1.35; }
+  p { margin: 0 0 0.85rem; }
+  ul, ol { margin: 0 0 1rem; padding-left: 1.45rem; }
+  li { margin: 0.25rem 0; }
+  nav.toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 1rem 1.2rem; margin: 1.2rem 0 1.6rem; }
+  nav.toc h2 { border: 0; padding: 0; margin: 0 0 0.55rem; font-size: 1.04rem; }
+  nav.toc ol { margin: 0; padding-left: 1.3rem; }
+  nav.toc a { display: inline-block; padding: 2px 0; }
+  .meta-note { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.75rem 1rem; font-size: 0.88rem; color: #334155; margin: 0.8rem 0 1.2rem; }
+  .table-wrap { position: relative; overflow-x: auto; max-width: 100%; margin: 1rem 0 1.3rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; background: #ffffff; }
+  caption { text-align: left; font-weight: 700; color: #0b2545; padding: 6px 0; }
+  th, td { border: 1px solid #cbd5e1; padding: 7px 9px; text-align: left; vertical-align: top; }
   thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
-  td.num { text-align: right; font-variant-numeric: tabular-nums; }
-  @media print {
-    body { padding: 0; margin: 0; max-width: none; }
-    .skip-link { display: none; }
-    table { page-break-inside: auto; }
-    tr { page-break-inside: avoid; }
-  }
+  tbody th[scope="row"] { background: #f8fafc; font-weight: 600; color: #0f172a; }
+  a { color: #1e3a8a; text-decoration: underline; overflow-wrap: anywhere; }
+  a:focus-visible, .table-wrap:focus-visible { outline: 3px solid #1e3a8a; outline-offset: 2px; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88em; background: #f1f5f9; padding: 1px 4px; border-radius: 4px; }
+  footer { margin-top: 2.4rem; border-top: 1px solid #cbd5e1; padding-top: 0.9rem; font-size: 0.84rem; color: #475569; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+  @media (forced-colors: active) { a:focus-visible, .table-wrap:focus-visible { outline: 3px solid Highlight; } th, td, nav.toc, .meta-note { border: 1px solid CanvasText; } }
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
-<header class="paper-header">
-  <p class="kicker">University of Southern Maine · Office of the President · Updated September 10, 2026 · AlloFlow Accessible Rebuild (Unsigned Draft)</p>
-  <h1>University of Southern Maine Economic Contribution Analysis 2025</h1>
-  <p class="subtitle">38-Page Comprehensive Economic, Fiscal, Research, Workforce, and Sustainability Contribution Study ($384.5M Output, 2,582 Jobs)</p>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
+<header>
+  <p class="kicker">University of Southern Maine · Institutional Impact &amp; Finance</p>
+  <h1>University of Southern Maine Economic Contribution Analysis (2025)</h1>
+  <p class="meta-note"><strong>Full Verbatim Accessible Edition</strong> (38 source pages &middot; Document ID: <code>usm_ops_139</code>). Remediated from <a href="00_ORIGINAL_SOURCE.pdf">Original Source PDF (<code>00_ORIGINAL_SOURCE.pdf</code>)</a> (<a href="https://usm.maine.edu/president/wp-content/uploads/sites/367/2022/07/USM-Economic-contribution-study_103125_accessible-Updated-9_10_26.pdf">Public Source Document</a>). Unsigned draft held for human assistive-technology review.</p>
 </header>
 <nav class="toc" aria-label="Table of contents">
-  <h2>Contents</h2>
+  <h2>Table of Contents</h2>
   <ol>
-    <li><a href="#sec-ack">1. Publication Details and Executive Summary</a></li>
-    <li><a href="#sec-intro">2. Part I: Introduction and Institutional Summary</a></li>
-    <li><a href="#sec-contrib">3. Part II: USM Economic Contribution to Maine (FY24)</a></li>
-    <li><a href="#sec-community">4. Part III: Community, Research, Workforce, and Cultural Contributions</a></li>
-    <li><a href="#sec-concl">5. Parts IV and V: Conclusion and Strategic Next Steps</a></li>
-    <li><a href="#sec-method">6. Appendix A: Methodology and Limitations</a></li>
-    <li><a href="#sec-refs">7. Appendix B: Selected References</a></li>
+    <li><a href="#acknowledgements">Acknowledgements</a></li>
+    <li><a href="#i-introduction-6">I. INTRODUCTION 6</a></li>
+    <li><a href="#ii-usm-s-contribution-to-the-state-and-region-11">II. USM’S CONTRIBUTION TO THE STATE AND REGION 11</a></li>
+    <li><a href="#iii-community-and-cultural-contributions-18">III. COMMUNITY AND CULTURAL CONTRIBUTIONS 18</a></li>
+    <li><a href="#executive-summary">Executive Summary</a></li>
+    <li><a href="#i-introduction">I. Introduction</a></li>
+    <li><a href="#3-the-integration-of-learning-and-work-at-usm-we">3. The Integration of Learning and Work. At USM we understand the working student, and we value</a></li>
+    <li><a href="#ii-usm-s-contribution-to-the-state-and-region">II. USM’s contribution to the state and region</a></li>
+    <li><a href="#table-1-usm-economic-contributions-fy24">Table 1. USM Economic Contributions FY24</a></li>
+    <li><a href="#iii-community-and-cultural-contributions">III. Community and cultural contributions</a></li>
+    <li><a href="#applied-research-assets-at-the-university-of-sou">Applied Research Assets at the University of Southern Maine</a></li>
+    <li><a href="#k-12-programs-at-usm">K-12 Programs at USM</a></li>
+    <li><a href="#iv-overall-conclusion">IV. Overall conclusion</a></li>
+    <li><a href="#v-afterword-next-steps">V. Afterword - next steps</a></li>
+    <li><a href="#vi-appendix-a-methodology">VI. Appendix A: Methodology</a></li>
+    <li><a href="#6-visitation">6. Visitation</a></li>
+    <li><a href="#3-unduplicated-count-of-public-and-private-organ">3. Unduplicated count of public and private organizations assisted by USM’s applied research</a></li>
+    <li><a href="#vii-appendix-b-references">VII. Appendix B: References</a></li>
   </ol>
 </nav>
 <main id="main-content">
-  
-  <section id="sec-ack" aria-labelledby="h-ack">
-    <h2 id="h-ack">1. Publication Details and Executive Summary</h2>
-    <p><strong>Prepared for:</strong> Dr. Jacqueline Edmondson, President, University of Southern Maine (USM), 34 Bedford Street, Wishcamper Center, Portland, Maine 04101.</p>
-    <p><strong>Prepared by:</strong> Rachel Bouvier, PhD, Associate Professor, Department of Economics (<a href="mailto:rbouvier@maine.edu">rbouvier@maine.edu</a>, <a href="tel:+12077804293">(207) 780-4293</a>) and Caroline Paras, MA ('15, '22), Research Analyst, Maine Center for Business and Economic Research (<a href="mailto:caroline.paras@maine.edu">caroline.paras@maine.edu</a>, <a href="tel:+12072288095">(207) 228-8095</a>). Published October 2025 (accessible update September 10, 2026).</p>
-    <p>Founded in 1878 as the Gorham Normal School to educate teachers for Maine's compulsory universal public education, the University of Southern Maine (USM) is a public regional comprehensive university with three campuses in the Portland-Lewiston-South Portland Combined Statistical Area (CSA), which comprises approximately 50% of Maine's population and employment and generates approximately 58% of the state's Gross Domestic Product (GDP). This first comprehensive economic analysis establishes a benchmark for a 12-month period, capturing operational, construction, student, and visitation expenditures alongside applied research, workforce, cultural, and lifelong learning contributions.</p>
-    <div class="table-wrap" role="region" tabindex="0" aria-label="USM By the Numbers Summary Table">
-      <table>
-        <caption><strong>Table 1.</strong> USM By the Numbers: Executive Summary Highlights.</caption>
-        <thead>
-          <tr><th scope="col">Metric</th><th scope="col">Value</th></tr>
-        </thead>
-        <tbody>
-          <tr><th scope="row">Student Enrollment (Ranks 2nd in Maine)</th><td class="num">7,326</td></tr>
-          <tr><th scope="row">First-Generation College Students</th><td class="num">40%</td></tr>
-          <tr><th scope="row">Minority Student Enrollment</th><td class="num">20.8%</td></tr>
-          <tr><th scope="row">USM Students Who Are Maine Residents</th><td class="num">77%</td></tr>
-          <tr><th scope="row">USM Economic Contribution to Maine's Economy</th><td class="num">$384.5M</td></tr>
-          <tr><th scope="row">Jobs Generated by USM Employment and Spending</th><td class="num">2,582</td></tr>
-          <tr><th scope="row">Federal, State, and Private Grants and Contracts for Research</th><td class="num">$25M</td></tr>
-          <tr><th scope="row">Businesses Assisted with Product and Service Development</th><td class="num">1,092</td></tr>
-          <tr><th scope="row">Organizations Served by Training, Technical Assistance, and Interns</th><td class="num">600+</td></tr>
-          <tr><th scope="row">Visitors to USM for Conferences, Attractions, and Special Events</th><td class="num">63,200</td></tr>
-          <tr><th scope="row">K-12 Students Served Through Camps, Field Trips, and Early College</th><td class="num">14,993</td></tr>
-          <tr><th scope="row">Students Age 50+ Enrolled in Non-Credit Courses</th><td class="num">1,845</td></tr>
-          <tr><th scope="row">Alumni Who Live or Work in Maine</th><td class="num">63%</td></tr>
-          <tr><th scope="row">Alumni Who List Themselves as Founders and Entrepreneurs</th><td class="num">11%</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <section id="sec-intro" aria-labelledby="h-intro">
-    <h2 id="h-intro">2. Part I: Introduction and Institutional Summary</h2>
-    <p>Drawing on Goldstein et al. (1995) and the Association of Public and Land-Grant Universities (APLU) Commission on Innovation, Competitiveness, and Economic Prosperity (CICEP) "New Metrics" framework (2014), this study combines traditional Impact Analysis for Planning (IMPLAN) input-output modeling with holistic evaluation of USM's role as a regional anchor institution.</p>
-    <h3>History, Campuses, and Regional Context</h3>
-    <ul>
-      <li><strong>History:</strong> Founded in 1878 as Gorham Normal School; merged in 1970 with the University of Maine at Portland (formerly Portland Junior College) to become the University of Maine at Portland-Gorham; renamed University of Southern Maine in 1978. One of seven campuses in the University of Maine System (UMS), accredited by the New England Commission of Higher Education (NECHE), with 30,000 systemwide students and $1.5 billion in annual economic impact.</li>
-      <li><strong>Physical Assets (142 Acres Across Three Campuses):</strong> Portland Campus (science laboratories, graduate programs in Planning, Public Policy, Public Health, Leadership, and Science; Hannaford Hall, Southworth Planetarium, Osher Map Library, McGoldrick Center, and Crewe Center for the Arts); Gorham Campus (11 miles from Portland; residential undergraduate life, National Collegiate Athletic Association [NCAA] Division III athletics, graduate Education programs); and Lewiston-Auburn Campus (Maine's second largest city; healthcare-focused programs with clinical and internship partnerships).</li>
-      <li><strong>Regional CSA Footprint:</strong> Androscoggin, Cumberland, Sagadahoc, and York counties comprise 694,354 residents, 384,365 jobs (~50% of Maine's population and employment), and ~58% of Maine's GDP (Lightcast, 2025).</li>
-    </ul>
-    <h3>Mission (Adopted 2022) and Four Academic Pillars</h3>
-    <p><em>"Committed to equity and excellence, the University of Southern Maine advances a culture of inquiry and belonging in which research, creativity, and innovation accelerate transformational development in our students, on our campuses, and in our communities."</em> USM's four academic pillars are: (1) Focus on Relationships, (2) A Future-Forward Curriculum, (3) The Integration of Learning and Work, and (4) A Mission of Service and Citizenship.</p>
-    <h3>Enrollment and Completions</h3>
-    <p>In Fall 2024, USM enrolled 7,327 Early College, undergraduate (73%), and graduate (27%) students across more than 100 degree, minor, and certificate programs at the Baccalaureate, Master, and Doctor of Philosophy (PhD) levels. Approximately 77% are in-state, 23% out-of-state, and less than 1% international. USM represents 10% of Maine's college enrollment across 33 institutions and 25% of UMS enrollment. At its 145th Commencement in 2025, USM celebrated 1,700 graduates. Top undergraduate completions were Nursing (123), Health Sciences (76), Business/Management (69), Social and Behavioral Sciences (62), Psychology (53), and Biology (39).</p>
-  </section>
-
-  <section id="sec-contrib" aria-labelledby="h-contrib">
-    <h2 id="h-contrib">3. Part II: USM's Economic Contribution to Maine (FY24)</h2>
-    <p>In Fiscal Year 2024 (FY24), USM generated approximately $172 million in revenue (excluding direct scholarship offsets of $13.7 million from $73.6 million gross tuition and fees; total scholarships and grants exceeded $34.4 million). State appropriation, net tuition, and grants/contracts together account for more than 90% of USM's revenues.</p>
-    <div class="table-wrap" role="region" tabindex="0" aria-label="FY24 USM Revenue Sources Table">
-      <table>
-        <caption><strong>Table 2.</strong> University of Southern Maine Revenue Sources for FY24 (University of Maine System, 2025).</caption>
-        <thead>
-          <tr><th scope="col">Revenue Category</th><th scope="col">Amount</th><th scope="col">Share of Revenue Chart</th></tr>
-        </thead>
-        <tbody>
-          <tr><th scope="row">State Appropriation</th><td class="num">$62.2 million</td><td class="num">32%</td></tr>
-          <tr><th scope="row">Grants and Contracts</th><td class="num">$44.4 million</td><td class="num">23%</td></tr>
-          <tr><th scope="row">Net Tuition and Fees ($73.6M gross)</th><td class="num">$59.9 million</td><td class="num">20%</td></tr>
-          <tr><th scope="row">Auxiliary Income (Dining, Housing, Bookstore)</th><td class="num">$21.1 million</td><td class="num">11%</td></tr>
-          <tr><th scope="row">Gifts and Endowment Income</th><td class="num">$19.7 million</td><td class="num">10%</td></tr>
-          <tr><th scope="row">Other Revenues</th><td class="num">$6.8 million</td><td class="num">4%</td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <h3>IMPLAN Economic Contribution Results (FY24)</h3>
-    <p>Using IMPLAN multi-regional modeling, the study estimates direct, indirect, and induced contributions across Construction, Operational (including Sodexo Dining Services), Student Off-Campus Spending, and ticketed Visitation (Music, Theater, and Commencement). Visitation results are conservative because free events, athletics (~20,000 fans), and conferences were excluded due to data limitations.</p>
-    <div class="table-wrap" role="region" tabindex="0" aria-label="USM Economic Contributions FY24 Table">
-      <table>
-        <caption><strong>Table 3.</strong> USM Economic Contributions FY24: Employment, Labor Income, Value Added, and Output (Original Table 1).</caption>
-        <thead>
-          <tr><th scope="col">Metric and Spending Category</th><th scope="col">Direct</th><th scope="col">Indirect</th><th scope="col">Induced</th><th scope="col">Total</th></tr>
-        </thead>
-        <tbody>
-          <tr><th scope="row">Employment: Construction</th><td class="num">280.2</td><td class="num">57.1</td><td class="num">104.3</td><td class="num">441.5</td></tr>
-          <tr><th scope="row">Employment: Operational (including Sodexo)</th><td class="num">1,394.3</td><td class="num">162.3</td><td class="num">457.0</td><td class="num">2,013.6</td></tr>
-          <tr><th scope="row">Employment: Student Off-Campus Spending</th><td class="num">86.9</td><td class="num">15.3</td><td class="num">19.6</td><td class="num">121.8</td></tr>
-          <tr><th scope="row">Employment: Visitation (Music, Theater, Commencement)</th><td class="num">3.2</td><td class="num">0.6</td><td class="num">0.8</td><td class="num">4.6</td></tr>
-          <tr><th scope="row"><strong>Total Employment (Jobs)</strong></th><td class="num"><strong>1,764.5</strong></td><td class="num"><strong>235.3</strong></td><td class="num"><strong>581.7</strong></td><td class="num"><strong>2,581.5</strong></td></tr>
-          <tr><th scope="row">Labor Income: Construction</th><td class="num">$19,916,200</td><td class="num">$4,691,000</td><td class="num">$6,831,700</td><td class="num">$31,438,900</td></tr>
-          <tr><th scope="row">Labor Income: Operational (including Sodexo)</th><td class="num">$118,284,600</td><td class="num">$12,103,900</td><td class="num">$29,299,500</td><td class="num">$159,687,900</td></tr>
-          <tr><th scope="row">Labor Income: Student Off-Campus Spending</th><td class="num">$3,331,400</td><td class="num">$1,055,100</td><td class="num">$1,280,200</td><td class="num">$5,666,600</td></tr>
-          <tr><th scope="row">Labor Income: Visitation</th><td class="num">$147,800</td><td class="num">$47,400</td><td class="num">$53,100</td><td class="num">$248,300</td></tr>
-          <tr><th scope="row"><strong>Total Labor Income</strong></th><td class="num"><strong>$141,679,900</strong></td><td class="num"><strong>$17,897,400</strong></td><td class="num"><strong>$37,464,400</strong></td><td class="num"><strong>$197,041,700</strong></td></tr>
-          <tr><th scope="row">Value Added: Construction</th><td class="num">$19,859,000</td><td class="num">$8,270,700</td><td class="num">$12,953,100</td><td class="num">$41,082,700</td></tr>
-          <tr><th scope="row">Value Added: Operational (including Sodexo)</th><td class="num">$128,980,300</td><td class="num">$18,561,000</td><td class="num">$55,710,500</td><td class="num">$203,251,800</td></tr>
-          <tr><th scope="row">Value Added: Student Off-Campus Spending</th><td class="num">$14,865,100</td><td class="num">$1,717,300</td><td class="num">$2,415,300</td><td class="num">$18,997,700</td></tr>
-          <tr><th scope="row">Value Added: Visitation</th><td class="num">$270,500</td><td class="num">$76,000</td><td class="num">$100,800</td><td class="num">$447,200</td></tr>
-          <tr><th scope="row"><strong>Total Value Added</strong></th><td class="num"><strong>$163,974,800</strong></td><td class="num"><strong>$28,625,000</strong></td><td class="num"><strong>$71,179,600</strong></td><td class="num"><strong>$263,779,400</strong></td></tr>
-          <tr><th scope="row">Output: Construction</th><td class="num">$38,744,600</td><td class="num">$14,562,100</td><td class="num">$20,102,900</td><td class="num">$73,409,600</td></tr>
-          <tr><th scope="row">Output: Operational (including Sodexo)</th><td class="num">$164,248,700</td><td class="num">$34,798,900</td><td class="num">$87,156,900</td><td class="num">$286,204,500</td></tr>
-          <tr><th scope="row">Output: Student Off-Campus Spending</th><td class="num">$17,382,000</td><td class="num">$3,036,400</td><td class="num">$3,770,700</td><td class="num">$24,189,200</td></tr>
-          <tr><th scope="row">Output: Visitation</th><td class="num">$407,900</td><td class="num">$133,600</td><td class="num">$156,500</td><td class="num">$697,900</td></tr>
-          <tr><th scope="row"><strong>Total Economic Output</strong></th><td class="num"><strong>$220,783,200</strong></td><td class="num"><strong>$52,531,000</strong></td><td class="num"><strong>$111,186,900</strong></td><td class="num"><strong>$384,501,200</strong></td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p>For every 10 jobs at USM or directly supported by its spending, an additional 4 to 5 jobs were created elsewhere in Maine. Every $1 of labor income supported an additional $0.40 statewide, and every $1 of direct value added generated approximately $0.60 in additional value added.</p>
-
-    <h3>Fiscal Contributions (FY24)</h3>
-    <div class="table-wrap" role="region" tabindex="0" aria-label="FY24 Fiscal Contributions Table">
-      <table>
-        <caption><strong>Table 4.</strong> Annual Local, State, and Federal Tax Revenues Supported by USM Activities (Original Table 2).</caption>
-        <thead>
-          <tr><th scope="col">Effect Type</th><th scope="col">Local</th><th scope="col">State</th><th scope="col">Federal</th><th scope="col">Total</th></tr>
-        </thead>
-        <tbody>
-          <tr><th scope="row">Direct</th><td class="num">$1,771,500</td><td class="num">$5,059,500</td><td class="num">$26,968,400</td><td class="num">$33,799,400</td></tr>
-          <tr><th scope="row">Indirect</th><td class="num">$1,063,200</td><td class="num">$1,538,300</td><td class="num">$3,777,700</td><td class="num">$6,379,200</td></tr>
-          <tr><th scope="row">Induced</th><td class="num">$3,357,700</td><td class="num">$4,387,700</td><td class="num">$8,458,700</td><td class="num">$16,204,100</td></tr>
-          <tr><th scope="row"><strong>Total</strong></th><td class="num"><strong>$6,192,400</strong></td><td class="num"><strong>$10,985,500</strong></td><td class="num"><strong>$39,204,800</strong></td><td class="num"><strong>$56,382,800</strong></td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <h3>Individual and Public Return on Investment</h3>
-    <p>Under Becker's (1962) human capital model, U.S. workers aged 25+ with a Bachelor's degree earned $1,543 per week in 2024 versus $930 with a high school diploma (66% weekly difference; 84% lifetime earnings premium). In 2023, Maine workers with a Bachelor's degree or higher earned $84,432 compared to $56,676 for high school graduates (49% premium). USM's Class of 2022 averaged $60,835 versus $54,000 for Maine workers across all industries (12.7% early-career premium; Health majors +28%, Science, Technology, Engineering, and Mathematics [STEM] majors +21.6%). Publicly, Maine's $62 million FY24 appropriation yielded an estimated $248 million in net state value added (4:1 return) and roughly $375 million in statewide economic output (6:1 return).</p>
-    <div class="table-wrap" role="region" tabindex="0" aria-label="Average Wage of USM Graduates Class of 2022">
-      <table>
-        <caption><strong>Table 5.</strong> Average Wage of USM Graduates (Class of 2022) Compared to Maine Average (Maine Department of Labor, 2025; U.S. Census Bureau, 2025).</caption>
-        <thead>
-          <tr><th scope="col">Major / Benchmark Group</th><th scope="col">Average Wage (2022)</th></tr>
-        </thead>
-        <tbody>
-          <tr><th scope="row">Health</th><td class="num">$69,126</td></tr>
-          <tr><th scope="row">STEM</th><td class="num">$65,681</td></tr>
-          <tr><th scope="row">Business and Communications</th><td class="num">$62,265</td></tr>
-          <tr><th scope="row">All USM Majors</th><td class="num">$60,835</td></tr>
-          <tr><th scope="row">Trades</th><td class="num">$58,707</td></tr>
-          <tr><th scope="row">Maine Average (All Industries)</th><td class="num">$54,000</td></tr>
-          <tr><th scope="row">Education</th><td class="num">$50,703</td></tr>
-          <tr><th scope="row">Social and Behavioral Sciences and Human Services</th><td class="num">$50,007</td></tr>
-          <tr><th scope="row">Arts and Humanities</th><td class="num">$45,705</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <section id="sec-community" aria-labelledby="h-community">
-    <h2 id="h-community">4. Part III: Community, Research, Workforce, and Cultural Contributions</h2>
-    <h3>Research and Innovation</h3>
-    <p>In 2025, USM earned the Carnegie Foundation Research College and University (RCU) designation (recognizing institutions spending at least $2.5 million annually on research). The Catherine E. Cutler Institute at USM's Muskie School of Public Service managed $25 million in FY25 state, Federal, and private foundation grants serving over 150 public and nonprofit agencies. Across all applied research assets in FY25, USM assisted 49 public and nonprofit agencies and 1,092 businesses (including 7 publicly traded companies and 155 startups under 5 years old; over 97% Maine-based).</p>
-    <div class="table-wrap" role="region" tabindex="0" aria-label="USM Applied Research Assets Capabilities Matrix">
-      <table>
-        <caption><strong>Table 6.</strong> Applied Research Assets at the University of Southern Maine (Page 19).</caption>
-        <thead>
-          <tr><th scope="col">Applied Research Asset</th><th scope="col">Focus Area</th><th scope="col">Services Provided</th></tr>
-        </thead>
-        <tbody>
-          <tr><th scope="row">BioPilot</th><td>Cell, micro, molecular biology, and biochemistry equipment (with Roux Institute)</td><td>Cost savings; Prototyping; Process improvement; Incubator/Lab space; Networking; Training and technical assistance</td></tr>
-          <tr><th scope="row">BioIN</th><td>Short-term leases of wet lab bench space (with Roux Institute)</td><td>Cost savings; Prototyping; Process improvement; Incubator/Lab space; Networking; Training and technical assistance</td></tr>
-          <tr><th scope="row">Composites Engineering Research Laboratory</th><td>Applied engineering for prototyping, manufacturing, and process optimization</td><td>Cost savings; Prototyping; Process improvement; Training and technical assistance</td></tr>
-          <tr><th scope="row">Maine Center for Business and Economic Research</th><td>Applied research to stimulate Maine's economic growth</td><td>Market research; Training and technical assistance</td></tr>
-          <tr><th scope="row">Maine Regulatory Training and Ethics Center</th><td>Compliance, workforce development, and ethics</td><td>Intellectual Property (IP); Institutional Review Board (IRB) review; Training and technical assistance</td></tr>
-          <tr><th scope="row">Maine Small Business Development Centers</th><td>Free advising, training, and resources for entrepreneurs and small businesses</td><td>Cost savings; Process improvement; Market research; Networking; Training and technical assistance</td></tr>
-          <tr><th scope="row">Maker Innovation Studio</th><td>Collaborative workspace for prototyping in Science, Technology, Engineering, Arts, and Mathematics (STEAM)</td><td>Cost savings; Prototyping; Training and technical assistance</td></tr>
-          <tr><th scope="row">Dubyak Center for Digital Science and Innovation</th><td>Interdisciplinary research, partnerships, and technology transfer in computer science</td><td>Networking; Training and technical assistance</td></tr>
-          <tr><th scope="row">New England Ocean Cluster</th><td>Collaborative co-working space for the Blue Economy on Portland's working waterfront</td><td>Cost savings; Process improvement; Incubator/Co-working space; Networking; Training and technical assistance</td></tr>
-          <tr><th scope="row">New England Environmental Finance Center</th><td>Technical assistance for environmental financing and resilient communities</td><td>Cost savings; Networking; Training and technical assistance</td></tr>
-          <tr><th scope="row">Office of Commercialization</th><td>Public-private partnership for commercialization and applied research</td><td>Cost savings; Process improvement; Incubator/Lab space; Networking; Training and technical assistance</td></tr>
-          <tr><th scope="row">Quality Control Collaboratory (QC2)</th><td>Laboratory analysis and testing for the craft beverage industry</td><td>Cost savings; Process improvement; Training and technical assistance</td></tr>
-          <tr><th scope="row">World Affairs Council</th><td>Cultural exchange between Maine and the world</td><td>Networking; Training and technical assistance</td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <h3>Workforce and Professional Development</h3>
-    <p>In FY25, the USM Career and Employment Hub coordinated 3,248 internship, practicum, and clinical placements across 183 businesses and 148 public and nonprofit agencies. In the First Destination Survey (n = 471), 62% of recent graduates were working full-time or part-time, with 77% employed in their field, and 57% completed 1 to 2 internships. Separately, USM Professional Development served 216 unique learners from 60 organizations across 269 classes (82% live, 18% self-paced), awarding 94 certificates and 66 micro-credentials and customizing courses for 13 organizations.</p>
-    <div class="table-wrap" role="region" tabindex="0" aria-label="USM Internship Placements by School">
-      <table>
-        <caption><strong>Table 7.</strong> USM Internship Placements by School as a Percentage of Enrollment (Page 20).</caption>
-        <thead>
-          <tr><th scope="col">School</th><th scope="col">Total Internships</th><th scope="col">School Enrollment</th><th scope="col">Internships / Enrollment</th></tr>
-        </thead>
-        <tbody>
-          <tr><th scope="row">Arts, Humanities, and Social Sciences</th><td class="num">312</td><td class="num">1,395</td><td class="num">22%</td></tr>
-          <tr><th scope="row">Management and Human Science</th><td class="num">1,200</td><td class="num">2,159</td><td class="num">56%</td></tr>
-          <tr><th scope="row">Science, Technology, and Health</th><td class="num">1,736</td><td class="num">2,145</td><td class="num">81%</td></tr>
-          <tr><th scope="row"><strong>Total</strong></th><td class="num"><strong>3,248</strong></td><td class="num"><strong>5,699</strong></td><td class="num"><strong>57%</strong></td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="table-wrap" role="region" tabindex="0" aria-label="Workplace Skill Proficiency Reported by Recent USM Graduates">
-      <table>
-        <caption><strong>Table 8.</strong> Workplace Skill Proficiency Reported by Recent USM Graduates (First Destination Survey, 2024).</caption>
-        <thead>
-          <tr><th scope="col">Workplace Skill</th><th scope="col">Well Prepared</th><th scope="col">Moderately Prepared</th><th scope="col">Not Prepared</th></tr>
-        </thead>
-        <tbody>
-          <tr><th scope="row">Adaptability and continuous learning</th><td class="num">88%</td><td class="num">12%</td><td class="num">0%</td></tr>
-          <tr><th scope="row">Interpersonal skills</th><td class="num">82%</td><td class="num">17%</td><td class="num">1%</td></tr>
-          <tr><th scope="row">Critical thinking and problem solving</th><td class="num">81%</td><td class="num">18%</td><td class="num">0%</td></tr>
-          <tr><th scope="row">Written communication skills</th><td class="num">75%</td><td class="num">24%</td><td class="num">1%</td></tr>
-          <tr><th scope="row">Basic digital skills</th><td class="num">71%</td><td class="num">26%</td><td class="num">2%</td></tr>
-          <tr><th scope="row">Oral communication skills</th><td class="num">65%</td><td class="num">34%</td><td class="num">1%</td></tr>
-          <tr><th scope="row">Resilience, stress tolerance, and flexibility</th><td class="num">62%</td><td class="num">36%</td><td class="num">2%</td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <h3>Educational Access, Affordability, and Alumni Impact</h3>
-    <p>Forty percent of USM's first-year undergraduates are first-generation college students. In 2023-24, USM awarded over 2,300 scholarships totaling more than $10.8 million; 36% of undergraduates graduate debt-free (versus 31% nationally), and borrowers average under $26,000 in debt (versus $38,000 nationally). Key access programs include Promise Scholars (up to 100 Maine residents annually; 72% first-generation, 67% Pell-eligible, 88% graduating debt-free), Federal TRIO College Programs, the New Mainer Community Program, and Scholarship for Maine Immigrants highlighted through English for Speakers of Other Languages (ESOL). USM received a 2023 Gateways for Growth Challenge grant for Lewiston-Auburn. In 2024, USM's minority enrollment reached 20.8% (more than double Maine's 8.2%): White 81.0%, Black 7.0%, Two or more races 4.3%, Hispanic 4.2%, Asian 2.7%, and Native American 0.8%.</p>
-    <p>The USM Alumni Association has more than 60,000 members. Nearly 63% of USM alumni on LinkedIn remain in Maine, including 87% of recent in-state graduates and 36% of recent out-of-state graduates. Recent graduates reported a median salary of $55,600, and 11% of alumni list themselves as founders or owners of a business, consultancy, or nonprofit.</p>
-
-    <h3>Arts, Culture, and Lifetime Educational Opportunities</h3>
-    <p>In Greater Portland, nonprofit arts generated $86 million in 2022 (1,872 jobs; $20.7 million government revenue), and statewide arts accounted for $1.6 billion (2.3% of GDP; ~15,000 jobs). Between September 2024 and June 2025, USM's Osher School of Music sold over 1,800 program tickets plus 2,000 Youth Ensemble tickets, and the Theatre Department sold nearly 3,000 tickets across seven Gorham productions.</p>
-    <div class="table-wrap" role="region" tabindex="0" aria-label="K-12 Programs at USM Participation Table">
-      <table>
-        <caption><strong>Table 9.</strong> K-12 Programs at USM: Annual Student Participation (Page 24).</caption>
-        <thead>
-          <tr><th scope="col">Program Area</th><th scope="col">Examples</th><th scope="col">Students</th></tr>
-        </thead>
-        <tbody>
-          <tr><th scope="row">Science, Technology, Engineering, and Mathematics (STEM)</th><td>STEM camps, Maine STEM Film Challenge, Maine Science Bowl, Maine Robot Track Meet, Planetarium</td><td class="num">7,415</td></tr>
-          <tr><th scope="row">Social Sciences</th><td>World Affairs Council, Osher Map Library</td><td class="num">4,321</td></tr>
-          <tr><th scope="row">Early College</th><td>High school dual-enrollment courses</td><td class="num">1,070</td></tr>
-          <tr><th scope="row">Athletics</th><td>Baseball/softball, basketball, soccer, track, volleyball, wrestling</td><td class="num">1,004</td></tr>
-          <tr><th scope="row">Humanities</th><td>Theatre, Music, Writing Camp, ArtLab</td><td class="num">791</td></tr>
-          <tr><th scope="row">TRIO / Upward Bound</th><td>Pre-college academic readiness</td><td class="num">390</td></tr>
-          <tr><th scope="row"><strong>Total K-12 Participation</strong></th><td><strong>All K-12 campus and dual-enrollment programs</strong></td><td class="num"><strong>14,993</strong></td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p>For adult and older learners, 346 degree-seeking students aged 50+ enrolled in 2024 (37% baccalaureate, 63% graduate), supported by Maine Community College 2+2 pathways, Scholastic Assessment Test (SAT) waivers, free first-degree tuition for Maine residents age 65+, Credit for Prior Learning, 90-credit applied bachelor's options, Academic Forgiveness and Fresh Start Grade Point Average (GPA) policies, and the Adult Student Success Center. The Osher Lifelong Learning Institute (OLLI) and Lewiston-Auburn Senior College offered 4,012 non-credit enrichment courses to 1,845 students aged 50+.</p>
-
-    <h3>Sustainability</h3>
-    <p>Committed to carbon neutrality by 2040, USM earned Leadership in Energy and Environmental Design (LEED) Gold certification for the McGoldrick Center and Passive House certification for Portland Commons (third largest university Passive House building in the nation). Net Energy Billing investments saved over $250,000 in FY25 electric bills and offset over 60% of electricity via Green-e certified Renewable Energy Certificates (RECs). USM operates 58 Level 2 electric vehicle (EV) chargers in Portland and secured $303,704 from Efficiency Maine Trust for two Level 3 chargers in Gorham. Zero-waste targets aim for 25% waste reduction and 70% diversion via Garbage to Garden, Eco-Maine, Northcoast, and Mindful Moveout. Multi-modal transit includes the METRO Husky Line, free Greater Portland Metro and LA Citylink rides, 250 secure bike spaces, and Tandem Mobility bikeshare.</p>
-    <div class="table-wrap" role="region" tabindex="0" aria-label="Transportation Demand Management Goals and FY25 Achievements">
-      <table>
-        <caption><strong>Table 10.</strong> Transportation Demand Management (TDM) Goals and FY25 Achievements (Page 26).</caption>
-        <thead>
-          <tr><th scope="col">Goal</th><th scope="col">Baseline Year</th><th scope="col">Target</th><th scope="col">FY25 Achievement</th></tr>
-        </thead>
-        <tbody>
-          <tr><th scope="row">Reduction in parking demand</th><td class="num">2019</td><td class="num">10%-14%</td><td class="num">11.7%</td></tr>
-          <tr><th scope="row">Reduction in AM/PM peak trip generation</th><td class="num">2025</td><td class="num">3%-6%</td><td class="num">24%</td></tr>
-          <tr><th scope="row">Greenhouse Gas (GHG) emissions (commuter travel)</th><td class="num">2006</td><td class="num">20%</td><td class="num">46.9%</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <section id="sec-concl" aria-labelledby="h-concl">
-    <h2 id="h-concl">5. Parts IV and V: Conclusion and Strategic Next Steps</h2>
-    <p>In FY24, USM's $172 million in revenues supported 2,582 jobs, $197 million in labor income, $264 million in value added, $385 million in statewide output, and $56 million in tax revenues while anchoring workforce development, applied research, affordability, and cultural vitality across southern Maine. The project team recommends four strategic next steps for university leadership:</p>
-    <ol>
-      <li><strong>Engage Stakeholders:</strong> Convene focus groups with community, business, and nonprofit partners to align USM activities with regional needs.</li>
-      <li><strong>Strengthen Data Collection:</strong> Improve tracking of attendance, spending, and demographics for athletics, conferences, and free cultural programming.</li>
-      <li><strong>Integrate Impact into Planning:</strong> Incorporate economic and community metrics into institutional strategic planning and communications.</li>
-      <li><strong>Adopt a Universal Client Resource Management System:</strong> Systematically track the 600+ host sites and partner organizations receiving internships, training, and applied research assistance.</li>
-    </ol>
-  </section>
-
-  <section id="sec-method" aria-labelledby="h-method">
-    <h2 id="h-method">6. Appendix A: Methodology and Limitations</h2>
-    <p>The economic analysis uses IMPLAN (2023 model) with Multi-Regional Input-Output (MRIO) analysis to estimate direct, indirect, and induced effects across six non-overlapping categories: (1) Operational Expenditure (FY24 UMS line-item budget excluding out-of-state travel, debt service, and double-counted items; Penobscot County UMS shared services modeled via MRIO), (2) Payroll and Compensation (excluding student wages and non-Maine residents; 40% in-commuting rate for Cumberland/Androscoggin counties versus IMPLAN's 19% default), (3) Construction and Capital Expenditure (led by ~$38 million for the Crewe Center for the Arts), (4) Dining Services operated by Sodexo (modeled separately with local food purchase percentages), (5) Student Off-Campus Spending (using Integrated Postsecondary Education Data System [IPEDS] living-cost data), and (6) Visitation (ZIP-code-based distance modeling for ticketed Music, Theater, and Commencement attendance; conservatively excluding ~20,000 athletics fans, conferences, Planetarium, Osher Map Library, and World Affairs Council visitors out of ~65,000 total annual visitors).</p>
-    <p>Key limitations include standard input-output assumptions (industry homogeneity, linearity, no supply constraints, constant technology; unendorsed by IMPLAN Group, LLC), incomplete visitation data, mixed FY24/FY25 reporting windows, and exclusion of long-term lifetime earnings and civic spillovers. Qualitative community contributions were compiled via program manager interviews and organized into Light-Touch, Medium-Touch (internships/clinicals), and High-Touch (product/service development and lab space) partner inventories.</p>
-  </section>
-
-  <section id="sec-refs" aria-labelledby="h-refs">
-    <h2 id="h-refs">7. Appendix B: Selected References</h2>
-    <ul>
-      <li>American Immigration Council and Welcoming America (2024). <a href="https://www.gatewaysforgrowth.org/awardees/">Gateways for Growth Awardees</a>.</li>
-      <li>Americans for the Arts (2022). <a href="https://www.artsactionfund.org/sites/artsactionfund.org/files/2022-03/Maine%202022.pdf">Why the Arts Matter in Maine</a>.</li>
-      <li>Americans for the Arts (2023). <a href="https://aep6.americansforthearts.org/">Arts and Economic Prosperity 6</a>. Washington, DC.</li>
-      <li>Association of Public and Land-Grant Universities (2014). <a href="https://www.aplu.org/wp-content/uploads/cicep-assessment-tools_201405-1.pdf">Economic Engagement Framework and New Metrics Field Guide</a>.</li>
-      <li>Becker, G. S. (1962). Investment in human capital: A theoretical analysis. <em>Journal of Political Economy</em>, 70, 9-49.</li>
-      <li>Broady, K. E., and Hershbein, B. (2020). <a href="https://www.hamiltonproject.org/publication/post/major-decisions-what-graduates-earn-over-their-lifetimes/">Major decisions: What graduates earn over their lifetimes</a>. The Hamilton Project.</li>
-      <li>Carnegie Foundation (2025). <a href="https://carnegieclassifications.acenet.edu/news/carnegie-classifications-release-2025-research-activity-designations-debut-updated-methodology/">Carnegie Classifications 2025 Research Activity Designations</a>.</li>
-      <li>Carnevale, A. P., Rose, S. J., and Cheah, B. (2011). <a href="https://www.ed.gov/sites/ed/files/policy/highered/reg/hearulemaking/2011/collegepayoff.pdf">The College Payoff: Education, Occupations, Lifetime Earnings</a>. Georgetown University.</li>
-      <li>Goldstein, H., Maier, G., and Luger, M. (1995). The university as an instrument for economic and business development. Pergamon.</li>
-      <li>IMPLAN LLC (2017, 2019, 2023). <a href="https://support.implan.com/hc/en-us/articles/360038285254-How-IMPLAN-Works">How IMPLAN Works</a> and <a href="https://implan.com/citation-guidelines/">IMPLAN Citation Guidelines</a>.</li>
-      <li>Maine Department of Labor (2025). <a href="https://www.maine.gov/labor/cwri/dashboards/maineearns-schools">MaineEARNS by School Dashboard</a>.</li>
-      <li>Tamborini, C. R., Kim, C., and Sakamoto, A. (2015). <a href="https://doi.org/10.1007/s13524-015-0407-0">Education and lifetime earnings in the United States</a>. <em>Demography</em>, 52(4), 1383-1407.</li>
-      <li>University of Southern Maine (2022-2025). <a href="https://usm.maine.edu/about-our-university/mission-statement/">USM Mission Statement</a>; <a href="https://usm.maine.edu/department-of-analysis-applications-institutional-research/factbook-2024-2025/">USM Fact Book 2024-2025</a>; <a href="https://usm.maine.edu/the-promise-scholarship/">The Promise Scholarship</a>; <a href="https://usm.maine.edu/trio-college-programs/services/">TRIO College Programs</a>; <a href="https://usm.maine.edu/provost/vision-2028/">USM Vision 2028</a>.</li>
-      <li>U.S. Bureau of Labor Statistics (2025). <a href="https://www.bls.gov/careeroutlook/2025/data-on-display/education-pays.htm">Education Pays 2024</a>.</li>
-      <li>U.S. Census Bureau (2025). <a href="https://qwiexplorer.ces.census.gov/">Quarterly Workforce Indicators Explorer</a>.</li>
-      <li>U.S. Department of Education, National Center for Education Statistics (2024). <a href="https://nces.ed.gov/ipeds">Integrated Postsecondary Education Data System (IPEDS)</a>.</li>
-    </ul>
-  </section>
+<p><strong>2025</strong></p>
+<section id="acknowledgements" aria-labelledby="acknowledgements-h">
+<h2 id="acknowledgements-h">Acknowledgements</h2>
+<h3>Prepared for</h3>
+<p>Dr. Jacqueline Edmondson President University of Southern Maine 34 Bedford Street, Wishcamper Center Portland, Maine 04101</p>
+<h3>Prepared by</h3>
+<p>Rachel Bouvier, PhD Associate Professor Department of Economics University of Southern Maine <a href="mailto:rbouvier@maine.edu">rbouvier@maine.edu</a> <a href="tel:+12077804293">207-780-4293</a> Caroline Paras, MA (‘15, ‘22) Research Analyst Maine Center for Business &amp; Economic Research University of Southern Maine <a href="mailto:caroline.paras@maine.edu">caroline.paras@maine.edu</a> <a href="tel:+12072288095">207-228-8095</a></p>
+<h3>Funding provided by</h3>
+<h3>Published October 2025</h3>
+</section>
+<p><strong>EXECUTIVE SUMMARY 4</strong></p>
+<section id="i-introduction-6" aria-labelledby="i-introduction-6-h">
+<h2 id="i-introduction-6-h">I. INTRODUCTION 6</h2>
+<h3>A. Motivation for this study 6</h3>
+<h3>B. Institutional Summary 6</h3>
+</section>
+<section id="ii-usm-s-contribution-to-the-state-and-region-11" aria-labelledby="ii-usm-s-contribution-to-the-state-and-region-11-h">
+<h2 id="ii-usm-s-contribution-to-the-state-and-region-11-h">II. USM’S CONTRIBUTION TO THE STATE AND REGION 11</h2>
+<h3>A. Introduction 11</h3>
+<h3>B. University revenues 11</h3>
+<h3>C. Economic contribution analysis 12</h3>
+<h3>D. Results 12</h3>
+<h3>E. Return on investment 14</h3>
+<h3>F. Conclusion 16</h3>
+</section>
+<section id="iii-community-and-cultural-contributions-18" aria-labelledby="iii-community-and-cultural-contributions-18-h">
+<h2 id="iii-community-and-cultural-contributions-18-h">III. COMMUNITY AND CULTURAL CONTRIBUTIONS 18</h2>
+<h3>A. Introduction 18</h3>
+<h3>B. Research and innovation 18</h3>
+<h3>C. Workforce development and professional development 20</h3>
+<h3>D. Educational access and alumni impact 21</h3>
+<h3>E. Theater, music and the arts 23</h3>
+<h3>F. Lifetime educational opportunities 23</h3>
+<h3>G. Sustainability 25</h3>
+</section>
+<p><strong>IV. OVERALL CONCLUSION 28</strong></p>
+<p><strong>V. AFTERWORD - NEXT STEPS 30</strong></p>
+<p><strong>VI. APPENDIX A: METHODOLOGY 31</strong></p>
+<p><strong>VII. APPENDIX B: REFERENCES 37</strong></p>
+<section id="executive-summary" aria-labelledby="executive-summary-h">
+<h2 id="executive-summary-h">Executive Summary</h2>
+<p>The University of Southern Maine (USM) was founded in 1878 as the Gorham Normal School for the primary purpose of educating teachers to support the state’s adoption of compulsory universal public education. More than a century later, USM has evolved into a public regional comprehensive university with three campuses in the Portland-Lewiston-South Portland Combined Statistical Area, which comprises ~50% of Maine’s population and employment and generates ~58% of the stat e’s GDP. This dynamic marketplace facilitates progress toward USM’s four academic pillars: Focus on Relationships , A Future-Forward Curriculum , The Integration of Learning and Work , and a Mission of Service and Citizenship .</p>
+<p>Every day, USM serves as a source of ideas, talent, and opportunity — shaping Maine’s workforce, fostering innovation, expanding access to higher education, and enriching the state’s cultural landscape. In addition, through K-12 summer camps, early college, professional development opportunities, graduate programs, and senior college, USM serves more than traditional high school graduates, addressing the educational needs of students across the age spectrum.</p>
+<p>To capture our economic contribution, the university commissioned the first comprehensive economic analysis of USM, which establishes a benchmark for future studies, documents the ways in which we strengthen Maine’s economy, and serves as a foundation for strategic partnerships, institutional policies, and community engagement. This analysis provides a snapshot of economic activity for a 12-month period, including the effects of expenditures on operations, construction, and visitation, along with the cultural and community benefits of applied research, programs and services, and special events. A summary of highlights is provided below.</p>
+</section>
+<p><strong>USM By the Numbers</strong></p>
+<p><strong>7,326 Student enrollment which ranks 2 nd in Maine</strong></p>
+<p><strong>40% First generation college students</strong></p>
+<p><strong>20.8% Minority student enrollment</strong></p>
+<p><strong>77% USM students who are Maine residents</strong></p>
+<p><strong>$384.5M USM’s economic contribution to the state’s economy</strong></p>
+<p><strong>2,582 Jobs generated by USM employment and spending</strong></p>
+<p><strong>$25M Federal, state, and private grants and contracts for research</strong></p>
+<p><strong>1,092 Businesses assisted with the development of products &amp; services</strong></p>
+<p><strong>600+ Organizations served by training, technical assistance, &amp; interns</strong></p>
+<p><strong>63,200 Visitors to USM for conferences, attractions, and special events</strong></p>
+<p><strong>14,993 K-12 students served through camps, field trips, and early college</strong></p>
+<p><strong>1,845 Students age 50+ enrolled in non-credit courses</strong></p>
+<p><strong>63% Alumni who live or work in Maine</strong></p>
+<p><strong>11% Alumni who list themselves as founders and entrepreneurs</strong></p>
+<p><strong>Part I: Introduction</strong></p>
+<section id="i-introduction" aria-labelledby="i-introduction-h">
+<h2 id="i-introduction-h">I. Introduction</h2>
+<h3>A. Motivation for this study</h3>
+<p>Simply by conducting its day-to-day work, a university contributes to the economy of its host communities through payroll and purchasing activities. Most traditional economic contribution analyses focus on these activities and their ripple effects. However, the economic impact of universities goes above and beyond such activities. Goldstein et al.</p>
+<p>(1995) classified the diverse ways in which a university could contribute to its local and state economies: (1) knowledge creation and its infrastructure; (2) creation of human capital; (3) transfer of technology, know-how and technological innovation; (4) investment in capital goods and increased local demand; (5) regional leadership; and (6) influence on the regional environment. Many of these contributions are difficult to quantify, but any analysis that omits them will vastly underestimate the true economic impact of a university.</p>
+<p>The Association of Public and Land-Grant Universities (APLU) and its Commission on Innovation, Competitiveness, and Economic Prosperity (CICEP) has issued guidelines that encourage universities to measure economic impact in a more holistic way (APLU, 2014). Rather than narrowly focusing on payroll and procurement, CICEP emphasizes the full range of university contributions, “from educating students and creating the talent necessary for the 21st century workforce to developing innovation ecosystems and entre preneurship, to enhancing social, cultural and community development” (p. vii).</p>
+<p>This report uses CICEP’s “New Metrics” to measure and document our broader social and cultural contributions to the region, helping to paint a richer picture of USM’s role as a n anchor institution that not only generates spending but builds capacity, strengthens civic life, and addresses Maine’s workforce needs. We hope that by presenting USM’s first ever economic contribution analysis, we will not only quantify our value to our host communities but provide a springboard for strategic partnerships and future engagement.</p>
+<p>The report is organized into several sections. This section introduces USM, including our history, geographic context, and mission. The second section presents a traditional economic contribution analysis, focusing on how USM’s operations, payroll, constru ction, student spending, and visitor activity circulate through Maine’s economy. These results show USM’s measurable effects in terms of jobs, income, output, and tax revenues. The third section looks beyond dollars and multipliers to highlight USM’s broader role in Maine’s economy and communities: preparing a skilled workforce, advancing research and innovation, expanding educational access, and enriching the state’s cultural life. Taken together, these sections provide both a quantitative benchmark and a broader perspective on USM’s role as a regional anchor institution. The final section presents suggestions for future work. A detailed methodology section follows.</p>
+<h3>B. Institutional Summary</h3>
+<p>History. USM was founded in 1878 as the Gorham Normal School for the primary purpose of educating teachers to support Maine’s adoption of compulsory universal public education. In 1970, this institution merged with the University of Maine at Portland, which was formerly known as Portland Junior College, to become the University of Maine at Portland- Gorham. In 1978, we changed our name to the University of Southern Maine (See chart on the following page).</p>
+<p>USM is one of seven campuses in the University of Maine System, which was established in 1968. Accredited by the New England Commission of Higher Education, the system boasts a collective enrollment of 30,000 students, delivering $1.5 billion in annual economic impact (University of Maine System, 2018).</p>
+<p>Physical assets. USM is home to three physical campuses set on 142 acres in Portland, Gorham, and Lewiston, Maine. Portland campus. Located in Maine’s largest city at the base of the Portland peninsula, USM’s Portland campus is home to classrooms, state-of-the-art science laboratories, and graduate programs in Planning, Public Policy, Public Health, Leadership, and Science.</p>
+<p>Hannaford Hall, Southworth Planetarium, Osher Map Library, McGoldrick Center, and the Crewe Center for the Arts invite the public to participate in exhibitions, performances, conferences, and other special events. Gorham campus. Located 11 miles from Portland, USM’s Gorham campus provides a traditional residential experience for undergraduates. The Gorham campus is home to NCAA Division III athletics programs and facilities along with dorms, dining halls, libraries, and academic programs that shape the heart of student life. The campus is also the home for USM’s graduate programs in Education.</p>
+<p>Lewiston campus. Located in Maine’s second largest city, USM’s Lewiston -Auburn campus is home to healthcare-focused programs that integrate academics with hands-on clinical and internship experiences at local healthcare providers. All three campuses are part of the Portland- Lewiston-South Portland Combined Statistical Area (CSA). See chart at right. Composed of Androscoggin, Cumberland, Sagadahoc, and York counties, the CSA is home to 694,354 residents and 384,365 jobs that represent ~50% of Maine’s population and employment.</p>
+<p>Collectively, the CSA generates ~58% of Maine’s GDP, creating a dynamic marketplace for real world learning experiences, exchange of ideas, student and alumni employment, and entrepreneurship (Lightcast, 2025). This dynamic learning environment is reflected in USM ’s mission and vision.</p>
+<p>Mission. USM adopted the following mission in 2022. “Committed to equity and excellence, the University of Southern Maine advances a culture of inquiry and belonging in which research, creativity, and innovation accelerate transformational development in our students, on our campuses, and in our communities ” (University of Southern Maine, 2022). To fulfill this mission, USM has adopted four academic pillars: 1. Focus on Relationships. In order to learn, students must feel connected to their community.</p>
+<p>At USM we put the student at the center of all we do, focusing on relationships between students and their faculty members, advisors, coaches, student life professionals, supervisors, community partners, tutors, and peers, among many others. Students work closely with expert advisors trained in best advising practices. Our faculty of nationally recognized scholars, researchers, and artists guide student research and internships, practice experiential and high impact teaching, train peer tutors, and lead student travel experiences. At USM, high-quality academics exist within a culture of mentoring and care.</p>
+<p>2. A Future-Forward Curriculum. USM provides foundational education and learning opportunities for intellectual risk-taking and self-maturation through rigorous and free inquiry, research, and creativity. At USM students acquire habits of mind, skills, and enduring dispositions that transcend academic disciplines and foster confidence and agency, preparing them to contribute meaningfully to their professional and cultural communities. These include but are not limited to design, imagination, innovation, digital and data literacy, leadership, multimodality, collaboration, and entrepreneurial thinking.</p>
+</section>
+<section id="3-the-integration-of-learning-and-work-at-usm-we" aria-labelledby="3-the-integration-of-learning-and-work-at-usm-we-h">
+<h2 id="3-the-integration-of-learning-and-work-at-usm-we-h">3. The Integration of Learning and Work. At USM we understand the working student, and we value</h2>
+<p>student work. Our academic programs integrate student work with academic learning in a way that is responsive to students’ complex lives. Campus employers help students make meaningful connections between their work and their academic experiences. USM teaches students to think critically about the work they do and equips them with the knowledge and skills to pursue rewarding careers and meaningful, prosperous, and fulfilling lives.</p>
+<p>4. A Mission of Service and Citizenship. USM is a diverse community where learning is experiential. A USM education is characterized by community-based and service learning and by internship opportunities in Portland, Gorham, Lewiston, and beyond. Students, faculty, and staff members develop deep ties with community partners and businesses to address social and economic challenges. USM’s engagement with local communities at home and abroad enables students to develop cross-cultural understanding, a global outlook, and adaptability to diverse settings. USM seeks to meet workforce needs, contribute to economic growth, enrich civic participation, and enhance the quality of life in Maine and around the world (University of Southern Maine, 2025).</p>
+<p>Enrollment. In Fall 2024, USM enrolled 7,327 Early College, undergraduate, and graduate students in 100+ degree, minor, and certificate programs at the Baccalaureate, Master, and PhD level. While this represents a decline from 2020, enrollment has rebounded since the pandemic. About 73% of students are pursuing undergraduate degrees, and 27%, graduate degrees. About 77% are in-state students, and 23%, from out-of-state. Less than 1% are international students (University of Southern Maine, 2025h).</p>
+<p>USM’s enrollment, which ranks second of Maine’s 33 colleges and universities, comprises 10% of the state’s college enrollment and 25% of the University of Maine System’s enrollment. In 2025, USM celebrated our 145 th commencement with 1,700 graduates. The most popular undergraduate field of study is Nursing, with 123 completions, followed by Health Sciences (76), Business/Management (69),Social and Behavioral Sciences (62), Psychology (53), and Biology (39) (University of Southern Maine, 2025h).</p>
+<h3>USM Enrollment Trends, 2020-2024</h3>
+<p>2020 2021 2022 2023 2024 Undergraduate Graduate Source: USM, 2025g</p>
+</section>
+<p><strong>Part II: USM’s contribution to the state &amp; region</strong></p>
+<section id="ii-usm-s-contribution-to-the-state-and-region" aria-labelledby="ii-usm-s-contribution-to-the-state-and-region-h">
+<h2 id="ii-usm-s-contribution-to-the-state-and-region-h">II. USM’s contribution to the state and region</h2>
+<h3>A. Introduction</h3>
+<p>This section of the report focuses on the measurable, short-term contributions that USM provides to Maine’s economy through its core activities. Using the IMPLAN modeling system, we estimate how USM’s revenues and expenditures— such as payroll, purchasing, construction, student spending, and visitor activity —circulate through the state’s economy. These estimates capture both the direct effects of USM’s operations and the ripple effects as dollars are re -spent by employees, contractors, and local businesses. The results provide a quantitative benchmark for USM’s role in supporting jobs, income, and tax revenues in Maine.</p>
+<p>Like all economic analyses, this report reflects the best data available at the time of the study. Some contributions — such as attendance at free events, athletic competitions, or conferences — could not be fully captured, and the results should be read as conservative estimates rather than precise counts. A detailed discussion of methods and assumptions is included in the Appendix.</p>
+<h3>B. University revenues</h3>
+<p>In Fiscal Year 2024, USM generated approximately $172 million in revenue from a variety of sources. The revenue structure reflects a balanced mix of public investment, student contributions, and externally generated funds that together sustain the universi ty’s mission. The chart below shows the sources of revenue for FY24 (University of Maine System, 2025).</p>
+<h3>Revenue Sources for FY24</h3>
+<p>Other Revenues Gifts and Endowment 4% Income Net Tuition and Fees 10% 20% Auxiliary Income (Dining, Housing, Bookstore) 11% Grants &amp; Contracts State Appropriation 23% 32% Source: University of Maine System, 2025</p>
+<ul>
+  <li>Tuition and Fees ($73.6 million gross; $59.9 million net): Students were billed $73.6 million in tuition and fees. The university awarded more than $34.4 million in scholarships and grants, which reduced the actual cost of attendance for students. For accounting purposes, only a portion of this aid — about $13.7 million funded directly by the university — is treated as a reduction to</li>
+</ul>
+<p>tuition revenue. The remainder, such as Pell Grants and other Federal/state programs, are recorded elsewhere in the financial statements. As a result, the official revenue line for tuition and fees is $59.9 million. This dual perspective highlights both the importance of tuition as a revenue source and USM’s commitment to affordability through substantial financial aid (University of Maine System, 2025).</p>
+<ul>
+  <li>State Appropriation ($62.2 million): Public support from the State of Maine provides a foundation for the university’s core operations (University of Maine System, 2025).</li>
+  <li>Grants &amp; Contracts ($44.4 million): Sponsored funding from Federal, state, and private entities supports research, public service, and community-engaged projects. This category includes indirect cost recovery, which reimburses the university for overhead costs associated with externally funded projects.</li>
+  <li>Auxiliary Income ($21.1 million): University-operated enterprises such as dining services, housing, and the campus bookstore generate additional revenue.</li>
+  <li>Gifts and Endowment Income ($19.7 million): Contributions from private donors and distributions from the university’s endowment reflect strong philanthropic support.</li>
+  <li>Other Revenues ($6.8 million): Additional revenue is generated by investment income, sales of services, and other miscellaneous sources. Together, state appropriation, net tuition, and grants/contracts account for more than 90% of USM’s total revenues. At the same time, the scale of student aid — over $34 million in scholarships and grants — underscores USM’s role in expanding access and afford ability while sustaining a diversified base of financial support. While revenues show how USM is financed, expenditures reveal how that funding translates into economic activity across the state. The following analysis examines how USM’s spending on payroll, operations, construction, dining services, student living expenses, and visitor activity circulates through Maine’s economy, generating jobs, income, output, and tax revenues.</li>
+</ul>
+<h3>C. Economic contribution analysis</h3>
+<p>To estimate these contributions, we used IMPLAN, a widely adopted economic modeling system that tracks how spending flows through regional economies. IMPLAN allows us to measure not only the direct effects of USM’s operations, payroll, and construction, bu t also the ripple effects as employees and vendors respend their income in Maine. A detailed description of IMPLAN’s structure, assumptions, and definitions is provided in the Methodology appendix.</p>
+<p>Terminology. In this report, we use the term economic contribution rather than economic impact because the analysis measures the effects of USM’s ongoing operations, spending, and related activities within Maine’s economy. These are not new or one -time changes but the continuing flows of goods, services, and income that support existing jobs and businesses. The term impact is often used to describe changes resulting from a new project, policy, or event while contribution more accurately reflects the ongoing role that USM plays in the state’s economy.</p>
+<h3>D. Results</h3>
+<p>The results in Table 1 show the economic contribution of USM’s major spending categories: construction projects, ongoing operations (including payroll and purchasing), Dining Services managed by Sodexo, student off-campus spending, and visitor spending at ticketed events such as music, theater, and commencement. For each category, IMPLAN estimates both the direct effects (the jobs and income supported by USM’s own activity) and the ripple effects as those dollars circulate through Maine’s economy.</p>
+</section>
+<section id="table-1-usm-economic-contributions-fy24" aria-labelledby="table-1-usm-economic-contributions-fy24-h">
+<h2 id="table-1-usm-economic-contributions-fy24-h">Table 1. USM Economic Contributions FY24</h2>
+<div class="table-wrap" tabindex="0"><table><caption>USM Economic Contribution Analysis 2025 — Employment Contributions (Table 1)</caption><thead><tr><th scope="col">Category / Metric</th><th scope="col">Employment Contributions</th><th scope="col">Detail</th><th scope="col">Notes</th><th scope="col">Comparison</th><th scope="col">Total</th><th scope="col">Field 7</th><th scope="col">Field 8</th><th scope="col">Field 9</th></tr></thead><tbody><tr><th scope="row">—</th><td>—</td><td>—</td><td>Direct</td><td>Indirect</td><td>—</td><td>Induced</td><td>—</td><td>Total</td></tr>
+<tr><th scope="row">—</th><td>Construction</td><td>—</td><td>280.2</td><td>57.1</td><td>—</td><td>104.3</td><td>—</td><td>441.5</td></tr>
+<tr><th scope="row">—</th><td>Operational (including Sodexo)</td><td>—</td><td>1,394.3</td><td>162.3</td><td>—</td><td>457.0</td><td>—</td><td>2,013.6</td></tr>
+<tr><th scope="row">—</th><td>Student Off Campus Spending</td><td>—</td><td>86.9</td><td>15.3</td><td>—</td><td>19.6</td><td>—</td><td>121.8</td></tr>
+<tr><th scope="row">—</th><td>Visitation (Music, Theater, &amp; Commencement)</td><td>—</td><td>3.2</td><td>0.6</td><td>—</td><td>0.8</td><td>—</td><td>4.6</td></tr>
+<tr><th scope="row">—</th><td>Total</td><td>—</td><td>1,764.5</td><td>235.3</td><td>—</td><td>581.7</td><td>—</td><td>2,581.5</td></tr>
+<tr><th scope="row">—</th><td>Labor Income Contributions</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>—</td><td>—</td><td>Direct</td><td>Indirect</td><td>—</td><td>Induced</td><td>—</td><td>Total</td></tr>
+<tr><th scope="row">—</th><td>Construction</td><td>—</td><td>$19,916,200</td><td>$4,691,000</td><td>—</td><td>$6,831,700</td><td>—</td><td>$31,438,900</td></tr>
+<tr><th scope="row">—</th><td>Operational (including Sodexo)</td><td>—</td><td>$118,284,600</td><td>$12,103,900</td><td>—</td><td>$29,299,500</td><td>—</td><td>$159,687,900</td></tr>
+<tr><th scope="row">—</th><td>Student Off Campus Spending)</td><td>—</td><td>$3,331,400</td><td>$1,055,100</td><td>—</td><td>$1,280,200</td><td>—</td><td>$5,666,600</td></tr>
+<tr><th scope="row">—</th><td>Visitation (Music, Theater, &amp; Commencement)</td><td>—</td><td>$147,800</td><td>$47,400</td><td>—</td><td>$53,100</td><td>—</td><td>$248,300</td></tr>
+<tr><th scope="row">—</th><td>Total</td><td>—</td><td>$141,679,900</td><td>$ 17,897,400</td><td>—</td><td>$37,464,400</td><td>—</td><td>$197,041,700</td></tr>
+<tr><th scope="row">—</th><td>Value Added Contributions</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>—</td><td>—</td><td>Direct</td><td>Indirect</td><td>—</td><td>Induced</td><td>—</td><td>Total</td></tr>
+<tr><th scope="row">—</th><td>Construction</td><td>—</td><td>$19,859,000</td><td>$8,270,700</td><td>—</td><td>$12,953,100</td><td>—</td><td>$41,082,700</td></tr>
+<tr><th scope="row">—</th><td>Operational (including Sodexo)</td><td>—</td><td>$128,980,300</td><td>$18,561,000</td><td>—</td><td>$55,710,500</td><td>—</td><td>$203,251,800</td></tr>
+<tr><th scope="row">—</th><td>Student Off Campus Spending</td><td>—</td><td>$14,865,100</td><td>$1,717,300</td><td>—</td><td>$2,415,300</td><td>—</td><td>$18,997,700</td></tr>
+<tr><th scope="row">—</th><td>Visitation (Music, Theater, &amp; Commencement)</td><td>—</td><td>$270,500</td><td>$76,000</td><td>—</td><td>$100,800</td><td>—</td><td>$447,200</td></tr>
+<tr><th scope="row">—</th><td>Total</td><td>—</td><td>$163,974,800</td><td>$28,625,000</td><td>—</td><td>$71,179,600</td><td>—</td><td>$263,779,400</td></tr>
+<tr><th scope="row">—</th><td>Output Contributions</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>—</td><td>—</td><td>Direct</td><td>Indirect</td><td>—</td><td>Induced</td><td>—</td><td>Total</td></tr>
+<tr><th scope="row">—</th><td>Construction</td><td>—</td><td>$38,744,600</td><td>$14,562,100</td><td>—</td><td>$20,102,900</td><td>—</td><td>$73,409,600</td></tr>
+<tr><th scope="row">—</th><td>Operational (including Sodexo)</td><td>—</td><td>$164,248,700</td><td>$34,798,900</td><td>—</td><td>$87,156,900</td><td>—</td><td>$286,204,500</td></tr>
+<tr><th scope="row">—</th><td>Student Off Campus Spending</td><td>—</td><td>$17,382,000</td><td>$3,036,400</td><td>—</td><td>$3,770,700</td><td>—</td><td>$24,189,200</td></tr>
+<tr><th scope="row">—</th><td>Visitation (Music, Theater, &amp; Commencement)</td><td>—</td><td>$407,900</td><td>$133,600</td><td>—</td><td>$ 156,500</td><td>—</td><td>$697,900</td></tr>
+<tr><th scope="row">Total</th><td>Total</td><td>$220,783,200</td><td>$220,783,200</td><td>$52,531,000</td><td>$111,186,900</td><td>$111,186,900</td><td>$384,501,200</td><td>$384,501,200</td></tr></tbody></table></div>
+<p>Because data on visitor spending were available only for ticketed arts and commencement events, the visitation figures in this report are conservative. They do not capture the additional impact of free or nonticketed events or of athletic contests and conferences. Future studies could provide a more complete estimate if better attendance and spending data were to be collected.</p>
+<p>Employment contributions. In FY24, USM supported over 2,500 jobs across Maine: about 1,600 were university employees, contractors, or student-related jobs and nearly 1,000 more were sustained through ripple effects in other industries. Put differently, for every 10 jobs at USM or directly supported by its spending, an additional 4 –5 jobs were created elsewhere in Maine’s economy.</p>
+<p>Labor Income. USM-related activities generated nearly $200 million in labor income statewide. Direct wages, salaries, and benefits for USM employees totaled about $110 million, and when contractor, construction, and student spending are included, direct labor income reached $142 million. With ripple effects, the total rose to $197 million. Every dollar of labor income earned by USM employees or contractors supported an additional $0.40 elsewhere in Maine.</p>
+<p>Value Added. USM contributed $264 million in value added, the measure most comparable to gross state product. Direct value added —essentially the university’s payroll and operating margin— was $164 million. Ripple effects added another $100 million. This means that every $1 in direct value added at USM generated about $0.60 in additional value across the state.</p>
+<p>Economic Output. USM spending produced nearly $385 million in total economic output statewide. Direct spending by USM and its affiliates amounted to $221 million, while indirect and induced effects contributed an additional $160 million. Unlike value added, which measures the net contribution to state GDP, output reflects the total volume of economic activity generated as dollars circulate through Maine’s economy.</p>
+<p>Fiscal Contributions. USM activities supported over $56 million in tax revenues at all levels of government (Table 2). This included $6 million in local revenues, nearly $11 million in state revenues, and about $39 million in Federal revenues. These figures reflect only the annual tax contributions linked to USM’s operations and spending, i.e., they do not capture the much larger, long -term fiscal impact of higher lifetime earnings among USM graduates. In addition, it does not consider increases in local property tax valuation t hat may spillover from USM’s investment in campus facilities.</p>
+<h3>Table 2: Fiscal Contributions</h3>
+<div class="table-wrap" tabindex="0"><table><caption>USM Economic Contribution Analysis 2025 — Local (Table 2)</caption><thead><tr><th scope="col">Category / Metric</th><th scope="col">Local</th><th scope="col">State</th><th scope="col">Federal</th><th scope="col">Total</th></tr></thead><tbody><tr><th scope="row">Direct</th><td>$1,771,500</td><td>$5,059,500</td><td>$26,968,400</td><td>$33,799,400</td></tr>
+<tr><th scope="row">Indirect</th><td>$1,063,200</td><td>$1,538,300</td><td>$3,777,700</td><td>$6,379,200</td></tr>
+<tr><th scope="row">Induced</th><td>$3,357,700</td><td>$4,387,700</td><td>$8,458,700</td><td>$16,204,100</td></tr>
+<tr><th scope="row">Total</th><td>$6,192,400</td><td>$10,985,500</td><td>$39,204,800</td><td>$56,382,800</td></tr></tbody></table></div>
+<h3>E. Return on investment</h3>
+<p>Individual return on investment. In Becker’s human capital investment model, education constitutes an input similar to capital. Individuals make choices to pursue higher education, trading their money, time, and effort in the short-term in exchange for positive economic outcomes over the long-term, such as an increase in wages, prestige, productivity, and quality of life (Becker, 1962). In 2024, workers aged 25 and over with a Bachelor’s degree earned an average weekly wage of $1,543 compared to $930 for those with a high school diploma, a difference of 66% (U.S. Bureau of Labor Statistics, 2025). Over a lifetime, a Bachelor’s degree is worth a premium of 84% compared to a high school dip loma alone. This premium provides a powerful boost early in a career but flattens over time as experience levels the playing field.</p>
+<p>However, lifelong learning opportunities, such as graduate certificates and degrees offered by USM, can provide a mid-career boost that helps educated workers retain their competitive advantage in the labor force (Broady &amp; Hershbein, 2020; Carnevale et al., 2011; Tamborini et al., 2015).</p>
+<h3>Becker’s Human Capital Investment Model</h3>
+<p>} 84% premium (Carnevale et al., 2011) A degree from USM offers a competitive advantage in the marketplace. USM graduates from the Class of 2022 earned an average wage of $60,835 compared to $54,000 for Maine workers with a high school diploma alone. This represents an early career premium of 12.7%, with Health majors earning a 28% premium, and STEM majors, 21.6% (Maine Department of Labor, 2025; U.S. Census Bureau, 2025).</p>
+<h3>Average wage of USM graduates (2022)</h3>
+<p>Health $69,126 STEM $65,681 Business &amp; Communications $62,265 All majors $60,835 Trades $58,707 Maine average - all industries $54,000 Education $50,703 Social &amp; Behavioral Sciences &amp; Human Services $50,007 Arts &amp; Humanities $45,705 $0 $10,000 $20,000 $30,000 $40,000 $50,000 $60,000 $70,000 $80,000 Source: Maine Department of Labor, 2025; U.S. Census Bureau, 2025 In 2023, all Maine workers with a Bachelor’s degree or higher earned $84,432 compared to $56,676 for Maine workers with a high school diploma alone, which represents a premium of 49% (U.S. Census Bureau, 2025). This differential demonstrates the continuing value of a college education.</p>
+<p>Public return on investment. The State of Maine invested approximately $62 million in USM in FY24. That investment yielded an estimated $248 million in value added to the state economy — a 4:1 return in net economic value. In broader terms, USM’s activities generate about $375 millio n in total economic output, meaning that every dollar of state support resulted in roughly $6 in statewide economic activity.</p>
+<p>While this is not a financial “return on investment” in the traditional sense, it illustrates the substantial economic value generated by public funding of the university..</p>
+<h3>F. Conclusion</h3>
+<p>Taken together, USM’s revenues translate into measurable and sustained benefits for Maine’s economy. In FY24, the university’s $172 million in revenues— including $62 million in state appropriations — supported more than 2,500 jobs, nearly $200 million in labor income, and over $56 million in tax revenues across Federal, state, and local governments. These results illustrate how public investment in USM, combined with tuition, grants, and other revenues, is multiplied as it circulates throughout the state’s economy.</p>
+<p>At the same time, these numbers capture only part of USM’s significance. Payroll, construction, student spending, and visitor activity are measurable flows, but they do not reflect USM’s broader role in preparing Maine’s workforce, advancing research and i nnovation, expanding educational access, or enriching the state’s cultural life. The next section of the report explores these broader community and cultural contributions.</p>
+</section>
+<p><strong>Part III: Community and cultural contributions</strong></p>
+<section id="iii-community-and-cultural-contributions" aria-labelledby="iii-community-and-cultural-contributions-h">
+<h2 id="iii-community-and-cultural-contributions-h">III. Community and cultural contributions</h2>
+<h3>A. Introduction</h3>
+<p>Beyond payroll and spending, USM strengthens Maine’s economy and communities in ways not fully captured by traditional economic models. This section highlights six areas of broader contribution.</p>
+<ul>
+  <li>Research and innovation anchor USM’s role as a hub of applied knowledge and partnership with Maine industries and agencies.</li>
+  <li>Educational access and affordability expand opportunity for first-generation and non-traditional students.</li>
+  <li>Workforce and professional development integrate classroom learning with internships, clinical placements, and career preparation.</li>
+  <li>Student outcomes and alumni impact demonstrate how graduates remain in Maine, earn competitive wages, and contribute as entrepreneurs and leaders.</li>
+  <li>Arts and culture enrich the region’s quality of life and visitor economy.</li>
+  <li>Finally, educational pathways across the lifespan connect K – 12 students, adult learners, and older Mainers to new opportunities. Together, these activities illustrate how USM functions as a regional anchor institution — building capacity, advancing equity, and enhancing Maine’s cultural and civic life.</li>
+</ul>
+<h3>B. Research and innovation</h3>
+<p>Over the last 10-15 years, USM has invested significantly in applied research facilities and programs that work with public and private organizations to promote economic growth and sustain Maine's high quality of life. In 2025, USM was named a Research College and University (RCU) by the American Council on Education and the Carnegie Foundation for the Advancement of Teaching, which recognizes non-R1 and R2 institutions that spend at least $2.5 million annually on research (Carnegie Foundation, 2025).</p>
+<p>Research. The Catherine E. Cutler Institute serves as the research arm of USM’s Muskie School of Public Service, focusing on programs and services that impact children, youth and families; public health, disability, and aging; workforce and economic development; and environmental and social resilience. In FY25, the Cutler Institute boasted $25 million in state, Federal, and private foundation grants that served over 150 public and nonprofit agencies throughout Maine and the U.S. through applied research; communications and creative direction; database design and management; training and technical assistance; policy and practice solutions; community engagement; and program design and evaluation.</p>
+<p>Innovation. In addition to the Cutler Institute, USM is home to applied research assets that facilitate economic development through activities that result in the creation and/or improvement of products and services. These activities support cost savings; prototype development; process improvement; incubator, lab, and co-working space; protection of intellectual property (IP); market research; IRB review; industryfocused networking events; and/or other training and technical assistance services. In addition to these high touch activities, these assets offer internships for students. Many of these assets were created with generous private, public, and philanthropic investments, including grants from the Maine Economic Improvement Fund and the Maine Technology Institute.</p>
+<p>In FY25, USM assisted 49 public and nonprofit agencies and 1,092 businesses. The latter group consists of 7 publicly traded companies and 155 startups in operation for less than 5 years. Over 97% of businesses were either headquartered in Maine or operated an establishment within the state, while less than 3% had their principal office elsewhere in the U.S. or were headquartered overseas. The development and/or improvement of products and services have their own individual economic impact in the form of jobs, wages, sales, and multiplier effects. However, this level of impact is beyond the scope of this report although the expenditures associated with program operations of applied research assets are reflected in Table 1.</p>
+</section>
+<section id="applied-research-assets-at-the-university-of-sou" aria-labelledby="applied-research-assets-at-the-university-of-sou-h">
+<h2 id="applied-research-assets-at-the-university-of-sou-h">Applied Research Assets at the University of Southern Maine</h2>
+<div class="table-wrap" tabindex="0"><table><caption>USM Economic Contribution Analysis 2025 — Cost
+savings (Table 3)</caption><thead><tr><th scope="col">Category / Metric</th><th scope="col">Value / Measure</th><th scope="col">Cost savings</th><th scope="col">Notes</th><th scope="col">Prototyping</th><th scope="col">Total</th><th scope="col">Process improvement</th><th scope="col">Field 8</th><th scope="col">Field 9</th><th scope="col">Incubator, Lab, &amp;</th><th scope="col">IP</th><th scope="col">Market Research</th><th scope="col">IRB review</th><th scope="col">Networking</th><th scope="col">Field 15</th><th scope="col">Training &amp;</th></tr></thead><tbody><tr><th scope="row">—</th><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>Co-working</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>Technical</td></tr>
+<tr><th scope="row">—</th><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>space</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>Assistance</td></tr>
+<tr><th scope="row">—</th><td>BioPilot</td><td>✔</td><td>—</td><td>✔</td><td>—</td><td>✔</td><td>—</td><td>✔</td><td>—</td><td>—</td><td>—</td><td>—</td><td>✔</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Access to equipment for cell, micro, and</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>✔</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>✔</td></tr>
+<tr><th scope="row">—</th><td>molecular biology and biochemistry in</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>partnership with the Roux Institute</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>BioIN</td><td>✔</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>✔</td><td>—</td><td>—</td><td>—</td><td>—</td><td>✔</td><td>✔</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Short term leases of wet lab bench space in</td><td>—</td><td>—</td><td>—</td><td>✔</td><td>—</td><td>✔</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>partnership with the Roux Institute</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Composites Engineering</td><td>✔</td><td>—</td><td>✔</td><td>—</td><td>✔</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>✔</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Research Laboratory</td><td>—</td><td>—</td><td>—</td><td>✔</td><td>—</td><td>✔</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Applied engineering expertise for prototyping,</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>manufacturing, &amp; process optimization</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Maine Center for Business &amp;</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>✔</td><td>—</td><td>—</td><td>✔</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Economic Research</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Applied research to stimulate Maine’s</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>economic growth</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Maine Regulatory Training &amp;</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>✔</td><td>—</td><td>✔</td><td>—</td><td>✔</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Ethics Center</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Training &amp; technical assistance for</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>compliance, workforce development, &amp; ethics</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Maine Small Business</td><td>✔</td><td>—</td><td>—</td><td>—</td><td>✔</td><td>—</td><td>—</td><td>—</td><td>—</td><td>✔</td><td>—</td><td>✔</td><td>✔</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Development Centers</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Free advising, training, and resources to</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>entrepreneurs &amp; small businesses</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Maker Innovation Studio</td><td>✔</td><td>—</td><td>✔</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>✔</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Collaborative workspace for prototyping</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>ventures in STEAM fields</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Dubyak Center for Digital</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>✔</td><td>✔</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Science &amp; Innovation</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Interdisciplinary research, partnerships, &amp; tech</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>transfer in computer science</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>New England Ocean Cluster</td><td>✔</td><td>—</td><td>—</td><td>—</td><td>✔</td><td>—</td><td>✔</td><td>—</td><td>—</td><td>—</td><td>—</td><td>✔</td><td>✔</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Collaborative co-working space for the Blue</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Economy on Portland’s working waterfront</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>New England Environmental</td><td>✔</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>✔</td><td>✔</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Finance Center</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Technical assistance for environmental</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>financing &amp; resilient communities</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Office of Commercialization</td><td>✔</td><td>—</td><td>—</td><td>—</td><td>✔</td><td>—</td><td>✔</td><td>—</td><td>—</td><td>—</td><td>—</td><td>✔</td><td>✔</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Public-private partnership focused on</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>commercialization, applied research, and</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>economic transformation</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>QC2 Collaboratory</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Laboratory analysis &amp; testing for the craft</td><td>—</td><td>✔</td><td>—</td><td>—</td><td>—</td><td>✔</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>✔</td></tr>
+<tr><th scope="row">—</th><td>beverage industry</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">World Affairs Council Cultural exchange between Maine &amp; the world</th><td>World Affairs Council</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>✔</td><td>✔</td><td>✔</td></tr></tbody></table></div>
+<p>Source: Compiled from institutional sources</p>
+<h3>C. Workforce development and professional development</h3>
+<p>One of USM’s most direct contributions to Maine’s economy is preparing students and adult learners for the workforce through internships, clinical placements, and professional development programs. Workforce development. The integration of learning and work is one of USM’s four academic pillars. In FY25, the USM Career and Employment Hub coordinated 3,248 placements at 183 businesses and 148 public and nonprofit agencies, including internships, practicums, and clinical placements. The School of Science, Technology, and Health leads the university in the percentage of internships compared to enrollment, 81%, followed by the School of Management and Human Service, 56%, and the School of Arts, Humanities, and Social Sciences, 22%. As a result, 57% of recent graduates responding to the First Destination Survey reported that they participated in 1-2 internships during their university experience (University of Maine System, 2024).</p>
+<h3>USM Internship Placements by School as a Percentage of Enrollment</h3>
+<div class="table-wrap" tabindex="0"><table><caption>USM Economic Contribution Analysis 2025 — School (Table 4)</caption><thead><tr><th scope="col">School</th><th scope="col">Total Internships</th><th scope="col">School Enrollment</th><th scope="col">Internships/Enrollment</th></tr></thead><tbody><tr><th scope="row">Arts, Humanities, &amp; Social Sciences</th><td>312</td><td>1,395</td><td>22%</td></tr>
+<tr><th scope="row">Management and Human Science</th><td>1,200</td><td>2,159</td><td>56%</td></tr>
+<tr><th scope="row">Science, Technology, and Health</th><td>1,736</td><td>2,145</td><td>81%</td></tr>
+<tr><th scope="row">Total</th><td>3,248</td><td>5,699</td><td>57%</td></tr></tbody></table></div>
+<p>Source: Compiled from institutional sources Participation in these work-based learning opportunities prepares students with both the hard and soft skills to succeed in the workforce. As part of the First Destination Survey, 62% of recent graduates (n=471) reported that they were working full-time or part-time, with 77% employed in their field. When asked about their preparedness for the workforce, 88% of respondents reported that they were wellprepared with adaptability and continuous learning skills; 82% with interpersonal skills; 81% with critical thinking and problem-solving skills, 75% with written communication skills; 71% with basic digital skills; 65% with oral communication skills; and 62% with resilience, stress tolerance, and flexibility skills (University of Maine System, 2024).</p>
+<h3>Workplace skill proficiency reported by recent USM graduates</h3>
+<p>How prepared are you to apply the following skills in the workplace?</p>
+<div class="table-wrap" tabindex="0"><table><caption>USM Economic Contribution Analysis 2025 — 12% 0 (Table 5)</caption><thead><tr><th scope="col">Category / Metric</th><th scope="col">Value / Measure</th><th scope="col">88%</th><th scope="col">Notes</th><th scope="col">Comparison</th><th scope="col">Total</th><th scope="col">12% 0</th></tr></thead><tbody><tr><th scope="row">—</th><td>8</td><td>2%</td><td>—</td><td>—</td><td>1</td><td>7% 1</td></tr>
+<tr><th scope="row">—</th><td>8</td><td>1%</td><td>—</td><td>—</td><td>1</td><td>8% 0</td></tr>
+<tr><th scope="row">—</th><td>75%</td><td>—</td><td>—</td><td>24%</td><td>—</td><td>1</td></tr>
+<tr><th scope="row">—</th><td>71%</td><td>—</td><td>—</td><td>26%</td><td>—</td><td>2</td></tr>
+<tr><th scope="row">—</th><td>65%</td><td>—</td><td>—</td><td>34%</td><td>—</td><td>1</td></tr>
+<tr><th scope="row">6</th><td>2%</td><td>—</td><td>36</td><td>%</td><td>—</td><td>2</td></tr></tbody></table></div>
+<p>0% Adaptability and continous learning Interpersonal skills 0% Critical thinking and problem solving Written communication skills Basic digital skills Oral communication skills Resilience, stress tolerance, and flexibility 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100% Well prepared Moderately prepared Not prepared Source: University of Maine System, 2024 Professional Development. USM offers a suite of professional development programs that enable adults to upskill or reskill, including online, self-paced, live, and customized course options. In FY25, a total of 216 unique learners representing 60 business and organizations participated in 269 classes, resulting in</p>
+<p>the award of 94 certificates and 66 micro credentials. Eighteen percent participated in self-paced courses, and 82% in live courses either in-person or online. During this time period, the Office of Professional Development customized courses for 13 businesses and organizations.</p>
+<h3>D. Educational access and alumni impact</h3>
+<p>USM’s contribution to Maine’s economy begins with access: opening doors for first -generation students, Pell-eligible students, and international students through scholarships, targeted programs, and community-based support. That commitment to affordability reduces student debt and improves economic security for graduates. The impact extends well beyond graduation. Alumni remain in Maine at high rates, earn competitive salaries, and contribute as educators, professionals, entrepreneurs, and community leaders. Taken together, these patterns show how USM both expands opportunity for underrepresented students and anchors talent that strengthens Maine’s workforce and economy.</p>
+<p>Access and affordability. USM prides itself on providing equitable access to an affordable quality education. Reflecting that vision, 40% of first-year undergraduates are first-generation scholars, meaning that they are the first in their families to attend college.</p>
+<p>During the 2023-24 academic year, USM awarded over 2,300 scholarships totaling over $10.8 million. Partly as a result of this investment, 36% of USM undergraduates graduate without debt, compared to approximately 31% nationally. Of those students who do borrow, the average debt is less than $26,000, significantly lower than the national average of $38,000. Over a lifetime, this difference in indebtedness represents a meaningful boost to economic security for USM graduates and their families.</p>
+<p>Access to higher education provides more than just a bachelor’s degree - it opens doors to mentorship, networking, and job opportunities that build wealth and stability in future generations. “For first -generation students, earning a degree can be a life-changing achievement, breaking the cycle of poverty and providing opportunities for future generations” (Grier, 2024).</p>
+<p>USM offers a number of programs geared toward low-income and/or first-generation students.</p>
+<ul>
+  <li>The Promise Scholars program at USM supports up to 100 Maine residents each year who are first generation and/or low-income with multi-year scholarships that cover 100% of demonstrated need. Among participants, 72% are first-generation, 67% are Pell-eligible, and 25% are ineligible for Federal aid. Remarkably, 88% of Promise Scholars graduate with no student debt (USM, 2025d).</li>
+  <li>TRIO College Programs , Federally funded by the U.S. Department of Education, serves firstgeneration, income-eligible, and students with disabilities. The program provides intensive advising, academic support, financial literacy workshops, and leadership development opportunities (USM, 2025c).</li>
+  <li>New Mainer Community Program creates a pathway for international students to begin coursework at USM while building English proficiency and academic readiness (USM, 2025b).</li>
+  <li>Scholarship for Maine Immigrants (formerly Portland ESL Scholarship Fund) was founded in 2000 by Harold Zolgarin. Its mission is to help international students gain the English language and career skills necessary to achieve their educational and professional goals” (Scholarships for Maine Immigrants, 2025). While not geared specifically for attendance at USM (scholarships may be used for any course, training program or exam located in Maine), the program is highlighted through USM’s English for Speakers of Other Languages (ESOL) program. USM’s impact is magnified by its location. Two of the university’s campuses (in Portland and Lewiston– Auburn) are located in the most racially and ethnically diverse regions of Maine, and the primary centers of the state’s immigrant and refugee populations . This makes USM uniquely positioned among University of Maine System campuses to serve international students — offering scholarships, academic pathways,</li>
+</ul>
+<p>and community-based support in the very places where demand and opportunity are greatest. In fact, USM received a Gateways for Growth Challenge grant in 2023, a competitive award to promote the interests of international students, particularly in Lewiston-Auburn (American Immigration Council and Welcoming America, 2024). Through all of these efforts, USM not only expands educational access but also strengthens the state’s workforce and economic life in its most dynamic communities. The cumulative impact of these efforts is reflected in enrollment: In 2024, USM’s minority enrollment was 20.8%, more than double the state’s minority population of 8.2%.</p>
+<h3>USM enrollment by race &amp; ethnicity (2024)</h3>
+<p>0.8% 4.3% 2.7% 4.2% 7.0% 81.0% White Black Asian Hispanic Native American Two or more races Source: USM, 2025g Student outcomes and alumni impact. USM’s emphasis on affordability helps graduates build a solid financial foundation as they begin their careers, facilitating the pursuit of home ownership, continuing education, and entrepreneurship. These outcomes reflect more than just financial relief. By reducing the burden of student debt, USM helps graduates enter the workforce with flexibility and resilience, contributing to Maine’s economy sooner and with fewer financial constraints. Over the long term, this represents a powerful multiplier effect: graduates who are less encumbered by debt can invest more quickly in their futures and in the communities where they live and work.</p>
+<p>The impact extends well past commencement. With more than 60,000 members, the USM Alumni Association represents one of the largest professional organizations in the state (USM, 2025e). LinkedIn data show that nearly 63% alumni who list USM on their profile remain in Maine (LinkedIn, 2025). Among the most recent graduates, nearly 87% of in-state students remained in Maine following graduation.</p>
+<p>Notably, nearly 36% of out-ofstate students also remained in Maine, underscoring USM’ s role as a magnet for talent (University of Maine, 2024). Earnings data highlight the strength of this contribution. A survey of recent graduates reported a median salary of $55,600 —nearly equal to the statewide median for Mainers with a bachelor’s degree. This suggests that USM graduates achieve competitive wage s early in their careers, contributing to the state’s economy on par with more experienced workers. Alumni are also drivers of innovation: an analysis of job titles reveals that 11% of USM alumni list themselves as founders or owners of a business, consultancy, or nonprofit (LinkedIn, 2025), further contributing to Maine’s economic growth.</p>
+<p>Together, these outcomes demonstrate how USM reduces financial barriers for students, equips them to graduate with manageable debt, and anchors its graduates in Maine as earners, professionals, and</p>
+<p>entrepreneurs. This combination of affordability, retention, and alumni success highlights USM’s lasting contribution to Maine’s workforce and economy. While alumni shape Maine’s workforce and economy in visible ways, USM’s contributions also extend to the cultural life of the region. Through music, theater, and the arts, USM contributes to the region’s vitality, supports tourism, and helps train the next generation of artists and performers.</p>
+<h3>E. Theater, music and the arts</h3>
+<p>USM plays a central role in southern Maine’s cultural economy. Concerts, theatrical productions, exhibitions, and public events draw thousands of visitors to campus each year, while also preparing students for careers in the arts. These activities not only enrich the quality of life for local residents but also contribute to the broader arts and tourism economy that is vital to Maine’s identity and growth.</p>
+<p>While the focus of this report is the economic contribution of USM’s activities, it also recognizes that the University’s music, theater, and arts offerings are woven into Southern Maine’s cultural life— an economy that fuels tourism and enhances regional quality of life. In Greater Portland, for example, nonprofit arts and culture organizations generated $86 million in economic activity in 2022, supporting 1,872 jobs and producing $20.7 million in government revenue (Americans for the Arts, 2023). Statewide , Maine’s arts and culture sector accounted for $1.6 billion in value added, represented 2.3% of the state’s GDP, and supported nearly 15,000 jobs (Americans for the Arts, 2022). USM’s own arts -related offerings — concerts, theatrical productions, exhibitions — are part of this ecosystem, contributing to both the tourism economy and the area’s livability, as well as contributing to the arts industry’s future workforce in Maine.</p>
+<p>For example, between September 2024 and June 2025, the Osher School of Music sold over 1,800 tickets to their programs (as well as an additional 2,000 tickets to their Youth Ensemble programs). This total does not include the many student and faculty recitals, showcases, and other events, for which tickets are not sold.</p>
+<p>Likewise, the Theatre department at USM presented seven different productions on the USM Gorham campus during the 2024-25 academic year, which sold nearly 3,000 tickets. Two of those productions were held jointly with the Osher School of Music. Both the Theatre Department and the Osher School of Music provided information on their ticket sales, which allowed the project team to include the economic contribution of visitation to those events in this report. While we were unable to provide a similar analysis of the Arts program at USM, they also contribute to the fabric of the community, with exhibitions, gallery talks, visiting artists, and an artist-inresidence program (USM, 2025a).</p>
+<h3>F. Lifetime educational opportunities</h3>
+<p>Just as USM’s arts programs engage the wider community, the university also reaches younger learners directly. Through camps, clinics, and academic programs, USM introduces K – 12 students to campus life and creates pathways into higher education. K-12 programming. USM operates dozens of programs that bring K-12 students to campus for early college plus immersion in the arts, academics, and athletics, including camps, clinics, and field trips. Over the last year, K-12 participation approached 15,000 students. Many of these programs feature multi-day itineraries that expose students to campus life while strengthening both soft skills, like teamwork and communication, as well as technical skills, such as design. While the long-term impact of participation is ultimately measured by the pursuit of career pathways, in the short-term, these programs also serve as recruitment tools for enrollment in the University of Maine system.</p>
+</section>
+<section id="k-12-programs-at-usm" aria-labelledby="k-12-programs-at-usm-h">
+<h2 id="k-12-programs-at-usm-h">K-12 Programs at USM</h2>
+<div class="table-wrap" tabindex="0"><table><caption>USM Economic Contribution Analysis 2025 — Programs (Table 6)</caption><thead><tr><th scope="col">Programs</th><th scope="col">Value / Measure</th><th scope="col">Students</th></tr></thead><tbody><tr><th scope="row">TRIO/Upward Bound</th><td>—</td><td>390</td></tr>
+<tr><th scope="row">Early College</th><td>—</td><td>1,070</td></tr>
+<tr><th scope="row">Humanities</th><td>—</td><td>—</td></tr>
+<tr><th scope="row">Theatre</th><td>791</td><td>—</td></tr>
+<tr><th scope="row">Music</th><td>—</td><td>—</td></tr>
+<tr><th scope="row">Writing Camp</th><td>—</td><td>—</td></tr>
+<tr><th scope="row">ArtLab</th><td>—</td><td>—</td></tr>
+<tr><th scope="row">Athletics</th><td>—</td><td>—</td></tr>
+<tr><th scope="row">Baseball and softball</th><td>1,004</td><td>—</td></tr>
+<tr><th scope="row">Basketball</th><td>—</td><td>—</td></tr>
+<tr><th scope="row">Soccer</th><td>—</td><td>—</td></tr>
+<tr><th scope="row">Track</th><td>—</td><td>—</td></tr>
+<tr><th scope="row">Volleyball</th><td>—</td><td>—</td></tr>
+<tr><th scope="row">Wrestling</th><td>—</td><td>—</td></tr>
+<tr><th scope="row">Science, Technology, Engineering, and Mathematics</th><td>—</td><td>—</td></tr>
+<tr><th scope="row">STEM camps</th><td>7,415</td><td>—</td></tr>
+<tr><th scope="row">Maine STEM Film Challenge</th><td>—</td><td>—</td></tr>
+<tr><th scope="row">Maine Science Bowl</th><td>—</td><td>—</td></tr>
+<tr><th scope="row">Maine Robot Track Meet</th><td>—</td><td>—</td></tr>
+<tr><th scope="row">Planetarium</th><td>—</td><td>—</td></tr>
+<tr><th scope="row">Social Sciences</th><td>—</td><td>—</td></tr>
+<tr><th scope="row">World Affairs Council</th><td>4,321</td><td>—</td></tr>
+<tr><th scope="row">Osher Map Library</th><td>—</td><td>—</td></tr>
+<tr><th scope="row">Total</th><td>—</td><td>14,993</td></tr></tbody></table></div>
+<p>Source: Compiled from institutional sources Non-traditional students. USM supports education across the lifespan, offering opportunities for adults to complete degrees and extend their careers. In 2024, 346 students aged 50 + were enrolled in USM courses in order to attain a degree: 37% were seeking a baccalaureate degree, and 63%, a graduate degree. Enrollment of older students is facilitated by the following policies:</p>
+<ul>
+  <li>2+2 programs with the Maine Community College systems that result in guaranteed admission and transfer credit to the University of Maine system.</li>
+  <li>Waiver of SAT for all programs and the GRE or GMAT, for selected programs.</li>
+  <li>Free tuition for students age 65+ to attain their first undergraduate degree.</li>
+  <li>Opportunity to audit courses for no credit subject to full tuition or senior rate.</li>
+  <li>Credit for prior learning acquired outside of the classroom through work and life experiences as well as military service.</li>
+  <li>90- credit applied bachelor’s program focused on helping adults complete their degree.</li>
+  <li>Online, hybrid, and remote learning modalities along with online short-term certificate programs.</li>
+  <li>Policies to minimize the impact of low grades on GPA, including Academic Forgiveness, which allows students to request an elimination of up to 15 credit hours from their GPA and Fresh Start, which allows students to request a GPA reset after an absence of 5 or more years.</li>
+  <li>Adult Student Success Center that helps older students acclimate to college and navigate the university.</li>
+  <li>Scholarships for adult and re-entry students. Lifelong learning. The Osher Lifelong Learning Institute (OLLI) and Lewiston Auburn Senior College provide students aged 50 + the opportunity to take enrichment courses that do not require tests or grades in a variety of subjects, including art, history, music, literature, dance, theater, and film; genealogy; health and wellness; language; politics and current events; psychology; religion, philosophy, and spirituality; science and natural history; and travel courses. Over the past year, OLLI and LA Senior College offered 4,012 courses to 1,845 students.</li>
+</ul>
+<h3>G. Sustainability</h3>
+<p>Through the Office of Sustainability, USM strives to make our campuses more environmentally, economically, and socially sustainable while teaching students the skills necessary to address global environmental challenges. To that end, our institutional strategy for sustainability focuses on energy efficiency, zero waste, biodiversity, and alternative transportation.</p>
+<p>Energy efficiency. The Office of Sustainability manages USM’s commitment to become carbon neutral by 2040. The university took major steps toward this goal by ensuring new buildings are energy efficient. In FY25, USM received LEED Gold certification for the McGoldrick Center and Passive House certification for Portland Commons. LEED (Leadership in Energy &amp; Environmental Design) is one of the most well respected green building standards in the U.S., while Passive House is one of the most aggressive green building standards in the world. At the time USM received certification, Portland Commons was the third largest Passive House building on a university campus in the nation.</p>
+<p>The Office of Sustainability assisted the Strategic Procurement Office, Competitive Energy Services and other system partners in developing a plan to invest in off-campus solar and hydro in Maine through the Net Energy Billing program that has resulted in significant annual savings since 2021. In FY25, that savings exceeded $250,000 on the university’s electric bills. By offsetting over 60% of the university's electricity through Green-e certified RECs, the program has served as the impetus for the creation of a systemwide Carbon Commitment Committee.</p>
+<p>The USM parking garage in Portland is home to Maine’s largest collection of Level 2 electric vehicle (EV) chargers - 58. In FY25, USM partnered with UMaine's Office of Sustainability and Champlain Energy Systems to secure $303,704 in grant funding from the Efficiency Maine Trust to be used by a third party (Gridwealth) to install and operate two Level 3 EV chargers on the Gorham campus.</p>
+<p>Zero waste. The Office of Sustainability assists Facilities Management in striving for the dual goals of reducing the creation of waste from students, staff and faculty by 25% and increasing waste diversion to 70%. On a daily basis, USM works with Garbage to Garden to compost food scraps and with Eco-Maine and Northcoast to recycle plastics, paper, aluminum, tin, steel, bottles, wood, and electronic waste. Every year, the university organizes a Mindful Moveout that donates office supplies, household items, and clothes left behind to incoming students or to community organizations. Whenever possible, USM donates uneaten food to local shelters and pantries.</p>
+<p>Biodiversity. USM supports biodiversity through aggressive stormwater management, an integrated pest management strategy, and the active restoration of native plant species on campus, including an arboretum and pollinator gardens that support pollinators, birds and other wildlife.</p>
+<p>Alternative transportation. Multimodal initiatives are outlined in USM’s Transportation Demand Management plan, which promotes alternative transportation through a bikeshare program, EV charging stations, carpooling opportunities, sponsorship of the METRO Husky Line bus service, and free rides for faculty, staff, and students on the Greater Portland Metro and LA Citylink transit systems.</p>
+<p>The Office of Sustainability works closely with Parking Services to achieve the triple goals of reducing greenhouse gas emissions, congestion and peak parking demand from vehicles. In FY25, USM met and and/or exceeded goals due to a strong effort to maintain the Husky Line bus service, offer preferred carpool spaces in convenient campus locations, and build substantial bike infrastructure, including the largest secure bike parking room in Maine with 250 spaces, a dedicated bike room in the Portland Commons with 37 spaces, and a bikeshare partnership with Tandem Mobility.</p>
+<h3>Transportation Demand Management Goals</h3>
+<div class="table-wrap" tabindex="0"><table><caption>USM Economic Contribution Analysis 2025 — Goal (Table 7)</caption><thead><tr><th scope="col">Goal</th><th scope="col">Baseline year</th><th scope="col">Goal</th><th scope="col">FY25 Achievement</th></tr></thead><tbody><tr><th scope="row">Reduction in parking demand</th><td>2019</td><td>10%-14%</td><td>11.7%</td></tr>
+<tr><th scope="row">Reduction in AM/PM peak trip generation</th><td>2025</td><td>3%-6%</td><td>24%</td></tr>
+<tr><th scope="row">GHG emissions (commuter travel)</th><td>2006</td><td>20%</td><td>46.9%</td></tr></tbody></table></div>
+<p>Source: Compiled from institutional sources</p>
+</section>
+<p><strong>Part IV: Overall conclusion</strong></p>
+<section id="iv-overall-conclusion" aria-labelledby="iv-overall-conclusion-h">
+<h2 id="iv-overall-conclusion-h">IV. Overall conclusion</h2>
+<h3>A. Introduction</h3>
+<p>Taken together, these activities highlight USM’s role as more than an educational institution. Through applied research, expanded access, workforce partnerships, alumni contributions, cultural programs, and educational opportunities from childhood through adulthood, USM serves as a regional anchor that strengthens Maine’s economy and communities in lasting ways. While the measurable impacts of jobs, income, and tax revenues provide one lens, these broader contributions demonstrate how the university builds capacity, fosters innovation, and enhances quality of life across the state.</p>
+<p>The University of Southern Maine plays a vital role in Maine’s economy and civic life. On the economic side, USM’s operations, payroll, construction, student spending, and visitor activity supported more than 2,500 jobs, nearly $200 million in labor income, $385 million in statewide output, and $56 million in tax revenues in FY2024. These measurable contributions illustrate how public investment, tuition, and external funding are multiplied as they circulate throughout the state’s economy.</p>
+<p>At the same time, USM’s broader role cannot be captured by numbers alone. As an anchor institution, the university expands access to higher education for first-generation and non-traditional students, partners with industries and public agencies through applied research, prepares students for careers through internships and clinical placements, retains graduates in Maine at high rates, and enriches the region’s cultural life. These contributions strengthen Maine’s workforce pipeline, foster innovation, and enhance quality of life throughout our communities.</p>
+<p>Together, the findings of this report show that USM is not only a source of jobs and spending but also a long-term driver of resilience and vitality in southern Maine and the state as a whole.</p>
+</section>
+<p><strong>Part V: Afterward - next steps</strong></p>
+<section id="v-afterword-next-steps" aria-labelledby="v-afterword-next-steps-h">
+<h2 id="v-afterword-next-steps-h">V. Afterword - next steps</h2>
+<p>This report provides USM’s first comprehensive look at both its measurable economic contributions and its broader role as a community anchor. It establishes a benchmark that can guide future analysis, but it is also a starting point for deeper conversations. Regional public universities like USM play an outsized role in their states’ economic and civic life. Yet, as the Association of Public and Land-grant Universities (APLU) has observed, many institutions struggle not only to measure their contributions but also to communicate them effectively. This report is a first step in helping USM address this gap. The breadth of the university’s activities in support of the community is impressive, but more can be done — both to document that role in clearer, more systematic ways and to strengthen it going forward.</p>
+<p>While designing that broader vision is beyond the scope of this report, the project team does offer several recommendations for university leadership as they consider how to use these findings in strategic planning:</p>
+<ul>
+  <li>Engage stakeholders. Building on this report, USM should hold focus groups with community, business, and nonprofit partners to gather feedback and explore how the university can better align its activities with regional needs.</li>
+  <li>Strengthen data collection. Several areas of university activity — such as athletic events, conferences, and free cultural programming — could not be fully measured in this report due to limited data. Improving the tracking of attendance, spending patterns, and participant demographics would allow for a more complete picture in future analyses.</li>
+  <li>Integrate impact into planning. This report should not sit on a shelf. Its findings should be incorporated into strategic planning and communications, ensuring that economic and community contributions are part of how USM defines and measures success.</li>
+  <li>Adopt a universal client resource management system. We counted at least 600 public and private agencies in Maine and throughout the country that served as host sites for internships, practicums, or clinical placements and/or received training and technical assistance that led to the development or improvement of products and services. This high level of engagement in the form of increased jobs and sales is an economic driver that could be more fully captured in a future report. By taking these steps, USM can move beyond one-time analysis to an ongoing process of documenting, communicating, and strengthening its role as a regional anchor institution.</li>
+</ul>
+</section>
+<section id="vi-appendix-a-methodology" aria-labelledby="vi-appendix-a-methodology-h">
+<h2 id="vi-appendix-a-methodology-h">VI. Appendix A: Methodology</h2>
+<h3>A. Description of IMPLAN</h3>
+<p>The economic analysis presented in this report relies upon IMPLAN, an economic impact software. IMPLAN uses a model of a region’s economy to measure the interdependencies between various industry sectors. IMPLAN measures the total direct, indirect, and induced effects in output, employment, and earnings produced by an industry. The direct effects consist of the output of the firms or industries that are being evaluated; indirect effects consist of the purchases that those firms make from other businesses. Both the direct and indirect output produce household income for their employees, a proportion of which is re-spent on consumption goods, creating the induced effect.</p>
+<p>IMPLAN provides the contributions in terms of the dollar value of gross receipts (output), dollar value of wages and salaries (earnings), and number of jobs (employment). Employment numbers are considered an annual average of employment that includes full-time, part-time, and seasonal employment. In other words, employment data should not be considered full-time equivalents (FTEs) (IMPLAN LLC, 2023).</p>
+<h3>B. Approach</h3>
+<p>This section describes the data sources, adjustments, and modeling approach used to estimate the economic contributions of the University of Southern Maine (USM). The analysis covered six main categories of expenditure:</p>
+</section>
+<p><strong>1. Operational expenditure</strong></p>
+<p><strong>2. Payroll and compensation</strong></p>
+<p><strong>3. Construction and capital expenditure</strong></p>
+<p><strong>4. Dining Services (Sodexo)</strong></p>
+<p><strong>5. Student off-campus spending</strong></p>
+<section id="6-visitation" aria-labelledby="6-visitation-h">
+<h2 id="6-visitation-h">6. Visitation</h2>
+<p>To avoid double counting, we modeled certain activities separately. Dining Services expenditures were removed from the operational expenditure category and analyzed on their own. Similarly, food-related purchases in the operations budget were removed from that category and incorporated into the Dining Services analysis. In addition, certain capital purchases were grouped with construction because they were charged to the same fund, even though they were not strictly building-related. Shared services provided by the University of Maine System office were also removed from the operational expenditure category but modeled separately in order to capture their contribution. Student wages were excluded from payroll, as they are captured in the student spending analysis.</p>
+<p>Operational Expenditures. The University of Maine System office provided the project team with a detailed, line-item operational budget for FY24. This dataset included spending on goods, services, utilities, travel, and other non-payroll categories. We excluded expenditures clearly made outside Maine, such as out-of-state travel, as well as interdepartmental charges, debt service, and shared services provided by the University of Maine System office. Dining Services, Catering, and Food Services — operated by Sodexo — were also excluded from this category and modeled separately.</p>
+<p>In addition to expenditures made directly by USM, the University of Maine System office in Penobscot County provides a range of shared services that support USM’s operations. Because these activities take place at the System office in Penobscot County, we modeled those expenses in IMPLAN as an institutional spending pattern for state and local education in Penobscot County. The model was run using multi-regional impact analysis (MRIO) to capture the resulting effects in the rest of Maine.</p>
+<p>Finally, the operational expenditure analysis used IMPLAN’s default institutional spending pattern for junior colleges, colleges, universities, and professional schools as a starting point. To better reflect USM’s actual operations, we made several adjustments:</p>
+<ul>
+  <li>Reduced the share allocated to “Other Real Estate Services” to reflect USM’s minimal use of leased space.</li>
+  <li>Removed purchases related to coal, since USM does not use coal for energy.</li>
+  <li>Zeroed out food-related purchases to avoid double counting with Dining Services. These modifications were intended to improve the accuracy of the model by aligning it more closely with USM’s actual spending patterns. Payroll and Compensation. Employee compensation is a major driver of USM’s economic contribution, as wages and salaries circulate through the Maine economy. Payroll data included faculty and professional salaries, classified wages, attrition, termination pay, and benefits. Student wages were excluded from this category. The Human Resources department at USM identified employees by their state and county of residence. Fewer than 10% of employees reside outside Maine. While some portion of their income may be spent in Maine, we did not attempt to estimate this and excluded those employees from the payroll analysis. Among Maine-resident employees, about 60% (1,026) live in Cumberland or Androscoggin counties, resulting in an incommuting rate of 40%. This is more than double IMPLAN’s default in -commuting rate of 19%, so we adjusted the model accordingly to avoid overstating local impacts in these counties. The use of a multi-regional impact analysis (MRIO) ensures that the impacts of employees in other counties are still captured in the overall model. Construction and Capital Expenditures. USM invests in infrastructure and facilities on an ongoing basis, generating significant annual construction-related expenditures. For FY24, the largest project was the Crewe Center for the Arts, with about $38 million in spending. This amount was entered into IMPLAN’s “New Non - Residential Construction” category. Other expenditures charged to the same capital fund — such as computers, furnishings, laboratory equipment, and audio-visual systems — were also included in this category. While these purchases are not technically “construction,” grouping them here reflects th eir shared funding source and distinguishes them from routine operational purchases. Maintenance and repair activities were excluded from this category, as they are captured in the operations analysis. Dining Services (Sodexo). USM’s dining and catering operations are managed by Sodexo, a for -profit company headquartered in France, with North American headquarters in Maryland. Because Dining Services is operated by a private contractor and includes a mix of labor, administrative costs, and food sourcing, we modeled it separately from USM’s institutional expenditures. We obtained expenditure data from USM’s accounting system and additional information from Sodexo on the share of food purchases sourced locally. These data allowed us to allocate Sodexo’s costs across:</li>
+  <li>Employee compensation (wages and benefits for on-site staff)</li>
+  <li>Intermediate inputs (raw materials, subcontracted services, and other operating costs)</li>
+  <li>Other property income (depreciation and amortization)</li>
+  <li>Taxes on production and imports, estimated using IMPLAN’s default ratio for this sector Within intermediate inputs, we adjusted the local purchase percentages (LPPs) for food commodities (e.g., produce, dairy, meat, seafood) to reflect Sodexo’s reported sourcing percentages. This approach ensures that both Sodexo’s on -site service activities and its local food purchasing practices are captured, providing a more accurate representation of its contribution to the Maine economy than would be possible using a standard industry output model. Student Off-Campus Spending. Students who live off campus — whether with family or independently — spend money locally on housing, food, transportation, and other goods and services. We estimated this</li>
+</ul>
+<p>spending using data reported to IPEDS on average living expenses for off-campus and on-campus students. To approximate the number of students incurring these expenses during FY24, we averaged headcounts from Fall 2023 and Spring 2024. IPEDS data on student housing arrangements by year in school allowed us to estimate the proportion of students living off campus. National survey data indicate that about 30% of off-campus students live with family, and college survey data provided estimates of how students allocate their spending across categories such as housing, food, and entertainment.</p>
+<p>We excluded tuition, fees, and room and board charges from this analysis, as they are already captured in the operational expenditure category. Visitation. USM hosts a variety of events that attract visitors to campus, particularly in music and theater. For FY24, we obtained ticket sales and revenue data for these events, broken down by purchaser ZIP code. Using ZIP codes, we calculated the average driving distance to Gorham and categorized trips by travel distance. Trips of less than 30 miles were treated as day trips, with spending limited to gasoline, while longer trips were assigned per-visit spending estimates from comparable college visitation studies, including lodging, meals, and other travel-related expenses. Because ticketing records show that many patrons attended multiple performances, repeat visits were conservatively classified as local attendance, without lodging or long-distance travel spending, to avoid overstating economic effects.</p>
+<p>These results should be interpreted cautiously. Ticketed events represent only a portion of USM’s arts programming, which also includes many free or non-ticketed performances, recitals, and community events. As a result, the true scale of visitation is likely higher than reflected in this analysis.</p>
+<p>We also modeled the economic contribution of visits to Commencement. While a detailed breakdown of attendance at the 2025 Commencement ceremony was not available, we multiplied the number of students participating in the ceremony by the number of tickets issued to each student. We then applied the regional breakdown of the student body to the attendees. We assumed a two-night stay for out-ofstate visitors, and applied an inflation factor of 1.5 for the lodging expenditure as Commencement is typically one of the busiest times for hotel rooms in the Portland area.</p>
+<p>We were unable to model the economic contribution of athletic events. Although an estimated 20,000 fans attended home games during the 2024 – 25 academic year, student admission is free, and ZIP code data is not collected for non-student attendees. Division III athletics are important for campus culture and local vendors, but they are less likely to generate substantial out-of-area spending. We recommend that future studies collect more detailed attendance and spending data for athletic events.</p>
+<p>Likewise, we were unable to model the potential economic impact of conference visitors. While we were provided with a list of conferences and the number of attendees at each, we were unable to obtain information regarding attendee origin and spending patterns. The same is true for visitors associated with the Planetarium, Osher Map Library, and World Affairs Council.</p>
+<p>Conservatively, the annual number of USM visitors approaches 65,000. The impact of visitor spending, however, was modeled only for music, theatre, and Commencement, where place of origin was reported or estimated. It is important to note that this analysis captures the total economic contribution of USM’s visitation to these events, not solely net new spending to the region, and therefore includes expenditures by both local and non-local visitors.</p>
+<h3>C. Limitations</h3>
+<p>Limitations of IMPLAN. It is important to recognize the assumptions and limitations of the study. IMPLAN is based upon an input-output matrix of the economy, which makes several assumptions. First among these is the principle of homogeneity. Each business is associated with a particular industry; a</p>
+<p>social account matrix assumes that each industry’s output is associated with a unique set of inputs or a unique production function. Second is the assumption of linearity: all inputs consumed by an industry are a linear function of output – that is, inputs consumed vary directly with the output produced and there are no economies of scale. Third, all input-output models assume that there are no supply constraints – there are no restrictions on employment or raw materials. An input-output model also assumes constant technology and as such is more suited to short-term snapshots rather than predictions (IMPLAN Group, 2017).</p>
+<p>The following caveat regarding the use of IMPLAN is recommended for any study using results of its model: “IMPLAN is a regional economic analysis software application that is designed to estimate the impact or ripple effect (specifically backward linkages) of a given economic activity within a specific geographic area through the implementation of its Input-Output and Social Accounting Matrix model. Studies, results, and reports that rely on IMPLAN data or applications are limited by the researcher’s assumptions concerning the subject or event being modeled.</p>
+<p>Studies such as this one are in no way endorsed or verified by IMPLAN Group, LLC unless otherwise stated by a representative of IMPLAN. IMPLAN provides the estimated Indirect and Induced Effects of the given economic activity as defined by the user’s input s. Some Direct Effects may be estimated by IMPLAN when such information is not specified by the user. While IMPLAN is an excellent tool for its designed purposes, it is the responsibility of analysts using IMPLAN to be sure inputs are defined appropriately and to be aware of the following assumptions within any I- O and Social Accounting Matrix Model” (IMPLAN LLC, 2019).</p>
+<p>Other limitations of the study. In addition to the modeling assumptions embedded in IMPLAN, several practical limitations affected this analysis:</p>
+<ul>
+  <li>Data availability. Some areas of university activity could not be fully captured due to limited data. For example, while ticket sales provided a basis for estimating the impact of music, theater, and commencement visitation, similar data were not available for athletic events, conferences, or free cultural programming. As a result, the estimates presented here understate the full extent of USM’s community engagement and visitor -related contributions.</li>
+  <li>Time horizon. All of the data contained in this report is intended to represent the most recent 12- month period. For financial expenditures, the reporting period is FY24. For other data points, the reporting period is either FY24 or FY25, depending on what information was available and practicable at the program level.</li>
+  <li>Student spending patterns. Estimates of off-campus student spending were based on IPEDS living-cost data, national survey benchmarks, and institutional enrollment figures. Actual spending patterns likely vary by individual circumstances, such as whether students live with family or independently. These estimates should be interpreted as averages, not precise measures of individual behavior.</li>
+  <li>Geographic allocation. Payroll and expenditure data were modeled by county of residence or purchase when possible, but not all transactions could be precisely located. In such cases, assumptions were made to allocate spending to the most likely region, introducing some uncertainty in the geographic distribution of impacts.</li>
+  <li>Scope of activities. The analysis focused on USM’s direct operations, payroll, construction, dining services, student off-campus spending, and select visitation. It does not attempt to capture the longer-term fiscal and social benefits of higher education — such as higher lifetime earnings, increased civic participation, or improved health outcomes — which are well-documented in the literature but beyond the scope of this report.</li>
+</ul>
+<p>These limitations suggest that the results presented here should be viewed as conservative estimates of USM’s contribution. Future analyses could strengthen the precision and coverage of the findings by improving data collection on attendance, spending patterns, and geographic allocation.</p>
+<h3>D. Methods to describe cultural and community contributions</h3>
+<p>In order to capture cultural and community contributions, we employed a qualitative research approach. This approach involved the following strategies:</p>
+<ul>
+  <li>One-on-one interviews with program managers to discuss the scope of their programs and services.</li>
+  <li>Data on outputs and outcomes supplied by program managers in Word or Excel documents.</li>
+  <li>Published data contained in brochures, impact reports, and/or the USM website. It quickly became apparent that USM does not employ an institution-wide client resource management system by which to report either visitation or interactions with clients and partners. To manage this reality, information collected from program managers were organized into three inventories:</li>
+</ul>
+</section>
+<p><strong>1. Total K-12 students participating in USM activities by program</strong></p>
+<p><strong>2. Total visitors participating in USM activities by program</strong></p>
+<section id="3-unduplicated-count-of-public-and-private-organ" aria-labelledby="3-unduplicated-count-of-public-and-private-organ-h">
+<h2 id="3-unduplicated-count-of-public-and-private-organ-h">3. Unduplicated count of public and private organizations assisted by USM’s applied research</h2>
+<p>assets Data from the third inventory was further organized into the following construct:</p>
+<ul>
+  <li>Light touch: Meaningful information exchange with a business or organization. Examples include meetings, referrals, guest speakers, field trips and participation in USM conferences, advisory boards, career fairs and job shadowing programs.</li>
+  <li>Medium touch: Engagement that provides a service to the business or organization. Examples include serving as host sites for USM internships, practicums, and clinical placements.</li>
+  <li>High touch: Engagement that leads to development or improvement of a product or service. Examples include training and technical assistance, prototyping, or leasing lab or co-working space. Given this construct, it proved nearly impossible to capture light touch activities. Everyday, USM is alive with meetings and conferences, with attendance managed by dozens of faculty and staff who were not directly contacted for this analysis. Thus, our priority shifted to capturing medium and high touch</li>
+</ul>
+<p>activities, which were documented based on interviews and contributions from a dozen faculty and staff who receive external dollars, including Federal grants and contracts as well as investments from the Maine Economic Improvement Fund. Yet substantial information is missing from the inventory, including public and private partners touched by class projects, student capstones, departmental advisory boards, and faculty research. Nevertheless, the 600+ partners that were captured in our inventory represent a substantial level of engagement that either 1) provides a service to the business or organization, or 2) leads to development or improvement of a product or service. While the high touch category leads to economic impact in the form of increased jobs and sales, reporting on this level of outcomes was beyond the scope of this project.</p>
+<p>Another note: USM’s assets, such as the Osher Map Library or QC2 Collaboratory, provide extraordinary learning opportunities for students that could influence retention, persistence, skill development, and the pursuit of career pathways. Indeed, many of the program managers for these assets were participants themselves who returned to coordinate them! Such transformative experiences deserve a more substantial level of analysis.</p>
+<p>Yet these programs lack a strategy or mechanism by which to measure the individual impact of enrollment, retention or persistence, i.e., does the involvement of USM students in QC2 increase their likelihood of graduating with a BS Chemistry, a STEM degree, which, in turn, provides a high level of value to the Maine economy? Does the involvement of middle school students in music camps increase the likelihood of their future enrollment in USM?</p>
+<p>Ultimately, the individual impact of these programs is only available as anecdotes, while their collective impact on enrollment, retention, persistence, and achievement is measured by such annual institutional assessments as the USM Fact Book or the First Destination Survey.</p>
+</section>
+<section id="vii-appendix-b-references" aria-labelledby="vii-appendix-b-references-h">
+<h2 id="vii-appendix-b-references-h">VII. Appendix B: References</h2>
+<p>American Immigration Council and Welcoming America (2024). G4G Awardees.Gateways for Growth awardees. Americans for the Arts (2022). Why the Arts Matter in Maine . Americans for the Arts: Maine 2022 Americans for the Arts (2023). Arts &amp; Economic Prosperity 6 . Washington, DC.Arts and Economic Prosperity 6.</p>
+<p>Association of Public and Land Grant Universities (2014). New Metrics Field Guide Measuring University Contributions to the Economy . APLU New Metrics Field Guide. Association of Public Land-Grant Universities (2014). Economic engagement framework: Assessment tools for examining the role of universities in economic development . APLU economic engagement assessment tools Becker, G. S. (1962). Investment in human capital: A theoretical analysis. Journal of Political Economy , 70, 9-49.</p>
+<p>Broady, K. E., &amp; Hershbein, B. (2020). Major decisions: What graduates earn over their lifetimes. The Hamilton Project. The Hamilton Project: What graduates earn over their lifetimes Carnegie Foundation (2025). Carnegie classifications release 2025 research activity designations, debut updated methodology. Carnegie Classifications 2025 research activity designations Carnevale, A. P., Rose, S. J., &amp; Cheah, B. (2011). The college payoff: Education, occupations, lifetime earnings. Georgetown University. Georgetown University: The College Payoff Goldstein, H., Maeir, G., &amp; Luger, M. (1995). The university as an instrument for economic and business development: US and European comparisons. In D. Dill and B. Sporn (Eds.), Emerging patterns of social demand and university reform: Through a glass darkly . Pergamon.</p>
+<p>Grier, A. (2024). Who are first-generation college students, and why should we care? Believe in Me: Firstgeneration college students. IMPLAN LLC (2017). How IMPLAN works. IMPLAN blog.How IMPLAN works. IMPLAN LLC (2019). The IMPLAN disclaimer.IMPLAN citation guidelines.</p>
+<p>IMPLAN LLC (2023). IMPLAN model 2023. Huntersville, NC. Lightcast (2025). Economy overview of 4 Maine counties, 3rd quarter 2025. Lightcast LinkedIn (2025). University of Southern Maine: Alumni insights.University of Southern Maine alumni on LinkedIn. Maine Department of Labor (2025). MaineEARNS by School. Maine Department of Labor MaineEARNS schools dashboard Osher Map Library &amp; Smith Center for Cartographic Education (2023). A five year retrospective impact report . Data Innovation Project.</p>
+<p>Scholarships for Maine Immigrants (2025). Scholarships for Maine immigrants – English and job skills for life.Susan McGuire Smith Memorial Scholarship. Tamborini, C. R., Kim, C., &amp; Sakamoto, A. (2015). Education and lifetime earnings in the United States. Demography , 52 (4), 1383 – 1407. Demography article on migration and proximity to mothers University of Maine System, Finance Office (2025). USM budget for 2023-2024.</p>
+<p>University of Maine System (2018). Invested in Maine’s future: The economic impact of Maine’s public universities.University of Maine System economic impact infographic University of Southern Maine (2022). Mission approved by the Board of Trustees and adopted on September 12, 2022. University of Southern Maine mission statement University of Maine System, Office of Institutional Research and Assessment (2024). First Destination Survey Power BI Data: University of Southern Maine graduates, July 2023 – June 2024. University of Southern Maine strategic plan University of Southern Maine (2025a). Exhibitions – Art Gallery.University of Southern Maine art gallery exhibitions.</p>
+<p>University of Southern Maine (2025b). New Mainer community members program information – English for Speakers of Other Languages (ESOL). USM New Mainer community programs. University of Southern Maine (2025c). Services – TRIO College Programs.USM TRIO College Programs services.</p>
+<p>University of Southern Maine (2025d). The Promise Scholarship.USM Promise Scholarship. University of Southern Maine (2025e). University of Southern Maine alumni – USM Foundation. USM alumni information. University of Southern Maine (2025f). USM 2028 vision. USM Vision 2028.</p>
+<p>University of Southern Maine (2025g). 2024-2025 Fact Book. USM Fact Book 2024-2025 University of Southern Maine (2025h). Office of Enrollment Management, Marketing, and Student Retention. U.S. Bureau of Labor Statistics (2025). Education pays 2024. U.S. Bureau of Labor Statistics: Education pays U.S. Census Bureau (2025). Full quarter employment - average monthly earnings (Maine). Retrieved October 23, 2025. U.S. Census Bureau Quarterly Workforce Indicators Explorer U.S. Department of Education, National Center for Education Statistics (2024). Integrated Postsecondary Education Data System. National Center for Education Statistics IPEDS Watson, P., Wilson, J., Thilmany, D., &amp; Winter, S. (2007). Determining economic contributions and impacts. Journal of Regional Analysis and Policy, 37 (2), 140 – 146.</p>
+<p>World Affairs Council of Maine (2023). Annual report 2021-2022 . World Affairs Council annual reports</p>
+</section>
 </main>
+<footer>
+  <p>Remediated locally by AlloFlow for University of Southern Maine accessibility review. Complete verbatim content preserved from <code>00_ORIGINAL_SOURCE.pdf</code>. Draft remains unsigned (<code>humanReviewed: false</code>).</p>
+</footer>
 </body>
 </html>

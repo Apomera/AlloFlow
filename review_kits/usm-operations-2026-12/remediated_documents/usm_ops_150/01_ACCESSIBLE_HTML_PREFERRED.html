@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';">
   <title>USM Gorham Campus Map (Accessible Directory Edition) | University of Southern Maine</title>
   <style>
     :root {
@@ -18,7 +20,7 @@
       margin: 0;
       padding: 0;
       max-width: 100%;
-      overflow-x: hidden;
+      
       font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
       font-size: 15.5px;
       line-height: 1.55;
@@ -128,10 +130,13 @@
       .table-wrap { overflow: visible; border: none; }
       .skip-link { display: none; }
     }
-  </style>
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) { a:focus-visible { outline: 3px solid Highlight; } th, td { border: 1px solid CanvasText; } }
+</style>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
   <header>
     <div class="header-inner">
       <p class="eyebrow">University of Southern Maine | Campus Maps &amp; Wayfinding</p>
@@ -161,7 +166,7 @@
       <h2 id="gmap-dir">Gorham Campus Building and Office Directory</h2>
       <h3>Campus Avenue and College Avenue</h3>
       
-      <div class="table-wrap" role="region" tabindex="0" aria-label="Campus Avenue and College Avenue building directory">
+      <div class="table-wrap" tabindex="0">
         <table>
           <caption>USM Gorham Campus Buildings on Campus Avenue and College Avenue</caption>
           <thead><tr><th scope="col">Address &amp; Building</th><th scope="col">Offices, Departments, and Services</th></tr></thead>
@@ -182,7 +187,7 @@
 
       <h3>Husky Drive, School Street, and State Street</h3>
       
-      <div class="table-wrap" role="region" tabindex="0" aria-label="Husky Drive, School Street, and State Street building directory">
+      <div class="table-wrap" tabindex="0">
         <table>
           <caption>USM Gorham Campus Buildings on Husky Drive, School Street, and State Street</caption>
           <thead><tr><th scope="col">Address &amp; Building</th><th scope="col">Offices, Departments, and Services</th></tr></thead>
@@ -198,7 +203,7 @@
 
       <h3>University Way</h3>
       
-      <div class="table-wrap" role="region" tabindex="0" aria-label="University Way building directory">
+      <div class="table-wrap" tabindex="0">
         <table>
           <caption>USM Gorham Campus Buildings on University Way</caption>
           <thead><tr><th scope="col">Address &amp; Building</th><th scope="col">Offices, Departments, and Services</th></tr></thead>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
 <title>Math Practice-Track Check (3 Strands)</title>
@@ -30,6 +30,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
       <span id="product-name">AlloFlow Packets</span>
     </a>
+    <a class="top-link" href="packets-math-pathway.html">Guided Math Pathway</a>
     <a class="top-link" href="packets-packs.html#path=path_68_math">Math Pathways</a>
     <a class="top-link" href="packets-my-progress.html">My Progress</a>
     <a class="top-link" href="packets-results.html">Add up results</a>
@@ -140,6 +141,13 @@
         </div>
       </details>
 
+      <div class="field">
+        <label class="radio" for="mp-docx-large-print">
+          <input type="checkbox" id="mp-docx-large-print">
+          <span>18 pt APH Large Print (1-col) for paper &amp; Word handouts (<code>.docx</code> / <code>.html</code>)</span>
+        </label>
+      </div>
+
       <div class="actions">
         <button type="button" class="btn btn-primary" id="mp-start-live">Start 24-item check here</button>
         <button type="button" class="btn" id="mp-download-html">Download offline student file (.html)</button>
@@ -160,7 +168,7 @@
           <dt>Strand 3 · Linear Relationships, Geometry &amp; Data Reasoning (8 items)</dt>
           <dd>Coordinate distance, triangle area and angles, rectangular prism surface area, slope from two points, linear equation models, median, and interquartile range (<code>ms_geo_*</code>).</dd>
           <dt>Foundational bridge rule</dt>
-          <dd>When Zone 1 accuracy falls below 60% in any strand, the summary card automatically recommends pairing secondary practice with <a href="packets-math-routines.html">Visual Math Lessons</a>, <a href="packets-math-practice.html">Math Fact Practice</a>, or <a href="packets-check.html">Math Checks</a>.</dd>
+          <dd>When Zone 1 accuracy falls below 60% in any strand, the summary card automatically recommends pairing secondary practice with the <a href="packets-math-pathway.html">Guided Math Pathway</a>, <a href="packets-math-routines.html">Visual Math Lessons</a>, <a href="packets-math-practice.html">Math Fact Practice</a>, or <a href="packets-check.html">Math Checks</a>.</dd>
         </dl>
       </div>
     </section>
@@ -195,6 +203,7 @@
       <div class="actions">
         <button type="button" class="btn btn-primary" id="mp-save-csv">Save results (CSV)</button>
         <button type="button" class="btn" id="mp-save-json">Save results (JSON)</button>
+        <a class="btn" id="mp-pathway-link" href="packets-math-pathway.html#from=math_placement&amp;step=11&amp;zen=1" data-mp-guided-pathway="1">Continue in Guided Math Pathway</a>
         <button type="button" class="btn" id="mp-copy-profile">Copy track summary</button>
         <button type="button" class="btn" id="mp-print-profile">Print summary</button>
         <a class="btn" href="packets-math-secondary.html">Open Secondary Math</a>

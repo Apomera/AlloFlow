@@ -1,0 +1,1386 @@
+,skip to main content
+
+
+.<,image3 ,maine ,department of
+,education.>
+
+
+,individual ,language ,acquisition ,plan
+"<,i,l,a,p">
+
+
+,for additional support on ,i,l,a,p
+development and implementation1 refer to
+,maine ,d,o,e ,individual ,language
+,acquisition ,plan ,companion ,guide 4
+
+
+,student ,identification ,header
+
+
+,student ,name3
+
+.<,fill-in3 hdr.-student.-name.>
+
+
+
+,i,l,a,p for ,school ,year3
+
+.<,fill-in3 hdr.-school.-year.>
+
+
+
+
+
+
+
+
+,s,e,c,t,i,o,n #a3 ,s,t,u,d,e,n,t
+,i,n,f,o,r,m,a,t,i,o,n
+
+
+
+,student ,name
+
+.<,fill-in3 s#a.-name.>
+
+
+
+,date of ,birth
+
+.<,fill-in3 s#a.-dob.>
+
+
+
+,school
+
+.<,fill-in3 s#a.-school.>
+
+
+
+,age
+
+.<,fill-in3 s#a.-age.>
+
+
+
+,district
+
+.<,fill-in3 s#a.-district.>
+
+
+
+,grade
+
+.<,fill-in3 s#a.-grade.>
+
+
+
+,u,s ,arrival ,date "<optional">
+
+.<,fill-in3 s#a.-us.-arrival.>
+
+,click or tap to enter a date4
+
+
+
+,u,s ,school ,entry ,date
+
+.<,fill-in3 s#a.-us.-entry.>
+
+,click or tap to enter a date4
+
+
+
+,student@&rsquo2s ,primary
+,language"<s">
+
+.<,fill-in3 s#a.-primary.-lang.>
+
+
+
+,birth ,country "<optional">
+
+.<,fill-in3 s#a.-birth.-country.>
+
+
+
+,language ,use ,survey ,completed
+
+.<,fill-in3 s#a.-lus.-date.>
+
+,click or tap to enter a date4
+
+
+
+,m,l ,start ,date
+
+.<,fill-in3 s#a.-ml.-start.>
+
+,click or tap to enter a date4
+
+
+
+
+,educational ,background
+
+.<,fill-in3 s#a.-edu.-bg.>
+
+
+
+,check if the student
+
+
+
+.<,unchecked3 s#a-flag-#ei.> ,has an
+,i,e,p
+
+
+.<,unchecked3 s#a-flag-#fj.> ,has a #ejd
+,plan
+
+
+.<,unchecked3 s#a-flag-#fa.> ,is a
+multilingual newcomer 3 ,a ,k-#ab
+student who was born outside the country
+and has arrived in the last #c years and
+are still learning ,english4
+
+
+.<,unchecked3 s#a-flag-#fb.> ,requires
+,s,l,i,f,e programming
+
+
+.<,unchecked3 s#a-flag-#fc.> ,has exited
+,m,l status and is now in ,monitor
+,status
+
+
+
+,monitor ,status ,year "<if applicable">
+
+
+
+.<,unchecked3 s#a-mon-#fd.> ,monitor
+,year #a
+
+
+.<,unchecked3 s#a-mon-#fe.> ,monitor
+,year #b
+
+
+
+
+
+
+,student ,strengths and ,assets3
+,linguistic1 ,cultural1 ,experiences1
+,academic1 ,social1 ,family_/,home1
+,interests1 ,dreams and ,goals
+
+.<,fill-in3 s#a.-strengths.>
+
+
+
+,other key notes
+
+.<,fill-in3 s#a.-notes.>
+
+
+
+
+
+
+,s,e,c,t,i,o,n #b3 ,a,s,s,e,s,s,m,e,n,t
+,i,n,f,o,r,m,a,t,i,o,n
+
+
+,english ,language ,proficiency
+,screener
+
+
+
+,english ,language ,proficiency
+,screener
+
+.<,fill-in3 s#b.-screener.-name.>
+
+
+
+,date of ,screening
+
+.<,fill-in3 s#b.-screener.-date.>
+
+
+
+
+,date of parent_/guardian notification
+of upcoming screener
+
+.<,fill-in3 s#b.-parent.-notif.>
+
+
+
+
+
+,english ,language ,proficiency
+,screener ,domain ,scores
+
+
+
+,listening _\ ,speaking _\ ,reading _\
+,writing _\ ,overall_/,composite
+
+
+
+
+
+.<,fill-in3 s#b-scr-r#a-l.> _\
+.<,fill-in3 s#b-scr-r#a-s.> _\
+.<,fill-in3 s#b-scr-r#a-r.> _\
+.<,fill-in3 s#b-scr-r#a-w.> _\
+.<,fill-in3 s#b-scr-r#a-ov.>
+
+
+
+
+
+
+,annual ,english ,language ,proficiency
+,assessment
+
+
+
+
+,annual ,english ,language ,proficiency
+,assessment ,scores
+
+
+
+,year _\ ,type _\ ,listening _\
+,speaking _\ ,reading _\ ,writing _\
+,oral ,lang4 _\ ,literacy _\
+,comprehension _\ ,overall
+
+
+
+
+
+.<,fill-in3 s#b-ann-r#a-yr.> _\
+.<,fill-in3 s#b-ann-r#a-type.> _\
+.<,fill-in3 s#b-ann-r#a-l.> _\
+.<,fill-in3 s#b-ann-r#a-s.> _\
+.<,fill-in3 s#b-ann-r#a-r.> _\
+.<,fill-in3 s#b-ann-r#a-w.> _\
+.<,fill-in3 s#b-ann-r#a-ol.> _\
+.<,fill-in3 s#b-ann-r#a-lit.> _\
+.<,fill-in3 s#b-ann-r#a-comp.> _\
+.<,fill-in3 s#b-ann-r#a-ov.>
+
+
+.<,fill-in3 s#b-ann-r#b-yr.> _\
+.<,fill-in3 s#b-ann-r#b-type.> _\
+.<,fill-in3 s#b-ann-r#b-l.> _\
+.<,fill-in3 s#b-ann-r#b-s.> _\
+.<,fill-in3 s#b-ann-r#b-r.> _\
+.<,fill-in3 s#b-ann-r#b-w.> _\
+.<,fill-in3 s#b-ann-r#b-ol.> _\
+.<,fill-in3 s#b-ann-r#b-lit.> _\
+.<,fill-in3 s#b-ann-r#b-comp.> _\
+.<,fill-in3 s#b-ann-r#b-ov.>
+
+
+
+
+
+
+,district ,progress ,monitoring
+,assessments
+
+
+
+
+,district ,progress ,monitoring
+,assessments
+
+
+
+,assessment _\ ,date "<#a"> _\ ,score
+"<#a"> _\ ,date "<#b"> _\ ,score "<#b">
+_\ ,date "<#c"> _\ ,score "<#c">
+
+
+
+
+
+.<,fill-in3 s#b-dist-r#a-asmt.> _\
+.<,fill-in3 s#b-dist-r#a-d#a.> _\
+.<,fill-in3 s#b-dist-r#a-s#a.> _\
+.<,fill-in3 s#b-dist-r#a-d#b.> _\
+.<,fill-in3 s#b-dist-r#a-s#b.> _\
+.<,fill-in3 s#b-dist-r#a-d#c.> _\
+.<,fill-in3 s#b-dist-r#a-s#c.>
+
+
+.<,fill-in3 s#b-dist-r#b-asmt.> _\
+.<,fill-in3 s#b-dist-r#b-d#a.> _\
+.<,fill-in3 s#b-dist-r#b-s#a.> _\
+.<,fill-in3 s#b-dist-r#b-d#b.> _\
+.<,fill-in3 s#b-dist-r#b-s#b.> _\
+.<,fill-in3 s#b-dist-r#b-d#c.> _\
+.<,fill-in3 s#b-dist-r#b-s#c.>
+
+
+
+
+
+
+,state ,academic ,assessments
+
+
+
+
+,state ,academic ,assessments
+
+
+
+,assessment _\ ,date "<#a"> _\ ,score
+"<#a"> _\ ,date "<#b"> _\ ,score "<#b">
+_\ ,date "<#c"> _\ ,score "<#c">
+
+
+
+
+
+.<,fill-in3 s#b-state-r#a-asmt.> _\
+.<,fill-in3 s#b-state-r#a-d#a.> _\
+.<,fill-in3 s#b-state-r#a-s#a.> _\
+.<,fill-in3 s#b-state-r#a-d#b.> _\
+.<,fill-in3 s#b-state-r#a-s#b.> _\
+.<,fill-in3 s#b-state-r#a-d#c.> _\
+.<,fill-in3 s#b-state-r#a-s#c.>
+
+
+.<,fill-in3 s#b-state-r#b-asmt.> _\
+.<,fill-in3 s#b-state-r#b-d#a.> _\
+.<,fill-in3 s#b-state-r#b-s#a.> _\
+.<,fill-in3 s#b-state-r#b-d#b.> _\
+.<,fill-in3 s#b-state-r#b-s#b.> _\
+.<,fill-in3 s#b-state-r#b-d#c.> _\
+.<,fill-in3 s#b-state-r#b-s#c.>
+
+
+
+
+
+
+
+
+
+,s,e,c,t,i,o,n #c3 ,p,l,a,n
+,d,e,v,e,l,o,p,m,e,n,t
+
+
+,english ,language ,proficiency
+"<,e,l,p"> ,language ,goals
+
+
+,e,l,p ,goals3 ,interpretive
+,communication3 ,listening1 ,reading1
+,viewing
+
+
+,listening
+
+
+
+,current ,e,l,p ,score3
+
+.<,fill-in3 g.-listen.-cur.>
+
+
+
+,goal ,e,l,p ,score3
+
+.<,fill-in3 g.-listen.-goal.-score.>
+
+
+
+
+,goal3
+
+.<,fill-in3 g.-listen.-goal.>
+
+
+
+
+,reading
+
+
+
+,current ,e,l,p ,score3
+
+.<,fill-in3 g.-read.-cur.>
+
+
+
+,goal ,e,l,p ,score3
+
+.<,fill-in3 g.-read.-goal.-score.>
+
+
+
+
+,goal3
+
+.<,fill-in3 g.-read.-goal.>
+
+
+
+
+,e,l,p ,goals3 ,expressive
+,communication3 ,speaking1 ,writing1
+,representing
+
+
+,speaking
+
+
+
+,current ,e,l,p ,score3
+
+.<,fill-in3 g.-speak.-cur.>
+
+
+
+,goal ,e,l,p ,score3
+
+.<,fill-in3 g.-speak.-goal.-score.>
+
+
+
+
+,goal3
+
+.<,fill-in3 g.-speak.-goal.>
+
+
+
+
+,writing
+
+
+
+,current ,e,l,p ,score3
+
+.<,fill-in3 g.-write.-cur.>
+
+
+
+,goal ,e,l,p ,score3
+
+.<,fill-in3 g.-write.-goal.-score.>
+
+
+
+
+,goal3
+
+.<,fill-in3 g.-write.-goal.>
+
+
+
+
+
+
+
+,classroom ,instructional ,scaffolds and
+,strategies
+
+
+"9,this bank is a resource to support
+development of your student@&rsquo2s
+plan4 ,select scaffolds and strategies
+based on the student@&rsquo2s grade
+level1 ,english language proficiency
+"<,e,l,p">1 and language goals4
+,instructional scaffolding provides
+temporary1 adjustable supports that
+build on students@&rsquo2 prior
+knowledge to enhance learning and are
+gradually removed as independence and
+mastery increase4 ,scaffolds should
+support academic rigor and ,english
+language development goals4
+
+
+,g,e,n,e,r,a,l ,i,n,s,t,r,u,c,t,i,o,n
+
+
+
+.<,unchecked3 scaf-general-#a.>
+,activate and build background knowledge
+to help connect to content4
+
+
+.<,unchecked3 scaf-general-#b.>
+,multimodal opportunities "<,listening1
+,speaking1 ,reading1 ,writing1 ,viewing1
+,expressing">
+
+
+.<,unchecked3 scaf-general-#c.>
+,intentional student grouping
+
+
+.<,unchecked3 scaf-general-#d.> ,provide
+assignments that emphasize both oral
+language and literacy development
+
+
+.<,unchecked3 scaf-general-#e.> ,provide
+extended time
+
+
+.<,unchecked3 scaf-general-#f.> ,provide
+student with take-home materials to
+practice concepts
+
+
+.<,unchecked3 scaf-general-#g.>
+,pre-teach in academic_/ content
+vocabulary
+
+
+.<,unchecked3 scaf-general-#h.> ,record
+material1 including classroom
+instruction and notes1 for student
+listening and review
+
+
+.<,unchecked3 scaf-general-#i.> ,test
+individually or in a small group
+
+
+.<,unchecked3 scaf-general-#aj.> ,use
+manipulatives
+
+
+.<,unchecked3 scaf-general-#aa.> ,use
+visuals1 examples and real objects
+
+
+.<,unchecked3 scaf-general-#ab.> ,focus
+on language goals in collaboration with
+content goals
+
+
+.<,unchecked3 scaf-general-#ac.>
+,provide alternative
+assignments_/language tasks that meet
+the content standard or objective
+
+
+.<,unchecked3 scaf-general-#ad.> ,use a
+variety of assessment options to assess
+student learning while keeping student
+,e,l,p level in mind
+
+
+
+
+,l,i,s,t,e,n,i,n,g
+
+
+
+.<,unchecked3 scaf-listening-#ae.> ,give
+directions in incremental steps1 with
+clarification of new vocabulary
+
+
+.<,unchecked3 scaf-listening-#af.>
+,provide note-catcher_/graphic organizer
+for notes
+
+
+.<,unchecked3 scaf-listening-#ag.>
+,check often for understanding and
+provide restated information when needed
+
+
+.<,unchecked3 scaf-listening-#ah.> ,slow
+down rate of speech1 repeat1 check in
+for understanding
+
+
+.<,unchecked3 scaf-listening-#ai.>
+,clarifying and paraphrasing key
+concepts
+
+
+
+
+,o,r,a,l ,l,a,n,g,u,a,g,e
+
+
+
+.<,unchecked3 scaf-oral-#bj.> ,increase
+wait time and ask questions at student's
+,e,l,p level4
+
+
+.<,unchecked3 scaf-oral-#ba.> ,partner
+with same language peer4
+
+
+.<,unchecked3 scaf-oral-#bb.> ,provide
+in writing any oral directions given
+appropriate to student ,e,l,p level4
+
+
+.<,unchecked3 scaf-oral-#bc.> ,provide
+language support "<either in student's
+home language or ,english"> for students
+to engage in group discussions and_/or
+projects4
+
+
+.<,unchecked3 scaf-oral-#bd.> ,allow
+participation in group assignments
+"<with leveled roles or scaffolded
+support as needed">4
+
+
+.<,unchecked3 scaf-oral-#be.> ,provide
+opportunities to have collaborative
+discussions about content topics4
+
+
+.<,unchecked3 scaf-oral-#bf.> ,sentence
+stems
+
+
+
+
+,r,e,a,d,i,n,g
+
+
+
+.<,unchecked3 scaf-reading-#bg.>
+,highlight or color code tasks and
+directions4
+
+
+.<,unchecked3 scaf-reading-#bh.> ,adapt
+assignments to match language
+proficiency level and language goals
+
+
+.<,unchecked3 scaf-reading-#bi.>
+,provide ,amplified ,texts"9 "<,support
+text with visuals1 highlighted key
+vocabulary @& phrases1 translation of
+key words1 less text per page1 embedded
+questions1 etc4">
+
+
+.<,unchecked3 scaf-reading-#cj.> ,audio
+versions of texts
+
+
+.<,unchecked3 scaf-reading-#ca.>
+,leveled readers
+
+
+.<,unchecked3 scaf-reading-#cb.>
+,provide note-catcher_/graphic organizer
+for notes
+
+
+.<,unchecked3 scaf-reading-#cc.>
+,provide students with key notes
+
+
+.<,unchecked3 scaf-reading-#cd.>
+,bilingual ,dictionary
+
+
+.<,unchecked3 scaf-reading-#ce.>
+,english ,dictionary
+
+
+.<,unchecked3 scaf-reading-#cf.>
+,picture ,dictionary
+
+
+
+
+,w,r,i,t,t,e,n ,l,a,n,g,u,a,g,e
+
+
+
+.<,unchecked3 scaf-written-#cg.>
+,sentence stems_/,sentence frames
+"<provided directly to student or posted
+in the classroom">
+
+
+.<,unchecked3 scaf-written-#ch.>
+,paragraph frames "<provided directly to
+student or posted in the classroom">
+
+
+.<,unchecked3 scaf-written-#ci.> ,allow
+for written responses at the student's
+,e,l,p level4
+
+
+.<,unchecked3 scaf-written-#dj.>
+,provide a word-to-word bilingual
+dictionary or other reference materials
+as appropriate4
+
+
+.<,unchecked3 scaf-written-#da.>
+,provide linguistic supports for
+students while reading grade-level text4
+"<i4e43 graphic organizers1 character
+maps1 word bank1 summaries">
+
+
+.<,unchecked3 scaf-written-#db.>
+,provide models
+
+
+.<,unchecked3 scaf-written-#dc.> ,allow
+student to do written class assignments
+or assessments orally
+
+
+.<,unchecked3 scaf-written-#dd.> ,anchor
+charts
+
+
+.<,unchecked3 scaf-written-#de.> ,word
+walls_/,word banks
+
+
+.<,unchecked3 scaf-written-#df.>
+,bilingual ,dictionary
+
+
+.<,unchecked3 scaf-written-#dg.>
+,english ,dictionary
+
+
+.<,unchecked3 scaf-written-#dh.>
+,picture ,dictionary
+
+
+
+
+,p,r,i,m,a,r,y_/,h,o,m,e
+,l,a,n,g,u,a,g,e
+
+
+
+.<,unchecked3 scaf-home-#di.> ,allow for
+primary_/home language materials when
+appropriate4
+
+
+.<,unchecked3 scaf-home-#ej.>
+,translanguaging opportunities "<using
+all languages and languages skills for
+communication and expression">
+
+
+.<,unchecked3 scaf-home-#ea.> ,provide
+interpretation_/ translation "<oral_/
+written assistance"> in primary_/home
+language4
+
+
+.<,unchecked3 scaf-home-#eb.> ,use of a
+bilingual dictionary during class4
+
+
+
+
+,s,u,p,p,o,r,t,i,n,g
+,l,i,n,g,u,i,s,t,i,c
+,c,o,m,p,l,e,x,i,t,y @& ,a,c,a,d,e,m,i,c
+,r,i,g,o,r
+
+
+
+.<,unchecked3 scaf-rigor-#ec.>
+,alternate methods of assessment "<i4e43
+completing a graphic organizer instead
+of writing an essay">
+
+
+.<,unchecked3 scaf-rigor-#ed.> ,break
+assignments into a series of smaller
+assignments
+
+
+.<,unchecked3 scaf-rigor-#ee.> ,include
+visuals in instruction such as graphic
+organizers1 pictures1 maps1 anchor
+charts1 and graphs
+
+
+.<,unchecked3 scaf-rigor-#ef.> ,read
+test items and directions out loud
+
+
+.<,unchecked3 scaf-rigor-#eg.> ,scaffold
+to support language complexity of test
+questions
+
+
+.<,unchecked3 scaf-rigor-#eh.> ,reword1
+rephrase1 or summarize test directions
+_/ items in ,english
+
+
+
+
+
+
+
+,section #d3 ,w,i,d,a ,english ,language
+,proficiency ,summative ,assessment
+,considerations for ,multilingual
+,learners with ,i,e,ps
+
+
+,decisions regarding accommodations for
+,m,ls with disabilities must be made by
+the ,i,e,p team and documented in both
+,section #f of the ,i,e,p and in the
+,individual ,language ,acquisition ,plan
+"<,i,l,a,p">4
+
+
+
+.<,unchecked3 s#d-rev-#ff.> ,annually
+revise this page using the ,w,i,d,a
+,accessibility @& ,accommodations
+,manual and ,accommodations ,checklists
+to reflect your student@&rsquo2s
+designated assessment3 ,w,i,d,a
+,a,c,c,e,s,s ,online1 ,w,i,d,a
+,a,c,c,e,s,s ,k1 ,w,i,d,a ,a,c,c,e,s,s
+,paper or ,w,i,d,a ,alternate
+,a,c,c,e,s,s4
+
+
+
+"9,see ,maine ,d,o,e ,i,l,a,p ,companion
+,guide for more details
+
+
+,w,i,d,a ,a,c,c,e,s,s ,online
+,accommodations1 ,grades #a-#ab
+
+
+
+
+,w,i,d,a ,a,c,c,e,s,s ,online
+,accommodations1 ,grades #a-#ab by
+,language ,domain "<,listening1
+,speaking1 ,reading1 ,writing">
+
+
+
+,l "<,listening"> _\ ,s "<,speaking"> _\
+,r "<,reading"> _\ ,w "<,writing"> _\
+,accommodation and ,administration
+,details
+
+
+
+
+
+.<,unchecked3 wida-#a-listening.> _\
+.<,unchecked3 wida-#a-speaking.> _\
+.<,unchecked3 wida-#a-reading.> _\
+.<,unchecked3 wida-#a-writing.> _\ #a4
+,assistive ,technology "<,a,t">"9
+,pre-select in ,w,i,d,a ,a,m,s and
+requires the use of ,d,r,c permissive
+mode4
+
+
+,n,a "<,not ,applicable for ,listening">
+_\ .<,unchecked3 wida-#b-speaking.> _\
+,n,a "<,not ,applicable for ,reading">
+_\ ,n,a "<,not ,applicable for
+,writing"> _\ #b4 ,extended ,speaking
+,response ,time "<,e,s"> ,pre-select in
+,w,i,d,a ,a,m,s4
+
+
+.<,unchecked3 wida-#c-listening.> _\
+.<,unchecked3 wida-#c-speaking.> _\
+.<,unchecked3 wida-#c-reading.> _\
+.<,unchecked3 wida-#c-writing.> _\ #c4
+,extended testing of a test domain over
+multiple days "<,e,m">4 ,provide written
+request and evidence of need to state
+education agency4
+
+
+.<,unchecked3 wida-#d-listening.> _\
+.<,unchecked3 wida-#d-speaking.> _\ ,n,a
+"<,not ,applicable for ,reading"> _\
+.<,unchecked3 wida-#d-writing.> _\ #d4
+,in-person human reader "<,i,r">4 ,read
+item text1 graphics labels1 and answer
+choices exactly as they appear4
+
+
+.<,unchecked3 wida-#e-listening.> _\
+.<,unchecked3 wida-#e-speaking.> _\ ,n,a
+"<,not ,applicable for ,reading"> _\
+.<,unchecked3 wida-#e-writing.> _\ #e4
+,repeat in-person human reader "<,r,p">
+,read item text1 graphics labels1 and
+answer choices exactly as they appear
+and repeat once at student request4
+
+
+.<,unchecked3 wida-#f-listening.> _\
+.<,unchecked3 wida-#f-speaking.> _\
+.<,unchecked3 wida-#f-reading.> _\
+.<,unchecked3 wida-#f-writing.> _\ #f4
+,interpreter signs directions in ,a,s,l
+"<,s,d"> ,sign administration
+instructions1 test directions1 and
+practice items4 ,do not sign scored
+items
+
+
+.<,unchecked3 wida-#g-listening.> _\
+.<,unchecked3 wida-#g-speaking.> _\ ,n,a
+"<,not ,applicable for ,reading"> _\
+.<,unchecked3 wida-#g-writing.> _\ #g4
+,repeat item audio "<,r,a">4 ,pre-select
+in ,w,i,d,a ,a,m,s4
+
+
+.<,unchecked3 wida-#h-listening.> _\
+,n,a "<,not ,applicable for ,speaking">
+_\ .<,unchecked3 wida-#h-reading.> _\
+.<,unchecked3 wida-#h-writing.> _\ #h4
+,scribe "<,s,r">4 ,a trained adult
+records student responses during
+testing4
+
+
+,n,a "<,not ,applicable for ,listening">
+_\ ,n,a "<,not ,applicable for
+,speaking"> _\ ,n,a "<,not ,applicable
+for ,reading"> _\ .<,unchecked3
+wida-#i-writing.> _\ #i4
+,speech-to-,text "<,s,t,t">"9
+,pre-select in ,w,i,d,a ,a,m,s and
+requires the use of ,d,r,c permissive
+mode4
+
+
+,n,a "<,not ,applicable for ,listening">
+_\ ,n,a "<,not ,applicable for
+,speaking"> _\ ,n,a "<,not ,applicable
+for ,reading"> _\ .<,unchecked3
+wida-#aj-writing.> _\ #aj4 ,recording
+device and transcription "<,r,d">4
+,clear device after transcription4
+
+
+.<,unchecked3 wida-#aa-listening.> _\
+.<,unchecked3 wida-#aa-speaking.> _\
+.<,unchecked3 wida-#aa-reading.> _\
+.<,unchecked3 wida-#aa-writing.> _\ #aa4
+,test administered in a non-school
+setting "<,n,s">4 ,provide written
+request and evidence of need to state
+education agency4
+
+
+.<,unchecked3 wida-#ab-listening.> _\
+,n,a "<,not ,applicable for ,speaking">
+_\ .<,unchecked3 wida-#ab-reading.> _\
+.<,unchecked3 wida-#ab-writing.> _\ #ab4
+,word processor or similar keyboarding
+device "<,w,d">4 ,clear device after
+verbatim transcription4
+
+
+
+
+
+"9,new accommodations for #bjbf-#bjbg
+
+
+
+
+
+,quarterly ,stakeholder ,comments
+
+
+
+,parent_/,guardian_/,caregiver ,comments
+
+
+
+
+,parent_/,guardian_/,caregiver ,comments
+by ,quarter
+
+
+
+,quarter _\ ,comments
+
+
+
+
+
+,quarter #a _\ .<,fill-in3
+comments-parent-q#a.>
+
+
+,quarter #b _\ .<,fill-in3
+comments-parent-q#b.>
+
+
+,quarter #c _\ .<,fill-in3
+comments-parent-q#c.>
+
+
+,quarter #d _\ .<,fill-in3
+comments-parent-q#d.>
+
+
+
+
+
+
+
+,student ,comments
+
+
+
+
+,student ,comments by ,quarter
+
+
+
+,quarter _\ ,comments
+
+
+
+
+
+,quarter #a _\ .<,fill-in3
+comments-student-q#a.>
+
+
+,quarter #b _\ .<,fill-in3
+comments-student-q#b.>
+
+
+,quarter #c _\ .<,fill-in3
+comments-student-q#c.>
+
+
+,quarter #d _\ .<,fill-in3
+comments-student-q#d.>
+
+
+
+
+
+
+
+,classroom @& ,content ,teacher
+,comments
+
+
+
+
+,classroom @& ,content ,teacher
+,comments by ,quarter
+
+
+
+,quarter _\ ,comments
+
+
+
+
+
+,quarter #a _\ .<,fill-in3
+comments-teacher-q#a.>
+
+
+,quarter #b _\ .<,fill-in3
+comments-teacher-q#b.>
+
+
+,quarter #c _\ .<,fill-in3
+comments-teacher-q#c.>
+
+
+,quarter #d _\ .<,fill-in3
+comments-teacher-q#d.>
+
+
+
+
+
+
+
+,e,s,o,l ,staff ,comments
+
+
+
+
+,e,s,o,l ,staff ,comments by ,quarter
+
+
+
+,quarter _\ ,comments
+
+
+
+
+
+,quarter #a _\ .<,fill-in3
+comments-esol-q#a.>
+
+
+,quarter #b _\ .<,fill-in3
+comments-esol-q#b.>
+
+
+,quarter #c _\ .<,fill-in3
+comments-esol-q#c.>
+
+
+,quarter #d _\ .<,fill-in3
+comments-esol-q#d.>
+
+
+
+
+
+
+
+
+
+,program of ,e,s,o,l ,services
+
+
+and additional student program
+information
+
+
+,e,s,o,l ,program ,type
+
+
+
+.<,unchecked3 esol-type-#ff.> ,english
+,for ,speakers of ,other ,languages
+"<,e,s,o,l"> or ,english ,language
+,development "<,e,l,d">
+
+
+.<,unchecked3 esol-type-#fg.> ,content
+,classes with ,integrated ,e,s,o,l
+,support
+
+
+.<,unchecked3 esol-type-#fh.> ,newcomer
+,programs
+
+
+.<,unchecked3 esol-type-#fi.>
+,transitional ,bilingual ,education or
+,early ,exit
+
+
+.<,unchecked3 esol-type-#gj.> ,dual
+,language or ,two-way ,immersion
+
+
+
+
+,description of ,e,s,o,l ,services
+
+.<,fill-in3 esol.-desc.>
+
+
+
+
+,amount and ,frequency of ,e,s,o,l
+,services
+
+.<,fill-in3 esol.-freq.>
+
+
+
+,e,s,o,l ,service ,provider"<s">
+
+.<,fill-in3 esol.-prov.>
+
+
+
+
+,non-,e,s,o,l ,services and ,programs
+
+
+"9,revise this list to reflect your
+setting and student
+
+
+
+.<,unchecked3 non-esol-#ga.> ,title #a
+,reading
+
+
+.<,unchecked3 non-esol-#gb.> ,title #a
+,math
+
+
+.<,unchecked3 non-esol-#gc.> ,gifted @&
+,talented
+
+
+
+
+,in the case of ,parent_/,guardian
+,refusal of ,e,s,o,l ,services
+
+
+
+.<,unchecked3 refusal-#gd.>
+,parent_/,guardian ,refuse ,e,s,o,l
+,services
+
+
+
+"9,see ,maine ,d,o,e ,i,l,a,p ,companion
+,guide for details
+
+
+
+,i,l,a,p ,meeting and ,review ,dates
+
+
+
+,language ,acquisition ,committee
+,meeting
+
+.<,fill-in3 dt.-lac.-meeting.>
+
+,click or tap to enter a date4
+
+
+
+,i,l,a,p ,completed
+
+.<,fill-in3 dt.-ilap.-completed.>
+
+,click or tap to enter a date4
+
+
+
+,i,l,a,p ,revised
+
+.<,fill-in3 dt.-ilap.-revised.>
+
+,click or tap to enter a date4
+
+
+
+
+
+,language ,acquisition ,committee
+"<,l,a,c"> ,members
+
+
+
+
+,language ,acquisition ,committee
+"<,l,a,c"> ,members
+
+
+
+,role _\ ,name _\ ,present
+
+
+
+
+
+,student _\ .<,fill-in3
+lac-name-student.> _\ .<,unchecked3
+lac-present-student.>
+
+
+
+,parent_/,guardian _\ .<,fill-in3
+lac-name-parent.> _\ .<,unchecked3
+lac-present-parent.>
+
+
+
+,school ,administrator _\ .<,fill-in3
+lac-name-admin.> _\ .<,unchecked3
+lac-present-admin.>
+
+
+
+,classroom_/,content ,teacher _\
+.<,fill-in3 lac-name-teacher.> _\
+.<,unchecked3 lac-present-teacher.>
+
+
+
+,e,s,o,l ,teacher_/ ,coordinator _\
+.<,fill-in3 lac-name-esol.> _\
+.<,unchecked3 lac-present-esol.>
+
+
+
+,interpreter "<name1 ,i,d _?1 and
+organization"> _\ .<,fill-in3
+lac-name-interpreter.> _\ .<,unchecked3
+lac-present-interpreter.>
+
+
+
+,other3 _\ .<,fill-in3 lac-name-other.>
+_\ .<,unchecked3 lac-present-other.>
+
+
+
+
+
+
+,other members may include staff or
+faculty from3 ,special ,education1
+,gifted and ,talented1 ,school
+,counselor1 ,social ,worker1 ,career @&
+,technical ,education ,educator1 ,title
+#a1 or other interventionists1 etc4
+
+
+
+
+
+,resource developed by ,rebecca ,carey1
+,maine ,d,o,e ,multilingual ,learner
+,teacher ,leader ,fellow1 #bjbd-#bjbf4

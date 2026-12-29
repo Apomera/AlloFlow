@@ -72,6 +72,16 @@
 
   function buildSecondaryItemSvg(it) {
     if (!it || typeof it !== 'object') return null;
+    if (it.hsVisual && it.hsVisual.kind) {
+      var bRef = (root && root.AlloPacketMathSecondary) || null;
+      if (!bRef && typeof require === 'function') {
+        try { bRef = require('./packet_math_secondary_builder.js'); } catch (_) {}
+      }
+      if (bRef && typeof bRef.buildHsVisualSvg === 'function') {
+        var hsSvg = bRef.buildHsVisualSvg(it.hsVisual);
+        if (hsSvg) return { essential: true, svg: hsSvg };
+      }
+    }
     if (it.areaBox) {
       var ab = it.areaBox;
       return {
@@ -124,29 +134,55 @@
     }
     if (it.graph) {
       var g = it.graph;
-      var mx = Math.max(4, Number(g.maxX) || 6);
-      var my = Math.max(4, Number(g.maxY) || 12);
-      var gx = function (v) { return 44 + (v / mx) * 204; };
-      var gy = function (v) { return 156 - (v / my) * 124; };
+      var x1v = Number(g.x1) || 0, y1v = Number(g.y1) || 0;
+      var x2v = Number(g.x2) || 0, y2v = Number(g.y2) || 0;
+      var minX = Number.isFinite(Number(g.minX)) ? Number(g.minX) : Math.min(0, x1v, x2v);
+      var maxX = Number.isFinite(Number(g.maxX)) ? Number(g.maxX) : Math.max(6, x1v, x2v);
+      var minY = Number.isFinite(Number(g.minY)) ? Number(g.minY) : Math.min(0, y1v, y2v);
+      var maxY = Number.isFinite(Number(g.maxY)) ? Number(g.maxY) : Math.max(12, y1v, y2v);
+      if (maxX <= minX) maxX = minX + 6;
+      if (maxY <= minY) maxY = minY + 6;
+      var spanX = maxX - minX;
+      var spanY = maxY - minY;
+      var gx = function (v) { return 44 + ((v - minX) / spanX) * 204; };
+      var gy = function (v) { return 156 - ((v - minY) / spanY) * 124; };
+      var fmtAxis = function (n) { return n < 0 ? ('\u2212' + Math.abs(n)) : String(n); };
       var gOut = '';
-      var xStep = mx <= 8 ? 1 : 2;
-      var yStep = my <= 8 ? 1 : (my <= 16 ? 2 : 4);
-      for (var xi = 0; xi <= mx; xi += xStep) {
+      var xStep = spanX <= 8 ? 1 : (spanX <= 16 ? 2 : 4);
+      var yStep = spanY <= 8 ? 1 : (spanY <= 16 ? 2 : 4);
+      var xStart = Math.ceil(minX / xStep) * xStep;
+      var yStart = Math.ceil(minY / yStep) * yStep;
+      for (var xi = xStart; xi <= maxX; xi += xStep) {
         var px = gx(xi).toFixed(1);
         gOut += '<line x1="' + px + '" y1="32" x2="' + px + '" y2="156" stroke="' + (xi === 0 ? '#0f172a' : '#cbd5e1') + '" stroke-width="' + (xi === 0 ? 2 : 1) + '"/>';
-        gOut += '<text x="' + px + '" y="172" font-family="Arial,sans-serif" font-size="11" text-anchor="middle" fill="#0f172a">' + xi + '</text>';
+        gOut += '<text x="' + px + '" y="172" font-family="Arial,sans-serif" font-size="10.5" text-anchor="middle" fill="#0f172a">' + fmtAxis(xi) + '</text>';
       }
-      for (var yi = 0; yi <= my; yi += yStep) {
+      for (var yi = yStart; yi <= maxY; yi += yStep) {
         var py = gy(yi).toFixed(1);
         gOut += '<line x1="44" y1="' + py + '" x2="248" y2="' + py + '" stroke="' + (yi === 0 ? '#0f172a' : '#cbd5e1') + '" stroke-width="' + (yi === 0 ? 2 : 1) + '"/>';
-        gOut += '<text x="36" y="' + (Number(py) + 4).toFixed(1) + '" font-family="Arial,sans-serif" font-size="11" text-anchor="end" fill="#0f172a">' + yi + '</text>';
+        gOut += '<text x="36" y="' + (Number(py) + 4).toFixed(1) + '" font-family="Arial,sans-serif" font-size="10.5" text-anchor="end" fill="#0f172a">' + fmtAxis(yi) + '</text>';
       }
-      var p1x = gx(Number(g.x1) || 0).toFixed(1), p1y = gy(Number(g.y1) || 0).toFixed(1);
-      var p2x = gx(Number(g.x2) || 0).toFixed(1), p2y = gy(Number(g.y2) || 0).toFixed(1);
-      gOut += '<line x1="' + p1x + '" y1="' + p1y + '" x2="' + p2x + '" y2="' + p2y + '" stroke="#1d4ed8" stroke-width="2.2"/>';
-      gOut += '<circle cx="' + p1x + '" cy="' + p1y + '" r="4.5" fill="#1d4ed8"/>';
-      gOut += '<circle cx="' + p2x + '" cy="' + p2y + '" r="4.5" fill="#1d4ed8"/>';
-      gOut += '<text x="' + (Number(p2x) + 8).toFixed(1) + '" y="' + (Number(p2y) - 6).toFixed(1) + '" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#1d4ed8">(' + g.x2 + ', ' + g.y2 + ')</text>';
+      if (minX < 0 && maxX > 0 && (xStart % xStep !== 0 || 0 < xStart)) {
+        var x0p = gx(0).toFixed(1);
+        gOut += '<line x1="' + x0p + '" y1="32" x2="' + x0p + '" y2="156" stroke="#0f172a" stroke-width="2"/>';
+      }
+      if (minY < 0 && maxY > 0 && (yStart % yStep !== 0 || 0 < yStart)) {
+        var y0p = gy(0).toFixed(1);
+        gOut += '<line x1="44" y1="' + y0p + '" x2="248" y2="' + y0p + '" stroke="#0f172a" stroke-width="2"/>';
+      }
+      var p1x = gx(x1v), p1y = gy(y1v);
+      var p2x = gx(x2v), p2y = gy(y2v);
+      gOut += '<line x1="' + p1x.toFixed(1) + '" y1="' + p1y.toFixed(1) + '" x2="' + p2x.toFixed(1) + '" y2="' + p2y.toFixed(1) + '" stroke="#1d4ed8" stroke-width="2.2"/>';
+      gOut += '<circle cx="' + p1x.toFixed(1) + '" cy="' + p1y.toFixed(1) + '" r="4.5" fill="#1d4ed8"/>';
+      gOut += '<circle cx="' + p2x.toFixed(1) + '" cy="' + p2y.toFixed(1) + '" r="4.5" fill="#1d4ed8"/>';
+      var lbl1X = Math.max(48, Math.min(234, p1x + 8));
+      var lbl1Y = Math.max(24, Math.min(150, p1y + 13));
+      var lbl2X = Math.max(48, Math.min(234, p2x + 8));
+      var lbl2Y = Math.max(24, Math.min(150, p2y - 6));
+      if (x1v !== 0 || y1v !== 0) {
+        gOut += '<text x="' + lbl1X.toFixed(1) + '" y="' + lbl1Y.toFixed(1) + '" font-family="Arial,sans-serif" font-size="10.5" font-weight="700" fill="#1d4ed8">(' + fmtAxis(x1v) + ', ' + fmtAxis(y1v) + ')</text>';
+      }
+      gOut += '<text x="' + lbl2X.toFixed(1) + '" y="' + lbl2Y.toFixed(1) + '" font-family="Arial,sans-serif" font-size="10.5" font-weight="700" fill="#1d4ed8">(' + fmtAxis(x2v) + ', ' + fmtAxis(y2v) + ')</text>';
       return { essential: true, svg: svgFrame(286, 186, gOut) };
     }
     if (it.table && Array.isArray(it.table.headers) && Array.isArray(it.table.rows)) {
@@ -344,9 +380,20 @@
     return model;
   }
 
-  function buildSecondaryDocxBytes(docxApi, zipApi, model, mode, win, doc) {
+  function buildSecondaryDocxBytes(docxApi, zipApi, model, mode, win, doc, extraOpts) {
     if (!docxApi || !zipApi) return Promise.reject(new Error('Word handout builder is not loaded.'));
-    var opts = { zip: zipApi, mode: mode, win: win, doc: doc };
+    var ex = extraOpts && typeof extraOpts === 'object' ? extraOpts : {};
+    var density = ex.density || (model && model.density) || undefined;
+    var incSteps = ex.includeWorkedSteps !== undefined ? !!ex.includeWorkedSteps
+      : (ex.workedSolutions !== undefined ? !!ex.workedSolutions
+        : (model && model.includeWorkedSteps !== undefined ? !!model.includeWorkedSteps : true));
+    var opts = { zip: zipApi, mode: mode, win: win, doc: doc, workedSolutions: incSteps, includeWorkedSteps: incSteps };
+    if (density) opts.density = density;
+    if (model && typeof model === 'object') {
+      if (density) model.density = density;
+      model.workedSolutions = incSteps;
+      model.includeWorkedSteps = incSteps;
+    }
     var p = typeof docxApi.buildVisualMathDocxAsync === 'function'
       ? Promise.resolve(docxApi.buildVisualMathDocxAsync(model, opts))
       : (typeof docxApi.buildVisualMathDocx === 'function'
@@ -640,51 +687,74 @@
       if (st) st.textContent = 'Showing item ' + (boardState.idx + 1) + ' of ' + boardState.items.length + '. Answer hidden.';
     }
 
+    function withSecondaryAudio(strandOrAll, runFn) {
+      var ldr = (win && win.AlloPacketReadAloudMathSecondaryLoader) || (root && root.AlloPacketReadAloudMathSecondaryLoader) || null;
+      if (!ldr) { runFn(); return; }
+      var curStore = typeof ldr.getStore === 'function' ? ldr.getStore() : null;
+      var sids = (strandOrAll === 'all')
+        ? (Array.isArray(ldr.shards) ? ldr.shards.map(function (s) { return s.id; }) : [])
+        : (typeof ldr.shardsForStrand === 'function' ? ldr.shardsForStrand(strandOrAll) : []);
+      var missing = sids.filter(function (sid) { return !(curStore && curStore.loadedShards && curStore.loadedShards[sid]); });
+      if (!missing.length || typeof ldr.ensureShard !== 'function') { runFn(); return; }
+      Promise.all(missing.map(function (sid) { return ldr.ensureShard(sid); })).then(runFn, runFn);
+    }
+
     function speakBoardItem() {
       if (!boardState.open) return false;
       var it = boardState.items[boardState.idx];
       if (!it || !it.prompt) return false;
       stopBoardAudio();
       var st = $('ms-board-status');
-      var audioStore = win.AlloPacketReadAloudClips && win.AlloPacketReadAloudClips.math_secondary;
-      var clips = audioStore && audioStore.clips;
-      if (clips && typeof clips === 'object') {
-        var clipKey = (loader && typeof loader.readAloudClipKey === 'function') ? loader.readAloudClipKey(it.prompt) : '';
-        var uri = clips[it.prompt] || (clipKey && clips[clipKey]) || '';
-        if (uri && typeof win.Audio === 'function') {
-          try {
-            var a = new win.Audio(uri);
-            boardState.audioEl = a;
-            var p = a.play();
-            if (p && typeof p.catch === 'function') p.catch(function () {});
-            if (st) st.textContent = 'Playing recorded read-aloud for item ' + (boardState.idx + 1) + '.';
-            return true;
-          } catch (_) {}
-        }
-      }
-      var spokenText = (mr && typeof mr.toSpokenMath === 'function')
-        ? mr.toSpokenMath(it.prompt, 'en', sb)
-        : String(it.prompt);
-      try {
-        var synth = win.speechSynthesis;
-        var Utt = win.SpeechSynthesisUtterance;
-        if (synth && Utt && typeof synth.speak === 'function') {
-          var voices = typeof synth.getVoices === 'function' ? synth.getVoices() : [];
-          var local = (voices || []).filter(function (v) { return v && v.localService === true; });
-          var pick = local.filter(function (v) { return /^en\b/i.test(String(v.lang || '')); })[0] || local[0] || null;
-          if (pick) {
-            var u = new Utt(spokenText);
-            u.voice = pick;
-            u.lang = pick.lang || 'en-US';
-            u.rate = 0.94;
-            synth.speak(u);
-            if (st) st.textContent = 'Reading item ' + (boardState.idx + 1) + ' aloud with on-device voice.';
-            return true;
+      var doSpeak = function () {
+        var audioStore = win.AlloPacketReadAloudClips && win.AlloPacketReadAloudClips.math_secondary;
+        var clips = audioStore && audioStore.clips;
+        if (clips && typeof clips === 'object') {
+          var clipKey = (loader && typeof loader.readAloudClipKey === 'function') ? loader.readAloudClipKey(it.prompt) : '';
+          var uri = clips[it.prompt] || (clipKey && clips[clipKey]) || '';
+          if (uri && typeof win.Audio === 'function') {
+            try {
+              var a = new win.Audio(uri);
+              boardState.audioEl = a;
+              var p = a.play();
+              if (p && typeof p.catch === 'function') p.catch(function () {});
+              if (st) st.textContent = 'Playing recorded read-aloud for item ' + (boardState.idx + 1) + '.';
+              return true;
+            } catch (_) {}
           }
         }
-      } catch (_) {}
-      if (st) st.textContent = 'No local read-aloud voice available in this browser.';
-      return false;
+        var spokenText = (mr && typeof mr.toSpokenMath === 'function')
+          ? mr.toSpokenMath(it.prompt, 'en', sb)
+          : String(it.prompt);
+        try {
+          var synth = win.speechSynthesis;
+          var Utt = win.SpeechSynthesisUtterance;
+          if (synth && Utt && typeof synth.speak === 'function') {
+            var voices = typeof synth.getVoices === 'function' ? synth.getVoices() : [];
+            var local = (voices || []).filter(function (v) { return v && v.localService === true; });
+            var pick = local.filter(function (v) { return /^en\b/i.test(String(v.lang || '')); })[0] || local[0] || null;
+            if (pick) {
+              var u = new Utt(spokenText);
+              u.voice = pick;
+              u.lang = pick.lang || 'en-US';
+              u.rate = 0.94;
+              synth.speak(u);
+              if (st) st.textContent = 'Reading item ' + (boardState.idx + 1) + ' aloud with on-device voice.';
+              return true;
+            }
+          }
+        } catch (_) {}
+        if (st) st.textContent = 'No local read-aloud voice available in this browser.';
+        return false;
+      };
+      var ldr = (win && win.AlloPacketReadAloudMathSecondaryLoader) || (root && root.AlloPacketReadAloudMathSecondaryLoader) || null;
+      var curStore = (ldr && typeof ldr.getStore === 'function') ? ldr.getStore() : null;
+      var needSid = (ldr && typeof ldr.shardForText === 'function') ? ldr.shardForText(it.prompt) : '';
+      if (needSid && !(curStore && curStore.loadedShards && curStore.loadedShards[needSid]) && typeof ldr.ensureShard === 'function') {
+        if (st) st.textContent = 'Loading recorded read-aloud for item ' + (boardState.idx + 1) + '...';
+        ldr.ensureShard(needSid).then(doSpeak, doSpeak);
+        return true;
+      }
+      return doSpeak();
     }
 
     function clearPreview() {
@@ -724,6 +794,7 @@
       var learnerEl = $('ms-learner');
       var stationEl = $('ms-station-mode');
       var qrEl = $('ms-qr-key');
+      var perfEl = $('ms-include-perf-task');
       var audioStore = (win.AlloPacketReadAloudClips && win.AlloPacketReadAloudClips.math_secondary) || undefined;
       return {
         loader: loader,
@@ -734,6 +805,7 @@
         stationBilingual: sb,
         mathRender: mr,
         stationMode: !!(stationEl && stationEl.checked),
+        includePerformanceTask: !!(perfEl && perfEl.checked),
         qrPublicKey: qrEl ? qrEl.value.trim() : '',
         qrCrypto: qrCrypto,
         readAloudClips: audioStore,
@@ -845,8 +917,11 @@
 
       var fCode = selectedForm();
       var previewItems = typeof builder.getUnitItems === 'function' ? builder.getUnitItems(unit.id, fCode) : (unit.items || []);
+      var perfEl = $('ms-include-perf-task');
+      var perfTaskOn = !!(perfEl && perfEl.checked && typeof builder.performanceTaskForUnit === 'function');
+      var perfPreview = perfTaskOn ? builder.performanceTaskForUnit(unit.id, unit.strand) : null;
       var h3 = el('h3', null, unit.title + (fCode === 'B' ? ' (Form B)' : ''));
-      var meta = el('p', 'hint', 'Form ' + fCode + ' \u00b7 Zone ' + unit.zone + ' (' + unit.zoneKey + ') \u00b7 ' + (unit.standards || '') + ' \u00b7 ' + previewItems.length + ' interactive items + scratchpad, parallel worked example & 3-stage rescue');
+      var meta = el('p', 'hint', 'Form ' + fCode + ' \u00b7 Zone ' + unit.zone + ' (' + unit.zoneKey + ') \u00b7 ' + (unit.standards || '') + ' \u00b7 ' + (previewItems.length + (perfPreview ? 1 : 0)) + ' interactive items' + (perfPreview ? ' (incl. 3-Part Performance Task)' : '') + ' + scratchpad, parallel worked example & 3-stage rescue');
       box.appendChild(h3);
       box.appendChild(meta);
 
@@ -894,7 +969,8 @@
         btn.type = 'button';
         btn.setAttribute('data-unit-id', u.id);
         btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
-        btn.appendChild(el('span', 'ms-unit-badge', 'Zone ' + u.zone + ' \u00b7 ' + u.zoneKey.charAt(0).toUpperCase() + u.zoneKey.slice(1)));
+        var zoneLabel = 'Zone ' + u.zone + ' \u00b7 ' + u.zoneKey.charAt(0).toUpperCase() + u.zoneKey.slice(1) + (u.hsLevel ? ' \u00b7 HS 9\u201312' : '');
+        btn.appendChild(el('span', 'ms-unit-badge', zoneLabel));
         btn.appendChild(el('span', 'ms-unit-title', u.title));
         btn.appendChild(el('span', 'ms-unit-focus', u.focus));
         btn.addEventListener('click', function () {
@@ -975,6 +1051,13 @@
         announce('Switched to Form ' + selectedForm() + '.');
       });
     }
+    var perfTaskEl = $('ms-include-perf-task');
+    if (perfTaskEl) {
+      perfTaskEl.addEventListener('change', function () {
+        renderUnitPreview();
+        announce(perfTaskEl.checked ? 'Included 3-Part Performance Task.' : 'Removed 3-Part Performance Task.');
+      });
+    }
 
     // Custom Tier 1 auto-solver preview
     function renderCustomPreview() {
@@ -1036,27 +1119,31 @@
     var dlUnitBtn = $('ms-download-unit');
     if (dlUnitBtn) {
       dlUnitBtn.addEventListener('click', function () {
-        try {
-          var built = buildSelectedUnit();
-          triggerDownload(doc, win, built.html, built.name, 'text/html;charset=utf-8');
-          if (unitStatus) unitStatus.textContent = 'Downloaded ' + built.name + ' (' + Math.round(built.bytes / 1024) + ' KB).';
-          announce('Downloaded ' + built.name);
-        } catch (err) {
-          if (unitStatus) unitStatus.textContent = 'Could not build packet: ' + (err && err.message ? err.message : 'check inputs.');
-        }
+        withSecondaryAudio(state.unitId || state.strand, function () {
+          try {
+            var built = buildSelectedUnit();
+            triggerDownload(doc, win, built.html, built.name, 'text/html;charset=utf-8');
+            if (unitStatus) unitStatus.textContent = 'Downloaded ' + built.name + ' (' + Math.round(built.bytes / 1024) + ' KB).';
+            announce('Downloaded ' + built.name);
+          } catch (err) {
+            if (unitStatus) unitStatus.textContent = 'Could not build packet: ' + (err && err.message ? err.message : 'check inputs.');
+          }
+        });
       });
     }
 
     var tryUnitBtn = $('ms-try-unit');
     if (tryUnitBtn) {
       tryUnitBtn.addEventListener('click', function () {
-        try {
-          var built = buildSelectedUnit();
-          openPreview(built);
-          if (unitStatus) unitStatus.textContent = 'Opened preview for ' + built.lesson.title + '.';
-        } catch (err) {
-          if (unitStatus) unitStatus.textContent = 'Preview unavailable: ' + (err && err.message ? err.message : 'check inputs.');
-        }
+        withSecondaryAudio(state.unitId || state.strand, function () {
+          try {
+            var built = buildSelectedUnit();
+            openPreview(built);
+            if (unitStatus) unitStatus.textContent = 'Opened preview for ' + built.lesson.title + '.';
+          } catch (err) {
+            if (unitStatus) unitStatus.textContent = 'Preview unavailable: ' + (err && err.message ? err.message : 'check inputs.');
+          }
+        });
       });
     }
 
@@ -1103,6 +1190,17 @@
       }
     });
 
+    function selectedDocxOpts() {
+      var lpEl = $('ms-docx-large-print');
+      var wsEl = $('ms-docx-worked-steps');
+      var incSteps = wsEl ? !!wsEl.checked : true;
+      return {
+        density: (lpEl && lpEl.checked) ? 'large_print' : 'standard',
+        includeWorkedSteps: incSteps,
+        workedSolutions: incSteps,
+      };
+    }
+
     var unitDocxBtn = $('ms-download-unit-docx');
     if (unitDocxBtn) {
       unitDocxBtn.addEventListener('click', function () {
@@ -1111,11 +1209,12 @@
           return;
         }
         try {
+          var dOpts = selectedDocxOpts();
           var les = builder.buildLesson(Object.assign({}, sharedBuildOpts(), { unitId: state.unitId }));
-          var model = enrichSecondaryDocxModel(builder.buildVisualMathDocxModel([les], les.title, state.selectedLangs, sb), [les]);
-          var fname = slug(les.title, 44) + '-handout.docx';
+          var model = enrichSecondaryDocxModel(builder.buildVisualMathDocxModel([les], les.title, state.selectedLangs, sb, dOpts), [les]);
+          var fname = slug(les.title, 44) + (dOpts.density === 'large_print' ? '-large-print-handout.docx' : '-handout.docx');
           if (unitStatus) unitStatus.textContent = 'Building Word handout with math equations and diagrams...';
-          buildSecondaryDocxBytes(docxApi, zipApi, model, selectedMode(), win, doc).then(function (bytes) {
+          buildSecondaryDocxBytes(docxApi, zipApi, model, selectedMode(), win, doc, dOpts).then(function (bytes) {
             triggerDownload(doc, win, [bytes], fname, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
             if (unitStatus) unitStatus.textContent = 'Downloaded editable Word handout: ' + fname + '.';
           }).catch(function (err) {
@@ -1153,21 +1252,23 @@
           if (bStatus) bStatus.textContent = 'Enter between 2 and ' + MAX_BATCH + ' student code names (one per line).';
           return;
         }
-        try {
-          var zip = zipApi.create();
-          var baseOpts = sharedBuildOpts();
-          names.forEach(function (nm, idx) {
-            var built = builder.buildHtml(Object.assign({}, baseOpts, { unitId: state.unitId, learner: nm }));
-            var prefix = (idx + 1 < 10 ? '0' : '') + (idx + 1) + '-';
-            zip.add(prefix + built.name, built.html);
-          });
-          var parts = zip.finish();
-          var zName = slug(state.unitId, 32) + '-class-batch.zip';
-          triggerDownload(doc, win, parts, zName, 'application/zip');
-          if (bStatus) bStatus.textContent = 'Downloaded class batch (' + names.length + ' student files) as ' + zName + '.';
-        } catch (err) {
-          if (bStatus) bStatus.textContent = 'Class batch failed: ' + (err && err.message ? err.message : 'check inputs.');
-        }
+        withSecondaryAudio(state.unitId || state.strand, function () {
+          try {
+            var zip = zipApi.create();
+            var baseOpts = sharedBuildOpts();
+            names.forEach(function (nm, idx) {
+              var built = builder.buildHtml(Object.assign({}, baseOpts, { unitId: state.unitId, learner: nm }));
+              var prefix = (idx + 1 < 10 ? '0' : '') + (idx + 1) + '-';
+              zip.add(prefix + built.name, built.html);
+            });
+            var parts = zip.finish();
+            var zName = slug(state.unitId, 32) + '-class-batch.zip';
+            triggerDownload(doc, win, parts, zName, 'application/zip');
+            if (bStatus) bStatus.textContent = 'Downloaded class batch (' + names.length + ' student files) as ' + zName + '.';
+          } catch (err) {
+            if (bStatus) bStatus.textContent = 'Class batch failed: ' + (err && err.message ? err.message : 'check inputs.');
+          }
+        });
       });
     }
 
@@ -1223,11 +1324,12 @@
           return;
         }
         try {
+          var dOpts = selectedDocxOpts();
           var built = buildCustomPacket();
-          var model = enrichSecondaryDocxModel(builder.buildVisualMathDocxModel([built.lesson], built.lesson.title, state.selectedLangs, sb), [built.lesson]);
-          var fname = slug(built.lesson.title, 44) + '-handout.docx';
+          var model = enrichSecondaryDocxModel(builder.buildVisualMathDocxModel([built.lesson], built.lesson.title, state.selectedLangs, sb, dOpts), [built.lesson]);
+          var fname = slug(built.lesson.title, 44) + (dOpts.density === 'large_print' ? '-large-print-handout.docx' : '-handout.docx');
           if (customStatus) customStatus.textContent = 'Building custom Word handout with math equations and workspaces...';
-          buildSecondaryDocxBytes(docxApi, zipApi, model, selectedMode(), win, doc).then(function (bytes) {
+          buildSecondaryDocxBytes(docxApi, zipApi, model, selectedMode(), win, doc, dOpts).then(function (bytes) {
             triggerDownload(doc, win, [bytes], fname, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
             if (customStatus) customStatus.textContent = 'Downloaded custom Word handout: ' + fname + '.';
           }).catch(function (err) {
@@ -1259,28 +1361,30 @@
     if (bundleBtn) {
       bundleBtn.addEventListener('click', function () {
         var bStatus = $('ms-bundle-status');
-        try {
-          var ratSel = $('ms-bundle-rat');
-          var algSel = $('ms-bundle-alg');
-          var geoSel = $('ms-bundle-geo');
-          var formSel = $('ms-bundle-form');
-          var customText = customTa ? customTa.value.trim() : '';
-          var customTitle = $('ms-custom-title') ? $('ms-custom-title').value.trim() : '';
-          var out = builder.buildTier1BundleZip(Object.assign({}, sharedBuildOpts(), {
-            rationalUnitId: ratSel ? ratSel.value : 'ms_rat_u6',
-            algebraUnitId: algSel ? algSel.value : 'ms_alg_u5',
-            geometryUnitId: geoSel ? geoSel.value : 'ms_geo_u2',
-            bundleForms: formSel ? formSel.value : selectedForm(),
-            customText: customText,
-            customTitle: customTitle || 'Tier 1 Custom Problem Set',
-            docx: docxApi,
-          }), zipApi);
-          triggerDownload(doc, win, out.parts, out.zipName, 'application/zip');
-          if (bStatus) bStatus.textContent = 'Downloaded ' + out.zipName + ' with ' + out.files.length + ' files + 00-README.txt (' + Math.round(out.bytes / 1024) + ' KB).';
-          announce('Downloaded 3-Strand Tier 1 Math Bundle.');
-        } catch (err) {
-          if (bStatus) bStatus.textContent = 'Bundle failed: ' + (err && err.message ? err.message : 'check inputs.');
-        }
+        withSecondaryAudio('all', function () {
+          try {
+            var ratSel = $('ms-bundle-rat');
+            var algSel = $('ms-bundle-alg');
+            var geoSel = $('ms-bundle-geo');
+            var formSel = $('ms-bundle-form');
+            var customText = customTa ? customTa.value.trim() : '';
+            var customTitle = $('ms-custom-title') ? $('ms-custom-title').value.trim() : '';
+            var out = builder.buildTier1BundleZip(Object.assign({}, sharedBuildOpts(), {
+              rationalUnitId: ratSel ? ratSel.value : 'ms_rat_u6',
+              algebraUnitId: algSel ? algSel.value : 'ms_alg_u5',
+              geometryUnitId: geoSel ? geoSel.value : 'ms_geo_u2',
+              bundleForms: formSel ? formSel.value : selectedForm(),
+              customText: customText,
+              customTitle: customTitle || 'Tier 1 Custom Problem Set',
+              docx: docxApi,
+            }), zipApi);
+            triggerDownload(doc, win, out.parts, out.zipName, 'application/zip');
+            if (bStatus) bStatus.textContent = 'Downloaded ' + out.zipName + ' with ' + out.files.length + ' files + 00-README.txt (' + Math.round(out.bytes / 1024) + ' KB).';
+            announce('Downloaded 3-Strand Tier 1 Math Bundle.');
+          } catch (err) {
+            if (bStatus) bStatus.textContent = 'Bundle failed: ' + (err && err.message ? err.message : 'check inputs.');
+          }
+        });
       });
     }
 
@@ -1319,13 +1423,14 @@
           if (!builder || typeof builder.buildStudyGuideDocxModel !== 'function') {
             throw new Error('Study guide model builder is not loaded.');
           }
+          var dOpts = selectedDocxOpts();
           var model = builder.buildStudyGuideDocxModel({
             homeLanguages: state.selectedLangs.slice(),
             stationBilingual: sb,
           });
-          var fname = 'student-math-study-guide.docx';
+          var fname = dOpts.density === 'large_print' ? 'student-math-study-guide-large-print.docx' : 'student-math-study-guide.docx';
           if (studyStatus) studyStatus.textContent = 'Building editable Word study guide with formulas and worked models...';
-          buildSecondaryDocxBytes(docxApi, zipApi, model, 'practice', win, doc).then(function (bytes) {
+          buildSecondaryDocxBytes(docxApi, zipApi, model, 'practice', win, doc, dOpts).then(function (bytes) {
             triggerDownload(doc, win, [bytes], fname, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
             if (studyStatus) studyStatus.textContent = 'Downloaded editable Word study guide: ' + fname + '.';
             announce('Downloaded editable Word study guide.');
@@ -1340,13 +1445,25 @@
 
     function normalizeStrandAlias(raw) {
       var k = String(raw || '').trim().toLowerCase();
-      if (k === 'rational' || k === 'rational_ops' || k === 'math_rational_ops' || k === 'math_sec_rational') return 'rational';
-      if (k === 'algebra' || k === 'proportions_algebra' || k === 'math_proportions_algebra' || k === 'math_sec_algebra') return 'algebra';
-      if (k === 'geometry' || k === 'geometry_data' || k === 'math_geometry_data' || k === 'math_sec_geometry') return 'geometry';
+      if (k === 'rational' || k === 'rational_ops' || k === 'math_rational_ops' || k === 'math_sec_rational' || k === 'integers' || k === 'fractions') return 'rational';
+      if (k === 'algebra' || k === 'proportions_algebra' || k === 'math_proportions_algebra' || k === 'math_sec_algebra'
+        || k === 'ratios' || k === 'ratio' || k === 'coord' || k === 'coordinate' || k === 'slope' || k === 'linear' || k === 'equations') return 'algebra';
+      if (k === 'geometry' || k === 'geometry_data' || k === 'math_geometry_data' || k === 'math_sec_geometry'
+        || k === 'geom' || k === 'stats' || k === 'statistics' || k === 'data') return 'geometry';
       return '';
     }
 
-    // Apply deep-link hash params (#strand=..., #unit=..., #zone=..., #track=..., #learners=..., #from=results)
+    var SEC_FROM_MAP = {
+      console: { label: 'District Console', href: 'packets-district-console.html' },
+      'district-console': { label: 'District Console', href: 'packets-district-console.html' },
+      'week-planner': { label: 'Weekly Rotation Planner', href: 'packets-week-planner.html' },
+      week: { label: 'Weekly Rotation Planner', href: 'packets-week-planner.html' },
+      'lesson-block': { label: 'Small-Group Lesson Block', href: 'packets-lesson-block.html' },
+      block: { label: 'Small-Group Lesson Block', href: 'packets-lesson-block.html' },
+      results: { label: 'Add up results', href: 'packets-results.html' }
+    };
+
+    // Apply deep-link hash params (#strand=..., #unit=..., #zone=..., #track=..., #learners=..., #problems=..., #from=...)
     function applyHashRoute() {
       var params = parseHashParams(win.location && win.location.hash);
       var mappedStrand = normalizeStrandAlias(params.strand);
@@ -1368,21 +1485,58 @@
           renderUnitPreview();
         }
       }
+      var shouldScrubHash = false;
+      if (params.problems && $('ms-custom-text')) {
+        shouldScrubHash = true;
+        var rawProbs = String(params.problems || '').replace(/\r\n?/g, '\n').trim();
+        var probLines;
+        if (rawProbs.indexOf('\n') >= 0) {
+          probLines = rawProbs.split('\n');
+        } else if (rawProbs.indexOf(';') >= 0) {
+          var semiParts = rawProbs.split(';').map(function (s) { return s.trim(); }).filter(Boolean);
+          var isSystem = semiParts.length === 2 && semiParts[0].indexOf('=') >= 0 && semiParts[1].indexOf('=') >= 0;
+          probLines = isSystem ? [rawProbs] : semiParts;
+        } else {
+          probLines = [rawProbs];
+        }
+        var cleanProbs = probLines.map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 20);
+        if (cleanProbs.length) {
+          $('ms-custom-text').value = cleanProbs.join('\n');
+          if ($('ms-custom-strand')) $('ms-custom-strand').value = state.strand;
+          renderCustomPreview();
+        }
+      }
+      var learnerList = [];
       if (params.learners) {
-        var list = params.learners.split(',').map(function (s) { return s.trim().slice(0, 40); }).filter(Boolean);
-        var banner = $('from-results-banner');
-        if (list.length === 1 && $('ms-learner')) {
-          $('ms-learner').value = list[0];
-        } else if (list.length >= 2 && $('ms-batch-names')) {
-          $('ms-batch-names').value = list.join('\n');
+        shouldScrubHash = true;
+        learnerList = params.learners.split(',').map(function (s) { return s.trim().slice(0, 40); }).filter(Boolean);
+        if (learnerList.length === 1 && $('ms-learner')) {
+          $('ms-learner').value = learnerList[0];
+        } else if (learnerList.length >= 2 && $('ms-batch-names')) {
+          $('ms-batch-names').value = learnerList.join('\n');
           if ($('ms-bilingual-fold')) $('ms-bilingual-fold').open = true;
         }
-        if (banner && list.length) {
-          banner.textContent = '';
-          banner.appendChild(el('strong', null, 'Pre-filled from Add up results (' + list.length + ' student' + (list.length === 1 ? '' : 's') + ')'));
-          banner.appendChild(el('p', 'hint', 'Code names were loaded locally into this form and removed from the browser address bar.'));
-          banner.hidden = false;
+      }
+      var fromKey = params.from ? String(params.from).trim().toLowerCase() : '';
+      var fromCtx = fromKey && Object.prototype.hasOwnProperty.call(SEC_FROM_MAP, fromKey) ? SEC_FROM_MAP[fromKey] : null;
+      if (fromKey) shouldScrubHash = true;
+      var banner = $('from-results-banner');
+      if (banner && (learnerList.length || fromCtx)) {
+        banner.textContent = '';
+        var headingTxt = fromCtx
+          ? ('Launched from ' + fromCtx.label + (learnerList.length ? (' for ' + learnerList.join(', ')) : ''))
+          : ('Pre-filled from Add up results (' + learnerList.length + ' student' + (learnerList.length === 1 ? '' : 's') + ')');
+        banner.appendChild(el('strong', null, headingTxt));
+        banner.appendChild(el('p', 'hint', 'Carried inputs were loaded locally into this form and removed from the browser address bar.'));
+        if (fromCtx) {
+          var retLink = el('a', 'btn btn-small', 'Return to ' + fromCtx.label);
+          retLink.setAttribute('href', fromCtx.href);
+          retLink.setAttribute('data-return-context-link', fromKey);
+          banner.appendChild(retLink);
         }
+        banner.hidden = false;
+      }
+      if (shouldScrubHash) {
         try {
           if (win.history && typeof win.history.replaceState === 'function') {
             win.history.replaceState(null, '', win.location.pathname + (win.location.search || '') + '#strand=' + state.strand);
@@ -1403,6 +1557,7 @@
       setActiveZone: setActiveZone,
       buildSelectedUnit: buildSelectedUnit,
       buildCustomPacket: buildCustomPacket,
+      selectedDocxOpts: selectedDocxOpts,
       renderCustomPreview: renderCustomPreview,
       openBoard: openBoard,
       closeBoard: closeBoard,

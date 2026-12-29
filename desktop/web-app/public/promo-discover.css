@@ -1,5 +1,5 @@
 * { box-sizing:border-box }
-:root { color-scheme:light; --navy:#142344; --ink:#2d4161; --indigo:#3730a3; --teal:#08645d; --rule:#ccd8e6 }
+:root { color-scheme:light dark; --navy:#142344; --ink:#2d4161; --indigo:#3730a3; --teal:#08645d; --rule:#ccd8e6 }
 body { margin:0; background:#f4f8fc; color:var(--ink); font:1.025rem/1.58 system-ui,sans-serif; overflow-wrap:anywhere }
 nav,main,footer { width:min(1120px,92%); margin:auto }
 nav,footer,.actions { display:flex; gap:6px 24px; flex-wrap:wrap; align-items:center }
@@ -69,6 +69,19 @@ input[type=checkbox] { width:18px; height:18px; flex:none; accent-color:var(--te
     .action,.frame { transition:transform .15s ease-out }
     .action:hover,.frame:hover { transform:translateY(-2px) }
 }
+@media (prefers-color-scheme: dark) {
+    :root { --navy:#f1f5f9; --ink:#e2e8f0; --indigo:#93c5fd; --teal:#5eead4; --rule:#334155 }
+    body { background:#0f172a; color:var(--ink) }
+    .card,.pane,.story { background:#1e293b; border-color:var(--rule); box-shadow:none }
+    .frame { background:#0f172a; border-color:#334155 }
+    .note { background:#0f2e2b; color:#ccfbf1; border:1px solid #115e59 }
+    .skip { background:#1e293b; color:#f8fafc; border:2px solid #93c5fd }
+    button,.action { background:#2563eb; border-color:#3b82f6; color:#ffffff }
+    button:hover,.action:hover { background:#1d4ed8; border-color:#60a5fa; color:#ffffff }
+    .secondary { background:#0f172a; color:#93c5fd; border-color:#60a5fa }
+    select { background:#0f172a; color:#f1f5f9; border-color:#475569 }
+    :focus-visible { outline-color:#38bdf8 }
+}
 @media(forced-colors:active) {
     header, .card, .pane, .story, .note, .frame { background:Canvas !important; color:CanvasText !important; border:1px solid CanvasText !important; box-shadow:none !important }
     button, .action { background:ButtonFace !important; color:ButtonText !important; border:2px solid ButtonText !important }
@@ -78,8 +91,10 @@ input[type=checkbox] { width:18px; height:18px; flex:none; accent-color:var(--te
     *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 @media print {
+    :root { color-scheme:light; --navy:#142344; --ink:#142344; --indigo:#142344; --teal:#164c48; --rule:#94a3b8 }
     nav,footer,.skip,.actions,button,.no-print,body:has(#result:not([hidden])) #questions { display:none!important }
     header,.pane,.note,body { background:none; color:#142344; padding:0; margin:12px 0; border:0; font-size:11pt }
+    .card,.story,.frame { background:#ffffff; color:#142344; border-color:#94a3b8 }
     header strong { color:#164c48 }
     h1 { font-size:20pt } h2 { font-size:16pt }
     .grid { grid-template-columns:1fr 1fr }

@@ -99,7 +99,7 @@
     "after": {
       "isCompliant": true,
       "compliant": true,
-      "passedChecks": 13230,
+      "passedChecks": 18977,
       "failedChecks": 0,
       "passedRules": 1727,
       "failedRules": 0,
@@ -108,7 +108,7 @@
   },
   "axeCoreWcag22Aa": {
     "violations": 0,
-    "passes": 34,
+    "passes": 26,
     "incomplete": 0,
     "details": []
   },
@@ -119,5 +119,10 @@
     "stage2FailCount": 0,
     "stage2WarnCount": 0,
     "stage2Findings": []
-  }
+  },
+  "generatedAt": "2026-12-27T02:36:07.679Z",
+  "humanReviewed": false,
+  "unsignedReviewDraft": true,
+  "interactivePdfAcroFormFields": 14,
+  "interactivePdfAcroFormWidgets": 22
 }

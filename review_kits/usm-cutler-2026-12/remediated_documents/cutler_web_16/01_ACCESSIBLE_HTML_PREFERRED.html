@@ -1,6 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
+<html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MDS-ALS Header Record Specifications</title>
@@ -34,10 +33,14 @@
     table { page-break-inside: auto; }
     tr { page-break-inside: avoid; }
   }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+
+  @media (forced-colors: active) { a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px; } table, th, td, aside, nav { border-color: CanvasText; } }
 </style>
-</head>
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; connect-src 'none'; form-action 'none'; object-src 'none';"></head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 <header class="paper-header">
   <p class="kicker">University of Southern Maine · Catherine Cutler Institute / Edmund S. Muskie School of Public Service · AlloFlow Accessible Rebuild (Unsigned Draft)</p>
   <h1>MDS-ALS Header Record Specifications</h1>
@@ -58,7 +61,7 @@
   </section>
   <section id="sec-fields" aria-labelledby="h-fields">
     <h2 id="h-fields">Header Record Field Specifications</h2>
-    <div class="table-wrap" role="region" tabindex="0" aria-label="Table 1. MDS-ALS Header Record fixed-width field layout (28 fields, bytes 1 through 1,503).">
+    <div class="table-wrap">
       <table id="tab-header-specs">
         <caption><strong>Table 1.</strong> MDS-ALS Header Record fixed-width field layout (28 fields, bytes 1 through 1,503).</caption>
         <thead>
@@ -108,5 +111,5 @@
     </div>
   </section>
 </main>
-</body>
-</html>
+
+</body></html>

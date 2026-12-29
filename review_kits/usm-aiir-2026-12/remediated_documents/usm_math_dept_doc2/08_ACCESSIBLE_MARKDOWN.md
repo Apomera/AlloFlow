@@ -1,4 +1,21 @@
-# Sage Math Cloud: Mathematics in the Cloud (ICTCM Workshop Guide)
+University of Southern Maine · ICTCM Collegiate Mathematics Workshop · AlloFlow Accessible Rebuild (Unsigned Draft)
+
+# Sage Math Cloud: Mathematics in the Cloud
+
+James Quinlan, Ph.D. · University of Southern Maine (james.quinlan@maine.edu)
+
+## Contents
+
+1. Abstract
+2. 1. Introduction
+3. 2. Getting Started
+4. 3. Algebra
+5. 4. Mathematical Functions
+6. 5. Plotting
+7. 6. Calculus
+8. 7. Ordinary Differential Equations
+9. 8. Python Programming
+10. 9. Conclusion & References
 
 ## Abstract
 
@@ -12,11 +29,11 @@ This article reflects content covered in a workshop presented at the 2016 Intern
 
 ## 2. Getting Started
 
-Start by creating a new SAGE worksheet (`.sagews`). Commands are entered into cells and cells are executed using `SHIFT + ENTER`. Help with a command can be found within SMC by entering the command followed by a question mark (i.e., `command_name?`). Comments are inserted using hashtag (i.e., `#`). For complete documentation see [4].
+Start by creating a new SAGE worksheet (.sagews). Commands are entered into cells and cells are executed using SHIFT + ENTER. Help with a command can be found within SMC by entering the command followed by a question mark (i.e., command_name?). Comments are inserted using hashtag (i.e., #). For complete documentation see [4].
 
 ### 2.1 Assignment, Arithmetic, & Comparisons
 
-SAGE uses `=` for assignment (e.g., `x=2`), and `==`, `<=`, `>=`, `<`, and `>` for the comparisons equal, less than or equal, greater than or equal, less than, and greater than, respectively. In SAGE you can add, subtract, multiply, divide, and raise a number (or variable) to a power:
+SAGE uses = for assignment (e.g., x=2), and ==, <=, >=, <, and > for the comparisons equal, less than or equal, greater than or equal, less than, and greater than, respectively. In SAGE you can add, subtract, multiply, divide, and raise a number (or variable) to a power:
 
 ```
 5+2;  # Add
@@ -30,16 +47,18 @@ SAGE uses `=` for assignment (e.g., `x=2`), and `==`, `<=`, `>=`, `<`, and `>` f
 
 SAGE follows the standard arithmetical binary operator precedence (see Table 1), where the operations are listed in decreasing order of precedence.
 
+**Table 1. Arithmetical binary operator precedence, listed from highest to lowest precedence.**
+
 | Order | Operation | Description |
 | --- | --- | --- |
-| 1 | `^, **` | exponentiation |
-| 2 | `*, /, %` | multiplication, division, remainder |
-| 3 | `+, -` | addition, subtraction |
-| 4 | `<, <=, >, >=, ==, !=` | relational operators |
-| 5 | `in, not in` | membership |
-| 6 | `not` | logical |
-| 7 | `and` | logical |
-| 8 | `or` | logical |
+| 1 | ^, ** | exponentiation |
+| 2 | *, /, % | multiplication, division, remainder |
+| 3 | +, - | addition, subtraction |
+| 4 | <, <=, >, >=, ==, != | relational operators |
+| 5 | in, not in | membership |
+| 6 | not | logical |
+| 7 | and | logical |
+| 8 | or | logical |
 
 ### 2.3 Mathematical Constants
 
@@ -75,13 +94,13 @@ factorial(5);        # 5! = 5*4*3*2*1. Use also 5.factorial();
 
 ### 2.5 Logarithms
 
-SMC can calculate logarithms to any base. By default, b equals e. Results are given in exact form unless a numeric approximation is requested. The syntax for the log base b of x is:
+SMC can calculate logarithms to any base. By default, $b = e$. Results are given in exact form unless a numeric approximation is requested. The syntax for $\log_b(x)$ is:
 
 ```
 log(x,b)  # log base b of x
 ```
 
-In particular, to express l n 7, the log base 10 of 100, and the log base 12 of 192 in SAGE:
+In particular, to express $\ln 7$, $\log_{10} 100$, and $\log_{12} 192$ in SAGE:
 
 ```
 log(7)        # log base e of 7
@@ -91,7 +110,7 @@ log(192, 12)  # log base 12 of 192
 
 ### 2.6 Roots and Radicals
 
-The square root can be evaluated using the `sqrt()` command. Cube roots, fourth roots, etc. are evaluated using fractional exponents (\sqrt{2 ParseError: Expected '}', got 'EOF' at end of input: \sqrt{2}, 2^{1/3 ParseError: Expected '}', got 'EOF' at end of input: 2^{1/3}, and 2^{1/4 ParseError: Expected '}', got 'EOF' at end of input: 2^{1/4}):
+The square root can be evaluated using the sqrt() command. Cube roots, fourth roots, etc. are evaluated using fractional exponents ($\sqrt{2}$, $2^{1/3}$, and $2^{1/4}$):
 
 ```
 sqrt(2)   # Square root of 2
@@ -101,7 +120,7 @@ sqrt(2)   # Square root of 2
 
 ### 2.7 Numerical Evaluation
 
-To display the numeric value of an expression (such as a constant), use `<expression>.n()`. The number of digits or precision can be specified as an option when evaluating. The default is 52 bits of precision, which is about 15 digits.
+To display the numeric value of an expression (such as a constant), use <expression>.n(). The number of digits or precision can be specified as an option when evaluating. The default is 52 bits of precision, which is about 15 digits.
 
 ```
 pi.n()            # returns numerical approximation of pi
@@ -115,16 +134,16 @@ SMC uses Maxima as its Computer Algebra System (CAS).
 
 ### 3.1 Solving Equations
 
-With SMC you can symbolically and numerically solve equations. The `solve` function solves equations in SAGE. To use the `solve` function, first define all necessary variables, then specify the equation (or system of equations) to solve as the first argument of the `solve` function, together with the variables for which to solve.
+With SMC you can symbolically and numerically solve equations. The solve function solves equations in SAGE. To use the solve function, first define all necessary variables, then specify the equation (or system of equations) to solve as the first argument of the solve function, together with the variables for which to solve.
 
 ```
 x = var('x');
 solve(x^2 - 5*x + 6==0, x)
 ```
 
-If no right-hand side is specified, it defaults to zero. In particular, using `solve(x^2 - 5*x + 6, x)` will produce the same results.
+If no right-hand side is specified, it defaults to zero. In particular, using solve(x^2 - 5*x + 6, x) will produce the same results.
 
-It is possible to solve equations for one variable in terms of other variables. For example, solve a x squared plus b x plus c equals 0 as follows:
+It is possible to solve equations for one variable in terms of other variables. For example, solve $ax^2 + bx + c = 0$ as follows:
 
 ```
 a, b, c, x = var('a b c x');
@@ -143,7 +162,7 @@ sols=solve([eq1,eq2,eq3,p==1],p,q,x,y)
 
 ### 3.2 Factor, Expand, and Simplify
 
-To factor, expand, or simplify an expression, use `factor(<expression>)`, `expand(<expression>)`, or `simplify(<expr>)`, respectively. Trigonometric functions are simplified using `trig_simplify()`.
+To factor, expand, or simplify an expression, use factor(<expression>), expand(<expression>), or simplify(<expr>), respectively. Trigonometric functions are simplified using trig_simplify().
 
 ```
 factor(x^2-1);
@@ -153,7 +172,7 @@ simplify(x^2+6*x^2);
 
 ## 4. Mathematical Functions
 
-Mathematical functions can be defined using familiar notation: `f(x) = <expression>`. For example, f of x equals x squared, g of x equals sine x, and h of x equals the square root of x plus 3 x minus e to the x-th power are defined in SAGE as:
+Mathematical functions can be defined using familiar notation: f(x) = <expression>. For example, $f(x) = x^2$, $g(x) = \sin(x)$, and $h(x) = \sqrt{x} + 3x - e^x$ are defined in SAGE as:
 
 ```
 f(x) = x^2
@@ -161,7 +180,7 @@ g(x) = sin(x)
 h(x) = sqrt(x) + 3*x - e^x
 ```
 
-A function can be easily evaluated using standard notation. To evaluate f of 5 when f of x equals x squared, enter:
+A function can be easily evaluated using standard notation. To evaluate $f(5)$ when $f(x) = x^2$, enter:
 
 ```
 f(x)=x^2;
@@ -170,7 +189,7 @@ f(5);
 
 ### 4.1 Special Functions
 
-There are many special functions. Here we list a few including: `heaviside(x)`, `dirac_delta(x)`, `unit_step(x)`, `sgn(x)`, and `kronecker_delta(m,n)`.
+There are many special functions. Here we list a few including: heaviside(x), dirac_delta(x), unit_step(x), sgn(x), and kronecker_delta(m,n).
 
 ### 4.2 Multivariable Functions
 
@@ -189,22 +208,24 @@ Sage can handle several types of two-dimensional and three-dimensional plots inc
 
 ### 5.1 2-d Plots
 
-Basic two-dimensional plots are produced using the command `plot(<expression>, <options separated by commas>);`. Use plotting options (see Table 2) to change the color, opacity, domain, y-axis range, linestyle, etc., separated by commas. The default domain is x is a member of open bracket negative 1 comma 1 close bracket.
+Basic two-dimensional plots are produced using the command plot(<expression>, <options separated by commas>);. Use plotting options (see Table 2) to change the color, opacity, domain, y-axis range, linestyle, etc., separated by commas. The default domain is $x \in [-1, 1]$.
+
+**Table 2. SAGE Plotting Options.**
 
 | Option | Description |
 | --- | --- |
-| `figsize` | Size of bounding box (default = 8) |
-| `aspect_ratio` | Height to width (default = 1) |
-| `ymin` & `ymax` | Bottom and top of bounding box |
-| `thickness` | Line thickness (default = 1) |
-| `linestyle` | `-` solid (default), `:` dotted, `.-` dot-dash |
-| `color` | Default = blue |
-| `alpha` | Opacity (default = 1) |
-| `exclude[]` | Excludes certain x-values listed, e.g., `exclude=[0]` |
+| figsize | Size of bounding box (default = 8) |
+| aspect_ratio | Height to width (default = 1) |
+| ymin & ymax | Bottom and top of bounding box |
+| thickness | Line thickness (default = 1) |
+| linestyle | - solid (default), : dotted, .- dot-dash |
+| color | Default = blue |
+| alpha | Opacity (default = 1) |
+| exclude[] | Excludes certain x-values listed, e.g., exclude=[0] |
 
 ### 5.2 Polar Plots
 
-Syntax: `polar_plot(<polar expression>, <angle domain>, <other options>);`. Examples: polar plots of r equals 2 minus 2 sine theta, r equals sine 3 theta, and r equals 2 plus 2 cosine x:
+Syntax: polar_plot(<polar expression>, <angle domain>, <other options>);. Examples: polar plots of $r = 2 - 2\sin(\theta)$, $r = \sin(3\theta)$, and $r = 2 + 2\cos(x)$:
 
 ```
 theta=var('theta')
@@ -214,11 +235,16 @@ polar_plot(sin(3*theta), (theta, 0, pi));
 polar_plot(2 + 2*cos(x), (x, 0, 2*pi), color='red', thickness=4);
 ```
 
-***Figures 1–3.** Polar plots of r equals 2 minus 2 sine theta, r equals sine 3 theta, and r equals 2 plus 2 cosine x.*
+Polar Plot Summaries (Figures 1–3):
 
+- Figure 1: Cardioid $r = 2 - 2\sin(\theta)$ plotted for $\theta \in [0, 2\pi]$, symmetric about the vertical axis with cusp at the origin and maximum radius 4 along the negative y-axis.
+- Figure 2: Three-petal rose curve $r = \sin(3\theta)$ plotted for $\theta \in [0, \pi]$ with unit-length petals symmetrically spaced at 120-degree intervals.
+- Figure 3: Red thickened cardioid $r = 2 + 2\cos(x)$ plotted for $x \in [0, 2\pi]$, symmetric about the horizontal axis extending to 4 along the positive x-axis.
+
+Figures 1–3. Polar plots of $r = 2 - 2\sin(\theta)$, $r = \sin(3\theta)$, and $r = 2 + 2\cos(x)$.
 ### 5.3 Parametric Plots
 
-Two-dimensional parametric plots use the syntax `parametric_plot((x(t), y(t)), (t, min, max))`:
+Two-dimensional parametric plots use the syntax parametric_plot((x(t), y(t)), (t, min, max)):
 
 ```
 t = var('t')
@@ -249,7 +275,7 @@ contour_plot(x^2+y^2, (x, -4, 4), (y, -4, 4), plot_points=120)  # Example
 
 ### 5.7 Multiple Plots
 
-Multiple plots can be placed on a single axis using a list (array). However, it is better to maintain independence among the plots and combine them using the `+` operator:
+Multiple plots can be placed on a single axis using a list (array). However, it is better to maintain independence among the plots and combine them using the + operator:
 
 ```
 plot([sin(x), cos(x)])  # plots sin(x) and cos(x) on same axis
@@ -259,8 +285,8 @@ p2=plot(cos(x), -10, 10, color='red');
 p1+p2;
 ```
 
-***Figure 4.** Multiple plots on one axis.*
-
+Plot Summary (Figure 4): Two periodic trigonometric curves on a shared coordinate plane for $x \in [-10, 10]$ and $y \in [-1, 1]$: $\sin(x)$ in blue and $\cos(x)$ in red, shifted by a quarter period.
+Figure 4. Multiple plots on one axis.
 This method also works for plotting piecewise functions. For example:
 
 ```
@@ -274,7 +300,7 @@ pt2 = point((3, 2), rgbcolor='black', pointsize=30)
 
 ### 5.8 3-d Plots
 
-Let f of open paren x comma y close paren be an expression in x and y. To plot z equals f of open paren x comma y close paren, use the SAGE command `plot3d(f(x,y), (x,a,b), (y,c,d));`. Examples of 3-d plots for x squared minus y squared, y the sine of open paren x minus y close paren cosine x, and y cubed minus x are given below:
+Let $f(x,y)$ be an expression in $x$ and $y$. To plot $z = f(x,y)$, use the SAGE command plot3d(f(x,y), (x,a,b), (y,c,d));. Examples of 3-d plots for $x^2 - y^2$, $y\sin(x - y)\cos(x)$, and $y^3 - x$ are given below:
 
 ```
 y=var('y');
@@ -289,7 +315,7 @@ SAGE can perform various computations related to basic calculus: limits, derivat
 
 ### 6.1 Limits
 
-The command for limit in SAGE is `limit`. The command to calculate lim over x right arrow a of f of x is `limit(f(x), x=a)`. Example: lim over x right arrow 0 of sine x and \lim_{x \to \infty} \frac{1}{x ParseError: Unexpected end of input in a macro argument, expected '}' at end of input: …fty} \frac{1}{x} are calculated in SAGE with the following commands:
+The command for limit in SAGE is limit. The command to calculate $\lim_{x \to a} f(x)$ is limit(f(x), x=a). Example: $\lim_{x \to 0} \sin(x)$ and $\lim_{x \to \infty} \frac{1}{x}$ are calculated in SAGE with the following commands:
 
 ```
 limit(sin(x), x=0)
@@ -298,7 +324,7 @@ limit(1/x, x=oo)
 
 #### 6.1.1 One-sided Limits
 
-One-sided limits use the optional parameter `dir`. Left-limits are specified by either `'-'`, `'minus'`, or `'left'`, and right-limits using `'+'`, `'plus'`, or `'right'`. Example: the one-sided limits \lim_{x \to 0^+} e^{-1/x ParseError: Expected '}', got 'EOF' at end of input: …to 0^+} e^{-1/x} and \lim_{x \to 0^-} e^{-1/x ParseError: Expected '}', got 'EOF' at end of input: …to 0^-} e^{-1/x} are calculated in SAGE with the following commands:
+One-sided limits use the optional parameter dir. Left-limits are specified by either '-', 'minus', or 'left', and right-limits using '+', 'plus', or 'right'. Example: the one-sided limits $\lim_{x \to 0^+} e^{-1/x}$ and $\lim_{x \to 0^-} e^{-1/x}$ are calculated in SAGE with the following commands:
 
 ```
 limit(e^(-1/x), x=0, dir='+')
@@ -307,7 +333,7 @@ limit(e^(-1/x), x=0, dir='-')
 
 ### 6.2 Derivatives
 
-Derivatives are found using either the `derivative` or `diff` command. Additionally, either dot notation or function notation can be used. In particular, the following are equivalent commands for the first derivative of f of x:
+Derivatives are found using either the derivative or diff command. Additionally, either dot notation or function notation can be used. In particular, the following are equivalent commands for the first derivative of $f(x)$:
 
 ```
 f(x).derivative();
@@ -318,7 +344,7 @@ diff(f(x));
 
 #### 6.2.1 Higher Order Derivatives
 
-For higher order derivatives, include the order inside the parameter parentheses. Given f of x, the following are equivalent ways to calculate f triple prime of x:
+For higher order derivatives, include the order inside the parameter parentheses. Given $f(x)$, the following are equivalent ways to calculate $f'''(x)$:
 
 ```
 diff(f(x),3);        # equivalently: f(x).diff(3)
@@ -334,7 +360,7 @@ derivative(f(x),x,3);
 
 #### 6.2.2 Implicit Differentiation
 
-For implicit differentiation, y first has to be declared as a function of x:
+For implicit differentiation, $y$ first has to be declared as a function of $x$:
 
 ```
 y=function('y')(x)
@@ -344,20 +370,20 @@ solve(temp,diff(y))
 
 ### 6.3 Integration
 
-The indefinite integral the integral of f of x d x can be found in multiple ways:
+The indefinite integral $\int f(x)\,dx$ can be found in multiple ways:
 
 ```
 # integrate f with respect to x
 integrate(f(x),x)  # equivalently: f(x).integral(x)
 ```
 
-The definite integral the integral from a to b of f of x d x is calculated by including the limits of integration in the `integral` command:
+The definite integral $\int_a^b f(x)\,dx$ is calculated by including the limits of integration in the integral command:
 
 ```
 integral(f(x), x, a, b)
 ```
 
-Numerical integration of the integral from a to b of f of x d x is calculated with the command `numerical_integral` and returns a tuple with the approximation and error:
+Numerical integration of $\int_a^b f(x)\,dx$ is calculated with the command numerical_integral and returns a tuple with the approximation and error:
 
 ```
 numerical_integral(f(x),a,b)
@@ -365,7 +391,7 @@ numerical_integral(f(x),a,b)
 
 ### 6.4 Sums and Series
 
-To calculate the sum of an expression f of k, use `sum(<expression>, var, start, end)`. For example, in SAGE \sum_{k=1}^{\infty} \frac{1}{k^4 ParseError: Unexpected end of input in a macro argument, expected '}' at end of input: …y} \frac{1}{k^4} is:
+To calculate the sum of an expression $f(k)$, use sum(<expression>, var, start, end). For example, in SAGE $\sum_{k=1}^{\infty} \frac{1}{k^4}$ is:
 
 ```
 k=var('k')
@@ -381,7 +407,7 @@ sum(binomial(n,k) * x^k * y^(n-k), k, 0, n)
 
 #### 6.4.1 Taylor Series
 
-Taylor series approximation of f of x of order n around the point x equals a is given by `f.taylor(x,a,n)`. For example, when f of x equals e to the x-th power, the fifth order approximation around x sub 0 equals 1 is given by:
+Taylor series approximation of $f(x)$ of order $n$ around the point $x = a$ is given by f.taylor(x,a,n). For example, when $f(x) = e^x$, the fifth order approximation around $x_0 = 1$ is given by:
 
 ```
 f=e^x;
@@ -390,7 +416,7 @@ g=f.taylor(x,1,5)
 
 ### 6.5 Multi-variable Calculus
 
-Typical multi-variate operations are included in SAGE for a function of two variables f of open paren x comma y close paren:
+Typical multi-variate operations are included in SAGE for a function of two variables $f(x,y)$:
 
 ```
 f(x,y)=<function of two variables x and y>
@@ -402,7 +428,7 @@ jacobian(f(x,y), (x,y))
 
 ## 7. Ordinary Differential Equations
 
-Use `desolve` to find the general solution to a first or second order differential equation typically found in a first semester differential equations course using Maxima. In SAGE, the general solution to the differential equation y double prime of x minus y equals x is found with the following command:
+Use desolve to find the general solution to a first or second order differential equation typically found in a first semester differential equations course using Maxima. In SAGE, the general solution to the differential equation $y''(x) - y = x$ is found with the following command:
 
 ```
 x = var('x')
@@ -413,7 +439,7 @@ desolve(de, y)
 
 ## 8. Python Programming
 
-SAGE can be embedded in Python code. Assignments in Python are made using `=`. Indentation level of statements is significant (i.e., conditional statements and loops). One of the most useful functions in Python is the `range` command. Comments in Python start with `#`.
+SAGE can be embedded in Python code. Assignments in Python are made using =. Indentation level of statements is significant (i.e., conditional statements and loops). One of the most useful functions in Python is the range command. Comments in Python start with #.
 
 ### 8.1 Lists, Sets, Dictionaries & Comprehensions
 
@@ -434,7 +460,7 @@ myList=[i^2 for i in range(10)];
 
 ### 8.2 IF-THEN-ELSE
 
-The basic structure of conditional statements (`if-elif-else`) is given below (note the indentation):
+The basic structure of conditional statements (if-elif-else) is given below (note the indentation):
 
 ```
 if <condition>:
@@ -447,7 +473,7 @@ else:
 
 ### 8.3 For Loop
 
-The basic structure of a `for` loop utilizing the `range` function is below (note the indentation):
+The basic structure of a for loop utilizing the range function is below (note the indentation):
 
 ```
 for k in range(n):
@@ -460,7 +486,7 @@ SMC is a powerful tool for doing mathematics as well as teaching and learning. S
 
 ### References
 
-1. Gregory V. Bard, *Sage for Undergraduates*, vol. 87, American Mathematical Society, 2015.
-2. Craig Finch, *Sage Beginner’s Guide*, Packt Publishing Ltd, 2011.
-3. William Stein and David Joyner, *Sage: System for Algebra and Geometry Experimentation*, Communications in Computer Algebra (SIGSAM Bulletin), July 2005.
-4. The Sage Development Team, *Sage Documentation v7.0*, 2016.
+1. Gregory V. Bard, Sage for Undergraduates, vol. 87, American Mathematical Society, 2015.
+2. Craig Finch, Sage Beginner’s Guide, Packt Publishing Ltd, 2011.
+3. William Stein and David Joyner, Sage: System for Algebra and Geometry Experimentation, Communications in Computer Algebra (SIGSAM Bulletin), July 2005.
+4. The Sage Development Team, Sage Documentation v7.0, 2016.

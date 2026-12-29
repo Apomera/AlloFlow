@@ -5,7 +5,7 @@
   "office": "Campus Human Resource Services / Office of the President",
   "pages": 1,
   "sourceUrl": "https://usm.maine.edu/campus-human-resource-services/wp-content/uploads/sites/235/2022/07/USM-President-Edmondson-Direct-Reports-Org.-Chart-01.30.2026-3-1.pdf",
-  "generatedAt": "2026-12-18T20:32:48.390Z",
+  "generatedAt": "2026-12-26T16:03:23.095Z",
   "baseline": {
     "bytes": 1060936,
     "compliant": false,
@@ -15,15 +15,15 @@
     "passedChecks": 27270
   },
   "remediated": {
-    "htmlBytes": 17861,
-    "pdfBytes": 179673,
+    "htmlBytes": 19406,
+    "pdfBytes": 179652,
     "mathMlAfCount": 0,
     "verapdf": {
       "compliant": true,
       "failedRules": 0,
       "failedChecks": 0,
       "passedRules": 1727,
-      "passedChecks": 45876,
+      "passedChecks": 45745,
       "ruleSummaries": []
     },
     "axe": {
@@ -42,5 +42,7 @@
       "warnCount": 0,
       "findings": []
     }
-  }
+  },
+  "humanReviewed": false,
+  "unsignedReviewDraft": true
 }

@@ -2848,6 +2848,39 @@
       docxBtn.addEventListener('click', function () { downloadPlaylistDocx(); });
     }
     var bundleBtn = $('download-bundle');
+    if ($('btn-pl-family-note')) {
+      $('btn-pl-family-note').addEventListener('click', function () {
+        var btn = $('btn-pl-family-note');
+        btn.disabled = true;
+        loadLocalScript('packets_family_note.js', 'data-allo-family-note', function () {
+          return !!(window.AlloPacketFamilyNote && typeof window.AlloPacketFamilyNote.buildFamilyPracticeNoteHtml === 'function');
+        }).then(function (ok) {
+          if (!ok) { announce('Could not load the Family Unit Note builder.'); return; }
+          var stages = (built && Array.isArray(built.stages) && built.stages.length) ? built.stages : ((state && Array.isArray(state.stages)) ? state.stages : []);
+          var items = stages.slice(0, 8).map(function (st, idx) {
+            return { primary: 'Stage ' + (idx + 1) + ': ' + String((st && (st.title || st.label || st.activity)) || 'Practice'), secondary: String((st && st.summary) || '') };
+          });
+          var title = String((built && built.title) || (state && state.title) || 'Unit Playlist').trim();
+          var firstLang = (state && Array.isArray(state.homeLanguages) && state.homeLanguages[0]) || 'en';
+          var html = window.AlloPacketFamilyNote.buildFamilyPracticeNoteHtml({
+            title: title,
+            studioLabel: 'AlloFlow Unit Playlist',
+            homeLang: firstLang,
+            literacySkill: 'comprehension_talk',
+            items: items,
+            stationBilingual: window.AlloPacketStationBilingual,
+          });
+          var slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'unit-playlist';
+          var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url; a.download = slug + '__family-unit-note.html';
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+          announce('Downloaded 2-up Family Unit Note (' + slug + '__family-unit-note.html).');
+        }).finally(function () { btn.disabled = false; });
+      });
+    }
     if (bundleBtn) {
       bundleBtn.addEventListener('click', function () { downloadClassroomBundle(); });
       if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.redirect === 'function' && bundleBtn.parentNode) {

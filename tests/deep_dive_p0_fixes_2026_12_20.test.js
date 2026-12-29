@@ -257,7 +257,10 @@ describe('Deep-dive P0 fixes (2026-12-20)', () => {
 
       const hubHtml = fs.readFileSync(built.startHerePath, 'utf8');
       expect(hubHtml).toContain('role="status" aria-live="polite"');
-      expect(hubHtml).toContain('role="region" tabindex="0"');
+      expect(hubHtml).toContain('<nav class="skip-nav" aria-label="Skip link">');
+      expect(hubHtml).toContain('data-scroll-label="Remediated documents and verification artifacts"');
+      expect(hubHtml).toContain('data-allo-scroll-tabindex="1"');
+      expect(hubHtml).not.toContain('class="table-wrap" role="region" tabindex="0"');
       expect(hubHtml).toContain('<caption>');
       expect(hubHtml).toContain('class="sr-only"> — Modern USM Doc</span>');
       expect(hubHtml).toContain('Content-Security-Policy');

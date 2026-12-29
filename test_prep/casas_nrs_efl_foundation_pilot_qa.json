@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "packId": "casas-nrs-efl-foundation-pilot",
+  "libraryId": "casas-nrs-efl-foundation-pilot-learning-library",
+  "version": "1.0.0-internal-preview",
+  "status": "pass",
+  "generatedAt": "2026-12-27",
+  "metrics": {
+    "itemCount": 100,
+    "domainCounts": {
+      "casas-basic-comm": 20,
+      "casas-consumer-econ": 20,
+      "casas-community-health": 20,
+      "casas-employment": 20,
+      "casas-goals-math": 20
+    },
+    "answerDistribution": [
+      25,
+      25,
+      25,
+      25
+    ],
+    "verifiedRoutinesPassed": 20,
+    "verifiedRoutinesTotal": 20,
+    "chapterCount": 5,
+    "sectionCount": 20,
+    "knowledgeCheckCount": 20,
+    "flashcardCount": 20,
+    "workshopCount": 3,
+    "nearDuplicatePromptPairs": 0,
+    "crossPackOverlaps": 0,
+    "scannedPeerPacks": [
+      "ged_complete_foundation_pilot.json",
+      "hiset_complete_foundation_pilot.json",
+      "uscis_citizenship_foundation_pilot.json"
+    ],
+    "blueprintCoreStatus": "pass"
+  },
+  "blueprintCoverage": {
+    "schemaVersion": 1,
+    "packId": "casas-nrs-efl-foundation-pilot",
+    "packVersion": "1.0.0-internal-preview",
+    "blueprintLabel": "CASAS STEPS & GOALS 2 Public Competencies Mapped to NRS EFL 1–6",
+    "itemCount": 100,
+    "units": {
+      "declaredCount": 5,
+      "representedCount": 5,
+      "missing": [],
+      "itemsPerUnit": {
+        "casas-basic-comm": 20,
+        "casas-consumer-econ": 20,
+        "casas-community-health": 20,
+        "casas-employment": 20,
+        "casas-goals-math": 20
+      }
+    },
+    "topics": {
+      "universeDeclared": true,
+      "declaredCount": 20,
+      "representedCount": 20,
+      "coveragePercent": 100,
+      "missing": [],
+      "offBlueprint": [],
+      "observedCount": 20,
+      "minItemsPerDeclaredTopic": 5,
+      "medianItemsPerDeclaredTopic": 5,
+      "itemsPerTopic": {
+        "CS1.1": 5,
+        "CS1.2": 5,
+        "CS1.3": 5,
+        "CS1.4": 5,
+        "CS2.1": 5,
+        "CS2.2": 5,
+        "CS2.3": 5,
+        "CS2.4": 5,
+        "CS3.1": 5,
+        "CS3.2": 5,
+        "CS3.3": 5,
+        "CS3.4": 5,
+        "CS4.1": 5,
+        "CS4.2": 5,
+        "CS4.3": 5,
+        "CS4.4": 5,
+        "CS5.1": 5,
+        "CS5.2": 5,
+        "CS5.3": 5,
+        "CS5.4": 5
+      }
+    },
+    "answerBalance": {
+      "keyedItemCount": 100,
+      "counts": {
+        "0": 25,
+        "1": 25,
+        "2": 25,
+        "3": 25
+      },
+      "dominantSharePercent": 25
+    },
+    "testWiseness": {
+      "keyedItemCount": 100,
+      "keyCycleSharePercent": 19.2,
+      "keyLongestSharePercent": 19,
+      "keyLongerByQuarterSharePercent": 0,
+      "distractorRationaleCount": 300,
+      "distinctDistractorRationaleCount": 300,
+      "repeatedDistractorRationaleSharePercent": 0.3,
+      "largestSharedChoiceSet": 1,
+      "advisories": [],
+      "note": "Advisory only. The Hub presents choices in a per-session order, which removes the position cue for learners; length and rationale cues are authoring backlog."
+    },
+    "library": {
+      "chapters": 5,
+      "sections": 20,
+      "knowledgeChecks": 20,
+      "flashcards": 20,
+      "memoryAids": 5,
+      "diagrams": 5,
+      "diagramPlacements": 5,
+      "glossaryTerms": 25,
+      "constructedResponseWorkshops": 3,
+      "topicDiagnosticRoutes": 20,
+      "remediationPlaybooks": 5,
+      "studySessionPlans": 10,
+      "spacedReviewPlans": 2,
+      "sourceCatalog": 4
+    },
+    "emptyLibraryLayers": [],
+    "lessonDepth": {
+      "chapterCount": 5,
+      "sectionCount": 20,
+      "sectionsPerChapter": 4
+    },
+    "crossReferences": {
+      "checked": 870,
+      "unresolvedCount": 0,
+      "unresolved": {},
+      "examples": []
+    },
+    "gaps": [],
+    "assessment": "structurally-complete",
+    "boundary": "Structural blueprint coverage only. Not content validity, fairness, accessibility conformance, rights clearance, psychometric quality, score meaning, or release eligibility."
+  },
+  "findings": []
+}

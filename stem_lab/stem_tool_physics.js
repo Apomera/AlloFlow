@@ -12207,7 +12207,9 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
                 h('p', { 'data-physics-offline-socratic': 'true', style: { margin: '0 0 10px', padding: 10, borderRadius: 8, fontSize: 12, fontWeight: 700, lineHeight: 1.5, background: pal.card, border: '1px solid ' + pal.border, color: pal.accent } },
                   '💡 ' + t('stem.physics.coach_socratic_prefix', 'Socratic check: ') + coach.socraticHint),
                 h('label', { htmlFor: 'physics-coach-question', style: { display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 4, color: pal.ink } },
-                  t('stem.physics.coach_question_label', 'Ask about your launch (used offline or fenced for AI tutor):')),
+                  callGemini
+                    ? t('stem.physics.coach_question_label', 'Ask about your launch (used offline or fenced for AI tutor):')
+                    : t('stem.physics.coach_question_label_offline', 'Ask about your launch (offline physics coach):')),
                 h('textarea', {
                   id: 'physics-coach-question', rows: 2, maxLength: 400, value: d.aiQuestion || '',
                   placeholder: t('stem.physics.coach_question_placeholder', 'e.g., Why is 45° not optimal with drag? Why is KE not zero at the apex?'),

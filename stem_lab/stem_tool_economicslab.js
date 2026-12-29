@@ -144,7 +144,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('economicsLab')
       '@media screen{.theme-contrast .eco-hero-badge,.theme-contrast .eco-telemetry-pill,.theme-contrast .eco-mini-chart{background:#000000!important;border:1px solid #ffff00!important;color:#ffff00!important}}',
       '@media screen{.theme-contrast .eco-telemetry-pill strong{color:#00ff00!important}}',
       '@media screen{.theme-contrast .eco-preset-chip,.theme-contrast .eco-hero-back,.theme-contrast .eco-hero-more-toggle{background:#000000!important;border:2px solid #00ff00!important;color:#ffff00!important}}',
-      '@media screen{.theme-contrast .economicslab-tool-shell button:focus-visible,.theme-contrast .economicslab-tool-shell select:focus-visible,.theme-contrast .economicslab-tool-shell input:focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important}}'
+      '@media screen{.theme-contrast .economicslab-tool-shell button:focus-visible,.theme-contrast .economicslab-tool-shell select:focus-visible,.theme-contrast .economicslab-tool-shell input:focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important}}',
+      '@media print{.economicslab-tool-shell :is(button,[role="tablist"],input[type="range"]){display:none!important}.economicslab-tool-shell,.economicslab-tool-shell *{background:#fff!important;background-image:none!important;color:#000!important;box-shadow:none!important}.economicslab-tool-shell :is(canvas,svg,table){break-inside:avoid;max-width:100%}}'
     ].join('');
     document.head.appendChild(st);
   })();
@@ -1498,11 +1499,13 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('economicsLab')
   }
 
   // Unified live ambient rAF manager for non-S&D tabs (zero overlap with S&D rAF)
-  var econLiveLoop = { raf: 0, canvas: null, tab: null, paint: null };
+  var econLiveLoop = { raf: 0, canvas: null, tab: null, paint: null, visResume: null };
   function econStopLiveLoop() {
     if (econLiveLoop.raf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(econLiveLoop.raf);
+    if (econLiveLoop.visResume && typeof document !== 'undefined') document.removeEventListener('visibilitychange', econLiveLoop.visResume);
     econLiveLoop.raf = 0;
     econLiveLoop.paint = null;
+    econLiveLoop.visResume = null;
   }
   function econLiveTick(now) {
     var L = econLiveLoop;
@@ -1510,7 +1513,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('economicsLab')
     if (!L.canvas || L.canvas.isConnected === false || typeof L.paint !== 'function') return;
     if (econReducedMotion() || econIsHighContrast()) return;
     if (typeof document !== 'undefined' && document.hidden) {
-      if (typeof requestAnimationFrame === 'function') L.raf = requestAnimationFrame(econLiveTick);
+      L.visResume = function () {
+        if (typeof document !== 'undefined' && document.hidden) return;
+        L.visResume = null;
+        if (L.canvas && L.canvas.isConnected !== false && typeof L.paint === 'function' && !L.raf && typeof requestAnimationFrame === 'function') {
+          L.raf = requestAnimationFrame(econLiveTick);
+        }
+      };
+      document.addEventListener('visibilitychange', L.visResume, { once: true });
       return;
     }
     L.paint((now || Date.now()) * 0.001);
@@ -2700,6 +2710,60 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('economicsLab')
     }
   };
 
+  function _econCsvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function computeTaxIncidenceSweep(baseOpts, taxes) {
+    var base = Object.assign({ dShift: 0, sShift: 0, dSlope: 0.8, sSlope: 0.8, ext: 0, monopoly: false }, baseOpts || {});
+    var list = Array.isArray(taxes) && taxes.length ? taxes : [-10, 0, 5, 10, 15, 20, 30];
+    var zeroOut = ECON_ENGINE.sdOutcome(Object.assign({}, base, { tax: 0, ceiling: 0, floor: 0 }));
+    var maxRev = -Infinity, lafferPeakTax = 0;
+    var rows = list.map(function (tx) {
+      var tVal = Number(tx) || 0;
+      var out = ECON_ENGINE.sdOutcome(Object.assign({}, base, { tax: tVal, ceiling: 0, floor: 0 }));
+      var govRev = Math.round(tVal * out.q);
+      if (tVal >= 0 && govRev > maxRev) { maxRev = govRev; lafferPeakTax = tVal; }
+      var buyerBurdenPct = tVal > 0 ? Math.round(((out.pc - zeroOut.pStar) / tVal) * 1000) / 10 : null;
+      return {
+        tax: tVal,
+        buyerPrice: Math.round(out.pc * 10) / 10,
+        sellerPrice: Math.round(out.pp * 10) / 10,
+        quantity: Math.round(out.q * 10) / 10,
+        consumerSurplus: Math.round(out.cs),
+        producerSurplus: Math.round(out.ps),
+        govRevenue: govRev,
+        deadweightLoss: Math.round(out.dwl),
+        buyerBurdenPct: buyerBurdenPct
+      };
+    });
+    return {
+      advisoryOnly: true,
+      lafferPeakTax: lafferPeakTax,
+      maxGovRevenue: maxRev > -Infinity ? maxRev : 0,
+      rows: rows
+    };
+  }
+
+  function taxSweepToCsv(sweep) {
+    var data = sweep && Array.isArray(sweep.rows) ? sweep : computeTaxIncidenceSweep();
+    var lines = [['Per-Unit Tax ($)', 'Buyer Price ($)', 'Seller Price ($)', 'Quantity Traded', 'Consumer Surplus ($)', 'Producer Surplus ($)', 'Gov Revenue ($)', 'Deadweight Loss ($)', 'Buyer Burden (%)'].map(_econCsvCell).join(',')];
+    data.rows.forEach(function (r) {
+      lines.push([r.tax, r.buyerPrice, r.sellerPrice, r.quantity, r.consumerSurplus, r.producerSurplus, r.govRevenue, r.deadweightLoss, r.buyerBurdenPct == null ? '' : r.buyerBurdenPct].map(_econCsvCell).join(','));
+    });
+    return lines.join('\r\n');
+  }
+
+  if (typeof window !== 'undefined') {
+    window.__alloEconomicsLabPure = Object.freeze({
+      ECON_ENGINE: ECON_ENGINE,
+      computeTaxIncidenceSweep: computeTaxIncidenceSweep,
+      taxSweepToCsv: taxSweepToCsv
+    });
+  }
+
   window.StemLab.registerTool('economicsLab', {
     icon: "💹",
     label: "Economics Lab",
@@ -2767,7 +2831,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('economicsLab')
       var stemCelebrate = ctx.celebrate;
       var stemBeep = ctx.beep;
       var callGemini = ctx.callGemini;
-      var callTTS = ctx.callTTS;
+      var _rawEconTTS = ctx.callTTS;
+      var callTTS = typeof _rawEconTTS === 'function' ? function (text, a, b, opts) {
+        if (_ecoGlobalMuted()) return;
+        if (typeof window !== 'undefined' && window.StemListen && typeof window.StemListen.speak === 'function') {
+          try { window.StemListen.speak(text); return; } catch (_) {}
+        }
+        return _rawEconTTS(text, a, b, opts);
+      } : null;
       var callImagen = ctx.callImagen;
       var callGeminiVision = ctx.callGeminiVision;
       var gradeLevel = ctx.gradeLevel;
@@ -6719,6 +6790,51 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                                   : '🎯 ' + t('stem.economicslab.mono_challenge', 'Challenge: set a price ceiling that makes the monopolist sell the competitive amount,') + ' ' + mPure.qStar.toFixed(0) + ' ' + t('stem.economicslab.units', 'units') + '.'))
                       );
                     })())
+                );
+              })(),
+
+              // ── Tax Incidence & Laffer Curve Sweep (offline CSV + print) ──
+              (function () {
+                var sweep = computeTaxIncidenceSweep({ dShift: sdDemandShift, sShift: sdSupplyShift, dSlope: sdDemSlope, sSlope: sdSupSlope, ext: sdExt, monopoly: sdMonopoly });
+                function downloadEconCsv() {
+                  try {
+                    var csv = taxSweepToCsv(sweep);
+                    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+                    var url = URL.createObjectURL(blob);
+                    var a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'economics-tax-incidence-sweep.csv';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+                    if (announceToSR) announceToSR('Market tax sweep CSV exported.');
+                  } catch (_) {}
+                }
+                return React.createElement('details', { className: 'rounded-xl border border-slate-300 bg-slate-50/80 p-3 mb-3', 'data-economicslab-tax-sweep': 'true' },
+                  React.createElement('summary', { className: 'cursor-pointer text-xs font-bold text-slate-800' }, '📊 Tax Incidence & Laffer Curve Sweep (Peak Gov Revenue at $' + sweep.lafferPeakTax + '/unit)'),
+                  React.createElement('div', { className: 'flex flex-wrap gap-2 mt-2 mb-2' },
+                    React.createElement('button', { type: 'button', 'data-economicslab-export-csv': 'true', onClick: downloadEconCsv, className: 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-700 text-white hover:bg-indigo-800' }, '📊 Export market CSV'),
+                    React.createElement('button', { type: 'button', 'data-economicslab-print': 'true', onClick: function () { if (typeof window !== 'undefined' && typeof window.print === 'function') window.print(); }, className: 'px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-500 text-slate-800 bg-white' }, '🖨️ Print worksheet')
+                  ),
+                  React.createElement('div', { style: { overflowX: 'auto' } },
+                    React.createElement('table', { className: 'w-full text-xs', style: { borderCollapse: 'collapse' } },
+                      React.createElement('thead', null, React.createElement('tr', { className: 'border-b border-slate-300 text-slate-700' },
+                        ['Tax/Sub', 'Buyer P', 'Seller P', 'Qty', 'Gov Rev', 'DWL', 'Buyer Share'].map(function (col) { return React.createElement('th', { key: col, scope: 'col', style: { textAlign: 'left', padding: '5px 8px' } }, col); })
+                      )),
+                      React.createElement('tbody', null, sweep.rows.map(function (r) {
+                        return React.createElement('tr', { key: r.tax, className: 'border-b border-slate-200 text-slate-800' },
+                          React.createElement('th', { scope: 'row', style: { textAlign: 'left', padding: '5px 8px', fontFamily: 'monospace' } }, (r.tax < 0 ? '-$' + Math.abs(r.tax) : '$' + r.tax)),
+                          React.createElement('td', { style: { padding: '5px 8px', fontFamily: 'monospace' } }, '$' + r.buyerPrice.toFixed(1)),
+                          React.createElement('td', { style: { padding: '5px 8px', fontFamily: 'monospace' } }, '$' + r.sellerPrice.toFixed(1)),
+                          React.createElement('td', { style: { padding: '5px 8px', fontFamily: 'monospace' } }, r.quantity.toFixed(1)),
+                          React.createElement('td', { style: { padding: '5px 8px', fontFamily: 'monospace' } }, '$' + r.govRevenue.toLocaleString()),
+                          React.createElement('td', { style: { padding: '5px 8px', fontFamily: 'monospace' } }, '$' + r.deadweightLoss.toLocaleString()),
+                          React.createElement('td', { style: { padding: '5px 8px', fontFamily: 'monospace' } }, r.buyerBurdenPct == null ? '—' : (r.buyerBurdenPct + '%'))
+                        );
+                      }))
+                    )
+                  )
                 );
               })(),
 

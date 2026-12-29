@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';">
   <title>USM Libraries Gift Policy and Material Donation Guide</title>
   <style>
   :root {
@@ -134,10 +136,13 @@ pre, .eq-block, .eq-display, .math-block, .equation, .equation-block, .formula-b
 math { max-width: 100%; overflow-x: auto; }
 math[display="block"] { display: block; max-width: 100%; overflow-x: auto; }
 p code, li code, td code, th code { overflow-wrap: anywhere; word-break: break-word; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) { a:focus-visible { outline: 3px solid Highlight; } th, td { border: 1px solid CanvasText; } }
 </style>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
   <header class="doc-header">
     <p class="eyebrow">University of Southern Maine | University Libraries & Learning</p>
     <h1>USM Libraries Gift Policy and Material Donation Guide</h1>
@@ -189,7 +194,7 @@ p code, li code, td code, th code { overflow-wrap: anywhere; word-break: break-w
         <section aria-labelledby="contacts-locations">
           <h2 id="contacts-locations">Contacts and Library Locations</h2>
           <h3>Library Donation Contacts</h3>
-          <div class="table-wrap" role="region" tabindex="0" aria-label="University of Southern Maine Libraries Contacts">
+          <div class="table-wrap" tabindex="0">
 <table>
             <caption>University of Southern Maine Libraries Contacts</caption>
             <thead>
@@ -213,7 +218,7 @@ p code, li code, td code, th code { overflow-wrap: anywhere; word-break: break-w
 </div>
 
           <h3>Campus Library Locations</h3>
-          <div class="table-wrap" role="region" tabindex="0" aria-label="University of Southern Maine Campus Library Addresses">
+          <div class="table-wrap" tabindex="0">
 <table>
             <caption>University of Southern Maine Campus Library Addresses</caption>
             <thead>
@@ -231,7 +236,7 @@ p code, li code, td code, th code { overflow-wrap: anywhere; word-break: break-w
         <section aria-labelledby="alternative-agencies">
           <h2 id="alternative-agencies">Alternative Agencies for Donating Materials</h2>
           <p>If your materials do not meet USM Libraries collection guidelines, please consider donating to public libraries in Northern Maine or one of the following organizations:</p>
-          <div class="table-wrap" role="region" tabindex="0" aria-label="Alternative Book and Material Donation Organizations">
+          <div class="table-wrap" tabindex="0">
 <table>
             <caption>Alternative Book and Material Donation Organizations</caption>
             <thead>

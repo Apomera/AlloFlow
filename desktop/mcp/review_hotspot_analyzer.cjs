@@ -26,6 +26,12 @@ try {
 } catch (_) {
   ComprehensiveQa = null;
 }
+let ImageReview = null;
+try {
+  ImageReview = require('./remediation_image_review.cjs');
+} catch (_) {
+  ImageReview = null;
+}
 
 const HOTSPOT_TYPES = Object.freeze([
   'DRAFT_ALT_TEXT',
@@ -36,10 +42,13 @@ const HOTSPOT_TYPES = Object.freeze([
   'POTENTIAL_KERNING',
   'UNTRANSLATED_PLACEHOLDER',
   'UNVERIFIED_EXTERNAL_LINK',
+  'BROKEN_MATH',
 ]);
 
 const GENERIC_LINK_TEXT_RE = /^(?:click here|here|read more|more|learn more|link|this link|details|download|view|open|pdf|document)$/i;
 const DRAFT_ALT_RE = /\b(?:draft\s+(?:extracted\s+visual|alt\s+text|image\s+description)|awaiting\s+human\s+review|human\s+review\s+required|todo\b|placeholder|image\s+from\s+source|auto[- ]?generated\s+alt)\b/i;
+const DATE_PLACEHOLDER_RUN_RE = /^(?:M\s+M\s+D\s+D\s+Y\s+Y(?:\s+Y\s+Y)?|D\s+D\s+M\s+M\s+Y\s+Y(?:\s+Y\s+Y)?|Y\s+Y\s+Y\s+Y\s+M\s+M\s+D\s+D)$/i;
+const MATH_ERROR_SPEECH_RE = /\b(?:ParseError|KaTeX\s+parse\s+error|Unexpected\s+end\s+of\s+input|Expected\s+[^.,;]{1,40}\s+got\s+[^.,;]{1,40}EOF|backslash\s+(?:frac|binom|sqrt|dots))\b/i;
 const PLACEHOLDER_TOKEN_RE = /(?:\[\s*TODO\b|\bFIXME\b|\bREPLACE_ME\b|\bLOREM\s+IPSUM\b|@@MATH_\d+@@|\{\{[^}\n]{1,60}\}\}|\[\[(?![^\]]{1,40}\]\s*$)[^\]\n]{1,60}\]\]|\bTBD\b)/gi;
 const LOW_CONF_PCT_RE = /mean\s+confidence[:\s]+(\d+(?:\.\d+)?)\s*%/i;
 const OCR_MARKER_RE = /\b(?:draft\s+ocr\s+transcription|requires[_\s]+ocr(?:[_\s]+or[_\s]+vision[_\s]+transcription)?|low[- ]conf(?:idence)?\s+ocr|vision\s+transcription\s+required)\b/i;
@@ -162,6 +171,7 @@ function countWords(str) {
 function isCalendarOrSnellen(line) {
   const norm = String(line || '').trim().replace(/\s+/g, ' ');
   if (!norm) return false;
+  if (DATE_PLACEHOLDER_RUN_RE.test(norm)) return true;
   if (MessyHeuristics) {
     if (MessyHeuristics.isCalendarWeekdayRun(norm)) return true;
     if (MessyHeuristics.isSnellenEyeChartLine(norm)) return true;
@@ -261,26 +271,40 @@ function extractIdTextMap(bodyHtml) {
   return map;
 }
 
-function isInsideNamedFieldset(bodyHtml, offset) {
+function precomputeChoiceGroups(bodyHtml) {
+  const groups = [];
   const fieldsets = extractBalancedRanges(bodyHtml, 'fieldset');
   for (const fsRange of fieldsets) {
-    if (offset >= fsRange.start && offset <= fsRange.end) {
-      const legM = /<legend\b[^>]*>([\s\S]*?)<\/legend>/i.exec(fsRange.raw);
-      if (legM && textContent(legM[1])) return { grouped: true, groupLabel: textContent(legM[1]) };
+    const legM = /<legend\b[^>]*>([\s\S]*?)<\/legend>/i.exec(fsRange.raw);
+    const lbl = legM ? textContent(legM[1]) : '';
+    if (lbl) groups.push({ start: fsRange.start, end: fsRange.end, groupLabel: lbl });
+  }
+  for (const tag of ['div', 'section', 'span']) {
+    const ranges = extractBalancedRanges(bodyHtml, tag);
+    for (const r of ranges) {
+      const openGt = r.raw.indexOf('>');
+      if (openGt === -1) continue;
+      const openTag = r.raw.slice(0, openGt);
+      const attrs = parseAttrs(openTag.replace(/^<[A-Za-z0-9:-]+/, ''));
+      const role = String(attrs.role || '').toLowerCase();
+      if (role !== 'radiogroup' && role !== 'group') continue;
+      if (attrs['aria-label'] || attrs['aria-labelledby']) {
+        groups.push({
+          start: r.start,
+          end: r.end,
+          groupLabel: attrs['aria-label'] || ('#' + attrs['aria-labelledby']),
+        });
+      }
     }
   }
-  // Check enclosing role="radiogroup" / role="group" with accessible label
-  const before = bodyHtml.slice(0, offset);
-  const grpRe = /<(?:div|section|span)\b([^>]*\brole\s*=\s*(?:"(?:radiogroup|group)"|'(?:radiogroup|group)')[^>]*)>/gi;
-  let gm;
-  let lastGrp = null;
-  while ((gm = grpRe.exec(before)) !== null) {
-    lastGrp = gm;
-  }
-  if (lastGrp) {
-    const attrs = parseAttrs(lastGrp[1]);
-    if (attrs['aria-label'] || attrs['aria-labelledby']) {
-      return { grouped: true, groupLabel: attrs['aria-label'] || ('#' + attrs['aria-labelledby']) };
+  return groups;
+}
+
+function isInsideNamedFieldset(bodyHtml, offset, precomputedGroups) {
+  const groups = Array.isArray(precomputedGroups) ? precomputedGroups : precomputeChoiceGroups(bodyHtml);
+  for (const g of groups) {
+    if (offset >= g.start && offset <= g.end) {
+      return { grouped: true, groupLabel: g.groupLabel };
     }
   }
   return { grouped: false, groupLabel: '' };
@@ -289,6 +313,7 @@ function isInsideNamedFieldset(bodyHtml, offset) {
 function parseFormControls(bodyHtml) {
   const labelFor = extractLabelForMap(bodyHtml);
   const idText = extractIdTextMap(bodyHtml);
+  const choiceGroups = precomputeChoiceGroups(bodyHtml);
   const controls = [];
   const ctrlRe = /<(input|select|textarea)\b([^>]*)>/gi;
   let m;
@@ -334,7 +359,7 @@ function parseFormControls(bodyHtml) {
     }
 
     const isChoice = type === 'radio' || type === 'checkbox';
-    const grp = isChoice ? isInsideNamedFieldset(bodyHtml, m.index) : { grouped: true, groupLabel: '' };
+    const grp = isChoice ? isInsideNamedFieldset(bodyHtml, m.index, choiceGroups) : { grouped: true, groupLabel: '' };
     controls.push({
       tag,
       type,
@@ -354,6 +379,7 @@ function parseFormControls(bodyHtml) {
 function classifyReviewTier(counts, totalHotspots, lowConfMin) {
   const highRisk =
     counts.LOW_CONF_OCR > 0 ||
+    counts.BROKEN_MATH > 0 ||
     counts.UNGROUPED_RADIO_CHECKBOX > 0 ||
     counts.FORM_FIELD >= 4 ||
     (lowConfMin !== null && lowConfMin < 80) ||
@@ -397,7 +423,8 @@ function analyzeReviewHotspots(html, opts = {}) {
     }
   };
 
-  // 1. DRAFT_ALT_TEXT (placeholder/draft alt or missing alt attribute on <img>)
+  // 1. DRAFT_ALT_TEXT (placeholder/draft alt, canonical ImageReview draft patterns, draft figcaptions, or missing alt on <img>)
+  const isDraftAlt = (val) => DRAFT_ALT_RE.test(val) || Boolean(ImageReview && typeof ImageReview.isDraftDescription === 'function' && ImageReview.isDraftDescription(val));
   const imgRe = /<img\b([^>]*)>/gi;
   let im;
   let imgIndex = 0;
@@ -409,8 +436,18 @@ function analyzeReviewHotspots(html, opts = {}) {
     const isDecorative = hasAlt && alt === '' && (attrs.role === 'presentation' || attrs['aria-hidden'] === 'true' || !DRAFT_ALT_RE.test(String(attrs.src || '')));
     if (!hasAlt) {
       pushItem('DRAFT_ALT_TEXT', 'high', `Image #${imgIndex} is missing an alt attribute.`, attrs.src || '');
-    } else if (!isDecorative && DRAFT_ALT_RE.test(alt)) {
+    } else if (!isDecorative && isDraftAlt(alt)) {
       pushItem('DRAFT_ALT_TEXT', 'medium', `Image #${imgIndex} carries draft/placeholder alt text pending human review.`, alt);
+    }
+  }
+  const figCapRe = /<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>/gi;
+  let fcm;
+  let figCapIdx = 0;
+  while ((fcm = figCapRe.exec(bodyHtml)) !== null) {
+    figCapIdx++;
+    const cap = textContent(fcm[1]);
+    if (cap && isDraftAlt(cap)) {
+      pushItem('DRAFT_ALT_TEXT', 'medium', `Figure caption #${figCapIdx} contains draft review instructions.`, cap);
     }
   }
 
@@ -507,7 +544,8 @@ function analyzeReviewHotspots(html, opts = {}) {
       pushItem('UNTRANSLATED_PLACEHOLDER', 'medium', `Non-English document (lang="${lang}") appears to contain untranslated English boilerplate.`, leakM[0]);
     }
     if (ComprehensiveQa && typeof ComprehensiveQa.detectDeclaredLangMismatch === 'function') {
-      const langCheck = ComprehensiveQa.detectDeclaredLangMismatch(plain, lang);
+      const baseLang = String(lang || '').trim().toLowerCase().split(/[-_]/)[0];
+      const langCheck = ComprehensiveQa.detectDeclaredLangMismatch(plain, baseLang);
       if (langCheck && langCheck.code === 'declared-lang-script-mismatch') {
         pushItem('UNTRANSLATED_PLACEHOLDER', 'high', langCheck.detail, `lang="${lang}"`);
       }
@@ -530,6 +568,23 @@ function analyzeReviewHotspots(html, opts = {}) {
       isHttp ? 'Insecure http:// external link — verify HTTPS upgrade and destination.' : 'External https:// link — verify live destination and accessible link text.',
       href
     );
+  }
+
+  // 9. BROKEN_MATH (.temml-error, .katex-error, .mjx-merror, <merror>, or ParseError in role="math" spoken labels)
+  const errSpanRe = /<(?:merror\b[^>]*>([\s\S]*?)<\/merror>|span\b[^>]*\bclass\s*=\s*(?:"[^"]*\b(?:temml-error|katex-error|mjx-merror)\b[^"]*"|'[^']*\b(?:temml-error|katex-error|mjx-merror)\b[^']*')[^>]*>([\s\S]*?)<\/span>)/gi;
+  let emm;
+  while ((emm = errSpanRe.exec(bodyHtml)) !== null) {
+    const snip = textContent(emm[1] !== undefined ? emm[1] : emm[2]);
+    pushItem('BROKEN_MATH', 'high', 'Broken math rendering error (.temml-error / .katex-error / <merror>) detected.', snip || 'math-render-error');
+  }
+  const roleMathCheckRe = /<[A-Za-z][A-Za-z0-9:-]*\b([^>]*\brole\s*=\s*(?:"math"|'math')[^>]*)>/gi;
+  let rmc;
+  while ((rmc = roleMathCheckRe.exec(bodyHtml)) !== null) {
+    const attrs = parseAttrs(rmc[1]);
+    const spoken = String(attrs['aria-label'] || attrs['data-allo-spoken'] || '').trim();
+    if (spoken && MATH_ERROR_SPEECH_RE.test(spoken)) {
+      pushItem('BROKEN_MATH', 'high', 'Math element spoken label contains ParseError or raw LaTeX failure text.', spoken);
+    }
   }
 
   const totalHotspots = Object.values(counts).reduce((sum, n) => sum + n, 0);
@@ -715,8 +770,15 @@ function buildSpeechWalkthrough(html, opts = {}) {
     const trMatches = tbl.match(/<tr\b[\s\S]*?<\/tr>/gi) || [];
     const headerCells = (tbl.match(/<th\b[^>]*>([\s\S]*?)<\/th>/gi) || []).map((th) => textContent(th));
     const maxCols = trMatches.reduce((mx, row) => {
-      const n = (row.match(/<(?:th|td)\b/gi) || []).length;
-      return Math.max(mx, n);
+      let colSum = 0;
+      const cellOpenRe = /<(?:th|td)\b([^>]*)>/gi;
+      let cm;
+      while ((cm = cellOpenRe.exec(row)) !== null) {
+        const csM = /\bcolspan\s*=\s*(?:"(\d+)"|'(\d+)'|(\d+))/i.exec(cm[1] || '');
+        const cs = csM ? Math.max(1, Math.min(40, Number(csM[1] || csM[2] || csM[3]) || 1)) : 1;
+        colSum += cs;
+      }
+      return Math.max(mx, colSum);
     }, 0);
     const emptyCells = (tbl.match(/<td\b[^>]*>\s*<\/td>/gi) || []).length;
     tableItems.push({
@@ -824,6 +886,37 @@ function buildSpeechWalkthrough(html, opts = {}) {
     };
   };
 
+  // MathML & [role="math"] walkthrough inventory (always returned on wt.mathSummary; opt-in chapter via includeMathChapter: true)
+  const mathItems = [];
+  const mathErrRe = /<(?:merror\b[^>]*>([\s\S]*?)<\/merror>|span\b[^>]*\bclass\s*=\s*(?:"[^"]*\b(?:temml-error|katex-error|mjx-merror)\b[^"]*"|'[^']*\b(?:temml-error|katex-error|mjx-merror)\b[^']*')[^>]*>([\s\S]*?)<\/span>)/gi;
+  let meM;
+  while ((meM = mathErrRe.exec(bodyHtml)) !== null) {
+    const rawErr = textContent(meM[1] !== undefined ? meM[1] : meM[2]);
+    mathItems.push({
+      announcement: `Math equation [PARSE ERROR]: ${rawErr || 'render error'}`,
+      spoken: rawErr,
+      flag: 'math-render-error',
+    });
+  }
+  const mathElRe = /<math\b([^>]*)>([\s\S]*?)<\/math>/gi;
+  let mathM;
+  let mathIdx = 0;
+  while ((mathM = mathElRe.exec(bodyHtml)) !== null) {
+    mathIdx++;
+    const attrs = parseAttrs(mathM[1]);
+    const preceding = bodyHtml.slice(Math.max(0, mathM.index - 400), mathM.index);
+    const parentRoleM = /<span\b([^>]*\brole\s*=\s*(?:"math"|'math')[^>]*)>\s*$/i.exec(preceding);
+    const parentAttrs = parentRoleM ? parseAttrs(parentRoleM[1]) : Object.create(null);
+    const spoken = String(attrs['aria-label'] || attrs.alttext || parentAttrs['aria-label'] || parentAttrs['data-allo-spoken'] || '').trim();
+    const flag = !spoken ? 'missing-math-speech' : (MATH_ERROR_SPEECH_RE.test(spoken) ? 'math-parse-error-speech' : '');
+    mathItems.push({
+      announcement: `Math ${mathIdx}, ${spoken || '(missing spoken label)'}`,
+      spoken,
+      flag,
+    });
+  }
+  const mathChapter = mkChapter('math', 'Math Equations', mathItems);
+
   const chapters = [
     mkChapter('landmarks', 'Landmarks', landmarkItems),
     mkChapter('headings', 'Headings', headingItems),
@@ -831,6 +924,7 @@ function buildSpeechWalkthrough(html, opts = {}) {
     mkChapter('images', 'Images & Alt Text', imageItems),
     mkChapter('forms', 'Form Controls', formItems),
     mkChapter('links', 'Links', linkItems),
+    ...(opts.includeMathChapter === true ? [mathChapter] : []),
   ];
 
   const docPlainText = textContent(bodyHtml);
@@ -850,6 +944,7 @@ function buildSpeechWalkthrough(html, opts = {}) {
       wpm325Minutes: w325.minutes,
     },
     chapters,
+    mathSummary: mathChapter,
     hotspots,
     advisoryOnly: true,
     complianceClaim: false,
@@ -969,8 +1064,8 @@ function renderSpeechWalkthroughHtml(walkthrough) {
     <span id="wt-status" role="status" aria-live="polite"></span>
   </div>
   ${chapterSections}
-  <footer class="wt-foot"><p>Generated offline by AlloFlow Wave 34 speech walkthrough analyzer.</p></footer>
 </main>
+<footer class="wt-foot wrap"><p>Generated offline by AlloFlow Wave 34 speech walkthrough analyzer.</p></footer>
 <script id="wt-meta" type="application/json">${safeData}</script>
 <script>(function(){var inp=document.getElementById('wt-search'),btn=document.getElementById('wt-clear'),st=document.getElementById('wt-status'),items=document.querySelectorAll('.wt-item');function apply(){var q=String(inp&&inp.value||'').trim().toLowerCase(),shown=0;for(var i=0;i<items.length;i++){var hay=items[i].getAttribute('data-search')||'';var ok=!q||hay.indexOf(q)!==-1;if(ok){items[i].removeAttribute('hidden');shown++;}else{items[i].setAttribute('hidden','');}}if(st)st.textContent=q?(shown+' of '+items.length+' items match'):(items.length+' total items');}if(inp)inp.addEventListener('input',apply);if(btn)btn.addEventListener('click',function(){if(inp)inp.value='';apply();if(inp)inp.focus();});apply();})();</script>
 </body>

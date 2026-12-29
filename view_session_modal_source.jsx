@@ -524,10 +524,54 @@ const saveRosterSessionSummary = (rosterKey, summary, note = '', retentionLimit 
   return { ...rosterKey, sessionHistory, progressHistory: Object.assign({}, progressHistory) };
 };
 
+const _smCsvCell = (value) => {
+  const raw = String(value == null ? '' : value).replace(/\r?\n/g, ' ').trim();
+  const guarded = /^[=+\-@\t\r]/.test(raw) ? ("'" + raw) : raw;
+  return '"' + guarded.replace(/"/g, '""') + '"';
+};
+
+const _smNormalizeAiRoomLog = (rawEntries) => {
+  const list = Array.isArray(rawEntries) ? rawEntries : [];
+  const entries = [];
+  const seen = new Set();
+  for (let i = 0; i < list.length && entries.length < 200; i += 1) {
+    const item = list[i];
+    if (!item || typeof item !== 'object') continue;
+    const studentCode = String(item.studentCode || item.codename || 'Student').trim().slice(0, 40) || 'Student';
+    const kind = item.kind === 'safety-flag' ? 'safety-flag' : item.kind === 'tutor-turn' ? 'tutor-turn' : 'student-turn';
+    const preview = String(item.preview || item.text || '').replace(/\s+/g, ' ').trim().slice(0, 180);
+    if (!preview) continue;
+    const timestamp = Number.isFinite(Number(item.timestamp)) ? Number(item.timestamp) : 0;
+    const id = String(item.id || (studentCode + '|' + kind + '|' + timestamp + '|' + i));
+    if (seen.has(id)) continue;
+    seen.add(id);
+    entries.push({
+      id,
+      kind,
+      studentCode,
+      preview,
+      category: item.category ? String(item.category).slice(0, 48) : '',
+      severity: item.severity ? String(item.severity).slice(0, 24) : '',
+      timestamp,
+    });
+  }
+  entries.sort((a, b) => a.timestamp - b.timestamp);
+  const safetyFlags = entries.filter(e => e.kind === 'safety-flag');
+  const byStudent = Object.create(null);
+  entries.forEach(entry => {
+    if (_smBlockedKey(entry.studentCode)) return;
+    if (!byStudent[entry.studentCode]) byStudent[entry.studentCode] = [];
+    if (byStudent[entry.studentCode].length < 40) byStudent[entry.studentCode].push(entry);
+  });
+  return { entries, safetyFlags, students: Object.entries(byStudent) };
+};
+
 function SessionModal({
   activeSessionAppId,
   activeSessionCode,
   addToast,
+  aiRoomLog = [],
+  aiRoomPaused = false,
   appId: rawAppId,
   copyToClipboard,
   connectedStudentCount = 0,
@@ -538,8 +582,10 @@ function SessionModal({
   handleSetShowSessionModalToFalse,
   isMailboxSession = false,
   mailboxJoinUrl = '',
+  onExportAiRoomLog = null,
   onOpenLiveDock,
   onRequestEndSession,
+  onToggleAiRoomPaused = null,
   sessionData,
   setActiveSessionCode,
   setConfirmDialog,
@@ -622,6 +668,36 @@ function SessionModal({
   const [qrResult, setQrResult] = React.useState(null);
   const qrLabel = tr('session_modal.ui.alloflow_student_join_qr', 'AlloFlow student join QR');
   const effectiveAiPolicy = _smManagedAiBlocked() ? 'off' : studentAiPolicy;
+  const aiRoomMonitor = React.useMemo(() => _smNormalizeAiRoomLog(aiRoomLog), [aiRoomLog]);
+  const showAiRoomMonitor = !isProjectionMode && (typeof onToggleAiRoomPaused === 'function' || aiRoomMonitor.entries.length > 0);
+  const handleExportAiRoomCsv = React.useCallback(() => {
+    if (typeof onExportAiRoomLog === 'function') {
+      onExportAiRoomLog(aiRoomMonitor.entries);
+      return;
+    }
+    if (!aiRoomMonitor.entries.length || typeof Blob === 'undefined' || typeof URL === 'undefined' || typeof document === 'undefined') return;
+    const header = ['timestamp_iso', 'student_codename', 'event_kind', 'safety_category', 'preview'].join(',');
+    const rows = aiRoomMonitor.entries.map(e => [
+      _smCsvCell(e.timestamp ? new Date(e.timestamp).toISOString() : ''),
+      _smCsvCell(e.studentCode),
+      _smCsvCell(e.kind),
+      _smCsvCell(e.category),
+      _smCsvCell(e.preview),
+    ].join(','));
+    const csv = '\uFEFF' + [header, ...rows].join('\r\n');
+    try {
+      const safeCode = String(activeSessionCode || 'session').replace(/[^A-Z0-9-]/gi, '');
+      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'alloflow-ai-room-log-' + (safeCode || 'session') + '.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+      notify(tr('session_modal.ai_room_exported', 'AI room session summary downloaded locally.'), 'success');
+    } catch (_) {}
+  }, [onExportAiRoomLog, aiRoomMonitor.entries, activeSessionCode, notify, tr]);
   const studentAiLabel = effectiveAiPolicy === 'student-byok'
     ? tr('mailbox.personal_optional', 'Personal AI optional')
     : tr('mailbox.ai_tools_off', 'AI tools off');
@@ -1037,7 +1113,7 @@ function SessionModal({
           </div>
         )}
         {!isProjectionMode && sessionData && (
-          <div className="mb-8 flex justify-center">
+          <div className="mb-6 flex justify-center">
             <button type="button"
               role="switch"
               aria-checked={sessionData.mode === 'sync'}
@@ -1055,6 +1131,93 @@ function SessionModal({
               </div>
             </button>
           </div>
+        )}
+        {showAiRoomMonitor && (
+          <details data-session-ai-room-monitor="true" open={aiRoomMonitor.safetyFlags.length > 0 || undefined} className="mb-6 rounded-xl border border-slate-200 bg-slate-50 p-3 text-start">
+            <summary className="cursor-pointer min-h-11 flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold uppercase tracking-wider text-slate-800">
+              <span>{tr('session_modal.ai_room_title', 'Student AI Room Monitor')}</span>
+              <span className="flex items-center gap-1.5 normal-case tracking-normal">
+                {aiRoomMonitor.safetyFlags.length > 0 && (
+                  <span data-session-ai-room-flag-count="true" className="rounded-full bg-rose-700 px-2 py-0.5 text-xs font-bold text-white">
+                    {aiRoomMonitor.safetyFlags.length} {tr('session_modal.ai_room_alerts', 'alert(s)')}
+                  </span>
+                )}
+                {aiRoomPaused && (
+                  <span className="rounded-full bg-amber-200 px-2 py-0.5 text-xs font-bold text-amber-950">
+                    {tr('session_modal.ai_room_paused_pill', 'AI paused')}
+                  </span>
+                )}
+                <span className="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-bold text-slate-800">
+                  {formatCount(aiRoomMonitor.entries.length)} {tr('session_modal.ai_room_turns', 'events')}
+                </span>
+              </span>
+            </summary>
+            <div className="mt-3 space-y-3">
+              <div className="flex flex-wrap items-center gap-2">
+                {typeof onToggleAiRoomPaused === 'function' && (
+                  <button
+                    type="button"
+                    data-session-ai-room-pause="true"
+                    aria-pressed={!!aiRoomPaused}
+                    onClick={() => onToggleAiRoomPaused()}
+                    className={`min-h-11 flex-1 rounded-lg border px-3 py-2 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${aiRoomPaused ? 'border-emerald-400 bg-emerald-50 text-emerald-950 hover:bg-emerald-100' : 'border-amber-400 bg-amber-50 text-amber-950 hover:bg-amber-100'}`}
+                  >
+                    {aiRoomPaused ? tr('session_modal.ai_room_resume', 'Resume Student AI') : tr('session_modal.ai_room_pause', 'Pause Student AI')}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  data-session-ai-room-export="true"
+                  disabled={aiRoomMonitor.entries.length === 0}
+                  onClick={handleExportAiRoomCsv}
+                  className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-800 hover:border-indigo-400 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                >
+                  {tr('session_modal.ai_room_export', 'Export summary CSV')}
+                </button>
+              </div>
+              {aiRoomMonitor.safetyFlags.length > 0 && (
+                <div role="alert" data-session-ai-room-flags="true" className="rounded-lg border-2 border-rose-500 bg-rose-50 p-2.5 space-y-1.5">
+                  <p className="text-xs font-extrabold uppercase tracking-wider text-rose-900">
+                    {tr('session_modal.ai_room_safety_heading', 'Pinned safety flags')}
+                  </p>
+                  {aiRoomMonitor.safetyFlags.map(flag => (
+                    <div key={flag.id} className="rounded border border-rose-200 bg-white px-2 py-1.5 text-xs text-rose-950">
+                      <span className="font-bold">{flag.studentCode}</span>
+                      {flag.category ? <span className="ms-1.5 rounded bg-rose-100 px-1.5 py-0.5 font-mono text-[11px] font-bold text-rose-900">{flag.category}</span> : null}
+                      <p className="mt-0.5 text-slate-800">{flag.preview}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {aiRoomMonitor.students.length === 0 ? (
+                <p className="text-xs text-slate-600">
+                  {tr('session_modal.ai_room_empty', 'No student AI turns logged in this live session yet.')}
+                </p>
+              ) : (
+                <div className="space-y-1.5 max-h-52 overflow-y-auto">
+                  {aiRoomMonitor.students.map(([codename, items]) => (
+                    <details key={codename} data-session-ai-room-student={codename} className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5">
+                      <summary className="cursor-pointer min-h-11 flex items-center justify-between gap-2 text-xs font-bold text-slate-800">
+                        <span>{codename}</span>
+                        <span className="text-slate-600 font-semibold">{formatCount(items.length)}</span>
+                      </summary>
+                      <ul className="mt-1.5 space-y-1 border-t border-slate-100 pt-1.5 text-xs">
+                        {items.map(entry => (
+                          <li key={entry.id} className={`rounded px-2 py-1 ${entry.kind === 'safety-flag' ? 'bg-rose-50 text-rose-950 font-semibold' : entry.kind === 'tutor-turn' ? 'bg-teal-50 text-teal-950' : 'bg-slate-50 text-slate-800'}`}>
+                            <span className="font-bold">{entry.kind === 'safety-flag' ? 'Safety flag' : entry.kind === 'tutor-turn' ? 'Tutor' : 'Student'}: </span>
+                            <span>{entry.preview}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  ))}
+                </div>
+              )}
+              <p className="text-[11px] text-slate-600">
+                {tr('session_modal.ai_room_privacy', 'Session-only in-memory log (pseudonyms only). Automatically cleared when the live session ends — never sent to AlloFlow servers.')}
+              </p>
+            </div>
+          </details>
         )}
         <div className={`flex flex-col sm:flex-row gap-3 justify-center ${isProjectionMode ? 'hidden' : ''}`}>
           <button type="button"

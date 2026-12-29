@@ -337,20 +337,47 @@ async function geminiGenerateLocked({ apiKey, model, parts, log, signal, transpo
   let body;
   try { body = JSON.parse(bodyText, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { return { ok: true, text: '', model, bodyBytes: Buffer.byteLength(bodyText, 'utf8') }; }
   const cand = body && body.candidates && body.candidates[0];
-  if (cand && cand.finishReason === 'RECITATION') {
+  const finishReason = (cand && typeof cand.finishReason === 'string') ? cand.finishReason : null;
+  if (finishReason === 'RECITATION') {
     return { ok: false, error: { message: 'RECITATION: content filter refused this content', originalMessage: 'finishReason=RECITATION', classification: { kind: 'content' } } };
+  }
+  if (finishReason === 'SAFETY' || finishReason === 'PROHIBITED_CONTENT' || finishReason === 'SPII' || finishReason === 'BLOCKLIST') {
+    return {
+      ok: false,
+      error: {
+        message: finishReason + ': content filter refused this content',
+        originalMessage: 'finishReason=' + finishReason,
+        classification: { kind: 'content' },
+      },
+    };
   }
   const text = ((cand && cand.content && cand.content.parts) || [])
     .map((p) => (p && typeof p.text === 'string') ? p.text : '')
     .join('');
-  if (!text && log) log('Gemini returned an empty body (finishReason=' + ((cand && cand.finishReason) || 'none') + ')');
+  const truncated = finishReason === 'MAX_TOKENS';
+  if (truncated) {
+    if (!text.trim()) {
+      return {
+        ok: false,
+        error: {
+          message: 'MAX_TOKENS: Gemini returned an empty truncated body',
+          code: 'model_truncated',
+          originalMessage: 'finishReason=MAX_TOKENS',
+          classification: { kind: 'truncation' },
+        },
+      };
+    }
+    if (log) log('WARNING: Gemini response truncated at MAX_TOKENS (' + text.length + ' chars; output may be incomplete)');
+  }
+  if (!text && log) log('Gemini returned an empty body (finishReason=' + (finishReason || 'none') + ')');
   const usage = body && body.usageMetadata;
   return {
     ok: true,
     text,
     model,
     modelVersion: (body && typeof body.modelVersion === 'string') ? body.modelVersion : model,
-    finishReason: (cand && typeof cand.finishReason === 'string') ? cand.finishReason : null,
+    finishReason,
+    truncated,
     bodyBytes: Buffer.byteLength(bodyText, 'utf8'),
     candidateCount: Array.isArray(body && body.candidates) ? body.candidates.length : 0,
     promptTokens: usage && Number.isFinite(Number(usage.promptTokenCount)) ? Number(usage.promptTokenCount) : null,

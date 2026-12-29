@@ -415,7 +415,7 @@ describe('Lexia-plus V3 UX: Zen Mode, Lantern celebration, warm-up & 6-week tren
     dom.window.URL.createObjectURL = () => 'blob:mock';
     dom.window.URL.revokeObjectURL = () => {};
     doc.getElementById('dc-export-filtered-csv').click();
-    expect(csvOut).toContain('learner_code,current_step,weekly_minutes');
+    expect(csvOut).toContain('learner_code,domain,current_step,weekly_minutes');
     expect(csvOut.trim().split('\n').length).toBeGreaterThan(1);
 
     const pwDom = bootPathway('#step=3');

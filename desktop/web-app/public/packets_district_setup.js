@@ -266,7 +266,11 @@
       return { ok: false, error: 'Choose a valid alloflow-district-config/1 JSON file.' };
     }
     var oauth = parsed.classroomOAuth && typeof parsed.classroomOAuth === 'object' ? parsed.classroomOAuth : null;
-    var mode = (oauth && oauth.enabled) ? 'oauth' : (parsed.allowedMailboxDomain ? 'apps-script' : 'offline');
+    var hub = parsed.progressHub && typeof parsed.progressHub === 'object' && !Array.isArray(parsed.progressHub) ? parsed.progressHub : null;
+    var hubMode = hub && (hub.mode === 'apps_script' || hub.mode === 'self_hosted') ? hub.mode : 'none';
+    var hubUrl = hub && typeof hub.endpointUrl === 'string' ? hub.endpointUrl : '';
+    var hubPseudo = !(hub && hub.pseudonymousOnly === false);
+    var mode = (oauth && oauth.enabled) ? 'oauth' : ((parsed.allowedMailboxDomain || hubMode !== 'none') ? 'apps-script' : 'offline');
     return {
       ok: true,
       fields: {
@@ -276,7 +280,10 @@
         rtiPublicKey: typeof parsed.rtiDistrictPublicKey === 'string' ? parsed.rtiDistrictPublicKey : '',
         clientId: oauth && typeof oauth.clientId === 'string' ? oauth.clientId : '',
         origins: oauth && Array.isArray(oauth.allowedOrigins) ? oauth.allowedOrigins.join('\n') : '',
-        allowedAccountIds: oauth && Array.isArray(oauth.allowedAccountIds) ? oauth.allowedAccountIds.join('\n') : ''
+        allowedAccountIds: oauth && Array.isArray(oauth.allowedAccountIds) ? oauth.allowedAccountIds.join('\n') : '',
+        progressHubMode: hubMode,
+        progressHubUrl: hubUrl,
+        progressHubPseudonymous: hubPseudo
       }
     };
   }
@@ -950,7 +957,7 @@
       '<div class="grid">\n' +
       '<div class="card"><h2>Step 1 · Set Up Your Small Groups or Class (2 minutes)</h2>' + step1Html + '</div>\n' +
       '<div class="card"><h2>Step 2 · Run Mon–Fri Small-Group Studios &amp; Timed Lesson Blocks</h2>' +
-      '<p>Open <code>packets-week-planner.html</code> to organize Mon–Fri small groups across all 14 K–8 Literacy &amp; Visual Math studios, then click <strong>Launch rotation in Lesson Block</strong> (<code>packets-lesson-block.html</code>) for timed steps, Board mode, and the 12-studio Firm-Up Radar.</p></div>\n' +
+      '<p>Open <code>packets-week-planner.html</code> to organize Mon–Fri small groups across 17 K–12 Literacy &amp; Visual Math studios, then click <strong>Launch rotation in Lesson Block</strong> (<code>packets-lesson-block.html</code>) for timed steps, Board mode, and the 12-studio Firm-Up Radar.</p></div>\n' +
       '<div class="card"><h2>Step 3 · Share Practice, Family Notes &amp; Check Progress</h2>' +
       '<p>' + step3Extra + '</p></div>\n' +
       '</div>\n' +
@@ -1052,11 +1059,11 @@
       density: 'compact',
       sections: [{
         type: 'table',
-        heading: '3-Step Classroom Quick Start (14 K–8 Studios)',
+        heading: '3-Step Classroom Quick Start (17 K–12 Studios)',
         columns: ['Step', 'What to Do'],
         rows: [
           ['Step 1 · Set Up Small Groups (2 min)', step1],
-          ['Step 2 · Run Mon–Fri Studios & Blocks', 'Open packets-week-planner.html for Mon–Fri groups across all 14 K–8 Literacy & Visual Math studios, then click Launch rotation in Lesson Block (packets-lesson-block.html) for timers, Board mode, and the 12-studio Firm-Up Radar.'],
+          ['Step 2 · Run Mon–Fri Studios & Blocks', 'Open packets-week-planner.html for Mon–Fri groups across 17 K–12 Literacy & Visual Math studios, then click Launch rotation in Lesson Block (packets-lesson-block.html) for timers, Board mode, and the 12-studio Firm-Up Radar.'],
           ['Step 3 · Share Practice & Check Results', step3],
           ['Studio Keyboard Shortcuts', 'Space next step · V visual scaffold · R reveal answer · G Got it / N Not yet · Z Undo · A+ Larger text · B / Esc Board mode']
         ]
@@ -1306,7 +1313,9 @@
       { field: 'clientId', label: 'OAuth Client ID', before: normText(prev.clientId) || '(none)', after: normText(next.clientId) || '(none)', impact: 'high' },
       { field: 'origins', label: 'Authorized HTTPS origins', before: normLines(prev.origins) || '(none)', after: normLines(next.origins) || '(none)', impact: 'high' },
       { field: 'allowedAccountIds', label: 'Allowed teacher account IDs', before: normLines(prev.allowedAccountIds) || '(any Internal teacher)', after: normLines(next.allowedAccountIds) || '(any Internal teacher)', impact: 'medium' },
-      { field: 'rtiPublicKey', label: 'RTI recovery public key', before: summarizeKey(prev.rtiPublicKey), after: summarizeKey(next.rtiPublicKey), impact: 'high' }
+      { field: 'rtiPublicKey', label: 'RTI recovery public key', before: summarizeKey(prev.rtiPublicKey), after: summarizeKey(next.rtiPublicKey), impact: 'high' },
+      { field: 'progressHubMode', label: 'District Progress Hub mode', before: normText(prev.progressHubMode) || 'none', after: normText(next.progressHubMode) || 'none', impact: 'high' },
+      { field: 'progressHubUrl', label: 'District Progress Hub URL', before: normText(prev.progressHubUrl).replace(/\/+$/, '') || '(none)', after: normText(next.progressHubUrl).replace(/\/+$/, '') || '(none)', impact: 'high' }
     ];
 
     var changes = specs.filter(function (sp) { return sp.before !== sp.after; });
@@ -1577,16 +1586,20 @@
     var classesCsv = csvFromRows([
       ['sourcedId', 'title', 'schoolSourcedId', 'grades'],
       ['cls_rm104', 'Room 104 Core Reading', schoolId, '2-3'],
-      ['cls_rm208', 'Room 208 PowerUp Reading', schoolId, '6-8']
+      ['cls_rm208', 'Room 208 PowerUp Reading', schoolId, '6-8'],
+      ['cls_rm312', 'Room 312 Math CRA Intervention', schoolId, '4-8']
     ]);
     var usersCsv = csvFromRows([
       ['sourcedId', 'role', 'givenName', 'familyName', 'identifier'],
       ['t_rm104', 'teacher', 'Educator', 'Room104', 'T-104'],
       ['t_rm208', 'teacher', 'Educator', 'Room208', 'T-208'],
+      ['t_rm312', 'teacher', 'Educator', 'Room312', 'T-312'],
       ['stu_1001', 'student', 'Learner', 'One', 'S-1001'],
       ['stu_1002', 'student', 'Learner', 'Two', 'S-1002'],
       ['stu_1003', 'student', 'Learner', 'Three', 'S-1003'],
-      ['stu_1004', 'student', 'Learner', 'Four', 'S-1004']
+      ['stu_1004', 'student', 'Learner', 'Four', 'S-1004'],
+      ['stu_1005', 'student', 'Learner', 'Five', 'S-1005'],
+      ['stu_1006', 'student', 'Learner', 'Six', 'S-1006']
     ]);
     var enrollmentsCsv = csvFromRows([
       ['classSourcedId', 'userSourcedId', 'role'],
@@ -1595,24 +1608,29 @@
       ['cls_rm104', 'stu_1002', 'student'],
       ['cls_rm208', 't_rm208', 'teacher'],
       ['cls_rm208', 'stu_1003', 'student'],
-      ['cls_rm208', 'stu_1004', 'student']
+      ['cls_rm208', 'stu_1004', 'student'],
+      ['cls_rm312', 't_rm312', 'teacher'],
+      ['cls_rm312', 'stu_1005', 'student'],
+      ['cls_rm312', 'stu_1006', 'student']
     ]);
     var readmeTxt = [
-      'AlloFlow Packets — OneRoster v1.1 Starter CSV Templates',
-      '=======================================================',
+      'Packets — OneRoster v1.1 Starter CSV Templates (Reading Steps 1-16 & Math CRA Steps 1-17)',
+      '========================================================================================',
       'District / School: ' + districtName,
       'Sample School ID:  ' + schoolId,
       '',
       'Included OneRoster v1.1 CSV files (pseudonymous sample rows — zero real PII):',
       '  1. orgs.csv        (sourcedId,name,type)',
-      '  2. classes.csv     (sourcedId,title,schoolSourcedId,grades)',
+      '  2. classes.csv     (sourcedId,title,schoolSourcedId,grades — includes Core Reading, PowerUp Reading & Math CRA)',
       '  3. users.csv       (sourcedId,role,givenName,familyName,identifier)',
       '  4. enrollments.csv (classSourcedId,userSourcedId,role)',
       '',
-      'How to use with AlloFlow District Progress Console:',
+      'How to use with District Progress Console (Reading 1-16 + Math CRA 1-17):',
       '  - Replace the sample rows with exports from PowerSchool, Infinite Campus, Clever, or ClassLink.',
       '  - Connect packets-district-console.html to your Google Workspace District Hub ($0/yr)',
       '    or Self-Hosted Docker Hub using an admin or principal token, then upload these 4 CSV files.',
+      '  - Supports dual-domain Reading (Steps 1-16) and Math CRA (Steps 1-17) student backpacks, Day-1 Quick',
+      '    Placement, and write-only revocable 1-30 day Student QR SyncTokens (never static student tokens).',
       '  - With PSEUDONYMOUS_ONLY = 1 enabled, sourcedId values are hashed deterministically into',
       '    friendly nature codes (e.g., PineFox42) so real student names never enter Sheets or SQLite,',
       '    while returning an offline Teacher Binder Lookup CSV for classroom use only.',
@@ -1863,11 +1881,12 @@
           if (!keys.length) {
             pushFinding('json-empty', 'warn', 'Empty TEACHER_TOKENS_JSON object', 'Add at least one teacher or principal entry before deploying.');
           } else {
-            var validRoles = { teacher: true, specialist: true, principal: true, district_admin: true, student: true };
+            var validRoles = { teacher: true, specialist: true, principal: true, district_admin: true };
             var seenIds = Object.create(null);
             var weakTokens = [];
             var dupIds = [];
             var badRoles = [];
+            var staticStudentTokens = [];
             var missingClass = [];
             var missingSchool = [];
             var missingClassIdsArray = [];
@@ -1891,7 +1910,9 @@
               } else {
                 pushFinding('actor-id-' + i, 'warn', 'Missing actor id', 'Entry #' + (i + 1) + ' has no id field; AuditLog entries will be harder to trace.');
               }
-              if (!validRoles[role]) {
+              if (role === 'student') {
+                staticStudentTokens.push(actorId || ('entry #' + (i + 1)));
+              } else if (!validRoles[role]) {
                 badRoles.push((actorId || ('entry #' + (i + 1))) + ' -> "' + role + '"');
               }
               if (role === 'teacher' || role === 'specialist') {
@@ -1916,8 +1937,12 @@
             if (dupIds.length) {
               pushFinding('duplicate-ids', 'warn', 'Duplicate actor ID(s)', 'Duplicate id value(s): ' + dupIds.slice(0, 5).join(', ') + '. Use unique educator IDs for clear AuditLog tracking.');
             }
+            if (staticStudentTokens.length) {
+              pushFinding('static-student-tokens', 'fail', 'Static student token(s) blocked in TEACHER_TOKENS_JSON', 'Found static role: "student" entry(ies) for: ' + staticStudentTokens.slice(0, 5).join(', ') + '. Never put static student tokens in TEACHER_TOKENS_JSON; issue revocable 1-30 day write-only Student QR SyncTokens from District Console instead.');
+              jsonFailed = true;
+            }
             if (badRoles.length) {
-              pushFinding('invalid-roles', 'fail', 'Invalid role(s)', 'Unrecognized role(s): ' + badRoles.slice(0, 5).join(', ') + '. Allowed roles: teacher, specialist, principal, district_admin, student.');
+              pushFinding('invalid-roles', 'fail', 'Invalid role(s)', 'Unrecognized role(s): ' + badRoles.slice(0, 5).join(', ') + '. Allowed educator roles: teacher, specialist, principal, district_admin.');
               jsonFailed = true;
             }
             if (missingClass.length) {
@@ -1971,23 +1996,23 @@
     var pathMeta = {
       offline: {
         badge: 'Offline Local ($0 · Zero Server)',
-        connectStep: 'Open <code>packets-district-console.html</code> and drop saved student CSV or JSON files into Section 2 (or click <strong>Load Sample School Demo</strong> to practice). No hub URL or token is needed.',
-        qrStep: 'Click <strong>Print QR Student Cards</strong> to print classroom launch cards (students scan to jump straight to their step with zero passwords; results save as offline CSV/JSON files).'
+        connectStep: 'Open <code>packets-district-console.html</code> and drop saved Reading (Steps 1–16) or Math CRA (Steps 1–17) backpacks, CSV, or JSON files into Section 2 (or click <strong>Load Sample School Demo</strong> to practice). No hub URL or token is needed.',
+        qrStep: 'Click <strong>Print QR Student Cards</strong> to print classroom launch cards for Guided Reading Pathway (Steps 1–16) and Guided Math Pathway (CRA Steps 1–17), including optional Day-1 Quick Placement with zero passwords; dual-domain backpacks save offline.'
       },
       class_mailbox: {
         badge: 'Existing Full Class Mailbox ($0 · Google Drive)',
         connectStep: 'Open <code>packets-district-console.html</code>, select <strong>Existing Full Class Mailbox</strong>, and paste your school <code>packets-class.html</code> <code>/exec</code> URL and admin token (kept in tab memory only). <em>Note:</em> If you use Mailbox Lite (6-hour E2EE cache), download results from <code>packets-class.html</code> and drop them offline into Section 2.',
-        qrStep: 'Click <strong>Print QR Student Cards</strong> to give early readers password-free Guided Reading Pathway cards (students keep submitting via your existing Class Mailbox or offline files).'
+        qrStep: 'Click <strong>Print QR Student Cards</strong> to give learners password-free Guided Reading Pathway (1–16) and Guided Math Pathway (1–17) cards with Day-1 Quick Placement (dual-domain backpacks and results return via your existing Class Mailbox or offline files).'
       },
       apps_script: {
         badge: 'Google Workspace District Hub ($0/yr · Google Sheets)',
         connectStep: 'Open <code>packets-district-console.html</code>, select <strong>Google Workspace District Hub (Apps Script + Sheets, $0/yr)</strong>, paste your district <code>/exec</code> Web App URL and your individual educator token, and click <strong>Connect &amp; Load Live Hub</strong>.',
-        qrStep: 'Check <strong>Include one-scan Hub sync</strong> and click <strong>Print QR Student Cards</strong>. Students scan once on any Chromebook or tablet to launch their exact Guided Reading Pathway step with a 7-day SHA-256 hashed, revocable student sync token — zero student logins.'
+        qrStep: 'Check <strong>Include one-scan Hub sync</strong> and click <strong>Print QR Student Cards</strong>. Students scan once on any Chromebook or tablet to launch Guided Reading (Steps 1–16), Guided Math CRA (Steps 1–17), or Day-1 Quick Placement using a revocable 1–30 day write-only SHA-256 hashed Student QR <code>SyncTokens</code> key — zero student logins and independent dual-domain backpacks.'
       },
       self_hosted: {
         badge: 'Self-Hosted Docker Hub (District-Wide Scale · SQLite)',
         connectStep: 'Open <code>packets-district-console.html</code>, select <strong>Self-Hosted District Hub</strong>, paste your district HTTPS Hub URL and your educator token, and click <strong>Connect &amp; Load Live Hub</strong>.',
-        qrStep: 'Check <strong>Include one-scan Hub sync</strong> and click <strong>Print QR Student Cards</strong>. Students scan once on any Chromebook or tablet for password-free practice with 7-day ingest-only, revocable Hub sync tokens.'
+        qrStep: 'Check <strong>Include one-scan Hub sync</strong> and click <strong>Print QR Student Cards</strong>. Students scan once on any Chromebook or tablet to launch Guided Reading (Steps 1–16), Guided Math CRA (Steps 1–17), or Day-1 Quick Placement with revocable 1–30 day write-only Student QR <code>SyncTokens</code> and dual-domain backpacks.'
       }
     };
     var spec = pathMeta[pathKey] || pathMeta.apps_script;
@@ -2029,11 +2054,11 @@
       '<section class="card"><h2>1. Connect District Console (No Student Logins or PII)</h2><p>' + spec.connectStep + '</p></section>',
       '<section class="card"><h2>2. Print 1-Scan Student QR Launch Cards</h2><p>' + spec.qrStep + '</p></section>',
       '<section class="card"><h2>3. Weekly Friday Routine (10 Minutes)</h2><ul>' +
-        '<li><strong>5-Minute Skill-Grouped DI Queue:</strong> Review students flagged by the anti-frustration rule (2 missed cycles) grouped by shared phonics, morphology, or comprehension skill, and launch a 1-click Direct Instruction studio script.</li>' +
-        '<li><strong>Printable 7-Language Reading Certificates:</strong> Celebrate milestone gains (Core Steps 1–10 &amp; PowerUp Steps 11–16) from the Classroom Pulse Bar or Learner Deep-Dive in English, Spanish, French, Chinese, Arabic (RTL), Vietnamese, or Portuguese.</li>' +
-        '<li><strong>7-Language Caregiver Notes &amp; 1-Click Conference Pack (.zip):</strong> Export translated home practice notes, class summary CSV, and ready certificates in one ZIP before family conferences or MTSS meetings.</li>' +
+        '<li><strong>5-Minute Skill-Grouped DI Queue:</strong> Review students flagged by the anti-frustration rule (2 missed cycles) grouped by shared phonics, morphology, comprehension, or Math CRA misconception skill, and launch a 1-click Direct Instruction studio script.</li>' +
+        '<li><strong>Printable 7-Language Reading Certificates &amp; Math Milestone Certificates:</strong> Celebrate milestone gains across Reading (Core Steps 1–10 &amp; PowerUp Steps 11–16) and Math CRA (Steps 1–17) from the Classroom Pulse Bar or Learner Deep-Dive in English, Spanish, French, Chinese, Arabic (RTL), Vietnamese, or Portuguese.</li>' +
+        '<li><strong>7-Language Caregiver Notes, Parent/Caregiver Take-Home QR Sheets &amp; 1-Click Conference Pack (.zip):</strong> Export translated Reading &amp; Math home practice notes, 1-scan Parent/Caregiver Take-Home QR Sheets, class summary CSV, and ready certificates in one ZIP before family conferences or MTSS meetings.</li>' +
       '</ul></section>',
-      '<section class="card"><h2>4. Chromebook Offline Queue &amp; Privacy Reminder</h2><p>If classroom Wi-Fi drops, student sessions queue safely on the Chromebook and sync automatically when reconnected (or via <strong>Retry Sync</strong>). All student practice runs offline with zero third-party tracking, zero vendor cloud storage, and zero AI / LLM calls. Tokens remain strictly in tab memory and are never included on this handout.</p></section>',
+      '<section class="card"><h2>4. Chromebook Offline Queue &amp; Privacy Reminder</h2><p>If classroom Wi-Fi drops, student Reading and Math dual-domain backpacks queue safely on the Chromebook and sync automatically when reconnected (or via <strong>Retry Sync</strong>). All student practice runs offline with zero third-party tracking, zero vendor cloud storage, and zero AI / LLM calls. Educator tokens stay in tab memory only and Student QR <code>SyncTokens</code> remain strictly write-only and revocable.</p></section>',
       '</div>',
       '<p class="foot">AlloFlow Packets &middot; Staff Rollout Handout &middot; Open-source AGPL-3.0 &middot; Criterion-referenced instructional progress monitoring (not a standardized test).</p>',
       '</main>',
@@ -2083,11 +2108,13 @@
       : 'apps_script';
 
     var managedBookmarks = [
-      { toplevel_name: districtName + ' Reading Packets' },
+      { toplevel_name: districtName + ' Reading & Math Packets' },
       { name: 'Guided Reading Pathway (Students)', url: urlCheck.baseUrl + 'packets-pathway.html' },
+      { name: 'Guided Math Pathway (Students)', url: urlCheck.baseUrl + 'packets-math-pathway.html' },
+      { name: 'My Reading & Math Progress (Students)', url: urlCheck.baseUrl + 'packets-my-progress.html' },
       { name: 'District Progress Console (Staff)', url: urlCheck.baseUrl + 'packets-district-console.html' },
       { name: 'Add Up Results (Teachers)', url: urlCheck.baseUrl + 'packets-results.html' },
-      { name: 'AlloFlow Packets Home', url: urlCheck.baseUrl + 'packets.html' }
+      { name: 'Packets Home', url: urlCheck.baseUrl + 'packets.html' }
     ];
 
     var allowlist = [urlCheck.origin];
@@ -2137,12 +2164,12 @@
       dir: 'ltr',
       title: 'Family Privacy & Reading Program Notice',
       greeting: function (d) { return 'Dear ' + d + ' Families,'; },
-      intro: 'Our school is using AlloFlow Packets — Guided Reading Pathway to support calm, independent reading practice in class and at home.',
-      howTitle: 'How the Guided Reading Pathway Helps Your Child',
-      howBody: 'Students practice letter sounds, word reading, fluency, and reading comprehension at their own exact step (Core Steps 1–10 and PowerUp Steps 11–16). Built-in step-by-step hints support learners without pressure, and untimed accommodations are available whenever needed.',
+      intro: 'Our school is using Guided Reading Pathway (Steps 1–16) and Guided Math Pathway (visual CRA Steps 1–17) to support calm, independent reading and math practice in class and at home.',
+      howTitle: 'How the Guided Reading & Math Pathways Help Your Child',
+      howBody: 'Students begin with a calm Day-1 Quick Placement and practice at their own exact step across Reading (Core Steps 1–10 and PowerUp Steps 11–16) and Visual Math (CRA Steps 1–17) using separate Reading and Math progress backpacks. Built-in step-by-step hints and visual models support learners without pressure, and untimed accommodations are available whenever needed.',
       privacyTitle: 'Our Student Privacy Promise',
       privacyBullets: [
-        'No student email addresses or passwords are required to practice.',
+        'No student email addresses or passwords are required to practice — optional classroom QR badges use short-lived write-only sync tokens.',
         'Classroom progress uses pseudonymous student code names only — your child’s real name stays strictly with the teacher.',
         'Zero advertising, zero third-party data sales, zero tracking cookies, and zero AI or LLM profiling at student use time.'
       ],
@@ -2152,25 +2179,25 @@
         apps_script: 'School data hosting: Stored strictly inside our school/district’s own Google Workspace Google Sheet — zero external vendor servers.',
         self_hosted: 'School data hosting: Stored strictly on our school district’s own private server — zero third-party vendor clouds.'
       },
-      homeTitle: '3 Simple Ways to Support 5 Minutes of Reading at Home',
+      homeTitle: '3 Simple Ways to Support 5 Minutes of Reading & Math at Home',
       homeTips: [
-        'Listen for 5 calm minutes as your child reads aloud or shows you a word pattern they practiced.',
-        'Celebrate effort and self-corrections rather than reading speed.',
-        'Talk about books, ideas, and new words in your home language too — strong home-language vocabulary helps English reading grow.'
+        'Listen for 5 calm minutes as your child reads aloud, shows a word pattern, or sketches a math model they practiced.',
+        'Celebrate effort, self-corrections, and clear explanations rather than speed.',
+        'Talk about stories, everyday math, and new words in your home language too — strong home-language vocabulary supports learning across reading and math.'
       ],
       contactLabel: 'Teacher / School Contact:',
-      footer: 'Informal classroom reading practice and progress support — not a standardized test or report card grade. Open-source (AGPL-3.0); zero scripts; zero tracking.'
+      footer: 'Informal classroom reading and math practice and progress support — not a standardized test or report card grade. Open-source (AGPL-3.0); zero scripts; zero tracking.'
     },
     es: {
       dir: 'ltr',
       title: 'Aviso Familiar de Privacidad y Programa de Lectura',
       greeting: function (d) { return 'Estimadas familias de ' + d + ':'; },
-      intro: 'Nuestra escuela utiliza AlloFlow Packets — Ruta Guiada de Lectura para apoyar la práctica tranquila e independiente de la lectura en clase y en casa.',
-      howTitle: 'Cómo ayuda la Ruta Guiada de Lectura a su hijo(a)',
-      howBody: 'Los estudiantes practican los sonidos de las letras, la lectura de palabras, la fluidez y la comprensión lectora en su nivel exacto (Pasos Base 1–10 y PowerUp 11–16), con ayudas paso a paso y opción sin límite de tiempo cuando se necesite.',
+      intro: 'Nuestra escuela utiliza la Ruta Guiada de Lectura (Pasos 1–16) y la Ruta Guiada de Matemáticas (Pasos visuales CRA 1–17) para apoyar la práctica tranquila e independiente de lectura y matemáticas en clase y en casa.',
+      howTitle: 'Cómo ayudan las Rutas Guiadas de Lectura y Matemáticas a su hijo(a)',
+      howBody: 'Los estudiantes comienzan con una ubicación rápida y tranquila el primer día y practican en su paso exacto en Lectura (Pasos Base 1–10 y PowerUp 11–16) y Matemáticas Visuales (Pasos CRA 1–17) con mochilas independientes de progreso, ayudas paso a paso y opción sin límite de tiempo cuando se necesite.',
       privacyTitle: 'Nuestro compromiso con la privacidad estudiantil',
       privacyBullets: [
-        'No se requieren correos electrónicos ni contraseñas de estudiantes para practicar.',
+        'No se requieren correos electrónicos ni contraseñas de estudiantes para practicar; las tarjetas QR opcionales usan tokens temporales de solo escritura.',
         'El progreso usa únicamente códigos seudónimos del aula; el nombre real de su hijo(a) permanece solo con el docente.',
         'Cero anuncios, cero venta de datos a terceros, cero cookies de rastreo y cero perfilado con IA/LLM durante el uso estudiantil.'
       ],
@@ -2180,25 +2207,25 @@
         apps_script: 'Alojamiento de datos: Guardado estrictamente en la Hoja de Google Workspace de nuestra escuela/distrito; cero servidores externos.',
         self_hosted: 'Alojamiento de datos: Guardado estrictamente en el servidor privado de nuestro distrito escolar; cero nubes de terceros.'
       },
-      homeTitle: '3 maneras sencillas de apoyar 5 minutos de lectura en casa',
+      homeTitle: '3 maneras sencillas de apoyar 5 minutos de lectura y matemáticas en casa',
       homeTips: [
-        'Escuche durante 5 minutos tranquilos mientras su hijo(a) lee en voz alta o comparte una palabra practicada.',
-        'Celebre el esfuerzo y las autocorrecciones más que la velocidad.',
-        'Converse sobre historias y palabras nuevas en su idioma del hogar: un vocabulario fuerte en casa fortalece la lectura en inglés.'
+        'Escuche durante 5 minutos tranquilos mientras su hijo(a) lee en voz alta, comparte una palabra o dibuja un modelo matemático practicado.',
+        'Celebre el esfuerzo, las autocorrecciones y las explicaciones claras más que la velocidad.',
+        'Converse sobre historias, matemáticas cotidianas y palabras nuevas en su idioma del hogar: un vocabulario fuerte en casa impulsa la lectura y las matemáticas.'
       ],
       contactLabel: 'Contacto del docente / escuela:',
-      footer: 'Práctica informal de lectura y apoyo al progreso escolar — no es una prueba estandarizada ni calificación. Código abierto (AGPL-3.0); sin rastreo.'
+      footer: 'Práctica informal de lectura y matemáticas y apoyo al progreso escolar — no es una prueba estandarizada ni calificación. Código abierto (AGPL-3.0); sin rastreo.'
     },
     fr: {
       dir: 'ltr',
       title: 'Avis aux Familles — Confidentialité et Programme de Lecture',
       greeting: function (d) { return 'Chères familles de ' + d + ','; },
-      intro: 'Notre école utilise AlloFlow Packets — Parcours de Lecture Guidée pour accompagner une pratique calme et autonome de la lecture en classe et à la maison.',
-      howTitle: 'Comment le Parcours de Lecture Guidée aide votre enfant',
-      howBody: 'Les élèves pratiquent les sons, le décodage, la fluidité et la compréhension exactement à leur étape (Étapes 1–10 et PowerUp 11–16), avec des indices progressifs et un mode sans chronomètre au besoin.',
+      intro: 'Notre école utilise le Parcours de Lecture Guidée (Étapes 1–16) et le Parcours de Mathématiques Guidées (Étapes visuelles CRA 1–17) pour accompagner une pratique calme et autonome en lecture et en mathématiques en classe et à la maison.',
+      howTitle: 'Comment les Parcours de Lecture et de Mathématiques aident votre enfant',
+      howBody: 'Les élèves commencent par un placement rapide et serein dès le premier jour et pratiquent exactement à leur étape en Lecture (Étapes 1–10 et PowerUp 11–16) et en Mathématiques visuelles (Étapes CRA 1–17) avec des suivis distincts, des indices progressifs et un mode sans chronomètre au besoin.',
       privacyTitle: 'Notre engagement pour la vie privée des élèves',
       privacyBullets: [
-        'Aucun compte courriel ni mot de passe élève n’est requis pour pratiquer.',
+        'Aucun compte courriel ni mot de passe élève n’est requis pour pratiquer ; les cartes QR optionnelles utilisent des jetons temporaires en écriture seule.',
         'Le suivi utilise uniquement des codes pseudonymes de classe ; le vrai nom de votre enfant reste strictement chez l’enseignant.',
         'Zéro publicité, zéro vente de données, zéro cookie de suivi et zéro profilage par IA/LLM lors de l’utilisation par l’élève.'
       ],
@@ -2208,25 +2235,25 @@
         apps_script: 'Hébergement des données : conservé exclusivement dans la feuille Google Workspace de notre école/district — zéro serveur tiers.',
         self_hosted: 'Hébergement des données : hébergé exclusivement sur le serveur privé de notre district scolaire — zéro cloud externe.'
       },
-      homeTitle: '3 façons simples d’encourager 5 minutes de lecture à la maison',
+      homeTitle: '3 façons simples d’encourager 5 minutes de lecture et de mathématiques à la maison',
       homeTips: [
-        'Écoutez calmement pendant 5 minutes votre enfant lire à voix haute ou montrer un mot travaillé.',
-        'Félicitez l’effort et l’autocorrection plutôt que la vitesse de lecture.',
-        'Parlez des histoires et des mots dans votre langue familiale : un vocabulaire riche à la maison soutient la lecture en anglais.'
+        'Écoutez calmement pendant 5 minutes votre enfant lire à voix haute, montrer un mot travaillé ou dessiner un modèle mathématique.',
+        'Félicitez l’effort, l’autocorrection et le raisonnement plutôt que la vitesse.',
+        'Parlez des histoires, des nombres du quotidien et des mots nouveaux dans votre langue familiale : un vocabulaire riche soutient la lecture et les mathématiques.'
       ],
       contactLabel: 'Contact enseignant / école :',
-      footer: 'Pratique pédagogique de lecture et suivi de progrès — pas un test standardisé ni une note. Logiciel libre (AGPL-3.0) ; sans suivi.'
+      footer: 'Pratique pédagogique de lecture et de mathématiques — pas un test standardisé ni une note. Logiciel libre (AGPL-3.0) ; sans suivi.'
     },
     zh: {
       dir: 'ltr',
       title: '家庭隐私保护与阅读计划通知',
       greeting: function (d) { return '尊敬的 ' + d + ' 家长：'; },
-      intro: '我校正在使用 AlloFlow Packets 引导式阅读路径，帮助孩子在课堂和家中安静、独立地进行阅读练习。',
-      howTitle: '引导式阅读路径如何帮助您的孩子',
-      howBody: '学生将按照最适合自己的阶梯（基础第 1–10 阶与 PowerUp 第 11–16 阶）练习拼读、识词、流利度与阅读理解，系统提供循序渐进的提示，并支持无计时便利设置。',
+      intro: '我校正在使用引导式阅读路径（第 1–16 阶）与引导式数学路径（CRA 可视化第 1–17 阶），帮助孩子在课堂和家中安静、独立地进行阅读与数学练习。',
+      howTitle: '引导式阅读与数学路径如何帮助您的孩子',
+      howBody: '学生通过轻松的首日快速定位进入最适合自己的阶梯，使用独立的阅读（基础第 1–10 阶与 PowerUp 第 11–16 阶）和可视化数学（CRA 第 1–17 阶）进度档案，配以循序渐进的提示和无计时便利设置。',
       privacyTitle: '我们对学生隐私的承诺',
       privacyBullets: [
-        '学生练习无需创建电子邮箱或密码账号。',
+        '学生练习无需创建电子邮箱或密码账号；可选的课堂二维码卡片仅使用短期、只写且可撤销的同步令牌。',
         '课堂进度仅使用匿名课堂代号，孩子的真实姓名仅保留在任课教师处。',
         '零广告、零第三方数据出售、零追踪 Cookie，且学生使用时零 AI/大模型调用与画像。'
       ],
@@ -2236,25 +2263,25 @@
         apps_script: '学校数据存储方式：严格保存在我校/学区自管的 Google Workspace 表格内，无外部厂商服务器。',
         self_hosted: '学校数据存储方式：严格保存在本学区自建私有服务器上，无第三方云端存储。'
       },
-      homeTitle: '在家支持每天 5 分钟阅读的 3 个简单方法',
+      homeTitle: '在家支持每天 5 分钟阅读与数学练习的 3 个简单方法',
       homeTips: [
-        '安静倾听孩子朗读 5 分钟，或请孩子展示当天学到的新词与发音规律。',
-        '多表扬孩子的努力和自我纠正，而不是一味追求阅读速度。',
-        '用母语与孩子讨论故事和词汇——扎实的家庭语言词汇会促进英语阅读进步。'
+        '安静倾听孩子朗读 5 分钟，或请孩子展示当天学到的新词规律与数学图示模型。',
+        '多表扬孩子的努力、自我纠正与清晰思路，而不是一味追求速度。',
+        '用母语与孩子讨论故事、词汇和生活中的数学问题——扎实的家庭语言能力会促进阅读与数学共同进步。'
       ],
       contactLabel: '教师 / 学校联系方式：',
-      footer: '用于课堂阅读练习与成长支持，并非标准化考试或成绩评定。开源许可（AGPL-3.0）；零脚本；零追踪。'
+      footer: '用于课堂阅读与数学练习及成长支持，并非标准化考试或成绩评定。开源许可（AGPL-3.0）；零脚本；零追踪。'
     },
     ar: {
       dir: 'rtl',
       title: 'إشعار خصوصية الأسرة وبرنامج القراءة',
       greeting: function (d) { return 'أولياء أمور ' + d + ' الأعزاء،'; },
-      intro: 'تستخدم مدرستنا برنامج AlloFlow Packets — مسار القراءة الموجّه لدعم ممارسة القراءة الهادئة والمستقلة في الصف وفي المنزل.',
-      howTitle: 'كيف يساعد مسار القراءة الموجّه طفلكم',
-      howBody: 'يتدرّب الطلاب على أصوات الحروف وقراءة الكلمات والطلاقة وفهم المقروء في خطوتهم الدقيقة (الخطوات الأساسية 1–10 وخطوات PowerUp 11–16) مع تلميحات داعمة خطوة بخطوة وخيار القراءة دون مؤقّت عند الحاجة.',
+      intro: 'تستخدم مدرستنا مسار القراءة الموجّه (الخطوات 1–16) ومسار الرياضيات الموجّه (الخطوات البصرية CRA 1–17) لدعم ممارسة القراءة والرياضيات الهادئة والمستقلة في الصف وفي المنزل.',
+      howTitle: 'كيف يساعد مسارا القراءة والرياضيات الموجّهان طفلكم',
+      howBody: 'يبدأ الطلاب بتحديد مستوى سريع وهادئ في اليوم الأول، ثم يتدرّبون في خطوتهم الدقيقة عبر مسار القراءة (الخطوات الأساسية 1–10 وخطوات PowerUp 11–16) ومسار الرياضيات البصرية (الخطوات CRA 1–17) باستخدام ملفّي تقدّم منفصلين مع تلميحات داعمة خطوة بخطوة وخيار التدريب دون مؤقّت عند الحاجة.',
       privacyTitle: 'التزامنا بخصوصية الطلاب',
       privacyBullets: [
-        'لا يُطلب أي بريد إلكتروني أو كلمة مرور للطالب للمشاركة في التدريب.',
+        'لا يُطلب أي بريد إلكتروني أو كلمة مرور للطالب للمشاركة في التدريب؛ وتستخدم بطاقات QR الصفّية الاختيارية رموز مزامنة مؤقتة للكتابة فقط قابلة للإلغاء.',
         'تُحفظ بيانات التقدّم باستخدام رموز صفّية مستعارة فقط، ويبقى الاسم الحقيقي لطفلكم لدى المعلم فقط.',
         'بدون إعلانات، بدون بيع بيانات لأطراف ثالثة، بدون ملفات تتبّع، وبدون أي استدعاءات ذكاء اصطناعي أثناء استخدام الطالب.'
       ],
@@ -2264,25 +2291,25 @@
         apps_script: 'حفظ بيانات المدرسة: محفوظ حصريًا داخل جدول Google Workspace التابع لمدرستنا/منطقتنا التعليمية — دون خوادم خارجية.',
         self_hosted: 'حفظ بيانات المدرسة: محفوظ حصريًا على الخادم الخاص بمنطقتنا التعليمية — دون سحابة خارجية.'
       },
-      homeTitle: '3 طرق بسيطة لدعم 5 دقائق من القراءة في المنزل',
+      homeTitle: '3 طرق بسيطة لدعم 5 دقائق من القراءة والرياضيات في المنزل',
       homeTips: [
-        'استمعوا بهدوء لمدة 5 دقائق بينما يقرأ طفلكم بصوت عالٍ أو يشارككم كلمة جديدة تدرّب عليها.',
-        'احتفوا بالجهد والتصحيح الذاتي بدلًا من التركيز على سرعة القراءة.',
-        'تحدّثوا عن القصص والكلمات الجديدة بلغتكم المنزلية أيضًا، فثراء اللغة الأم يدعم نمو القراءة باللغة الإنجليزية.'
+        'استمعوا بهدوء لمدة 5 دقائق بينما يقرأ طفلكم بصوت عالٍ أو يشارككم كلمة جديدة أو نموذجًا بصريًا للرياضيات تدرّب عليه.',
+        'احتفوا بالجهد والتصحيح الذاتي والشرح الواضح بدلًا من التركيز على السرعة.',
+        'تحدّثوا عن القصص والرياضيات اليومية والكلمات الجديدة بلغتكم المنزلية أيضًا، فثراء اللغة الأم يدعم نمو القراءة والرياضيات معًا.'
       ],
       contactLabel: 'التواصل مع المعلم / المدرسة:',
-      footer: 'ممارسة قراءة صفّية غير رسمية لدعم التقدّم — ليس اختبارًا معياريًا ولا درجة مدرسية. مفتوح المصدر (AGPL-3.0)؛ بدون تتبّع.'
+      footer: 'ممارسة صفّية غير رسمية للقراءة والرياضيات لدعم التقدّم — ليس اختبارًا معياريًا ولا درجة مدرسية. مفتوح المصدر (AGPL-3.0)؛ بدون تتبّع.'
     },
     vi: {
       dir: 'ltr',
       title: 'Thông Báo Quyền Riêng Tư Gia Đình & Chương Trình Đọc',
       greeting: function (d) { return 'Kính gửi Quý Phụ Huynh ' + d + ','; },
-      intro: 'Nhà trường sử dụng AlloFlow Packets — Lộ Trình Đọc Có Hướng Dẫn nhằm hỗ trợ các em luyện đọc nhẹ nhàng, tự lập tại lớp và ở nhà.',
-      howTitle: 'Lộ Trình Đọc Có Hướng Dẫn giúp con bạn như thế nào',
-      howBody: 'Học sinh luyện âm chữ, đọc từ, độ trôi chảy và đọc hiểu đúng theo bước hiện tại của mình (Bước nền tảng 1–10 và PowerUp 11–16) với gợi ý từng bước nhẹ nhàng và chế độ không bấm giờ khi cần.',
+      intro: 'Nhà trường sử dụng Lộ Trình Đọc Có Hướng Dẫn (Bước 1–16) và Lộ Trình Toán Có Hướng Dẫn (Bước trực quan CRA 1–17) nhằm hỗ trợ các em luyện đọc và học toán nhẹ nhàng, tự lập tại lớp và ở nhà.',
+      howTitle: 'Lộ Trình Đọc & Toán Có Hướng Dẫn giúp con bạn như thế nào',
+      howBody: 'Học sinh bắt đầu bằng bước xếp vị trí nhanh nhẹ nhàng ngày đầu và luyện tập đúng theo bước hiện tại ở cả môn Đọc (Bước nền tảng 1–10 và PowerUp 11–16) và Toán trực quan (Bước CRA 1–17) với hai hồ sơ tiến độ riêng biệt, gợi ý từng bước và chế độ không bấm giờ khi cần.',
       privacyTitle: 'Cam kết bảo vệ quyền riêng tư của học sinh',
       privacyBullets: [
-        'Không yêu cầu học sinh tạo email hay mật khẩu để luyện tập.',
+        'Không yêu cầu học sinh tạo email hay mật khẩu để luyện tập; thẻ QR tùy chọn chỉ sử dụng mã đồng bộ ngắn hạn, chỉ ghi và có thể thu hồi.',
         'Tiến độ học tập chỉ dùng mã ẩn danh trong lớp — tên thật của con bạn luôn được giáo viên giữ riêng.',
         'Không quảng cáo, không bán dữ liệu cho bên thứ ba, không cookie theo dõi và không dùng AI/LLM để theo dõi học sinh.'
       ],
@@ -2292,25 +2319,25 @@
         apps_script: 'Lưu trữ dữ liệu của trường: Lưu hoàn toàn trong Google Sheet thuộc Google Workspace của trường/học khu — không có máy chủ bên ngoài.',
         self_hosted: 'Lưu trữ dữ liệu của trường: Lưu hoàn toàn trên máy chủ riêng của học khu — không dùng đám mây bên thứ ba.'
       },
-      homeTitle: '3 cách đơn giản hỗ trợ 5 phút đọc sách mỗi ngày tại nhà',
+      homeTitle: '3 cách đơn giản hỗ trợ 5 phút đọc sách và học toán mỗi ngày tại nhà',
       homeTips: [
-        'Dành 5 phút yên tĩnh lắng nghe con đọc to hoặc chia sẻ một từ mới con vừa luyện.',
-        'Khen ngợi sự cố gắng và khả năng tự sửa lỗi thay vì chỉ chú ý tốc độ đọc.',
-        'Trò chuyện về câu chuyện và từ vựng bằng ngôn ngữ gia đình — vốn từ tiếng mẹ đẻ vững chắc giúp phát triển kỹ năng đọc tiếng Anh.'
+        'Dành 5 phút yên tĩnh lắng nghe con đọc to, chia sẻ một từ mới hoặc vẽ lại mô hình toán con vừa luyện.',
+        'Khen ngợi sự cố gắng, khả năng tự sửa lỗi và cách giải thích rõ ràng thay vì chỉ chú ý tốc độ.',
+        'Trò chuyện về câu chuyện, toán học hằng ngày và từ vựng bằng ngôn ngữ gia đình — vốn tiếng mẹ đẻ vững chắc hỗ trợ cả kỹ năng đọc và toán.'
       ],
       contactLabel: 'Liên hệ Giáo viên / Nhà trường:',
-      footer: 'Hỗ trợ luyện đọc và theo dõi tiến bộ tại lớp — không phải bài kiểm tra chuẩn hóa hay điểm số. Mã nguồn mở (AGPL-3.0); không theo dõi.'
+      footer: 'Hỗ trợ luyện đọc, luyện toán và theo dõi tiến bộ tại lớp — không phải bài kiểm tra chuẩn hóa hay điểm số. Mã nguồn mở (AGPL-3.0); không theo dõi.'
     },
     pt: {
       dir: 'ltr',
       title: 'Aviso às Famílias — Privacidade e Programa de Leitura',
       greeting: function (d) { return 'Prezadas famílias de ' + d + ','; },
-      intro: 'Nossa escola utiliza o AlloFlow Packets — Trilha Guiada de Leitura para apoiar a prática tranquila e independente de leitura na sala de aula e em casa.',
-      howTitle: 'Como a Trilha Guiada de Leitura ajuda seu(sua) filho(a)',
-      howBody: 'Os estudantes praticam sons das letras, leitura de palavras, fluência e compreensão exatamente na sua etapa (Etapas Base 1–10 e PowerUp 11–16), com dicas passo a passo e opção sem cronômetro sempre que necessário.',
+      intro: 'Nossa escola utiliza a Trilha Guiada de Leitura (Etapas 1–16) e a Trilha Guiada de Matemática (Etapas visuais CRA 1–17) para apoiar a prática tranquila e independente de leitura e matemática na sala de aula e em casa.',
+      howTitle: 'Como as Trilhas Guiadas de Leitura e Matemática ajudam seu(sua) filho(a)',
+      howBody: 'Os estudantes começam com um posicionamento rápido e tranquilo no primeiro dia e praticam exatamente na sua etapa em Leitura (Etapas Base 1–10 e PowerUp 11–16) e Matemática Visual (Etapas CRA 1–17) com mochilas independentes de progresso, dicas passo a passo e opção sem cronômetro sempre que necessário.',
       privacyTitle: 'Nosso compromisso com a privacidade estudantil',
       privacyBullets: [
-        'Não são exigidos e-mails nem senhas de estudantes para praticar.',
+        'Não são exigidos e-mails nem senhas de estudantes para praticar; os cartões QR opcionais usam tokens temporários somente de escrita e revogáveis.',
         'O acompanhamento usa apenas códigos pseudônimos de sala — o nome real do(a) estudante fica exclusivamente com o(a) professor(a).',
         'Zero anúncios, zero venda de dados a terceiros, zero cookies de rastreamento e zero perfilamento por IA/LLM durante o uso do estudante.'
       ],
@@ -2320,14 +2347,14 @@
         apps_script: 'Armazenamento escolar: salvo estritamente na Planilha Google Workspace da escola/rede — zero servidores externos.',
         self_hosted: 'Armazenamento escolar: mantido exclusivamente no servidor privado da nossa rede escolar — zero nuvens externas.'
       },
-      homeTitle: '3 maneiras simples de apoiar 5 minutos de leitura em casa',
+      homeTitle: '3 maneiras simples de apoiar 5 minutos de leitura e matemática em casa',
       homeTips: [
-        'Ouça por 5 minutos tranquilos enquanto seu(sua) filho(a) lê em voz alta ou mostra uma palavra praticada.',
-        'Celebre o esforço e a autocorreção em vez da velocidade de leitura.',
-        'Converse sobre histórias e palavras novas também no idioma da família — um vocabulário forte em casa impulsiona a leitura em inglês.'
+        'Ouça por 5 minutos tranquilos enquanto seu(sua) filho(a) lê em voz alta, mostra uma palavra praticada ou desenha um modelo matemático.',
+        'Celebre o esforço, a autocorreção e as explicações claras em vez da velocidade.',
+        'Converse sobre histórias, matemática do dia a dia e palavras novas também no idioma da família — um vocabulário forte em casa impulsiona leitura e matemática.'
       ],
       contactLabel: 'Contato do(a) professor(a) / escola:',
-      footer: 'Prática informal de leitura e acompanhamento pedagógico — não é teste padronizado nem nota escolar. Código aberto (AGPL-3.0); sem rastreamento.'
+      footer: 'Prática informal de leitura e matemática e acompanhamento pedagógico — não é teste padronizado nem nota escolar. Código aberto (AGPL-3.0); sem rastreamento.'
     }
   };
 
@@ -2487,6 +2514,7 @@
     var generatedRecovery = null;
     var generatedGwsProps = null;
     var loadedBaseline = null;
+    var loadedHubPseudonymous = true;
 
     function activeMode() {
       if ($('ds-mode-a') && $('ds-mode-a').checked) return 'offline';
@@ -2502,7 +2530,10 @@
         clientId: $('ds-client-id') ? $('ds-client-id').value : '',
         origins: $('ds-origins') ? $('ds-origins').value : '',
         allowedAccountIds: $('ds-accounts') ? $('ds-accounts').value : '',
-        rtiPublicKey: $('ds-rti-pub') ? $('ds-rti-pub').value : ''
+        rtiPublicKey: $('ds-rti-pub') ? $('ds-rti-pub').value : '',
+        progressHubMode: $('ds-hub-mode') ? $('ds-hub-mode').value : 'none',
+        progressHubUrl: $('ds-hub-url') ? $('ds-hub-url').value : '',
+        progressHubPseudonymous: loadedHubPseudonymous
       };
     }
 
@@ -2510,6 +2541,10 @@
       var mode = activeMode();
       if ($('ds-domain-wrap')) $('ds-domain-wrap').hidden = mode === 'offline';
       if ($('ds-oauth-wrap')) $('ds-oauth-wrap').hidden = mode !== 'oauth';
+      if ($('ds-hub-url-wrap')) {
+        var curHubMode = $('ds-hub-mode') ? $('ds-hub-mode').value : 'none';
+        $('ds-hub-url-wrap').hidden = curHubMode === 'none';
+      }
       var res = buildDistrictConfig(readFields());
       var valEl = $('ds-validation');
       if (valEl) {
@@ -2594,10 +2629,10 @@
       return res;
     }
 
-    ['ds-mode-a', 'ds-mode-b', 'ds-mode-c'].forEach(function (id) {
+    ['ds-mode-a', 'ds-mode-b', 'ds-mode-c', 'ds-hub-mode'].forEach(function (id) {
       if ($(id)) $(id).addEventListener('change', refresh);
     });
-    ['ds-name', 'ds-domain', 'ds-client-id', 'ds-origins', 'ds-accounts', 'ds-rti-pub', 'ds-multi-schools'].forEach(function (id) {
+    ['ds-name', 'ds-domain', 'ds-client-id', 'ds-origins', 'ds-accounts', 'ds-rti-pub', 'ds-hub-url', 'ds-multi-schools'].forEach(function (id) {
       if ($(id)) $(id).addEventListener('input', refresh);
     });
     if ($('ds-download-roster')) {
@@ -2782,6 +2817,9 @@
           if ($('ds-client-id')) $('ds-client-id').value = fld.clientId;
           if ($('ds-origins')) $('ds-origins').value = fld.origins;
           if ($('ds-accounts')) $('ds-accounts').value = fld.allowedAccountIds;
+          if ($('ds-hub-mode')) $('ds-hub-mode').value = fld.progressHubMode || 'none';
+          if ($('ds-hub-url')) $('ds-hub-url').value = fld.progressHubUrl || '';
+          loadedHubPseudonymous = fld.progressHubPseudonymous !== false;
           loadedBaseline = { fileName: f.name || 'district-config.json', fields: Object.assign({}, fld) };
           if ($('ds-load-status')) $('ds-load-status').textContent = 'Loaded ' + f.name + '. Review or update fields below.';
           refresh();

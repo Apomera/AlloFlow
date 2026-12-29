@@ -9,6 +9,10 @@
     if (prior) prior.cleanup();
   }
 
+  function setSlow(enabled) {
+    if (active && typeof active.setSlow === 'function') active.setSlow(enabled);
+  }
+
   function readJson(file) {
     return Promise.resolve().then(function () {
       return root.fetch(file);
@@ -139,6 +143,26 @@
       });
     }
 
+    var slowOverride = null;
+    function isSlowNow() {
+      if (typeof slowOverride === 'boolean') return slowOverride;
+      if (options && typeof options.isSlow === 'function') {
+        try { return Boolean(options.isSlow()); } catch (_) {}
+      }
+      return Boolean(options && options.slow);
+    }
+    function notifyState(isPlaying) {
+      if (options && typeof options.onStateChange === 'function') {
+        try { options.onStateChange(Boolean(isPlaying)); } catch (_) {}
+      }
+    }
+    function setMountedSlow(enabled) {
+      slowOverride = typeof enabled === 'boolean' ? enabled : null;
+      if (active && active.control === pause && typeof active.updateRate === 'function') {
+        active.updateRate(isSlowNow());
+      }
+    }
+
     function togglePause() {
       if (!active || active.control !== pause) return;
       if (active.paused) {
@@ -162,6 +186,14 @@
       var run = {
         control: pause,
         paused: false,
+        updateRate: function (slow) {
+          if (player) {
+            try { player.playbackRate = slow ? 0.85 : 1; } catch (_) {}
+          }
+        },
+        setSlow: function (enabled) {
+          setMountedSlow(enabled);
+        },
         cleanup: function () {
           if (player) {
             player.onended = player.onerror = null;
@@ -172,20 +204,24 @@
           pause.hidden = end.hidden = true;
           pause.textContent = 'Pause';
           notice.textContent = '';
+          notifyState(false);
         },
         pause: function () {
           if (player) player.pause();
           else if (options.speech) options.speech.cancel();
-          notice.textContent = 'Paused at paragraph ' + (current.p + 1) + '.';
+          notice.textContent = 'Paused at paragraph ' + ((current ? current.p : 0) + 1) + '.';
+          notifyState(false);
         },
         resume: function () {
+          notifyState(true);
           if (player) {
-            notice.textContent = 'Reading paragraph ' + (current.p + 1) + '.';
+            notice.textContent = 'Reading paragraph ' + ((current ? current.p : 0) + 1) + '.';
             startClip(player);
           } else next();
         }
       };
       active = run;
+      notifyState(true);
       function endRead(message) {
         if (active !== run) return;
         stop();
@@ -209,7 +245,7 @@
         function unavailable() {
           endRead('Read-aloud is unavailable. The full passage is here to read.');
         }
-        if (!speech || !speech.speak(current.text, options.slow ? 0.85 : 0.96, advance, unavailable)) unavailable();
+        if (!speech || !speech.speak(current.text, isSlowNow() ? 0.85 : 0.96, advance, unavailable)) unavailable();
       }
       function advance() {
         if (active !== run || run.paused) return;
@@ -223,6 +259,7 @@
         if (!host.isConnected) { stop(); return; }
         current = sentences[index];
         if (!current) { endRead('End of passage.'); return; }
+        notifyState(true);
         pause.hidden = false;
         notice.textContent = 'Reading paragraph ' + (current.p + 1) + '.';
         current.node.classList.add('is-speaking');
@@ -233,7 +270,7 @@
         if (typeof src === 'string' && /^data:audio\//.test(src) && typeof root.Audio === 'function') {
           try {
             player = new root.Audio(src);
-            player.playbackRate = options.slow ? 0.85 : 1;
+            player.playbackRate = isSlowNow() ? 0.85 : 1;
             player.onended = advance;
             startClip(player);
             return;
@@ -243,7 +280,13 @@
       }
       recording(passage.id).then(function (bank) { clips = bank; next(); });
     }
+
+    return {
+      stop: function () { if (active && active.control === pause) stop(); },
+      setSlow: setMountedSlow,
+      isPlaying: function () { return Boolean(active && active.control === pause && !active.paused); }
+    };
   }
 
-  root.AlloPathwayPassage = { mount: mount, stop: stop };
+  root.AlloPathwayPassage = { mount: mount, stop: stop, setSlow: setSlow };
 })(typeof window === 'object' ? window : globalThis);

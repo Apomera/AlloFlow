@@ -66,8 +66,9 @@
       ]
     },
     "after": {
+      "isCompliant": true,
       "compliant": true,
-      "passedChecks": 89911,
+      "passedChecks": 89879,
       "failedChecks": 0,
       "passedRules": 1727,
       "failedRules": 0,
@@ -76,9 +77,10 @@
   },
   "axeCoreWcag22AA": {
     "violations": 0,
-    "passes": 34,
+    "passes": 20,
     "incomplete": 0,
-    "details": []
+    "mobile320Violations": 0,
+    "mobile320OverflowPx": 0
   },
   "stage1ComprehensiveQa": {
     "fails": 0,
@@ -95,5 +97,8 @@
     "taggedPdfUa2": "02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
     "validationSummaryJson": "03_VALIDATION_SUMMARY.json",
     "validationSummaryHtml": "03_VALIDATION_SUMMARY.html"
-  }
+  },
+  "generatedAt": "2026-12-26T16:03:23.095Z",
+  "humanReviewed": false,
+  "unsignedReviewDraft": true
 }

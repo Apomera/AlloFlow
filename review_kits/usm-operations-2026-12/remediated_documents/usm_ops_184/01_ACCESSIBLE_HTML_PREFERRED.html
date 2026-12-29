@@ -3,148 +3,711 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>University of Southern Maine 2018 Progress Report to NEASC</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';">
+<title>University of Southern Maine — 2018 Progress Report to NEASC (CIHE)</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
-  html, body { max-width: 100%; overflow-x: hidden; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 58rem; padding: 1.5rem 1rem 3rem; line-height: 1.6; overflow-wrap: break-word; word-wrap: break-word; }
-  a { color: #1e3a8a; text-underline-offset: 2px; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 56rem; padding: 1.75rem 1.25rem 3.5rem; line-height: 1.62; overflow-wrap: break-word; }
+  nav.skip-nav { position: relative; }
   .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #ffffff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
-  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
-  .doc-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.4rem; }
-  .kicker { font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
-  h1 { font-size: 1.58rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.45rem; }
-  h2 { font-size: 1.2rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.2rem; margin-top: 1.8rem; }
-  h3 { font-size: 1.02rem; color: #1e3a8a; margin-top: 1.2rem; margin-bottom: 0.4rem; }
-  .meta { font-size: 0.9rem; color: #334155; margin: 0.25rem 0; }
-  .toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 0.9rem 1.15rem; margin-bottom: 1.4rem; font-size: 0.9rem; }
-  .toc h2 { margin: 0 0 0.45rem; border: 0; font-size: 1rem; }
-  .toc li { margin-bottom: 0.36rem; }
-  .callout { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0f766e; border-radius: 6px; padding: 0.85rem 1rem; margin: 1rem 0; }
-  .table-wrap { width: 100%; max-width: 100%; overflow-x: auto; margin: 1rem 0; -webkit-overflow-scrolling: touch; }
-  .table-wrap:focus { outline: 2px solid #1e3a8a; outline-offset: 2px; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-  caption { text-align: left; font-size: 0.88rem; color: #0b2545; font-weight: 700; margin-bottom: 0.4rem; }
-  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; outline: 3px solid #ffd166; outline-offset: 2px; }
+  header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.4rem; }
+  .kicker { font-size: 0.8rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.35rem; }
+  h1 { font-size: 1.7rem; color: #0b2545; margin: 0 0 0.45rem; line-height: 1.24; }
+  h2 { font-size: 1.28rem; color: #0b2545; border-left: 4px solid #005a8d; padding-left: 10px; margin: 1.8rem 0 0.7rem; line-height: 1.3; }
+  h3 { font-size: 1.08rem; color: #0b2545; margin: 1.3rem 0 0.5rem; line-height: 1.35; }
+  p { margin: 0 0 0.85rem; }
+  ul, ol { margin: 0 0 1rem; padding-left: 1.45rem; }
+  li { margin: 0.25rem 0; }
+  nav.toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 1rem 1.2rem; margin: 1.2rem 0 1.6rem; }
+  nav.toc h2 { border: 0; padding: 0; margin: 0 0 0.55rem; font-size: 1.04rem; }
+  nav.toc ol { margin: 0; padding-left: 1.3rem; }
+  nav.toc a { display: inline-block; padding: 2px 0; }
+  .meta-note { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.75rem 1rem; font-size: 0.88rem; color: #334155; margin: 0.8rem 0 1.2rem; }
+  .table-wrap { position: relative; overflow-x: auto; max-width: 100%; margin: 1rem 0 1.3rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; background: #ffffff; }
+  caption { text-align: left; font-weight: 700; color: #0b2545; padding: 6px 0; }
+  th, td { border: 1px solid #cbd5e1; padding: 7px 9px; text-align: left; vertical-align: top; }
   thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
-  tbody tr:nth-child(even) { background: #f8fafc; }
-  footer { margin-top: 2rem; padding-top: 0.85rem; border-top: 1px solid #cbd5e1; font-size: 0.84rem; color: #475569; }
-  @media print {
-    html, body { overflow: visible; }
-    body { padding: 0; margin: 0; max-width: none; font-size: 9pt; }
-    .skip-link { display: none; }
-    .table-wrap { overflow: visible; }
-    table { font-size: 8pt; }
-    tr { page-break-inside: avoid; }
-  }
+  tbody th[scope="row"] { background: #f8fafc; font-weight: 600; color: #0f172a; }
+  a { color: #1e3a8a; text-decoration: underline; overflow-wrap: anywhere; }
+  a:focus-visible, .table-wrap:focus-visible { outline: 3px solid #1e3a8a; outline-offset: 2px; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88em; background: #f1f5f9; padding: 1px 4px; border-radius: 4px; }
+  footer { margin-top: 2.4rem; border-top: 1px solid #cbd5e1; padding-top: 0.9rem; font-size: 0.84rem; color: #475569; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+  @media (forced-colors: active) { a:focus-visible, .table-wrap:focus-visible { outline: 3px solid Highlight; } th, td, nav.toc, .meta-note { border: 1px solid CanvasText; } }
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
-<header class="doc-header">
-  <p class="kicker">University of Southern Maine &middot; Institutional Accreditation (NECHE/NEASC) &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
+<header>
+  <p class="kicker">University of Southern Maine · Institutional Accreditation (NEASC / CIHE)</p>
   <h1>University of Southern Maine 2018 Progress Report to NEASC</h1>
-  <p class="meta">Submitted January 15, 2018 (37 Pages; Narrative + Finance &amp; Enrollment Forms Reference)</p>
-  <p class="meta"><strong>Original Source:</strong> <a href="https://usm.maine.edu/accreditation/wp-content/uploads/sites/535/2022/12/NECHE_NEASC-2018-Progress-Report-Final.pdf">USM 2018 NEASC Progress Report (PDF)</a></p>
+  <p class="meta-note"><strong>Full Verbatim Accessible Edition</strong> (37 source pages &middot; Document ID: <code>usm_ops_184</code>). Remediated from <a href="00_ORIGINAL_SOURCE.pdf">Original Source PDF (<code>00_ORIGINAL_SOURCE.pdf</code>)</a> (<a href="https://usm.maine.edu/accreditation/wp-content/uploads/sites/535/2022/12/NECHE_NEASC-2018-Progress-Report-Final.pdf">Public Source Document</a>). Unsigned draft held for human assistive-technology review.</p>
 </header>
 <nav class="toc" aria-label="Table of contents">
-  <h2>Contents</h2>
+  <h2>Table of Contents</h2>
   <ol>
-    <li><a href="#sec-intro">1. Introduction and Institutional Overview</a></li>
-    <li><a href="#sec-oneu">2. Area of Focus: One University (Standard 3.6)</a></li>
-    <li><a href="#sec-finance">3. Area of Focus: Financial Stability (Standards 7.4, 7.5, 7.6, 7.21)</a></li>
-    <li><a href="#sec-enroll">4. Area of Focus: Enrollment and Retention (Standards 5.6, 8.6)</a></li>
-    <li><a href="#sec-lead">5. Leadership Stability, Faculty Sufficiency, and Assessment</a></li>
-    <li><a href="#sec-app">6. Appendix Summary: Finance and Enrollment (F&amp;E) Forms (Pages 18 to 37)</a></li>
+    <li><a href="#2018">2018</a></li>
+    <li><a href="#areas-of-focus">Areas of Focus:</a></li>
+    <li><a href="#introduction">Introduction</a></li>
+    <li><a href="#institutional-overview">Institutional Overview</a></li>
+    <li><a href="#area-of-focus-one-university">Area of Focus: One University</a></li>
+    <li><a href="#area-of-focus-financial-stability">Area of Focus: Financial Stability</a></li>
+    <li><a href="#area-of-focus-enrollment-and-retention">Area of Focus: Enrollment and Retention</a></li>
+    <li><a href="#area-of-focus-leadership-stability-and-sufficien">Area of Focus: Leadership Stability and Sufficiency of Faculty</a></li>
+    <li><a href="#standard-6-2-the-adequate-number-of-all-employee">standard 6.2, the adequate number of all employees required to ensure the accomplishment of</a></li>
+    <li><a href="#area-of-focus-assessment">Area of Focus: Assessment</a></li>
+    <li><a href="#i-e-there-were-faculty-representing-each-of-the-">i.e. there were faculty representing each of the academic programs. Additionally, after the</a></li>
+    <li><a href="#appendix">APPENDIX</a></li>
+    <li><a href="#standard-7-institutional-resources">Standard 7: Institutional Resources</a></li>
+    <li><a href="#standard-7-institutional-resources-2">Standard 7: Institutional Resources</a></li>
+    <li><a href="#standard-7-institutional-resources-3">Standard 7: Institutional Resources</a></li>
+    <li><a href="#standard-7-institutional-resources-4">Standard 7: Institutional Resources</a></li>
+    <li><a href="#standard-7-institutional-resources-5">Standard 7: Institutional Resources</a></li>
+    <li><a href="#standard-5-students">Standard 5: Students</a></li>
+    <li><a href="#standard-4-the-academic-program">Standard 4: The Academic Program</a></li>
+    <li><a href="#standard-4-the-academic-program-2">Standard 4: The Academic Program</a></li>
+    <li><a href="#standard-5-students-2">Standard 5: Students</a></li>
+    <li><a href="#standard-5-students-3">Standard 5: Students</a></li>
+    <li><a href="#standard-4-the-academic-program-3">Standard 4: The Academic Program</a></li>
+    <li><a href="#standard-4-the-academic-program-4">Standard 4: The Academic Program</a></li>
+    <li><a href="#standard-6-teaching-learning-and-scholarship">Standard 6: Teaching, Learning, and Scholarship</a></li>
+    <li><a href="#standard-6-teaching-learning-and-scholarship-2">Standard 6: Teaching, Learning, and Scholarship</a></li>
   </ol>
 </nav>
 <main id="main-content">
-  <section id="sec-intro" aria-labelledby="h-sec-intro">
-    <h2 id="h-sec-intro">1. Introduction and Institutional Overview</h2>
-    <p>Following acceptance of USM's 2015-2016 Five-Year Interim Report, the New England Association of Schools and Colleges (NEASC) requested a January 2018 progress report addressing five specific areas: (1) the University of Maine System's "One University" initiative (Standard 3.6); (2) financial stability and deferred maintenance (Standards 7.4, 7.5, 7.6, 7.21); (3) enrollment and retention goals (Standards 5.6, 8.6); (4) leadership stability and sufficiency of full-time faculty (Standards 3.12, 6.2); and (5) comprehensive assessment of student learning outcomes (Standards 8.3, 8.8, 8.10).</p>
-    <p>At the time of the report (Fall 2017), USM operated three campuses (Portland, Gorham, Lewiston-Auburn) and five colleges (CAHS, CMHS, CSTH, LAC, and the University of Maine School of Law), enrolling <strong>7,794 students</strong> (6,110 undergraduate, 1,443 graduate, 241 law) across more than 150 areas of study, supported by 289 full-time faculty, 381 part-time faculty, and 690 staff.</p>
-    <h3>President Glenn Cummings' Nine Institutional Goals (Established August 2015)</h3>
-    <ul>
-      <li>Academic excellence with real-world experiences as a core part of the academic program</li>
-      <li>80% of students stating that at least one faculty or staff member knows, supports, and believes in them</li>
-      <li>72% year-to-year student retention rate (up to 67% by 2017 from 61%)</li>
-      <li>10% annual alumni giving rate</li>
-      <li>$50M raised by the USM Foundation in scholarships, infrastructure, and student investments</li>
-      <li>10,000 headcount enrollment</li>
-      <li>Designation as a "Great College to Work For"</li>
-      <li>80% alumni recommendation rate</li>
-      <li>Sustainable financial model meeting industry standards for financial health</li>
-    </ul>
-  </section>
-  <section id="sec-oneu" aria-labelledby="h-sec-oneu">
-    <h2 id="h-sec-oneu">2. Area of Focus: One University (Standard 3.6)</h2>
-    <p>The University of Maine System's "One University" initiative centralized purchasing/procurement, IT and media services, HR/payroll/benefits, and finance while advancing seven system-wide priorities: Academic Transformation (system-wide degrees, engineering and nursing partnerships), Adult Degree Completion (targeting 180,000+ Maine adults with some college credit), Campus Initiatives (UMM-UMaine integration), the 14-institution UMS-MCCS Credit Transfer Initiative, centralized Information Technology (where USM advocated for a formal service-level agreement), the Strategic Resource Allocation Plan, and Unified Finance (three tuition bands, placing USM and UMF in the middle tier). Additional details were published on the <a href="https://thinkmissionexcellence.maine.edu/">UMS Mission Excellence portal</a>.</p>
-  </section>
-  <section id="sec-finance" aria-labelledby="h-sec-finance">
-    <h2 id="h-sec-finance">3. Area of Focus: Financial Stability (Standards 7.4, 7.5, 7.6, 7.21)</h2>
-    <p>After addressing a $16 million operating deficit in FY15 and a $4.3 million revenue shortfall in FY16, USM closed FY17 with $1.6 million in operational savings directed to deferred maintenance and equipment, increased E&amp;G reserves by $1.7 million, and increased Auxiliary reserves by $460,000. Fall 2017 credit-hour production rose 3.1% (out-of-state credit hours up 17%, graduate up 3%), generating 102% of budgeted fall revenue.</p>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="USM FY18 strategic budget investments">
-      <table>
-        <caption>Table 1. USM FY18 Board-Approved Strategic Budget Investments</caption>
-        <thead><tr><th scope="col">Investment Area</th><th scope="col">FY18 Allocation</th></tr></thead>
-        <tbody>
-        <tr><th scope="row">Institutional Aid</th><td>$3,700,000</td></tr>
-        <tr><th scope="row">Part-Time Instruction</th><td>$1,025,000</td></tr>
-        <tr><th scope="row">Diversity Support</th><td>$250,000</td></tr>
-        <tr><th scope="row">Tutors in Learning</th><td>$250,000</td></tr>
-        <tr><th scope="row">Website Management</th><td>$150,000</td></tr>
-        <tr><th scope="row">Title III Student Support</th><td>$128,000</td></tr>
-        <tr><th scope="row">Disability Services</th><td>$85,000</td></tr>
-        <tr><th scope="row">Veteran Services</th><td>$62,000</td></tr>
-        <tr><th scope="row">Scholarship Coordination</th><td>$62,000</td></tr>
-        <tr><th scope="row">Student Recovery Center</th><td>$40,000</td></tr>
-        <tr><th scope="row">Online Advising</th><td>$25,000</td></tr>
-        <tr><th scope="row">Learning Commons</th><td>$10,000</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-  <section id="sec-enroll" aria-labelledby="h-sec-enroll">
-    <h2 id="h-sec-enroll">4. Area of Focus: Enrollment and Retention (Standards 5.6, 8.6)</h2>
-    <p>USM adopted Complete College America's "15 to Finish" campaign, mandatory 90-minute onboarding advising sessions, a Summer Melt Committee (reducing summer melt from 25% to 11%, targeting below 7% by Fall 2020), transfer merit scholarships, New England regional scholarships (VT/NH), Last Mile Scholarships (24 of 24 recipients graduated in May/August 2017), and expanded Presidential Scholarships (from 22 scholars in Fall 2015 to 309 in Fall 2017).</p>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="USM four-year undergraduate and graduate admissions summary">
-      <table>
-        <caption>Table 2. USM Four-Year Admissions Summary (Fall 2014 to Fall 2017)</caption>
-        <thead><tr><th scope="col">Level and Stage</th><th scope="col">Fall 2014</th><th scope="col">Fall 2015</th><th scope="col">Fall 2016</th><th scope="col">Fall 2017</th></tr></thead>
-        <tbody>
-        <tr><th scope="row">Undergraduate Applications</th><td>5,392</td><td>5,025</td><td>5,743</td><td>6,019</td></tr>
-        <tr><th scope="row">Undergraduate Admits</th><td>4,426</td><td>4,240</td><td>4,502</td><td>4,826</td></tr>
-        <tr><th scope="row">Undergraduate Enrolled</th><td>1,535</td><td>1,533</td><td>1,587</td><td>1,682</td></tr>
-        <tr><th scope="row">Graduate Applications</th><td>835</td><td>772</td><td>872</td><td>824</td></tr>
-        <tr><th scope="row">Graduate Admits</th><td>534</td><td>519</td><td>598</td><td>587</td></tr>
-        <tr><th scope="row">Graduate Enrolled</th><td>391</td><td>384</td><td>445</td><td>435</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="USM student credit hours fall 2013 to fall 2017">
-      <table>
-        <caption>Table 3. USM Student Credit Hours (Fall 2013 to Fall 2017)</caption>
-        <thead><tr><th scope="col">Student Level</th><th scope="col">Fall 2013</th><th scope="col">Fall 2015</th><th scope="col">Fall 2016</th><th scope="col">Fall 2017 (1-Yr Change)</th></tr></thead>
-        <tbody>
-        <tr><th scope="row">Undergraduate</th><td>76,111</td><td>66,053</td><td>66,603</td><td>68,697 (+3.1%)</td></tr>
-        <tr><th scope="row">Graduate</th><td>14,053</td><td>12,917</td><td>12,832</td><td>13,202 (+2.9%)</td></tr>
-        <tr><th scope="row">Total USM</th><td>90,164</td><td>78,970</td><td>79,435</td><td>81,899 (+3.1%)</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-  <section id="sec-lead" aria-labelledby="h-sec-lead">
-    <h2 id="h-sec-lead">5. Leadership Stability, Faculty Sufficiency, and Assessment</h2>
-    <p><strong>Leadership &amp; Faculty (Standards 3.12, 6.2):</strong> Under President Cummings, Cabinet turnover subsided (only one member departed since 2015-2016, zero interim deans, and a search underway for Vice President of Equity and Inclusion). In Fall 2017, USM had 289 full-time and 381 part-time faculty; full-time faculty delivered 58.6% of undergraduate and 64% of graduate credit hours (18:1 classroom ratio; 8:1 full-time employee-to-student ratio). Faculty launched nearly ten new minors and three new degree proposals including a BS in Public Health.</p>
-    <p><strong>Assessment (Standards 8.3, 8.8, 8.10):</strong> Nearly all programs annually assessed at least one student learning outcome via Assessment of Student Learning Plans (ASLPs). Spring 2017 Mini-Assessment Conference attendance doubled (N=69). USM adopted Explorance Blue course evaluation software in Summer 2017, lifting Fall 2017 response rates to a record 47%. Core Curriculum improvements included 96% of capstones assessed under AAC&amp;U LEAP Signature Work, inter-system UMS-MCCS general education block transfer, permanent Co-Curricular Learning Labs for first-year residential students, and a new Engaged Learning Core requirement planned for Fall 2019.</p>
-  </section>
-  <section id="sec-app" aria-labelledby="h-sec-app">
-    <h2 id="h-sec-app">6. Appendix Summary: Finance and Enrollment (F&amp;E) Forms (Pages 18 to 37)</h2>
-    <p>Pages 18 to 37 of <code>00_ORIGINAL_SOURCE.pdf</code> contain USM's NEASC Finance &amp; Enrollment (F&amp;E) Data Forms (OPE ID 205400; FY15-FY17 unqualified annual audits; fiscal year ending June 30). Institutional contact listed: Sally Meredith, Chief of Staff for Academic Affairs, <a href="tel:+12072288231">207-228-8231</a>, <a href="mailto:sally.meredith@maine.edu">sally.meredith@maine.edu</a>. Total IPEDS headcount of employees rose from 1,476 (FY15) and 1,407 (FY16) to 1,495 (FY17) and 1,537 (FY18: 964 full-time, 573 part-time).</p>
-  </section>
+<section id="2018" aria-labelledby="2018-h">
+<h2 id="2018-h">2018</h2>
+<p>January 15 2018</p>
+</section>
+<p><strong>Table of Contents</strong></p>
+<p><strong>Introduction 2</strong></p>
+<p><strong>Overview 3</strong></p>
+<section id="areas-of-focus" aria-labelledby="areas-of-focus-h">
+<h2 id="areas-of-focus-h">Areas of Focus:</h2>
+<p>One University 5 Financial Stability 8 Enrollment &amp; Retention 9 Leadership Stability and Ensuring Sufficiency of Full ‐ Time Faculty 12 Assessment 14</p>
+</section>
+<p><strong>Appendix 17</strong></p>
+<section id="introduction" aria-labelledby="introduction-h">
+<h2 id="introduction-h">Introduction</h2>
+<p>The University of Southern Maine (USM) was reaccredited by the New England Association of Schools and Colleges (NEASC) in 2011. The reaccreditation took place at a time of significant transition: a new president, Selma Botman, and provost, John Wright; a university restructuring; an increasingly competitive enrollment environment in Maine; and a national financial meltdown with several local and global ramifications. The reaccreditation self ‐ study was a comprehensive and candid review of the institution’s accomplishments and challenges. In response, the external reviewers noted particular issues/areas of emphasis that needed additional attention from the University as part of its 2015 ‐ 2016 mid ‐ cycle accreditation review as well as a two year ‐ progress report.</p>
+<p>At the time of the 2015 ‐ 2016 Five ‐ Year Interim Report and site visit, the University had continued to see significant change: USM has just welcomed a new president, Dr. Glenn Cummings, and a new interim provost, Dr. Jeannine Uzzi, the fourth iteration of leadership since the 2011 self ‐ study. The 2015 ‐ 2016 self ‐ study continued in the vein of comprehensive and candid review of accomplishments and challenges.</p>
+<p>While the interim report was accepted by NEASC, the institution was asked to file a progress report in January 2018, speaking specifically to the University of Maine System’s “One University” initiative as it relates to standard 3.6; the institution’s financial stability including addressing deferred maintenance needs per standards 7.4, 7.5, 7.6, and 7.21; meeting the enrollment and retention goals per standards 5.6 and 8.6; achieving stability in institutional leadership and ensuring sufficient full ‐ time faculty to support and enhance the academic programs per standards 3.12 and 6.2; and continuing the development of a comprehensive approach to the assessment of student learning outcomes, and using the results for improvement per standards 8.3, 8.8, and 8.10.</p>
+<p>Since 2015, USM has had a sustained commitment and approach to students and the community, while remaining focused enrollment, retention and assessment, which, in turn, has a direct bearing on the institution’s financial health and ability to appropriately fund the University’s purpose.</p>
+<p>USM's work to address the challenges identified by the Five ‐ Year Interim Report visiting team is addressed in detail throughout this report. _____________________________________________________________________________________ University of Southern Maine – 2018 Progress Report Page 2</p>
+</section>
+<section id="institutional-overview" aria-labelledby="institutional-overview-h">
+<h2 id="institutional-overview-h">Institutional Overview</h2>
+<p>The University of Southern Maine, a regional comprehensive university within the University of Maine System, comprises three campuses (Portland, Gorham, and Lewiston ‐ Auburn) and five colleges (College of Arts, Humanities, and Social Sciences; College of Management and Human Service; College of Science, Technology, and Health; Lewiston Auburn College; and the University of Maine School of Law). The University currently enrolls 6,110 undergraduate, 1,443 graduate, and 241 law school students across more than 150 areas of study. Located in the population center of the state, USM has long been a strong community partner to businesses, non ‐ profits, the arts, and social service organizations alike.</p>
+<p>Since the 2011 accreditation, the University has undergone significant leadership transitions, with five identified Presidents (four of whom have served in the office) (Botman, Kalikow, Flannagan, Kesselman, Cummings), five Provosts (Forhan, Wright, Stevenson, McDonnell, Uzzi), three Vice Presidents of Human Resources (Ryan, Freeman, Jones), three Vice Presidents of Advancement (Weston, Aitchison, G. Campbell), two Chief Financial Officers (R. Campbell, Neel), two Vice Presidents of Enrollment Management equivalents (S. Campbell, Griffin), three Executive Directors of Public Affairs (Caswell, Quint, Stein), and new Deans in all but one college (CAHS: Kuzma, Avalos, Tuchinsky; CMHS: Shafer, McDonnell, Williams; CSTH: Anderson, Graves; LAC: Gibson; Law: Pitegoff, Conway) since the 2010 self ‐ study and 2011 accreditation visit. It must be noted, however, that each of the incumbents listed here were in their respective position for the 2015 ‐ 2016 Five ‐ Year Progress Report and each are currently still in their positions.</p>
+<p>In 2011, the University had 345 full ‐ time faculty, 319 part ‐ time faculty, and 854 staff with enrollments of 9,301. In fall 2015, there are 290 full ‐ time faculty (including partial ‐ phased retirements), 381 part ‐ time faculty, and 641 staff with enrollments of 7,739. In fall 2017 there are 289 full ‐ time faculty (some of the positions are currently in search), 381 part ‐ time faculty and 690 staff with enrollments of 7,794. Faculty and staff positions have been managed carefully, and each position that is filled is subject to an intense approval process. The goal, always, is to balance operational reality, the needs of the students, and the budget financed by state appropriations and tuition revenue.</p>
+<p>While USM has seen challenging circumstances, the current leadership is proud of where USM is today. It is an institution with a dedicated faculty and staff that educates and supports students, that engages with the community, and that broadly serves the social and economic needs of the state of Maine.</p>
+<p>The leadership also recognizes that USM must stay focused on student opportunity and success, which drives community interactions and helps to achieve financial stability. To this end, the University has embarked on a service promise; “ Student Focused Every Day ” and values; “respect and care, integrity, responsiveness, equity,” which exemplify interactions _____________________________________________________________________________________ University of Southern Maine – 2018 Progress Report Page 3</p>
+<p>across the institution. This promise and these values are also at the heart of the University’s current goals. The goals, initially outlines by President Cummings in August 2015 are:</p>
+<ul>
+  <li>USM will be known for academic excellence with real ‐ world experiences as a core part of its academic program.</li>
+  <li>80% of our students will state that at least one individual (staff or faculty) knows them well, supports them, and believes in them.</li>
+  <li>72% of our students will remain at USM between each school year.</li>
+  <li>10% of our alumni will give to USM annually.</li>
+  <li>The USM Foundation will raise $50M in scholarships, infrastructure and investments for our students.</li>
+  <li>USM headcount enrollment will reach 10,000.</li>
+  <li>USM will be designated as a ‘Great College to Work’.</li>
+  <li>80% will recommend USM to others.</li>
+  <li>USM will establish a sustainable financial model by attaining industry standards attributable to a financially healthy institution. USM has made considerable progress on the respective goals, from the initial benchmarking with the ‘Great Colleges to Work’ surveys and subsequent conversations and actions resulting from the data, to establishing a new Career Hub for students to have real ‐ world experience with local corporate partners. The University has moved professional advising into the division of Academic Affairs to make obvious the continuity of the advising experience, and recent survey results support the soundness of this approach. An aggressive fundraising campaign for scholarships is already yielding funds, and new support programs are being developed for the recipients. Reflecting university values and aspirations, these goals and USM’s actions recognize that institutional growth is not a one ‐ time event, but a continuum that builds on incremental actions and realignment of objectives. The University of Southern Maine embraces these goals and the future direction of the University. _____________________________________________________________________________________ University of Southern Maine – 2018 Progress Report Page 4</li>
+</ul>
+</section>
+<section id="area-of-focus-one-university" aria-labelledby="area-of-focus-one-university-h">
+<h2 id="area-of-focus-one-university-h">Area of Focus: One University</h2>
+<p>OVERVIEW As USM reported in the Five ‐ Year Interim Report, the University of Maine System (System) announced an initiative to simultaneously promote collaboration and differentiation amongst the seven universities of the System. While the tactics continue to be defined, the goal of the “One University” initiative is to have seven mission ‐ differentiated yet mutually dependent campuses operating as one fully ‐ integrated entity.</p>
+<p>The “One University” efforts include both the academic and the operational functions of the University. For example, areas such as purchasing and procurement, information technology and media services, human resources (including all benefits, counseling, and payroll), and finance, all of which were once staffed and managed at the local level, are now centralized.</p>
+<p>There are no service contracts for these shared services and the efficacy of the feedback loops varies. Since the report, the University of Maine System has focused its energy and efforts on several issues that are critical to the state of Maine and that span all seven universities, such as Academic Transformation, Adult Degree Completion, Campus Initiatives, Credit Transfer Initiative, Information Technology, Strategic Resource Allocation Plan, and Unified Finance.</p>
+<p>These initiatives impact standards three, four, and seven and are discussed below. Academic Transformation, originally conceptualized as “Program Integration” is an academic process that reviews academic offerings across the System to promote collaboration. In additional to analyzing where the universities compete, Academic Transformation looks to where programs can collaborate, especially on “system ‐ wide degrees.” (3.14, 4.5) It also looks to support existing programs that are crucial for the state of Maine, such as increasing the number of engineering graduates and creating new partnerships for the development of nurses.</p>
+<p>Funds have been established to support institution ‐ led academic initiatives that work across universities. Finally, Academic Transformation also looks at back ‐ end systems to identify revenue sharing models and institute new policies/processes to simplify course and program offerings online. USM is participating in these conversations in a variety of ways, from chairing committees, to representing the institution in conversations, from working with specific institutional partners to developing curricular pathways.</p>
+<p>Adult Degree Completion strives to identify, reach, and enroll the 180,000+ Maine residents who have earned some college credit but who have not completed their degree. USM plays a vital role in educating Mainers, and continues to work on degree ‐ completion programs that will provide a pathway to degree for these returning students. Along with marketing is the understanding that the universities must have compelling degree completion programs that do not overlap with one another and that are available, at least in part, online. (3.14, 4.5) _____________________________________________________________________________________ University of Southern Maine – 2018 Progress Report Page 5</p>
+<p>Campus Initiatives currently refers almost exclusively to the integration of the University of Maine –Machias with the University of Maine – Orono. (3.2) The Credit Transfer Initiative serves all universities in the System, as well as the seven Community Colleges in Maine and has been a project of interest to the Governor and legislators of Maine. The purpose of the initiative is to align general education learning outcomes to enable credit transferability. (4.17) The definitions and outcomes have been accepted into policy at all fourteen institutions. USM’s Faculty Senate voted on the policy recommendation in March 2016. In addition to helping current students, the initiative also supports the Adult Degree Completion initiative. To date, there have been few students from the Community Colleges who have taken advantage of this program at USM and the University is working with its Community College partners to increase students in this program.</p>
+<p>Information Technology is now centralized at the System level, with decisions on staffing, projects, initiatives, software and hardware, and campus ‐ level support made at that level. This is where the System is currently focused, on decision making for classroom technology. In general, to date, there has been inadequate transparency with this initiative.</p>
+<p>While USM has repeatedly called for a service agreement, the System has not come forward with one and USM continues to struggle with paying the annual fee to the System without the accountability (or itemized annual report) for services rendered to the campus. (7.21, 7.26) There is a new Chief Technology Officer and USM is cautiously hopeful that baseline standards for communication, accountability, and transparency will be reinforced within the next 12 months, as well as a comprehensive approach to the back ‐ end technologies that drive our admissions, enrollment, student, course management, financial, and HR systems.</p>
+<p>The Strategic Resource Allocation Plan is still in development, yet the goal is to focus funds where there will be the greatest impact. Currently, after conducting research as to where those impact points might be, the focus is on enrollment and retention through marketing, as well as through training for Enrollment Management and Advising and enhanced institutional research.</p>
+<p>The One University initiative also includes Unified Finance. The focus has been on creating a unified budget across the System that encompasses the budgets of all seven institutions. The unified budget process looks at tuition and fees and has created three bands of tuition across the System, with Orono in a single top tier, USM and Farmington in the second, middle tier, and Fort Kent, Presque Isle, Augusta, and Machias in the lowest tuition band. It also takes into consideration the state allocation. To this end, there has been a shift from outcomes base funding, where USM was performing well and seeing the financial benefit of the positive outcomes, to a model – to be used only for any new monies through legislative allocation to the system – that relies on benchmarking to a percentage of “full funding” as determined by comparison with self ‐ selected and system ‐ vetted peer institutions.</p>
+<p>_____________________________________________________________________________________ University of Southern Maine – 2018 Progress Report Page 6</p>
+<p>CONCLUSION The “One University” initiative continues, with specific areas of focus that are both structural and operational. As has been previously stated in our Five ‐ Year Interim Report and above, components of the NEASC standards are now centralized at the System level. It is important to note that contributors to this report, who have deep knowledge of functional areas and the Standards, are not USM employees, but, rather, are employed by the System.</p>
+<p>Additional information about the “One University” initiative is available at: <a href="https://thinkmissionexcellence.maine.edu">thinkmissionexcellence.maine.edu website</a>/ _____________________________________________________________________________________ University of Southern Maine – 2018 Progress Report Page 7</p>
+</section>
+<section id="area-of-focus-financial-stability" aria-labelledby="area-of-focus-financial-stability-h">
+<h2 id="area-of-focus-financial-stability-h">Area of Focus: Financial Stability</h2>
+<p>OVERVIEW As previously reported, USM took drastic steps to address a $16 million operating deficit in FY15 and a $4.3 million revenue shortfall in FY16. USM recognized the challenges of maintaining and increasing enrollment going forward. FY17 ended on a positive note by utilizing operational savings of $1.6 million to address deferred maintenance and equipment needs. At the same time, E&amp;G reserves were increased by $1.7 million, and Auxiliary reserves increased $460,000. (7.4, 7.21) As detailed previously, numerous efforts were undertaken in the area of recruitment and retention as well as marketing.</p>
+<p>Additionally, the FY18 budget, as approved by the Board of Trustees, included investments in areas such as: Institutional Aid $3,700,000 Part ‐ time Instruction 1,025,000 Diversity Support 250,000 Tutors in Learning 250,000 Website Management 150,000 Title III Student Support 128,000 Learning Commons 10,000 Disability Services 85,000 Veteran Services 62,000 Scholarship Coordination 62,000 Student Recovery Center 40,000 On ‐ Line Advising 25,000 The decision was made by USM that it must begin making strategic investments, as detailed above, in order to move forward in its development.</p>
+<p>Available funding came from the previous budget adjustments, increased enrollment, and the first tuition increase in several years.</p>
+<p>As a result of all of these efforts, USM experienced a 3.1% increase in credit hour production for fall 2017. Current numbers for spring 2018 indicate a 5% increase in credit hours, almost all of which relates to existing students. These numbers indicate that retention efforts are paying off. It should also be noted that out ‐ of ‐ state credit hours were up 17% for fall 2017 and graduate credit hours were up 3% that same term. Both of these classifications produced additional revenue and resulted in USM producing 102% of its revenue budget for fall 2017. (5.6, 7.5, 7.6) CONCLUSION It has been demonstrated that the strategic investments are resulting in higher enrollment and improved retention. While headcount is relatively flat, credit hour production is rising as students are taking heavier workloads and are remaining in school at a higher rate of retention.</p>
+<p>Additional strategic investments are being planned for FY19, pending approval of the Board of Trustees. Additional institutional aid, instructional capacity and learning assistance are under consideration. These investments are once again made possible by a tuition increase and a very modest enrollment growth projection.</p>
+<p>_____________________________________________________________________________________ University of Southern Maine – 2018 Progress Report Page 8</p>
+</section>
+<section id="area-of-focus-enrollment-and-retention" aria-labelledby="area-of-focus-enrollment-and-retention-h">
+<h2 id="area-of-focus-enrollment-and-retention-h">Area of Focus: Enrollment and Retention</h2>
+<p>OVERVIEW As noted, in the summer of 2015 the President’s Council at the University of Southern Maine established nine goals for the USM community to focus on for five years. Goal #3 is to increase student retention from 61% to 72% and currently USM has a retention rate of 67%. Goal #6 is to grow student headcount from 7,739 to 10,000 students and this fall USM had a total student headcount of 7,794 (total student headcount includes undergraduates, graduates and students enrolled at the law school).</p>
+<p>USM has stabilized enrollment and has increased student retention. Projected enrollment numbers for spring 2018 look very strong. Currently USM is projected to have a 4% increase in student headcount and a 5% increase in credit hours for spring 2018. (5.6) Increasing credit hours has been a focus for USM as the overall budget is built on the number of student credit hours. The following table is from the University of Maine System Fall 2017 Enrollment report:</p>
+<div class="table-wrap" tabindex="0"><table><caption>USM 2018 Progress Report to NEASC — Credit Hours by Campus and Student Level (Table 1)</caption><thead><tr><th scope="col">Credit Hours by Campus and Student Level</th><th scope="col">Value / Measure</th><th scope="col">Detail</th><th scope="col">Notes</th><th scope="col">Comparison</th><th scope="col">Total</th><th scope="col">Field 7</th><th scope="col">Field 8</th><th scope="col">Field 9</th><th scope="col">Field 10</th><th scope="col">Field 11</th></tr></thead><tbody><tr><th scope="row">—</th><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>% Change</td><td>—</td><td>Trend</td></tr>
+<tr><th scope="row">—</th><td>—</td><td>Fall 2013</td><td>Fall 2014</td><td>Fall 2015</td><td>Fall 2016</td><td>Fall 2017</td><td>% of Total</td><td>1‐year</td><td>5‐year</td><td>Line</td></tr>
+<tr><th scope="row">—</th><td>Undergraduate</td><td>122,767</td><td>125,898</td><td>125,673</td><td>127,895</td><td>129,520</td><td>93.0%</td><td>1.3%</td><td>5.5%</td><td>—</td></tr>
+<tr><th scope="row">UM</th><td>Graduate</td><td>10,543</td><td>10,067</td><td>8,936</td><td>9,609</td><td>9,767</td><td>7.0%</td><td>1.6%</td><td>‐7.4%</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Total</td><td>133,310</td><td>135,965</td><td>134,609</td><td>137,504</td><td>139,287</td><td>100.0%</td><td>1.3%</td><td>4.5%</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Undergraduate</td><td>40,690</td><td>39,219</td><td>39,390</td><td>36,332</td><td>32,531</td><td>100.0%</td><td>‐10.5%</td><td>‐20.1%</td><td>—</td></tr>
+<tr><th scope="row">UMA</th><td>Graduate</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0.0%</td><td>N/A</td><td>N/A</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Total</td><td>40,690</td><td>39,219</td><td>39,390</td><td>36,332</td><td>32,531</td><td>100.0%</td><td>‐10.5%</td><td>‐20.1%</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Undergraduate</td><td>27,927</td><td>25,980</td><td>26,320</td><td>26,008</td><td>26,043</td><td>96.8%</td><td>0.1%</td><td>‐6.7%</td><td>—</td></tr>
+<tr><th scope="row">UMF</th><td>Graduate</td><td>556</td><td>644</td><td>714</td><td>747</td><td>861</td><td>3.2%</td><td>15.3%</td><td>54.9%</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Total</td><td>28,483</td><td>26,624</td><td>27,034</td><td>26,755</td><td>26,904</td><td>100.0%</td><td>0.6%</td><td>‐5.5%</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Undergraduate</td><td>12,081</td><td>12,565</td><td>13,658</td><td>15,780</td><td>14,256</td><td>100.0%</td><td>‐9.7%</td><td>18.0%</td><td>—</td></tr>
+<tr><th scope="row">UMFK</th><td>Graduate</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0.0%</td><td>N/A</td><td>N/A</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Total</td><td>12,081</td><td>12,565</td><td>13,658</td><td>15,780</td><td>14,256</td><td>100.0%</td><td>‐9.7%</td><td>18.0%</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Undergraduate</td><td>8,131</td><td>7,736</td><td>7,394</td><td>7,384</td><td>6,785</td><td>100.0%</td><td>‐8.1%</td><td>‐16.5%</td><td>—</td></tr>
+<tr><th scope="row">UMM</th><td>Graduate</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0.0%</td><td>N/A</td><td>N/A</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Total</td><td>8,131</td><td>7,736</td><td>7,394</td><td>7,384</td><td>6,785</td><td>100.0%</td><td>‐8.1%</td><td>‐16.5%</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Undergraduate</td><td>12,638</td><td>11,685</td><td>12,351</td><td>13,275</td><td>13,543</td><td>100.0%</td><td>2.0%</td><td>7.2%</td><td>—</td></tr>
+<tr><th scope="row">UMPI</th><td>Graduate</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0.0%</td><td>N/A</td><td>N/A</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Total</td><td>12,638</td><td>11,685</td><td>12,351</td><td>13,275</td><td>13,543</td><td>100.0%</td><td>2.0%</td><td>7.2%</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Undergraduate</td><td>76,111</td><td>70,682</td><td>66,053</td><td>66,603</td><td>68,697</td><td>83.9%</td><td>3.1%</td><td>‐9.7%</td><td>—</td></tr>
+<tr><th scope="row">USM</th><td>Graduate</td><td>14,053</td><td>13,811</td><td>12,917</td><td>12,832</td><td>13,202</td><td>16.1%</td><td>2.9%</td><td>‐6.1%</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Total</td><td>90,164</td><td>84,493</td><td>78,970</td><td>79,435</td><td>81,899</td><td>100.0%</td><td>3.1%</td><td>‐9.2%</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Undergraduate</td><td>300,344</td><td>293,765</td><td>290,838</td><td>293,277</td><td>291,375</td><td>92.4%</td><td>‐0.6%</td><td>‐3.0%</td><td>—</td></tr>
+<tr><th scope="row">Total</th><td>Graduate</td><td>25,152</td><td>24,522</td><td>22,567</td><td>23,188</td><td>23,830</td><td>7.6%</td><td>2.8%</td><td>‐5.3%</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Total</td><td>325,496</td><td>318,287</td><td>313,405</td><td>316,465</td><td>315,204</td><td>100.0%</td><td>‐0.4%</td><td>‐3.2%</td><td>—</td></tr></tbody></table></div>
+<p>USM grew credit hours by 3.1% for fall 2017. This increase, along with an increase in out ‐ of ‐ state undergraduates and an increase in graduate students, allowed USM to bring in 102% of budget for the fall semester. _____________________________________________________________________________________ University of Southern Maine – 2018 Progress Report Page 9</p>
+<p>New student enrollment has increased and the focus has been to improve retention and degree completion rates. USM has adopted the research and strategies from Complete College America and has created a 15 to Finish campaign. USM created a student onboarding process that has each new student meeting with an academic advisor for 90 minutes prior to enrolling in their first semester courses. Students are informed about the value of taking 15 credits and have a discussion with their advisor focused on creating an academic and financial plan to start, and finish, their degree. (5.10) Outlined below are admission numbers for the past 4 years: Undergraduate Students</p>
+<div class="table-wrap" tabindex="0"><table><caption>USM 2018 Progress Report to NEASC — ADM Status (Table 2)</caption><thead><tr><th scope="col">Category / Metric</th><th scope="col">ADM Status</th><th scope="col">Detail</th><th scope="col">Fall 2014</th><th scope="col">Comparison</th><th scope="col">Fall 2015</th><th scope="col">Field 7</th><th scope="col">Fall 2016</th><th scope="col">Field 9</th><th scope="col">Fall 2017</th></tr></thead><tbody><tr><th scope="row">Applications</th><td>—</td><td>5392</td><td>—</td><td>5025</td><td>—</td><td>5743</td><td>—</td><td>6019</td><td>—</td></tr>
+<tr><th scope="row">Admits</th><td>—</td><td>4426</td><td>—</td><td>4240</td><td>—</td><td>4502</td><td>—</td><td>4826</td><td>—</td></tr>
+<tr><th scope="row">Enrolled</th><td>—</td><td>1535</td><td>—</td><td>1533</td><td>—</td><td>1587</td><td>—</td><td>1682</td><td>—</td></tr></tbody></table></div>
+<p>Graduate Students</p>
+<div class="table-wrap" tabindex="0"><table><caption>USM 2018 Progress Report to NEASC — ADM Status (Table 3)</caption><thead><tr><th scope="col">Category / Metric</th><th scope="col">ADM Status</th><th scope="col">Detail</th><th scope="col">Fall 2014</th><th scope="col">Comparison</th><th scope="col">Fall 2015</th><th scope="col">Field 7</th><th scope="col">Fall 2016</th><th scope="col">Field 9</th><th scope="col">Fall 2017</th></tr></thead><tbody><tr><th scope="row">Applications</th><td>—</td><td>835</td><td>—</td><td>772</td><td>—</td><td>872</td><td>—</td><td>824</td><td>—</td></tr>
+<tr><th scope="row">Admits</th><td>—</td><td>534</td><td>—</td><td>519</td><td>—</td><td>598</td><td>—</td><td>587</td><td>—</td></tr>
+<tr><th scope="row">Enrolled</th><td>—</td><td>391</td><td>—</td><td>384</td><td>—</td><td>445</td><td>—</td><td>435</td><td>—</td></tr></tbody></table></div>
+<p>During the summer of 2015 the Vice President for Enrollment Management created a Summer Melt Committee. This committee is focused on retaining deposited new students. The loss of new students over the summer was a major issue for USM. USM has gone from a summer melt rate of 25% to a summer melt rate of 11%. The goal is to lower the loss of deposited students to less than 7% by fall 2020.</p>
+<p>In 2015 the University of Maine System contracted with several different companies to provide market and enrollment research for the system and for each school in the system. The data that was shared clearly showed that USM was a very expensive option for Maine students. Because USM did not provide many merit scholarships, and had not been engaged in discounting students, it had the highest net price for a public school in the state of Maine. USM responded to this data by putting more funding into student financial aid and it changed the way it packaged students.</p>
+<p>Merit scholarships were created for transfer students for the first time (USM has approximately 42% of new students come in as transfer students) and USM created a scholarship for students living in the neighboring states of Vermont and New Hampshire. (5.8, 5.13, 8.4) Along with new merit scholarships, USM created the Last Mile Scholarship. This scholarship provides institutional aid to students (mostly transfer students) who have run out of eligibility for federal or state aid for their undergraduate degree but still need funds to complete their degree. Last year USM provided Last Mile Scholarships to 24 students and by doing so all of the recipients finished their degree in May/August of 2017.</p>
+<p>(5.8, 5.13, 8.4) _____________________________________________________________________________________ University of Southern Maine – 2018 Progress Report Page 10</p>
+<p>The group that saw the biggest impact by the changes in financial aid were high ability students receiving the Presidential Scholarship (top scholarship for students graduating from high school with a 3.5 GPA or higher). USM has gone from enrolling 22 Presidential Scholars in fall of 2015 to enrolling 309 Presidential Scholars in fall of 2017. (5.8, 5.13, 8.4) The leadership team at USM will continue to increase the funding to financial aid so USM can be an affordable option for Maine students. There is a strong commitment from this team to continue to provide a better net price point for students. For FY 19 USM will be adding $500,000 to the existing financial aid budget. Currently USM has an overall discount rate of 24% as compared to the University of Maine’s overall discount rate of 27%.</p>
+<p>CONCLUSION USM has embraced the enrollment management approach and has begun to operationalize an integrated systems approach to student enrollment. The USM community has partnered with the Vice President for Enrollment Management and Student Affairs (a new position that started in June 2015) and the President’s Cabinet to stabilize enrollment, grow student credit hours and increase student retention. The greater USM community understands the challenges of growing student headcount/enrollment and is actively working on all of the nine USM goals.</p>
+<p>The new USM service promise of Student Focused Every Day is a new vision and mission for USM. The community has begun to really understand the importance of putting the “student” at the center of all work being done at the institution. This new focus, along with establishing a clear enrollment management approach (and plan), is having a very positive impact on student enrollment and retention at USM.</p>
+<p>_____________________________________________________________________________________ University of Southern Maine – 2018 Progress Report Page 11</p>
+</section>
+<section id="area-of-focus-leadership-stability-and-sufficien" aria-labelledby="area-of-focus-leadership-stability-and-sufficien-h">
+<h2 id="area-of-focus-leadership-stability-and-sufficien-h">Area of Focus: Leadership Stability and Sufficiency of Faculty</h2>
+<p>OVERVIEW USM has three different, overlapping teams that constitute its leadership. There is the President’s Cabinet, which comprises the President, Provost, Vice President of Enrollment Management and Student Affairs, Vice President of Human Resources, Vice President of Advancement, Chief Business Officer, Executive Director of Public Affairs, Dean of the Law School, Special Assistant to the President, Chief of Staff for Academic Affairs, and Vice President for Corporate Engagement (a new position since the past report).</p>
+<p>All members of the President’s Cabinet also are members of the Leadership Team, which also comprises the other four academic Deans, the Assistant Vice President for Student Affairs (a new position since the last report), and the Dean of Students. All members of Leadership Team sit on University Council, which also includes the Head of the Libraries, the Director of Research, the two Assistant Provosts, the Director of Advising, the Director of Educational Partnerships (a new position since the last report), the Director of Retention Initiatives (a new position since the last report), the Director of Admissions, the Director of Marketing, the Registrar, the Director of Auxiliary Services (a new position since the last report), the Director of Financial Services, the Director of Athletics, the Director of Communications, the Director of Facilities, the Chief Public Safety Officer, the Director of Alumni Engagement and Annual Giving (a new position since the last report), and the Senior Human Resources Partner.</p>
+<p>(3.2, 3.19) At the time of the Five ‐ Year Interim Report, the University’s President’s Cabinet and Leadership Team consisted of several new hires and interim appointments. The President and interim Provost had each been in their positions less than seven months. The Chief Business Officer and the Vice President of Enrollment Management and Student Affairs has been hired just that year. Two of the five Deans were interim, while the Law School Dean had been hired that year.</p>
+<p>The VP of HR, VP of Advancement, and the Executive Director of Public Affairs had each been in their positions less than three months. The Commission rightly saw the years of leadership turn ‐ over as highly problematic. The Institution was not able to maintain focus on recruitment, enrollment, retention, and completion because of the lack of continuity at the leadership level.</p>
+<p>The Chief Executive Officer is required to effectively manage the institution, using appropriate administrative structures. (3.12) Under President Glenn Cumming’s leadership, the turn ‐ over at the Cabinet and Leadership Team level has subsided significantly. At this time, the President’s Cabinet has been highly stable, with only one member of the 2015 ‐ 2016 Cabinet no longer at USM. Additionally, as of this writing, there are no interim Deans at the University. Indeed, there is only one person on President’s Cabinet/Leadership Team who is interim in their position (Chief Business Officer, on a three year contract from the Registry).</p>
+<p>_____________________________________________________________________________________ University of Southern Maine – 2018 Progress Report Page 12</p>
+<p>Additionally, as is noted with the new leadership positions, the institution has reviewed core functionality and made strategic investments to further carry out the purpose and objectives of the University. One new position that is currently in search and not noted above is a Vice President of Equity and Inclusion. This Vice President will be a member of all three leadership groups and is yet another example of recognizing and recruiting for administrative priorities that serve the purpose of effectively managing the institution. (3.12) The number of full ‐ and part ‐ time faculty at USM has also stabilized and is tracking in alignment with enrollments. The number of full ‐ time faculty positions is current 289 and there are current 381 part ‐ time faculty. In fall 2017, 58.6% of the undergraduate SCH was generated by full ‐ time faculty and 64% of the graduate SCH was generated by the full ‐ time faculty. Likewise, as per</p>
+</section>
+<section id="standard-6-2-the-adequate-number-of-all-employee" aria-labelledby="standard-6-2-the-adequate-number-of-all-employee-h">
+<h2 id="standard-6-2-the-adequate-number-of-all-employee-h">standard 6.2, the adequate number of all employees required to ensure the accomplishment of</h2>
+<p>institutional mission and purposes has stabilized. The student to full ‐ time faculty ratio is 27:1, the classroom ratio is 18:1 and the full ‐ time employee (including faculty) to student ratio is 8:1. Since the 2015 ‐ 2016 Five ‐ Year Interim Report there has been a flurry of faculty ‐ led curriculum proposals, resulting in nearly ten new minors currently being offered. Additionally, there are three different new degree proposals that are at various stages of approval, including a new Bachelors of Public Health. These efforts are faculty driven and reflect the collective enthusiasm for growing the institution.</p>
+<p>(3.15, 4.5) Likewise, there has been attention to the role of faculty advisors, leading to increased awareness in the role that faculty must serve as they work with students and leading to new assessment tools measuring the student’s satisfaction with both their professional advisors and their faculty advisors. (6.14) CONCLUSION The work of the institution is benefiting from the continuity as steady progress is made towards the university’s goals. Faculty and staff alike recognize that USM has emerged from a challenging time and has stabilized. This stability has led to an empowerment to create new curriculum, grow student experiences, and drive USM forward.</p>
+<p>_____________________________________________________________________________________ University of Southern Maine – 2018 Progress Report Page 13</p>
+</section>
+<section id="area-of-focus-assessment" aria-labelledby="area-of-focus-assessment-h">
+<h2 id="area-of-focus-assessment-h">Area of Focus: Assessment</h2>
+<p>OVERVIEW There has been an increased focus on ensuring that faculty, staff, and students all understand the vital role of assessment at USM. New initiatives such as “70 by Spring” encouraging students to participate course evaluations, and surveys about numerous aspects of the student experience are yielding results.</p>
+<p>Additionally, the scope of work for department chairs has been clarified regarding the expectations of assessment and there is now regular assessment training as a component of the mandatory chair training. The Office of Academic Assessment has continued to collect program/departmental assessment data at USM using the ASLP (Assessment of Student Learning Plan) form. Developed in house, the form has been used for the past five years (since 2012 ‐ 13) to provide a template for academic departments to assess student learning outcomes in the respective program and courses, and to assist in the continued development of refining and improving assessment processes. During the past two years, nearly all programs have annually assessed at least one student learning outcome, and a few departments (who have had weak assessment plans in the past) are currently in the process of revising and designing better program assessment plans.</p>
+<p>USM’s Assessment Committee continues to offer assistance to department chairs and program faculty when requested. (2.7, 8.3, 8.5, 8.8) During the spring 2017 semester, the Assessment Committee and the Center for Collaboration and Development conducted a Mini ‐ Assessment Conference to continue institutional efforts to engage faculty members in the outcomes assessment process. The number of faculty participants who attended the conference (N=69) had increased (doubled) from previous years;</p>
+</section>
+<section id="i-e-there-were-faculty-representing-each-of-the-" aria-labelledby="i-e-there-were-faculty-representing-each-of-the--h">
+<h2 id="i-e-there-were-faculty-representing-each-of-the--h">i.e. there were faculty representing each of the academic programs. Additionally, after the</h2>
+<p>conference, there was an increase in the number of department chairs who asked for assessment resources to help guide them with clarifying student learning outcomes, creating and using rubrics, the curriculum mapping process, and ways to use assessment data for improvement. Resources were updated and added to the assessment website. (8.5) Quantitative and qualitative survey data continues to be collected campus ‐ wide, based upon the institutional assessment cycle. During the past two years, the University has administered three in ‐ house student surveys (Alumni Survey, Advising Survey, and Departmental ‐ Level Student Survey), as well as the NSSE 2017 Survey.</p>
+<p>Overall reports and some breakdown reports of the survey data were completed and distributed to all deans, department chairs, and office directors so that they could review the results and make possible changes in their respective academic and non ‐ academic areas. During this academic year (2017 ‐ 18), plans are underway for campus discussion meetings on how the institution might better use the survey results for institutional improvement. (2.7, 8.3, 8.5, 8.8) Additionally, last year (2016 ‐ 17), the University of Maine System (UMS) encouraged all seven of the University of Maine System campuses to use the same course evaluation software (i.e.</p>
+<p>Explorance Blue software was reviewed and adopted at the UMaine campus in the spring 2017, _____________________________________________________________________________________ University of Southern Maine – 2018 Progress Report Page 14</p>
+<p>and then adopted by USM in summer 2017, and University of Maine at Presque Isle in fall 2017). USM has already been using an electronic ‐ based course evaluation software since fall 2014, which has allowed faculty members to obtain their course evaluation reports rather quickly, making it possible for them to use their results to improve teaching after each semester. Since the USM faculty members have now become more comfortable and familiar with using the electronic version of the course evaluation tool, there has been gradual increases in the online response rates. Consequently, in the fall 2017 semester (after using the new software), the overall institutional response rate for the course evaluations was the highest thus far (47%); response rates still vary drastically by individual academic departments (from 25% to 95%).</p>
+<p>By using a consistent course evaluation form for all courses (both the online and face ‐ to ‐ face courses), the electronic software has helped the Academic Assessment office provide more comprehensive institutional reports to the higher administration for examining the quality of the teaching on the campus. The newly adopted software has even better reporting features than previous software, and will allow USM to begin aggregating the course evaluation data in different ways (i.e. freshmen vs senior responses, lower ‐ level vs higher ‐ level courses, etc).</p>
+<p>In addition to the efforts already noted, USM has also focused on improvements to the Core Curriculum. Since the last review, the institution has used the assessment data to make a number of significant changes in curricular design, transfer and delivery. Based on the University’s participation in the AAC&amp;U’s LEAP Signature Work project, USM has modified the Capstone assessment process to require programs to articulate how learning in the degree programs is scaffolded to help students achieve the outcomes.</p>
+<p>Programs must identify at least two of its discipline’s foundational concepts or methods and articulate where and how the concepts are introduced and explored in the major, and how the concepts are applied and assessed in the Capstone. As of this writing, 96% of all program capstones have received initial assessment by the Core Curriculum Committee to ensure attention to this developmental approach to signature work. The next phase will assist programs with connecting the Capstone assessment to its ASLP’s (Assessment of Student Learning Plans).</p>
+<p>Building on USM’s individual transfer policy waiving USM’s Core for the Associate of Arts in Liberal Studies, and off of the previously implemented University of Maine System Block Transfer agreement, the University of Maine System and the Maine Community College System adopted an inter ‐ system block transfer agreement waiving general education requirements for community college students who complete the specified block of general education requirements at any Maine community college. (4.17) USM participates in a General Education Block Transfer Oversight Committee which will hold its first inter ‐ system assessment retreat in May 2018 to apply AAC&amp;U VALUE rubrics to samples of student work. This joint assessment project is designed to build confidence in student preparedness for transfer and to improve common understanding and attention to the shared general education learning outcomes.</p>
+<p>_____________________________________________________________________________________ University of Southern Maine – 2018 Progress Report Page 15</p>
+<p>In the Five ‐ Year Interim Report, the University described the pilot of a 1 credit co ‐ curricular learning lab connecting living ‐ learning communities with the Entry Year Experience (EYE) (freshman seminar) courses. All assessment data during the pilot phase showed significant and positive impact on students of the co ‐ curricular learning labs. However, student, faculty and staff reports (from surveys and informal focus groups) revealed a lack of clear connection between the themes of EYE and the living ‐ learning communities. Students and advisors also reported difficulty with scheduling students for appropriate EYE and Lab combinations, given other student constraints. Based on these assessment data the Co ‐ Curricular Labs have moved out of the pilot phase and are now a regular requirement for first year student on ‐ campus housing, but are no longer explicitly linked to particular EYE sections. This allows students to reap the benefits of participation in the labs without being harmed by scheduling difficulties.</p>
+<p>(8.5) Since the Core Curriculum was implemented in 2011, the University has tracked student responses on relevant NSSE items related to the 5 Goals for General Education at USM. Based in part on these assessment data, the Core Curriculum Committee decided to design an explicit Engaged Learning requirement for implementation in fall 2019. (8.5) This will allow the curriculum to more explicitly address goals 4 and 5 which are focused on ethical action and informed citizenship. The new requirement also responds to student and faculty feedback requesting more explicit attention to community based and applied learning in the Core. The requirement will be formally considered by the Faculty Senate in March. Assessment of designated courses will consist of:</p>
+<ul>
+  <li>Indirect assessment of student learning through tracking of student grades and other performance measures (this assessment is already applied to EYE and Ethical Inquiry, Social Responsibility, and Citizenship (EISRIC) courses).</li>
+  <li>Indirect assessment of student learning through aggregate analysis of relevant items on course evaluations (this assessment is already applied to EYE and EISRC).</li>
+  <li>Indirect assessment of student learning through aggregate analysis of relevant items on the NSSE and the Graduating Senior Survey (this assessment is already applied to EYE and EISRC).</li>
+  <li>Direct assessment of student learning through a common writing prompt, with engaged learning faculty and Core Curriculum Committee review of samples of student work, applying an engaged learning rubric to student responses to the common writing prompt. CONCLUSION USM continues to utilize the assessment resources to make informed decisions about curriculum design and delivery, as well as course offerings. Data collected via the student surveys inform planning across the institution, from admissions to commencement. _____________________________________________________________________________________ University of Southern Maine – 2018 Progress Report Page 16</li>
+</ul>
+</section>
+<section id="appendix" aria-labelledby="appendix-h">
+<h2 id="appendix-h">APPENDIX</h2>
+<p>_____________________________________________________________________________________ University of Southern Maine – 2018 Progress Report Page 17</p>
+<h3>FINANCE &amp; ENROLLMENT (F&amp;E) FORMS</h3>
+<h3>GENERAL INFORMATION</h3>
+<p>Institution Name: University of Southern Maine OPE ID: ? 205400</p>
+<h3>Annual Audit</h3>
+<div class="table-wrap" tabindex="0"><table><caption>USM 2018 Progress Report to NEASC — 06/18 (Table 4)</caption><thead><tr><th scope="col">?</th><th scope="col">Value / Measure</th><th scope="col">Detail</th><th scope="col">Notes</th></tr></thead><tbody><tr><th scope="row">?</th><td>06/18</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">?</th><td>2017</td><td>Yes</td><td>Unqualified</td></tr>
+<tr><th scope="row">—</th><td>—</td><td>Yes</td><td>Unqualified</td></tr>
+<tr><th scope="row">—</th><td>—</td><td>Yes</td><td>Unqualified</td></tr></tbody></table></div>
+<p>Financial Results for Year Ending: Most Recent Year 1 Year Prior 2 Years Prior Fiscal Year Ends on: 30-Jun (month/day) Budget / Plans Current Year 2018 Next Year 2019</p>
+<div class="table-wrap" tabindex="0"><table><caption>USM 2018 Progress Report to NEASC — Sally Meredith (Table 5)</caption><thead><tr><th scope="col">?</th><th scope="col">Sally Meredith</th></tr></thead><tbody><tr><th scope="row">—</th><td>Chief of Staff for Academic Affairs</td></tr>
+<tr><th scope="row">—</th><td><a href="tel:+12072288231">207-228-8231</a></td></tr>
+<tr><th scope="row">—</th><td><a href="mailto:sally.meredith@maine.edu">sally.meredith@maine.edu</a></td></tr></tbody></table></div>
+<p>Contact Person: Title: Telephone No: E-mail address Revised April 2016 1</p>
+</section>
+<section id="standard-7-institutional-resources" aria-labelledby="standard-7-institutional-resources-h">
+<h2 id="standard-7-institutional-resources-h">Standard 7: Institutional Resources</h2>
+<h3>(Headcount of Employees by Occupational Category)</h3>
+<p>For each of the occupational categories below, enter the data reported on the IPEDS Human Resources Survey (Parts B and D1) for each of the years listed. If your institution does not submit IPEDS, visit this link for information about how to complete this form: <a href="https://surveys.nces.ed.gov/IPEDS/Downloads/Forms/package_1_43.pdf">surveys.nces.ed.gov — package 1 43</a></p>
+<div class="table-wrap" tabindex="0"><table><caption>USM 2018 Progress Report to NEASC — 3 Years
+Prior (Table 6)</caption><thead><tr><th scope="col">Category / Metric</th><th scope="col">3 Years Prior</th><th scope="col">Detail</th><th scope="col">Notes</th><th scope="col">2 Years Prior</th><th scope="col">Total</th><th scope="col">Field 7</th><th scope="col">1 Year Prior</th><th scope="col">Field 9</th><th scope="col">Field 10</th><th scope="col">Current Year</th><th scope="col">Field 12</th><th scope="col">Field 13</th></tr></thead><tbody><tr><th scope="row">—</th><td>FY15</td><td>—</td><td>—</td><td>FY16</td><td>—</td><td>—</td><td>FY17</td><td>—</td><td>—</td><td>FY18</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>FT</td><td>PT</td><td>Total</td><td>FT</td><td>PT</td><td>Total</td><td>FT</td><td>PT</td><td>Total</td><td>FT</td><td>PT</td><td>Total</td></tr>
+<tr><th scope="row">Instructional Staff</th><td>292</td><td>345</td><td>637</td><td>233</td><td>392</td><td>625</td><td>249</td><td>409</td><td>658</td><td>257</td><td>437</td><td>694</td></tr>
+<tr><th scope="row">Research Staff</th><td>10</td><td>0</td><td>10</td><td>8</td><td>0</td><td>8</td><td>9</td><td>0</td><td>9</td><td>7</td><td>0</td><td>7</td></tr>
+<tr><th scope="row">Public Service Staff</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+<tr><th scope="row">Librarians</th><td>17</td><td>1</td><td>18</td><td>12</td><td>5</td><td>17</td><td>15</td><td>2</td><td>17</td><td>17</td><td>1</td><td>18</td></tr>
+<tr><th scope="row">Library Technicians</th><td>17</td><td>1</td><td>18</td><td>13</td><td>3</td><td>16</td><td>12</td><td>2</td><td>14</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">Archivists, Curators, Museum staff</th><td>3</td><td>0</td><td>3</td><td>2</td><td>1</td><td>3</td><td>4</td><td>1</td><td>5</td><td>2</td><td>0</td><td>2</td></tr>
+<tr><th scope="row">Student and Academic Affairs</th><td>58</td><td>1</td><td>59</td><td>52</td><td>6</td><td>58</td><td>65</td><td>14</td><td>79</td><td>99</td><td>18</td><td>117</td></tr>
+<tr><th scope="row">Management Occupations</th><td>22</td><td>0</td><td>22</td><td>18</td><td>1</td><td>19</td><td>17</td><td>0</td><td>17</td><td>44</td><td>0</td><td>44</td></tr>
+<tr><th scope="row">Business and Financial Operations</th><td>75</td><td>0</td><td>75</td><td>55</td><td>5</td><td>60</td><td>45</td><td>4</td><td>49</td><td>48</td><td>1</td><td>49</td></tr>
+<tr><th scope="row">Computer, Engineering and Science</th><td>126</td><td>20</td><td>146</td><td>109</td><td>24</td><td>133</td><td>141</td><td>22</td><td>163</td><td>136</td><td>17</td><td>153</td></tr>
+<tr><th scope="row">Community, Social Service, Legal, Arts, Design, Entertainment, Sports, and Media</th><td>111</td><td>26</td><td>137</td><td>99</td><td>27</td><td>126</td><td>112</td><td>68</td><td>180</td><td>73</td><td>32</td><td>105</td></tr>
+<tr><th scope="row">Healthcare Practitioners and Technical</th><td>26</td><td>0</td><td>26</td><td>24</td><td>2</td><td>26</td><td>6</td><td>3</td><td>9</td><td>7</td><td>2</td><td>9</td></tr>
+<tr><th scope="row">Service Occupations</th><td>107</td><td>1</td><td>108</td><td>97</td><td>4</td><td>101</td><td>92</td><td>2</td><td>94</td><td>87</td><td>2</td><td>89</td></tr>
+<tr><th scope="row">Sales and Related Occupations</th><td>3</td><td>0</td><td>3</td><td>1</td><td>1</td><td>2</td><td>2</td><td>0</td><td>2</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">Office and Administrative Support</th><td>169</td><td>16</td><td>185</td><td>129</td><td>57</td><td>186</td><td>143</td><td>29</td><td>172</td><td>149</td><td>62</td><td>211</td></tr>
+<tr><th scope="row">Natural Resources, Construction, Maintenance</th><td>29</td><td>0</td><td>29</td><td>27</td><td>0</td><td>27</td><td>27</td><td>0</td><td>27</td><td>37</td><td>1</td><td>38</td></tr>
+<tr><th scope="row">Production, Transportation, Material Moving</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>Total 1,065 411 1,476 879 528 1,407 939 556 1,495 964 573 1,537 Please enter any explanatory notes in the box below Revised April 2016 2</p>
+</section>
+<section id="standard-7-institutional-resources-2" aria-labelledby="standard-7-institutional-resources-2-h">
+<h2 id="standard-7-institutional-resources-2-h">Standard 7: Institutional Resources</h2>
+<h3>(Statement of Financial Position/Statement of Net Assets)</h3>
+<div class="table-wrap" tabindex="0"><table><caption>USM 2018 Progress Report to NEASC — Fiscal Year ends - month &amp; day: ( 06 /30 ) (Table 7)</caption><thead><tr><th scope="col">Fiscal Year ends - month &amp; day: ( 06 /30 )</th><th scope="col">Value / Measure</th><th scope="col">2 Years Prior (FY 2014 )</th><th scope="col">1 Y e ar Prior (FY 2015 )</th><th scope="col">M o s t R ecent Year 2016</th><th scope="col">Percent Change 2 yrs-1 yr prior 1 yr-most recent</th><th scope="col">Field 7</th></tr></thead><tbody><tr><th scope="row">—</th><td>ASSETS (in 000s)</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">?</th><td>Cash and Short Term Investments</td><td>$20,318,000</td><td>$26,846,000</td><td>$24,370,000</td><td>32.1%</td><td>-9.2%</td></tr>
+<tr><th scope="row">?</th><td>Cash held by State Treasurer</td><td>—</td><td>—</td><td>—</td><td>-</td><td>-</td></tr>
+<tr><th scope="row">?</th><td>Deposits held by State Treasurer</td><td>—</td><td>—</td><td>—</td><td>-</td><td>-</td></tr>
+<tr><th scope="row">?</th><td>Accounts Receivable, Net</td><td>$11,308,000</td><td>$12,692,000</td><td>$13,997,000</td><td>12.2%</td><td>10.3%</td></tr>
+<tr><th scope="row">?</th><td>Contributions Receivable, Net</td><td>—</td><td>—</td><td>—</td><td>-</td><td>-</td></tr>
+<tr><th scope="row">?</th><td>Inventory and Prepaid Expenses</td><td>$506,000</td><td>$404,000</td><td>$443,000</td><td>-20.2%</td><td>9.7%</td></tr>
+<tr><th scope="row">?</th><td>Long-Term Investments</td><td>$49,152,000</td><td>$45,191,000</td><td>$43,849,000</td><td>-8.1%</td><td>-3.0%</td></tr>
+<tr><th scope="row">?</th><td>Loans to Students</td><td>—</td><td>—</td><td>—</td><td>-</td><td>-</td></tr>
+<tr><th scope="row">?</th><td>Funds held under bond agreement</td><td>—</td><td>—</td><td>—</td><td>-</td><td>#REF!</td></tr>
+<tr><th scope="row">?</th><td>Property, plants, and equipment, net</td><td>$181,906,000</td><td>$179,886,000</td><td>$180,603,000</td><td>-1.1%</td><td>0.4%</td></tr>
+<tr><th scope="row">?</th><td>Other Assets</td><td>$1,682,000</td><td>$1,941,000</td><td>$1,826,000</td><td>15.4%</td><td>-5.9%</td></tr>
+<tr><th scope="row">—</th><td>Total Assets</td><td>$264,872,000</td><td>$266,960,000</td><td>$265,088,000</td><td>0.8%</td><td>-0.7%</td></tr>
+<tr><th scope="row">—</th><td>LIABILITIES (in 000s)</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">?</th><td>Accounts payable and accrued liabilities</td><td>$4,136,000</td><td>$8,189,000</td><td>$3,484,000</td><td>98.0%</td><td>-57.5%</td></tr>
+<tr><th scope="row">?</th><td>Deferred revenue &amp; refundable advances</td><td>$4,447,000</td><td>$4,380,000</td><td>$3,870,000</td><td>-1.5%</td><td>-11.6%</td></tr>
+<tr><th scope="row">?</th><td>Due to state</td><td>$0</td><td>$0</td><td>$0</td><td>-</td><td>-</td></tr>
+<tr><th scope="row">?</th><td>Due to affiliates</td><td>$0</td><td>$0</td><td>$0</td><td>-</td><td>-</td></tr>
+<tr><th scope="row">?</th><td>Annuity and life income obligations</td><td>$0</td><td>$0</td><td>$0</td><td>-</td><td>-</td></tr>
+<tr><th scope="row">?</th><td>Amounts held on behalf of others</td><td>$20,331,000</td><td>$16,969,000</td><td>$17,105,000</td><td>-16.5%</td><td>0.8%</td></tr>
+<tr><th scope="row">?</th><td>Long-term investments</td><td>$0</td><td>$0</td><td>$0</td><td>-</td><td>-</td></tr>
+<tr><th scope="row">?</th><td>Refundable government advances</td><td>$11,898,000</td><td>$11,844,000</td><td>$11,820,000</td><td>-0.5%</td><td>-0.2%</td></tr>
+<tr><th scope="row">?</th><td>Other long-term liabilities</td><td>$57,713,000</td><td>$57,794,000</td><td>$56,016,000</td><td>0.1%</td><td>-3.1%</td></tr>
+<tr><th scope="row">—</th><td>Total Liabilities</td><td>$98,525,000</td><td>$99,176,000</td><td>$92,295,000</td><td>0.7%</td><td>-6.9%</td></tr>
+<tr><th scope="row">—</th><td>NET ASSETS (in 000s)</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Unrestricted net assets</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>—</td><td>$139,635,000</td><td>$140,466,000</td><td>$145,667,000</td><td>0.6%</td><td>3.7%</td></tr>
+<tr><th scope="row">?</th><td>Foundation</td><td>$0</td><td>$0</td><td>$0</td><td>-</td><td>-</td></tr>
+<tr><th scope="row">—</th><td>Total</td><td>$139,635,000</td><td>$140,466,000</td><td>$145,667,000</td><td>0.6%</td><td>3.7%</td></tr>
+<tr><th scope="row">—</th><td>Temporarily restricted net assets</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>—</td><td>$0</td><td>$0</td><td>$0</td><td>-</td><td>-</td></tr>
+<tr><th scope="row">?</th><td>Foundation</td><td>$18,986,000</td><td>$19,550,000</td><td>$19,555,000</td><td>3.0%</td><td>0.0%</td></tr>
+<tr><th scope="row">—</th><td>Total</td><td>$18,986,000</td><td>$19,550,000</td><td>$19,555,000</td><td>3.0%</td><td>0.0%</td></tr>
+<tr><th scope="row">—</th><td>Permanently restricted net assets</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Institutional</td><td>$0</td><td>$0</td><td>$0</td><td>-</td><td>-</td></tr>
+<tr><th scope="row">?</th><td>Foundation</td><td>$7,726,000</td><td>$7,768,000</td><td>$7,571,000</td><td>0.5%</td><td>-2.5%</td></tr>
+<tr><th scope="row">—</th><td>Total</td><td>$7,726,000</td><td>$7,768,000</td><td>$7,571,000</td><td>0.5%</td><td>-2.5%</td></tr>
+<tr><th scope="row">?</th><td>Total Net Assets</td><td>$166,347,000</td><td>$167,784,000</td><td>$172,793,000</td><td>0.9%</td><td>3.0%</td></tr>
+<tr><th scope="row">—</th><td>TOTAL LIABILITIES and NET ASSETS</td><td>$264,872,000</td><td>$266,960,000</td><td>$265,088,000</td><td>0.8%</td><td>-0.7%</td></tr></tbody></table></div>
+<p>Please enter any explanatory notes in the box below Revised April 2016 3</p>
+</section>
+<section id="standard-7-institutional-resources-3" aria-labelledby="standard-7-institutional-resources-3-h">
+<h2 id="standard-7-institutional-resources-3-h">Standard 7: Institutional Resources</h2>
+<h3>(Statement of Revenues and Expenses)</h3>
+<h3>Most Recently</h3>
+<div class="table-wrap" tabindex="0"><table><caption>USM 2018 Progress Report to NEASC — Fiscal Year ends - month&amp; day: ( 06 / 30 ) (Table 8)</caption><thead><tr><th scope="col">Fiscal Year ends - month&amp; day: ( 06 / 30 )</th><th scope="col">Value / Measure</th><th scope="col">3 Years Prior (FY015 )</th><th scope="col">2 Years Prior (FY2016 )</th><th scope="col">Completed Year ( F Y 2 017 pending approval )</th><th scope="col">Current Year (FY 2018 )</th><th scope="col">Next Year Forward (FY 2019 )</th></tr></thead><tbody><tr><th scope="row">—</th><td>OPERATING REVENUES (in 000s)</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">?</th><td>Tuition and fees</td><td>$70,290,000</td><td>$67,203,000</td><td>$68,650,000</td><td>$75,547,908</td><td>$78,116,537</td></tr>
+<tr><th scope="row">?</th><td>Room and board</td><td>$10,077,000</td><td>$10,563,000</td><td>$10,973,000</td><td>$10,376,800</td><td>$11,082,730</td></tr>
+<tr><th scope="row">?</th><td>Less: Financial aid</td><td>-$16,842,000</td><td>-$18,471,000</td><td>-$20,126,000</td><td>-$17,086,897</td><td>-$17,526,000</td></tr>
+<tr><th scope="row">—</th><td>Net student fees</td><td>$63,525,000</td><td>$59,295,000</td><td>$59,497,000</td><td>$68,837,811</td><td>$71,673,267</td></tr>
+<tr><th scope="row">?</th><td>Government grants and contracts</td><td>$35,928,000</td><td>$33,822,000</td><td>$33,828,000</td><td>$34,150,000</td><td>$34,250,000</td></tr>
+<tr><th scope="row">?</th><td>Private gifts, grants and contracts</td><td>included in line 9</td><td>included in line 9</td><td>included in line 9</td><td>included in line 9</td><td>—</td></tr>
+<tr><th scope="row">?</th><td>Other auxiliary enterprises</td><td>$4,966,000</td><td>$3,260,000</td><td>$3,454,000</td><td>$3,500,000</td><td>$3,600,000</td></tr>
+<tr><th scope="row">Endowment income used in operations</th><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">?</th><td>Recovery of indreict costs</td><td>$3,739,000</td><td>$3,424,000</td><td>$3,580,000</td><td>$3,105,000</td><td>$3,200,000</td></tr>
+<tr><th scope="row">—</th><td>Interest income on loans</td><td>$254,000</td><td>$240,000</td><td>$267,000</td><td>$80,000</td><td>$80,000</td></tr>
+<tr><th scope="row">Educational Sales and Service Net assets released from restrictions</th><td>—</td><td>$5,163,000</td><td>$5,213,000</td><td>$5,219,000</td><td>$7,570,713</td><td>$5,345,713</td></tr>
+<tr><th scope="row">—</th><td>Net assets released from restrictions</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Total Operating Revenues</td><td>$113,575,000</td><td>$105,254,000</td><td>$105,845,000</td><td>$117,243,524</td><td>$118,148,980</td></tr>
+<tr><th scope="row">—</th><td>OPERATING EXPENSES (in 000s)</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">?</th><td>Instruction</td><td>$55,430,000</td><td>$44,928,000</td><td>$46,486,000</td><td>$49,215,457</td><td>$48,415,720</td></tr>
+<tr><th scope="row">?</th><td>Research</td><td>$7,704,000</td><td>$6,689,000</td><td>$8,075,000</td><td>$8,375,000</td><td>$8,400,000</td></tr>
+<tr><th scope="row">?</th><td>Public Service</td><td>$19,524,000</td><td>$18,925,000</td><td>$20,285,000</td><td>$21,250,000</td><td>$21,325,000</td></tr>
+<tr><th scope="row">?</th><td>Academic Support</td><td>$17,714,000</td><td>$16,544,000</td><td>$16,740,000</td><td>$16,207,003</td><td>$16,362,255</td></tr>
+<tr><th scope="row">?</th><td>Student Services</td><td>$11,554,000</td><td>$12,698,000</td><td>$13,356,000</td><td>$13,509,235</td><td>$13,711,874</td></tr>
+<tr><th scope="row">?</th><td>Institutional Support</td><td>$13,625,000</td><td>$13,899,000</td><td>$15,894,000</td><td>$17,810,277</td><td>$17,988,380</td></tr>
+<tr><th scope="row">Fundraising and alumni relations</th><td>—</td><td>$0</td><td>$0</td><td>$0</td><td>$0</td><td>$0</td></tr>
+<tr><th scope="row">?</th><td>Operation, maintenance of plant (if not allocated)</td><td>$11,078,000</td><td>$10,882,000</td><td>$11,626,000</td><td>$11,153,446</td><td>$11,376,515</td></tr>
+<tr><th scope="row">?</th><td>Scholarships and fellowships (cash refunded by public institution)</td><td>$7,571,000</td><td>$8,299,000</td><td>$8,625,000</td><td>$8,946,269</td><td>$9,125,195</td></tr>
+<tr><th scope="row">?</th><td>Auxiliary enterprises</td><td>$13,708,000</td><td>$11,718,000</td><td>$11,401,000</td><td>$13,168,799</td><td>$13,432,175</td></tr>
+<tr><th scope="row">?</th><td>Depreciation (if not allocated)</td><td>$7,112,000</td><td>$6,997,000</td><td>$7,060,000</td><td>$7,279,962</td><td>$7,425,561</td></tr>
+<tr><th scope="row">?</th><td>Other expenses (specify):</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Other expenses (specify):</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Total operating expenditures</td><td>$165,020,000</td><td>$151,579,000</td><td>$159,548,000</td><td>$166,915,448</td><td>$167,562,675</td></tr>
+<tr><th scope="row">—</th><td>Change in net assets from operations</td><td>-$51,445,000</td><td>-$46,325,000</td><td>-$53,703,000</td><td>-$49,671,924</td><td>-$49,413,695</td></tr>
+<tr><th scope="row">—</th><td>NON OPERATING REVENUES (in 000s)</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">?</th><td>State appropriations (net)</td><td>$44,614,000</td><td>$47,957,000</td><td>$51,904,000</td><td>$47,824,165</td><td>$47,781,056</td></tr>
+<tr><th scope="row">?</th><td>Investment return</td><td>$2,000</td><td>$14,000</td><td>$30,000</td><td>$35,000</td><td>$35,000</td></tr>
+<tr><th scope="row">?</th><td>Interest expense (public institutions)</td><td>-$1,803,000</td><td>-$1,597,000</td><td>-$1,576,000</td><td>-$1,986,109</td><td>-$2,005,970</td></tr>
+<tr><th scope="row">—</th><td>Gifts, bequests and contributions not used in operations</td><td>$1,353,000</td><td>$1,732,000</td><td>$1,840,000</td><td>$1,900,000</td><td>$1,995,000</td></tr>
+<tr><th scope="row">?</th><td>Endowment income used in operations</td><td>$1,252,000</td><td>$1,353,000</td><td>$1,347,000</td><td>$1,350,000</td><td>$1,425,000</td></tr>
+<tr><th scope="row">—</th><td>Non Capitalk transfers (to) from system/other campuses</td><td>$7,145,000</td><td>$292,000</td><td>$609,000</td><td>$990,548</td><td>$725,000</td></tr>
+<tr><th scope="row">—</th><td>Other (specify):</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Net non-operating revenues</td><td>$52,563,000</td><td>$49,751,000</td><td>$54,154,000</td><td>$50,113,604</td><td>$49,955,086</td></tr>
+<tr><th scope="row">—</th><td>Income before other revenues, expenses, gains, or losses</td><td>$1,118,000</td><td>$3,426,000</td><td>$451,000</td><td>$441,680</td><td>$541,391</td></tr>
+<tr><th scope="row">?</th><td>Capital appropriations (public institutions)</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">?</th><td>Other (specify):</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>TOTAL INCREASE/DECREASE IN NET ASSETS</td><td>$1,118,000</td><td>$3,426,000</td><td>$451,000</td><td>$441,680</td><td>$541,391</td></tr></tbody></table></div>
+<p>Revised April 2016 4</p>
+</section>
+<section id="standard-7-institutional-resources-4" aria-labelledby="standard-7-institutional-resources-4-h">
+<h2 id="standard-7-institutional-resources-4-h">Standard 7: Institutional Resources</h2>
+<h3>(Statement of Debt)</h3>
+<div class="table-wrap" tabindex="0"><table><caption>USM 2018 Progress Report to NEASC — FISCAL YEAR ENDS month &amp; day (06/30) (Table 9)</caption><thead><tr><th scope="col">FISCAL YEAR ENDS month &amp; day (06/30)</th><th scope="col">Value / Measure</th><th scope="col">Detail</th><th scope="col">3 Years Prior (FY2015)</th><th scope="col">2 Years Prior (FY2016 )</th><th scope="col">Most Recently Completed Year (FY 2017 )</th><th scope="col">C u r rent Year (FY 2018 )</th><th scope="col">Next Year Forward (FY 2019)</th></tr></thead><tbody><tr><th scope="row">—</th><td>—</td><td>Debt</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>—</td><td>Beginning balance</td><td>$37,438,863</td><td>$40,302,631</td><td>$42,918,086</td><td>$46,182,461</td><td>$42,911,793</td></tr>
+<tr><th scope="row">—</th><td>—</td><td>Additions</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>?</td><td>Reductions</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>—</td><td>Ending balance</td><td>$37,438,863</td><td>$40,302,631</td><td>$42,918,086</td><td>$46,182,461</td><td>$42,911,793</td></tr>
+<tr><th scope="row">—</th><td>—</td><td>Interest paid during fiscal year</td><td>$2,294,232</td><td>$2,087,591</td><td>$2,075,062</td><td>$1,899,304</td><td>$1,873,814</td></tr>
+<tr><th scope="row">—</th><td>—</td><td>Current Portion</td><td>$2,863,767</td><td>$2,615,455</td><td>$3,264,375</td><td>$3,270,668</td><td>$3,490,495</td></tr>
+<tr><th scope="row">—</th><td>—</td><td>Bond Rating</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr></tbody></table></div>
+<p>Debt Covenants: (1) Describe interest rate, schedule, and structure of payments; and (2) indicate whether the debt covenants are being met. Please see attached. Debt covenants are being met. Line(s) of Credit: List the institutions line(s) of credit and their uses.</p>
+<p>N/A</p>
+<h3>Future borrowing plans (please describe)</h3>
+<p>Within the next 3-5 years, USM anticipates the constrution of the first housing facilities on the Portland campus. Most likely revenue bonds will be required.</p>
+<h3>Please enter any explanatory notes in the box below</h3>
+<p>Revised April 2016 5</p>
+</section>
+<section id="standard-7-institutional-resources-5" aria-labelledby="standard-7-institutional-resources-5-h">
+<h2 id="standard-7-institutional-resources-5-h">Standard 7: Institutional Resources</h2>
+<h3>(Supplemental Data)</h3>
+<div class="table-wrap" tabindex="0"><table><caption>USM 2018 Progress Report to NEASC — FISCAL YEAR ENDS month &amp; day (06/30 ) (Table 10)</caption><thead><tr><th scope="col">FISCAL YEAR ENDS month &amp; day (06/30 )</th><th scope="col">Value / Measure</th><th scope="col">3 Years Prior (FY2015 )</th><th scope="col">2 Years Prior (FY2016 )</th><th scope="col">Most Recently Completed Year (FY 2 017 )</th><th scope="col">C u r r e nt Year (FY 2018 )</th><th scope="col">Next Year Forward (FY 2019 )</th></tr></thead><tbody><tr><th scope="row">—</th><td>NET ASSETS</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Net assets beginning of year</td><td>$166,347,000</td><td>$167,784,000</td><td>$172,792,000</td><td>$176,496,000</td><td>$178,450,000</td></tr>
+<tr><th scope="row">—</th><td>Total increase/decrease in net assets</td><td>$1,437,000</td><td>$5,008,000</td><td>$3,704,000</td><td>$1,954,000</td><td>$2,225,000</td></tr>
+<tr><th scope="row">—</th><td>Net assets end of year</td><td>$167,784,000</td><td>$172,792,000</td><td>$176,496,000</td><td>$178,450,000</td><td>$180,675,000</td></tr>
+<tr><th scope="row">—</th><td>FINANCIAL AID</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Source of funds</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Unrestricted institutional</td><td>$4,657,266</td><td>$6,131,360</td><td>$8,049,317</td><td>$11,731,025</td><td>$15,100,000</td></tr>
+<tr><th scope="row">—</th><td>Federal, state and private grants</td><td>$18,008,684</td><td>$17,709,007</td><td>$18,111,969</td><td>$18,406,000</td><td>$18,364,000</td></tr>
+<tr><th scope="row">—</th><td>Restricted funds</td><td>$2,595,950</td><td>$2,887,453</td><td>$3,541,753</td><td>$3,500,000</td><td>$3,600,000</td></tr>
+<tr><th scope="row">—</th><td>Total</td><td>$25,261,900</td><td>$26,727,820</td><td>$29,703,039</td><td>$33,637,025</td><td>$37,064,000</td></tr>
+<tr><th scope="row">—</th><td>% Discount of tuition and fees</td><td>10.3%</td><td>9.1%</td><td>16.9%</td><td>20.2%</td><td>23.9%</td></tr>
+<tr><th scope="row">?</th><td>% Unrestricted discount</td><td>6.6%</td><td>9.1%</td><td>11.7%</td><td>15.5%</td><td>19.3%</td></tr>
+<tr><th scope="row">?</th><td>FEDERAL FINANCIAL RESPONSIBILITY COMPOSITE SCORE</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">Please indicate your institution's endowment spending policy:</th><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr></tbody></table></div>
+<h3>Please enter any explanatory notes in the box below</h3>
+<p>Revised April 2016 6</p>
+</section>
+<section id="standard-5-students" aria-labelledby="standard-5-students-h">
+<h2 id="standard-5-students-h">Standard 5: Students</h2>
+<h3>(Admissions, Fall Term)</h3>
+<p>Complete this form for each distinct student body identified by the institution (see Standard 5.1) ? Credit Seeking Students Only - Including Continuing Education</p>
+<div class="table-wrap" tabindex="0"><table><caption>USM 2018 Progress Report to NEASC — 3 Years
+Prior (Table 11)</caption><thead><tr><th scope="col">Category / Metric</th><th scope="col">3 Years Prior</th><th scope="col">2 Years Prior</th><th scope="col">1 Year Prior</th><th scope="col">Current Year</th><th scope="col">Goal (specify year)</th></tr></thead><tbody><tr><th scope="row">—</th><td>(Fall 2014)</td><td>(Fall 2015)</td><td>(Fall 2016)</td><td>(Fall 2017)</td><td>(FY 2 )</td></tr>
+<tr><th scope="row">?</th><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">?</th><td>3,781</td><td>3,402</td><td>4,111</td><td>4,339</td><td>—</td></tr>
+<tr><th scope="row">?</th><td>3,174</td><td>2,986</td><td>3,299</td><td>3,622</td><td>—</td></tr>
+<tr><th scope="row">?</th><td>737</td><td>705</td><td>805</td><td>923</td><td>—</td></tr></tbody></table></div>
+<h3>Freshmen - Undergraduate</h3>
+<p>Completed Applications Applications Accepted Applicants Enrolled % Accepted of Applied 83.9% 87.8% 80.2% 83.5% - % Enrolled of Accepted 23.2% 23.6% 24.4% 25.5% - Percent Change Year over Year Completed Applications na -10.0% 20.8% 5.5% -100.0% Applications Accepted na -5.9% 10.5% 9.8% -100.0% Applicants Enrolled na -4.3% 14.2% 14.7% -100.0% Average of statistical indicator of aptitude of enrollees: (define below) ?</p>
+<div class="table-wrap" tabindex="0"><table><caption>USM 2018 Progress Report to NEASC — 1,502 (Table 12)</caption><thead><tr><th scope="col">?</th><th scope="col">Value / Measure</th><th scope="col">Detail</th><th scope="col">Notes</th><th scope="col">Comparison</th></tr></thead><tbody><tr><th scope="row">—</th><td>1,502</td><td>1,528</td><td>1,504</td><td>1,567</td></tr>
+<tr><th scope="row">—</th><td>1,159</td><td>1,172</td><td>1,096</td><td>1,113</td></tr>
+<tr><th scope="row">—</th><td>729</td><td>764</td><td>705</td><td>692</td></tr></tbody></table></div>
+<h3>Transfers - Undergraduate</h3>
+<p>Completed Applications Applications Accepted Applications Enrolled % Accepted of Applied 77.2% 76.7% 72.9% 71.0% - % Enrolled of Accepted 62.9% 65.2% 64.3% 62.2% -</p>
+<div class="table-wrap" tabindex="0"><table><caption>USM 2018 Progress Report to NEASC — Data Table 13 (Table 13)</caption><thead><tr><th scope="col">?</th><th scope="col">Value / Measure</th><th scope="col">Detail</th><th scope="col">Notes</th><th scope="col">Comparison</th></tr></thead><tbody><tr><th scope="row">—</th><td>824</td><td>760</td><td>813</td><td>806</td></tr>
+<tr><th scope="row">—</th><td>527</td><td>512</td><td>561</td><td>575</td></tr>
+<tr><th scope="row">—</th><td>37</td><td>369</td><td>398</td><td>419</td></tr></tbody></table></div>
+<h3>Master's Degree</h3>
+<p>Completed Applications Applications Accepted Applications Enrolled % Accepted of Applied 64.0% 67.4% 69.0% 71.3% - % Enrolled of Accepted 7.0% 72.1% 70.9% 72.9% -</p>
+<div class="table-wrap" tabindex="0"><table><caption>USM 2018 Progress Report to NEASC — Data Table 14 (Table 14)</caption><thead><tr><th scope="col">?</th><th scope="col">Value / Measure</th><th scope="col">Detail</th><th scope="col">Notes</th><th scope="col">Comparison</th></tr></thead><tbody><tr><th scope="row">—</th><td>635</td><td>451</td><td>485</td><td>604</td></tr>
+<tr><th scope="row">—</th><td>355</td><td>313</td><td>319</td><td>325</td></tr>
+<tr><th scope="row">—</th><td>81</td><td>75</td><td>76</td><td>85</td></tr></tbody></table></div>
+<h3>First Professional Degree</h3>
+<p>Completed Applications Applications Accepted Applications Enrolled % Accepted of Applied 55.9% 69.4% 65.8% 53.8% - % Enrolled of Accepted 22.8% 24.0% 23.8% 26.2% -</p>
+<div class="table-wrap" tabindex="0"><table><caption>USM 2018 Progress Report to NEASC — Data Table 15 (Table 15)</caption><thead><tr><th scope="col">?</th><th scope="col">Value / Measure</th><th scope="col">Detail</th><th scope="col">Notes</th><th scope="col">Comparison</th></tr></thead><tbody><tr><th scope="row">—</th><td>11</td><td>12</td><td>59</td><td>18</td></tr>
+<tr><th scope="row">—</th><td>5</td><td>4</td><td>37</td><td>11</td></tr>
+<tr><th scope="row">—</th><td>2</td><td>3</td><td>32</td><td>5</td></tr></tbody></table></div>
+<h3>Doctoral Degree</h3>
+<p>Completed Applications Applications Accepted Applications Enrolled % Accepted of Applied 45.5% 33.3% 62.7% 61.1% - % Enrolled of Accepted 40.0% 75.0% 86.5% 45.5% - Please enter any explanatory notes in the box below First Professional (Applications, Accepted and Enrolled) are ABA official numbers reported, as defined by the ABA, and do NOT include transfer students.</p>
+<p>Revised April 2016 7</p>
+</section>
+<section id="standard-4-the-academic-program" aria-labelledby="standard-4-the-academic-program-h">
+<h2 id="standard-4-the-academic-program-h">Standard 4: The Academic Program</h2>
+<h3>(Summary - Degree-Seeking Enrollment and Degrees)</h3>
+<h3>Fall Enrollment* by location and modality, as of Census Date</h3>
+<div class="table-wrap" tabindex="0"><table><caption>USM 2018 Progress Report to NEASC — Degree Level/ Location &amp;
+Modality (Table 16)</caption><thead><tr><th scope="col">Degree Level/ Location &amp; Modality</th><th scope="col">Associate's</th><th scope="col">Bachelor's</th><th scope="col">Master's</th><th scope="col">Clinical doctorates (e.g., Pharm.D., DPT, DNP)</th><th scope="col">Professional doctorates (e.g., Ed.D., Psy.D., D.B.A.)</th><th scope="col">M.D., J.D., DDS</th><th scope="col">Ph.D.</th><th scope="col">Total Degree- Seeking</th></tr></thead><tbody><tr><th scope="row">Main Campus FT</th><td>—</td><td>3,337</td><td>340</td><td>0</td><td>5</td><td>223</td><td>1</td><td>3,906</td></tr>
+<tr><th scope="row">Main Campus PT</th><td>—</td><td>992</td><td>526</td><td>2</td><td>10</td><td>16</td><td>21</td><td>1,567</td></tr>
+<tr><th scope="row">Other Principal Campus FT</th><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>0</td></tr>
+<tr><th scope="row">Other Principal Campus PT</th><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>0</td></tr>
+<tr><th scope="row">Branch campuses FT</th><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>0</td></tr>
+<tr><th scope="row">Branch campuses PT</th><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>0</td></tr>
+<tr><th scope="row">Other Locations FT</th><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>0</td></tr>
+<tr><th scope="row">Other Locations PT</th><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>0</td></tr>
+<tr><th scope="row">Overseas Locations FT</th><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>0</td></tr>
+<tr><th scope="row">Overseas Locations FT</th><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>0</td></tr>
+<tr><th scope="row">Distance education FT</th><td>—</td><td>527</td><td>67</td><td>—</td><td>—</td><td>—</td><td>—</td><td>594</td></tr>
+<tr><th scope="row">Distance education PT</th><td>—</td><td>380</td><td>160</td><td>—</td><td>—</td><td>—</td><td>—</td><td>540</td></tr>
+<tr><th scope="row">Correspondence FT</th><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>0</td></tr>
+<tr><th scope="row">Correspondence PT</th><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>0</td></tr>
+<tr><th scope="row">Low-Residency FT</th><td>—</td><td>—</td><td>70</td><td>—</td><td>—</td><td>—</td><td>—</td><td>70</td></tr>
+<tr><th scope="row">Low-Residency PT</th><td>—</td><td>—</td><td>0</td><td>—</td><td>—</td><td>—</td><td>—</td><td>0</td></tr>
+<tr><th scope="row">Unduplicated Headcount Total</th><td>0</td><td>5,236</td><td>1,163</td><td>2</td><td>15</td><td>239</td><td>22</td><td>6,677</td></tr>
+<tr><th scope="row">Total FTE</th><td>—</td><td>4,307.83</td><td>967.19</td><td>0.78</td><td>11.55</td><td>226.87</td><td>14.33</td><td>5,528.55</td></tr>
+<tr><th scope="row">Enter FTE definition:</th><td>—</td><td>15</td><td>9</td><td>9</td><td>9</td><td>15</td><td>9</td><td>—</td></tr>
+<tr><th scope="row">Degrees Awarded, Most Recent Year</th><td>1</td><td>1,180</td><td>470</td><td>0</td><td>4</td><td>80</td><td>1</td><td>1,736</td></tr></tbody></table></div>
+<p>Notes: 1) Enrollment numbers should include all students in the named categories, including students in continuing education and students enrolled through any contractual relationship. 2) Each student should be recorded in only one category, e.g., students enrolled in low-residency programs housed on the main campus should be recorded only in the category &quot;low-residency programs.&quot;</p>
+<p>3) Please refer to form 3.2, &quot;Locations and Modalities,&quot; for definitions of locations and instructional modalities. * For programs not taught in the fall, report an analogous term's enrollment as of its Census Date. Please enter any explanatory notes in the box below Revised April 2016 8</p>
+</section>
+<section id="standard-4-the-academic-program-2" aria-labelledby="standard-4-the-academic-program-2-h">
+<h2 id="standard-4-the-academic-program-2-h">Standard 4: The Academic Program</h2>
+<h3>(Summary - Non-degree seeking Enrollment and Awards)</h3>
+<h3>Fall Enrollment* by location and modality, as of Census Date</h3>
+<div class="table-wrap" tabindex="0"><table><caption>USM 2018 Progress Report to NEASC — Degree Level/ Location &amp;
+Modality (Table 17)</caption><thead><tr><th scope="col">Degree Level/ Location &amp; Modality</th><th scope="col">Title IV-Eligible Certificates: Students Seeking Certificates</th><th scope="col">Non-Matriculated Students</th><th scope="col">Visiting Students</th><th scope="col">Total Non- degree-Seeking</th><th scope="col">Total degree- seeking (from previous page)</th><th scope="col">Grand total</th></tr></thead><tbody><tr><th scope="row">Main Campus FT</th><td>2</td><td>41</td><td>—</td><td>43</td><td>—</td><td>43</td></tr>
+<tr><th scope="row">Main Campus PT</th><td>34</td><td>1,040</td><td>—</td><td>1,074</td><td>—</td><td>1,074</td></tr>
+<tr><th scope="row">Other Principal Campus FT</th><td>—</td><td>—</td><td>—</td><td>0</td><td>—</td><td>0</td></tr>
+<tr><th scope="row">Other Principal Campus PT</th><td>—</td><td>—</td><td>—</td><td>0</td><td>—</td><td>0</td></tr>
+<tr><th scope="row">Branch campuses FT</th><td>—</td><td>—</td><td>—</td><td>0</td><td>—</td><td>0</td></tr>
+<tr><th scope="row">Branch campuses PT</th><td>—</td><td>—</td><td>—</td><td>0</td><td>—</td><td>0</td></tr>
+<tr><th scope="row">Other Locations FT</th><td>—</td><td>—</td><td>—</td><td>0</td><td>—</td><td>0</td></tr>
+<tr><th scope="row">Other Locations PT</th><td>—</td><td>—</td><td>—</td><td>0</td><td>—</td><td>0</td></tr>
+<tr><th scope="row">Overseas Locations FT</th><td>—</td><td>—</td><td>—</td><td>0</td><td>—</td><td>0</td></tr>
+<tr><th scope="row">Overseas Locations FT</th><td>—</td><td>—</td><td>—</td><td>0</td><td>—</td><td>0</td></tr>
+<tr><th scope="row">Distance education FT</th><td>—</td><td>—</td><td>—</td><td>0</td><td>—</td><td>0</td></tr>
+<tr><th scope="row">Distance education PT</th><td>—</td><td>—</td><td>—</td><td>0</td><td>—</td><td>0</td></tr>
+<tr><th scope="row">Correspondence FT</th><td>—</td><td>—</td><td>—</td><td>0</td><td>—</td><td>0</td></tr>
+<tr><th scope="row">Correspondence PT</th><td>—</td><td>—</td><td>—</td><td>0</td><td>—</td><td>0</td></tr>
+<tr><th scope="row">Low-Residency FT</th><td>—</td><td>—</td><td>—</td><td>0</td><td>—</td><td>0</td></tr>
+<tr><th scope="row">Low-Residency PT</th><td>—</td><td>—</td><td>—</td><td>0</td><td>—</td><td>0</td></tr>
+<tr><th scope="row">Unduplicated Headcount Total</th><td>36</td><td>1,081</td><td>0</td><td>1,117</td><td>6,677</td><td>7,794</td></tr>
+<tr><th scope="row">Total FTE</th><td>16.33</td><td>349.67</td><td>—</td><td>366</td><td>5,528.42</td><td>5,894.42</td></tr>
+<tr><th scope="row">Enter FTE definition:</th><td>9</td><td>9 GRAD; 15 UGRD and LAW</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">Certificates Awarded, Most Recent Year</th><td>21</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr></tbody></table></div>
+<p>Notes: 1) Enrollment numbers should include all students in the named categories, including students in continuing education and students enrolled through any contractual relationship. 2) Each student should be recorded in only one category, e.g., students enrolled in low-residency programs housed on the main campus should be recorded only in the category &quot;low-residency programs.&quot;</p>
+<p>3) Please refer to form 3.2, &quot;Locations and Modalities,&quot; for definitions of locations and instructional modalities. * For programs not taught in the fall, report an analogous term's enrollment as of its Census Date. Please enter any explanatory notes in the box below Revised April 2016 9</p>
+</section>
+<section id="standard-5-students-2" aria-labelledby="standard-5-students-2-h">
+<h2 id="standard-5-students-2-h">Standard 5: Students</h2>
+<h3>(Financial Aid, Debt, Retention, and Graduation)</h3>
+<p>Complete this form for each distinct student body identified by the institution (see Standard 5.1)</p>
+<div class="table-wrap" tabindex="0"><table><caption>USM 2018 Progress Report to NEASC — FY2012 (Table 18)</caption><thead><tr><th scope="col">FY2012</th><th scope="col">FY2013</th><th scope="col">FY2014</th></tr></thead><tbody><tr><th scope="row">6</th><td>5.9</td><td>6.7</td></tr>
+<tr><th scope="row">—</th><td>—</td><td>64%</td></tr></tbody></table></div>
+<h3>? Three-year Cohort Default Rate</h3>
+<h3>? Three-year Loan repayment rate</h3>
+<h3>(from College Scorecard)</h3>
+<div class="table-wrap" tabindex="0"><table><caption>USM 2018 Progress Report to NEASC — 3 Years
+Prior (Table 19)</caption><thead><tr><th scope="col">3 Years Prior</th><th scope="col">2 Years Prior</th><th scope="col">Most Recently Completed Year</th><th scope="col">Current Year</th><th scope="col">Goal (specify year)</th></tr></thead><tbody><tr><th scope="row">FY2015</th><td>FY2016</td><td>FY2017</td><td>FY2018</td><td>FY2019</td></tr></tbody></table></div>
+<h3>? Student Financial Aid</h3>
+<div class="table-wrap" tabindex="0"><table><caption>USM 2018 Progress Report to NEASC — $61,307,740 (Table 20)</caption><thead><tr><th scope="col">$61,307,740</th><th scope="col">$56,135,685</th><th scope="col">$53,937,572</th><th scope="col">$52,439,000</th><th scope="col">$50,250,000</th></tr></thead><tbody><tr><th scope="row">$12,135,000</th><td>$11,613,762</td><td>$11,328,255</td><td>$12,042,000</td><td>$12,000,000</td></tr>
+<tr><th scope="row">$47,082,826</th><td>$42,492,929</td><td>$40,754,372</td><td>$38,647,000</td><td>$36,500,000</td></tr>
+<tr><th scope="row">$2,089,914</th><td>$2,028,994</td><td>$1,854,945</td><td>$1,750,000</td><td>$1,750,000</td></tr>
+<tr><th scope="row">$2,395,180</th><td>$2,839,131</td><td>$2,956,275</td><td>$2,464,000</td><td>$2,464,000</td></tr>
+<tr><th scope="row">$9,289,140</th><td>$11,018,096</td><td>$13,617,587</td><td>$16,796,092</td><td>$20,424,000</td></tr>
+<tr><th scope="row">$9,289,140</th><td>$11,018,096</td><td>$13,617,587</td><td>$16,796,092</td><td>$20,424,000</td></tr>
+<tr><th scope="row">$0</th><td>$0</td><td>$0</td><td>$0</td><td>$0</td></tr>
+<tr><th scope="row">$7,678,019</th><td>$7,000,950</td><td>$7,260,631</td><td>$7,100,000</td><td>$7,000,000</td></tr>
+<tr><th scope="row">$3,478,504</th><td>$3,256,114</td><td>$3,927,439</td><td>$3,900,000</td><td>$3,900,000</td></tr>
+<tr><th scope="row">$4,199,515</th><td>$3,744,836</td><td>$3,333,192</td><td>$3,200,000</td><td>$3,100,000</td></tr></tbody></table></div>
+<p>Total Federal Aid Grants Loans Work Study Total State Aid Total Institutional Aid Grants Loans Total Private Aid Grants Loans</p>
+<h3>Student Debt</h3>
+<p>Percent of students graduating with debt (include all students who graduated in this calculation)</p>
+<div class="table-wrap" tabindex="0"><table><caption>USM 2018 Progress Report to NEASC — Data Table 21 (Table 21)</caption><thead><tr><th scope="col">76%</th><th scope="col">75%</th><th scope="col">76%</th><th scope="col">75%</th><th scope="col">75%</th></tr></thead><tbody><tr><th scope="row">57%</th><td>60%</td><td>58%</td><td>58%</td><td>58%</td></tr>
+<tr><th scope="row">80%</th><td>81%</td><td>79%</td><td>79%</td><td>79%</td></tr></tbody></table></div>
+<p>Undergraduates Graduates First professional students For students with debt: Average amount of debt for students leaving the institution with a degree</p>
+<div class="table-wrap" tabindex="0"><table><caption>USM 2018 Progress Report to NEASC — $31,375 (Table 22)</caption><thead><tr><th scope="col">$31,375</th><th scope="col">$27,227</th><th scope="col">$27,275</th><th scope="col">$27,000</th><th scope="col">$27,000</th></tr></thead><tbody><tr><th scope="row">$35,814</th><td>$36,334</td><td>$39,787</td><td>$39,700</td><td>$39,700</td></tr>
+<tr><th scope="row">$101,173</th><td>$89,542</td><td>$92,523</td><td>$92,500</td><td>$92,500</td></tr></tbody></table></div>
+<p>Undergraduates Graduates First professional students Average amount of debt for students leaving the institution without a degree</p>
+<div class="table-wrap" tabindex="0"><table><caption>USM 2018 Progress Report to NEASC — $10,582 (Table 23)</caption><thead><tr><th scope="col">$10,582</th><th scope="col">$11,124</th><th scope="col">$11,117</th><th scope="col">$11,000</th><th scope="col">$11,000</th></tr></thead><tbody><tr><th scope="row">$17,674</th><td>$17,354</td><td>$22,554</td><td>$22,500</td><td>$22,500</td></tr>
+<tr><th scope="row">$25,721</th><td>$22,934</td><td>$14,392</td><td>$14,500</td><td>$14,500</td></tr></tbody></table></div>
+<p>Undergraduates Graduate Students First professional students</p>
+<div class="table-wrap" tabindex="0"><table><caption>USM 2018 Progress Report to NEASC — 3 Years
+Student Persistence and Graduation Prior (Table 24)</caption><thead><tr><th scope="col">3 Years Student Persistence and Graduation Prior</th><th scope="col">Value / Measure</th><th scope="col">2 Years Prior</th><th scope="col">1 Year Prior</th><th scope="col">Current Year</th><th scope="col">Goal; specify year</th></tr></thead><tbody><tr><th scope="row">—</th><td>(FY 2 )</td><td>(FY2 )</td><td>(FY 2 )</td><td>(FY 2 )</td><td>(FY 2 )</td></tr></tbody></table></div>
+<h3>IPEDS Retention Data</h3>
+<div class="table-wrap" tabindex="0"><table><caption>USM 2018 Progress Report to NEASC — Data Table 25 (Table 25)</caption><thead><tr><th scope="col">67%</th><th scope="col">65%</th><th scope="col">64%</th><th scope="col">63%</th></tr></thead><tbody><tr><th scope="row">33%</th><td>56%</td><td>36%</td><td>40%</td></tr></tbody></table></div>
+<p>Full-time Associate degree students Part-time Associate degree students Full-time Bachelor's degree students Part-time Bachelors degree students</p>
+<h3>? IPEDS Graduation Data (150% of time)</h3>
+<p>Associate degree students Bachelors degree students 34% 32% 33% 34% Please enter any explanatory notes in the box below Revised April 2016 10</p>
+</section>
+<section id="standard-5-students-3" aria-labelledby="standard-5-students-3-h">
+<h2 id="standard-5-students-3-h">Standard 5: Students</h2>
+<h3>(Enrollment, Fall Term)</h3>
+<p>Complete this form for each distinct student body identified by the institution (see Standard 5.1) ? Credit-Seeking Students Only - Including Continuing Education</p>
+<div class="table-wrap" tabindex="0"><table><caption>USM 2018 Progress Report to NEASC — 3 Years
+Prior (Table 26)</caption><thead><tr><th scope="col">Category / Metric</th><th scope="col">3 Years Prior</th><th scope="col">2 Years Prior</th><th scope="col">1 Year Prior</th><th scope="col">Current Year</th><th scope="col">Goal (specify year)</th></tr></thead><tbody><tr><th scope="row">—</th><td>(Fall 2014)</td><td>(Fall 2015)</td><td>(Fall 2016)</td><td>(Fall 2017)</td><td>(FY 2 )</td></tr>
+<tr><th scope="row">?</th><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">?</th><td>873</td><td>858</td><td>947</td><td>1,039</td><td>—</td></tr>
+<tr><th scope="row">?</th><td>150</td><td>145</td><td>146</td><td>118</td><td>—</td></tr></tbody></table></div>
+<h3>UNDERGRADUATE</h3>
+<p>First Year Full-Time Headcount Part-Time Headcount Total Headcount 1,023 1,003 1,093 1,157 0</p>
+<div class="table-wrap" tabindex="0"><table><caption>USM 2018 Progress Report to NEASC — 1,088 (Table 27)</caption><thead><tr><th scope="col">?</th><th scope="col">872</th><th scope="col">869</th><th scope="col">962</th><th scope="col">1,088</th></tr></thead><tbody><tr><th scope="row">—</th><td>884</td><td>746</td><td>729</td><td>896</td></tr>
+<tr><th scope="row">—</th><td>230</td><td>227</td><td>200</td><td>172</td></tr></tbody></table></div>
+<p>Total FTE Second Year Full-Time Headcount Part-Time Headcount Total Headcount 1,114 973 929 1,068 0</p>
+<div class="table-wrap" tabindex="0"><table><caption>USM 2018 Progress Report to NEASC — Data Table 28 (Table 28)</caption><thead><tr><th scope="col">936</th><th scope="col">800</th><th scope="col">775</th><th scope="col">937</th></tr></thead><tbody><tr><th scope="row">986</th><td>905</td><td>818</td><td>835</td></tr>
+<tr><th scope="row">374</th><td>368</td><td>357</td><td>293</td></tr></tbody></table></div>
+<p>Total FTE Third Year Full-Time Headcount Part-Time Headcount Total Headcount 1,360 1,273 1,175 1,128 0</p>
+<div class="table-wrap" tabindex="0"><table><caption>USM 2018 Progress Report to NEASC — 1,092 (Table 29)</caption><thead><tr><th scope="col">1,092</th><th scope="col">1,004</th><th scope="col">934</th><th scope="col">935</th></tr></thead><tbody><tr><th scope="row">1,209</th><td>1,191</td><td>1,197</td><td>1,094</td></tr>
+<tr><th scope="row">1,071</th><td>915</td><td>830</td><td>789</td></tr></tbody></table></div>
+<p>Total FTE Fourth Year Full-Time Headcount Part-Time Headcount Total Headcount 2,280 2,106 2,027 1,883 0</p>
+<div class="table-wrap" tabindex="0"><table><caption>USM 2018 Progress Report to NEASC — 1,556 (Table 30)</caption><thead><tr><th scope="col">Category / Metric</th><th scope="col">1,556</th><th scope="col">1,492</th><th scope="col">1,460</th><th scope="col">1,348</th></tr></thead><tbody><tr><th scope="row">?</th><td>33</td><td>30</td><td>59</td><td>37</td></tr>
+<tr><th scope="row">—</th><td>818</td><td>741</td><td>906</td><td>837</td></tr></tbody></table></div>
+<p>Total FTE Unclassified Full-Time Headcount Part-Time Headcount Total Headcount 851 771 965 874 0 Total FTE 256 238 311 272 Total Undergraduate Students Full-Time Headcount 3,985 3,730 3,750 3,901 0 Part-Time Headcount 2,643 2,396 2,439 2,209 0 Total Headcount 6,628 6,126 6,189 6,110 0 Total FTE 4,712 4,403 4,440 4,580 0 % Change FTE Undergraduate na -6.6% 0.8% 3.1% -100.0%</p>
+<div class="table-wrap" tabindex="0"><table><caption>USM 2018 Progress Report to NEASC — 1,085 (Table 31)</caption><thead><tr><th scope="col">?</th><th scope="col">Value / Measure</th><th scope="col">Detail</th><th scope="col">Notes</th><th scope="col">Comparison</th></tr></thead><tbody><tr><th scope="row">?</th><td>715</td><td>713</td><td>646</td><td>712</td></tr>
+<tr><th scope="row">?</th><td>1,085</td><td>900</td><td>1,020</td><td>972</td></tr></tbody></table></div>
+<h3>GRADUATE</h3>
+<p>Full-Time Headcount Part-Time Headcount Total Headcount 1,800 1,613 1,666 1,684 0 Total FTE ? 1,370 1,277 1,273 1,315 % Change FTE Graduate na -6.8% -0.3% 3.3% -100.0%</p>
+<h3>GRAND TOTAL</h3>
+<p>Grand Total Headcount 8,428 7,739 7,855 7,794 0 Grand Total FTE 6,083 5,681 5,713 5,894 0 % Change Grand Total FTE na -6.6% 0.6% 3.2% -100.0% Please enter any explanatory notes in the box below Revised April 2016 11</p>
+</section>
+<section id="standard-4-the-academic-program-3" aria-labelledby="standard-4-the-academic-program-3-h">
+<h2 id="standard-4-the-academic-program-3-h">Standard 4: The Academic Program</h2>
+<h3>(Headcount by UNDERGRADUATE Major)</h3>
+<div class="table-wrap" tabindex="0"><table><caption>USM 2018 Progress Report to NEASC — Number (Table 32)</caption><thead><tr><th scope="col">Number</th><th scope="col">3 Years</th><th scope="col">2 Years</th><th scope="col">1 Year</th><th scope="col">Current</th><th scope="col">Next Year</th></tr></thead><tbody><tr><th scope="row">of</th><td>Prior</td><td>Prior</td><td>Prior</td><td>Year</td><td>Forward (goal)</td></tr>
+<tr><th scope="row">credits*</th><td>(Fall 2014)</td><td>(Fall 2015)</td><td>(Fall 2016)</td><td>(Fall 2017)</td><td>(Fall 2 )</td></tr></tbody></table></div>
+<p>? For Fall Term, as of Census Date</p>
+<h3>Certificate (add more rows as needed)</h3>
+<p>? Accounting 16 10 16 14 Actuarial Science 1 Applied Geographic Information 2 3 4 1 Event Planning and Management 1 1 Finance 1 2 Financial Planning 1 Foundations of Holistic Health 1 5 2 3 Gerontology 4 2 1 Leadership Studies 1 Risk Management &amp; Insurance 2 2 3 2 Total 21 27 31 22 0</p>
+<h3>Associate (add more rows as needed)</h3>
+<div class="table-wrap" tabindex="0"><table><caption>USM 2018 Progress Report to NEASC — Undeclared (Table 33)</caption><thead><tr><th scope="col">?</th><th scope="col">Value / Measure</th></tr></thead><tbody><tr><th scope="row">?</th><td>Undeclared</td></tr></tbody></table></div>
+<p>Total 0 0 0 0 0</p>
+<h3>Baccalaureate (add more rows as needed)</h3>
+<p>? Accounting 160 167 155 123 Applied Technical Education 1 1 Applied Technical Leadership 21 18 14 15 Art 54 51 40 38 Art - GO 7 3 2 Art Education 32 34 33 29 Art Education - GO 2 1 Arts and Humanities 32 16 9 2 Athletic Training 86 82 81 87 Biochemistry 27 17 32 27 Biochemistry - GO 2 1 1 Biology 347 307 279 296 Biology - GO 13 13 3 3 Business Administration 6 5 1 1 Chemistry - GO 3 1 1 Chemistry-BA 2 2 1 Chemistry-BS 21 15 21 26 Communication 149 139 137 123 Communication - GO 5 8 4 1 Computer Science 143 145 150 160 Computer Science - GO 8 10 3 1 Criminology 143 132 137 141 Criminology - GO 11 16 6 1 Cyber Security 10 31 Revised April 2016 12</p>
+<p>Economics 33 36 31 30 Economics - BS 23 20 17 25 Economics - GO 3 3 2 Electrical Engineering 78 61 71 74 Electrical Engineering - GO 2 Engineering - GO 2 8 2 1 English 154 165 189 212 English - GO 13 4 English Language Bridge - GO 27 34 32 43 Environ Planning &amp; Policy - GO 1 Environmental Planning &amp;Policy 36 32 28 25 Environmental Safety &amp; Health 1 Environmental Science - BS 71 61 70 69 Environmental Science - GO 6 9 1 2 Exercise Physiology 89 88 73 72 Finance 94 94 84 74 French 7 1 2 1 General Management 327 350 371 376 Geography/Anthropology 50 44 36 35 Geography/Anthropology - GO 3 2 Geosciences - BA 14 6 3 Geosciences - BS 15 6 2 1 Health Fitness 1 Health Sciences 193 182 211 213 History 126 114 116 120 History - GO 8 7 3 1 Humanities - GO 2 1 1 Industrial Technology 147</p>
+<p>120 83 58 Industrial Technology - GO 1 1 Information Technology - GO 1 5 2 1 Information Technology-BS 15 37 49 56 Leadership &amp; Org Studies 99 83 76 85 Leadership &amp; Org Studies - GO 2 1 Liberal Studies 81 62 63 48 Linguistics 77 69 79 90 Linguistics - GO 4 4 2 1 Marketing 109 120 119 103 Mathematics 58 65 56 49 Mathematics - GO 1 Mechanical Engineering 107 105 90 137 Mechanical Engineering - GO 5 6 1 Media Studies 77 67 62 74 Media Studies - GO 3 3 2 1 Music - BA 26 15 14 10 Music - GO 1 Music Education 50 49 53 47 Music Education - GO 1 1 Music Performance 47 47 58 47 Music Performance - GO 1 Musical Theatre 14 14 16 17 Musical Theatre - GO 2 2 Natural &amp; Applied Sciences 30 20 20 15 Nursing 362 354 394 441 Philosophy 28 30 17 17 Philosophy - GO 1 Revised April 2016 12</p>
+<p>Physics 20 14 18 21 Physics - GO 1 Political Science 107 87 92 101 Political Science - GO 5 4 1 1 Psychology 193 167 177 202 Psychology - GO 4 13 5 1 Self Designed 26 16 10 10 Social &amp; Behavorial Sci - GO 3 5 1 1 Social &amp; Behav Sciences 143 127 191 201 Social Work 173 154 155 148 Social Work - GO 7 9 5 1 Sociology 43 28 27 27 Sociology - GO 1 1 1 Sport Management 56 48 51 61 Studio Art 51 48 48 32 Theatre 47 38 43 42 Theatre - GO 6 8 4 4 Therapeutic Recreation 52 40 37 39 Therapeutic Recreation - GO 1 4 1 Tourism and Hospitality 38 44 44 55 Tourism and Hospitality - GO 1 2 2 1 Transfer Prgrm in Engineering 29 37 25 20 Undeclared 614 497 440 370 Undeclared - GO 125 127 81 89 Women and Gender Studies 15 15 10 8 Other: Non-Degree 851 771 965 874 Total 6,607 6,099 6,158 6,088 0 Total Undergraduate 6,628 6,126 6,189 6,110 0 * Enter here the number of credits students must complete in order to earn the credential (e.g., 69 credits in an A.S. in Nursing) Please enter any explanatory notes in the box below Revised April 2016 12</p>
+</section>
+<section id="standard-4-the-academic-program-4" aria-labelledby="standard-4-the-academic-program-4-h">
+<h2 id="standard-4-the-academic-program-4-h">Standard 4: The Academic Program</h2>
+<h3>(Headcount by GRADUATE Major)</h3>
+<p>? For Fall Term, as of Census Date</p>
+<div class="table-wrap" tabindex="0"><table><caption>USM 2018 Progress Report to NEASC — Number (Table 34)</caption><thead><tr><th scope="col">Number</th><th scope="col">3 Years</th><th scope="col">2 Years</th><th scope="col">1 Year</th><th scope="col">Current</th><th scope="col">Next Year</th></tr></thead><tbody><tr><th scope="row">of</th><td>Prior</td><td>Prior</td><td>Prior</td><td>Year</td><td>Forward (goal)</td></tr>
+<tr><th scope="row">credits*</th><td>(Fall 2014)</td><td>(Fall 2015)</td><td>(Fall 2016)</td><td>(Fall 2017)</td><td>(Fall 2 )</td></tr></tbody></table></div>
+<p>?</p>
+<h3>Master's (add more rows as needed)</h3>
+<p>? Abilities &amp; Disabil Studies 36 41 44 46 Adult and Higher Education 36 44 44 47 American &amp; New England Studies 22 6 2 1 Applied Behavior Analysis 3 3 3 3 Applied Geographic Information 3 1 3 5 Applied Literacy 2 1 1 Applied Medical Sciences 16 6 1 1 Applied Research &amp; Eval Meth 2 2 1 3 Assistant Principal 7 13 11 9 Athletic Administrator 1 Biology 6 4 9 7 Business Administration 80 67 65 80 Business Analytics 3 4 Community Planning &amp; Develop 23 13 2 Composition 1 1 Computer Science 11 11 4 Conducting 3 1 3 6 Counseling 136 127 114 123 Creative Leadership/Global Str 1 2 5 Creative Writing 81 73 68 70 Data Science 1 Educational Leadership 60 41 49 56 Educational Psychology 23 23 16</p>
+<p>22 English as a Second Language 10 8 9 8 Gifted and Talented 1 1 2 Health Policy and Management 2 3 1 Hlthcare Quality/Patient Safet 2 Jazz Studies 1 1 Leadership Studies 35 39 49 60 Literacy Education 29 23 32 25 Master of Law 3 1 7 1 Mental Health Rehabilitation 2 1 2 Montessori Early Childhood Ed 1 1 Music Education 1 1 Music Pedagogy 2 3 Music Performance 7 6 3 2 Non Profit Management 2 4 6 Nursing 103 106 114 116 Nursing Education 1 Occupational Therapy 92 102 111 113 Policy Planning &amp; Management 16 42 65 Professional Educator 18 11 12 15 Public Health 52 46 50 55 Public Management 2 1 Public Policy and Management 54 24 1 1 Response to Intervention 1 Revised April 2016 13</p>
+<p>Social Policy Analysis 1 2 2 Social Work 82 84 80 79 Statistics 16 9 14 18 Sustainable Development 1 Teaching and Learning 133 121 101 85 Teaching English as a Second Language 4 16 21 17 Total 1,203 1,099 1,106 1,164 0</p>
+<h3>Doctorate (add more rows as needed)</h3>
+<p>? Nursing 4 5 4 2 Public Policy 21 2 25 22 School Psychology 19 13 14 15 Total 44 20 43 39 0</p>
+<h3>First Professional (add more rows as needed)</h3>
+<p>? Doctor of the Science of Law 1 1 1 Law 247 247 233 237 Total 248 248 233 238 0</p>
+<h3>Other; specify (add more rows as needed)</h3>
+<p>? Adult Learning 2 2 3 2 Counseling 4 6 9 10 Educational Leadership 23 23 16 14 English as a Second Language 4 2 4 2 Literacy Education 8 14 5 5 Nursing 2 3 1 3 Non-Degree Graduate - NonFA 257 191 244 205 Non-Degree Law - NonFA 5 5 2 2 Total 305 246 284 243 0 Total Graduate 1,800 1,613 1,666 1,684 0 * Enter here the number of credits students must complete in order to earn the credential (e.g., 36 credits in an M.B.A.) Please enter any explanatory notes in the box below Revised April 2016 13</p>
+</section>
+<section id="standard-6-teaching-learning-and-scholarship" aria-labelledby="standard-6-teaching-learning-and-scholarship-h">
+<h2 id="standard-6-teaching-learning-and-scholarship-h">Standard 6: Teaching, Learning, and Scholarship</h2>
+<h3>(Number of Faculty by Department or Comparable Unit, Fall Term)</h3>
+<div class="table-wrap" tabindex="0"><table><caption>USM 2018 Progress Report to NEASC — 3 Years
+Prior (Table 35)</caption><thead><tr><th scope="col">3 Years Prior</th><th scope="col">Value / Measure</th><th scope="col">2 Years Prior</th><th scope="col">Notes</th><th scope="col">1 Year Prior</th><th scope="col">Total</th><th scope="col">Current Year</th><th scope="col">Field 8</th></tr></thead><tbody><tr><th scope="row">FY15</th><td>—</td><td>FY16</td><td>—</td><td>FY17</td><td>—</td><td>FY18</td><td>—</td></tr>
+<tr><th scope="row">FT</th><td>PT</td><td>FT</td><td>PT</td><td>FT</td><td>PT</td><td>FT</td><td>PT</td></tr></tbody></table></div>
+<p>Number of Faculty by Department (or comparable academic unit); insert additional rows as needed</p>
+<div class="table-wrap" tabindex="0"><table><caption>USM 2018 Progress Report to NEASC — Accounting &amp; Finance (Table 36)</caption><thead><tr><th scope="col">?</th><th scope="col">Accounting &amp; Finance</th><th scope="col">9</th><th scope="col">0</th><th scope="col">7</th><th scope="col">3</th><th scope="col">7</th><th scope="col">1</th><th scope="col">6</th><th scope="col">3</th></tr></thead><tbody><tr><th scope="row">—</th><td>LAC Academic Programs</td><td>22</td><td>2</td><td>19</td><td>31</td><td>22</td><td>35</td><td>19</td><td>38</td></tr>
+<tr><th scope="row">—</th><td>Adult &amp; Higher Education</td><td>—</td><td>—</td><td>—</td><td>—</td><td>1</td><td>2</td><td>1</td><td>2</td></tr>
+<tr><th scope="row">—</th><td>PCE Academic Program</td><td>1</td><td>0</td><td>1</td><td>12</td><td>1</td><td>31</td><td>1</td><td>32</td></tr>
+<tr><th scope="row">—</th><td>Art</td><td>9</td><td>0</td><td>8</td><td>8</td><td>8</td><td>8</td><td>8</td><td>16</td></tr>
+<tr><th scope="row">—</th><td>Athletics</td><td>7</td><td>0</td><td>8</td><td>0</td><td>8</td><td>0</td><td>8</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Biological Science</td><td>9</td><td>0</td><td>9</td><td>7</td><td>9</td><td>7</td><td>9</td><td>6</td></tr>
+<tr><th scope="row">—</th><td>Business Administration</td><td>14</td><td>0</td><td>11</td><td>10</td><td>14</td><td>10</td><td>12</td><td>15</td></tr>
+<tr><th scope="row">—</th><td>Counselor Education</td><td>—</td><td>—</td><td>—</td><td>—</td><td>6</td><td>3</td><td>6</td><td>8</td></tr>
+<tr><th scope="row">—</th><td>Chemistry</td><td>6</td><td>0</td><td>6</td><td>5</td><td>6</td><td>6</td><td>6</td><td>5</td></tr>
+<tr><th scope="row">—</th><td>Communication &amp; Media Studies</td><td>7</td><td>1</td><td>6</td><td>6</td><td>5</td><td>6</td><td>5</td><td>8</td></tr>
+<tr><th scope="row">—</th><td>School of Nursing</td><td>24</td><td>0</td><td>17</td><td>55</td><td>18</td><td>57</td><td>22</td><td>62</td></tr>
+<tr><th scope="row">—</th><td>PCORE</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>2</td></tr>
+<tr><th scope="row">—</th><td>Criminology</td><td>5</td><td>0</td><td>3</td><td>4</td><td>2</td><td>4</td><td>3</td><td>2</td></tr>
+<tr><th scope="row">—</th><td>Computer Science</td><td>5</td><td>0</td><td>3</td><td>2</td><td>3</td><td>2</td><td>4</td><td>2</td></tr>
+<tr><th scope="row">—</th><td>(blank)</td><td>—</td><td>—</td><td>—</td><td>—</td><td>0</td><td>1</td><td>—</td><td>1</td></tr>
+<tr><th scope="row">—</th><td>Extended Academic Programs</td><td>—</td><td>—</td><td>0</td><td>9</td><td>0</td><td>2</td><td>—</td><td>2</td></tr>
+<tr><th scope="row">—</th><td>Economics</td><td>5</td><td>0</td><td>3</td><td>2</td><td>4</td><td>3</td><td>6</td><td>2</td></tr>
+<tr><th scope="row">—</th><td>Education Leadership</td><td>—</td><td>—</td><td>—</td><td>—</td><td>3</td><td>1</td><td>3</td><td>7</td></tr>
+<tr><th scope="row">—</th><td>Engineering</td><td>7</td><td>0</td><td>7</td><td>6</td><td>7</td><td>5</td><td>7</td><td>6</td></tr>
+<tr><th scope="row">—</th><td>English</td><td>17</td><td>0</td><td>10</td><td>14</td><td>12</td><td>21</td><td>13</td><td>15</td></tr>
+<tr><th scope="row">—</th><td>English Second Language</td><td>—</td><td>—</td><td>0</td><td>4</td><td>0</td><td>4</td><td>—</td><td>5</td></tr>
+<tr><th scope="row">—</th><td>Environmental Science &amp; Policy</td><td>5</td><td>0</td><td>5</td><td>1</td><td>5</td><td>4</td><td>5</td><td>3</td></tr>
+<tr><th scope="row">—</th><td>Geography &amp; Anthropology</td><td>7</td><td>0</td><td>6</td><td>4</td><td>7</td><td>2</td><td>6</td><td>1</td></tr>
+<tr><th scope="row">—</th><td>History</td><td>7</td><td>0</td><td>5</td><td>5</td><td>5</td><td>2</td><td>5</td><td>3</td></tr>
+<tr><th scope="row">—</th><td>Honors Program</td><td>1</td><td>0</td><td>0</td><td>2</td><td>1</td><td>4</td><td>1</td><td>3</td></tr>
+<tr><th scope="row">—</th><td>Human Resource Development</td><td>10</td><td>1</td><td>10</td><td>9</td><td>0</td><td>2</td><td>—</td><td>1</td></tr>
+<tr><th scope="row">—</th><td>Law School Library</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Law School</td><td>18</td><td>0</td><td>16</td><td>13</td><td>16</td><td>16</td><td>18</td><td>12</td></tr>
+<tr><th scope="row">—</th><td>Linguistics</td><td>4</td><td>0</td><td>4</td><td>4</td><td>4</td><td>6</td><td>4</td><td>14</td></tr>
+<tr><th scope="row">—</th><td>Literacy Language &amp; Culture</td><td>—</td><td>—</td><td>—</td><td>—</td><td>4</td><td>4</td><td>4</td><td>11</td></tr>
+<tr><th scope="row">—</th><td>Catherine E. Cutler Institute</td><td>3</td><td>0</td><td>6</td><td>0</td><td>6</td><td>0</td><td>6</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>MFA Creative Writing</td><td>—</td><td>—</td><td>0</td><td>21</td><td>0</td><td>20</td><td>—</td><td>20</td></tr>
+<tr><th scope="row">—</th><td>Mathematics</td><td>9</td><td>0</td><td>8</td><td>20</td><td>10</td><td>16</td><td>10</td><td>14</td></tr>
+<tr><th scope="row">—</th><td>Muskie School Faculty</td><td>8</td><td>0</td><td>3</td><td>3</td><td>2</td><td>7</td><td>4</td><td>6</td></tr>
+<tr><th scope="row">—</th><td>Music</td><td>10</td><td>3</td><td>8</td><td>41</td><td>9</td><td>34</td><td>9</td><td>32</td></tr>
+<tr><th scope="row">—</th><td>Professional Development Ctr</td><td>—</td><td>—</td><td>0</td><td>10</td><td>0</td><td>5</td><td>—</td><td>10</td></tr>
+<tr><th scope="row">—</th><td>PCE Professional Development</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>1</td></tr>
+<tr><th scope="row">—</th><td>Professional Education</td><td>11</td><td>0</td><td>9</td><td>4</td><td>0</td><td>3</td><td>—</td><td>1</td></tr>
+<tr><th scope="row">—</th><td>Philosophy</td><td>6</td><td>0</td><td>5</td><td>2</td><td>4</td><td>2</td><td>6</td><td>1</td></tr>
+<tr><th scope="row">—</th><td>Political Science</td><td>6</td><td>0</td><td>4</td><td>1</td><td>5</td><td>2</td><td>5</td><td>2</td></tr>
+<tr><th scope="row">—</th><td>Provosts Office</td><td>—</td><td>—</td><td>0</td><td>3</td><td>0</td><td>4</td><td>1</td><td>3</td></tr>
+<tr><th scope="row">—</th><td>Physics</td><td>3</td><td>0</td><td>2</td><td>3</td><td>3</td><td>5</td><td>3</td><td>5</td></tr>
+<tr><th scope="row">—</th><td>Psychology</td><td>9</td><td>0</td><td>7</td><td>3</td><td>8</td><td>1</td><td>5</td><td>2</td></tr>
+<tr><th scope="row">—</th><td>Recreation &amp; Leisure Studies</td><td>2</td><td>0</td><td>1</td><td>9</td><td>2</td><td>12</td><td>2</td><td>11</td></tr>
+<tr><th scope="row">—</th><td>Special Education</td><td>—</td><td>—</td><td>—</td><td>—</td><td>3</td><td>2</td><td>2</td><td>4</td></tr></tbody></table></div>
+<p>Revised April 2016 14</p>
+<div class="table-wrap" tabindex="0"><table><caption>USM 2018 Progress Report to NEASC — Exercise, Health, Sport Scien (Table 37)</caption><thead><tr><th scope="col">Exercise, Health, Sport Scien</th><th scope="col">6</th><th scope="col">0</th><th scope="col">6</th><th scope="col">1</th><th scope="col">5</th><th scope="col">3</th><th scope="col">6</th><th scope="col">3</th></tr></thead><tbody><tr><th scope="row">Sociology</th><td>5</td><td>0</td><td>3</td><td>0</td><td>3</td><td>2</td><td>5</td><td>2</td></tr>
+<tr><th scope="row">Educ Psych &amp; Exceptionality</th><td>—</td><td>—</td><td>—</td><td>—</td><td>3</td><td>3</td><td>3</td><td>1</td></tr>
+<tr><th scope="row">Social Work</th><td>10</td><td>0</td><td>9</td><td>4</td><td>10</td><td>6</td><td>10</td><td>8</td></tr>
+<tr><th scope="row">Tourism and Hospitality</th><td>—</td><td>—</td><td>—</td><td>—</td><td>0</td><td>2</td><td>2</td><td>1</td></tr>
+<tr><th scope="row">Technology</th><td>6</td><td>0</td><td>5</td><td>9</td><td>6</td><td>9</td><td>4</td><td>6</td></tr>
+<tr><th scope="row">Teacher Education</th><td>5</td><td>0</td><td>5</td><td>5</td><td>4</td><td>9</td><td>4</td><td>8</td></tr>
+<tr><th scope="row">Theatre</th><td>7</td><td>0</td><td>3</td><td>8</td><td>3</td><td>9</td><td>3</td><td>8</td></tr>
+<tr><th scope="row">Women's Studies</th><td>—</td><td>—</td><td>0</td><td>1</td><td>—</td><td>—</td><td>—</td><td>1</td></tr>
+<tr><th scope="row">Dean -Arts Humanities Socl Sci</th><td>—</td><td>—</td><td>—</td><td>—</td><td>1</td><td>0</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">Applied Medical Science</th><td>9</td><td>0</td><td>0</td><td>1</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">Ctr Business &amp; Econ Research</th><td>—</td><td>—</td><td>0</td><td>1</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">Dean's Office - Education</th><td>—</td><td>—</td><td>0</td><td>1</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">External Programs</th><td>—</td><td>—</td><td>0</td><td>1</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">PANES</th><td>2</td><td>0</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">PGEOS</th><td>4</td><td>0</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">Learning Foundations</th><td>—</td><td>—</td><td>0</td><td>5</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">Modern &amp; Classical Lang&amp;Lit</th><td>5</td><td>0</td><td>0</td><td>6</td><td>—</td><td>—</td><td>—</td><td>—</td></tr></tbody></table></div>
+<p>Total 326 7 249 379 266 405 273 437 Please enter any explanatory notes in the box below These are HR departments which do not necessarily match up with Academic Departments. This also only accounts for faculty in their &quot;primary&quot; department and not in other departments they may have taught for.</p>
+<p>Revised April 2016 14</p>
+</section>
+<section id="standard-6-teaching-learning-and-scholarship-2" aria-labelledby="standard-6-teaching-learning-and-scholarship-2-h">
+<h2 id="standard-6-teaching-learning-and-scholarship-2-h">Standard 6: Teaching, Learning, and Scholarship</h2>
+<h3>(Appointments, Tenure, Departures, and Retirements)</h3>
+<div class="table-wrap" tabindex="0"><table><caption>USM 2018 Progress Report to NEASC — 3 Years
+Prior (Table 38)</caption><thead><tr><th scope="col">3 Years Prior</th><th scope="col">Value / Measure</th><th scope="col">2 Years Prior</th><th scope="col">Notes</th><th scope="col">1 Year Prior</th><th scope="col">Total</th><th scope="col">Current Year</th><th scope="col">Field 8</th></tr></thead><tbody><tr><th scope="row">FY15</th><td>—</td><td>FY16</td><td>—</td><td>FY17</td><td>—</td><td>FY18</td><td>—</td></tr>
+<tr><th scope="row">FT</th><td>PT</td><td>FT</td><td>PT</td><td>FT</td><td>PT</td><td>FT</td><td>PT</td></tr></tbody></table></div>
+<h3>? Number of Faculty Appointed</h3>
+<div class="table-wrap" tabindex="0"><table><caption>USM 2018 Progress Report to NEASC — Data Table 39 (Table 39)</caption><thead><tr><th scope="col">Category / Metric</th><th scope="col">2</th><th scope="col">6</th><th scope="col">1</th><th scope="col">2</th></tr></thead><tbody><tr><th scope="row">1</th><td>2</td><td>2</td><td>—</td><td>2</td></tr>
+<tr><th scope="row">1</th><td>—</td><td>5</td><td>—</td><td>11</td></tr>
+<tr><th scope="row">3</th><td>5</td><td>5</td><td>1</td><td>4</td></tr></tbody></table></div>
+<p>Professor Associate Assistant Instructor No rank Other Total 5 0 9 0 18 2 19 0</p>
+<h3>? Number of Faculty in Tenured Positions</h3>
+<div class="table-wrap" tabindex="0"><table><caption>USM 2018 Progress Report to NEASC — Data Table 40 (Table 40)</caption><thead><tr><th scope="col">109</th><th scope="col">75</th><th scope="col">79</th><th scope="col">6</th><th scope="col">78</th></tr></thead><tbody><tr><th scope="row">127</th><td>84</td><td>80</td><td>4</td><td>76</td></tr>
+<tr><th scope="row">1</th><td>1</td><td>1</td><td>—</td><td>1</td></tr></tbody></table></div>
+<p>Professor Associate Assistant Instructor No rank Other Total 237 0 160 0 160 10 155 0</p>
+<h3>? Number of Faculty Departing</h3>
+<div class="table-wrap" tabindex="0"><table><caption>USM 2018 Progress Report to NEASC — Data Table 41 (Table 41)</caption><thead><tr><th scope="col">4</th><th scope="col">Value / Measure</th><th scope="col">3</th><th scope="col">2</th><th scope="col">Comparison</th><th scope="col">Total</th></tr></thead><tbody><tr><th scope="row">1</th><td>—</td><td>7</td><td>5</td><td>—</td><td>1</td></tr>
+<tr><th scope="row">2</th><td>—</td><td>4</td><td>2</td><td>—</td><td>1</td></tr>
+<tr><th scope="row">5</th><td>1</td><td>2</td><td>1</td><td>1</td><td>3</td></tr></tbody></table></div>
+<p>Professor Associate Assistant Instructor No rank Other Total 12 1 16 0 10 1 5 0</p>
+<h3>? Number of Faculty Retiring</h3>
+<div class="table-wrap" tabindex="0"><table><caption>USM 2018 Progress Report to NEASC — Data Table 42 (Table 42)</caption><thead><tr><th scope="col">15</th><th scope="col">Value / Measure</th><th scope="col">21</th><th scope="col">Notes</th><th scope="col">16</th><th scope="col">7</th></tr></thead><tbody><tr><th scope="row">13</th><td>1</td><td>13</td><td>—</td><td>1</td><td>6</td></tr>
+<tr><th scope="row">—</th><td>—</td><td>—</td><td>—</td><td>—</td><td>1</td></tr>
+<tr><th scope="row">1</th><td>—</td><td>4</td><td>1</td><td>1</td><td>—</td></tr></tbody></table></div>
+<p>Professor Associate Assistant Instructor No rank Other Total 29 1 38 1 18 0 14 0 Please enter any explanatory notes in the box below Regular faculty only. Revised April 2016 15</p>
+</section>
 </main>
 <footer>
-  <p>Accessible HTML and PDF/UA-2 rebuild generated by AlloFlow from University of Southern Maine public institutional accreditation records (NECHE/NEASC). Unsigned working draft held for human review.</p>
+  <p>Remediated locally by AlloFlow for University of Southern Maine accessibility review. Complete verbatim content preserved from <code>00_ORIGINAL_SOURCE.pdf</code>. Draft remains unsigned (<code>humanReviewed: false</code>).</p>
 </footer>
 </body>
 </html>

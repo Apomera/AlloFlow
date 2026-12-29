@@ -2807,13 +2807,19 @@ onSpeak: function(formats) {
             : TILE_COLORS);
 
         /* -- Grade-band intros -- */
+        // Standalone zero-AI pages run strictly locally without any AI provider.
+        var isStandaloneZeroAi = !!(typeof window !== 'undefined' && (window.ALLO_PACKETS_ZERO_AI === true || window.__alloStudentAiDisabled === true || (window.ALLOFLOW_MANAGED_AI_POLICY && window.ALLOFLOW_MANAGED_AI_POLICY.mode === 'standalone-zero-ai'))) || !!(ctx && (ctx.standalone || ctx.noAi || ctx.disableAi));
         // The 6-8 and 9-12 lines promised quadratics, systems and a "full CAS"; only linear
         // equations are solved locally, so the claim now says what needs the AI provider.
         var GRADE_INTROS = {
           k2: __alloT('stem.algebraCAS.intro_k2', 'Solve simple puzzles like 2 + x = 5!'),
           g35: __alloT('stem.algebraCAS.intro_g35', 'Solve linear equations step-by-step.'),
-          g68: __alloT('stem.algebraCAS.intro_g68_local', 'Solve and check linear equations step by step, with a balance and algebra tiles. Factoring, quadratics and systems need the AI provider.'),
-          g912: __alloT('stem.algebraCAS.intro_g912_local', 'Exact linear solving with checked steps. Factoring, quadratics and other polynomials need the AI provider; the engine checks its answers where it can.')
+          g68: isStandaloneZeroAi
+            ? __alloT('stem.algebraCAS.intro_g68_standalone', 'Solve and check linear equations step by step, with a visual balance scale and algebra tiles.')
+            : __alloT('stem.algebraCAS.intro_g68_local', 'Solve and check linear equations step by step, with a balance and algebra tiles. Factoring, quadratics and systems need the AI provider.'),
+          g912: isStandaloneZeroAi
+            ? __alloT('stem.algebraCAS.intro_g912_standalone', 'Exact local linear solving with checked algebraic steps, a visual balance scale, and interactive equation building.')
+            : __alloT('stem.algebraCAS.intro_g912_local', 'Exact linear solving with checked steps. Factoring, quadratics and other polynomials need the AI provider; the engine checks its answers where it can.')
         };
 
         /* -- 4-Layer Normalized Crisis Screening -- */
@@ -2849,7 +2855,7 @@ onSpeak: function(formats) {
             return;
           }
           var rawCallGemini = _casAiUsable(ctx.callGemini) ? ctx.callGemini : null;
-          if (!rawCallGemini) { updMulti({ result: 'Local solving supports linear equations in x, including fractions and parentheses. Use the Balance tab or enter a linear equation. This expression or mode needs the AI provider.', verify: { unavailable: true } }); return; }
+          if (!rawCallGemini) { updMulti({ result: isStandaloneZeroAi ? 'This local algebra engine solves linear equations in x, including fractions and parentheses. Enter a linear equation or switch to the Scale or Builder tab.' : 'Local solving supports linear equations in x, including fractions and parentheses. Use the Balance tab or enter a linear equation. This expression or mode needs the AI provider.', verify: { unavailable: true } }); return; }
           updMulti({ isLoading: true, result: null, verify: null });
           var modeSound = _safeOwnGet(SOUNDS, mode, null);
           if (modeSound) modeSound();
@@ -4818,7 +4824,7 @@ onSpeak: function(formats) {
                     style: { fontSize: '14px', opacity: has ? 1 : 0.35, cursor: 'default', filter: has ? 'none' : 'grayscale(1)' } }, b.icon),
                   locked ? h('span', { 'aria-hidden': 'true', style: { fontSize: '8px', fontWeight: 800, color: TEXT, marginLeft: '1px' } }, 'AI') : null);
               })),
-            callGemini ? null : h('p', { style: { fontSize: '10px', color: MUTED, margin: '2px 0 0' } }, __alloT('stem.algebraCAS.badges_ai_note', 'Badges marked AI need the AI provider: there is no local factoring, simplifying or tutor.'))
+            (callGemini || isStandaloneZeroAi) ? null : h('p', { style: { fontSize: '10px', color: MUTED, margin: '2px 0 0' } }, __alloT('stem.algebraCAS.badges_ai_note', 'Badges marked AI need the AI provider: there is no local factoring, simplifying or tutor.'))
           )
         );
 
@@ -4926,8 +4932,8 @@ onSpeak: function(formats) {
           _crisisBanner,
           (function() {
             var TAB_META = {
-              solve:    { accent: '#7c3aed', ink: isDark ? '#c4b5fd' : '#7c3aed', soft: 'rgba(124,58,237,0.10)', icon: '🔍', title: __alloT('stem.algebraCAS.solve_algebra_step_by_step', 'Solve — algebra step-by-step'),         hint: __alloT('stem.algebraCAS.solve_hint_local', 'Linear equations in x are solved exactly here, every step named, with a worked example you can fade into your own work. Factor, simplify, expand and quadratics need the AI provider; the engine checks the AI\'s answer whenever it can.') },
-              practice: { accent: '#0ea5e9', ink: isDark ? '#0ea5e9' : '#0369a1', soft: 'rgba(14,165,233,0.10)', icon: '🎯', title: __alloT('stem.algebraCAS.practice_graded_drills', 'Practice — graded drills'),             hint: __alloT('stem.algebraCAS.practice_hint_local', 'Exact linear practice at three levels, checked by the math engine, with the worked solution. With an AI provider you can also try other problem types; the engine still checks your answer against the problem whenever it can.') },
+              solve:    { accent: '#7c3aed', ink: isDark ? '#c4b5fd' : '#7c3aed', soft: 'rgba(124,58,237,0.10)', icon: '🔍', title: __alloT('stem.algebraCAS.solve_algebra_step_by_step', 'Solve — algebra step-by-step'),         hint: isStandaloneZeroAi ? __alloT('stem.algebraCAS.solve_hint_standalone', 'Linear equations in x — including fractions and parentheses — are solved and verified locally on this device, with every algebraic rule named and a worked example you can fade into your own work.') : __alloT('stem.algebraCAS.solve_hint_local', 'Linear equations in x are solved exactly here, every step named, with a worked example you can fade into your own work. Factor, simplify, expand and quadratics need the AI provider; the engine checks the AI\'s answer whenever it can.') },
+              practice: { accent: '#0ea5e9', ink: isDark ? '#0ea5e9' : '#0369a1', soft: 'rgba(14,165,233,0.10)', icon: '🎯', title: __alloT('stem.algebraCAS.practice_graded_drills', 'Practice — graded drills'),             hint: isStandaloneZeroAi ? __alloT('stem.algebraCAS.practice_hint_standalone', 'Exact local linear, multi-step, and fraction practice at three levels, checked directly by the math engine with full worked solutions.') : __alloT('stem.algebraCAS.practice_hint_local', 'Exact linear practice at three levels, checked by the math engine, with the worked solution. With an AI provider you can also try other problem types; the engine still checks your answer against the problem whenever it can.') },
               builder:  { accent: '#22c55e', ink: isDark ? '#22c55e' : '#166534', soft: 'rgba(34,197,94,0.10)',  icon: '🧱', title: __alloT('stem.algebraCAS.builder_design_your_own_equation', 'Builder — design your own equation'),   hint: __alloT('stem.algebraCAS.builder_hint_local', 'Tap tiles to build an equation, then send it to the Solve tab. The builder does not check your equation; Solve tells you whether it can be solved exactly.') },
               scale:    { accent: '#f59e0b', ink: isDark ? '#f59e0b' : '#92400e', soft: 'rgba(245,158,11,0.10)', icon: '⚖️', title: __alloT('stem.algebraCAS.scale_visual_algebra_balance', 'Scale — visual algebra balance'),       hint: __alloT('stem.algebraCAS.scale_operation_hint','Choose an operation to transform both sides. Follow equivalent equations until x is isolated, and use the worked steps to explain why the solution stays the same.') },
               tutor:    { accent: '#ec4899', ink: isDark ? '#ec4899' : '#be185d', soft: 'rgba(236,72,153,0.10)', icon: '🤖', title: __alloT('stem.algebraCAS.tutor_ask_ai_for_help', 'Tutor — ask AI for help'),              hint: __alloT('stem.algebraCAS.tutor_hint_local', 'Ask the AI tutor about an algebra idea or a step you are stuck on. It is sent your grade level, the problem on the Solve tab, your current practice problem and your last few solves. Needs an AI provider.') }

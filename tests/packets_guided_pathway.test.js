@@ -168,18 +168,31 @@ describe('Guided Reading Pathway — bank & adaptive engine (Waves 2A-2C)', () =
     expect(low.result.recommendedStep).toBe(1);
     expect(low.result.secondaryReady).toBe(false);
 
-    // High learner: answers every item right -> reaches Step 10 + unlocks Secondary Track
+    // Core-only ceiling (maxStep: 10): answers every item right -> reaches Step 10 + unlocks Secondary Track
+    const coreHigh = engine.createPlacementSession(3, { maxStep: 10 });
+    guard = 0;
+    while (!coreHigh.done && guard++ < 20) {
+      const item = engine.getCurrentPlacementItem(coreHigh);
+      engine.answerPlacementItem(coreHigh, item.answer);
+    }
+    expect(coreHigh.done).toBe(true);
+    expect(coreHigh.result.recommendedStep).toBe(10);
+    expect(coreHigh.result.secondaryReady).toBe(true);
+    expect(coreHigh.result.secondaryTrack).toBe('builder');
+    expect(coreHigh.result.itemsGiven).toBeLessThanOrEqual(12);
+
+    // Full K-12 ceiling (PowerUp loaded): answers every item right -> reaches Step 16
     const high = engine.createPlacementSession(3);
     guard = 0;
-    while (!high.done && guard++ < 20) {
+    while (!high.done && guard++ < 25) {
       const item = engine.getCurrentPlacementItem(high);
       engine.answerPlacementItem(high, item.answer);
     }
     expect(high.done).toBe(true);
-    expect(high.result.recommendedStep).toBe(10);
+    expect(high.result.recommendedStep).toBe(16);
     expect(high.result.secondaryReady).toBe(true);
-    expect(high.result.secondaryTrack).toBe('builder');
-    expect(high.result.itemsGiven).toBeLessThanOrEqual(12);
+    expect(high.result.secondaryTrack).toBe('advanced');
+    expect(high.result.itemsGiven).toBeLessThanOrEqual(14);
   });
 
   it('auto-places from imported CAT, Sound Skills Check, and Secondary 3-Strand Placement sessions', () => {
@@ -363,6 +376,9 @@ describe('Guided Reading Pathway — bank & adaptive engine (Waves 2A-2C)', () =
     try {
       for (const script of doc.querySelectorAll('script[src]')) dom.window.eval(read(script.getAttribute('src')));
       dom.window.document.dispatchEvent(new dom.window.Event('DOMContentLoaded'));
+      // Bare #zen=1 opens the Student Welcome Gate first; starting practice enters Step 1 Picture Mode
+      expect(byId('pw-welcome-start')).toBeTruthy();
+      byId('pw-welcome-start').click();
       const progress = byId('pw-picture-progress');
       const feedback = byId('pw-feedback');
       const host = byId('pw-stage-host');

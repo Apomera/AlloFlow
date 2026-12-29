@@ -96,11 +96,13 @@ describe('W4-2. AlloPacketMathRender & packets_math_visual_practice integration 
     expect(typeof mathRender.MATH_RENDER_CSS).toBe('string');
     expect(mathRender.MATH_RENDER_CSS).toContain('.am-frac');
 
-    // Pure-DOM nodes with role="text" aria-label + aria-hidden visual .am-frac / <sup> / radical
+    // Pure-DOM nodes with dir="ltr", aria-hidden visual .am-frac / <sup> / radical, and .sr-only spoken math (no invalid role="text")
     const node = mathRender.renderMathNodes(document, 'Solve \\frac{3}{4} + x^{2} = \\sqrt{16}');
-    expect(node.getAttribute('role')).toBe('text');
-    expect(node.getAttribute('aria-label')).toMatch(/three fourths/i);
-    expect(node.getAttribute('aria-label')).toMatch(/squared/i);
+    expect(node.getAttribute('role')).toBeNull();
+    expect(node.getAttribute('dir')).toBe('ltr');
+    const srText = node.querySelector('.sr-only') && node.querySelector('.sr-only').textContent;
+    expect(srText).toMatch(/three fourths/i);
+    expect(srText).toMatch(/squared/i);
     expect(node.querySelector('.am-math-vis[aria-hidden="true"]')).toBeTruthy();
     expect(node.querySelector('.am-frac')).toBeTruthy();
     expect(node.querySelector('sup')).toBeTruthy();
@@ -189,7 +191,8 @@ describe('W4-2. AlloPacketMathRender & packets_math_visual_practice integration 
     if (startBtn) startBtn.click();
 
     expect(d.querySelector('#vp-prompt .am-frac')).toBeTruthy();
-    expect(d.querySelector('#vp-prompt [role="text"][aria-label]')).toBeTruthy();
+    expect(d.querySelector('#vp-prompt .am-math[dir="ltr"] .sr-only')).toBeTruthy();
+    expect(d.querySelector('#vp-prompt [role="text"]')).toBeNull();
 
     const inp = d.querySelector('#vp-answer, input[data-vp-input], input.vp-input, main input[type="text"]');
     inp.value = '0.5';
@@ -227,7 +230,8 @@ describe('W4-2. AlloPacketMathRender & packets_math_visual_practice integration 
     ].join('\n'));
     const printHtml = quizExport.buildPrintableFormQuizHtml('Math Quiz Print', items, { mathRender });
     expect(printHtml).toContain('.am-frac');
-    expect(printHtml).toContain('role="text"');
+    expect(printHtml).toContain('class="sr-only"');
+    expect(printHtml).not.toContain('role="text"');
 
     const offlineHtml = quizExport.buildOfflineStudentQuizHtml('Math Quiz Offline', items, {
       mode: 'practice',
@@ -427,7 +431,7 @@ describe('W4-7. Secondary Math Results, Follow-Up, Make for My Class & DI Triage
       }
     )).toBe(true);
     expect(lessonBlock.STUDIO_CATALOG.math_secondary && lessonBlock.STUDIO_CATALOG.math_secondary.href).toBe('packets-math-secondary.html');
-    expect(diTriage.SIGNALS).toHaveLength(16);
+    expect(diTriage.SIGNALS).toHaveLength(17);
     expect(diTriage.STUDIO_INFO && diTriage.STUDIO_INFO.math_secondary && diTriage.STUDIO_INFO.math_secondary.href).toBe('packets-math-secondary.html');
     expect(diTriage.recommendFromActivity('math_sec_algebra')).toBeTruthy();
   });
@@ -440,7 +444,7 @@ describe('W4-3. Visual Math Lessons AlloPacketMathRender & offline read-aloud (@
   it('loads packets_math_render & packets_read_aloud_math_routines cleanly, renders accessible math nodes, and builds VerifyCore-closed offline files with clip & localService fallback', async () => {
     const htmlPage = read('packets-math-routines.html');
     expect(htmlPage).toContain('packets_math_render.js');
-    expect(htmlPage).toContain('packets_read_aloud_math_routines.js');
+    expect(htmlPage).toContain('packets_math_routines_audio_shards/index.js');
     expect(htmlPage).toContain("connect-src 'none'");
     expect(htmlPage).toContain('media-src data:');
 
@@ -479,8 +483,21 @@ describe('W4-3. Visual Math Lessons AlloPacketMathRender & offline read-aloud (@
     expect(firstLessonBtn).toBeTruthy();
     firstLessonBtn.click();
 
-    // Verify math render integration loaded and active
+    // Verify math render integration + Wave 12B lazy shard loader booted cleanly
     expect(w.AlloPacketMathRender).toBeTruthy();
+    expect(w.AlloPacketReadAloudMathRoutinesLoader).toBeTruthy();
+    // Simulate browser execution of the on-demand shard <script> for the selected lesson in JSDOM
+    const routineId = firstLessonBtn.getAttribute('data-lesson') || firstLessonBtn.getAttribute('data-id') || 'counting_ten';
+    const neededShards = w.AlloPacketReadAloudMathRoutinesLoader.shardsForRoutine(routineId);
+    for (const sid of (neededShards && neededShards.length ? neededShards : ['counting_ten'])) {
+      const shardPath = `packets_math_routines_audio_shards/${sid}.js`;
+      w.eval(read(shardPath));
+      const pendingScript = d.querySelector(`script[src="${shardPath}"]`);
+      if (pendingScript) {
+        pendingScript.setAttribute('data-loaded', '1');
+        pendingScript.dispatchEvent(new w.Event('load'));
+      }
+    }
     expect(w.AlloPacketReadAloudClips && w.AlloPacketReadAloudClips.math_routines).toBeTruthy();
 
     // Check offline student export contains MATH_RENDER_CSS, localService===true, and passes VerifyCore closed 0/0
@@ -594,7 +611,7 @@ describe('W4-6. 50-Skill Math Intervention Studio unification & build_packets_si
       const links = studioPage.buildLinks(parsed);
       expect(links.start).toBe('math-studio/Start.html#' + sid);
       expect(links.worksheets).toBe('math-studio/Worksheets.html#' + sid);
-      expect(links.groups).toBe('math-studio/Groups.html#' + sid);
+      expect(links.groups).toBe('math-studio/Groups.html#' + sid + '&learners=Ada%2CBen');
       expect(links.board).toBe('math-studio/Board.html#' + sid);
     }
   });
@@ -824,11 +841,11 @@ describe('W4-5. Secondary Math 24-unit builder, unified maker, weekly playlists 
 
   it('builds all 24 units across 3 strands (Practice + sealed Check VerifyCore closed 0/0), auto-solves custom Tier 1 sets, generates fresh isomorphic transfer numbers, and packages 3-Strand Bundle ZIP', () => {
     const loader = loadLoader();
-    expect(secBuilder.UNITS).toHaveLength(24);
-    expect(secBuilder.unitsForStrand('rational')).toHaveLength(8);
-    expect(secBuilder.unitsForStrand('algebra')).toHaveLength(8);
-    expect(secBuilder.unitsForStrand('geometry')).toHaveLength(8);
-    expect(secBuilder.allBuiltInPrompts().length).toBeGreaterThanOrEqual(72);
+    expect(secBuilder.UNITS).toHaveLength(33);
+    expect(secBuilder.unitsForStrand('rational')).toHaveLength(11);
+    expect(secBuilder.unitsForStrand('algebra')).toHaveLength(11);
+    expect(secBuilder.unitsForStrand('geometry')).toHaveLength(11);
+    expect(secBuilder.allBuiltInPrompts().length).toBeGreaterThanOrEqual(99);
 
     // Representative Practice + Check across all 3 strands -> VerifyCore closed 0/0, zero grade labels
     for (const unitId of ['ms_rat_u1', 'ms_alg_u5', 'ms_geo_u2']) {
@@ -895,7 +912,7 @@ describe('W4-5. Secondary Math 24-unit builder, unified maker, weekly playlists 
     const htmlPage = read('packets-math-secondary.html');
     expect(htmlPage).toContain('<span id="file-count">eighteen</span>');
     expect(htmlPage).toContain('packets_math_render.js');
-    expect(htmlPage).toContain('packets_read_aloud_math_secondary.js');
+    expect(htmlPage).toContain('packets_math_secondary_audio_shards/index.js');
     expect(htmlPage).toContain("connect-src 'none'");
 
     // Boot maker with Results/Follow-up alias hash (#76)

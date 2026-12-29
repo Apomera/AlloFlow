@@ -30,9 +30,20 @@ function foundations(seed) {
   // Five identical 6-slot cycles with fixed answer widths: [3, 3, 3, 2, 4, 3] = 18 digits/cycle -> 90 digits/form.
   for (let cycle = 0; cycle < 5; cycle++) {
     const slots = [
-      // Slot 0 (3 digits): Signed integer addition/subtraction (e.g. -28 + 165 or 67 - (-58))
+      // Slot 0 (3 answer digits): Signed integer addition/subtraction — cycles 0,2,4 positive (100..999),
+      // cycles 1,3 genuinely negative (-999..-100) so negative-answer & sign-flip fluency is tested on every form.
       () => {
-        if (cycle % 2 === 0) {
+        if (cycle % 2 === 1) {
+          if (cycle === 1) {
+            const neg = pick(165, 345), pos = pick(25, 118);
+            const ans = pos - neg;
+            return ans <= -100 && ans >= -999 ? expr(MINUS + neg + ' + ' + pos, ans, 'sint_add_neg') : null;
+          }
+          const a = pick(24, 118), b = pick(165, 345);
+          const ans = a - b;
+          return ans <= -100 && ans >= -999 ? expr(a + ' ' + MINUS + ' ' + b, ans, 'sint_sub_neg') : null;
+        }
+        if (cycle === 0) {
           const neg = pick(16, 89), pos = pick(125, 295);
           const ans = pos - neg;
           return ans >= 100 && ans <= 999 ? expr(MINUS + neg + ' + ' + pos, ans, 'sint_add') : null;
@@ -41,10 +52,18 @@ function foundations(seed) {
         const ans = a + b;
         return ans >= 100 && ans <= 999 ? expr(a + ' ' + MINUS + ' (' + MINUS + b + ')', ans, 'sint_sub') : null;
       },
-      // Slot 1 (3 digits): Signed integer multiplication (negative x negative -> 3-digit positive)
+      // Slot 1 (3 answer digits): Signed integer multiplication — cycles 0,2 negative (-999..-100),
+      // cycles 1,3,4 positive (100..999), giving 4/10 (40%) genuinely negative answers in Slots 0-1 per form.
       () => {
         const a = pick(11, 29), b = pick(11, 29);
         if (a % 10 === 0 || b % 10 === 0) return null;
+        if (cycle === 0 || cycle === 2) {
+          const ans = -(a * b);
+          if (ans > -100 || ans < -999) return null;
+          return cycle === 0
+            ? expr('(' + MINUS + a + ') ' + TIMES + ' ' + b, ans, 'sint_mul_neg')
+            : expr(a + ' ' + TIMES + ' (' + MINUS + b + ')', ans, 'sint_mul_neg');
+        }
         const ans = a * b;
         return ans >= 100 && ans <= 999 ? expr('(' + MINUS + a + ') ' + TIMES + ' (' + MINUS + b + ')', ans, 'sint_mul') : null;
       },

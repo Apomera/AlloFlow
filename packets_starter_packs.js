@@ -2937,6 +2937,193 @@
     }),
   ];
 
+  // Wave 1 (2026-12-26): Elementary Literacy Pathway (Grades 2-5, 12 structured weekly multi-stage playlists).
+  // Kept in ELEM_READING_PACKS so PACKS stays at exact length 67 while packById / buildPackFile / buildElemTrackZip serve all 12 files seamlessly.
+  var ELEM_READING_TRACKS = [
+    {
+      id: 'elem_early_bridge',
+      trackNum: 1,
+      label: 'Track 1: Early Readers Bridge (Grades 2\u20133)',
+      shortLabel: 'Early Readers Bridge',
+      summary: 'Weeks 1-6: Inflectional endings, compounds & everyday prefixes, complete sentences, vivid word jobs & compound sentences, Grades 2-3 Guided Comprehension with SWBST/Sequence/Compare-Contrast organizers & RACE/OREO writing, and Grades 2-3 Maze fluency.',
+      packIds: ['oer_elem_t1_w1', 'oer_elem_t1_w2', 'oer_elem_t1_w3', 'oer_elem_t1_w4', 'oer_elem_t1_w5', 'oer_elem_t1_w6'],
+    },
+    {
+      id: 'elem_upper_builder',
+      trackNum: 2,
+      label: 'Track 2: Upper Elementary Builder (Grades 4\u20135)',
+      shortLabel: 'Upper Elementary Builder',
+      summary: 'Weeks 7-12: Everyday suffixes, VCCV & consonant-le syllables, Because/When/If clauses, dialogue & apostrophes, subject-verb agreement & paragraph editing, Grades 4-5 Guided Comprehension with RACE/OREO/SWBST writing, and Grades 4-5 Maze fluency.',
+      packIds: ['oer_elem_t2_w7', 'oer_elem_t2_w8', 'oer_elem_t2_w9', 'oer_elem_t2_w10', 'oer_elem_t2_w11', 'oer_elem_t2_w12'],
+    },
+  ];
+
+  function makeElemWeeklyPack(cfg) {
+    return {
+      id: cfg.id,
+      title: cfg.title,
+      subject: 'Unit Playlist',
+      gradeBand: cfg.gradeBand || '3-5',
+      elemTrack: cfg.track,
+      elemWeek: cfg.week,
+      semester: cfg.week >= 7 ? 2 : 1,
+      standards: cfg.standards,
+      features: ['Practice', 'Print-Ready'],
+      summary: cfg.summary,
+      makerName: 'Unit Playlists',
+      makerHref: 'packets-playlist.html',
+      directDownload: true,
+      buildKind: 'playlist',
+      buildConfig: {
+        title: cfg.packetTitle,
+        weeklyPackId: cfg.id,
+        adaptiveScaffold: true,
+        stages: [
+          { activity: 'morph_peel', starterId: cfg.morphSet, label: 'Word Study: ' + cfg.morphLabel, wordCount: 6, maxItems: 3 },
+          { activity: 'gram_spot', starterId: cfg.gramUnit, label: 'Sentence Craft: ' + cfg.gramLabel, maxItems: 6 },
+          { activity: 'comp_passage_item', starterId: cfg.compId, label: 'Reading: ' + cfg.compLabel, includeReflect: true, includeOrganizer: true, maxItems: 5 },
+          { activity: 'maze_reading', starterId: cfg.mazeId, label: 'Fluency Maze: ' + cfg.mazeLabel, maxItems: 8 },
+        ],
+      },
+    };
+  }
+
+  var ELEM_READING_UNITS = [
+    makeElemWeeklyPack({
+      id: 'oer_elem_t1_w1', track: 'elem_early_bridge', week: 1, gradeBand: '2-3',
+      title: 'Elementary Bridge Week 1: Endings, Complete Sentences & School Pond',
+      packetTitle: 'Reading Practice: Early Bridge Week 1',
+      standards: 'CCSS RF.2-3.3 · L.2-3.1 · RI.2-3.1-2',
+      summary: 'Inflectional endings (-ing/-ed/-es), complete sentences vs. fragments, Busy Pond comprehension with Main Idea Web & RACE writing, and Pond Helpers Maze.',
+      morphSet: 'morph_elem_inflections', morphLabel: 'Inflectional Endings',
+      gramUnit: 'gram_elem_complete', gramLabel: 'Complete Sentences',
+      compId: 'comp_elem23_pond_helpers', compLabel: 'The Busy Pond Behind the School',
+      mazeId: 'g2_3_pond_helpers', mazeLabel: 'Busy Pond',
+    }),
+    makeElemWeeklyPack({
+      id: 'oer_elem_t1_w2', track: 'elem_early_bridge', week: 2, gradeBand: '2-3',
+      title: 'Elementary Bridge Week 2: Compounds, Vivid Words & Bean Sprouts',
+      packetTitle: 'Reading Practice: Early Bridge Week 2',
+      standards: 'CCSS RF.2-3.3 · L.2-3.1 · RI.2-3.3',
+      summary: 'Compound words, nouns/verbs/adjectives/adverbs, Bean Sprouts comprehension with Sequence Flow organizer, and Garden Pollinators Maze.',
+      morphSet: 'morph_elem_compounds', morphLabel: 'Compound Words',
+      gramUnit: 'gram_elem_parts_action', gramLabel: 'Word Jobs in Sentences',
+      compId: 'comp_elem23_bean_sprouts', compLabel: 'Watching a Bean Seed Grow',
+      mazeId: 'g2_3_garden_pollinators', mazeLabel: 'Garden Pollinators',
+    }),
+    makeElemWeeklyPack({
+      id: 'oer_elem_t1_w3', track: 'elem_early_bridge', week: 3, gradeBand: '2-3',
+      title: 'Elementary Bridge Week 3: Prefixes, Compound Sentences & Lantern Trail',
+      packetTitle: 'Reading Practice: Early Bridge Week 3',
+      standards: 'CCSS RF.2-3.3 · L.2-3.1 · RL.2-3.2-3',
+      summary: 'Everyday prefixes (un-/re-/pre-/dis-), compound sentences (and/but/so/or), Lantern by Cedar Creek story retell (SWBST), and School Library Maze.',
+      morphSet: 'morph_elem_prefixes', morphLabel: 'Everyday Prefixes',
+      gramUnit: 'gram_elem_compound', gramLabel: 'Compound Sentences',
+      compId: 'comp_elem23_lit_lantern_trail', compLabel: 'The Lantern by Cedar Creek (Story)',
+      mazeId: 'g2_3_school_library_map', mazeLabel: 'School Library',
+    }),
+    makeElemWeeklyPack({
+      id: 'oer_elem_t1_w4', track: 'elem_early_bridge', week: 4, gradeBand: '2-3',
+      title: 'Elementary Bridge Week 4: Endings, Sentences & Bakery Bread',
+      packetTitle: 'Reading Practice: Early Bridge Week 4',
+      standards: 'CCSS RF.2-3.3 · L.2-3.2 · RI.2-3.3',
+      summary: 'Inflectional endings review, complete sentences, How Bread Is Made with Sequence Flow & RACE writing, and Morning Bakery Maze.',
+      morphSet: 'morph_elem_inflections', morphLabel: 'Inflectional Endings',
+      gramUnit: 'gram_elem_complete', gramLabel: 'Complete Sentences',
+      compId: 'comp_elem23_morning_bakery', compLabel: 'How Bread Is Made at the Bakery',
+      mazeId: 'g2_3_morning_bakery', mazeLabel: 'Morning Bakery',
+    }),
+    makeElemWeeklyPack({
+      id: 'oer_elem_t1_w5', track: 'elem_early_bridge', week: 5, gradeBand: '2-3',
+      title: 'Elementary Bridge Week 5: Compounds, Word Jobs & Ribbon Tail Kite',
+      packetTitle: 'Reading Practice: Early Bridge Week 5',
+      standards: 'CCSS RF.2-3.3 · L.2-3.1 · RL.2-3.2',
+      summary: 'Compound words, adjectives & adverbs in action, Ribbon Tail Fix story retell (SWBST), and Rain Snails Maze.',
+      morphSet: 'morph_elem_compounds', morphLabel: 'Compound Words',
+      gramUnit: 'gram_elem_parts_action', gramLabel: 'Word Jobs in Sentences',
+      compId: 'comp_elem23_lit_kite_wind', compLabel: 'The Ribbon Tail Fix (Story)',
+      mazeId: 'g2_3_rain_snails', mazeLabel: 'Rain Snails',
+    }),
+    makeElemWeeklyPack({
+      id: 'oer_elem_t1_w6', track: 'elem_early_bridge', week: 6, gradeBand: '2-3',
+      title: 'Elementary Bridge Week 6: Prefixes, Compound Sentences & Paired Nature',
+      packetTitle: 'Reading Practice: Early Bridge Week 6',
+      standards: 'CCSS RF.2-3.3 · L.2-3.1 · RI.2-3.9',
+      summary: 'Everyday prefixes, compound sentences, Plant Shelf vs. Fish Tank paired texts with Compare & Contrast & OREO writing, and Falling Snow Maze.',
+      morphSet: 'morph_elem_prefixes', morphLabel: 'Everyday Prefixes',
+      gramUnit: 'gram_elem_compound', gramLabel: 'Compound Sentences',
+      compId: 'comp_elem23_pair_pets_garden', compLabel: 'Plant Shelf vs. Fish Tank (Paired)',
+      mazeId: 'g2_3_falling_snow', mazeLabel: 'Falling Snow',
+    }),
+    makeElemWeeklyPack({
+      id: 'oer_elem_t2_w7', track: 'elem_upper_builder', week: 7, gradeBand: '4-5',
+      title: 'Upper Elementary Week 7: Suffixes, Because/When/If & Monarch Journey',
+      packetTitle: 'Reading Practice: Upper Elementary Week 7',
+      standards: 'CCSS RF.4-5.3 · L.4-5.1 · RI.4-5.2-3',
+      summary: 'Everyday suffixes (-ful/-less/-er/-est/-ly), Because/When/If clauses, Monarch Butterflies with Sequence Flow & RACE writing, and Monarch Journey Maze.',
+      morphSet: 'morph_elem_suffixes', morphLabel: 'Everyday Suffixes',
+      gramUnit: 'gram_elem_subord', gramLabel: 'Because, When & If Clauses',
+      compId: 'comp_elem45_monarch_journey', compLabel: 'Monarch Butterflies Migration',
+      mazeId: 'g4_5_monarch_journey', mazeLabel: 'Monarch Journey',
+    }),
+    makeElemWeeklyPack({
+      id: 'oer_elem_t2_w8', track: 'elem_upper_builder', week: 8, gradeBand: '4-5',
+      title: 'Upper Elementary Week 8: VCCV Splits, Dialogue & Bridge Design',
+      packetTitle: 'Reading Practice: Upper Elementary Week 8',
+      standards: 'CCSS RF.4-5.3 · L.4-5.2 · RL.4-5.2-3',
+      summary: 'Two-syllable VCCV splits, dialogue quotation marks & apostrophes, Two Arches story retell (SWBST), and Beaver Wetlands Maze.',
+      morphSet: 'morph_elem_vccv', morphLabel: 'Elementary VCCV Splits',
+      gramUnit: 'gram_elem_dialogue', gramLabel: 'Dialogue & Apostrophes',
+      compId: 'comp_elem45_lit_bridge_design', compLabel: 'Two Arches and a Stack of Books (Story)',
+      mazeId: 'g4_5_beaver_wetlands', mazeLabel: 'Beaver Wetlands',
+    }),
+    makeElemWeeklyPack({
+      id: 'oer_elem_t2_w9', track: 'elem_upper_builder', week: 9, gradeBand: '4-5',
+      title: 'Upper Elementary Week 9: Consonant-le, Agreement & Night Owls',
+      packetTitle: 'Reading Practice: Upper Elementary Week 9',
+      standards: 'CCSS RF.4-5.3 · L.4-5.1 · RI.4-5.1-2',
+      summary: 'Consonant-le syllables, subject-verb agreement & consistent tense, How Owls Hunt with Main Idea Web & RACE writing, and Night Owls Maze.',
+      morphSet: 'morph_elem_cle', morphLabel: 'Consonant-le Syllables',
+      gramUnit: 'gram_elem_tense_agree', gramLabel: 'Agreement & Verb Tense',
+      compId: 'comp_elem45_night_owls', compLabel: 'How Owls Hunt in the Dark',
+      mazeId: 'g4_5_night_owls', mazeLabel: 'Night Owls',
+    }),
+    makeElemWeeklyPack({
+      id: 'oer_elem_t2_w10', track: 'elem_upper_builder', week: 10, gradeBand: '4-5',
+      title: 'Upper Elementary Week 10: Suffixes, Paragraph Editing & Island Volcanoes',
+      packetTitle: 'Reading Practice: Upper Elementary Week 10',
+      standards: 'CCSS RF.4-5.3 · L.4-5.2 · RI.4-5.3',
+      summary: 'Suffix review, capitalization & paragraph editing, Island Volcanoes with Sequence Flow & RACE writing, and Fossil Clues Maze.',
+      morphSet: 'morph_elem_suffixes', morphLabel: 'Everyday Suffixes',
+      gramUnit: 'gram_elem_editing_polish', gramLabel: 'Paragraph Editing & Clarity',
+      compId: 'comp_elem45_island_volcanoes', compLabel: 'How Volcanoes Build New Islands',
+      mazeId: 'g4_5_fossil_clues', mazeLabel: 'Fossil Clues',
+    }),
+    makeElemWeeklyPack({
+      id: 'oer_elem_t2_w11', track: 'elem_upper_builder', week: 11, gradeBand: '4-5',
+      title: 'Upper Elementary Week 11: VCCV Splits, Dialogue & Willow Creek Map',
+      packetTitle: 'Reading Practice: Upper Elementary Week 11',
+      standards: 'CCSS RF.4-5.3 · L.4-5.2 · RL.4-5.2',
+      summary: 'VCCV splits, dialogue & apostrophes, Stone Arch Under Willow Creek story retell (SWBST), and Heart Pump Maze.',
+      morphSet: 'morph_elem_vccv', morphLabel: 'Elementary VCCV Splits',
+      gramUnit: 'gram_elem_dialogue', gramLabel: 'Dialogue & Apostrophes',
+      compId: 'comp_elem45_lit_creek_map', compLabel: 'The Stone Arch Under Willow Creek (Story)',
+      mazeId: 'g4_5_heart_pump', mazeLabel: 'Heart Pump',
+    }),
+    makeElemWeeklyPack({
+      id: 'oer_elem_t2_w12', track: 'elem_upper_builder', week: 12, gradeBand: '4-5',
+      title: 'Upper Elementary Week 12: Consonant-le, Editing & Solar vs. Wind',
+      packetTitle: 'Reading Practice: Upper Elementary Week 12',
+      standards: 'CCSS RF.4-5.3 · L.4-5.2 · RI.4-5.9',
+      summary: 'Consonant-le syllables, paragraph editing & clarity, Solar vs. Wind paired texts with Compare & Contrast & OREO writing, and City Water Maze.',
+      morphSet: 'morph_elem_cle', morphLabel: 'Consonant-le Syllables',
+      gramUnit: 'gram_elem_editing_polish', gramLabel: 'Paragraph Editing & Clarity',
+      compId: 'comp_elem45_pair_solar_wind', compLabel: 'Rooftop Solar vs. Coastal Wind (Paired)',
+      mazeId: 'g4_5_city_water', mazeLabel: 'City Water',
+    }),
+  ];
+  var ELEM_READING_PACKS = ELEM_READING_UNITS.slice();
+
   var MS_READING_PACKS = [HS_READING_PLACEMENT].concat(MS_READING_UNITS);
 
   // Grades 3-12 Math Expansion: 3-Strand Math Placement Check + Non-Manipulative Math Starter Packs + Structured Math Unit Playlists.
@@ -3386,6 +3573,9 @@
     }
     for (var w = 0; w < MATH_WEEKLY_UNITS.length; w++) {
       if (MATH_WEEKLY_UNITS[w].id === id) return MATH_WEEKLY_UNITS[w];
+    }
+    for (var e = 0; e < ELEM_READING_PACKS.length; e++) {
+      if (ELEM_READING_PACKS[e].id === id) return ELEM_READING_PACKS[e];
     }
     return null;
   }
@@ -3969,6 +4159,54 @@
     };
   }
 
+  function elemTrackById(trackId) {
+    var key = String(trackId || '').trim().toLowerCase();
+    for (var i = 0; i < ELEM_READING_TRACKS.length; i++) {
+      if (ELEM_READING_TRACKS[i].id === key) return ELEM_READING_TRACKS[i];
+    }
+    return null;
+  }
+
+  function buildElemTrackZip(trackId, zipApi, depsInput) {
+    var track = elemTrackById(trackId);
+    if (!track) throw new Error('Unknown Elementary Reading track: ' + trackId);
+    var zApi = zipApi || root.AlloPacketZip || null;
+    if (!zApi || typeof zApi.create !== 'function') {
+      throw new Error('ZIP bundler (AlloPacketZip) is not loaded.');
+    }
+    var zip = zApi.create();
+    var fileList = [];
+    (track.packIds || []).forEach(function (pid, idx) {
+      var pack = packById(pid);
+      if (!pack) throw new Error('Missing Elementary Reading unit pack: ' + pid);
+      var built = buildPackFile(pack, depsInput);
+      var num = String(pack.elemWeek || (idx + 1));
+      if (num.length < 2) num = '0' + num;
+      var fname = num + '-' + (built.fileName || (pid + '.html'));
+      zip.add(fname, built.html);
+      fileList.push({ fileName: fname, packId: pid, title: pack.title });
+    });
+    var readme = [
+      'AlloFlow Packets - Elementary Literacy Pathway (' + track.label + ')',
+      '========================================================================',
+      '',
+      track.summary,
+      '',
+      'Runs without AI. No accounts. Every HTML file works offline in Chrome, Edge, or Safari.',
+      '',
+      'INCLUDED WEEKLY PACKETS:',
+    ].concat(fileList.map(function (f, i) { return (i + 1) + '. ' + f.fileName + ' - ' + f.title; })).join('\r\n') + '\r\n';
+    zip.add('00-START-HERE.txt', readme);
+    var parts = zip.finish();
+    return {
+      zipName: 'alloflow-elem-reading-' + track.id + '.zip',
+      parts: parts,
+      bytes: zip.bytes,
+      files: fileList,
+      startHere: readme,
+    };
+  }
+
   function msTrackById(trackId) {
     var key = String(trackId || '').trim().toLowerCase();
     for (var i = 0; i < MS_READING_TRACKS.length; i++) {
@@ -4489,6 +4727,9 @@
     HS_READING_PLACEMENT: HS_READING_PLACEMENT,
     HS_READING_UNITS: HS_READING_UNITS,
     HS_READING_PACKS: HS_READING_PACKS,
+    ELEM_READING_TRACKS: ELEM_READING_TRACKS,
+    ELEM_READING_UNITS: ELEM_READING_UNITS,
+    ELEM_READING_PACKS: ELEM_READING_PACKS,
     MS_READING_TRACKS: MS_READING_TRACKS,
     MS_READING_UNITS: MS_READING_UNITS,
     MS_READING_PACKS: MS_READING_PACKS,
@@ -4502,6 +4743,7 @@
     SCOPE_PATHWAYS: SCOPE_PATHWAYS,
     packById: packById,
     hsTrackById: hsTrackById,
+    elemTrackById: elemTrackById,
     msTrackById: msTrackById,
     mathTrackById: mathTrackById,
     mathWeeklyTrackById: mathWeeklyTrackById,
@@ -4509,6 +4751,7 @@
     resolvePackGlossary: resolvePackGlossary,
     buildPackFile: buildPackFile,
     buildHsTrackZip: buildHsTrackZip,
+    buildElemTrackZip: buildElemTrackZip,
     buildMsTrackZip: buildMsTrackZip,
     buildMathTrackZip: buildMathTrackZip,
     buildMathWeeklyPacingGuideHtml: buildMathWeeklyPacingGuideHtml,

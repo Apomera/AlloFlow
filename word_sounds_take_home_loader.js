@@ -1075,6 +1075,43 @@
         'manipulation',
       ]);
 
+      // Wave 3 (2026-12-26): Extended graduated decoding & orthographic mapping ladder
+      // (keeps LADDER_ACTIVITIES strictly at the 5 phonological awareness tasks for PA tests).
+      var DECODING_LADDER_ACTIVITIES = Object.freeze([
+        'decoding',
+        'mapping',
+        'missing_letter',
+        'orthography',
+        'word_families',
+        'word_chain',
+        'heart_words',
+      ]);
+      var DECODING_FULL_STEPS = Object.freeze(['again', 'chunk', 'cue', 'model']);
+      var DECODING_SHORT_STEPS = Object.freeze(['again', 'model']);
+
+      function supportsDecodingLadder(activityId) {
+        return DECODING_LADDER_ACTIVITIES.indexOf(String(activityId || '')) >= 0;
+      }
+
+      function decodingStepsFor(plan) {
+        var p = normalizePlan(plan);
+        if (!p || p.mode === 'check' || !p.afterMiss || p.ladder === 'none') return [];
+        return p.ladder === 'short' ? DECODING_SHORT_STEPS.slice() : DECODING_FULL_STEPS.slice();
+      }
+
+      function nextDecodingStep(plan, record) {
+        var p = normalizePlan(plan);
+        if (!p || p.mode === 'check' || !p.afterMiss) return null;
+        var rec = record && typeof record === 'object' ? record : {};
+        if (rec.correct === true || rec.done === true) return null;
+        var steps = decodingStepsFor(p);
+        var seen = Array.isArray(rec.stepsSeen) ? rec.stepsSeen : [];
+        for (var i = 0; i < steps.length; i++) {
+          if (seen.indexOf(steps[i]) < 0) return steps[i];
+        }
+        return null;
+      }
+
       var PRESETS = Object.freeze({
         practice: Object.freeze({ mode: 'practice', before: true, afterMiss: true, afterItem: true, ladder: 'full' }),
         dynamic: Object.freeze({ mode: 'dynamic', before: false, afterMiss: true, afterItem: true, ladder: 'full' }),
@@ -1660,10 +1697,16 @@
         STEP_STUDENT_LABELS: STEP_STUDENT_LABELS,
         LEVEL_TEACHER_LABELS: LEVEL_TEACHER_LABELS,
         LADDER_ACTIVITIES: LADDER_ACTIVITIES,
+        DECODING_LADDER_ACTIVITIES: DECODING_LADDER_ACTIVITIES,
+        DECODING_FULL_STEPS: DECODING_FULL_STEPS,
+        DECODING_SHORT_STEPS: DECODING_SHORT_STEPS,
         PRESETS: PRESETS,
         TEACH_BEATS: TEACH_BEATS,
         TRANSFER_NONWORDS: TRANSFER_NONWORDS,
         supportsLadder: supportsLadder,
+        supportsDecodingLadder: supportsDecodingLadder,
+        decodingStepsFor: decodingStepsFor,
+        nextDecodingStep: nextDecodingStep,
         normalizePlan: normalizePlan,
         shouldModelBefore: shouldModelBefore,
         stepsFor: stepsFor,
@@ -8274,6 +8317,721 @@
   // digitsPossible }, copied into a check file with toString() like render.
   var CHECK_ADAPTERS = {};
   // BEGIN GENERATED CHECK ADAPTERS (dev-tools/build_word_sounds_take_home.cjs)
+  CHECK_ADAPTERS["cognate_match"] = (function () {
+    var module = { exports: {} };
+    // Bilingual Academic Cognate Detective adapter (Wave 14).
+    // Supports both true-cognate transfer matching (English <-> Spanish / French / Portuguese + shared root)
+    // and zero-deficit False-Friend Watchout spotting (e.g., actual vs. actual/current, library vs. librería).
+    module.exports = {
+      id: 'cognate_match',
+      title: 'Bilingual Cognate Detective',
+      labels: {
+        cognate_match_intro: 'Use what you know across languages to unlock academic vocabulary.',
+        cognate_match_hear: 'Hear English word',
+        cognate_match_correct: 'Great transfer! You connected the word meaning across languages.',
+        cognate_match_retry: 'Not quite. Compare the word parts and meaning clue, then try once more.',
+        cognate_match_missed: 'Here is the language connection to remember.',
+      },
+      prepare: function (p) {
+        p = p || {};
+        var clean = function (v, max) { return typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : ''; };
+        var word = clean(p.word, 60);
+        var prompt = clean(p.prompt, 240);
+        var choices = Array.isArray(p.choices) ? p.choices.map(function (c) { return clean(c, 160); }).filter(Boolean).slice(0, 4) : [];
+        var answer = clean(p.answer, 160);
+        if (!word || !prompt || choices.length < 2 || !answer) return { missing: ['word, prompt, choices, answer'] };
+        var item = {
+          word: word,
+          cognateWord: clean(p.cognateWord, 60),
+          langLabel: clean(p.langLabel, 40) || 'Spanish',
+          kind: p.kind === 'false_friend' ? 'false_friend' : 'true_cognate',
+          rootNote: clean(p.rootNote, 200),
+          wordAudio: clean(p.wordAudio || p.audio, 80),
+          prompt: prompt,
+          choices: choices,
+          answer: answer,
+          target: word,
+        };
+        if (p.check) {
+          delete item.rootNote;
+        }
+        return { item: item };
+      },
+      render: function (item, ctx) {
+        var L = ctx.L || {};
+        var isCheck = !!ctx.check;
+        var locked = false;
+        var btns = [];
+
+        var badgeText = item.kind === 'false_friend' ? '[WATCH OUT: FALSE FRIEND]' : ('[COGNATE BRIDGE \u00b7 ' + (item.langLabel || 'Spanish').toUpperCase() + ']');
+        ctx.root.appendChild(ctx.el('p', {
+          'data-cm-badge': item.kind,
+          style: 'display:inline-block;padding:3px 10px;border-radius:999px;border:1.5px solid var(--accent);background:var(--soft);font-weight:800;font-size:.82rem;margin:0 0 8px',
+          text: badgeText,
+        }));
+
+        var wordRow = [ctx.el('span', { style: 'font-size:1.5rem;font-weight:800', text: item.word })];
+        if (item.cognateWord) {
+          wordRow.push(ctx.el('span', { style: 'font-size:1.15rem;font-weight:700;margin-left:10px;opacity:.85', text: '\u2194 ' + item.cognateWord + ' (' + (item.langLabel || 'Spanish') + ')' }));
+        }
+        ctx.root.appendChild(ctx.el('p', { style: 'margin:0 0 8px' }, wordRow));
+
+        if (!isCheck && item.cognateWord) {
+          var foldAcc = function (s) {
+            return String(s || '').toLowerCase()
+              .replace(/[áàâäã]/g, 'a').replace(/[éèêë]/g, 'e').replace(/[íìîï]/g, 'i')
+              .replace(/[óòôöõ]/g, 'o').replace(/[úùûü]/g, 'u').replace(/ñ/g, 'n').replace(/ç/g, 'c');
+          };
+          var wA = String(item.word || '');
+          var wB = String(item.cognateWord || '');
+          var fA = foldAcc(wA), fB = foldAcc(wB);
+          var sharedLen = 0;
+          while (sharedLen < fA.length && sharedLen < fB.length && fA.charAt(sharedLen) === fB.charAt(sharedLen)) {
+            sharedLen++;
+          }
+          if (item.kind === 'false_friend') {
+            ctx.root.appendChild(ctx.el('p', {
+              'data-cm-overlap': 'false-friend',
+              style: 'margin:0 0 8px;padding:6px 10px;border-radius:8px;border:1.5px dashed #b45309;background:#fffbeb;color:#78350f;font-size:.9rem;font-weight:700',
+              text: '[WATCH OUT] Look-alike spelling ("' + wA + '" vs. "' + wB + '"), DIFFERENT meanings \u2014 read the choices carefully!',
+            }));
+          } else if (sharedLen >= 3) {
+            var preA = wA.slice(0, sharedLen), restA = wA.slice(sharedLen);
+            var preB = wB.slice(0, sharedLen), restB = wB.slice(sharedLen);
+            ctx.root.appendChild(ctx.el('p', {
+              'data-cm-overlap': preA.toLowerCase(),
+              'aria-label': 'Shared root letters ' + preA + ': ' + wA + ' and ' + wB,
+              style: 'margin:0 0 8px;padding:6px 10px;border-radius:8px;border:1.5px solid var(--accent);background:var(--soft);font-size:.92rem',
+            }, [
+              ctx.el('strong', { text: '[SHARED ROOT] ' }),
+              ctx.el('u', { style: 'font-weight:800;text-decoration-thickness:2px', text: preA }),
+              ctx.el('span', { text: restA + ' \u2194 ' }),
+              ctx.el('u', { style: 'font-weight:800;text-decoration-thickness:2px', text: preB }),
+              ctx.el('span', { text: restB }),
+            ]));
+          }
+        }
+
+        var canPlayWord = !!(item.wordAudio && typeof ctx.play === 'function');
+        var canSpeak = typeof ctx.speakText === 'function';
+        if (canPlayWord || canSpeak) {
+          ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'margin-bottom:8px' }, [
+            ctx.el('button', {
+              type: 'button',
+              'data-cm-hear': '',
+              on: { click: function () { if (canPlayWord) ctx.play(item.wordAudio); else if (canSpeak) ctx.speakText(item.word); } },
+              text: L.cognate_match_hear || 'Hear English word',
+            }),
+          ]));
+        }
+
+        ctx.root.appendChild(ctx.el('p', { style: 'font-weight:600;margin:0 0 10px', text: item.prompt }));
+
+        var noteBox = !isCheck ? ctx.el('div', {
+          'data-cm-note': '',
+          role: 'status',
+          'aria-live': 'polite',
+          hidden: true,
+          style: 'margin:10px 0;padding:10px 14px;border-radius:12px;border:2px solid var(--accent);background:var(--soft)',
+        }) : null;
+
+        var grid = ctx.el('div', { style: 'display:grid;gap:8px;margin:8px 0' });
+        (item.choices || []).forEach(function (choice, ci) {
+          var b = ctx.el('button', {
+            type: 'button',
+            'data-choice': String(ci),
+            style: 'text-align:start;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer',
+            text: choice,
+            on: {
+              click: function () {
+                if (locked || ctx.isDone()) return;
+                if (isCheck) {
+                  var res = ctx.answer(choice);
+                  if (res !== 'ignored' && res !== 'time_up') {
+                    locked = true;
+                    btns.forEach(function (x) { x.disabled = true; });
+                  }
+                  return;
+                }
+                var ok = choice === item.answer;
+                var out = ctx.answer(choice, ok, {
+                  correctText: L.cognate_match_correct || 'Great transfer! You connected the word meaning across languages.',
+                  retryText: L.cognate_match_retry || 'Not quite. Compare the word parts and meaning clue, then try once more.',
+                  missedText: L.cognate_match_missed || 'Here is the language connection to remember.',
+                });
+                if (out === 'retry') {
+                  b.disabled = true;
+                  b.style.opacity = '0.5';
+                  if (noteBox && item.rootNote) {
+                    noteBox.hidden = false;
+                    noteBox.textContent = 'Language clue: ' + item.rootNote;
+                  }
+                  if (typeof ctx.support === 'function') ctx.support('cognate_bridge');
+                } else if (out === 'correct' || out === 'missed') {
+                  locked = true;
+                  btns.forEach(function (x) { x.disabled = true; });
+                  if (noteBox && item.rootNote) {
+                    noteBox.hidden = false;
+                    noteBox.textContent = (out === 'correct' ? '\u2713 ' : '') + item.rootNote;
+                  }
+                }
+              },
+            },
+          });
+          btns.push(b);
+          grid.appendChild(b);
+        });
+        ctx.root.appendChild(grid);
+        if (noteBox) ctx.root.appendChild(noteBox);
+      },
+      score: function (item, answer, response) {
+        var want = String(answer == null ? '' : answer).trim().toLowerCase();
+        var got = String(response == null ? '' : response).trim().toLowerCase();
+        return { correct: !!want && got === want, digitsCorrect: null, digitsPossible: null };
+      },
+    };
+    return module.exports;
+  })();
+  CHECK_ADAPTERS["contrast_warmup"] = (function () {
+    var module = { exports: {} };
+    // Practice-only adapter: Minimal-Pair Listening Warm-Up (contrast_warmup).
+    // Zero-deficit ear-training warm-up generated from packets_l1_phonology.js minimal pairs.
+    module.exports = {
+      id: 'contrast_warmup',
+      title: 'Listening Warm-Up',
+      labels: {
+        contrast_warmup_intro: 'Listen closely to two similar English words before starting practice.',
+        contrast_warmup_directions: 'Listen to both words, notice the sound difference, then continue.',
+        contrast_warmup_hear_a: 'Hear Word 1',
+        contrast_warmup_hear_b: 'Hear Word 2',
+        contrast_warmup_hear_both: 'Hear both side-by-side',
+        contrast_warmup_quiz_btn: 'Quick Ear Check (optional)',
+        contrast_warmup_ready: 'I heard the difference — continue',
+        contrast_warmup_done: 'Warm-up complete.',
+      },
+      prepare: function (p) {
+        p = p || {};
+        var line = function (v, max) { return typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : ''; };
+        var wordA = line(p.wordA, 40), wordB = line(p.wordB, 40);
+        if (!wordA || !wordB) return { missing: ['wordA', 'wordB'] };
+        return {
+          item: {
+            word: wordA + ' / ' + wordB,
+            wordA: wordA,
+            wordB: wordB,
+            wordAAudio: line(p.wordAAudio, 80),
+            wordBAudio: line(p.wordBAudio, 80),
+            label: line(p.label, 80) || 'Sound contrast warm-up',
+            tip: line(p.tip, 180) || ('Compare the sounds in "' + wordA + '" and "' + wordB + '".'),
+            practice: true,
+            answer: 'ready',
+          },
+        };
+      },
+      render: function (item, ctx) {
+        var L = ctx.L || {};
+        ctx.root.appendChild(ctx.el('p', { class: 'muted', style: 'margin:0 0 6px;font-weight:700', text: item.label }));
+        ctx.root.appendChild(ctx.el('p', { style: 'margin:0 0 12px', text: item.tip }));
+        var makeDiffWordNode = function (word, other) {
+          var a = String(word || ''), b = String(other || '');
+          var pre = 0;
+          while (pre < a.length && pre < b.length && a.charAt(pre).toLowerCase() === b.charAt(pre).toLowerCase()) pre++;
+          var suf = 0;
+          while (suf < (a.length - pre) && suf < (b.length - pre) && a.charAt(a.length - 1 - suf).toLowerCase() === b.charAt(b.length - 1 - suf).toLowerCase()) suf++;
+          var mid = a.slice(pre, a.length - suf);
+          var p = ctx.el('p', { class: 'letters', 'aria-label': a, style: 'font-size:1.7rem;margin:0 0 8px' });
+          if (!mid || mid === a) {
+            p.textContent = a;
+            return p;
+          }
+          if (pre > 0) p.appendChild(ctx.root.ownerDocument.createTextNode(a.slice(0, pre)));
+          p.appendChild(ctx.el('u', { 'data-l1-diff': mid, style: 'text-decoration-thickness:3px;text-underline-offset:3px;font-weight:900', text: mid }));
+          if (suf > 0) p.appendChild(ctx.root.ownerDocument.createTextNode(a.slice(a.length - suf)));
+          return p;
+        };
+        var canPlayA = !!(item.wordAAudio && typeof ctx.play === 'function');
+        var canPlayB = !!(item.wordBAudio && typeof ctx.play === 'function');
+        var canSpeak = typeof ctx.speakText === 'function';
+        var playWordA = function () { if (canPlayA) ctx.play(item.wordAAudio); else if (canSpeak) ctx.speakText(item.wordA); };
+        var playWordB = function () { if (canPlayB) ctx.play(item.wordBAudio); else if (canSpeak) ctx.speakText(item.wordB); };
+        var pairRow = ctx.el('div', { 'data-l1-pair': '', style: 'display:flex;gap:12px;flex-wrap:wrap;margin-bottom:10px' }, [
+          ctx.el('div', { style: 'flex:1 1 140px;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--soft);text-align:center' }, [
+            makeDiffWordNode(item.wordA, item.wordB),
+            (canPlayA || canSpeak)
+              ? ctx.el('button', { type: 'button', 'data-l1-hear': 'a', on: { click: playWordA }, text: L.contrast_warmup_hear_a || 'Hear Word 1' })
+              : null,
+          ]),
+          ctx.el('div', { style: 'flex:1 1 140px;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--soft);text-align:center' }, [
+            makeDiffWordNode(item.wordB, item.wordA),
+            (canPlayB || canSpeak)
+              ? ctx.el('button', { type: 'button', 'data-l1-hear': 'b', on: { click: playWordB }, text: L.contrast_warmup_hear_b || 'Hear Word 2' })
+              : null,
+          ]),
+        ]);
+        ctx.root.appendChild(pairRow);
+
+        if ((canPlayA && canPlayB) || canSpeak) {
+          var quizTarget = '';
+          var quizStatus = ctx.el('p', { class: 'muted', role: 'status', 'aria-live': 'polite', 'data-l1-quiz-status': '', style: 'margin:6px 0 0;font-weight:700' });
+          var quizPickRow = ctx.el('div', { class: 'row', hidden: true, style: 'gap:8px;margin-top:8px' }, [
+            ctx.el('button', {
+              type: 'button',
+              'data-l1-quiz-pick': 'a',
+              text: item.wordA,
+              on: {
+                click: function () {
+                  if (!quizTarget) return;
+                  quizStatus.textContent = quizTarget === 'a'
+                    ? ('\u2713 Good ear! That was "' + item.wordA + '".')
+                    : ('\u2717 Listen again \u2014 that was "' + item.wordB + '". Compare the underlined sound!');
+                },
+              },
+            }),
+            ctx.el('button', {
+              type: 'button',
+              'data-l1-quiz-pick': 'b',
+              text: item.wordB,
+              on: {
+                click: function () {
+                  if (!quizTarget) return;
+                  quizStatus.textContent = quizTarget === 'b'
+                    ? ('\u2713 Good ear! That was "' + item.wordB + '".')
+                    : ('\u2717 Listen again \u2014 that was "' + item.wordA + '". Compare the underlined sound!');
+                },
+              },
+            }),
+          ]);
+          var quizBox = ctx.el('div', { 'data-l1-quiz-box': '', style: 'margin:0 0 12px;padding:10px 12px;border-radius:10px;border:1.5px dashed var(--line);background:var(--card)' }, [
+            ctx.el('div', { class: 'row', style: 'gap:8px' }, [
+              ctx.el('button', {
+                type: 'button',
+                'data-l1-hear-both': '',
+                text: L.contrast_warmup_hear_both || 'Hear both side-by-side',
+                on: {
+                  click: function () {
+                    if (canPlayA && canPlayB && typeof ctx.playAll === 'function') ctx.playAll([item.wordAAudio, item.wordBAudio]);
+                    else if (canSpeak) ctx.speakText(item.wordA + '. ' + item.wordB + '.');
+                    else if (canPlayA) ctx.play(item.wordAAudio);
+                  },
+                },
+              }),
+              ctx.el('button', {
+                type: 'button',
+                'data-l1-quiz-btn': '',
+                text: L.contrast_warmup_quiz_btn || 'Quick Ear Check (optional)',
+                on: {
+                  click: function () {
+                    quizTarget = quizTarget === 'a' ? 'b' : 'a';
+                    quizPickRow.hidden = false;
+                    quizStatus.textContent = 'Listen closely and tap the word you heard.';
+                    if (quizTarget === 'a') playWordA(); else playWordB();
+                  },
+                },
+              }),
+            ]),
+            quizPickRow,
+            quizStatus,
+          ]);
+          ctx.root.appendChild(quizBox);
+        }
+        var goBtn = ctx.el('button', {
+          type: 'button',
+          class: 'primary',
+          'data-l1-continue': '',
+          text: L.contrast_warmup_ready || 'I heard the difference \u2014 continue',
+          on: {
+            click: function () {
+              if (ctx.isDone()) return;
+              goBtn.disabled = true;
+              if (typeof ctx.answer === 'function') ctx.answer('ready', true, { correctText: L.contrast_warmup_done || 'Warm-up complete.' });
+              else if (typeof ctx.practice === 'function') ctx.practice('ready', L.contrast_warmup_done || 'Warm-up complete.', { advance: true });
+            },
+          },
+        });
+        ctx.root.appendChild(ctx.el('div', { class: 'row' }, [goBtn]));
+        return { focus: function () { goBtn.focus(); } };
+      },
+      score: function () {
+        return { correct: true, digitsCorrect: null, digitsPossible: null };
+      },
+    };
+    return module.exports;
+  })();
+  CHECK_ADAPTERS["decodable_transfer"] = (function () {
+    var module = { exports: {} };
+    // Practice adapter: Connected Decodable Text Transfer (decodable_transfer).
+    // Bridges isolated phonics practice into connected text reading (WWC Foundational Reading K-3 Rec 4)
+    // with focus-word highlights, optional syllable dots, and a quick comprehension/focus-word check.
+    module.exports = {
+      id: 'decodable_transfer',
+      title: 'Read in a Short Story',
+      labels: {
+        decodable_transfer_intro: 'Read this short decodable story aloud, then answer the quick check below.',
+        decodable_transfer_directions: 'Read every sentence in the story, then answer the question.',
+        decodable_transfer_pattern: 'Pattern focus:',
+        decodable_transfer_focus_words: 'Focus words to spot:',
+        decodable_transfer_correct: 'Nice reading! You spotted the pattern inside a real story.',
+        decodable_transfer_retry: 'Look back at the underlined focus words in the story and try once more.',
+        decodable_transfer_missed: 'Review the focus word highlighted in the story.',
+        decodable_transfer_hear: 'Hear this story',
+      },
+      prepare: function (p) {
+        p = p || {};
+        var line = function (v, max) { return typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : ''; };
+        var sentences = Array.isArray(p.sentences) ? p.sentences.map(function (s) { return line(s, 260); }).filter(Boolean) : [];
+        var choices = Array.isArray(p.checkChoices) ? p.checkChoices.map(function (c) { return line(c, 80); }).filter(Boolean) : [];
+        var answer = line(p.checkAnswer, 80);
+        if (!sentences.length || choices.length < 2 || !answer || choices.indexOf(answer) < 0) {
+          return { missing: ['sentences', 'checkChoices', 'checkAnswer'] };
+        }
+        return {
+          item: {
+            word: line(p.title, 80) || 'Decodable Story',
+            patternFocus: line(p.patternFocus, 100),
+            sentences: sentences,
+            storyAudio: line(p.storyAudio || p.audio, 80),
+            sentenceAudio: Array.isArray(p.sentenceAudio) ? p.sentenceAudio.map(function (a) { return line(a, 80); }).filter(Boolean).slice(0, 12) : [],
+            focusWords: Array.isArray(p.focusWords) ? p.focusWords.map(function (w) { return line(w, 30); }).filter(Boolean).slice(0, 12) : [],
+            prompt: line(p.checkPrompt, 180) || 'Which focus word appeared in this decodable story?',
+            choices: choices,
+            answer: answer,
+          },
+        };
+      },
+      render: function (item, ctx) {
+        var L = ctx.L || {};
+        var btns = [];
+        var tried = [];
+        ctx.root.appendChild(ctx.el('h3', { style: 'margin:0 0 6px', text: item.word }));
+        if (item.patternFocus) {
+          ctx.root.appendChild(ctx.el('p', { class: 'muted', style: 'margin:0 0 10px;font-weight:700', text: (L.decodable_transfer_pattern || 'Pattern focus:') + ' ' + item.patternFocus }));
+        }
+        var sentClips = Array.isArray(item.sentenceAudio) ? item.sentenceAudio.filter(Boolean) : [];
+        var canPlayStory = !!((item.storyAudio || sentClips.length) && typeof ctx.play === 'function');
+        var canSpeak = typeof ctx.speakText === 'function';
+        if (canPlayStory || canSpeak) {
+          ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'margin-bottom:10px' }, [
+            ctx.el('button', {
+              type: 'button',
+              'data-dec-hear': '',
+              text: L.decodable_transfer_hear || 'Hear this story',
+              on: {
+                click: function () {
+                  if (sentClips.length > 1 && typeof ctx.playAll === 'function') ctx.playAll(sentClips);
+                  else if (canPlayStory) ctx.play(item.storyAudio || sentClips[0]);
+                  else if (canSpeak) ctx.speakText(item.sentences.join(' '));
+                },
+              },
+            }),
+          ]));
+        }
+        var focusSet = Object.create(null);
+        (item.focusWords || []).forEach(function (w) {
+          var k = String(w || '').toLowerCase().trim();
+          if (k) focusSet[k] = true;
+        });
+        var hasFocusSet = Object.keys(focusSet).length > 0;
+        var storyBox = ctx.el('div', { 'data-dec-story': '', style: 'padding:14px 16px;border-radius:12px;border:2px solid var(--line);background:var(--soft);margin-bottom:12px;display:grid;gap:8px' });
+        item.sentences.forEach(function (s) {
+          var p = ctx.el('p', { lang: 'en', 'data-read': '', 'aria-label': s, style: 'margin:0;font-size:1.25rem;line-height:1.55' });
+          if (!hasFocusSet) {
+            p.textContent = s;
+          } else {
+            var toks = String(s).split(/([A-Za-z']+)/);
+            toks.forEach(function (tok) {
+              if (!tok) return;
+              if (/^[A-Za-z']+$/.test(tok) && focusSet[tok.toLowerCase()]) {
+                p.appendChild(ctx.el('mark', {
+                  'data-dec-focus-hit': tok.toLowerCase(),
+                  style: 'background:transparent;color:inherit;text-decoration:underline;text-decoration-thickness:2.5px;text-underline-offset:3px;font-weight:800',
+                  text: tok,
+                }));
+              } else {
+                p.appendChild(ctx.root.ownerDocument.createTextNode(tok));
+              }
+            });
+          }
+          storyBox.appendChild(p);
+        });
+        ctx.root.appendChild(storyBox);
+        if (item.focusWords && item.focusWords.length) {
+          ctx.root.appendChild(ctx.el('p', { class: 'muted', style: 'margin:0 0 10px;font-size:.95rem', text: (L.decodable_transfer_focus_words || 'Focus words to spot:') + ' ' + item.focusWords.join(', ') }));
+        }
+        ctx.root.appendChild(ctx.el('p', { style: 'margin:6px 0;font-weight:700', text: item.prompt }));
+        var list = ctx.el('ul', { class: 'choices', style: 'grid-template-columns:repeat(2,minmax(0,1fr))' });
+        item.choices.forEach(function (choice, idx) {
+          var b = ctx.el('button', {
+            type: 'button',
+            'data-choice': String(idx + 1),
+            style: 'width:100%;min-height:48px;font-size:1.1rem;font-weight:700',
+            text: choice,
+            on: {
+              click: function () {
+                if (ctx.isDone() || tried[idx]) return;
+                var ok = choice === item.answer;
+                var out = ctx.answer(choice, ok, {
+                  correctText: L.decodable_transfer_correct || 'Nice reading! You spotted the pattern inside a real story.',
+                  retryText: L.decodable_transfer_retry || 'Look back at the underlined focus words in the story and try once more.',
+                  missedText: L.decodable_transfer_missed || 'Review the focus word highlighted in the story.',
+                });
+                if (out === 'retry') {
+                  tried[idx] = true;
+                  b.setAttribute('aria-disabled', 'true');
+                }
+              },
+            },
+          });
+          btns.push(b);
+          list.appendChild(ctx.el('li', {}, [b]));
+        });
+        ctx.root.appendChild(list);
+        return { focus: function () { if (btns[0]) btns[0].focus(); } };
+      },
+      score: function (item, answer, response) {
+        return { correct: String(response || '') === String(answer || ''), digitsCorrect: null, digitsPossible: null };
+      },
+    };
+    return module.exports;
+  })();
+  CHECK_ADAPTERS["heart_words"] = (function () {
+    var module = { exports: {} };
+    // Practice and check adapter: Heart Words Orthographic Mapping (heart_words).
+    // Student hears/reads the irregular high-frequency word, inspects its sound-spelling
+    // boxes, taps the tricky part(s) to mark by heart ([♥ HEART] non-color-only badge),
+    // and reads the word in its decodable sentence.
+    module.exports = {
+      id: 'heart_words',
+      title: 'Heart Words',
+      labels: {
+        heart_words_intro: 'Map each word by sound. Tap the tricky spelling part you need to know by heart.',
+        heart_words_directions: 'Tap the spelling box(es) that make a surprising sound, then check your answer.',
+        heart_words_question: 'Which spelling part(s) in this word do we learn by heart?',
+        heart_words_hear: 'Hear the word',
+        heart_words_check: 'Check my heart part',
+        heart_words_need_pick: 'Tap at least one spelling box to mark the heart part first.',
+        heart_words_correct: 'Yes! You spotted the heart part and mapped the word.',
+        heart_words_retry: 'Not quite. Listen closely to each sound box and try once more.',
+        heart_words_missed: 'Here is the heart part to remember.',
+        heart_words_sentence_label: 'Read it in a sentence:',
+        heart_words_recall_start: 'Hide word & spell from memory',
+        heart_words_recall_check: 'Check my spelling',
+        heart_words_recall_show: 'Show word',
+        heart_words_recall_ok: '\u2713 Mapped from memory!',
+      },
+      prepare: function (p) {
+        p = p || {};
+        var line = function (v, max) { return typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : ''; };
+        var word = line(p.word, 40);
+        var graphemes = Array.isArray(p.graphemes) ? p.graphemes.map(function (g) { return line(g, 12); }).filter(Boolean) : [];
+        var heartIndices = Array.isArray(p.heartIndices) ? p.heartIndices.map(function (n) { return Math.floor(Number(n)); }).filter(function (n) { return n >= 0 && n < graphemes.length; }) : [];
+        if (!word || graphemes.length < 2 || !heartIndices.length) return { missing: ['word', 'graphemes', 'heartIndices'] };
+        heartIndices.sort(function (a, b) { return a - b; });
+        var answer = heartIndices.join(',');
+        var out = {
+          word: word,
+          graphemes: graphemes,
+          phonemes: Array.isArray(p.phonemes) ? p.phonemes.map(function (ph) { return line(ph, 12); }) : [],
+          heartRule: p.check ? '' : line(p.heartRule, 220),
+          sentence: line(p.sentence, 220),
+          answer: answer,
+          wordAudio: line(p.wordAudio || p.audio, 80),
+          sentenceAudio: line(p.sentenceAudio, 80),
+        };
+        return { item: out };
+      },
+      render: function (item, ctx) {
+        var L = ctx.L || {};
+        var isCheck = !!ctx.check;
+        var picked = Object.create(null);
+        var locked = false;
+        var btns = [];
+
+        ctx.root.appendChild(ctx.el('p', { class: 'muted', style: 'margin:0', text: L.heart_words_question || 'Which spelling part(s) in this word do we learn by heart?' }));
+        var wordEl = ctx.el('p', { class: 'letters', lang: 'en', 'data-read': '', 'data-hw-word': '', style: 'font-size:2.1rem;margin:8px 0', text: item.word });
+        ctx.root.appendChild(wordEl);
+        if (!isCheck) {
+          ctx.root.appendChild(ctx.el('p', {
+            class: 'muted',
+            'data-hw-sound-count': String(item.graphemes.length),
+            style: 'margin:0 0 8px;font-size:.9rem;font-weight:700',
+            text: item.graphemes.length + ' sounds \u00b7 Tap each box left to right and mark the tricky heart part(s).',
+          }));
+        }
+
+        if (item.wordAudio && typeof ctx.play === 'function') {
+          ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'margin-bottom:10px' }, [
+            ctx.el('button', { type: 'button', 'data-hw-hear': '', on: { click: function () { ctx.play(item.wordAudio); } }, text: L.heart_words_hear || 'Hear the word' }),
+          ]));
+        } else if (typeof ctx.speakText === 'function') {
+          ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'margin-bottom:10px' }, [
+            ctx.el('button', { type: 'button', 'data-hw-hear': '', on: { click: function () { ctx.speakText(item.word); } }, text: L.heart_words_hear || 'Hear the word' }),
+          ]));
+        }
+
+        var boxRow = ctx.el('div', { style: 'display:flex;flex-wrap:wrap;gap:10px;margin:12px 0', role: 'group', 'aria-label': 'Sound-spelling boxes' });
+        item.graphemes.forEach(function (g, idx) {
+          var badge = ctx.el('span', { 'data-hw-badge': String(idx), style: 'display:block;font-size:.78rem;font-weight:800;margin-bottom:4px;min-height:1.1em', text: 'Regular' });
+          var b = ctx.el('button', {
+            type: 'button',
+            'data-hw-box': String(idx),
+            'aria-pressed': 'false',
+            style: 'min-width:76px;min-height:74px;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer;text-align:center',
+            on: {
+              click: function () {
+                if (locked || ctx.isDone()) return;
+                picked[idx] = !picked[idx];
+                b.setAttribute('aria-pressed', picked[idx] ? 'true' : 'false');
+                b.style.borderColor = picked[idx] ? '#be123c' : 'var(--line)';
+                b.style.background = picked[idx] ? '#fff1f2' : 'var(--card)';
+                badge.textContent = picked[idx] ? '\u2665 HEART' : 'Regular';
+              },
+            },
+          }, [
+            badge,
+            ctx.el('span', { style: 'display:block;font-size:1.65rem;font-weight:800', text: g }),
+          ]);
+          btns.push({ btn: b, badge: badge, idx: idx });
+          boxRow.appendChild(b);
+        });
+        ctx.root.appendChild(boxRow);
+
+        var ruleBox = !isCheck ? ctx.el('div', { 'data-hw-rule': '', hidden: true, style: 'margin:10px 0;padding:10px 14px;border-radius:12px;border:2px solid var(--accent);background:var(--soft)' }) : null;
+        if (ruleBox) ctx.root.appendChild(ruleBox);
+        var recallBox = !isCheck ? ctx.el('div', { 'data-hw-recall-box': '', hidden: true, style: 'margin:10px 0;padding:10px 14px;border-radius:12px;border:1.5px dashed var(--accent);background:var(--card)' }) : null;
+        if (recallBox) ctx.root.appendChild(recallBox);
+        var statusEl = ctx.el('p', { class: 'muted', role: 'status', 'aria-live': 'polite' });
+        ctx.root.appendChild(statusEl);
+
+        var submitBtn = ctx.el('button', {
+          type: 'button',
+          class: 'primary',
+          'data-hw-check': '',
+          text: L.heart_words_check || 'Check my heart part',
+          on: {
+            click: function () {
+              if (locked || ctx.isDone()) return;
+              var chosen = Object.keys(picked).filter(function (k) { return picked[k]; }).map(Number).sort(function (a, b) { return a - b; });
+              if (!chosen.length) {
+                statusEl.textContent = L.heart_words_need_pick || 'Tap at least one spelling box to mark the heart part first.';
+                return;
+              }
+              var resp = chosen.join(',');
+              if (isCheck) {
+                var res = ctx.answer(resp);
+                if (res !== 'ignored' && res !== 'time_up') {
+                  locked = true;
+                  submitBtn.disabled = true;
+                  btns.forEach(function (x) { x.btn.disabled = true; });
+                }
+                return;
+              }
+              var ok = resp === String(item.answer || '');
+              var out = ctx.answer(resp, ok, {
+                correctText: L.heart_words_correct || 'Yes! You spotted the heart part and mapped the word.',
+                retryText: L.heart_words_retry || 'Not quite. Listen closely to each sound box and try once more.',
+                missedText: L.heart_words_missed || 'Here is the heart part to remember.',
+              });
+              if (out === 'retry') {
+                if (typeof ctx.support === 'function') ctx.support('heartWordHint');
+                if (ruleBox && item.phonemes && item.phonemes.length) {
+                  ruleBox.textContent = 'Sound clue: ' + item.phonemes.filter(Boolean).map(function (ph) { return '/' + ph + '/'; }).join(' \u00b7 ');
+                  ruleBox.hidden = false;
+                }
+              } else {
+                locked = true;
+                submitBtn.disabled = true;
+                var expectedSet = String(item.answer || '').split(',');
+                btns.forEach(function (x) {
+                  x.btn.disabled = true;
+                  var isH = expectedSet.indexOf(String(x.idx)) >= 0;
+                  x.badge.textContent = isH ? '\u2665 HEART' : 'Regular';
+                  if (isH) { x.btn.style.borderColor = '#be123c'; x.btn.style.background = '#fff1f2'; }
+                });
+                if (ruleBox) {
+                  ruleBox.textContent = '';
+                  if (item.heartRule) ruleBox.appendChild(ctx.el('p', { style: 'margin:0 0 6px;font-weight:700', text: '\u2665 ' + item.heartRule }));
+                  if (item.sentence) ruleBox.appendChild(ctx.el('p', { style: 'margin:0', text: (L.heart_words_sentence_label || 'Read it in a sentence:') + ' ' + item.sentence }));
+                  ruleBox.hidden = false;
+                }
+                if (recallBox) {
+                  recallBox.textContent = '';
+                  var rStatus = ctx.el('p', { class: 'muted', role: 'status', 'aria-live': 'polite', 'data-hw-recall-status': '', style: 'margin:6px 0 0;font-weight:700' });
+                  var rForm = ctx.el('div', { hidden: true, style: 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px' });
+                  var rInput = ctx.el('input', {
+                    type: 'text',
+                    autocomplete: 'off',
+                    autocapitalize: 'none',
+                    spellcheck: 'false',
+                    maxlength: '32',
+                    'data-hw-recall-input': '',
+                    'aria-label': 'Type the heart word from memory',
+                    placeholder: 'Type the word...',
+                    style: 'min-height:44px;padding:6px 10px;border:2px solid var(--line);border-radius:10px;font:inherit;font-size:1.1rem;font-weight:700;width:180px',
+                  });
+                  var revealWord = function () {
+                    wordEl.textContent = item.word;
+                    wordEl.removeAttribute('aria-label');
+                    boxRow.hidden = false;
+                  };
+                  var checkRecall = function () {
+                    var typed = String(rInput.value || '').trim().toLowerCase().replace(/[^a-z']/g, '');
+                    if (!typed) {
+                      rStatus.textContent = 'Type the word first, then check.';
+                      return;
+                    }
+                    revealWord();
+                    if (typed === String(item.word || '').toLowerCase()) {
+                      rStatus.textContent = (L.heart_words_recall_ok || '\u2713 Mapped from memory!') + ' "' + item.word + '" is locked in.';
+                      if (typeof ctx.support === 'function') ctx.support('heartWordRecall');
+                    } else {
+                      var mappedStr = item.graphemes.map(function (g, gi) {
+                        return expectedSet.indexOf(String(gi)) >= 0 ? ('[' + g + ' \u2665]') : g;
+                      }).join(' \u00b7 ');
+                      rStatus.textContent = '\u2717 Almost! Compare "' + typed + '" with ' + mappedStr + ' and try again.';
+                    }
+                  };
+                  rInput.addEventListener('keydown', function (ev) {
+                    if (ev.key === 'Enter') { ev.preventDefault(); checkRecall(); }
+                  });
+                  rForm.appendChild(rInput);
+                  rForm.appendChild(ctx.el('button', { type: 'button', class: 'primary', 'data-hw-recall-check': '', text: L.heart_words_recall_check || 'Check my spelling', on: { click: checkRecall } }));
+                  rForm.appendChild(ctx.el('button', { type: 'button', 'data-hw-recall-show': '', text: L.heart_words_recall_show || 'Show word', on: { click: revealWord } }));
+                  var startBtn = ctx.el('button', {
+                    type: 'button',
+                    'data-hw-recall-start': '',
+                    text: L.heart_words_recall_start || 'Hide word & spell from memory',
+                    on: {
+                      click: function () {
+                        wordEl.textContent = '\u2022 \u2022 \u2022';
+                        wordEl.setAttribute('aria-label', 'Word hidden for spelling from memory');
+                        boxRow.hidden = true;
+                        rForm.hidden = false;
+                        rInput.value = '';
+                        rStatus.textContent = 'Say "' + item.graphemes.length + ' sounds" quietly, then type the word.';
+                        rInput.focus();
+                      },
+                    },
+                  });
+                  recallBox.appendChild(ctx.el('p', { class: 'muted', style: 'margin:0 0 6px;font-weight:700', text: 'Bonus Orthographic Lock-In (optional):' }));
+                  recallBox.appendChild(startBtn);
+                  recallBox.appendChild(rForm);
+                  recallBox.appendChild(rStatus);
+                  recallBox.hidden = false;
+                }
+              }
+            },
+          },
+        });
+        ctx.root.appendChild(ctx.el('div', { class: 'row' }, [submitBtn]));
+        return { focus: function () { if (btns[0]) btns[0].btn.focus(); } };
+      },
+      score: function (item, answer, response) {
+        var got = String(response == null ? '' : response).trim();
+        return { correct: got !== '' && got === String(answer || '').trim(), digitsCorrect: null, digitsPossible: null };
+      },
+    };
+    return module.exports;
+  })();
   CHECK_ADAPTERS["math_ccc"] = (function () {
     var module = { exports: {} };
     // Practice adapter: math facts by cover, copy, compare (math_ccc). A PRACTICE activity with
@@ -8421,7 +9179,7 @@
           var signs = display.replace(/(^|[\s(])[-\u2013\u2014](?=\s|\d|\()/g, '$1\u2212')
             .replace(/([\d)])\s*[-\u2013\u2014]\s*(?=[\d(])/g, '$1 \u2212 ')
             .replace(/([\d)])\s*[xX*\u00B7\u22C5]\s*(?=[\d(])/g, '$1 \u00D7 ')
-            .replace(/([\d)])\s*\/\s*(?=[\d(])/g, '$1 \u00F7 ');
+            .replace(/([\d)])\s*\/\s*(?=[\d(](?!\d*\s+of\b))/gi, '$1 \u00F7 ');
           // said: the label's text (the signs, the plain numbers).
           if (signs !== display) own.said = signs;
           if (grouped(signs) !== display) own.shown = grouped(signs);
@@ -8817,6 +9575,20 @@
         read_along_evidence_jump: 'Hear the evidence sentence again',
         read_along_slower: 'Slower',
         read_along_syllables: 'Syllables',
+        read_along_phrase_cues: 'Phrase scoops (/)',
+        read_along_cold_warm_title: 'Cold to Warm Reading Tracker',
+        read_along_cold_btn: 'Start Cold Read (Read 1)',
+        read_along_cold_stop: 'Finish Cold Read',
+        read_along_warm_btn: 'Start Warm Read (Read 3)',
+        read_along_warm_stop: 'Finish Warm Read',
+        read_along_prosody_title: '4-Point Prosody Self-Check',
+        read_along_prosody_expr: 'Expression — my voice matched the feeling and punctuation.',
+        read_along_prosody_phrase: 'Phrasing — I grouped words smoothly into meaningful phrases.',
+        read_along_prosody_smooth: 'Smoothness — I kept reading steadily and fixed tricky words.',
+        read_along_prosody_pace: 'Pace — I read at a comfortable, clear speed.',
+        read_along_tricky_title: 'Words I Want to Practice (Optional)',
+        read_along_tricky_placeholder: 'Type a tricky word from this page...',
+        read_along_tricky_add: '+ Save word',
         read_along_bold: 'Bold start',
         read_along_chunk: 'One sentence',
         read_along_rsvp: 'Focus mode',
@@ -8923,6 +9695,8 @@
           var out = { text: line(row && row.text, 600), audio: clip(row && row.audio) }, syl = line(row && row.syl, 900);
           // Kept only when it is the text itself with dots added: the words a student reads are never changed.
           if (syl && syl !== out.text && syl.split(DOT).join('') === out.text) out.syl = syl;
+          var cues = line(row && row.cues, 950);
+          if (cues && cues !== out.text && cues.replace(/ \/\/$/, '').split(' / ').join(' ') === out.text) out.cues = cues;
           var pos = typeof (row && row.pos) === 'string' && row.pos.length <= 400 && /^(?:\d{1,3}:[nvjaprc](?:,\d{1,3}:[nvjaprc])*)$/.test(row.pos) ? row.pos : '';
           if (pos) out.pos = pos;
           if (row && Array.isArray(row.timings) && row.timings.length && row.timings.length <= 120) {
@@ -9083,6 +9857,7 @@
         };
         var hasAudio = item.lines.some(function (row) { return !!row.audio; });
         var hasSyl = item.lines.some(function (row) { return !!row.syl; }), showSyl = hasSyl && readPref('syllables', 'syl', false);
+        var hasCues = item.lines.some(function (row) { return !!row.cues; }), showCues = hasCues && readPref('phraseCues', 'cues', false);
         var hasPos = item.lines.some(function (row) { return !!row.pos; }), showPos = hasPos && readPref('pos', 'pos', false);
         var gloss = item.glossary && typeof item.glossary === 'object' ? item.glossary : null;
         var glossKeys = gloss ? Object.keys(gloss) : [];
@@ -9306,14 +10081,29 @@
           var n = nodes[i], row = item.lines[i];
           if (!n || !row) return;
           var shown = (showSyl && row.syl) ? row.syl : row.text;
-          if (showSyl && row.syl) n.setAttribute('aria-label', row.text);
+          var cueActive = !!(showCues && row.cues);
+          if ((showSyl && row.syl) || cueActive) n.setAttribute('aria-label', row.text);
           else n.removeAttribute('aria-label');
           var isKaraoke = activeLine === i && activeWord >= 0;
           var posMap = (showPos && row.pos) ? parsePos(row.pos) : null;
           var wordTapActive = showDef || tapMode === 'speak' || tapMode === 'sounds';
-          if (!posMap && !showBold && !isKaraoke && !wordTapActive) {
+          if (!posMap && !showBold && !isKaraoke && !wordTapActive && !cueActive) {
             n.textContent = shown;
             return;
+          }
+          var cueBreakAfter = null, cueHasEnd = false;
+          if (cueActive) {
+            cueBreakAfter = {};
+            var cueBase = row.cues.replace(/ \/\/$/, '');
+            cueHasEnd = / \/\/$/.test(row.cues);
+            var cueParts = cueBase.split(' / ');
+            var cueAcc = 0;
+            for (var cpi = 0; cpi < cueParts.length - 1; cpi++) {
+              var cre = makeWordRe(), cCnt = 0;
+              while (cre.exec(cueParts[cpi])) cCnt++;
+              cueAcc += cCnt;
+              if (cueAcc > 0) cueBreakAfter[cueAcc - 1] = true;
+            }
           }
           var sylTokens = null;
           if (tapMode === 'sounds' && row.syl) {
@@ -9342,6 +10132,10 @@
           }
           while ((m = re.exec(shown))) {
             if (m.index > last) n.appendChild(doc.createTextNode(shown.slice(last, m.index)));
+            if (cueBreakAfter && wi > 0 && cueBreakAfter[wi - 1]) {
+              n.appendChild(ctx.el('span', { class: 'ra-phrase-cue', 'data-phrase-cue': '/', 'aria-hidden': 'true', style: 'color:var(--accent);font-weight:800;margin:0 4px' , text: '/' }));
+              n.appendChild(doc.createTextNode(' '));
+            }
             var tag = posMap ? posMap[String(wi)] : '';
             if (tag && !posOn[tag]) tag = '';
             var plainWord = m[0].replace(/\u00b7/g, '');
@@ -9374,6 +10168,10 @@
             wi++;
           }
           if (last < shown.length) n.appendChild(doc.createTextNode(shown.slice(last)));
+          if (cueHasEnd) {
+            n.appendChild(doc.createTextNode(' '));
+            n.appendChild(ctx.el('span', { class: 'ra-phrase-cue', 'data-phrase-cue': '//', 'aria-hidden': 'true', style: 'color:var(--accent);font-weight:800;margin-left:3px', text: '//' }));
+          }
         };
         var defBox = null, defCard = null, defPickBtns = {}, soundsCard = null, tapBtns = {};
         var showSounds = function (plainWord, sylWord) {
@@ -9605,6 +10403,7 @@
           style: 'margin:8px 0;padding:10px 12px;border-radius:10px;border:2px solid var(--accent);background:var(--soft);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px',
         }) : null;
         var sylButton = hasSyl ? B({ 'data-read-along-syllables': '', text: L.read_along_syllables }) : null;
+        var cuesButton = hasCues ? B({ 'data-read-along-phrase-cues': '', text: L.read_along_phrase_cues || 'Phrase scoops (/)' }) : null;
         var posButton = hasPos ? B({ 'data-read-along-pos': '', text: L.read_along_pos || 'Parts of speech' }) : null;
         var defButton = hasDef ? B({ 'data-read-along-define': '', text: L.read_along_define || 'Word meanings' }) : null;
         var withSupButton = (hasSupports && (hasSupportAudio || hasDevVoice)) ? B({ 'data-read-along-with-supports': '', text: L.read_along_with_supports || 'Read with supports' }) : null;
@@ -9615,6 +10414,7 @@
         if (autoButton) press(autoButton, autoAdv);
         if (echoButton) press(echoButton, echoMode);
         if (sylButton) press(sylButton, showSyl);
+        if (cuesButton) press(cuesButton, showCues);
         if (posButton) press(posButton, showPos);
         if (defButton) press(defButton, showDef);
         if (withSupButton) press(withSupButton, readWithSupports);
@@ -9937,6 +10737,7 @@
           else if (echoCueBar) { echoCueBar.hidden = true; echoPending = null; }
         });
         if (sylButton) sylButton.addEventListener('click', function () { showSyl = !showSyl; remember('syllables', 'syl', showSyl); press(sylButton, showSyl); if (showSyl) use('syllables'); paint(); });
+        if (cuesButton) cuesButton.addEventListener('click', function () { showCues = !showCues; remember('phraseCues', 'cues', showCues); press(cuesButton, showCues); if (showCues) use('phraseCues'); paint(); });
         if (posButton) posButton.addEventListener('click', function () { showPos = !showPos; remember('pos', 'pos', showPos); press(posButton, showPos); if (showPos) use('partsOfSpeech'); paint(); });
         if (defButton) defButton.addEventListener('click', function () {
           showDef = !showDef;
@@ -9990,6 +10791,7 @@
         }
         var coreStudy = [], extraStudy = [];
         if (sylButton) coreStudy.push(sylButton);
+        if (cuesButton) coreStudy.push(cuesButton);
         if (posButton) coreStudy.push(posButton);
         if (defButton) coreStudy.push(defButton);
         if (withSupButton) coreStudy.push(withSupButton);
@@ -10710,9 +11512,152 @@
               ctx.el('span', { text: st.text }),
             ]);
           });
+          var cwSaved = (flNote && ctx.checkNote('fluency_reads')) || {};
+          var cwState = { coldSec: Number(cwSaved.coldSec) || 0, warmSec: Number(cwSaved.warmSec) || 0 };
+          var coldStart = 0, warmStart = 0;
+          var cwStatus = ctx.el('p', { class: 'muted', role: 'status', 'aria-live': 'polite', 'data-ra-fluency-summary': '1', style: 'margin:6px 0 0;font-size:.88rem' });
+          var renderCwStatus = function () {
+            var parts = [];
+            if (cwState.coldSec > 0) parts.push('Cold Read (Read 1): ' + cwState.coldSec + 's');
+            if (cwState.warmSec > 0) parts.push('Warm Read (Read 3): ' + cwState.warmSec + 's');
+            if (!parts.length) { cwStatus.textContent = 'Optional: time Read 1 and Read 3 to notice how practice makes reading smoother.'; return; }
+            var msg = parts.join(' \u00b7 ');
+            if (cwState.coldSec > 0 && cwState.warmSec > 0) {
+              msg += cwState.warmSec <= cwState.coldSec
+                ? ' \u2014 Nice practice! Reading a passage more than once builds smooth, confident phrasing.'
+                : ' \u2014 Great effort! Reading carefully for expression and accuracy helps every word make sense.';
+            }
+            cwStatus.textContent = msg;
+          };
+          renderCwStatus();
+          var coldBtn = ctx.el('button', { type: 'button', class: 'btn', 'data-ra-cold-btn': '1', text: L.read_along_cold_btn || 'Start Cold Read (Read 1)' });
+          var warmBtn = ctx.el('button', { type: 'button', class: 'btn', 'data-ra-warm-btn': '1', text: L.read_along_warm_btn || 'Start Warm Read (Read 3)' });
+          coldBtn.addEventListener('click', function () {
+            if (!coldStart) {
+              coldStart = Date.now();
+              coldBtn.textContent = L.read_along_cold_stop || 'Finish Cold Read';
+              cwStatus.textContent = 'Cold Read running... press Finish Cold Read when done.';
+            } else {
+              cwState.coldSec = Math.max(1, Math.round((Date.now() - coldStart) / 1000));
+              coldStart = 0;
+              coldBtn.textContent = L.read_along_cold_btn || 'Start Cold Read (Read 1)';
+              if (flNote) ctx.checkNote('fluency_reads', Object.assign({}, cwState));
+              use('fluencyTracker');
+              renderCwStatus();
+            }
+          });
+          warmBtn.addEventListener('click', function () {
+            if (!warmStart) {
+              warmStart = Date.now();
+              warmBtn.textContent = L.read_along_warm_stop || 'Finish Warm Read';
+              cwStatus.textContent = 'Warm Read running... press Finish Warm Read when done.';
+            } else {
+              cwState.warmSec = Math.max(1, Math.round((Date.now() - warmStart) / 1000));
+              warmStart = 0;
+              warmBtn.textContent = L.read_along_warm_btn || 'Start Warm Read (Read 3)';
+              if (flNote) ctx.checkNote('fluency_reads', Object.assign({}, cwState));
+              use('fluencyTracker');
+              renderCwStatus();
+            }
+          });
+          var prosSaved = (flNote && ctx.checkNote('prosody_check')) || {};
+          var prosState = { expr: !!prosSaved.expr, phrase: !!prosSaved.phrase, smooth: !!prosSaved.smooth, pace: !!prosSaved.pace };
+          var prosItems = [
+            { k: 'expr', text: L.read_along_prosody_expr || 'Expression \u2014 my voice matched the feeling and punctuation.' },
+            { k: 'phrase', text: L.read_along_prosody_phrase || 'Phrasing \u2014 I grouped words smoothly into meaningful phrases.' },
+            { k: 'smooth', text: L.read_along_prosody_smooth || 'Smoothness \u2014 I kept reading steadily and fixed tricky words.' },
+            { k: 'pace', text: L.read_along_prosody_pace || 'Pace \u2014 I read at a comfortable, clear speed.' },
+          ].map(function (pr) {
+            var cb = ctx.el('input', { type: 'checkbox', 'data-prosody-check': pr.k });
+            cb.checked = prosState[pr.k];
+            cb.addEventListener('change', function () {
+              prosState[pr.k] = cb.checked;
+              if (flNote) ctx.checkNote('prosody_check', Object.assign({}, prosState));
+              use('prosodyCheck');
+            });
+            return ctx.el('label', { style: 'display:flex;gap:8px;align-items:flex-start;margin:4px 0;font-size:.9rem' }, [cb, ctx.el('span', { text: pr.text })]);
+          });
           ctx.root.appendChild(ctx.el('section', { class: 'ra-checks ra-fluency-path', 'aria-label': L.read_along_fluency_heading || '3-step fluency routine', 'data-read-along-fluency': '1', style: 'border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0' }, [
             ctx.el('h3', { style: 'margin:0 0 6px', text: L.read_along_fluency_heading || '3-step fluency routine' }),
           ].concat(flSteps).concat([
+            ctx.el('div', { style: 'margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)', 'data-ra-cold-warm': '1' }, [
+              ctx.el('p', { style: 'margin:0 0 6px;font-weight:700;font-size:.92rem', text: L.read_along_cold_warm_title || 'Cold to Warm Reading Tracker' }),
+              ctx.el('div', { class: 'row', style: 'display:flex;flex-wrap:wrap;gap:8px' }, [coldBtn, warmBtn]),
+              cwStatus,
+            ]),
+            ctx.el('div', { style: 'margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)', 'data-ra-prosody': '1' }, [
+              ctx.el('p', { style: 'margin:0 0 6px;font-weight:700;font-size:.92rem', text: L.read_along_prosody_title || '4-Point Prosody Self-Check' }),
+            ].concat(prosItems)),
+            (function () {
+              var savedTwRaw = flNote && ctx.checkNote('tricky_words');
+              var trickyList = typeof savedTwRaw === 'string'
+                ? savedTwRaw.split(/[,;\s]+/).map(function (w) { return w.replace(/[^A-Za-z'-]/g, '').toLowerCase(); }).filter(Boolean).slice(0, 8)
+                : [];
+              var chipsEl = ctx.el('div', { class: 'row', 'data-ra-tricky-list': '1', style: 'display:flex;flex-wrap:wrap;gap:6px;margin-top:6px' });
+              var twInput = ctx.el('input', {
+                type: 'text',
+                maxlength: '32',
+                autocomplete: 'off',
+                autocapitalize: 'none',
+                spellcheck: 'false',
+                'data-ra-tricky-input': '1',
+                'aria-label': 'Add a tricky word to practice',
+                placeholder: L.read_along_tricky_placeholder || 'Type a tricky word from this page...',
+                style: 'min-height:40px;padding:6px 10px;border:1.5px solid var(--line);border-radius:8px;font:inherit;font-size:.92rem;flex:1 1 170px',
+              });
+              var syncTricky = function () {
+                if (flNote) ctx.checkNote('tricky_words', trickyList.join(', '));
+                chipsEl.textContent = '';
+                trickyList.forEach(function (w, wi) {
+                  var chip = ctx.el('span', {
+                    'data-ra-tricky-chip': w,
+                    style: 'display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;border:1.5px solid var(--accent);background:var(--soft);font-size:.86rem;font-weight:700',
+                  }, [
+                    ctx.el('span', { text: w }),
+                    hasDevVoice ? B({
+                      'aria-label': 'Hear ' + w,
+                      style: 'min-height:28px;padding:2px 6px;font-size:.78rem',
+                      text: '\u25B6',
+                      on: { click: function () { if (devVoice && typeof devVoice.speak === 'function') devVoice.speak(w); } },
+                    }) : null,
+                    B({
+                      'aria-label': 'Remove ' + w,
+                      style: 'min-height:28px;padding:2px 6px;font-size:.78rem',
+                      text: '\u00d7',
+                      on: {
+                        click: function () {
+                          trickyList.splice(wi, 1);
+                          syncTricky();
+                        },
+                      },
+                    }),
+                  ]);
+                  chipsEl.appendChild(chip);
+                });
+              };
+              var addTricky = function () {
+                var clean = String(twInput.value || '').trim().replace(/[^A-Za-z'-]/g, '').toLowerCase().slice(0, 28);
+                if (!clean) return;
+                if (trickyList.indexOf(clean) < 0 && trickyList.length < 8) {
+                  trickyList.push(clean);
+                  use('trickyWords');
+                }
+                twInput.value = '';
+                syncTricky();
+                twInput.focus();
+              };
+              twInput.addEventListener('keydown', function (ev) {
+                if (ev.key === 'Enter') { ev.preventDefault(); addTricky(); }
+              });
+              var addBtn = B({ 'data-ra-tricky-add': '1', text: L.read_along_tricky_add || '+ Save word' });
+              addBtn.addEventListener('click', addTricky);
+              syncTricky();
+              return ctx.el('div', { style: 'margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)', 'data-ra-tricky-box': '1' }, [
+                ctx.el('p', { style: 'margin:0 0 6px;font-weight:700;font-size:.92rem', text: L.read_along_tricky_title || 'Words I Want to Practice (Optional)' }),
+                ctx.el('div', { class: 'row', style: 'display:flex;flex-wrap:wrap;gap:8px;align-items:center' }, [twInput, addBtn]),
+                chipsEl,
+              ]);
+            })(),
             ctx.el('p', { class: 'muted', style: 'margin:6px 0 0;font-size:.86rem', text: L.read_along_fluency_note || 'No microphone score. Ask a partner or teacher to listen to Step 3.' }),
           ])));
         }
@@ -11598,6 +12543,206 @@
     };
     return module.exports;
   })();
+  CHECK_ADAPTERS["sound_box_dictation"] = (function () {
+    var module = { exports: {} };
+    // Orthographic Sound-Box Dictation adapter (Elkonin box encoding, Wave 11).
+    // Students hear the word (plus an optional context sentence), tap sound boxes, and type the grapheme
+    // for each phoneme (e.g., [sh][i][p]). In Practice mode, box-by-box diagnostic cues show which exact
+    // sound box needs another look before revealing the mapped spelling. In Check mode, 1 try, sealed key.
+    module.exports = {
+      id: 'sound_box_dictation',
+      title: 'Sound-Box Dictation',
+      labels: {
+        sound_box_dictation_intro: 'Listen to the word and type the letters for each sound in its own box.',
+        sound_box_dictation_prompt: 'Type the letters for each sound box:',
+        sound_box_dictation_hear: 'Hear the word',
+        sound_box_dictation_hear_sentence: 'Hear in a sentence',
+        sound_box_dictation_check: 'Check my spelling',
+        sound_box_dictation_need_input: 'Type letters into each sound box first.',
+        sound_box_dictation_correct: 'Yes! Every sound box matches the word.',
+        sound_box_dictation_retry: 'Not quite. Check the marked sound box and listen once more.',
+        sound_box_dictation_missed: 'Here is how each sound maps to letters.',
+      },
+      prepare: function (p) {
+        p = p || {};
+        var clean = function (v, max) { return typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : ''; };
+        var word = clean(p.word, 40).toLowerCase();
+        var boxes = Array.isArray(p.boxes) ? p.boxes.map(function (b) { return clean(b, 8).toLowerCase(); }).filter(Boolean).slice(0, 10) : [];
+        if (!word || !boxes.length) return { missing: ['word and sound boxes'] };
+        var item = {
+          word: word,
+          boxes: boxes,
+          boxCount: boxes.length,
+          sentence: clean(p.sentence, 220),
+          rule: clean(p.rule, 220),
+          wordAudio: clean(p.wordAudio || p.audio, 80),
+          sentenceAudio: clean(p.sentenceAudio, 80),
+          answer: boxes.join('|'),
+          target: word,
+        };
+        if (p.check) {
+          delete item.rule;
+          delete item.boxes;
+        }
+        return { item: item };
+      },
+      render: function (item, ctx) {
+        var L = ctx.L || {};
+        var isCheck = !!ctx.check;
+        var count = Number(item.boxCount) || (Array.isArray(item.boxes) ? item.boxes.length : 0);
+        var expectedBoxes = Array.isArray(item.boxes) ? item.boxes : [];
+        var locked = false;
+        var inputs = [];
+        var badges = [];
+
+        ctx.root.appendChild(ctx.el('p', { class: 'muted', text: L.sound_box_dictation_prompt || 'Type the letters for each sound box:' }));
+
+        var audioBtns = [];
+        var canPlayWord = !!(item.wordAudio && typeof ctx.play === 'function');
+        var canPlaySent = !!(item.sentenceAudio && typeof ctx.play === 'function');
+        var canSpeak = typeof ctx.speakText === 'function';
+        if (canPlayWord || canSpeak) {
+          audioBtns.push(ctx.el('button', {
+            type: 'button',
+            'data-sbd-hear': '',
+            on: { click: function () { if (canPlayWord) ctx.play(item.wordAudio); else if (canSpeak) ctx.speakText(item.word); } },
+            text: L.sound_box_dictation_hear || 'Hear the word',
+          }));
+        }
+        if (item.sentence && (canPlaySent || canSpeak)) {
+          audioBtns.push(ctx.el('button', {
+            type: 'button',
+            'data-sbd-hear-sent': '',
+            on: { click: function () { if (canPlaySent) ctx.play(item.sentenceAudio); else if (canSpeak) ctx.speakText(item.sentence); } },
+            text: L.sound_box_dictation_hear_sentence || 'Hear in a sentence',
+          }));
+        }
+        if (audioBtns.length) ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'gap:8px;margin-bottom:10px' }, audioBtns));
+        if (item.sentence) {
+          var masked = item.sentence.replace(new RegExp('\\b' + item.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'gi'), '_____');
+          ctx.root.appendChild(ctx.el('p', { style: 'margin:0 0 10px;font-size:1.05rem', 'data-sbd-sentence': '', text: masked }));
+        }
+
+        var boxRow = ctx.el('div', { style: 'display:flex;flex-wrap:wrap;gap:10px;margin:12px 0', role: 'group', 'aria-label': 'Elkonin sound boxes' });
+        for (var i = 0; i < count; i++) {
+          (function (idx) {
+            var badge = ctx.el('span', {
+              'data-sbd-badge': String(idx),
+              style: 'display:block;font-size:.76rem;font-weight:700;min-height:1.1em;margin-bottom:4px;text-align:center',
+              text: 'Sound ' + (idx + 1),
+            });
+            var inp = ctx.el('input', {
+              type: 'text',
+              maxlength: '5',
+              autocomplete: 'off',
+              autocapitalize: 'none',
+              spellcheck: 'false',
+              'data-sbd-box': String(idx),
+              'aria-label': 'Letters for sound ' + (idx + 1) + ' of ' + count,
+              style: 'width:76px;height:64px;text-align:center;font-size:1.5rem;font-weight:800;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)',
+            });
+            inp.addEventListener('keydown', function (ev) {
+              if (ev.key === 'ArrowRight' && idx + 1 < count && inputs[idx + 1]) {
+                ev.preventDefault();
+                inputs[idx + 1].focus();
+              } else if (ev.key === 'ArrowLeft' && idx > 0 && inputs[idx - 1]) {
+                ev.preventDefault();
+                inputs[idx - 1].focus();
+              } else if (ev.key === 'Enter' && !locked) {
+                ev.preventDefault();
+                submitBtn.click();
+              }
+            });
+            badges.push(badge);
+            inputs.push(inp);
+            boxRow.appendChild(ctx.el('div', { style: 'display:flex;flex-direction:column;align-items:center' }, [badge, inp]));
+          })(i);
+        }
+        ctx.root.appendChild(boxRow);
+
+        var diagBox = !isCheck ? ctx.el('div', {
+          'data-sbd-diag': '',
+          role: 'status',
+          'aria-live': 'polite',
+          hidden: true,
+          style: 'margin:10px 0;padding:10px 14px;border-radius:12px;border:2px solid var(--accent);background:var(--soft)',
+        }) : null;
+        if (diagBox) ctx.root.appendChild(diagBox);
+
+        var statusEl = ctx.el('p', { class: 'muted', role: 'status', 'aria-live': 'polite' });
+        ctx.root.appendChild(statusEl);
+
+        var submitBtn = ctx.el('button', {
+          type: 'button',
+          class: 'primary',
+          'data-sbd-check': '',
+          text: L.sound_box_dictation_check || 'Check my spelling',
+          on: {
+            click: function () {
+              if (locked || ctx.isDone()) return;
+              var vals = inputs.map(function (el) { return String(el.value || '').trim().toLowerCase().replace(/[^a-z']/g, ''); });
+              if (vals.some(function (v) { return !v; })) {
+                statusEl.textContent = L.sound_box_dictation_need_input || 'Type letters into each sound box first.';
+                return;
+              }
+              var joined = vals.join('|');
+              var whole = vals.join('');
+              if (isCheck) {
+                var cRes = ctx.answer(joined);
+                if (cRes !== 'ignored' && cRes !== 'time_up') {
+                  locked = true;
+                  submitBtn.disabled = true;
+                  inputs.forEach(function (el) { el.disabled = true; });
+                }
+                return;
+              }
+              var ok = joined === String(item.answer || '') || whole === String(item.word || '');
+              var missedBoxes = [];
+              expectedBoxes.forEach(function (exp, bi) {
+                var rightBox = vals[bi] === exp;
+                if (badges[bi]) badges[bi].textContent = rightBox ? ('\u2713 Sound ' + (bi + 1)) : ('\u2717 Check ' + (bi + 1));
+                if (inputs[bi]) inputs[bi].style.borderColor = rightBox ? '#15803d' : '#be123c';
+                if (!rightBox) missedBoxes.push(bi + 1);
+              });
+              var out = ctx.answer(joined, ok, {
+                correctText: L.sound_box_dictation_correct || 'Yes! Every sound box matches the word.',
+                retryText: L.sound_box_dictation_retry || 'Not quite. Check the marked sound box and listen once more.',
+                missedText: L.sound_box_dictation_missed || 'Here is how each sound maps to letters.',
+              });
+              if (out === 'retry' && diagBox) {
+                diagBox.hidden = false;
+                diagBox.textContent = missedBoxes.length
+                  ? ('Listen again and check Sound Box ' + missedBoxes.join(', ') + '. Tap "Hear the word" if helpful.')
+                  : 'Listen carefully to each sound and try once more.';
+                if (typeof ctx.support === 'function') ctx.support('elkonin_boxes');
+              } else if (out === 'correct' || out === 'missed') {
+                locked = true;
+                submitBtn.disabled = true;
+                inputs.forEach(function (el, bi) {
+                  el.disabled = true;
+                  if (out === 'missed' && expectedBoxes[bi]) el.value = expectedBoxes[bi];
+                });
+                if (diagBox) {
+                  diagBox.hidden = false;
+                  diagBox.textContent = 'Mapped spelling: ' + expectedBoxes.map(function (b) { return '[' + b + ']'; }).join(' ') + ' = ' + item.word + (item.rule ? (' — ' + item.rule) : '');
+                }
+              }
+            },
+          },
+        });
+        ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'margin-top:8px' }, [submitBtn]));
+        if (inputs[0]) { try { inputs[0].focus(); } catch (_) {} }
+      },
+      score: function (item, answer, response) {
+        var want = String(answer == null ? '' : answer).trim().toLowerCase();
+        var got = String(response == null ? '' : response).trim().toLowerCase();
+        var wantWord = want.split('|').join('');
+        var gotWord = got.split('|').join('');
+        return { correct: !!want && (got === want || gotWord === wantWord), digitsCorrect: null, digitsPossible: null };
+      },
+    };
+    return module.exports;
+  })();
   CHECK_ADAPTERS["symbol_runner"] = (function () {
     var module = { exports: {} };
     // Practice and check adapter: Rapid symbol, letter, digit, and subitizing trainer (symbol_runner).
@@ -12456,6 +13601,406 @@
     };
     return module.exports;
   })();
+  CHECK_ADAPTERS["vocab_context_clue"] = (function () {
+    var module = { exports: {} };
+    // Practice and check adapter: Context-Clue Detective (vocab_context_clue).
+    // Step 1 (Practice): tap the clue phrase inside the context sentence.
+    // Step 2: choose the meaning supported by the context clue (with 2-choice step-down rescue on retry).
+    module.exports = {
+      id: 'vocab_context_clue',
+      title: 'Context-Clue Detective',
+      labels: {
+        vocab_context_clue_intro: 'Read the sentence closely, spot the context clue, and choose what the bold word means.',
+        vocab_context_clue_directions: 'Read the sentence and choose the meaning of the highlighted word.',
+        vocab_context_clue_question: 'Use the context clues in the sentence to choose what this word means.',
+        vocab_context_clue_step1: 'Step 1: Tap the context clue in the sentence below (optional helper).',
+        vocab_context_clue_clue_found: 'Clue spotted! Now choose the meaning that fits that clue.',
+        vocab_context_clue_clue_tip: 'Look closely at the words that explain or show what the bold word does.',
+        vocab_context_clue_show_clue: 'Spot the clue for me',
+        vocab_context_clue_correct: 'Yes! The context clue supports that meaning.',
+        vocab_context_clue_retry: 'Not quite. One wrong choice was removed—re-read the clue and try once more.',
+        vocab_context_clue_missed: 'Here is the meaning supported by the sentence.',
+        vocab_context_clue_hear: 'Hear sentence',
+        vocab_context_clue_hear_word: 'Hear the word',
+      },
+      prepare: function (p) {
+        p = p || {};
+        var line = function (v, max) { return typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : ''; };
+        var word = line(p.word, 80);
+        var sentence = line(p.sentence, 340);
+        if (!word || !sentence) return { missing: ['word', 'sentence'] };
+        if (!Array.isArray(p.choices) || p.choices.length < 2 || p.choices.length > 6) return { missing: ['choices'] };
+        var texts = p.choices.map(function (c) { return line(c, 260); });
+        var keys = texts.map(function (t) { return t.slice(0, 80); });
+        if (texts.some(function (t) { return !t; }) || keys.some(function (k, i) { return keys.indexOf(k) !== i; })) return { missing: ['different choices'] };
+        var answer = line(p.answer, 260).slice(0, 80);
+        if (!answer || keys.indexOf(answer) < 0) return { missing: ['answer'] };
+        var cluePhrase = line(p.cluePhrase, 140);
+        var lang = /^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})?$/.test(String(p.lang || '')) ? String(p.lang) : 'en';
+        return {
+          item: {
+            word: word,
+            sentence: sentence,
+            wordAudio: line(p.wordAudio || p.askAudio || p.audio, 80),
+            sentenceAudio: line(p.sentenceAudio, 80),
+            cluePhrase: p.check ? '' : cluePhrase,
+            choices: texts.map(function (t) { return { text: t }; }),
+            answer: answer,
+            lang: lang,
+          },
+        };
+      },
+      render: function (item, ctx) {
+        var L = ctx.L || {};
+        var isCheck = !!ctx.check;
+        var tried = [];
+        var btns = [];
+        var clueSpotted = false;
+
+        ctx.root.appendChild(ctx.el('p', { class: 'muted', style: 'margin:0', text: L.vocab_context_clue_question || 'Use the context clues in the sentence to choose what this word means.' }));
+
+        var clueStatus = !isCheck ? ctx.el('p', { class: 'muted', 'data-vcc-clue-status': '', role: 'status', 'aria-live': 'polite', style: 'margin:6px 0;font-weight:600', text: item.cluePhrase ? (L.vocab_context_clue_step1 || 'Step 1: Tap the context clue in the sentence below (optional helper).') : '' }) : null;
+
+        var sentBox = ctx.el('p', { lang: item.lang || 'en', 'data-read': '', style: 'font-size:1.25rem;line-height:1.65;margin:10px 0;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--soft)' });
+        var rawSent = String(item.sentence || '');
+        var lowSent = rawSent.toLowerCase();
+        var lowClue = !isCheck && item.cluePhrase ? String(item.cluePhrase).toLowerCase() : '';
+        var clueAt = lowClue ? lowSent.indexOf(lowClue) : -1;
+        var clueBtn = null;
+        if (clueAt >= 0) {
+          var before = rawSent.slice(0, clueAt);
+          var mid = rawSent.slice(clueAt, clueAt + item.cluePhrase.length);
+          var after = rawSent.slice(clueAt + item.cluePhrase.length);
+          if (before) sentBox.appendChild(ctx.el('span', { text: before }));
+          clueBtn = ctx.el('button', {
+            type: 'button',
+            'data-vcc-clue': '',
+            'aria-pressed': 'false',
+            style: 'display:inline;padding:2px 6px;border-radius:6px;border:1.5px dashed var(--accent);background:var(--card);color:var(--ink);font:inherit;cursor:pointer',
+            text: mid,
+            on: {
+              click: function () {
+                clueSpotted = true;
+                clueBtn.setAttribute('aria-pressed', 'true');
+                clueBtn.style.background = '#fef08a';
+                clueBtn.style.borderStyle = 'solid';
+                if (clueStatus) clueStatus.textContent = L.vocab_context_clue_clue_found || 'Clue spotted! Now choose the meaning that fits that clue.';
+                if (typeof ctx.support === 'function') ctx.support('contextClueSpotted');
+              },
+            },
+          });
+          sentBox.appendChild(clueBtn);
+          if (after) sentBox.appendChild(ctx.el('span', { text: after }));
+        } else {
+          sentBox.textContent = rawSent;
+        }
+        ctx.root.appendChild(sentBox);
+        var canPlaySent = !!(item.sentenceAudio && typeof ctx.play === 'function');
+        var canPlayWord = !!(item.wordAudio && typeof ctx.play === 'function');
+        var canSpeak = typeof ctx.speakText === 'function';
+        var vccAudioBtns = [];
+        if (canPlaySent || (!isCheck && canSpeak)) {
+          vccAudioBtns.push(ctx.el('button', {
+            type: 'button',
+            'data-vcc-hear': '',
+            text: L.vocab_context_clue_hear || 'Hear sentence',
+            on: { click: function () { if (canPlaySent) ctx.play(item.sentenceAudio); else if (canSpeak) ctx.speakText(rawSent); } },
+          }));
+        }
+        if (canPlayWord) {
+          vccAudioBtns.push(ctx.el('button', {
+            type: 'button',
+            'data-vcc-hear-word': '',
+            text: L.vocab_context_clue_hear_word || 'Hear the word',
+            on: { click: function () { ctx.play(item.wordAudio); } },
+          }));
+        }
+        if (vccAudioBtns.length) {
+          ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'margin-bottom:8px;gap:8px' }, vccAudioBtns));
+        }
+        ctx.root.appendChild(ctx.el('p', { style: 'margin:0 0 8px;font-weight:700', text: 'Target word: ' + item.word }));
+        if (clueStatus && item.cluePhrase) {
+          ctx.root.appendChild(clueStatus);
+          var revealBtn = ctx.el('button', {
+            type: 'button',
+            'data-vcc-reveal': '',
+            style: 'min-height:40px;margin-bottom:8px',
+            text: L.vocab_context_clue_show_clue || 'Spot the clue for me',
+            on: {
+              click: function () {
+                if (clueBtn) clueBtn.click();
+                revealBtn.disabled = true;
+              },
+            },
+          });
+          ctx.root.appendChild(revealBtn);
+        }
+
+        var list = ctx.el('ul', { class: 'choices', style: 'grid-template-columns:1fr' });
+        item.choices.forEach(function (c, i) {
+          var b = ctx.el('button', {
+            type: 'button',
+            'data-choice': String(i + 1),
+            style: 'width:100%;text-align:start;font-size:1.1rem;line-height:1.4;min-height:52px',
+            text: (i + 1) + '. ' + c.text,
+            on: {
+              click: function () {
+                if (ctx.isDone() || tried[i]) return;
+                var resp = c.text.slice(0, 80);
+                if (isCheck) {
+                  var res = ctx.answer(resp);
+                  if (res !== 'ignored' && res !== 'time_up') {
+                    b.classList.add('picked');
+                    btns.forEach(function (x) { x.setAttribute('aria-disabled', 'true'); });
+                  }
+                  return;
+                }
+                var ok = resp === String(item.answer || '');
+                var out = ctx.answer(resp, ok, {
+                  correctText: L.vocab_context_clue_correct || 'Yes! The context clue supports that meaning.',
+                  retryText: L.vocab_context_clue_retry || 'Not quite. One wrong choice was removed—re-read the clue and try once more.',
+                  missedText: L.vocab_context_clue_missed || 'Here is the meaning supported by the sentence.',
+                });
+                if (out === 'retry') {
+                  tried[i] = true;
+                  b.setAttribute('aria-disabled', 'true');
+                  b.style.opacity = '0.55';
+                  if (clueBtn && !clueSpotted) clueBtn.click();
+                  // Adaptive step-down: remove one additional wrong choice to narrow to 2 choices.
+                  for (var j = 0; j < item.choices.length; j++) {
+                    if (j !== i && !tried[j] && item.choices[j].text.slice(0, 80) !== String(item.answer || '')) {
+                      tried[j] = true;
+                      btns[j].setAttribute('aria-disabled', 'true');
+                      btns[j].style.opacity = '0.4';
+                      if (typeof ctx.support === 'function') ctx.support('stepDownRescue');
+                      break;
+                    }
+                  }
+                }
+              },
+            },
+          });
+          btns.push(b);
+          list.appendChild(ctx.el('li', {}, [b]));
+        });
+        ctx.root.appendChild(list);
+        return { focus: function () { if (btns[0]) btns[0].focus(); } };
+      },
+      score: function (item, answer, response) {
+        var got = String(response == null ? '' : response);
+        return { correct: got !== '' && got === String(answer || '').slice(0, 80), digitsCorrect: null, digitsPossible: null };
+      },
+    };
+    return module.exports;
+  })();
+  CHECK_ADAPTERS["vocab_example_sort"] = (function () {
+    var module = { exports: {} };
+    // Practice and check adapter: Example vs. Non-Example (vocab_example_sort).
+    // Deep academic vocabulary task: student classifies 2-4 concrete scenarios as
+    // showing the target word or not showing it. Pure DOM, zero outer closures, strict CSP.
+    module.exports = {
+      id: 'vocab_example_sort',
+      title: 'Example or Not?',
+      labels: {
+        vocab_example_sort_intro: 'Read each situation. Decide if it shows the word or not.',
+        vocab_example_sort_directions: 'Read each situation and choose Shows it or Does not show it.',
+        vocab_example_sort_question: 'Which situations show this word?',
+        vocab_example_sort_yes: 'Shows it',
+        vocab_example_sort_no: 'Does not show it',
+        vocab_example_sort_check: 'Check my answers',
+        vocab_example_sort_correct: 'Yes! You sorted every example accurately.',
+        vocab_example_sort_retry: 'Check the highlighted cards and adjust your choice, then try once more.',
+        vocab_example_sort_missed: 'Review which situations match the word meaning below.',
+        vocab_example_sort_need_all: 'Choose an answer for every card before checking.',
+        vocab_example_sort_hint: 'Meaning clue: {meaning}',
+        vocab_example_sort_hear: 'Hear the word',
+      },
+      prepare: function (p) {
+        p = p || {};
+        var line = function (v, max) { return typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : ''; };
+        var word = line(p.word, 80);
+        if (!word) return { missing: ['word'] };
+        var rawCards = Array.isArray(p.cards) ? p.cards : [];
+        var cards = [];
+        for (var i = 0; i < rawCards.length && cards.length < 4; i++) {
+          var c = rawCards[i] || {};
+          var txt = line(c.text, 220);
+          if (!txt) continue;
+          cards.push({
+            id: 'c' + (cards.length + 1),
+            text: txt,
+            fits: !!c.fits,
+            reason: line(c.reason, 180),
+          });
+        }
+        if (cards.length < 2) return { missing: ['cards'] };
+        var answer = cards.map(function (c) { return c.id + '=' + (c.fits ? 'yes' : 'no'); }).join(';');
+        var cleanCards = p.check ? cards.map(function (c) { return { id: c.id, text: c.text }; }) : cards;
+        return {
+          item: {
+            word: word,
+            meaning: line(p.meaning, 220),
+            wordAudio: line(p.wordAudio || p.askAudio || p.audio, 80),
+            cards: cleanCards,
+            answer: answer,
+            lang: /^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})?$/.test(String(p.lang || '')) ? String(p.lang) : 'en',
+          },
+        };
+      },
+      render: function (item, ctx) {
+        var L = ctx.L || {};
+        var isCheck = !!ctx.check;
+        var cards = Array.isArray(item.cards) ? item.cards : [];
+        var picks = Object.create(null);
+        var locked = false;
+        var rowEls = [];
+
+        ctx.root.appendChild(ctx.el('p', { class: 'muted', style: 'margin:0', text: L.vocab_example_sort_question || 'Which situations show this word?' }));
+        ctx.root.appendChild(ctx.el('p', { class: 'letters', lang: item.lang || 'en', 'data-read': '', style: 'font-size:1.85rem;margin:8px 0', text: item.word }));
+        var canPlayWord = !!(item.wordAudio && typeof ctx.play === 'function');
+        var canSpeak = typeof ctx.speakText === 'function';
+        if (canPlayWord || (!isCheck && canSpeak)) {
+          ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'margin-bottom:8px' }, [
+            ctx.el('button', {
+              type: 'button',
+              'data-ves-hear': '',
+              text: L.vocab_example_sort_hear || 'Hear the word',
+              on: { click: function () { if (canPlayWord) ctx.play(item.wordAudio); else if (canSpeak) ctx.speakText(item.word); } },
+            }),
+          ]));
+        }
+
+        var hintEl = !isCheck && item.meaning
+          ? ctx.el('p', {
+              class: 'muted',
+              'data-ves-hint': '',
+              hidden: true,
+              style: 'margin:6px 0;padding:8px 12px;border-radius:10px;border:1.5px solid var(--accent);background:var(--soft);font-weight:600',
+              text: (L.vocab_example_sort_hint || 'Meaning clue: {meaning}').replace('{meaning}', item.meaning),
+            })
+          : null;
+        if (hintEl) ctx.root.appendChild(hintEl);
+
+        var list = ctx.el('div', { style: 'display:grid;gap:10px;margin:10px 0' });
+        cards.forEach(function (card) {
+          var reasonEl = !isCheck ? ctx.el('p', { class: 'muted', 'data-ves-reason': card.id, hidden: true, style: 'margin:6px 0 0;font-size:.9rem' }) : null;
+          var yesBtn = ctx.el('button', {
+            type: 'button',
+            'data-ves-pick': card.id + ':yes',
+            'aria-pressed': 'false',
+            style: 'min-height:44px;padding:8px 14px;border-radius:10px;border:2px solid var(--line);background:var(--card);font:inherit;font-weight:700;cursor:pointer',
+            text: L.vocab_example_sort_yes || 'Shows it',
+          });
+          var noBtn = ctx.el('button', {
+            type: 'button',
+            'data-ves-pick': card.id + ':no',
+            'aria-pressed': 'false',
+            style: 'min-height:44px;padding:8px 14px;border-radius:10px;border:2px solid var(--line);background:var(--card);font:inherit;font-weight:700;cursor:pointer',
+            text: L.vocab_example_sort_no || 'Does not show it',
+          });
+          var choose = function (val) {
+            if (locked || ctx.isDone()) return;
+            picks[card.id] = val;
+            yesBtn.setAttribute('aria-pressed', val === 'yes' ? 'true' : 'false');
+            noBtn.setAttribute('aria-pressed', val === 'no' ? 'true' : 'false');
+            yesBtn.style.background = val === 'yes' ? 'var(--accent)' : 'var(--card)';
+            yesBtn.style.color = val === 'yes' ? 'var(--accent-ink)' : 'var(--ink)';
+            noBtn.style.background = val === 'no' ? 'var(--accent)' : 'var(--card)';
+            noBtn.style.color = val === 'no' ? 'var(--accent-ink)' : 'var(--ink)';
+          };
+          yesBtn.addEventListener('click', function () { choose('yes'); });
+          noBtn.addEventListener('click', function () { choose('no'); });
+          var box = ctx.el('div', {
+            'data-ves-card': card.id,
+            style: 'padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card)',
+          }, [
+            ctx.el('p', { lang: item.lang || 'en', style: 'margin:0 0 8px;font-size:1.05rem;line-height:1.45', text: card.text }),
+            ctx.el('div', { class: 'row', role: 'group', 'aria-label': 'Classify situation ' + card.id }, [yesBtn, noBtn]),
+            reasonEl,
+          ]);
+          rowEls.push({ card: card, box: box, yesBtn: yesBtn, noBtn: noBtn, reasonEl: reasonEl });
+          list.appendChild(box);
+        });
+        ctx.root.appendChild(list);
+
+        var noteEl = ctx.el('p', { class: 'muted', role: 'status', 'aria-live': 'polite', style: 'margin:6px 0' });
+        ctx.root.appendChild(noteEl);
+
+        var submitBtn = ctx.el('button', {
+          type: 'button',
+          class: 'primary',
+          'data-ves-check': '',
+          text: L.vocab_example_sort_check || 'Check my answers',
+          on: {
+            click: function () {
+              if (locked || ctx.isDone()) return;
+              var allPicked = cards.every(function (c) { return picks[c.id] === 'yes' || picks[c.id] === 'no'; });
+              if (!allPicked) {
+                noteEl.textContent = L.vocab_example_sort_need_all || 'Choose an answer for every card before checking.';
+                return;
+              }
+              var resp = cards.map(function (c) { return c.id + '=' + picks[c.id]; }).join(';');
+              if (isCheck) {
+                var res = ctx.answer(resp);
+                if (res !== 'ignored' && res !== 'time_up') {
+                  locked = true;
+                  submitBtn.disabled = true;
+                  rowEls.forEach(function (r) { r.yesBtn.disabled = true; r.noBtn.disabled = true; });
+                }
+                return;
+              }
+              var ok = resp === String(item.answer || '');
+              var out = ctx.answer(resp, ok, {
+                correctText: L.vocab_example_sort_correct || 'Yes! You sorted every example accurately.',
+                retryText: L.vocab_example_sort_retry || 'Check the highlighted cards and adjust your choice, then try once more.',
+                missedText: L.vocab_example_sort_missed || 'Review which situations match the word meaning below.',
+              });
+              if (out === 'retry') {
+                if (hintEl) hintEl.hidden = false;
+                if (typeof ctx.support === 'function') ctx.support('exampleSortHint');
+                rowEls.forEach(function (r) {
+                  var expected = r.card.fits ? 'yes' : 'no';
+                  var right = picks[r.card.id] === expected;
+                  r.box.style.borderColor = right ? '#065f46' : '#b45309';
+                  if (r.reasonEl) {
+                    if (right) {
+                      r.reasonEl.textContent = '\u2713 Looks good!';
+                      r.reasonEl.hidden = false;
+                    } else if (r.card.reason) {
+                      r.reasonEl.textContent = '\u2717 Re-check: ' + r.card.reason;
+                      r.reasonEl.hidden = false;
+                    } else {
+                      r.reasonEl.textContent = '\u2717 Re-check this situation against the word meaning.';
+                      r.reasonEl.hidden = false;
+                    }
+                  }
+                });
+              } else {
+                locked = true;
+                submitBtn.disabled = true;
+                rowEls.forEach(function (r) {
+                  r.yesBtn.disabled = true;
+                  r.noBtn.disabled = true;
+                  if (r.reasonEl) {
+                    var expLbl = r.card.fits ? (L.vocab_example_sort_yes || 'Shows it') : (L.vocab_example_sort_no || 'Does not show it');
+                    r.reasonEl.textContent = expLbl + (r.card.reason ? ' — ' + r.card.reason : '');
+                    r.reasonEl.hidden = false;
+                  }
+                });
+              }
+            },
+          },
+        });
+        ctx.root.appendChild(ctx.el('div', { class: 'row' }, [submitBtn]));
+        return { focus: function () { if (rowEls[0]) rowEls[0].yesBtn.focus(); } };
+      },
+      score: function (item, answer, response) {
+        var got = String(response == null ? '' : response).trim();
+        return { correct: got !== '' && got === String(answer || '').trim(), digitsCorrect: null, digitsPossible: null };
+      },
+    };
+    return module.exports;
+  })();
   CHECK_ADAPTERS["vocab_meaning"] = (function () {
     var module = { exports: {} };
     // Practice and check adapter: Word to meaning (vocab_meaning). Vocabulary multiple choice, made by
@@ -12516,6 +14061,164 @@
       score: function (item, answer, response) {
         var chosen = String(response == null ? '' : response);
         return { correct: chosen !== '' && chosen === String(answer).slice(0, 80), digitsCorrect: null, digitsPossible: null };
+      },
+    };
+    return module.exports;
+  })();
+  CHECK_ADAPTERS["vocab_own_it"] = (function () {
+    var module = { exports: {} };
+    // Practice adapter: Own It — Use in a Sentence (vocab_own_it).
+    // Productive vocabulary writing practice with 3 toggleable UDL starters, transparent
+    // local structural checklist (target word present + context clue length), and local Ear Test playback.
+    module.exports = {
+      id: 'vocab_own_it',
+      title: 'Own It: Use the Word',
+      labels: {
+        vocab_own_it_intro: 'Write your own sentence using each word with a clear context clue.',
+        vocab_own_it_directions: 'Write one clear sentence that uses the word accurately.',
+        vocab_own_it_question: 'Write a sentence of your own using this word so a reader can tell what it means.',
+        vocab_own_it_save: 'Save my sentence',
+        vocab_own_it_saved: 'Sentence saved for your teacher to review.',
+        vocab_own_it_need_text: 'Write a short sentence using the word before saving.',
+        vocab_own_it_ear: 'Hear my sentence',
+        vocab_own_it_hear: 'Hear the word',
+      },
+      prepare: function (p) {
+        p = p || {};
+        var line = function (v, max) { return typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : ''; };
+        var word = line(p.word, 80);
+        if (!word) return { missing: ['word'] };
+        var starters = Array.isArray(p.starters) && p.starters.length
+          ? p.starters.map(function (s) { return line(s, 140); }).filter(Boolean).slice(0, 3)
+          : ['In science or reading, ' + word + ' is important because ', 'You can spot ' + word + ' when ', 'A clear example of ' + word + ' is '];
+        return {
+          item: {
+            word: word,
+            meaning: line(p.meaning, 220),
+            example: line(p.example, 220),
+            wordAudio: line(p.wordAudio || p.askAudio || p.audio, 80),
+            starters: starters,
+            practice: true,
+            answer: word,
+            lang: /^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})?$/.test(String(p.lang || '')) ? String(p.lang) : 'en',
+          },
+        };
+      },
+      render: function (item, ctx) {
+        var L = ctx.L || {};
+        var locked = false;
+        ctx.root.appendChild(ctx.el('p', { class: 'muted', style: 'margin:0', text: L.vocab_own_it_question || 'Write a sentence of your own using this word so a reader can tell what it means.' }));
+        ctx.root.appendChild(ctx.el('p', { class: 'letters', lang: item.lang || 'en', 'data-read': '', style: 'font-size:1.85rem;margin:8px 0 4px', text: item.word }));
+        var canPlayWord = !!(item.wordAudio && typeof ctx.play === 'function');
+        var canSpeak = typeof ctx.speakText === 'function';
+        if (canPlayWord || canSpeak) {
+          ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'margin-bottom:8px' }, [
+            ctx.el('button', {
+              type: 'button',
+              'data-voi-hear': '',
+              text: L.vocab_own_it_hear || 'Hear the word',
+              on: { click: function () { if (canPlayWord) ctx.play(item.wordAudio); else if (canSpeak) ctx.speakText(item.word); } },
+            }),
+          ]));
+        }
+        if (item.meaning) {
+          ctx.root.appendChild(ctx.el('p', { class: 'muted', style: 'margin:0 0 8px', text: 'Meaning: ' + item.meaning }));
+        }
+
+        var ta = ctx.el('textarea', {
+          rows: '4',
+          maxlength: '400',
+          'data-voi-input': '',
+          'aria-label': 'Write a sentence using ' + item.word,
+          placeholder: 'Write your sentence using "' + item.word + '" and add a clue about its meaning...',
+          style: 'width:100%;font:inherit;font-size:1.08rem;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)',
+        });
+
+        var stemRow = ctx.el('div', { class: 'row', style: 'margin:8px 0', role: 'group', 'aria-label': 'Optional sentence starters' });
+        (Array.isArray(item.starters) ? item.starters : []).forEach(function (st, idx) {
+          stemRow.appendChild(ctx.el('button', {
+            type: 'button',
+            'data-voi-starter': String(idx + 1),
+            style: 'min-height:40px;font-size:.92rem',
+            text: '+ Starter ' + (idx + 1),
+            on: {
+              click: function () {
+                if (locked || ctx.isDone()) return;
+                var cur = String(ta.value || '').trim();
+                ta.value = (cur ? (cur + ' ') : '') + st;
+                refresh();
+                ta.focus();
+              },
+            },
+          }));
+        });
+        ctx.root.appendChild(stemRow);
+        ctx.root.appendChild(ta);
+
+        var pillWord = ctx.el('span', { 'data-voi-pill': 'word', style: 'display:inline-block;padding:4px 10px;border-radius:999px;border:1.5px solid var(--line);font-size:.86rem;font-weight:700', text: '\u25CB Used "' + item.word + '"' });
+        var pillClue = ctx.el('span', { 'data-voi-pill': 'clue', style: 'display:inline-block;padding:4px 10px;border-radius:999px;border:1.5px solid var(--line);font-size:.86rem;font-weight:700', text: '\u25CB Added context clue (8+ words)' });
+        var pillEnd = ctx.el('span', { 'data-voi-pill': 'end', style: 'display:inline-block;padding:4px 10px;border-radius:999px;border:1.5px solid var(--line);font-size:.86rem;font-weight:700', text: '\u25CB Complete sentence (. ! ?)' });
+        ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'margin:8px 0' }, [pillWord, pillClue, pillEnd]));
+
+        var statusEl = ctx.el('p', { class: 'muted', role: 'status', 'aria-live': 'polite', style: 'margin:4px 0' });
+        ctx.root.appendChild(statusEl);
+
+        var refresh = function () {
+          var val = String(ta.value || '').trim();
+          var wc = val ? val.split(/\s+/).filter(Boolean).length : 0;
+          var rootStem = String(item.word || '').toLowerCase().replace(/(?:e|y|s|ed|ing)$/, '');
+          var hasWord = val.toLowerCase().indexOf(String(item.word || '').toLowerCase()) >= 0 || (rootStem.length >= 4 && val.toLowerCase().indexOf(rootStem) >= 0);
+          var hasClue = wc >= 8;
+          var hasEnd = /[.!?]["']?$/.test(val) && /^[A-Z]/.test(val);
+          pillWord.textContent = (hasWord ? '\u2713 ' : '\u25CB ') + 'Used "' + item.word + '"';
+          pillClue.textContent = (hasClue ? '\u2713 ' : '\u25CB ') + 'Added context clue (8+ words)';
+          pillEnd.textContent = (hasEnd ? '\u2713 ' : '\u25CB ') + 'Complete sentence (. ! ?)';
+          pillWord.style.borderColor = hasWord ? '#065f46' : 'var(--line)';
+          pillClue.style.borderColor = hasClue ? '#065f46' : 'var(--line)';
+          pillEnd.style.borderColor = hasEnd ? '#065f46' : 'var(--line)';
+        };
+        ta.addEventListener('input', refresh);
+
+        var actions = ctx.el('div', { class: 'row', style: 'margin-top:8px' });
+        if (typeof ctx.speakText === 'function') {
+          actions.appendChild(ctx.el('button', {
+            type: 'button',
+            'data-voi-ear': '',
+            text: L.vocab_own_it_ear || 'Hear my sentence',
+            on: { click: function () { if (String(ta.value || '').trim()) ctx.speakText(String(ta.value || '').trim()); } },
+          }));
+        }
+        var saveBtn = ctx.el('button', {
+          type: 'button',
+          class: 'primary',
+          'data-voi-save': '',
+          text: L.vocab_own_it_save || 'Save my sentence',
+          on: {
+            click: function () {
+              if (locked || ctx.isDone()) return;
+              var val = String(ta.value || '').trim();
+              if (!val) {
+                statusEl.textContent = L.vocab_own_it_need_text || 'Write a short sentence using the word before saving.';
+                ta.focus();
+                return;
+              }
+              locked = true;
+              ta.disabled = true;
+              saveBtn.disabled = true;
+              if (typeof ctx.answer === 'function') {
+                ctx.answer(val.slice(0, 80), true, { correctText: L.vocab_own_it_saved || 'Sentence saved for your teacher to review.' });
+              } else if (typeof ctx.practice === 'function') {
+                ctx.practice(val.slice(0, 80), L.vocab_own_it_saved || 'Sentence saved for your teacher to review.', { advance: true });
+              }
+            },
+          },
+        });
+        actions.appendChild(saveBtn);
+        ctx.root.appendChild(actions);
+        return { focus: function () { ta.focus(); } };
+      },
+      score: function (item, answer, response) {
+        return { correct: String(response == null ? '' : response).trim().length > 0, digitsCorrect: null, digitsPossible: null };
       },
     };
     return module.exports;
@@ -12704,6 +14407,366 @@
       score: function (item, answer, response) {
         var chosen = String(response == null ? '' : response);
         return { correct: chosen !== '' && chosen === String(answer).slice(0, 80), digitsCorrect: null, digitsPossible: null };
+      },
+    };
+    return module.exports;
+  })();
+  CHECK_ADAPTERS["vocab_word_parts"] = (function () {
+    var module = { exports: {} };
+    // Practice and check adapter: Word Parts & Family (vocab_word_parts).
+    // Connects vocabulary meaning to prefixes, roots, suffixes, and optional L1 Cognate Bridges.
+    module.exports = {
+      id: 'vocab_word_parts',
+      title: 'Word Parts & Meaning',
+      labels: {
+        vocab_word_parts_intro: 'Break each word into meaningful parts and choose what the highlighted part means.',
+        vocab_word_parts_directions: 'Look at the word parts and choose the meaning of the highlighted part.',
+        vocab_word_parts_question: 'What does the highlighted word part mean?',
+        vocab_word_parts_cognate: 'Cognate bridge:',
+        vocab_word_parts_correct: 'Yes! Knowing word parts helps you unlock many new words.',
+        vocab_word_parts_retry: 'Not quite. Look at the word parts again and try once more.',
+        vocab_word_parts_missed: 'Review the word part meaning shown below.',
+        vocab_word_parts_hear: 'Hear the word',
+      },
+      prepare: function (p) {
+        p = p || {};
+        var line = function (v, max) { return typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : ''; };
+        var word = line(p.word, 80);
+        var focusPart = line(p.focusPart, 40);
+        var partsExpr = line(p.partsExpr, 120);
+        if (!word || !focusPart || !partsExpr) return { missing: ['word', 'focusPart', 'partsExpr'] };
+        if (!Array.isArray(p.choices) || p.choices.length < 2 || p.choices.length > 6) return { missing: ['choices'] };
+        var texts = p.choices.map(function (c) { return line(c, 220); });
+        var keys = texts.map(function (t) { return t.slice(0, 80); });
+        if (texts.some(function (t) { return !t; }) || keys.some(function (k, i) { return keys.indexOf(k) !== i; })) return { missing: ['different choices'] };
+        var answer = line(p.answer, 220).slice(0, 80);
+        if (!answer || keys.indexOf(answer) < 0) return { missing: ['answer'] };
+        var lang = /^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})?$/.test(String(p.lang || '')) ? String(p.lang) : 'en';
+        var out = {
+          word: word,
+          focusPart: focusPart,
+          focusRole: line(p.focusRole, 24) || 'part',
+          partsExpr: partsExpr,
+          wordAudio: line(p.wordAudio || p.askAudio || p.audio, 80),
+          choices: texts.map(function (t) { return { text: t }; }),
+          answer: answer,
+          lang: lang,
+        };
+        if (!p.check && line(p.cognate, 140)) out.cognate = line(p.cognate, 140);
+        if (!p.check && line(p.wordMeaning, 220)) out.wordMeaning = line(p.wordMeaning, 220);
+        return { item: out };
+      },
+      render: function (item, ctx) {
+        var L = ctx.L || {};
+        var isCheck = !!ctx.check;
+        var tried = [];
+        var btns = [];
+
+        ctx.root.appendChild(ctx.el('p', { class: 'muted', style: 'margin:0', text: L.vocab_word_parts_question || 'What does the highlighted word part mean?' }));
+        ctx.root.appendChild(ctx.el('p', { class: 'letters', lang: item.lang || 'en', 'data-read': '', style: 'font-size:1.9rem;margin:8px 0 4px', text: item.word }));
+        var canPlayWord = !!(item.wordAudio && typeof ctx.play === 'function');
+        var canSpeak = typeof ctx.speakText === 'function';
+        if (canPlayWord || (!isCheck && canSpeak)) {
+          ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'margin-bottom:8px' }, [
+            ctx.el('button', {
+              type: 'button',
+              'data-vwp-hear': '',
+              text: L.vocab_word_parts_hear || 'Hear the word',
+              on: { click: function () { if (canPlayWord) ctx.play(item.wordAudio); else if (canSpeak) ctx.speakText(item.word); } },
+            }),
+          ]));
+        }
+
+        var partsRow = ctx.el('div', { style: 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 12px', 'data-vwp-parts': '' });
+        String(item.partsExpr || '').split(/\s*\+\s*/).filter(Boolean).forEach(function (tok, idx, arr) {
+          var isFocus = tok.toLowerCase() === String(item.focusPart || '').toLowerCase();
+          partsRow.appendChild(ctx.el('span', {
+            style: isFocus
+              ? 'padding:6px 12px;border-radius:10px;border:2px solid var(--accent);background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:1.15rem'
+              : 'padding:6px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);font-weight:700;font-size:1.1rem',
+            text: isFocus ? ('[' + tok + ']') : tok,
+          }));
+          if (idx < arr.length - 1) partsRow.appendChild(ctx.el('span', { 'aria-hidden': 'true', style: 'font-weight:800', text: '+' }));
+        });
+        ctx.root.appendChild(partsRow);
+
+        var hintBox = !isCheck && (item.cognate || item.wordMeaning)
+          ? ctx.el('p', {
+              class: 'muted',
+              'data-vwp-hint': '',
+              hidden: true,
+              style: 'margin:6px 0 10px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--accent);background:var(--soft);font-size:.95rem',
+              text: (item.wordMeaning ? ('Whole word: ' + item.wordMeaning + (item.cognate ? ' · ' : '')) : '')
+                + (item.cognate ? ((L.vocab_word_parts_cognate || 'Cognate bridge:') + ' ' + item.cognate) : ''),
+            })
+          : null;
+        if (hintBox) ctx.root.appendChild(hintBox);
+
+        var list = ctx.el('ul', { class: 'choices', style: 'grid-template-columns:1fr' });
+        item.choices.forEach(function (c, i) {
+          var b = ctx.el('button', {
+            type: 'button',
+            'data-choice': String(i + 1),
+            style: 'width:100%;text-align:start;font-size:1.1rem;min-height:52px',
+            text: (i + 1) + '. ' + c.text,
+            on: {
+              click: function () {
+                if (ctx.isDone() || tried[i]) return;
+                var resp = c.text.slice(0, 80);
+                if (isCheck) {
+                  var res = ctx.answer(resp);
+                  if (res !== 'ignored' && res !== 'time_up') {
+                    b.classList.add('picked');
+                    btns.forEach(function (x) { x.setAttribute('aria-disabled', 'true'); });
+                  }
+                  return;
+                }
+                var ok = resp === String(item.answer || '');
+                var out = ctx.answer(resp, ok, {
+                  correctText: L.vocab_word_parts_correct || 'Yes! Knowing word parts helps you unlock many new words.',
+                  retryText: L.vocab_word_parts_retry || 'Not quite. Look at the word parts again and try once more.',
+                  missedText: L.vocab_word_parts_missed || 'Review the word part meaning shown below.',
+                });
+                if (out === 'retry') {
+                  tried[i] = true;
+                  b.setAttribute('aria-disabled', 'true');
+                  b.style.opacity = '0.55';
+                  if (hintBox) hintBox.hidden = false;
+                  if (typeof ctx.support === 'function') ctx.support('wordPartsHint');
+                }
+              },
+            },
+          });
+          btns.push(b);
+          list.appendChild(ctx.el('li', {}, [b]));
+        });
+        ctx.root.appendChild(list);
+        return { focus: function () { if (btns[0]) btns[0].focus(); } };
+      },
+      score: function (item, answer, response) {
+        var got = String(response == null ? '' : response);
+        return { correct: got !== '' && got === String(answer || '').slice(0, 80), digitsCorrect: null, digitsPossible: null };
+      },
+    };
+    return module.exports;
+  })();
+  CHECK_ADAPTERS["word_chain"] = (function () {
+    var module = { exports: {} };
+    // Practice and check adapter: Offline Word Chaining (word_chain).
+    // Student changes exactly ONE sound/grapheme slot to transform fromWord -> target word.
+    module.exports = {
+      id: 'word_chain',
+      title: 'Word Chaining',
+      labels: {
+        word_chain_intro: 'Change one sound spelling to turn each word into the next word in the chain.',
+        word_chain_directions: 'Tap the slot that changes, then choose the new spelling tile.',
+        word_chain_question: 'Change ONE sound to turn "{from}" into "{to}".',
+        word_chain_step1: 'Step 1: Tap the sound box that changes.',
+        word_chain_step2: 'Step 2: Choose the new spelling tile for that box.',
+        word_chain_check: 'Build new word',
+        word_chain_correct: 'Yes! You swapped one sound to make the new word.',
+        word_chain_retry: 'Listen to which sound changed (beginning, middle, or end) and try once more.',
+        word_chain_missed: 'See how one sound box changed to make the new word.',
+        word_chain_hear: 'Hear the words',
+      },
+      prepare: function (p) {
+        p = p || {};
+        var line = function (v, max) { return typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : ''; };
+        var fromWord = line(p.fromWord, 30), word = line(p.word, 30);
+        var fromG = Array.isArray(p.fromGraphemes) ? p.fromGraphemes.map(function (g) { return line(g, 8); }).filter(Boolean) : [];
+        var tiles = Array.isArray(p.tileChoices) ? p.tileChoices.map(function (g) { return line(g, 8); }).filter(Boolean) : [];
+        var idx = Math.floor(Number(p.changeIndex));
+        var correctTile = line(p.correctTile, 8);
+        if (!fromWord || !word || fromG.length < 2 || !(idx >= 0 && idx < fromG.length) || !correctTile || tiles.indexOf(correctTile) < 0) {
+          return { missing: ['fromWord', 'word', 'fromGraphemes', 'changeIndex', 'correctTile', 'tileChoices'] };
+        }
+        return {
+          item: {
+            word: word,
+            fromWord: fromWord,
+            fromGraphemes: fromG,
+            tileChoices: tiles,
+            changeIndex: p.check ? -1 : idx,
+            fromAudio: line(p.fromAudio, 80),
+            wordAudio: line(p.wordAudio || p.audio, 80),
+            answer: idx + ':' + correctTile,
+          },
+        };
+      },
+      render: function (item, ctx) {
+        var L = ctx.L || {};
+        var isCheck = !!ctx.check;
+        var selectedSlot = -1;
+        var selectedTile = '';
+        var locked = false;
+        var slotBtns = [], tileBtns = [];
+
+        var qText = (L.word_chain_question || 'Change ONE sound to turn "{from}" into "{to}".')
+          .replace('{from}', item.fromWord).replace('{to}', item.word);
+        ctx.root.appendChild(ctx.el('p', { class: 'letters', 'data-read': '', style: 'font-size:1.35rem;margin:0 0 10px', text: qText }));
+        var canPlayWord = !!((item.fromAudio || item.wordAudio) && typeof ctx.play === 'function');
+        var canSpeak = typeof ctx.speakText === 'function';
+        if (canPlayWord || (!isCheck && canSpeak)) {
+          ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'margin-bottom:10px' }, [
+            ctx.el('button', {
+              type: 'button',
+              'data-wc-hear': '',
+              text: L.word_chain_hear || 'Hear the words',
+              on: {
+                click: function () {
+                  if (item.fromAudio && item.wordAudio && typeof ctx.playAll === 'function') {
+                    ctx.playAll([item.fromAudio, item.wordAudio]);
+                  } else if (canPlayWord) {
+                    ctx.play(item.wordAudio || item.fromAudio);
+                  } else if (canSpeak) {
+                    ctx.speakText('Turn ' + item.fromWord + ' into ' + item.word);
+                  }
+                },
+              },
+            }),
+          ]));
+        }
+
+        var previewEl = ctx.el('p', {
+          class: 'muted',
+          'data-wc-preview': '',
+          role: 'status',
+          'aria-live': 'polite',
+          style: 'margin:0 0 10px;padding:8px 12px;border-radius:10px;border:1.5px dashed var(--line);background:var(--soft);font-weight:700',
+          text: 'Preview: ' + item.fromGraphemes.join(' \u00b7 ') + ' = ' + item.fromWord,
+        });
+        var updatePreview = function () {
+          if (selectedSlot < 0 && !selectedTile) {
+            previewEl.textContent = 'Preview: ' + item.fromGraphemes.join(' \u00b7 ') + ' = ' + item.fromWord;
+            return;
+          }
+          var nextG = item.fromGraphemes.slice();
+          if (selectedSlot >= 0 && selectedTile) {
+            var oldG = nextG[selectedSlot];
+            nextG[selectedSlot] = '[' + selectedTile + ']';
+            var blended = item.fromGraphemes.map(function (g, i) { return i === selectedSlot ? selectedTile : g; }).join('');
+            previewEl.textContent = 'Preview: ' + item.fromWord + ' \u2192 ' + nextG.join(' \u00b7 ') + ' = ' + blended + '  [CHANGED Box ' + (selectedSlot + 1) + ': ' + oldG + ' \u2192 ' + selectedTile + ']';
+          } else if (selectedSlot >= 0) {
+            previewEl.textContent = 'Preview: Selected Box ' + (selectedSlot + 1) + ' (' + item.fromGraphemes[selectedSlot] + '). Now choose a replacement tile below.';
+          } else {
+            previewEl.textContent = 'Preview: Pick which sound box to replace with "' + selectedTile + '".';
+          }
+        };
+
+        ctx.root.appendChild(ctx.el('p', { class: 'muted', style: 'margin:0 0 6px;font-weight:700', text: L.word_chain_step1 || 'Step 1: Tap the sound box that changes.' }));
+        var slotRow = ctx.el('div', { style: 'display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px', role: 'group', 'aria-label': 'Current word sound boxes' });
+        item.fromGraphemes.forEach(function (g, idx) {
+          var b = ctx.el('button', {
+            type: 'button',
+            'data-wc-slot': String(idx),
+            'aria-pressed': 'false',
+            style: 'min-width:68px;min-height:64px;font-size:1.6rem;font-weight:800;border:2px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer',
+            text: g,
+            on: {
+              click: function () {
+                if (locked || ctx.isDone()) return;
+                selectedSlot = idx;
+                slotBtns.forEach(function (sb, si) {
+                  sb.setAttribute('aria-pressed', si === idx ? 'true' : 'false');
+                  sb.style.borderColor = si === idx ? 'var(--accent)' : 'var(--line)';
+                  sb.style.background = si === idx ? 'var(--soft)' : 'var(--card)';
+                });
+                updatePreview();
+              },
+            },
+          });
+          slotBtns.push(b);
+          slotRow.appendChild(b);
+        });
+        ctx.root.appendChild(slotRow);
+
+        ctx.root.appendChild(ctx.el('p', { class: 'muted', style: 'margin:0 0 6px;font-weight:700', text: L.word_chain_step2 || 'Step 2: Choose the new spelling tile for that box.' }));
+        var tileRow = ctx.el('div', { style: 'display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px', role: 'group', 'aria-label': 'Replacement spelling tiles' });
+        item.tileChoices.forEach(function (t) {
+          var b = ctx.el('button', {
+            type: 'button',
+            'data-wc-tile': t,
+            'aria-pressed': 'false',
+            style: 'min-width:64px;min-height:52px;font-size:1.35rem;font-weight:800;border:2px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer',
+            text: t,
+            on: {
+              click: function () {
+                if (locked || ctx.isDone()) return;
+                selectedTile = t;
+                tileBtns.forEach(function (tb) {
+                  var on = tb.getAttribute('data-wc-tile') === t;
+                  tb.setAttribute('aria-pressed', on ? 'true' : 'false');
+                  tb.style.background = on ? 'var(--accent)' : 'var(--card)';
+                  tb.style.color = on ? 'var(--accent-ink)' : 'var(--ink)';
+                });
+                updatePreview();
+              },
+            },
+          });
+          tileBtns.push(b);
+          tileRow.appendChild(b);
+        });
+        ctx.root.appendChild(tileRow);
+        ctx.root.appendChild(previewEl);
+
+        var hintEl = !isCheck ? ctx.el('p', { class: 'muted', 'data-wc-hint': '', hidden: true, style: 'margin:6px 0;padding:8px 12px;border-radius:10px;border:1.5px solid var(--accent);background:var(--soft);font-weight:600' }) : null;
+        if (hintEl) ctx.root.appendChild(hintEl);
+        var statusEl = ctx.el('p', { class: 'muted', role: 'status', 'aria-live': 'polite' });
+        ctx.root.appendChild(statusEl);
+
+        var submitBtn = ctx.el('button', {
+          type: 'button',
+          class: 'primary',
+          'data-wc-submit': '',
+          text: L.word_chain_check || 'Build new word',
+          on: {
+            click: function () {
+              if (locked || ctx.isDone()) return;
+              if (selectedSlot < 0 || !selectedTile) {
+                statusEl.textContent = 'Pick both the sound box that changes and the new spelling tile.';
+                return;
+              }
+              var resp = selectedSlot + ':' + selectedTile;
+              if (isCheck) {
+                var res = ctx.answer(resp);
+                if (res !== 'ignored' && res !== 'time_up') {
+                  locked = true;
+                  submitBtn.disabled = true;
+                }
+                return;
+              }
+              var ok = resp === String(item.answer || '');
+              var out = ctx.answer(resp, ok, {
+                correctText: L.word_chain_correct || 'Yes! You swapped one sound to make the new word.',
+                retryText: L.word_chain_retry || 'Listen to which sound changed (beginning, middle, or end) and try once more.',
+                missedText: L.word_chain_missed || 'See how one sound box changed to make the new word.',
+              });
+              if (out === 'retry' && hintEl && item.changeIndex >= 0) {
+                var posName = item.changeIndex === 0 ? 'first' : (item.changeIndex === item.fromGraphemes.length - 1 ? 'last' : 'middle');
+                hintEl.textContent = 'Hint: Listen closely to the ' + posName + ' sound box (Box ' + (item.changeIndex + 1) + ').';
+                hintEl.hidden = false;
+                if (typeof ctx.support === 'function') ctx.support('wordChainCue');
+              } else if (out !== 'retry') {
+                locked = true;
+                submitBtn.disabled = true;
+                if (hintEl && item.changeIndex >= 0) {
+                  var expParts = String(item.answer || '').split(':');
+                  var expTile = expParts[1] || '';
+                  var swapPos = item.changeIndex === 0 ? 'first' : (item.changeIndex === item.fromGraphemes.length - 1 ? 'last' : 'middle');
+                  hintEl.textContent = 'Sound swap: ' + item.fromWord + ' \u2192 ' + item.word + ' (changed ' + swapPos + ' sound ' + item.fromGraphemes[item.changeIndex] + ' \u2192 ' + expTile + ').';
+                  hintEl.setAttribute('data-wc-summary', '1');
+                  hintEl.hidden = false;
+                }
+              }
+            },
+          },
+        });
+        ctx.root.appendChild(ctx.el('div', { class: 'row' }, [submitBtn]));
+        return { focus: function () { if (slotBtns[0]) slotBtns[0].focus(); } };
+      },
+      score: function (item, answer, response) {
+        var got = String(response == null ? '' : response).trim();
+        return { correct: got !== '' && got === String(answer || '').trim(), digitsCorrect: null, digitsPossible: null };
       },
     };
     return module.exports;
@@ -13388,6 +15451,7 @@
     '@media (min-width:960px){:root{--seg-sz:78px;--seg-box:94px;--map-sz:86px;--map-h:66px;--map-box:94px;--map-span:184px;--map-span-box:196px;--ws-tile:70px;--ws-box-w:76px;--ws-box-h:78px;--trace-sz:360px;--sr-lane:680px;--sr-keys:640px}main{max-width:min(1080px,90vw);padding:32px 28px 56px}.card{padding:clamp(24px,3vw,36px) clamp(24px,3.5vw,42px)}.choices{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}.slots{gap:16px}.row{gap:14px}.picture{max-width:220px;max-height:220px}[data-seg-tray]{gap:18px!important;margin:18px 0!important}}',
     '.help-ladder-bar{margin:0 0 12px;padding:10px 12px;border:2px solid var(--accent);border-radius:12px;background:var(--soft);color:var(--ink)}.help-ladder-head{justify-content:space-between;align-items:center;margin:0}.help-ladder-msg{margin:0;font-weight:700}.help-ladder-boxes{justify-content:center;margin:10px 0 0}.help-ladder-box{display:inline-flex;align-items:center;justify-content:center;min-width:48px;min-height:48px;font-weight:800;border-width:3px;border-radius:12px;background:var(--card);color:var(--ink);border-color:var(--line)}.help-ladder-box.is-lit{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.help-ladder-box.is-now{outline:3px solid var(--ink);outline-offset:2px}.help-dot{display:block;width:22px;height:22px;border-radius:50%;background:var(--accent-ink)}.help-ladder-count{margin:8px 0 0;text-align:center;font-weight:800}[data-help-dimmed="true"]{opacity:.42}[data-lt-colors="1"] .help-ladder-bar{border-width:3px}[data-lt-colors="1"] [data-help-dimmed="true"]{opacity:.6;text-decoration:line-through}@media (forced-colors:active){.help-ladder-bar{border-color:Highlight}.help-ladder-box.is-lit{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:Highlight}.help-ladder-box.is-now{outline:3px solid Highlight}}',
     '.decode-scaffold{margin:6px 0 12px;padding:10px 14px;border:2px solid var(--accent);border-radius:12px;background:var(--soft);text-align:center}.decode-chunks{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:2px 0 6px}.decode-chunk{display:inline-flex;flex-direction:column;align-items:center;min-width:44px;padding:4px 10px;border:2px solid var(--line);border-radius:10px;background:var(--card)}.decode-chunk-txt{font-size:1.45rem;font-weight:800;line-height:1.15;color:var(--ink)}.decode-chunk-dot{font-size:1.15rem;font-weight:800;line-height:1;color:var(--accent)}.decode-scaffold-cue{margin:4px 0 0;font-size:.98rem;font-weight:600;color:var(--ink)}.missing-letter-cue{margin:8px 0;padding:10px 14px;border:2px solid var(--accent);border-radius:12px;background:var(--soft);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}.missing-letter-cue-text{margin:0;font-weight:600;color:var(--ink)}[data-slot-status="ok"]::after,[data-slot-status="check"]::after{position:absolute;top:2px;inset-inline-end:6px;font-size:.85rem;font-weight:800;line-height:1;pointer-events:none}[data-slot-status="ok"]::after{content:"\\2713";color:var(--ok)}[data-slot-status="check"]::after{content:"?";color:var(--warn)}[data-slot-hint="1"]{outline:4px solid var(--accent);outline-offset:2px}[data-lt-colors="1"] .decode-scaffold,[data-lt-colors="1"] .missing-letter-cue{border-width:3px}@media (forced-colors:active){.decode-scaffold,.missing-letter-cue{border-color:Highlight}[data-slot-hint="1"]{outline:4px solid Highlight}}',
+    '.cr-strategy-box{margin:0 0 12px;padding:10px 14px;border:1.5px solid var(--accent);border-radius:12px;background:var(--soft);color:var(--ink)}.cr-strategy-box summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;padding:4px 0}.cr-strategy-title{margin:6px 0 4px;font-weight:700;font-size:.98rem}.cr-strategy-steps{margin:4px 0 0;padding-inline-start:20px;display:grid;gap:4px;font-size:.94rem;line-height:1.45}[data-lt-colors="1"] .cr-strategy-box{border-width:3px}@media (forced-colors:active){.cr-strategy-box{border-color:Highlight}}',
     // Reading tools (takeHomeTools): attributes on <html> set the size, the colors (the variables above) and the spacing.
     '[data-lt-size="1"]{font-size:125%}[data-lt-size="2"]{font-size:150%}[data-lt-size] body{font-size:1.125rem}[data-lt-size="3"]{font-size:175%}[data-lt-size] button,[data-lt-size] .letters{overflow-wrap:anywhere}',
     '[data-lt-colors="1"]{color-scheme:dark;--bg:#000;--card:#000;--ink:#fff;--muted:#fff;--accent:#ffeb3b;--accent-ink:#000;--ok:#7dff8f;--ok-bg:#000;--warn:#ffeb3b;--warn-bg:#000;--line:#fff;--focus:#00e5ff;--soft:#000;--hover:#ffffff28;--c0:#ffeb3b;--c1:#00e5ff;--c2:#7dff8f;--c3:#ff8ef0;--c4:#ffb74d;--c5:#9ec5ff;--c0b:#000;--c1b:#000;--c2b:#000;--c3b:#000;--c4b:#000;--c5b:#000}[data-lt-colors="1"] .card,[data-lt-colors="1"] .status,[data-lt-colors="1"] .halfway-banner{border:3px solid}[data-lt-colors="1"] .progress{background:var(--soft);border:1px solid var(--line)}',
@@ -15404,11 +17468,23 @@
       if (doc.querySelector('[data-teach-panel="1"]')) return;
       if (!keyItem || e.defaultPrevented || e.ctrlKey || e.metaKey || e.repeat || e.isComposing || e.keyCode === 229) return;
       var t = e.target, tag = t && t.tagName ? String(t.tagName).toUpperCase() : '', key = String(e.key || ''), code = String(e.code || '');
+      var pickVisible = function (rootNode, sel) {
+        var list = (rootNode || main).querySelectorAll(sel), vi, vn;
+        for (vi = 0; vi < list.length; vi++) {
+          vn = list[vi];
+          if (!vn.hidden && !vn.disabled && vn.getAttribute('aria-disabled') !== 'true' && !(vn.closest && vn.closest('[hidden]'))) return vn;
+        }
+        return null;
+      };
       var isR = key === 'r' || key === 'R' || (code === 'KeyR' && !/^[a-z]$/i.test(key));
       var replayNow = function () {
         var it = keyItem.item, own = keyItem.handle && typeof keyItem.handle.replay === 'function' ? keyItem.handle.replay : null;
         var ids = (it.introAudio && it.introAudio.length ? it.introAudio : [it.promptAudio || it.prompt]).filter(function (id) { return !!(id && lesson.audio && lesson.audio[id]); });
-        if (!own && !ids.length) return;
+        if (!own && !ids.length) {
+          var ra = pickVisible(keyItem.area || main, '[data-read-aloud-btn]');
+          if (ra) { e.preventDefault(); ra.click(); }
+          return;
+        }
         if (own) { if (own() === false) return; e.preventDefault(); keyItem.replay(); } else { e.preventDefault(); keyItem.replay(); playAll(ids); }
       };
       if (e.altKey) { if (isR && !(t && t.isContentEditable)) replayNow(); return; }
@@ -15416,8 +17492,8 @@
       if (isR) { if (keyItem.keys && keyItem.keys(key) === true) { e.preventDefault(); return; } replayNow(); return; }
       if (key === 'h' || key === 'H' || (code === 'KeyH' && !/^[a-z]$/i.test(key))) {
         if (keyItem.keys && keyItem.keys(key) === true) { e.preventDefault(); return; }
-        var hn = (keyItem.area || main).querySelectorAll('[data-vocab-hint],[data-ws-hint],.hint-btn,.worked-btn,details.hint>summary'), hi, hc;
-        for (hi = 0; hi < hn.length; hi++) { hc = hn[hi]; if (!hc.hidden && !hc.disabled && hc.getAttribute('aria-disabled') !== 'true' && !(hc.closest && hc.closest('[hidden]'))) { e.preventDefault(); hc.click(); return; } }
+        var hc = pickVisible(keyItem.area || main, '[data-vocab-hint],[data-ws-hint],[data-mn-hint-btn],.hint-btn,.worked-btn,details.hint>summary');
+        if (hc) { e.preventDefault(); hc.click(); }
         return;
       }
       if (e.isTrusted && keyItem.shownAt && Date.now() - keyItem.shownAt < (keyItem.activity === 'symbol_runner' ? 60 : 250)) return;
@@ -15427,6 +17503,18 @@
       }
       var digit = /^[1-9]$/.test(key) ? key : (!e.shiftKey && (/^(?:Digit|Numpad)([1-9])$/.exec(code) || [])[1]) || '';
       if (keyItem.keys && keyItem.keys(digit || key) === true) { e.preventDefault(); return; }
+      if (key === '<' || key === '=' || key === '>') {
+        var cmpBtn = pickVisible(keyItem.area || main, '[data-fb-cmp="' + key + '"]');
+        if (cmpBtn) { e.preventDefault(); cmpBtn.click(); return; }
+      }
+      if (key === 'Enter' && tag !== 'BUTTON' && tag !== 'A' && tag !== 'SUMMARY' && !(t && t.closest && t.closest('button,a,summary,[role="button"]'))) {
+        var mnSub = pickVisible(keyItem.area || main, '[data-mn-submit]');
+        if (mnSub) { e.preventDefault(); mnSub.click(); return; }
+      }
+      if (key === 'n' || key === 'N' || (code === 'KeyN' && !/^[a-z]$/i.test(key))) {
+        var nextBtn = pickVisible(main, '[data-next]');
+        if (nextBtn) { e.preventDefault(); nextBtn.click(); return; }
+      }
       if ((key === 'ArrowLeft' || key === 'ArrowRight') && keyItem.area) {
         var gs = '.choices,.counting-numbers,.pool,.boxes,.slots,[data-seg-tray],[data-map-tray],[data-ws-tray],[role="group"],ul.row';
         var grp = tag === 'BUTTON' && keyItem.area.contains(t) && t.closest ? t.closest(gs) : (tag !== 'BUTTON' ? keyItem.area.querySelector(gs) : null);
@@ -15996,6 +18084,7 @@
           el('div', { style: 'padding:14px 16px;border:2px solid var(--accent);border-radius:12px;background:var(--soft)' }, [
             picSrc ? el('div', { style: 'margin:0 0 8px' }, [el('img', { src: picSrc, alt: '', style: 'max-width:160px;max-height:140px;object-fit:contain;border-radius:10px;display:block' })]) : null,
             el('p', { class: 'letters', lang: lesson.language || 'en', 'data-vocab-preview-word': '1', style: 'font-size:1.85rem;margin:4px 0 8px', text: row.word }),
+            (row.syllables || row.partsExpr || row.cognate) ? el('p', { class: 'muted', 'data-vocab-preview-frayer': '1', style: 'margin:0 0 8px;font-size:.95rem;font-weight:600', text: [row.syllables ? ('Syllables: ' + row.syllables) : '', row.partsExpr ? ('Word parts: ' + row.partsExpr) : '', row.cognate ? ('Cognate bridge: ' + row.cognate) : ''].filter(Boolean).join(' \u00b7 ') }) : null,
             means ? el('p', { lang: lesson.language || 'en', 'data-vocab-preview-def': '1', style: 'margin:6px 0;font-size:1.15rem;line-height:1.5', text: means }) : null,
             example ? el('p', { lang: lesson.language || 'en', 'data-vocab-preview-example': '1', style: 'margin:6px 0;font-size:1.1rem;line-height:1.5', text: example }) : null,
             hearBtn ? el('div', { class: 'row', style: 'margin-top:10px' }, [hearBtn]) : null,
@@ -16683,7 +18772,28 @@
           ]);
         }
       }
-      var cardEl = el('div', { class: 'card', 'data-question-card': '1' }, [bi && bi.v('item', item, entry.activity), ad && ad.banner(entry), halfwayBanner, hlSlot, area, wsExWrap, feedback, nextButton]);
+      var strategyBox = null;
+      var stratTitle = typeof lesson.miniLessonTitle === 'string' ? lesson.miniLessonTitle.trim() : '';
+      var stratSteps = Array.isArray(lesson.miniLessonSteps)
+        ? lesson.miniLessonSteps.map(function (st) { return typeof st === 'string' ? st.trim() : ''; }).filter(Boolean)
+        : [];
+      if (!check && !(hl && hl.plan && hl.plan.mode === 'check') && /^manip_/.test(String(entry.activity || '')) && stratTitle && stratSteps.length) {
+        var stratLogged = false;
+        strategyBox = el('details', { class: 'cr-strategy-box', 'data-cr-strategy-box': '1' }, [
+          el('summary', { text: 'Strategy & Worked Steps' }),
+          el('p', { class: 'cr-strategy-title', text: stratTitle }),
+          el('ol', { class: 'cr-strategy-steps' }, stratSteps.map(function (st) {
+            return el('li', { text: st });
+          })),
+        ]);
+        strategyBox.addEventListener('toggle', function () {
+          if (strategyBox.open && !stratLogged) {
+            stratLogged = true;
+            ctx.support('strategyGuide');
+          }
+        });
+      }
+      var cardEl = el('div', { class: 'card', 'data-question-card': '1' }, [bi && bi.v('item', item, entry.activity), ad && ad.banner(entry), halfwayBanner, hlSlot, strategyBox, area, wsExWrap, feedback, nextButton]);
       // Where the student is in the whole file, when it has more than one activity.
       screen(entry.again ? fmt(L.again_of, { n: entry.n, total: entry.total })
         : isFollowUp(entry) ? fmt(L.quick_check_of || 'Quick check: {n} of {total}', { n: entry.n, total: entry.total })
@@ -16791,9 +18901,14 @@
       return out;
     };
     var resultFile = function () {
+      var pStep = Number(lesson.pathwayStep);
+      var hasPathwayStep = Number.isInteger(pStep) && pStep >= 1 && pStep <= 17;
+      var isMathPathway = lesson.pathwayDomain === 'math' || hasPathwayStep;
       var out = {
         kind: 'alloflow-take-home-result', schemaVersion: 3, player: lesson.player, sessionId: state.sessionId || '',
         packet: Object.assign({ id: lesson.lessonId, version: lesson.revision, engine: 'alloflow-packet/1', form: '', mode: 'practice' },
+          hasPathwayStep ? { pathwayStep: pStep } : {},
+          isMathPathway ? { domain: 'math' } : {},
           lesson.helpPlan ? { helpMode: lesson.helpPlan.mode } : {},
           lesson.phase ? { phase: lesson.phase } : {},
           // 2026-12-08 (round 6): the language of the home-language sound bridge the teacher turned on for this
@@ -18054,7 +20169,11 @@
     '.ad-card{margin:14px 0 6px;padding:14px 16px;border-radius:14px;border:2px solid var(--accent);background:var(--soft)}',
     '.ad-card h3{margin:0 0 6px;font-size:1.05rem}.ad-card p{margin:6px 0}',
     '.ad-example{padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-weight:600}',
-    '@media (forced-colors:active){.ad-banner,.ad-card,.ad-example{border:2px solid CanvasText}}',
+    '.ad-lesson{margin:10px 0 4px;padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line)}',
+    '.ad-lesson-title{margin:0 0 6px;font-size:.98rem;font-weight:700}',
+    '.ad-steps{margin:0;padding-inline-start:20px;display:grid;gap:4px}',
+    '.ad-steps li{line-height:1.4}',
+    '@media (forced-colors:active){.ad-banner,.ad-card,.ad-example,.ad-lesson{border:2px solid CanvasText}}',
   ].join('\n');
 
   function takeHomeAdaptive(opts) {
@@ -18152,9 +20271,24 @@
             queued = true;
             if (nextButton) nextButton.textContent = idx === items.length - 1 ? L.finish : L.next;
           }
+          var lessonTitle = typeof cfg.miniLessonTitle === 'string' ? cfg.miniLessonTitle.trim() : '';
+          var lessonSteps = Array.isArray(cfg.miniLessonSteps)
+            ? cfg.miniLessonSteps.map(function (s) { return typeof s === 'string' ? s.trim() : ''; }).filter(Boolean)
+            : [];
+          var cvaLabels = ['Concrete', 'Visual', 'Abstract'];
+          var lessonBox = (lessonTitle && lessonSteps.length) ? el('div', { class: 'ad-lesson', 'data-adaptive-lesson': '' }, [
+            el('h4', { class: 'ad-lesson-title', 'data-adaptive-lesson-title': '', text: lessonTitle }),
+            el('ol', { class: 'ad-steps', 'data-adaptive-lesson-steps': '' }, lessonSteps.map(function (stText, si) {
+              var label = cvaLabels[si] || '';
+              var hasPrefix = label && new RegExp('^' + label + '\\s*:', 'i').test(stText);
+              var display = (!hasPrefix && label) ? (label + ': ' + stText) : stText;
+              return el('li', { text: display });
+            })),
+          ]) : null;
           var card = el('section', { class: 'ad-card', 'data-adaptive-card': 'scaffold', 'aria-label': L.adaptive_hint_title }, [
             el('h3', { text: L.adaptive_hint_title }),
             info.hint ? el('p', { 'data-adaptive-hint': '', text: info.hint }) : null,
+            lessonBox,
             info.example ? el('p', { class: 'ad-example', 'data-adaptive-example': '', text: info.example }) : null,
             queued ? el('p', { class: 'muted', 'data-adaptive-queued': '', text: L.adaptive_reinforce_queued }) : null,
           ]);
@@ -19353,7 +21487,22 @@
         return;
       }
       var out = ctx.answer(response, response === item.answer, { correctText: L[P + 'correct'], retryText: L[P + 'retry'], missedText: L[P + 'missed'] });
-      if (out === 'retry') { tried[i] = true; boxes[i].classList.add('tried'); picks[i].setAttribute('aria-disabled', 'true'); }
+      if (ctx.sessionCache) {
+        if (out === 'correct') ctx.sessionCache.vocabMissStreak = 0;
+        else if (out === 'retry' || out === 'missed') ctx.sessionCache.vocabMissStreak = (ctx.sessionCache.vocabMissStreak || 0) + 1;
+      }
+      if (out === 'retry') {
+        tried[i] = true; boxes[i].classList.add('tried'); picks[i].setAttribute('aria-disabled', 'true');
+        if (ctx.sessionCache && ctx.sessionCache.vocabMissStreak >= 2 && item.choices.length >= 4) {
+          for (var j = 0; j < item.choices.length; j++) {
+            if (j !== i && !tried[j] && item.choices[j].text.slice(0, 80) !== item.answer) {
+              tried[j] = true; boxes[j].classList.add('tried'); picks[j].setAttribute('aria-disabled', 'true');
+              if (typeof ctx.support === 'function') ctx.support('vocabStepDown');
+              break;
+            }
+          }
+        }
+      }
       else if (out === 'missed') teachCard();
     };
     // 2026-12-07: after a miss (both tries used, the answer shown), teach the word with the teacher's own content:
@@ -19383,6 +21532,7 @@
         ctx.el('p', { style: 'margin:0 0 6px;font-weight:700', text: title }),
         src ? ctx.el('div', { style: 'margin:6px 0' }, [picture(src, 140)]) : null,
         ctx.el('p', { class: 'letters', lang: item.lang || 'en', 'data-vocab-teach-word': '', style: 'font-size:1.6rem;margin:6px 0', text: t.word }),
+        (t.syllables || t.partsExpr || t.cognate) ? ctx.el('p', { class: 'muted', 'data-vocab-teach-frayer': '', style: 'margin:0 0 6px;font-size:.95rem;font-weight:600', text: [t.syllables ? ('Syllables: ' + t.syllables) : '', t.partsExpr ? ('Word parts: ' + t.partsExpr) : '', t.cognate ? ('Cognate bridge: ' + t.cognate) : ''].filter(Boolean).join(' \u00b7 ') }) : null,
         means ? ctx.el('p', { lang: item.lang || 'en', 'data-vocab-teach-def': '', style: 'margin:4px 0;font-size:1.1rem;line-height:1.5', text: means }) : null,
         example ? ctx.el('p', { lang: item.lang || 'en', 'data-vocab-teach-example': '', style: 'margin:4px 0;font-size:1.1rem;line-height:1.5', text: example }) : null,
         hearIt,

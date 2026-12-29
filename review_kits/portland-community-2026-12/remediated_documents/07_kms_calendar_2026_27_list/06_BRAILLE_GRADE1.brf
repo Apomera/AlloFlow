@@ -39,32 +39,27 @@ early release ,wednesday times
 
 
 
-,hours
-
-,schools
+,hours _\ ,schools
 
 
 
 
 
-#g3#dj a4m4-#b3#aj p4m4
-
-,east ,end1 ,longfellow1 ,ocean ,avenue
-,talbot early release ,wednesdays is
-#a3#aj p4m4
-
-
-
-#i3#jj a4m4-#c3#cj p4m4
-
-,lyseth1 ,presumpscot1 ,reiche ,rowe
-early release ,wednesdays is #b3#cj p4m4
+#g3#dj a4m4-#b3#aj p4m4 _\ ,east ,end1
+,longfellow1 ,ocean ,avenue @& ,talbot
+"9early release ,wednesdays is #a3#aj
+p4m4
 
 
 
-#h3#bj a4m4-#c3#je p4m4
+#i3#jj a4m4-#c3#cj p4m4 _\ ,lyseth1
+,presumpscot1 ,reiche @& ,rowe "9early
+release ,wednesdays is #b3#cj p4m4
 
-,cliff ,island ,peaks ,island early
+
+
+#h3#bj a4m4-#c3#je p4m4 _\ ,cliff
+,island @& ,peaks ,island "9early
 release ,wednesdays is #ab3#bj p4m4
 
 
@@ -82,26 +77,21 @@ hours and early release ,wednesday times
 
 
 
-,hours
-
-,schools
+,hours _\ ,schools
 
 
 
 
 
-#h3#bj a4m4-#b3#ej p4m4
-
-,all middle and high schools except
-,p,a,t,h,s early release ,wednesdays is
-#a3#ej p4m4
+#h3#bj a4m4-#b3#ej p4m4 _\ ,all middle
+and high schools except ,p,a,t,h,s
+"9early release ,wednesdays is #a3#ej
+p4m4
 
 
 
 #h3#jj a4m4-#aj3#cj a4m4 and #aa3#jj
-a4m4-#a3#cj p4m4
-
-,p,a,t,h,s
+a4m4-#a3#cj p4m4 _\ ,p,a,t,h,s
 
 
 
@@ -123,20 +113,17 @@ release ,wednesday times
 
 
 
-,hours
-
-,programs
+,hours _\ ,programs
 
 
 
 
 
-#i3#jj a4m4-#c3#cj p4m4
-
-,p,a,t,h,s ,pre-,k program1 ,youth
-,family ,outreach ,catherine ,morrill
-,day ,nursery early release ,wednesdays
-is #b3#cj p4m4
+#i3#jj a4m4-#c3#cj p4m4 _\ ,p,a,t,h,s
+,pre-,k program1 ,youth @& ,family
+,outreach @& ,catherine ,morrill ,day
+,nursery "9early release ,wednesdays is
+#b3#cj p4m4
 
 
 
@@ -148,10 +135,10 @@ is #b3#cj p4m4
 ,holidays and ,notable ,dates
 
 
-,religious ,observance3 ,school remains
-in session unless otherwise noted4
-,students observing these dates may have
-excused absences4
+"9,religious ,observance3 ,school
+remains in session unless otherwise
+noted4 ,students observing these dates
+may have excused absences4
 
 
 ,august
@@ -162,22 +149,23 @@ excused absences4
 ,august #bjbf notable dates
 
 
-,date ,event
+,date _\ ,event
 
 
 
 
-#bd-#bg ,teacher_/,ed ,tech ,days
+#bd-#bg _\ ,teacher_/,ed ,tech ,days
 
 
-#bh ,no ,school ,no ,teacher_/,ed ,tech
+#bh _\ ,no ,school @& ,no ,teacher_/,ed
+,tech
 
 
-#ca ,first ,day of ,school for ,grades
-#a-#ab
+#ca _\ ,first ,day of ,school for
+,grades #a-#ab
 
 
-#ca ,quarter #a ,begins1 ,semester #a
+#ca _\ ,quarter #a ,begins1 ,semester #a
 ,begins1 ,trimester #a ,begins
 
 
@@ -192,44 +180,46 @@ excused absences4
 ,september #bjbf notable dates
 
 
-,date ,event
+,date _\ ,event
 
 
 
 
-#a ,first ,day for ,pre-,k ,k
+#a _\ ,first ,day for ,pre-,k @& ,k
 
 
-#b ,early ,release ,day
+#b _\ ,early ,release ,day
 
 
-#d ,no ,school ,no ,teacher_/,ed ,tech
+#d _\ ,no ,school @& ,no ,teacher_/,ed
+,tech
 
 
-#g ,labor ,day "<,district ,closed">
+#g _\ ,labor ,day "<,district ,closed">
 
 
-#i ,early ,release ,day
+#i _\ ,early ,release ,day
 
 
-#aa-#ac ,rosh ,hashanah "<,religious
-,observance">
+#aa-#ac _\ ,rosh ,hashanah "<,religious
+,observance">"9
 
 
-#af ,early ,release ,day
+#af _\ ,early ,release ,day
 
 
-#ba ,yom ,kippur "<,district ,closed">
+#ba _\ ,yom ,kippur "<,district
+,closed">
 
 
-#bc ,early ,release ,day
+#bc _\ ,early ,release ,day
 
 
-#bf-#cj ,sukkot "<,religious
-,observance">
+#bf-#cj _\ ,sukkot "<,religious
+,observance">"9
 
 
-#cj ,early ,release ,day
+#cj _\ ,early ,release ,day
 
 
 
@@ -243,32 +233,33 @@ excused absences4
 ,october #bjbf notable dates
 
 
-,date ,event
+,date _\ ,event
 
 
 
 
-#a-#b ,sukkot "<,religious ,observance">
+#a-#b _\ ,sukkot "<,religious
+,observance">"9
 
 
-#b-#d ,simchat ,torah "<,religious
-,observance">
+#b-#d _\ ,simchat ,torah "<,religious
+,observance">"9
 
 
-#g ,early ,release ,day
+#g _\ ,early ,release ,day
 
 
-#ab ,indigenous ,peoples' ,day
+#ab _\ ,indigenous ,peoples' ,day
 "<,district ,closed">
 
 
-#ad ,early ,release ,day
+#ad _\ ,early ,release ,day
 
 
-#ba ,early ,release ,day
+#ba _\ ,early ,release ,day
 
 
-#bh ,early ,release ,day
+#bh _\ ,early ,release ,day
 
 
 
@@ -282,41 +273,41 @@ excused absences4
 ,november #bjbf notable dates
 
 
-,date ,event
+,date _\ ,event
 
 
 
 
-#d ,early ,release ,day
+#d _\ ,early ,release ,day
 
 
-#f ,quarter #a ,ends
+#f _\ ,quarter #a ,ends
 
 
-#i ,quarter #b ,begins1 ,trimester #a
+#i _\ ,quarter #b ,begins1 ,trimester #a
 ,report ,cards ,available "<,nov4
 #i-#bj">
 
 
-#aa ,veterans' ,day "<,district
+#aa _\ ,veterans' ,day "<,district
 ,closed">
 
 
-#ah ,early ,release ,day
+#ah _\ ,early ,release ,day
 
 
-#bd ,trimester #a ,ends
+#bd _\ ,trimester #a ,ends
 
 
-#be ,thanksgiving ,break "<,no ,school
-,no ,teacher_/,ed ,tech">
+#be _\ ,thanksgiving ,break "<,no
+,school @& ,no ,teacher_/,ed ,tech">
 
 
-#bf-#bg ,thanksgiving ,holidays
+#bf-#bg _\ ,thanksgiving ,holidays
 "<,district ,closed">
 
 
-#cj ,trimester #b ,begins
+#cj _\ ,trimester #b ,begins
 
 
 
@@ -330,29 +321,29 @@ excused absences4
 ,december #bjbf notable dates
 
 
-,date ,event
+,date _\ ,event
 
 
 
 
-#b ,early ,release ,day
+#b _\ ,early ,release ,day
 
 
-#d-#ab ,hanukkah "<,religious
-,observance">
+#d-#ab _\ ,hanukkah "<,religious
+,observance">"9
 
 
-#i ,early ,release ,day
+#i _\ ,early ,release ,day
 
 
-#af ,early ,release ,day
+#af _\ ,early ,release ,day
 
 
-#bc-#ca ,winter ,break "<,no ,school ,no
-,teacher_/,ed ,tech">
+#bc-#ca _\ ,winter ,break "<,no ,school
+@& ,no ,teacher_/,ed ,tech">
 
 
-#be ,christmas ,day "<,district
+#be _\ ,christmas ,day "<,district
 ,closed">
 
 
@@ -367,37 +358,37 @@ excused absences4
 ,january #bjbg notable dates
 
 
-,date ,event
+,date _\ ,event
 
 
 
 
-#a ,new ,year's ,day "<,district
+#a _\ ,new ,year's ,day "<,district
 ,closed">
 
 
-#f ,early ,release ,day
+#f _\ ,early ,release ,day
 
 
-#ac ,early ,release ,day
+#ac _\ ,early ,release ,day
 
 
-#ah ,martin ,luther ,king ,jr4 ,day
+#ah _\ ,martin ,luther ,king ,jr4 ,day
 "<,district ,closed">
 
 
-#bj ,early ,release ,day
+#bj _\ ,early ,release ,day
 
 
-#bb ,quarter #b ,ends1 ,semester #a
+#bb _\ ,quarter #b ,ends1 ,semester #a
 ,ends
 
 
-#be ,quarter #c ,begins1 ,semester #b
+#be _\ ,quarter #c ,begins1 ,semester #b
 ,begins
 
 
-#bg ,early ,release ,day
+#bg _\ ,early ,release ,day
 
 
 
@@ -411,30 +402,30 @@ excused absences4
 ,february #bjbg notable dates
 
 
-,date ,event
+,date _\ ,event
 
 
 
 
-#c ,early ,release ,day
+#c _\ ,early ,release ,day
 
 
-#g ,beginning of ,ramadan "<,religious
-,observance">
+#g _\ ,beginning of ,ramadan
+"<,religious ,observance">"9
 
 
-#aj ,early ,release ,day
+#aj _\ ,early ,release ,day
 
 
-#ae ,presidents' ,day "<,district
+#ae _\ ,presidents' ,day "<,district
 ,closed">
 
 
-#af-#ai ,february ,break "<,no ,school
-,no ,teacher_/,ed ,tech">
+#af-#ai _\ ,february ,break "<,no
+,school @& ,no ,teacher_/,ed ,tech">
 
 
-#bd ,early ,release ,day
+#bd _\ ,early ,release ,day
 
 
 
@@ -448,52 +439,52 @@ excused absences4
 ,march #bjbg notable dates
 
 
-,date ,event
+,date _\ ,event
 
 
 
 
-#c ,early ,release ,day
+#c _\ ,early ,release ,day
 
 
-#e ,trimester #b ,ends
+#e _\ ,trimester #b ,ends
 
 
-#f ,lailat al-,qadr "<,religious
-,observance">
+#f _\ ,lailat al-,qadr "<,religious
+,observance">"9
 
 
-#h ,trimester #c ,begins
+#h _\ ,trimester #c ,begins
 
 
-#aj ,eid al-,fitr "<,estimated">
+#aj _\ ,eid al-,fitr "<,estimated">
 "<,district ,closed">
 
 
-#ae-#bf ,trimester #b ,report ,cards
+#ae-#bf _\ ,trimester #b ,report ,cards
 ,available
 
 
-#ag ,early ,release ,day
+#ag _\ ,early ,release ,day
 
 
-#ai ,district-,wide ,professional
+#ai _\ ,district-,wide ,professional
 ,development ,day "<,all ,staff2 ,no
 ,school for ,students">
 
 
-#bb-#bc ,purim "<,religious
-,observance">
+#bb-#bc _\ ,purim "<,religious
+,observance">"9
 
 
-#bd ,early ,release ,day
+#bd _\ ,early ,release ,day
 
 
-#bf ,good ,friday "<,religious
-,observance">
+#bf _\ ,good ,friday "<,religious
+,observance">"9
 
 
-#ca ,early ,release ,day
+#ca _\ ,early ,release ,day
 
 
 
@@ -507,36 +498,36 @@ excused absences4
 ,april #bjbg notable dates
 
 
-,date ,event
+,date _\ ,event
 
 
 
 
-#b ,quarter #c ,ends
+#b _\ ,quarter #c ,ends
 
 
-#e ,quarter #d ,begins
+#e _\ ,quarter #d ,begins
 
 
-#g ,early ,release ,day
+#g _\ ,early ,release ,day
 
 
-#ad ,early ,release ,day
+#ad _\ ,early ,release ,day
 
 
-#ai ,patriot's ,day "<,district
+#ai _\ ,patriot's ,day "<,district
 ,closed">
 
 
-#bj-#bc ,april ,break "<,no ,school ,no
-,teacher_/,ed ,tech">
+#bj-#bc _\ ,april ,break "<,no ,school
+@& ,no ,teacher_/,ed ,tech">
 
 
-#ba-#bb ,passover "<,religious
-,observance">
+#ba-#bb _\ ,passover "<,religious
+,observance">"9
 
 
-#bh ,early ,release ,day
+#bh _\ ,early ,release ,day
 
 
 
@@ -550,28 +541,29 @@ excused absences4
 ,may #bjbg notable dates
 
 
-,date ,event
+,date _\ ,event
 
 
 
 
-#e ,early ,release ,day
+#e _\ ,early ,release ,day
 
 
-#ab ,early ,release ,day
+#ab _\ ,early ,release ,day
 
 
-#af-#ag ,eid al-,adha "<,religious
-,observance">
+#af-#ag _\ ,eid al-,adha "<,religious
+,observance">"9
 
 
-#ai ,early ,release ,day
+#ai _\ ,early ,release ,day
 
 
-#bf ,early ,release ,day
+#bf _\ ,early ,release ,day
 
 
-#ca ,memorial ,day "<,district ,closed">
+#ca _\ ,memorial ,day "<,district
+,closed">
 
 
 
@@ -585,37 +577,39 @@ excused absences4
 ,june #bjbg notable dates
 
 
-,date ,event
+,date _\ ,event
 
 
 
 
-#b ,early ,release ,day
+#b _\ ,early ,release ,day
 
 
-#i ,early ,release ,day
+#i _\ ,early ,release ,day
 
 
-#aj-#ab ,shavuot "<,religious
-,observance">
+#aj-#ab _\ ,shavuot "<,religious
+,observance">"9
 
 
-#aa ,last ,student ,day "<,tentative">
+#aa _\ ,last ,student ,day
+"<,tentative">"9"9
 
 
-#aa ,quarter #d ,ends1 ,semester #b
+#aa _\ ,quarter #d ,ends1 ,semester #b
 ,ends1 ,trimester #c ,ends1 ,trimester
 #c ,report ,cards ,available
 
 
-#ad_/#ae_/#af ,storm ,make-,up ,days
-"<,as ,needed">
+#ad_/#ae_/#af _\ ,storm ,make-,up ,days
+"<,as ,needed">"9"9
 
 
-#ad_/#ae_/#af_/#ag ,teacher ,last ,day
+#ad_/#ae_/#af_/#ag _\ ,teacher ,last
+,day"9"9
 
 
-#ah ,juneteenth "<,district ,closed">
+#ah _\ ,juneteenth "<,district ,closed">
 
 
 
@@ -629,12 +623,12 @@ excused absences4
 ,july #bjbg notable dates
 
 
-,date ,event
+,date _\ ,event
 
 
 
 
-#e ,independence ,day ,observed
+#e _\ ,independence ,day ,observed
 "<,district ,closed">
 
 
@@ -646,10 +640,10 @@ excused absences4
 ,notes
 
 
-,religious ,observance3 ,school remains
-in session unless otherwise noted4
-,students may be excused from school to
-observe religious holidays and
+"9,religious ,observance3 ,school
+remains in session unless otherwise
+noted4 ,students may be excused from
+school to observe religious holidays and
 practices4 ,families should notify their
 school if their student will be absent
 for a religious observance4 ,please note
@@ -658,18 +652,18 @@ dietary restrictions during these
 holidays4
 
 
-,last ,day of ,school3 ,please note the
-last day of school is subject to change1
-depending on the number of storm-related
-make-up days that must be used at the
-end of the year4 ,the last teacher day
-will be on the next workday after the
-last student day4 ,check the ,calendar
-page of www4portlandschools4org for
-updates4
+"9"9,last ,day of ,school3 ,please note
+the last day of school is subject to
+change1 depending on the number of
+storm-related make-up days that must be
+used at the end of the year4 ,the last
+teacher day will be on the next workday
+after the last student day4 ,check the
+,calendar page of
+www4portlandschools4org for updates4
 
 
-,calendar last updated ,march #ca1
+"9,calendar last updated ,march #ca1
 #bjbf4
 
 

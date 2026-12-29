@@ -17,7 +17,7 @@
   },
   "after": {
     "htmlFile": "01_ACCESSIBLE_HTML_PREFERRED.html",
-    "htmlBytes": 9501,
+    "htmlBytes": 10084,
     "pdfFile": "02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
     "pdfBytes": 103915,
     "veraPdf": {

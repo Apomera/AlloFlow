@@ -1,0 +1,100 @@
+{
+  "schema": "alloflow.doc_validation.v1",
+  "id": "01_cast_aem_ED601771_udl_firm_foundation",
+  "title": "CAST AEM / ERIC ED601771: Building on a Firm Foundation (UDL Intensive Support Brief)",
+  "profile": "PDF/UA-2",
+  "reportDate": "December 13, 2026",
+  "provenance": "backfilled_from_05_ACCESSIBILITY_REPORT_what_was_fixed_and_human_guide.html",
+  "rawSourceReport": "05_ACCESSIBILITY_REPORT_what_was_fixed_and_human_guide.html",
+  "before": {
+    "failedChecks": 27,
+    "failedRules": 6,
+    "passedChecks": null,
+    "passedRules": null,
+    "compliant": null
+  },
+  "after": {
+    "failedChecks": 0,
+    "passedChecks": 40100,
+    "failedRules": 0,
+    "passedRules": 1727,
+    "compliant": null,
+    "axeViolations": 0
+  },
+  "axeCoreWcag22Aa": {
+    "violations": 0,
+    "passes": null,
+    "incomplete": null
+  },
+  "equalAccess": {
+    "failures": 0,
+    "reviewRules": 3,
+    "potential": 3,
+    "manual": 0,
+    "score": 94
+  },
+  "wordCoverage": {
+    "matched": 1513,
+    "total": 1513
+  },
+  "aiReviewStatus": "unknown",
+  "humanReviewed": false,
+  "humanReviewRequired": true,
+  "disclaimer": "Automated pre-screen generated on-device by AlloFlow MCP. Advisory only — does not certify legal WCAG, Section 508, EN 301 549, PDF/UA, or ADA Title II conformance. Human assistive-technology review is required.",
+  "altFormats": {
+    "largePrint": {
+      "file": "06_LARGE_PRINT_18PT.html",
+      "bytes": 160481,
+      "sha256": "68b8e0903e3bff76da3eca9be29149314c3b2c46f574b0dc07901e37f4aaf9c2",
+      "fontSizePt": 18,
+      "standard": "APH/ACB-Large-Print-18pt",
+      "lowVisionToolbar": true
+    },
+    "beforeAfter": {
+      "file": "07_BEFORE_AFTER_TRANSCRIPT.html",
+      "bytes": 21339,
+      "sha256": "7fb120f02a908cc5cc24b0d706ba3e7e5c532b328e1abe11d62ec75a31a79663"
+    },
+    "brf": {
+      "file": "08_BRAILLE_GRADE1.brf",
+      "bytes": 13833,
+      "sha256": "5d069758dc9b3802a118b3a21c345221f9e1464780941b9200cfdd27cd247010",
+      "standard": "UEB-Grade-1",
+      "engine": "fallback-nabcc",
+      "droppedCharacters": 4,
+      "droppedSample": [
+        "·"
+      ],
+      "diacriticsSimplified": 0,
+      "reviewRequired": true
+    },
+    "markdown": {
+      "file": "09_MARKDOWN.md",
+      "bytes": 10515,
+      "sha256": "85e5639be908f271766c7fff5e26c9bae23c25fa04903b176b78e13e8ca58e27",
+      "generator": "jsdom-semantic-html-to-gfm"
+    },
+    "epub": {
+      "file": "10_EBOOK_EPUB3.epub",
+      "bytes": 107166,
+      "sha256": "41476693fae492062684a02e3d9b78fd012acb859830e7437f3ffeaee4417df5",
+      "standard": "EPUB-3.3-Reflowable",
+      "engine": "alloflow-node-exporters",
+      "selfCheckedValid": true,
+      "reviewRequired": true
+    },
+    "docx": {
+      "file": "11_WORD_EDITION.docx",
+      "bytes": 106602,
+      "sha256": "7935ef588f7b81af673b8307ad7e01c20dae0862ec9b025b82e1f9453fbbf465",
+      "standard": "OOXML-Accessible-DOCX",
+      "engine": "alloflow-node-exporters",
+      "reviewRequired": true
+    }
+  },
+  "auditedAt": "2026-12-27T03:26:00.459Z",
+  "remediatedHtmlSha256": "e267ace5a0bc32e0358fcc5d7ddac7acb96fd495a6a874f95a11cc05cf3cc564",
+  "remediatedHtmlBytes": 158121,
+  "remediatedPdfSha256": "bb5ddcc59272a29694fb85be50b2d9a49b3ea7d74a569afadf9b6d124a529dbf",
+  "remediatedPdfBytes": 285185
+}

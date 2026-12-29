@@ -203,6 +203,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       '.theme-contrast .fireecology-metric{background:#000000!important;border:1px solid #ffffff!important;}',
       '.fireecology-subject-badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;background:rgba(251,146,60,.18);border:1px solid rgba(251,146,60,.45);color:#fed7aa;font-size:10px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;}',
       '.theme-contrast .fireecology-subject-badge{background:#ffff00!important;border-color:#ffff00!important;color:#000000!important;}',
+      '@media print{.fireecology-tool-shell :is(button,[role="tablist"],.fireecology-route-board,.fireecology-sim-toolbar){display:none!important}.fireecology-tool-shell,.fireecology-tool-shell *{background:#fff!important;background-image:none!important;color:#000!important;box-shadow:none!important}.fireecology-tool-shell :is(svg,canvas,table){break-inside:avoid;max-width:100%}}',
       '.fireecology-mosaic-delta-row>*,.fireecology-mosaic-counterfactual>*{min-width:0;overflow-wrap:anywhere;}[data-fireecology-mosaic] .fireecology-mosaic-heading{padding:4px;scroll-margin-block:16px;}[data-fireecology-mosaic] .fireecology-mosaic-heading:focus{outline:3px solid #38bdf8;outline-offset:-3px!important;}[data-fireecology-mosaic] .fireecology-mosaic-map g[role=button]:focus-visible{outline:none;}[data-fireecology-mosaic] .fireecology-mosaic-map g[role=button]:focus-visible>rect:nth-of-type(2){stroke:#fff;stroke-width:5;stroke-dasharray:5 2;opacity:1;filter:drop-shadow(0 0 1px #020617);}.theme-contrast [data-fireecology-mosaic] .fireecology-mosaic-heading:focus{outline-color:#ffff00;}.theme-contrast [data-fireecology-mosaic] .fireecology-mosaic-map g[role=button]:focus-visible>rect:nth-of-type(2){stroke:#ffff00;}@media(max-width:600px){.fireecology-mosaic-counterfactual{grid-template-columns:1fr!important;}.fireecology-mosaic-delta-row{grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:start!important;padding-block:6px;}.fireecology-mosaic-delta-row>:first-child{grid-column:1/-1;}}@media(forced-colors:active){[data-fireecology-mosaic] .fireecology-mosaic-heading:focus{outline-color:CanvasText!important;}[data-fireecology-mosaic] .fireecology-mosaic-map g[role=button]:focus-visible>rect:nth-of-type(2){stroke:Highlight!important;stroke-width:5;stroke-dasharray:5 2;filter:none;}}',
       '.theme-contrast .fireecology-route-tab[aria-selected="true"]{outline:2px solid currentColor;outline-offset:2px;}'
     ].join('\n');
@@ -4576,6 +4577,53 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     };
   }
 
+  function _feCsvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function compareFireStrategies(initialSim, decades) {
+    var steps = Math.max(1, Math.min(10, Math.round(Number(decades) || 5)));
+    var seed = Object.assign({ year: 0, fuelLoad: 45, canopyCover: 65, understoryDensity: 40, biodiversity: 65, yearsSinceFire: 5, history: [] }, initialSim || {});
+    var plans = [
+      { id: 'suppression', label: 'Total Suppression (' + (steps * 10) + ' yr)', actionFor: function () { return 'suppress'; } },
+      { id: 'prescribed', label: 'Periodic Prescribed Burns', actionFor: function () { return 'prescribedBurn'; } },
+      { id: 'mixed', label: 'Alternating Burn & Rest', actionFor: function (i) { return i % 2 === 0 ? 'prescribedBurn' : 'suppress'; } }
+    ];
+    var rows = plans.map(function (pl) {
+      var cur = Object.assign({}, seed, { history: [] });
+      var wildfires = 0;
+      for (var i = 0; i < steps; i++) {
+        var out = fireSimAdvance(cur, pl.actionFor(i), 'suppression-wildfire');
+        cur = out.next;
+        if (out.wildfire) wildfires += 1;
+      }
+      return {
+        id: pl.id,
+        label: pl.label,
+        finalFuelLoad: Math.round(cur.fuelLoad),
+        finalCanopyCover: Math.round(cur.canopyCover),
+        finalBiodiversity: Math.round(cur.biodiversity),
+        wildfiresTriggered: wildfires
+      };
+    });
+    return {
+      advisoryOnly: true,
+      decades: steps,
+      rows: rows
+    };
+  }
+
+  function fireComparisonToCsv(comp) {
+    var data = comp && Array.isArray(comp.rows) ? comp : compareFireStrategies();
+    var lines = [['Strategy', 'Decades Simulated', 'Final Fuel Load (%)', 'Final Canopy Cover (%)', 'Final Biodiversity (%)', 'High-Severity Wildfires'].map(_feCsvCell).join(',')];
+    data.rows.forEach(function (r) {
+      lines.push([r.label, data.decades, r.finalFuelLoad, r.finalCanopyCover, r.finalBiodiversity, r.wildfiresTriggered].map(_feCsvCell).join(','));
+    });
+    return lines.join('\r\n');
+  }
+
   var _fireEcologyEngine = _feDeepFreeze({
     VERSION: '50.0.0',
     BURN_WINDOW_PRESETS: _FE_BURN_WINDOW_PRESETS,
@@ -4593,7 +4641,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     fireFuelMoistureFactor: fireFuelMoistureFactor,
     fireSimAdvance: fireSimAdvance,
     fireSpreadNeighborChance: fireSpreadNeighborChance,
-    fireSpreadRun: fireSpreadRun
+    fireSpreadRun: fireSpreadRun,
+    compareFireStrategies: compareFireStrategies,
+    fireComparisonToCsv: fireComparisonToCsv
   });
 
   if (typeof window !== 'undefined') {
@@ -4814,7 +4864,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       var stemBeep = ctx.beep;
       var _fireAiAllowedNow = _feCheckAiAllowed(ctx);
       var callGemini = (_fireAiAllowedNow && typeof ctx.callGemini === 'function') ? ctx.callGemini : null;
-      var callTTS = ctx.callTTS;
+      var _rawFeTTS = ctx.callTTS;
+      var callTTS = typeof _rawFeTTS === 'function' ? function (text, a, b, opts) {
+        if (_fireIsGlobalMuted()) return;
+        if (typeof window !== 'undefined' && window.StemListen && typeof window.StemListen.speak === 'function') {
+          try { window.StemListen.speak(text); return; } catch (_) {}
+        }
+        return _rawFeTTS(text, a, b, opts);
+      } : null;
       var callImagen = ctx.callImagen;
       var callGeminiVision = ctx.callGeminiVision;
       var gradeLevel = ctx.gradeLevel;
@@ -6065,7 +6122,50 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               ) : null,
               h('p', { id: 'fireecology-sim-safety-description', className: 'fireecology-sim-note' },
                 t('stem.fireecology.simulation_safety_note_v2', 'Illustrative, time-compressed classroom visualization—not a fire-behavior forecast, burn plan, or authorization to use fire. Wind, slope, direction, ignition pattern, and containment are not modeled. Cultural burning is place-based, practitioner-led knowledge that includes relationships, governance, timing, and responsibilities beyond flame behavior; this scene does not reproduce a real cultural practice.')
-              )
+              ),
+              (function () {
+                var comp = compareFireStrategies(s, 5);
+                function downloadCompCsv() {
+                  try {
+                    var csv = fireComparisonToCsv(comp);
+                    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+                    var url = URL.createObjectURL(blob);
+                    var a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'fire-ecology-50yr-comparison.csv';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+                    if (typeof announceToSR === 'function') announceToSR('Fire strategy comparison CSV exported.');
+                  } catch (_) {}
+                }
+                var feHC = !!ctx.isContrast;
+                var feDark = !!ctx.isDark;
+                return h('details', { 'data-fireecology-strategy-compare': 'true', style: { marginTop: 10, padding: '10px 12px', borderRadius: 10, border: '1px solid ' + (feHC ? '#ffff00' : (feDark ? '#475569' : '#cbd5e1')), background: feHC ? '#000' : (feDark ? '#0f172a' : '#f8fafc') } },
+                  h('summary', { style: { cursor: 'pointer', fontWeight: 800, fontSize: 13 } }, '🌲 50-Year Strategy Comparison & CSV Export (Illustrative Model)'),
+                  h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, margin: '8px 0' } },
+                    h('button', { type: 'button', 'data-fireecology-export-csv': 'true', onClick: downloadCompCsv, style: { minHeight: 38, padding: '6px 12px', borderRadius: 8, fontWeight: 700, fontSize: 12, cursor: 'pointer', border: '1px solid ' + (feHC ? '#ffff00' : '#d97706'), background: feHC ? '#000' : '#b45309', color: '#fff' } }, '📊 Export 50-yr CSV'),
+                    h('button', { type: 'button', 'data-fireecology-print': 'true', onClick: function () { if (typeof window !== 'undefined' && typeof window.print === 'function') window.print(); }, style: { minHeight: 38, padding: '6px 12px', borderRadius: 8, fontWeight: 700, fontSize: 12, cursor: 'pointer', border: '1px solid ' + (feHC ? '#ffff00' : '#64748b'), background: 'transparent', color: feHC ? '#ffff00' : (feDark ? '#e2e8f0' : '#1e293b') } }, '🖨️ Print lab sheet')
+                  ),
+                  h('div', { style: { overflowX: 'auto' } },
+                    h('table', { style: { width: '100%', borderCollapse: 'collapse', fontSize: 12 } },
+                      h('thead', null, h('tr', null,
+                        ['Strategy', 'Final Fuel', 'Final Canopy', 'Biodiversity', 'Severe Wildfires'].map(function (col) { return h('th', { key: col, scope: 'col', style: { textAlign: 'left', padding: '5px 8px', borderBottom: '1px solid currentColor' } }, col); })
+                      )),
+                      h('tbody', null, comp.rows.map(function (r) {
+                        return h('tr', { key: r.id },
+                          h('th', { scope: 'row', style: { textAlign: 'left', padding: '5px 8px' } }, r.label),
+                          h('td', { style: { padding: '5px 8px', fontFamily: 'monospace' } }, r.finalFuelLoad + '%'),
+                          h('td', { style: { padding: '5px 8px', fontFamily: 'monospace' } }, r.finalCanopyCover + '%'),
+                          h('td', { style: { padding: '5px 8px', fontFamily: 'monospace' } }, r.finalBiodiversity + '%'),
+                          h('td', { style: { padding: '5px 8px', fontFamily: 'monospace' } }, String(r.wildfiresTriggered))
+                        );
+                      }))
+                    )
+                  )
+                );
+              })()
             );
           }
           function advanceDecade(action) {

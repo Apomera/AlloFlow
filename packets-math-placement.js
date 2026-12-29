@@ -60,6 +60,8 @@
 
   function buildPaperPlacementHtml(builder, opts) {
     var o = opts && typeof opts === 'object' ? opts : {};
+    var adaptive = o.adaptive === true;
+    var largePrint = o.largePrint === true || String(o.density || '').toLowerCase() === 'large_print';
     var mr = o.mathRender || (root && root.AlloPacketMathRender) || null;
     var fmtHtml = function (txt) {
       if (mr && typeof mr.renderMathHtml === 'function') {
@@ -68,8 +70,11 @@
       return escHtml(txt || '');
     };
     var items = Array.isArray(builder && builder.PLACEMENT_ITEMS) ? builder.PLACEMENT_ITEMS : [];
+    var hsItems = Array.isArray(builder && builder.HS_CEILING_ITEMS) ? builder.HS_CEILING_ITEMS : [];
     var letters = 'ABCD';
-    var title = '3-Strand Math Practice-Track Check (Paper Copy)';
+    var title = adaptive
+      ? 'Adaptive 3-Strand Math Practice-Track Check (MST + HS Ceiling · Paper Copy)'
+      : '3-Strand Math Practice-Track Check (Paper Copy)';
     var sections = [
       { id: 'rational_ops', title: 'Section A: Rational Numbers & Integer Operations (Items 1\u20138)' },
       { id: 'proportions_algebra', title: 'Section B: Proportional Reasoning, Expressions & Equations (Items 9\u201316)' },
@@ -111,6 +116,47 @@
       qHtml.push('</ol>');
     });
 
+    var mstKeyHtml = '';
+    if (adaptive && hsItems.length) {
+      qHtml.push('<h2>Section D: Adaptive Stretch · Grades 9\u201312 HS Ceiling Extension (Items 25\u201330)</h2><ol start="25">');
+      hsItems.forEach(function (it) {
+        qNum += 1;
+        var arranged = typeof builder.arrangeChoices === 'function' ? builder.arrangeChoices(it) : it.choices.slice();
+        var correctIdx = arranged.indexOf(it.target);
+        var correctLetter = correctIdx >= 0 ? letters.charAt(correctIdx) : 'A';
+        var rt = (builder.SKILL_ROUTING && builder.SKILL_ROUTING[it.skill]) || null;
+        var routeCell = rt
+          ? ('<code>' + escHtml(rt.unit) + '</code> (' + escHtml(rt.unitTitle) + ') &middot; Studio: <code>' + escHtml(rt.studioSkill) + '</code>')
+          : '&mdash;';
+        var svgHtml = typeof builder.buildPlacementItemSvg === 'function' ? builder.buildPlacementItemSvg(it) : '';
+        keyRows.push('<tr><td>' + qNum + '</td><td>' + escHtml(it.id) + '</td><td>HS Ceiling</td><td><strong>' + escHtml(correctLetter) + '. ' + fmtHtml(it.target) + '</strong></td><td>' + routeCell + '</td></tr>');
+        qHtml.push('<li class="q"><p class="qp">' + fmtHtml(it.prompt) + '</p>'
+          + (svgHtml ? ('<div class="q-svg" aria-hidden="true">' + svgHtml + '</div>') : '')
+          + '<ul class="ch">'
+          + arranged.map(function (c, ci) {
+            return '<li><span class="ltr">' + letters.charAt(ci) + '.</span> ' + fmtHtml(c) + '</li>';
+          }).join('')
+          + '</ul></li>');
+      });
+      qHtml.push('</ol>');
+      var cfgMap = (builder && builder.MST_CONFIG) || {};
+      var mstRows = ['rational_ops', 'proportions_algebra', 'geometry_data'].map(function (stId) {
+        var c = cfgMap[stId];
+        if (!c) return '';
+        var p = c.panels || {};
+        var lbl = (builder.STRAND_META && builder.STRAND_META[stId] && builder.STRAND_META[stId].label) || stId;
+        return '<tr><td>' + escHtml(lbl) + '</td><td><code>' + escHtml((c.routing || []).join(', ')) + '</code></td><td><code>' + escHtml((p.bridge || []).join(', ')) + '</code></td><td><code>' + escHtml((p.builder || []).join(', ')) + '</code></td><td><code>' + escHtml((p.stretch || []).join(', ')) + '</code></td></tr>';
+      }).join('');
+      mstKeyHtml = '<section class="mst-key" data-mp-mst-key="1"><h2>MST Routing Key &amp; HS Ceiling Summary</h2>'
+        + '<p class="note"><strong>15-Item Adaptive MST Routing (5 items per strand):</strong> Give the 3 Stage-1 Routing items first. '
+        + '<strong>0\u20131 right</strong> &rarr; Bridge Panel (Zone 1) &middot; '
+        + '<strong>2 right</strong> &rarr; Builder Panel (Zone 2) &middot; '
+        + '<strong>3 right</strong> &rarr; Stretch Panel (Grades 9\u201312 HS Ceiling). '
+        + '<strong>HS Readiness (<code>hsReady</code>):</strong> &ge;50% on attempted HS Ceiling items (<code>ms_rat_9/10</code>, <code>ms_alg_9/10</code>, <code>ms_geo_9/10</code>).</p>'
+        + '<table><thead><tr><th>Strand</th><th>Stage 1 Routing (3)</th><th>Bridge (0\u20131/3)</th><th>Builder (2/3)</th><th>Stretch · HS Ceiling (3/3)</th></tr></thead><tbody>'
+        + mstRows + '</tbody></table></section>';
+    }
+
     var css = [
       '@page{size:letter;margin:0.55in}',
       'body{font-family:Arial,Helvetica,sans-serif;color:#111;background:#fff;margin:0;padding:18px;line-height:1.45}',
@@ -119,8 +165,9 @@
       '.q{margin-bottom:10px;break-inside:avoid}.qp{margin:0 0 4px;font-weight:700;font-size:13.5px}',
       '.q-svg{margin:4px 0 6px}.q-svg svg{max-width:300px;height:auto;display:block}',
       '.ch{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;font-size:13px}',
-      '.ltr{font-weight:700}.key-page{page-break-before:always;margin-top:24px}',
+      '.ltr{font-weight:700}.key-page{page-break-before:always;margin-top:24px}.mst-key{margin:12px 0}',
       'table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #444;padding:4px 6px;text-align:left}th{background:#f1f5f9}',
+      largePrint ? 'body{font-size:18pt;line-height:1.55}h1{font-size:22pt}h2{font-size:19pt}.qp,.ch,.fields,.note,.bi{font-size:18pt}.ch{grid-template-columns:1fr;gap:8px}.q-svg svg{max-width:420px}table{font-size:14pt}' : '',
       (mr && typeof mr.MATH_RENDER_CSS === 'string') ? mr.MATH_RENDER_CSS : '',
       '@media print{body{padding:0}}',
     ].join('');
@@ -135,6 +182,7 @@
       + langBanner
       + qHtml.join('')
       + '<section class="key-page"><h1>Teacher Answer Key &amp; Per-Strand Placement Rules</h1>'
+      + mstKeyHtml
       + '<p class="note"><strong>Per-strand placement (score each 8-item section independently):</strong><br>'
       + '&bull; <strong>Bridge Track:</strong> Total &lt; 60% (0\u20134 of 8) OR Zone 1 &lt; 60% (0\u20131 of 3). If Zone 1 &lt; 60%, pair with Visual Math Lessons or foundational Math Checks.<br>'
       + '&bull; <strong>Builder Track:</strong> Total 60%\u201379% (5\u20136 of 8) with Zone 1 &ge; 60%.<br>'
@@ -157,10 +205,11 @@
       zip: zipApi,
       mode: 'check',
       answerKeyOn: o.answerKeyOn !== false,
-      filename: o.filename || 'math-placement-check-and-scoring-guide.docx',
+      filename: o.filename || (o.adaptive ? 'math-placement-mst-check-and-scoring-guide.docx' : 'math-placement-check-and-scoring-guide.docx'),
       win: win || root,
       doc: doc || (win && win.document) || null,
     };
+    if (o.density) dOpts.density = String(o.density);
     var p = typeof docxApi.buildVisualMathDocxAsync === 'function'
       ? Promise.resolve(docxApi.buildVisualMathDocxAsync(model, dOpts))
       : (typeof docxApi.buildVisualMathDocx === 'function'
@@ -186,10 +235,11 @@
       zip: zipApi,
       mode: 'practice',
       answerKeyOn: false,
-      filename: o.filename || 'math-placement-teacher-scoring-guide.docx',
+      filename: o.filename || (o.adaptive ? 'math-placement-mst-teacher-scoring-guide.docx' : 'math-placement-teacher-scoring-guide.docx'),
       win: win || root,
       doc: doc || (win && win.document) || null,
     };
+    if (o.density) dOpts.density = String(o.density);
     var p = typeof docxApi.buildVisualMathDocxAsync === 'function'
       ? Promise.resolve(docxApi.buildVisualMathDocxAsync(model, dOpts))
       : (typeof docxApi.buildVisualMathDocx === 'function'
@@ -200,6 +250,46 @@
       if (!bytes) throw new Error('Could not package Teacher Scoring Guide.');
       return { bytes: bytes, filename: (out && out.filename) || dOpts.filename, model: model };
     });
+  }
+
+  function mapPlacementToMathPathwayStep(profile) {
+    if (!profile || !profile.strands) return 11;
+    var strands = profile.strands;
+    var totRight = 0;
+    var totItems = 0;
+    ['rational_ops', 'proportions_algebra', 'geometry_data'].forEach(function (st) {
+      var s = strands[st];
+      if (!s) return;
+      totRight += Number(s.correct) || 0;
+      totItems += Number(s.total) || 0;
+    });
+    var overallPct = totItems > 0 ? Math.round((100 * totRight) / totItems) : 0;
+    if (profile.recommendFoundationalBridge || (totItems > 0 && overallPct < 35)) {
+      var found = Array.isArray(profile.foundationalStrands) ? profile.foundationalStrands : [];
+      if (found.indexOf('rational_ops') >= 0 || (strands.rational_ops && strands.rational_ops.pct < 40)) return 8;
+      if (found.indexOf('proportions_algebra') >= 0 && found.indexOf('geometry_data') < 0) return 10;
+      if (found.indexOf('geometry_data') >= 0 && found.indexOf('proportions_algebra') < 0) return 9;
+      if (strands.proportions_algebra && strands.proportions_algebra.pct < 50) return 10;
+      return 8;
+    }
+    var track = String(profile.overallTrack || '').toLowerCase();
+    if (track === 'stretch' || track === 'advanced') return 13;
+    if (track === 'builder') return 12;
+    return 11;
+  }
+
+  function buildMathPathwayHandoffUrl(profile, opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var step = mapPlacementToMathPathwayStep(profile);
+    var parts = ['from=math_placement', 'step=' + step];
+    var student = String(o.student || o.learner || '').trim().slice(0, 40);
+    if (student) parts.push('student=' + encodeURIComponent(student));
+    parts.push('zen=' + (o.zen === false ? '0' : '1'));
+    var lang = String(o.lang || '').trim().toLowerCase();
+    if (lang && lang !== 'en' && /^[a-z]{2,3}(?:-[a-z0-9]{2,4})?$/.test(lang)) {
+      parts.push('lang=' + encodeURIComponent(lang));
+    }
+    return 'packets-math-pathway.html#' + parts.join('&');
   }
 
   function initPage(doc, win) {
@@ -272,8 +362,35 @@
     }
 
     if (!win.AlloPacketMathRender) loadOptionalScript('packets_math_render.js');
-    if (!(win.AlloPacketReadAloudClips && win.AlloPacketReadAloudClips.math_secondary)) {
-      loadOptionalScript('packets_read_aloud_math_secondary.js');
+
+    function ensurePlacementAudio(promptOrAll) {
+      var haveStore = !!(win.AlloPacketReadAloudClips && win.AlloPacketReadAloudClips.math_secondary && win.AlloPacketReadAloudClips.math_secondary.clips);
+      var loadIdx = function () {
+        if (win.AlloPacketReadAloudMathSecondaryLoader) return Promise.resolve(win.AlloPacketReadAloudMathSecondaryLoader);
+        return loadOptionalScript('packets_math_secondary_audio_shards/index.js').then(function () {
+          return win.AlloPacketReadAloudMathSecondaryLoader || null;
+        });
+      };
+      if (promptOrAll === 'all') {
+        var existingLdr = win.AlloPacketReadAloudMathSecondaryLoader;
+        if (haveStore && (!existingLdr || (existingLdr.shards || []).every(function (s) { return win.AlloPacketReadAloudClips.math_secondary.loadedShards && win.AlloPacketReadAloudClips.math_secondary.loadedShards[s.id]; }))) {
+          return null;
+        }
+        return loadIdx().then(function (ldr) {
+          if (ldr && typeof ldr.ensureAll === 'function') return ldr.ensureAll();
+          return null;
+        });
+      }
+      if (haveStore && loader && typeof loader.readAloudClipKey === 'function') {
+        var k0 = loader.readAloudClipKey(promptOrAll);
+        if (k0 && win.AlloPacketReadAloudClips.math_secondary.clips[k0]) return null;
+      }
+      return loadIdx().then(function (ldr) {
+        if (!ldr) return null;
+        if (typeof ldr.ensureForText === 'function') return ldr.ensureForText(promptOrAll);
+        if (typeof ldr.ensureAll === 'function') return ldr.ensureAll();
+        return null;
+      });
     }
 
     function selectedHomeLanguages() {
@@ -371,33 +488,14 @@
       } catch (_) {}
     }
 
-    function speakLocal(textVal) {
-      cancelSpeech();
-      var lang = (($('mp-lang') && $('mp-lang').value) || 'en').trim().toLowerCase() || 'en';
-      // When in English, prefer the embedded Vertex AI Kore MP3 clip if loaded.
-      if (lang === 'en') {
-        try {
-          var store = win.AlloPacketReadAloudClips && win.AlloPacketReadAloudClips.math_secondary;
-          if (store && store.clips && loader && typeof loader.readAloudClipKey === 'function' && typeof win.Audio === 'function') {
-            var k = loader.readAloudClipKey(textVal);
-            var uri = k && store.clips[k];
-            if (typeof uri === 'string' && /^data:audio\/[a-z0-9.+-]+;base64,/i.test(uri)) {
-              var audio = new win.Audio(uri);
-              activeAudio = audio;
-              var p = audio.play();
-              if (p && typeof p.catch === 'function') p.catch(function () {});
-              return 'recorded';
-            }
-          }
-        } catch (_) {}
-      }
+    function speakDeviceFallback(textVal, lang) {
       try {
         var synth = win.speechSynthesis;
         var Utt = win.SpeechSynthesisUtterance;
         if (!synth || !Utt || typeof synth.speak !== 'function') return false;
         var voices = typeof synth.getVoices === 'function' ? synth.getVoices() : [];
         var locals = (voices || []).filter(function (v) { return v && v.localService === true; });
-        var langRe = lang !== 'en' ? new RegExp('^' + lang + '\\b', 'i') : null;
+        var langRe = lang && lang !== 'en' ? new RegExp('^' + lang + '\\b', 'i') : null;
         var pick = (langRe && locals.filter(function (v) { return langRe.test(String(v.lang || '')); })[0])
           || locals.filter(function (v) { return /^en\b/i.test(String(v.lang || '')); })[0]
           || locals[0] || null;
@@ -412,6 +510,40 @@
       } catch (_) {
         return false;
       }
+    }
+
+    function speakLocal(textVal) {
+      cancelSpeech();
+      var lang = (($('mp-lang') && $('mp-lang').value) || 'en').trim().toLowerCase() || 'en';
+      // When in English, prefer the embedded Vertex AI Kore MP3 clip if loaded; fall back to local speechSynthesis if playback rejects (e.g. autoplay/CSP).
+      if (lang === 'en') {
+        try {
+          var store = win.AlloPacketReadAloudClips && win.AlloPacketReadAloudClips.math_secondary;
+          if (store && store.clips && loader && typeof loader.readAloudClipKey === 'function' && typeof win.Audio === 'function') {
+            var k = loader.readAloudClipKey(textVal);
+            var uri = k && store.clips[k];
+            if (typeof uri === 'string' && /^data:audio\/[a-z0-9.+-]+;base64,/i.test(uri)) {
+              var audio = new win.Audio(uri);
+              activeAudio = audio;
+              var p = audio.play();
+              if (p && typeof p.catch === 'function') {
+                p.catch(function () {
+                  if (activeAudio === audio) activeAudio = null;
+                  var fb = speakDeviceFallback(textVal, lang);
+                  var stEl = $('mp-run-status');
+                  if (stEl) {
+                    stEl.textContent = fb
+                      ? 'Reading aloud using an on-device voice.'
+                      : 'No on-device voice is available in this browser.';
+                  }
+                });
+              }
+              return 'recorded';
+            }
+          }
+        } catch (_) {}
+      }
+      return speakDeviceFallback(textVal, lang);
     }
 
     function downloadBlob(blob, fileName) {
@@ -435,6 +567,31 @@
       }
     }
 
+    function isAdaptiveOn() {
+      var cb = $('mp-adaptive');
+      return !!(cb && cb.checked);
+    }
+
+    function isLargePrintOn() {
+      var cb = $('mp-docx-large-print');
+      return !!(cb && cb.checked);
+    }
+
+    function mountAdaptiveToggle() {
+      if ($('mp-adaptive')) return;
+      var anchor = $('mp-start-live');
+      if (!anchor || !anchor.parentNode) return;
+      var lbl = el('label', 'radio');
+      lbl.setAttribute('data-mp-adaptive-wrap', '1');
+      var cb = doc.createElement('input');
+      cb.type = 'checkbox';
+      cb.id = 'mp-adaptive';
+      cb.checked = false;
+      lbl.appendChild(cb);
+      lbl.appendChild(el('span', '', 'Adaptive MST mode (15 items, faster + Grades 9\u201312 HS ceiling)'));
+      anchor.parentNode.insertBefore(lbl, anchor);
+    }
+
     function currentOpts(learnerOverride) {
       var learner = learnerOverride != null ? String(learnerOverride) : (($('mp-learner') && $('mp-learner').value) || '');
       var langs = selectedHomeLanguages();
@@ -443,6 +600,7 @@
       return {
         loader: loader,
         learner: learner.trim().slice(0, 40),
+        adaptive: isAdaptiveOn(),
         homeLanguages: langs.length ? langs : undefined,
         includeGlossary: includeGlossaryOn(),
         stationBilingual: sb,
@@ -495,19 +653,22 @@
       }).join(';');
 
       var itemsOut = liveState.itemLogs.slice();
+      var sumSupports = {};
+      if (liveState.adaptive) sumSupports.mst_adaptive = 1;
+      if (profile.hsReady) sumSupports.hs_ready = 1;
       itemsOut.push({
         n: itemsOut.length + 1,
         itemId: 'ms_pl_summary',
         activity: 'math_placement_summary',
         word: builder.MEASURE,
         target: '',
-        responses: [tokens],
+        responses: [tokens + (profile.hsTotal ? (';hs:' + (profile.hsReady ? 'ready' : 'building') + ':' + profile.hsCorrect + '/' + profile.hsTotal) : '')],
         attempts: 1,
         firstTry: true,
         correct: true,
         done: true,
         ms: 500,
-        supports: {},
+        supports: sumSupports,
         practice: true,
         flag: '',
       });
@@ -517,17 +678,20 @@
         schemaVersion: 3,
         player: 'alloflow-word-sounds-take-home/2',
         sessionId: liveState.sessionId,
+        adaptive: !!liveState.adaptive,
+        hsReady: !!profile.hsReady,
+        diagCounts: profile.diagCounts || {},
         packet: {
-          id: 'hs-math-placement-v1',
+          id: liveState.adaptive ? 'hs-math-placement-mst-v1' : 'hs-math-placement-v1',
           version: '1',
           engine: 'alloflow-packet/1',
           form: '',
           mode: 'practice',
           measure: builder.MEASURE,
         },
-        lessonId: 'hs-math-placement-v1',
+        lessonId: liveState.adaptive ? 'hs-math-placement-mst-v1' : 'hs-math-placement-v1',
         revision: '1',
-        lessonTitle: '3-Strand Math Practice-Track Check',
+        lessonTitle: liveState.adaptive ? 'Adaptive 3-Strand Math Practice-Track Check (15 Items)' : '3-Strand Math Practice-Track Check',
         activityTitles: {
           math_placement_item: 'Math Practice-Track Check',
           math_placement_summary: 'Per-Strand Math Track Card',
@@ -552,11 +716,28 @@
       }
       var it = items[idx];
       liveState.itemStartedMs = Date.now();
-      $('mp-run-kicker').textContent = 'Question ' + (idx + 1) + ' of ' + items.length;
+      var totalShown = liveState.adaptive ? 15 : items.length;
+      $('mp-run-kicker').textContent = 'Question ' + (idx + 1) + ' of ' + totalShown + (liveState.adaptive ? ' (Adaptive MST)' : '');
       $('mp-run-heading').textContent = it.strandLabel || '3-Strand Math Check';
       var promptHost = $('mp-run-prompt');
       promptHost.textContent = '';
       appendMathNode(promptHost, it.prompt);
+      var visHost = $('mp-run-visual');
+      if (!visHost && promptHost && promptHost.parentNode) {
+        visHost = el('div', 'mp-visual');
+        visHost.id = 'mp-run-visual';
+        visHost.setAttribute('data-mp-visual', '1');
+        promptHost.parentNode.insertBefore(visHost, promptHost.nextSibling);
+      }
+      if (visHost) {
+        visHost.textContent = '';
+        var svgMarkup = typeof builder.buildPlacementItemSvg === 'function' ? builder.buildPlacementItemSvg(it) : '';
+        if (svgMarkup && appendStaticSvgDom(visHost, svgMarkup)) {
+          visHost.hidden = false;
+        } else {
+          visHost.hidden = true;
+        }
+      }
       $('mp-run-status').textContent = '';
 
       var biEl = $('mp-run-bi');
@@ -606,7 +787,22 @@
           var isRight = String(ch).trim().toLowerCase() === String(it.target).trim().toLowerCase();
           var ms = Math.max(100, Date.now() - liveState.itemStartedMs);
           var prefix = (builder.STRAND_META[it.strand] && builder.STRAND_META[it.strand].prefix) || 'ms_rat_';
-          liveState.scores.push({ id: it.id, skill: it.skill || '', strand: it.strand, zone: it.zone, correct: isRight });
+          var chosenDiag = (!isRight && it.distractorDiags && it.distractorDiags[ch]) ? it.distractorDiags[ch] : '';
+          var supObj = {};
+          if (liveState.adaptive) supObj.mst_adaptive = 1;
+          if (it._mstPanel) supObj['mst_panel_' + it._mstPanel] = 1;
+          if (chosenDiag) supObj[chosenDiag] = 1;
+          liveState.scores.push({
+            id: it.id,
+            skill: it.skill || '',
+            strand: it.strand,
+            zone: it.zone,
+            hsCeiling: !!it.hsCeiling,
+            mstPanel: it._mstPanel || undefined,
+            correct: isRight,
+            response: ch,
+            diag: chosenDiag || undefined,
+          });
           liveState.itemLogs.push({
             n: idx + 1,
             itemId: it.id,
@@ -619,10 +815,35 @@
             correct: isRight,
             done: true,
             ms: ms,
-            supports: {},
+            supports: supObj,
             practice: null,
             flag: '',
           });
+          // Adaptive MST routing: after finishing 3 routing items for a strand, enqueue the 2 routed panel items, then the next strand's 3 routing items
+          if (liveState.adaptive && liveState.mstQueue && typeof builder.selectAdaptivePanel === 'function') {
+            var q = liveState.mstQueue;
+            q.stepInStrand += 1;
+            if (q.stepInStrand === 3) {
+              var stId = q.strands[q.strandIdx];
+              var routed = builder.selectAdaptivePanel(stId, liveState.scores);
+              routed.items.forEach(function (pit) {
+                liveState.items.push(Object.assign({}, pit, { _mstPanel: routed.panelKey }));
+              });
+            } else if (q.stepInStrand === 5) {
+              q.strandIdx += 1;
+              q.stepInStrand = 0;
+              if (q.strandIdx < q.strands.length) {
+                var nextSt = q.strands[q.strandIdx];
+                var nextCfg = builder.MST_CONFIG && builder.MST_CONFIG[nextSt];
+                if (nextCfg && Array.isArray(nextCfg.routing)) {
+                  nextCfg.routing.forEach(function (rid) {
+                    var found = (builder.ALL_PLACEMENT_ITEMS || builder.PLACEMENT_ITEMS).filter(function (x) { return x.id === rid; })[0];
+                    if (found) liveState.items.push(found);
+                  });
+                }
+              }
+            }
+          }
           liveState.index += 1;
           renderLiveItem();
         });
@@ -639,6 +860,24 @@
       doneSec.hidden = false;
       var profile = builder.computePlacement(liveState.scores);
       liveState.profile = profile;
+      var mappedStep = mapPlacementToMathPathwayStep(profile);
+      var langForPathway = selectedHomeLanguages()[0] || '';
+      var studentCodeForPathway = liveState.learner || '';
+      var pathwayZenHref = buildMathPathwayHandoffUrl(profile, {
+        student: studentCodeForPathway,
+        lang: langForPathway,
+        zen: true,
+      });
+      var pathwayTeacherHref = buildMathPathwayHandoffUrl(profile, {
+        student: studentCodeForPathway,
+        lang: langForPathway,
+        zen: false,
+      });
+      var topPathLink = $('mp-pathway-link');
+      if (topPathLink) {
+        topPathLink.setAttribute('href', pathwayZenHref);
+        topPathLink.textContent = 'Continue in Guided Math Pathway (Step ' + mappedStep + ')';
+      }
 
       var cardsHost = $('mp-done-cards');
       cardsHost.textContent = '';
@@ -653,18 +892,33 @@
       var routesHost = $('mp-done-routes');
       if (routesHost) {
         routesHost.textContent = '';
-        routesHost.appendChild(el('h3', '', 'Precision Next-Step Routing (Secondary Math & Math Intervention Studio)'));
+        routesHost.appendChild(el('h3', '', 'Guided Math Pathway & Precision Next-Step Routing'));
+        var gpRow = el('div', 'actions');
+        var gpStudentLink = el('a', 'btn btn-small', 'Continue in Guided Math Pathway (Step ' + mappedStep + ' \u00b7 Student Focus)');
+        gpStudentLink.setAttribute('href', pathwayZenHref);
+        gpStudentLink.setAttribute('data-mp-guided-pathway-route', '1');
+        var gpTeacherLink = el('a', 'btn btn-small', 'Open Guided Math Teacher View (Step ' + mappedStep + ')');
+        gpTeacherLink.setAttribute('href', pathwayTeacherHref);
+        gpTeacherLink.setAttribute('data-mp-guided-pathway-teacher', '1');
+        gpRow.appendChild(gpStudentLink);
+        gpRow.appendChild(gpTeacherLink);
+        routesHost.appendChild(gpRow);
         var rList = el('dl', '');
         ['rational_ops', 'proportions_algebra', 'geometry_data'].forEach(function (st) {
           var s = profile.strands[st];
           var ns = s.nextStep || null;
           if (!ns) return;
-          rList.appendChild(el('dt', '', s.shortLabel + ' (' + s.trackLabel + ' Track)'));
+          rList.appendChild(el('dt', '', s.shortLabel + ' (' + s.trackLabel + ' Track' + (s.capstoneReady ? ' \u00b7 Alg 2 / Stats Capstone Ready' : '') + ')'));
           var dd = el('dd', '');
           dd.appendChild(el('p', 'hint', 'Recommended Secondary unit: ' + ns.unitTitle + ' (' + ns.unitId + ') \u00b7 Math Studio focus: ' + ns.studioTitle + '.'));
           var row = el('div', 'actions');
-          var secLink = el('a', 'btn btn-small', 'Open Secondary Unit (' + ns.unitId + ')');
-          secLink.setAttribute('href', ns.secondaryHref);
+          var secLink = el('a', 'btn btn-small', (s.capstoneReady && s.capstoneStep) ? ('Algebra 2 / Statistics Capstone (' + s.capstoneStep.unitId + ')') : ('Open Secondary Unit (' + ns.unitId + ')'));
+          if (s.capstoneReady && s.capstoneStep) {
+            secLink.setAttribute('data-mp-capstone-route', s.capstoneStep.unitId);
+            secLink.setAttribute('href', s.capstoneStep.secondaryHref);
+          } else {
+            secLink.setAttribute('href', ns.secondaryHref);
+          }
           secLink.setAttribute('data-mp-route-secondary', st);
           var stuLink = el('a', 'btn btn-small', 'Open Math Studio (' + ns.studioSkill + ')');
           stuLink.setAttribute('href', ns.studioHref);
@@ -682,7 +936,9 @@
       if (profile.recommendFoundationalBridge) {
         bridgeBox.textContent = '';
         bridgeBox.appendChild(el('strong', '', 'Foundational Math Bridge Recommended: '));
-        bridgeBox.appendChild(doc.createTextNode('Zone 1 items were below 60% in at least one strand. Pair your track with '));
+        bridgeBox.appendChild(doc.createTextNode('Zone 1 items were below 60% in at least one strand. Start in '));
+        var l0 = el('a', '', 'Guided Math Pathway (Step ' + mappedStep + ')');
+        l0.setAttribute('href', pathwayZenHref);
         var l1 = el('a', '', 'Visual Math Lessons');
         l1.setAttribute('href', 'packets-math-routines.html');
         var l2 = el('a', '', 'Math Fact Practice');
@@ -692,6 +948,8 @@
         var firstBridge = profile.foundationalStrands && profile.foundationalStrands[0] && profile.strands[profile.foundationalStrands[0]];
         var l4 = el('a', '', 'Math Intervention Studio');
         l4.setAttribute('href', (firstBridge && firstBridge.studioHref) || 'packets-math-studio.html#from=placement&skill=signedOps');
+        bridgeBox.appendChild(l0);
+        bridgeBox.appendChild(doc.createTextNode(', '));
         bridgeBox.appendChild(l1);
         bridgeBox.appendChild(doc.createTextNode(', '));
         bridgeBox.appendChild(l2);
@@ -722,13 +980,26 @@
       $('mp-start-live').addEventListener('click', function () {
         if (!builder) return;
         var learner = (($('mp-learner') && $('mp-learner').value) || '').trim().slice(0, 40);
+        var useAdaptive = isAdaptiveOn() && builder.MST_CONFIG && typeof builder.selectAdaptivePanel === 'function';
+        var startItems = builder.PLACEMENT_ITEMS.slice();
+        var mstQueue = null;
+        if (useAdaptive) {
+          var strands = ['rational_ops', 'proportions_algebra', 'geometry_data'];
+          var firstIds = builder.MST_CONFIG[strands[0]].routing;
+          startItems = firstIds.map(function (rid) {
+            return (builder.ALL_PLACEMENT_ITEMS || builder.PLACEMENT_ITEMS).filter(function (x) { return x.id === rid; })[0];
+          }).filter(Boolean);
+          mstQueue = { strands: strands, strandIdx: 0, stepInStrand: 0 };
+        }
         liveState = {
           sessionId: 'mp-' + Date.now().toString(36),
           learner: learner,
+          adaptive: useAdaptive,
+          mstQueue: mstQueue,
           startedMs: Date.now(),
           startedIso: new Date().toISOString(),
           itemStartedMs: Date.now(),
-          items: builder.PLACEMENT_ITEMS.slice(),
+          items: startItems,
           index: 0,
           scores: [],
           itemLogs: [],
@@ -744,10 +1015,20 @@
     if ($('mp-run-speak')) {
       $('mp-run-speak').addEventListener('click', function () {
         if (!liveState || liveState.index >= liveState.items.length) return;
-        var mode = speakLocal(liveState.items[liveState.index].prompt);
-        $('mp-run-status').textContent = mode === 'recorded'
-          ? 'Playing pre-recorded spoken math voice.'
-          : (mode ? 'Reading aloud using an on-device voice.' : 'No on-device voice is available in this browser.');
+        var promptTxt = liveState.items[liveState.index].prompt;
+        var runSpeak = function () {
+          var mode = speakLocal(promptTxt);
+          $('mp-run-status').textContent = mode === 'recorded'
+            ? 'Playing pre-recorded spoken math voice.'
+            : (mode ? 'Reading aloud using an on-device voice.' : 'No on-device voice is available in this browser.');
+        };
+        var p = ensurePlacementAudio(promptTxt);
+        if (p && typeof p.then === 'function') {
+          $('mp-run-status').textContent = 'Loading spoken math voice on this device...';
+          p.then(runSpeak, runSpeak);
+        } else {
+          runSpeak();
+        }
       });
     }
 
@@ -776,32 +1057,42 @@
           $('mp-setup-status').textContent = 'The offline builder did not load. Reload this page and try again.';
           return;
         }
-        try {
-          var built = builder.buildHtml(currentOpts());
-          downloadBlob(new win.Blob([built.html], { type: 'text/html;charset=utf-8' }), built.name);
-          $('mp-setup-status').textContent = 'Saved ' + built.name + ' (offline single file, zero AI, connect-src none).';
-          announce('Saved offline Math Practice-Track Check.');
-        } catch (err) {
-          $('mp-setup-status').textContent = (err && err.message) || 'Could not build the offline check file.';
-        }
+        var doDl = function () {
+          try {
+            var built = builder.buildHtml(currentOpts());
+            downloadBlob(new win.Blob([built.html], { type: 'text/html;charset=utf-8' }), built.name);
+            $('mp-setup-status').textContent = 'Saved ' + built.name + ' (offline single file, zero AI, connect-src none).';
+            announce('Saved offline Math Practice-Track Check.');
+          } catch (err) {
+            $('mp-setup-status').textContent = (err && err.message) || 'Could not build the offline check file.';
+          }
+        };
+        var p = ensurePlacementAudio('all');
+        if (p && typeof p.then === 'function') p.then(doDl, doDl);
+        else doDl();
       });
     }
 
     if ($('mp-try-preview')) {
       $('mp-try-preview').addEventListener('click', function () {
         if (!builder || !loader) return;
-        try {
-          clearPreview();
-          var built = builder.buildHtml(currentOpts());
-          previewUrl = win.URL.createObjectURL(new win.Blob([built.html], { type: 'text/html;charset=utf-8' }));
-          if (win.AlloPacketHandoff && typeof win.AlloPacketHandoff.hostPreview === 'function') {
-            previewSession = win.AlloPacketHandoff.hostPreview({ url: previewUrl, html: built.html });
+        var doPrev = function () {
+          try {
+            clearPreview();
+            var built = builder.buildHtml(currentOpts());
+            previewUrl = win.URL.createObjectURL(new win.Blob([built.html], { type: 'text/html;charset=utf-8' }));
+            if (win.AlloPacketHandoff && typeof win.AlloPacketHandoff.hostPreview === 'function') {
+              previewSession = win.AlloPacketHandoff.hostPreview({ url: previewUrl, html: built.html });
+            }
+            win.open(TRY_PAGE + '#' + previewUrl, '_blank', 'noopener');
+            $('mp-setup-status').textContent = 'Opened Math Practice-Track Check in preview tab.';
+          } catch (err) {
+            $('mp-setup-status').textContent = (err && err.message) || 'Could not open preview.';
           }
-          win.open(TRY_PAGE + '#' + previewUrl, '_blank', 'noopener');
-          $('mp-setup-status').textContent = 'Opened Math Practice-Track Check in preview tab.';
-        } catch (err) {
-          $('mp-setup-status').textContent = (err && err.message) || 'Could not open preview.';
-        }
+        };
+        var p = ensurePlacementAudio('all');
+        if (p && typeof p.then === 'function') p.then(doPrev, doPrev);
+        else doPrev();
       });
     }
 
@@ -811,8 +1102,12 @@
         var btn = $('mp-download-docx');
         btn.disabled = true;
         $('mp-setup-status').textContent = 'Building editable Word paper check and detached Teacher Placement Scoring Guide (.docx)...';
+        var lp = isLargePrintOn();
+        var ad = isAdaptiveOn();
         ensureDocxReady().then(function (libs) {
           return buildPlacementDocxBytes(builder, libs.docxApi, libs.zipApi, {
+            adaptive: ad,
+            density: lp ? 'large_print' : 'standard',
             homeLanguages: selectedHomeLanguages(),
             stationBilingual: sb,
             answerKeyOn: true,
@@ -835,8 +1130,12 @@
         var btn = $('mp-download-guide-docx');
         btn.disabled = true;
         $('mp-setup-status').textContent = 'Building standalone Detached Teacher Placement Scoring Guide (.docx)...';
+        var lp = isLargePrintOn();
+        var ad = isAdaptiveOn();
         ensureDocxReady().then(function (libs) {
           return buildPlacementScoringGuideDocxBytes(builder, libs.docxApi, libs.zipApi, {
+            adaptive: ad,
+            density: lp ? 'large_print' : 'standard',
             homeLanguages: selectedHomeLanguages(),
             stationBilingual: sb,
           }, win, doc);
@@ -856,8 +1155,16 @@
       $('mp-download-paper').addEventListener('click', function () {
         if (!builder) return;
         var lang = selectedHomeLanguages()[0] || '';
-        var paperHtml = buildPaperPlacementHtml(builder, { langCode: lang, stationBilingual: sb });
-        downloadBlob(new win.Blob([paperHtml], { type: 'text/html;charset=utf-8' }), 'math-placement-check-paper-and-key.html');
+        var ad = isAdaptiveOn();
+        var lp = isLargePrintOn();
+        var paperHtml = buildPaperPlacementHtml(builder, {
+          langCode: lang,
+          stationBilingual: sb,
+          adaptive: ad,
+          largePrint: lp,
+          density: lp ? 'large_print' : 'standard',
+        });
+        downloadBlob(new win.Blob([paperHtml], { type: 'text/html;charset=utf-8' }), ad ? 'math-placement-mst-paper-and-key.html' : 'math-placement-check-paper-and-key.html');
         $('mp-setup-status').textContent = 'Saved printable paper check and Teacher Answer Key (.html).';
       });
     }
@@ -878,20 +1185,25 @@
           $('mp-batch-status').textContent = 'Enter at least 2 student code names (one per line).';
           return;
         }
-        try {
-          var zip = win.AlloPacketZip.create();
-          var enc = new TextEncoder();
-          names.forEach(function (nm) {
-            var built = builder.buildHtml(currentOpts(nm));
-            zip.add(built.name, enc.encode(built.html));
-          });
-          var parts = zip.finish();
-          var zname = 'math-placement-check__' + names.length + '-students.zip';
-          downloadBlob(new win.Blob(parts, { type: 'application/zip' }), zname);
-          $('mp-batch-status').textContent = 'Saved ' + zname + ' (' + names.length + ' offline student files).';
-        } catch (err) {
-          $('mp-batch-status').textContent = (err && err.message) || 'Could not create class batch.';
-        }
+        var doBatch = function () {
+          try {
+            var zip = win.AlloPacketZip.create();
+            var enc = new TextEncoder();
+            names.forEach(function (nm) {
+              var built = builder.buildHtml(currentOpts(nm));
+              zip.add(built.name, enc.encode(built.html));
+            });
+            var parts = zip.finish();
+            var zname = 'math-placement-check__' + names.length + '-students.zip';
+            downloadBlob(new win.Blob(parts, { type: 'application/zip' }), zname);
+            $('mp-batch-status').textContent = 'Saved ' + zname + ' (' + names.length + ' offline student files).';
+          } catch (err) {
+            $('mp-batch-status').textContent = (err && err.message) || 'Could not create class batch.';
+          }
+        };
+        var pBatch = ensurePlacementAudio('all');
+        if (pBatch && typeof pBatch.then === 'function') pBatch.then(doBatch, doBatch);
+        else doBatch();
       });
     }
 
@@ -923,6 +1235,12 @@
         if (!liveState || !liveState.profile) return;
         var p = liveState.profile;
         var lines = ['3-Strand Math Practice-Track Summary (Informal, Not Standardized)'];
+        var copyStep = mapPlacementToMathPathwayStep(p);
+        lines.push('Guided Math Pathway Start: Step ' + copyStep + ' -> ' + buildMathPathwayHandoffUrl(p, {
+          student: liveState.learner || '',
+          lang: selectedHomeLanguages()[0] || '',
+          zen: true,
+        }));
         ['rational_ops', 'proportions_algebra', 'geometry_data'].forEach(function (st) {
           var s = p.strands[st];
           lines.push('- ' + s.label + ': ' + s.trackFullLabel + ' (' + s.correct + '/' + s.total + ', ' + s.pct + '%)');
@@ -968,7 +1286,100 @@
       clearPreview();
     });
 
+    function appendStaticSvgDom(parent, svgMarkup) {
+      var raw = String(svgMarkup || '').trim();
+      if (!raw || raw.indexOf('<svg') < 0) return false;
+      var SVG_NS = ['http:', '', 'www.w3.org', '2000', 'svg'].join('/');
+      var ALLOWED_TAGS = { svg: 1, rect: 1, line: 1, circle: 1, ellipse: 1, polygon: 1, path: 1, text: 1 };
+      var ALLOWED_ATTR = {
+        viewbox: 'viewBox', width: 'width', height: 'height', role: 'role', 'aria-hidden': 'aria-hidden', d: 'd',
+        x: 'x', y: 'y', x1: 'x1', y1: 'y1', x2: 'x2', y2: 'y2', cx: 'cx', cy: 'cy', r: 'r', rx: 'rx', ry: 'ry',
+        points: 'points', fill: 'fill', stroke: 'stroke', 'stroke-width': 'stroke-width',
+        'stroke-dasharray': 'stroke-dasharray', 'font-family': 'font-family', 'font-size': 'font-size',
+        'font-weight': 'font-weight', 'text-anchor': 'text-anchor',
+      };
+      var openSvg = /<svg\b([^>]*)>([\s\S]*?)<\/svg>/i.exec(raw);
+      if (!openSvg) return false;
+      var svgEl = doc.createElementNS(SVG_NS, 'svg');
+      var setSafeAttrs = function (node, attrStr) {
+        var reA = /([a-zA-Z0-9_-]+)\s*=\s*"([^"]*)"/g;
+        var am;
+        while ((am = reA.exec(attrStr || '')) !== null) {
+          var key = ALLOWED_ATTR[am[1].toLowerCase()];
+          if (key) node.setAttribute(key, am[2]);
+        }
+      };
+      setSafeAttrs(svgEl, openSvg[1]);
+      var inner = openSvg[2];
+      var reNode = /<(rect|line|circle|ellipse|polygon|path|text)\b([^>]*?)(?:\/>|>([\s\S]*?)<\/\1>)/gi;
+      var nm;
+      while ((nm = reNode.exec(inner)) !== null) {
+        var tag = nm[1].toLowerCase();
+        if (!ALLOWED_TAGS[tag]) continue;
+        var child = doc.createElementNS(SVG_NS, tag);
+        setSafeAttrs(child, nm[2]);
+        if (tag === 'text' && nm[3] != null) {
+          child.textContent = nm[3]
+            .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+        }
+        svgEl.appendChild(child);
+      }
+      parent.appendChild(svgEl);
+      return true;
+    }
+
+    function applyHashRoute() {
+      var raw = String((win.location && win.location.hash) || '').replace(/^#/, '');
+      if (!raw) return;
+      var params = Object.create(null);
+      raw.split('&').forEach(function (pair) {
+        var eq = pair.indexOf('=');
+        if (eq < 0) return;
+        var k = pair.slice(0, eq).trim().toLowerCase();
+        var v = pair.slice(eq + 1);
+        try { v = decodeURIComponent(v); } catch (_) {}
+        if (k && k !== '__proto__' && k !== 'constructor' && k !== 'prototype') params[k] = v;
+      });
+      var notes = [];
+      if ((params.adaptive === '1' || params.adaptive === 'true') && $('mp-adaptive')) {
+        $('mp-adaptive').checked = true;
+        notes.push('Enabled Adaptive MST (15-item) mode from link.');
+      }
+      if (params.strand || params.track) {
+        var bits = [];
+        if (params.strand) bits.push('strand: ' + String(params.strand).replace(/[^a-z0-9_ -]/gi, '').slice(0, 32));
+        if (params.track) bits.push('track: ' + String(params.track).replace(/[^a-z0-9_ -]/gi, '').slice(0, 24));
+        if (bits.length) notes.push('Focused from link (' + bits.join(', ') + ').');
+      }
+      if (params.learners) {
+        var list = String(params.learners).split(',').map(function (s) { return s.trim().slice(0, 40); }).filter(Boolean);
+        if (list.length === 1 && $('mp-learner')) {
+          $('mp-learner').value = list[0];
+          notes.push('Pre-filled 1 student code name locally.');
+        } else if (list.length >= 2 && $('mp-batch-names')) {
+          $('mp-batch-names').value = list.join('\n');
+          if ($('mp-more-opts')) $('mp-more-opts').open = true;
+          notes.push('Pre-filled ' + list.length + ' student code names in class batch locally.');
+        }
+      }
+      if (notes.length && $('mp-setup-status')) {
+        $('mp-setup-status').textContent = notes.join(' ');
+      }
+      if (params.learners) {
+        var kept = [];
+        if (params.strand) kept.push('strand=' + encodeURIComponent(params.strand));
+        if (params.track) kept.push('track=' + encodeURIComponent(params.track));
+        try {
+          if (win.history && typeof win.history.replaceState === 'function') {
+            win.history.replaceState(null, '', win.location.pathname + (win.location.search || '') + (kept.length ? ('#' + kept.join('&')) : ''));
+          }
+        } catch (_) {}
+      }
+    }
+
+    mountAdaptiveToggle();
     refreshGlossaryPreview();
+    applyHashRoute();
     return {
       buildPaperPlacementHtml: function (langCode) {
         return buildPaperPlacementHtml(builder, { langCode: langCode, stationBilingual: sb });
@@ -981,6 +1392,8 @@
     buildPlacementDocxBytes: buildPlacementDocxBytes,
     buildPlacementScoringGuideDocxBytes: buildPlacementScoringGuideDocxBytes,
     formatMathSpeech: formatMathSpeech,
+    mapPlacementToMathPathwayStep: mapPlacementToMathPathwayStep,
+    buildMathPathwayHandoffUrl: buildMathPathwayHandoffUrl,
     HOME_LANGUAGES: HOME_LANGUAGES,
     initPage: initPage,
   };

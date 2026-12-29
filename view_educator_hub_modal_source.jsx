@@ -123,6 +123,89 @@ function _educatorRoutines(tr) {
   ];
 }
 
+function _educatorQuickTools(tr) {
+  return [
+    {
+      id: 'quick-text-leveler', category: 'differentiate', targetId: 'lesson', icon: 'Wand2',
+      title: tr('educator_hub.quick_text_leveler_title', 'Text Leveler & UDL Lesson Builder'),
+      desc: tr('educator_hub.quick_text_leveler_desc', 'Adapt a reading or build a differentiated lesson with worked examples and scaffolds.'),
+      badge: tr('educator_hub.quick_cat_differentiate', 'Differentiate'),
+    },
+    {
+      id: 'quick-choice-directions', category: 'differentiate', targetId: 'directions', icon: 'ListOrdered',
+      title: tr('educator_hub.quick_choice_directions_title', 'Step-by-Step Directions & Choice Board'),
+      desc: tr('educator_hub.quick_choice_directions_desc', 'Turn multi-step tasks into clear student checklists with flexible response choices.'),
+      badge: tr('educator_hub.quick_cat_differentiate', 'Differentiate'),
+    },
+    {
+      id: 'quick-worksheet-designer', category: 'differentiate', targetId: 'page-designer', icon: 'Palette',
+      title: tr('educator_hub.quick_worksheet_designer_title', 'Accessible Worksheet & Poster Designer'),
+      desc: tr('educator_hub.quick_worksheet_designer_desc', 'Lay out clean handouts, graphic organizers, and slides with alt text and reading order.'),
+      badge: tr('educator_hub.quick_cat_differentiate', 'Differentiate'),
+    },
+    {
+      id: 'quick-exit-ticket', category: 'assess', targetId: 'teaching-workspace', action: 'exit', icon: 'Presentation',
+      title: tr('educator_hub.quick_exit_ticket_title', '3-Part Exit Ticket Generator'),
+      desc: tr('educator_hub.quick_exit_ticket_desc', 'Launch a ready-to-use Show, Explain, and Transfer exit ticket on paper or digital.'),
+      badge: tr('educator_hub.quick_cat_assess', 'Assess'),
+    },
+    {
+      id: 'quick-poll-qr', category: 'assess', targetId: 'polls-signups', icon: 'Calendar',
+      title: tr('educator_hub.quick_poll_qr_title', 'Instant QR Poll & Word Cloud'),
+      desc: tr('educator_hub.quick_poll_qr_desc', 'Run a 30-second check-in, survey, or live word cloud by QR code without student accounts.'),
+      badge: tr('educator_hub.quick_cat_assess', 'Assess'),
+    },
+    {
+      id: 'quick-cbm-rti', category: 'assess', targetId: 'assessment-center', icon: 'TrendingUp',
+      title: tr('educator_hub.quick_cbm_rti_title', 'CBM Probe & MTSS Progress Tracker'),
+      desc: tr('educator_hub.quick_cbm_rti_desc', 'Track screening benchmarks, fluency probes, and Tier 2/3 intervention logs.'),
+      badge: tr('educator_hub.quick_cat_assess', 'Assess'),
+    },
+    {
+      id: 'quick-iep-dynamic', category: 'iep', targetId: 'dynamic-assessment', icon: 'Target',
+      title: tr('educator_hub.quick_iep_dynamic_title', 'Dynamic Assessment & IEP Goal Probe'),
+      desc: tr('educator_hub.quick_iep_dynamic_desc', 'Run test-teach-retest with graduated prompts to see which scaffolds lift independence.'),
+      badge: tr('educator_hub.quick_cat_iep', 'IEP & Support'),
+    },
+    {
+      id: 'quick-behavior-abc', category: 'iep', targetId: 'behavior-lens', icon: 'Eye',
+      title: tr('educator_hub.quick_behavior_abc_title', 'ABC Observation & Positive Support Plan'),
+      desc: tr('educator_hub.quick_behavior_abc_desc', 'Record de-identified ABC observations and build FBA/BIP positive supports.'),
+      badge: tr('educator_hub.quick_cat_iep', 'IEP & Support'),
+    },
+    {
+      id: 'quick-visual-aac', category: 'iep', targetId: 'symbol-studio', icon: 'Layout',
+      title: tr('educator_hub.quick_visual_aac_title', 'Visual Schedule & AAC Symbol Cards'),
+      desc: tr('educator_hub.quick_visual_aac_desc', 'Create picture cues, first-then boards, and accessible communication supports.'),
+      badge: tr('educator_hub.quick_cat_iep', 'IEP & Support'),
+    },
+    {
+      id: 'quick-family-update', category: 'family', targetId: 'communications-studio', icon: 'MessageSquare',
+      title: tr('educator_hub.quick_family_update_title', 'Family Update & Report Card Comments'),
+      desc: tr('educator_hub.quick_family_update_desc', 'Draft warm, plain-language family letters and comments from de-identified notes.'),
+      badge: tr('educator_hub.quick_cat_family', 'Family & Translate'),
+    },
+    {
+      id: 'quick-multilingual-bridge', category: 'family', targetId: 'family-bridge', icon: 'Languages',
+      title: tr('educator_hub.quick_multilingual_bridge_title', 'Multilingual Family Conversation Bridge'),
+      desc: tr('educator_hub.quick_multilingual_bridge_desc', 'Translate family updates and conference dialogue across home languages.'),
+      badge: tr('educator_hub.quick_cat_family', 'Family & Translate'),
+    },
+    {
+      id: 'quick-pdf-fixer', category: 'accessibility', targetId: 'pdf-accessibility', icon: 'ShieldCheck',
+      title: tr('educator_hub.quick_pdf_fixer_title', 'PDF / DOCX / PPTX Accessibility Fixer'),
+      desc: tr('educator_hub.quick_pdf_fixer_desc', 'Audit headings, reading order, contrast, and alt text locally on your device.'),
+      badge: tr('educator_hub.quick_cat_accessibility', 'Accessibility'),
+    },
+    {
+      id: 'quick-a11y-preview', category: 'accessibility', targetId: 'accessibility-lab', icon: 'MousePointerClick',
+      title: tr('educator_hub.quick_a11y_preview_title', 'Student Accessibility Simulator'),
+      desc: tr('educator_hub.quick_a11y_preview_desc', 'Preview keyboard focus, contrast themes, and screen reader announcements.'),
+      badge: tr('educator_hub.quick_cat_accessibility', 'Accessibility'),
+    },
+  ];
+}
+
 // This starter contains no lesson data. Teaching Workspace keeps teacher
 // cues separate from the student prompts on screen and on paper.
 function _educatorExitTicket(tr, topic, evidence) {
@@ -424,6 +507,7 @@ body:has([data-educator-hub-modal="true"]) [data-allobot-control-surface="true"]
 .eh-dialog .eh-routines .eh-route>span:last-child{align-self:stretch;display:flex;flex-direction:column}
 .eh-dialog .eh-routines .eh-route-info{margin-top:auto;padding-top:.85rem}
 .eh-dialog .eh-route-info{display:flex;align-items:center;gap:.5rem;margin-top:.85rem;font-weight:700;color:var(--eh-brand);font-size:.85rem}
+.eh-dialog .eh-quick-badge{display:inline-flex;align-items:center;padding:.12rem .5rem;border-radius:999px;border:1px solid var(--eh-edge);background:var(--eh-soft);color:var(--eh-brand);font-size:.75rem;font-weight:700}
 .eh-dialog .eh-progress{margin:.9rem 0;font-size:.875rem;font-weight:700;color:var(--eh-brand)}
 .eh-dialog progress{accent-color:var(--eh-brand);height:.8rem;max-width:100%}
 .eh-dialog .eh-progress progress{width:9rem;flex:0 1 9rem;height:.55rem;border:0;border-radius:1rem;overflow:hidden;appearance:none;background:var(--eh-edge)}
@@ -926,6 +1010,7 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
   });
   const [hubFavoritesOnly, setHubFavoritesOnly] = React.useState(false);
   const [hubSectionFilter, setHubSectionFilter] = React.useState('all');
+  const [hubQuickCategory, setHubQuickCategory] = React.useState('all');
   const [hubManageFavorites, setHubManageFavorites] = React.useState(false);
   const [hubVisibleCount, setHubVisibleCount] = React.useState(0);
   const [hubUsageCounts, setHubUsageCounts] = React.useState(() => {
@@ -1086,6 +1171,32 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
   const recommendedCards = availableCards([...roleIds.slice(0, 2), ...hubUsageRankedIds, ...roleIds])
     .filter(card => !hubFavoriteIds.includes(card.id)).slice(0, 5);
   const availableRoutines = routines.filter(routine => routine.steps.every(([id]) => !id || hubCardMap.has(id)));
+  const quickTools = _educatorQuickTools(tr);
+  const availableQuickTools = quickTools.filter(item => hubCardMap.has(item.targetId));
+  const quickCategoryDefs = [
+    { id: 'all', label: tr('hub.section_all', 'All') },
+    { id: 'differentiate', label: tr('educator_hub.quick_cat_differentiate', 'Differentiate') },
+    { id: 'assess', label: tr('educator_hub.quick_cat_assess', 'Assess') },
+    { id: 'iep', label: tr('educator_hub.quick_cat_iep', 'IEP & Support') },
+    { id: 'family', label: tr('educator_hub.quick_cat_family', 'Family & Translate') },
+    { id: 'accessibility', label: tr('educator_hub.quick_cat_accessibility', 'Accessibility') },
+  ];
+  const quickCategories = quickCategoryDefs.filter(cat => cat.id === 'all' || availableQuickTools.some(item => item.category === cat.id));
+  const activeQuickCategory = quickCategories.some(cat => cat.id === hubQuickCategory) ? hubQuickCategory : 'all';
+  const visibleQuickTools = activeQuickCategory === 'all'
+    ? availableQuickTools
+    : availableQuickTools.filter(item => item.category === activeQuickCategory);
+  const openQuickTool = (item) => {
+    if (!item || !hubCardMap.has(item.targetId)) return;
+    if (item.action === 'exit') {
+      const ticket = _educatorExitTicket(tr, '', '');
+      rememberLaunch(item.targetId);
+      setShowEducatorHub(false);
+      openTeachingWorkspace({ sequence: ticket });
+    } else {
+      activateHubCard(item.targetId);
+    }
+  };
   // A goal can be easier to name than its tool, e.g. "exit ticket".
   // Offer a single relevant routine without changing category or star filters.
   const routineQuery = _educatorSearchText(hubQuery);
@@ -1155,6 +1266,7 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
     } else activateHubCard(id);
   };
   const speakableTools = () => {
+    if (hubView === 'quick') return visibleQuickTools.map(item => item.title).join(', ');
     if (hubView === 'routines') return activeRoutine
       ? [activeRoutine.title, routineSummary(activeRoutine), ...activeRoutine.steps.map(step => [stepLabel(step), step[1]].filter(Boolean).join('. '))].join(' ')
       : availableRoutines.map(routine => routine.title).join(', ');
@@ -1214,6 +1326,7 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
   );
   const views = [
     ['browse', 'Layout', tr('educator_hub.browse', 'Browse tools'), hubCards.length],
+    ['quick', 'Wand2', tr('educator_hub.quick_tools', 'Quick tools'), availableQuickTools.length],
     ['routines', 'ListChecks', tr('educator_hub.routines', 'Guided routines'), activeRoutine ? completedSteps(activeRoutine) + '/' + activeRoutine.steps.length : availableRoutines.length],
     ['personal', 'Star', tr('educator_hub.my_tools', 'My tools'), quickCards.length],
   ];
@@ -1287,9 +1400,9 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
             <div className="eh-nav" role="group" aria-labelledby="educator-hub-title">
               {views.map(([id, icon, label, count]) => (
                 <button key={id} type="button" data-educator-view={id} aria-pressed={hubView === id}
-                  data-help-key={id === 'routines' ? 'educator_hub_routines' : id === 'personal' ? 'educator_hub_quick_access' : 'educator_hub_search'}
+                  data-help-key={id === 'routines' ? 'educator_hub_routines' : id === 'personal' ? 'educator_hub_quick_access' : id === 'quick' ? 'educator_hub_quick_tools' : 'educator_hub_search'}
                   aria-controls={'educator-' + id} onClick={() => showHubView(id)}>
-                  <EducatorIcon name={icon} size={18} fallback={id === 'personal' ? '☆' : id === 'routines' ? '☑' : '▦'} />
+                  <EducatorIcon name={icon} size={18} fallback={id === 'personal' ? '☆' : id === 'routines' ? '☑' : id === 'quick' ? '⚡' : '▦'} />
                   {label}
                   {!!count && <span className="eh-count" aria-hidden="true">{count}</span>}
                 </button>
@@ -1308,6 +1421,45 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
               </div>
             )}
             <div className="eh-scroll" data-voice-scroll-body="true" ref={hubBodyRef}>
+              <section id="educator-quick" hidden={hubView !== 'quick'} data-educator-quick-tools="true">
+                <h3 className="eh-title">{tr('educator_hub.quick_tools_heading', 'Teacher Quick Tools')}</h3>
+                <p className="eh-note">{bt(tr('educator_hub.quick_tools_intro', 'Launch common classroom workflows in one click—differentiation, checks for understanding, IEP supports, family outreach, and accessibility checks.'))}</p>
+                {quickCategories.length >= 2 && (
+                  <div className="eh-filters" role="group" aria-label={tr('educator_hub.quick_tools_filter', 'Filter quick tools by category')} data-quick-category-bar="true">
+                    {quickCategories.map(cat => (
+                      <button key={cat.id} type="button" data-quick-category={cat.id}
+                        aria-pressed={activeQuickCategory === cat.id}
+                        onClick={() => setHubQuickCategory(activeQuickCategory === cat.id ? 'all' : cat.id)}>
+                        {cat.label}
+                      </button>
+                    ))}
+                    <select aria-label={tr('educator_hub.quick_tools_filter', 'Filter quick tools by category')} value={activeQuickCategory}
+                      onChange={(event) => setHubQuickCategory(event.target.value)}>
+                      {quickCategories.map(cat => <option key={cat.id} value={cat.id}>{cat.label}</option>)}
+                    </select>
+                  </div>
+                )}
+                <div className="eh-routines" data-quick-tools-grid="true">
+                  {visibleQuickTools.map(item => {
+                    const busy = item.targetId === 'pdf-accessibility' && !!pdfBatchIntakeProgress;
+                    return (
+                      <button key={item.id} type="button" className="eh-route" disabled={busy}
+                        data-quick-tool-id={item.id} data-quick-tool-target={item.targetId} data-quick-tool-category={item.category}
+                        onClick={() => openQuickTool(item)}>
+                        <span className="eh-tile-icon"><EducatorIcon name={item.icon} size={22} fallback="⚡" /></span>
+                        <span>
+                          <strong>{item.title}</strong>
+                          <span className="eh-note">{bt(item.desc)}</span>
+                          <span className="eh-route-info">
+                            <span className="eh-quick-badge">{item.badge}</span>
+                            <EducatorIcon name="ArrowRight" size={16} fallback="→" />
+                          </span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
               <section id="educator-routines" hidden={hubView !== 'routines'} data-help-key="educator_hub_routines">
                 {!activeRoutine ? (
                   <>

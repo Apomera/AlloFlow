@@ -5308,6 +5308,7 @@ var _alloLatexToSpeakable = function (raw) {
       s = s.replace(re, ' ' + phraseMap[cmd] + ' ');
   });
   // Strip remaining LaTeX bookkeeping: backslashes, braces, &, \\
+  s = s.replace(/\\?%/g, ' percent ');
   s = s.replace(/\\\\/g, ', ');
   s = s.replace(/[{}\\]/g, ' ');
   s = s.replace(/&/g, ' ');
@@ -10115,12 +10116,16 @@ function precedingHeadingLevel(html, blockHtml) {
 // — they are best-practice rules, not WCAG-tagged — so this is the honest backstop). Returns
 // { missingH1, skip } for a document. Used post-apply to WARN when a heading edit left an outline problem.
 function _headingOutlineIssue(html) {
-  var out = { missingH1: false, skip: false };
+  var out = { missingH1: false, skip: false, noHeadings: false };
   if (typeof DOMParser === 'undefined') return out;
   try {
     var doc = new DOMParser().parseFromString(String(html || ''), 'text/html');
     var hs = doc.body ? doc.body.querySelectorAll('h1,h2,h3,h4,h5,h6') : [];
-    if (!hs.length) return out;
+    if (!hs.length) {
+      var bodyText = doc.body ? String(doc.body.textContent || '').replace(/\s+/g, ' ').trim() : '';
+      if (bodyText.length > 0) out.noHeadings = true;
+      return out;
+    }
     var hasH1 = false, prev = 0;
     for (var i = 0; i < hs.length; i++) { var lv = parseInt(hs[i].tagName.charAt(1), 10); if (lv === 1) hasH1 = true; if (prev && lv > prev + 1) out.skip = true; prev = lv; }
     if (!hasH1) out.missingH1 = true;
@@ -35821,41 +35826,43 @@ HTML section ${chunkNum}/${chunks.length}:
             // Equation bonus: navigable MathML + copyable LaTeX in a collapsed
             // block (no duplicate announcement — the img keeps the spoken alt;
             // the block is opt-in via its summary).
-            if (parsed.kind === 'equation' && im.getAttribute('data-allo-latex')) {
+            if (parsed.kind === 'equation' && im.getAttribute('data-allo-latex') && !(im.closest && im.closest('pre, code, script, style'))) {
               try {
                 await _ensureTemml();
-                const _rawLatex = im.getAttribute('data-allo-latex');
-                const _rawMathml = window.temml.renderToString(_rawLatex, {
-                  displayMode: true,
-                  throwOnError: false,
-                  strict: 'warn',
-                  trust: false,
-                  annotate: true,
-                });
-                const mathml = _sanitizeTemmlMathMl(_rawMathml);
-                if (mathml && mathml.includes('<math')) {
-                  const _mDoc = new DOMParser().parseFromString(mathml, 'text/html');
-                  const _mNode = _mDoc.body && _mDoc.body.querySelector('math');
-                  let _finalMathml = mathml;
-                  if (_mNode) {
-                    const _spokenAlt = (im.getAttribute('alt') || '').replace(/^Equation:\s*/i, '').trim()
-                      || (typeof _alloLatexToSpeakable === 'function' ? String(_alloLatexToSpeakable(_rawLatex) || '').trim() : '');
-                    _mNode.setAttribute('xmlns', 'http://www.w3.org/1998/Math/MathML');
-                    _mNode.setAttribute('display', 'block');
-                    if (_spokenAlt) {
-                      _mNode.setAttribute('aria-label', _spokenAlt.slice(0, 600));
-                      _mNode.setAttribute('alttext', _spokenAlt.slice(0, 600));
+                const _rawLatex = String(im.getAttribute('data-allo-latex') || '').trim();
+                if (!/^[+\-\u2212]?\d[\d,]*(?:\.\d+)?\s*(?:\\?%)?$/.test(_rawLatex)) {
+                  const _rawMathml = window.temml.renderToString(_rawLatex, {
+                    displayMode: true,
+                    throwOnError: false,
+                    strict: 'warn',
+                    trust: false,
+                    annotate: true,
+                  });
+                  const mathml = _sanitizeTemmlMathMl(_rawMathml);
+                  if (mathml && mathml.includes('<math')) {
+                    const _mDoc = new DOMParser().parseFromString(mathml, 'text/html');
+                    const _mNode = _mDoc.body && _mDoc.body.querySelector('math');
+                    let _finalMathml = mathml;
+                    if (_mNode) {
+                      const _spokenAlt = (im.getAttribute('alt') || '').replace(/^Equation:\s*/i, '').trim()
+                        || (typeof _alloLatexToSpeakable === 'function' ? String(_alloLatexToSpeakable(_rawLatex) || '').trim() : '');
+                      _mNode.setAttribute('xmlns', 'http://www.w3.org/1998/Math/MathML');
+                      _mNode.setAttribute('display', 'block');
+                      if (_spokenAlt && !/\b(?:KaTeX\s+parse\s+error|ParseError|Unexpected\s+end\s+of\s+input|temml-error)\b/i.test(_spokenAlt)) {
+                        _mNode.setAttribute('aria-label', _spokenAlt.slice(0, 600));
+                        _mNode.setAttribute('alttext', _spokenAlt.slice(0, 600));
+                      }
+                      _finalMathml = _mNode.outerHTML;
                     }
-                    _finalMathml = _mNode.outerHTML;
+                    const det = htmlDoc2.createElement('details');
+                    det.setAttribute('class', 'allo-math-source');
+                    det.setAttribute('data-allo-generated', 'vision');
+                    det.innerHTML = '<summary>Math (navigable MathML + LaTeX)</summary>' + _finalMathml
+                      + '<pre class="allo-latex" data-allo-latex-src="true">' + _escChartHtml(_rawLatex) + '</pre>'
+                      + '<p><em>AI-transcribed from the image — verify before reuse.</em></p>';
+                    if (im.parentNode) im.parentNode.insertBefore(det, im.nextSibling);
+                    im.setAttribute('data-allo-mathml-enriched', 'temml');
                   }
-                  const det = htmlDoc2.createElement('details');
-                  det.setAttribute('class', 'allo-math-source');
-                  det.setAttribute('data-allo-generated', 'vision');
-                  det.innerHTML = '<summary>Math (navigable MathML + LaTeX)</summary>' + _finalMathml
-                    + '<pre class="allo-latex" data-allo-latex-src="true">' + _rawLatex.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</pre>'
-                    + '<p><em>AI-transcribed from the image — verify before reuse.</em></p>';
-                  if (im.parentNode) im.parentNode.insertBefore(det, im.nextSibling);
-                  im.setAttribute('data-allo-mathml-enriched', 'temml');
                 }
               } catch (_) { /* temml unavailable → spoken alt still carries the math */ }
             }
@@ -35891,12 +35898,24 @@ HTML section ${chunkNum}/${chunks.length}:
       const t = String(s == null ? '' : s).trim();
       return !t || /\\[a-zA-Z]{2,}|[\^_]\{|\$\$|\\\[|\\\(/.test(t);
     };
+    const looksMathParseError = (s) => /\b(?:KaTeX\s+parse\s+error|ParseError|Unexpected\s+end\s+of\s+input|temml-error)\b/i.test(String(s == null ? '' : s));
+    const isTrivialNumericOrPercent = (s) => /^[+\-\u2212]?\d[\d,]*(?:\.\d+)?\s*(?:\\?%)?$/.test(String(s == null ? '' : s).trim());
+    const decodeBasicEntities = (s) => String(s == null ? '' : s)
+      .replace(/&quot;/gi, '"')
+      .replace(/&#34;|&#x22;/gi, '"')
+      .replace(/&apos;|&#39;|&#x27;/gi, "'")
+      .replace(/&lt;/gi, '<')
+      .replace(/&gt;/gi, '>')
+      .replace(/&amp;/gi, '&');
     const safeSpokenFallback = (rawLatex, visibleText) => {
       let spoken = '';
       if (rawLatex && typeof _alloLatexToSpeakable === 'function') {
-        try { spoken = String(_alloLatexToSpeakable(rawLatex) || '').trim(); } catch (_) {}
+        try { spoken = decodeBasicEntities(String(_alloLatexToSpeakable(rawLatex) || '')).trim(); } catch (_) {}
       }
-      if (!spoken) spoken = String(visibleText || rawLatex || '').replace(/\s+/g, ' ').trim();
+      if (!spoken || looksMathParseError(spoken)) {
+        const cleanVisible = looksMathParseError(visibleText) ? '' : String(visibleText || '');
+        spoken = decodeBasicEntities(cleanVisible || rawLatex || '').replace(/\s+/g, ' ').trim();
+      }
       return spoken.replace(/(?:javascript|vbscript)\s*:/gi, '').replace(/<[^>]*>/g, '').trim().slice(0, 600);
     };
     try {
@@ -35904,9 +35923,15 @@ HTML section ${chunkNum}/${chunks.length}:
       const docLang = String(o.documentLanguage || (doc.documentElement && doc.documentElement.getAttribute('lang')) || 'en').trim() || 'en';
       const allNodes = Array.from(doc.querySelectorAll('[data-allo-latex], math'));
       if (!allNodes.length) return out;
+      const isInsideCodeOrLiteral = (node) => {
+        if (!node) return false;
+        const t = String(node.localName || node.tagName || '').toLowerCase();
+        if (t === 'pre' || t === 'code' || t === 'script' || t === 'style' || t === 'textarea') return true;
+        return !!(node.closest && node.closest('pre, code, script, style, textarea, details.allo-math-source'));
+      };
       const needsTemml = allNodes.some((el) => {
         if (!el || !el.hasAttribute || !el.hasAttribute('data-allo-latex')) return false;
-        if (el.closest && el.closest('pre, code, script, style, details.allo-math-source')) return false;
+        if (isInsideCodeOrLiteral(el)) return false;
         const tag = String(el.tagName || '').toLowerCase();
         if (tag === 'img') {
           if (el.getAttribute('data-allo-mathml-enriched') === 'temml'
@@ -35915,6 +35940,8 @@ HTML section ${chunkNum}/${chunks.length}:
           }
           return true;
         }
+        const candLatex = stripLatexDelims(el.getAttribute('data-allo-latex') || '');
+        if (isTrivialNumericOrPercent(candLatex)) return false;
         if (el.getAttribute('data-allo-mathml-enriched') === 'temml' && el.querySelector('math')) return false;
         if (el.getAttribute('data-allo-mathml-enriched') === 'fallback') return false;
         return true;
@@ -35934,6 +35961,7 @@ HTML section ${chunkNum}/${chunks.length}:
         const existingClean = existing.replace(/^Equation:\s*/i, '').trim();
         const existingIsPlaceholder = !existingClean
           || looksRawLatex(existingClean)
+          || looksMathParseError(existingClean)
           || /^(image|figure|photo|img|equation|formula|math)\s*\d*\.?$/i.test(existingClean)
           || (typeof _alloAltQuality === 'function' && _alloAltQuality(existingClean).issues.some((q) => q.id === 'placeholder' || q.id === 'boilerplate' || q.id === 'filename'));
         let sreSpoken = '';
@@ -35944,7 +35972,8 @@ HTML section ${chunkNum}/${chunks.length}:
               timeoutMs: 5000,
               allowRemoteFallback: allowRemoteFallback,
             });
-            if (res && String(res).trim().length >= 2) sreSpoken = String(res).trim();
+            const trimmedRes = res ? String(res).trim() : '';
+            if (trimmedRes.length >= 2 && !looksMathParseError(trimmedRes)) sreSpoken = trimmedRes;
           } catch (_) {}
         }
         if (sreSpoken) {
@@ -35979,7 +36008,7 @@ HTML section ${chunkNum}/${chunks.length}:
         if (tag === 'math') {
           // Class C: Bare <math> missing xmlns or missing/raw spoken aria-label/alttext
           if (el.parentElement && el.parentElement.closest && el.parentElement.closest('math')) continue;
-          if (el.closest && el.closest('pre, code, script, style')) continue;
+          if (isInsideCodeOrLiteral(el)) continue;
           let didChange = false;
           if (el.getAttribute('xmlns') !== 'http://www.w3.org/1998/Math/MathML') {
             el.setAttribute('xmlns', 'http://www.w3.org/1998/Math/MathML');
@@ -36012,9 +36041,10 @@ HTML section ${chunkNum}/${chunks.length}:
           continue;
         }
         // Elements with data-allo-latex
-        if (el.closest && el.closest('pre, code, script, style, details.allo-math-source')) continue;
+        if (isInsideCodeOrLiteral(el)) continue;
         const rawAttr = String(el.getAttribute('data-allo-latex') || '');
         const cleanLatex = stripLatexDelims(rawAttr);
+        // Normalize rawAttr back through DOM setAttribute if needed; DOM serializer automatically XML-escapes <, >, & and " in attribute values.
         if (tag === 'img') {
           // Class B: img[data-allo-latex]
           const hasSiblingSource = !!(el.nextElementSibling && el.nextElementSibling.matches && el.nextElementSibling.matches('details.allo-math-source'));
@@ -36096,6 +36126,22 @@ HTML section ${chunkNum}/${chunks.length}:
         // Class A: non-<img> elements with data-allo-latex (span, div, p, figure, section, aside, etc.)
         if (el.getAttribute('data-allo-mathml-enriched') === 'temml' && el.querySelector('math')) continue;
         if (el.getAttribute('data-allo-mathml-enriched') === 'fallback') continue;
+        if (isTrivialNumericOrPercent(cleanLatex)) {
+          // Do not wrap plain numbers/percentages (e.g. "8", "20%", "100\%") in <math> — leave as plain prose.
+          const plainVal = cleanLatex.replace(/\\%/g, '%');
+          const curTxt = String(el.textContent || '').replace(/\s+/g, ' ').trim();
+          if (!curTxt || looksRawLatex(curTxt) || /^\$[\s\S]*\$$/.test(curTxt) || /\\%/.test(curTxt)) {
+            el.textContent = plainVal;
+          }
+          el.removeAttribute('data-allo-latex');
+          el.removeAttribute('data-allo-display');
+          if (el.getAttribute('role') === 'math') el.removeAttribute('role');
+          if (el.hasAttribute('aria-label') && (looksRawLatex(el.getAttribute('aria-label')) || looksMathParseError(el.getAttribute('aria-label')))) {
+            el.removeAttribute('aria-label');
+          }
+          changed = true;
+          continue;
+        }
         processed++;
         const dispAttr = String(el.getAttribute('data-allo-display') || '').toLowerCase().trim();
         const displayMode = dispAttr === 'block'
@@ -36109,7 +36155,7 @@ HTML section ${chunkNum}/${chunks.length}:
         if (!cleanLatex || cleanLatex.length > MAX_LATEX_CHARS) {
           if (!el.getAttribute('role')) el.setAttribute('role', 'math');
           const fb = safeSpokenFallback(cleanLatex, visibleFallbackText);
-          if (fb && (!existingLabel || looksRawLatex(existingLabel))) el.setAttribute('aria-label', fb);
+          if (fb && (!existingLabel || looksRawLatex(existingLabel) || looksMathParseError(existingLabel))) el.setAttribute('aria-label', fb);
           el.setAttribute('data-allo-mathml-enriched', 'fallback');
           out.fallbackCount++;
           out.failed.push({ index: idx, reason: !cleanLatex ? 'empty_latex' : 'latex_too_long' });
@@ -36161,7 +36207,7 @@ HTML section ${chunkNum}/${chunks.length}:
           // Fail-closed: preserve original visible text, set role="math" + fallback aria-label
           if (!el.getAttribute('role')) el.setAttribute('role', 'math');
           const fb = safeSpokenFallback(cleanLatex, visibleFallbackText);
-          if (fb && (!existingLabel || looksRawLatex(existingLabel))) el.setAttribute('aria-label', fb);
+          if (fb && (!existingLabel || looksRawLatex(existingLabel) || looksMathParseError(existingLabel))) el.setAttribute('aria-label', fb);
           el.setAttribute('data-allo-mathml-enriched', 'fallback');
           out.fallbackCount++;
           out.failed.push({ index: idx, reason: temmlReady ? 'temml_render_or_sanitize_failed' : 'temml_unavailable' });
@@ -37281,17 +37327,49 @@ HTML section ${chunkNum}/${chunks.length}:
             .filter(Boolean)
         );
         const controls = Array.from(doc.querySelectorAll('input, select, textarea'));
+        const _labelHasAccessibleText = (labelEl, ctrlEl) => {
+          if (!labelEl) return false;
+          const walk = (node) => {
+            if (!node || node === ctrlEl) return false;
+            if (node.nodeType === 3) return /\S/.test(node.nodeValue || '');
+            if (node.nodeType !== 1) return false;
+            const nTag = (node.tagName || '').toLowerCase();
+            if (nTag === 'input' || nTag === 'select' || nTag === 'textarea' || nTag === 'script' || nTag === 'style') return false;
+            if (nTag === 'img' && (node.getAttribute('alt') || '').trim().length > 0) return true;
+            if ((node.getAttribute('aria-label') || '').trim().length > 0) return true;
+            const kids = node.childNodes || [];
+            for (let k = 0; k < kids.length; k++) {
+              if (walk(kids[k])) return true;
+            }
+            return false;
+          };
+          return walk(labelEl);
+        };
         for (const el of controls) {
           const tag = (el.tagName || '').toLowerCase();
           const type = tag === 'input' ? (el.getAttribute('type') || '').trim().toLowerCase() : '';
           if (tag === 'input' && /^(?:hidden|submit|button|image|reset)$/.test(type)) continue;
-          if (el.closest && el.closest('label')) continue; // implicitly labeled by ancestor <label>
+          const enclosingLabel = el.closest ? el.closest('label') : null;
+          if (enclosingLabel && _labelHasAccessibleText(enclosingLabel, el)) continue; // implicitly labeled by non-empty ancestor <label>
           const hasAriaLabel = (el.getAttribute('aria-label') || '').trim().length > 0;
           const hasAriaLabelledby = (el.getAttribute('aria-labelledby') || '').trim().length > 0;
           const hasTitle = (el.getAttribute('title') || '').trim().length > 0;
           if (hasAriaLabel || hasAriaLabelledby || hasTitle) continue;
           const existingId = (el.getAttribute('id') || '').trim();
           if (existingId && labelForIds.has(existingId)) continue;
+          if (enclosingLabel) {
+            // Empty enclosing <label><input></label>: do NOT nest a second <label>; add aria-label to the control.
+            idCounter++;
+            const emptyLblText = _inferLabel(
+              el.getAttribute('placeholder'),
+              el.getAttribute('name'),
+              type,
+              idCounter
+            );
+            el.setAttribute('aria-label', emptyLblText);
+            fixCount++;
+            continue;
+          }
           let targetId = existingId;
           if (!targetId) {
             do {
@@ -48833,8 +48911,9 @@ If no errors found, return: {"corrections": [], "totalErrors": 0}`, true);
     }
     if (typeof structural === 'number' && typeof semantic === 'number') {
       const div = Math.abs(structural - semantic);
+      const _honestPdfUaLabel = (opts && opts.pdfUaPart === 2) ? 'PDF/UA-2' : 'PDF/UA-1';
       const pdfuaTile = (hasPdfUa && pdfuaPct !== null)
-        ? `<div style="flex:1;min-width:150px;text-align:center;background:${_pdfuaHasWarn ? '#fffbeb' : '#f8fafc'};border:1px solid ${_pdfuaHasWarn ? '#fcd34d' : '#e2e8f0'};border-radius:8px;padding:12px"><div style="font-size:1.25rem;font-weight:800;color:${_pdfuaHasWarn ? '#b45309' : '#1e3a5f'}">${pdfuaPct}<span style="font-size:0.75rem;color:#64748b">%</span></div><div style="font-size:10px;text-transform:uppercase;letter-spacing:0.05em;color:#64748b;font-weight:600">PDF/UA-1 (self-check)</div><div style="font-size:10px;color:#94a3b8;margin-top:2px">${pdfua.pass}/${_pdfuaDenom} rules${_pdfuaHasWarn ? ` &middot; &#9888; ${pdfua.warn} warn` : ''}</div></div>`
+        ? `<div style="flex:1;min-width:150px;text-align:center;background:${_pdfuaHasWarn ? '#fffbeb' : '#f8fafc'};border:1px solid ${_pdfuaHasWarn ? '#fcd34d' : '#e2e8f0'};border-radius:8px;padding:12px"><div style="font-size:1.25rem;font-weight:800;color:${_pdfuaHasWarn ? '#b45309' : '#1e3a5f'}">${pdfuaPct}<span style="font-size:0.75rem;color:#64748b">%</span></div><div style="font-size:10px;text-transform:uppercase;letter-spacing:0.05em;color:#64748b;font-weight:600">${_honestPdfUaLabel} (self-check)</div><div style="font-size:10px;color:#94a3b8;margin-top:2px">${pdfua.pass}/${_pdfuaDenom} rules${_pdfuaHasWarn ? ` &middot; &#9888; ${pdfua.warn} warn` : ''}</div></div>`
         : '';
       // 2nd-engine (IBM Equal Access) tile — the deterministic half of the headline is
       // min(axe, Equal Access), so when EA is the lower one it GOVERNS the headline. Showing
@@ -48865,7 +48944,7 @@ If no errors found, return: {"corrections": [], "totalErrors": 0}`, true);
         ? `<p style="font-size:12px;color:#b45309;margin:0 0 12px"><strong>&#9888; The headline is governed by the IBM Equal Access engine (${secondEngine}).</strong> This second independent WCAG engine flagged issues axe-core weighted lightly (most often multiple &lt;h1&gt; elements or landmark/region rules). The headline is the <em>weakest</em> of the engines, never an average &mdash; so it reflects Equal Access here, not the higher structural/semantic numbers. See the on-screen &ldquo;What Equal Access flagged&rdquo; detail for the specific rules.</p>`
         : `<p style="font-size:12px;color:#475569;margin:0 0 12px"><strong>About the automated layer (${secondEngine}):</strong> axe-core scored ${structural}, but the second independent WCAG engine, IBM Equal Access, scored ${secondEngine} &mdash; the automated layer always reports the stricter of the two engines. The headline is governed by the lower <em>content</em> layer (${semantic}), not by this number. See the on-screen &ldquo;What Equal Access flagged&rdquo; detail for the specific rules.</p>`;
       if (hasPdfUa && pdfuaPct !== null && pdfuaPct < 80 && (structural >= 80 || semantic >= 80)) {
-        h += `<p style="font-size:12px;color:#b45309;margin:0 0 12px"><strong>&#9888; PDF/UA-1 self-check (${pdfuaPct}%) is meaningfully lower than the WCAG / semantic scores.</strong> The HTML representation passes WCAG but the exported PDF bytes have structural gaps — a PDF/UA-1 validator (PAC 2024, veraPDF, Acrobat Pro Accessibility Checker) would flag what's missing. See the "Independent Self-Check" section below for the specific rules that failed.</p>`;
+        h += `<p style="font-size:12px;color:#b45309;margin:0 0 12px"><strong>&#9888; ${_honestPdfUaLabel} self-check (${pdfuaPct}%) is meaningfully lower than the WCAG / semantic scores.</strong> The HTML representation passes WCAG but the exported PDF bytes have structural gaps — a ${_honestPdfUaLabel} validator (PAC 2024, veraPDF, Acrobat Pro Accessibility Checker) would flag what's missing. See the "Independent Self-Check" section below for the specific rules that failed.</p>`;
       }
     }
     if (typeof coverage === 'number') {
@@ -48933,6 +49012,8 @@ table { width: 100%; border-collapse: collapse; margin: 0.5rem 0; }
 thead { display: table-header-group; }
 th { background: #f1f5f9; padding: 8px; border: 1px solid #e2e8f0; text-align: start; font-size: 12px; font-weight: 700; }
 .pass-item { padding: 4px 0; font-size: 13px; color: #166534; page-break-inside: avoid; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.sr-only:focus { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; white-space: normal; }
 .footer { margin-top: 3rem; padding-top: 1rem; border-top: 2px solid #e2e8f0; font-size: 11px; color: #475569; }
 h2, h3 { page-break-after: avoid; }
 table { page-break-inside: auto; }
@@ -48941,7 +49022,7 @@ tr { page-break-inside: avoid; }
 @media (forced-colors: active) { .score-box { border: 2px solid CanvasText; } th, td { border: 1px solid CanvasText; } a { text-decoration: underline; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style></head><body>
-<a href="#audit-content" class="sr-only" style="position:absolute;left:-9999px">Skip to audit results</a>
+<nav class="skip-nav" aria-label="Skip link"><a href="#audit-content" class="sr-only">Skip to audit results</a></nav>
 <main id="audit-content" role="main">
 <h1>Accessibility Audit Report</h1>
 <p style="color:#475569;font-size:13px">Document: <strong>${esc(fileName)}</strong><br>Date: ${date}<br>Checked against: WCAG 2.2 Level AA criteria (the accessibility standard referenced by ADA Title II, Section 508, and EN 301 549)<br>Methodology: multi-pass AI self-consistency review + axe-core (Deque) + IBM Equal Access automated verification when available; per-engine coverage and unresolved review findings are disclosed below. Scope note: the automated engines evaluate WCAG 2.2 rules; the AI content review scores against a WCAG 2.1 AA-era item set (the WCAG 2.2 additions are largely interaction-focused and are covered by the engines where they apply to documents).<br>Tool: AlloFlow Document Accessibility Pipeline<br>What this report is: a list of what was checked, what was changed, and what still needs a person's review. It is not a certification of WCAG conformance.</p>`;
@@ -49136,7 +49217,7 @@ tr { page-break-inside: avoid; }
       html += '<h2>HTML Foundations: all 18 checks</h2>'
         + '<p style="font-size:11px;color:#64748b">Presence-level HTML inventory, not a WCAG score or exported-PDF verdict. Evidence stays separate for the deterministic HTML detector, AI, axe-core, and IBM Equal Access; “Not tested” means that engine’s configured ruleset does not cover the foundation.</p>'
         + '<p style="font-size:11px;font-weight:700;color:#334155">' + esc(_sum.passed || 0) + ' passed · ' + esc(_sum.missing || 0) + ' missing · ' + esc(_sum.notApplicable || 0) + ' not applicable</p>'
-        + '<table style="table-layout:fixed;width:100%;font-size:9px"><thead><tr><th scope="col" style="width:15%">Foundation</th><th scope="col" style="width:9%">Presence</th><th scope="col" style="width:16%">HTML detector</th><th scope="col" style="width:15%">AI</th><th scope="col" style="width:15%">axe-core</th><th scope="col" style="width:15%">Equal Access</th><th scope="col" style="width:15%">Detail</th></tr></thead><tbody>';
+        + '<table style="table-layout:fixed;width:100%;font-size:9px"><caption class="sr-only">HTML accessibility foundations presence and multi-engine evidence</caption><thead><tr><th scope="col" style="width:15%">Foundation</th><th scope="col" style="width:9%">Presence</th><th scope="col" style="width:16%">HTML detector</th><th scope="col" style="width:15%">AI</th><th scope="col" style="width:15%">axe-core</th><th scope="col" style="width:15%">Equal Access</th><th scope="col" style="width:15%">Detail</th></tr></thead><tbody>';
       _foundationItems.forEach((item) => {
         const evidence = item.evidence || {};
         const presence = item.status === 'passed' ? 'Passed / detected' : item.status === 'missing' ? 'Missing' : 'Not applicable';
@@ -49181,20 +49262,20 @@ tr { page-break-inside: avoid; }
     const sectionLabel = isBeforeAfter ? ' (Before Remediation)' : '';
     if (issueSource.critical?.length) {
       html += `<h2>${severityBadge('critical', issueSource.critical.length)} Critical Issues${sectionLabel}</h2>
-      <table style="table-layout:fixed;width:100%"><thead><tr><th scope="col" style="width:65%">Issue</th><th scope="col" style="width:20%;text-align:center">WCAG</th><th scope="col" style="width:15%;text-align:center">Count</th></tr></thead><tbody>${issueRows(issueSource.critical, 'critical')}</tbody></table>`;
+      <table style="table-layout:fixed;width:100%"><caption class="sr-only">Critical accessibility issues${sectionLabel}</caption><thead><tr><th scope="col" style="width:65%">Issue</th><th scope="col" style="width:20%;text-align:center">WCAG</th><th scope="col" style="width:15%;text-align:center">Count</th></tr></thead><tbody>${issueRows(issueSource.critical, 'critical')}</tbody></table>`;
     }
     const seriousIssues = issueSource.serious || issueSource.major || [];
     if (seriousIssues.length) {
       html += `<h2>${severityBadge('serious', seriousIssues.length)} Serious Issues${sectionLabel}</h2>
-      <table style="table-layout:fixed;width:100%"><thead><tr><th scope="col" style="width:65%">Issue</th><th scope="col" style="width:20%;text-align:center">WCAG</th><th scope="col" style="width:15%;text-align:center">Count</th></tr></thead><tbody>${issueRows(seriousIssues, 'serious')}</tbody></table>`;
+      <table style="table-layout:fixed;width:100%"><caption class="sr-only">Serious accessibility issues${sectionLabel}</caption><thead><tr><th scope="col" style="width:65%">Issue</th><th scope="col" style="width:20%;text-align:center">WCAG</th><th scope="col" style="width:15%;text-align:center">Count</th></tr></thead><tbody>${issueRows(seriousIssues, 'serious')}</tbody></table>`;
     }
     if (issueSource.moderate?.length) {
       html += `<h2>${severityBadge('moderate', issueSource.moderate.length)} Moderate Issues${sectionLabel}</h2>
-      <table style="table-layout:fixed;width:100%"><thead><tr><th scope="col" style="width:65%">Issue</th><th scope="col" style="width:20%;text-align:center">WCAG</th><th scope="col" style="width:15%;text-align:center">Count</th></tr></thead><tbody>${issueRows(issueSource.moderate, 'moderate')}</tbody></table>`;
+      <table style="table-layout:fixed;width:100%"><caption class="sr-only">Moderate accessibility issues${sectionLabel}</caption><thead><tr><th scope="col" style="width:65%">Issue</th><th scope="col" style="width:20%;text-align:center">WCAG</th><th scope="col" style="width:15%;text-align:center">Count</th></tr></thead><tbody>${issueRows(issueSource.moderate, 'moderate')}</tbody></table>`;
     }
     if (issueSource.minor?.length) {
       html += `<h2>${severityBadge('minor', issueSource.minor.length)} Minor Issues${sectionLabel}</h2>
-      <table style="table-layout:fixed;width:100%"><thead><tr><th scope="col" style="width:65%">Issue</th><th scope="col" style="width:20%;text-align:center">WCAG</th><th scope="col" style="width:15%;text-align:center">Count</th></tr></thead><tbody>${issueRows(issueSource.minor, 'minor')}</tbody></table>`;
+      <table style="table-layout:fixed;width:100%"><caption class="sr-only">Minor accessibility issues${sectionLabel}</caption><thead><tr><th scope="col" style="width:65%">Issue</th><th scope="col" style="width:20%;text-align:center">WCAG</th><th scope="col" style="width:15%;text-align:center">Count</th></tr></thead><tbody>${issueRows(issueSource.minor, 'minor')}</tbody></table>`;
     }
     if (issueSource.passes?.length) {
       html += `<h2 style="color:#16a34a">&#10003; AI Audit — Passing Checks (${issueSource.passes.length})</h2>`;
@@ -49218,7 +49299,7 @@ tr { page-break-inside: avoid; }
         html += `<h3 style="color:#4f46e5;font-size:16px;margin-top:1.5rem">🤖 AI Verification — Remaining Issues (${remainingIssues.length})</h3>`;
         html += `<p style="font-size:11px;color:#6b7280;margin:4px 0 12px">AI re-audit of the remediated HTML for WCAG 2.2 AA compliance</p>`;
         if (remainingIssues.length > 0) {
-          html += `<table style="table-layout:fixed;width:100%"><thead><tr><th scope="col" style="width:65%">Issue</th><th scope="col" style="width:20%;text-align:center">WCAG</th><th scope="col" style="width:15%;text-align:center">Severity</th></tr></thead><tbody>`;
+          html += `<table style="table-layout:fixed;width:100%"><caption class="sr-only">Remaining AI verification accessibility issues</caption><thead><tr><th scope="col" style="width:65%">Issue</th><th scope="col" style="width:20%;text-align:center">WCAG</th><th scope="col" style="width:15%;text-align:center">Severity</th></tr></thead><tbody>`;
           var escHtml = function(s) { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); };
           remainingIssues.forEach(i => {
             let wcag = i.wcag || '';
@@ -49259,7 +49340,7 @@ tr { page-break-inside: avoid; }
         }
         if (axe.critical?.length || axe.serious?.length || axe.moderate?.length || axe.minor?.length) {
           html += `<h3 style="color:#dc2626;margin-top:1rem">Remaining Violations</h3>`;
-          html += `<table><thead><tr><th scope="col">Rule</th><th scope="col">Impact</th><th scope="col">Description</th><th scope="col">Elements</th></tr></thead><tbody>`;
+          html += `<table><caption class="sr-only">Remaining axe-core WCAG violations</caption><thead><tr><th scope="col">Rule</th><th scope="col">Impact</th><th scope="col">Description</th><th scope="col">Elements</th></tr></thead><tbody>`;
           [...(axe.critical || []), ...(axe.serious || []), ...(axe.moderate || []), ...(axe.minor || [])].forEach(v => {
             const impactColor = v.impact === 'critical' ? '#dc2626' : v.impact === 'serious' ? '#ea580c' : v.impact === 'moderate' ? '#d97706' : '#475569';
             html += `<tr><td style="padding:6px;border:1px solid #e2e8f0;font-size:12px;font-family:monospace">${esc(v.id)}</td><td style="padding:6px;border:1px solid #e2e8f0;font-size:12px;font-weight:bold;color:${impactColor}">${esc(v.impact)}</td><td style="padding:6px;border:1px solid #e2e8f0;font-size:12px">${esc(v.description)}</td><td style="padding:6px;border:1px solid #e2e8f0;text-align:center">${esc(v.nodes)}</td></tr>`;
@@ -49273,7 +49354,7 @@ tr { page-break-inside: avoid; }
         } else {
           html += `<h3 style="color:${_layoutRpt.status === 'failed' ? '#b91c1c' : '#166534'};font-size:14px;margin-top:1rem">Layout checks: ${_layoutRpt.status === 'failed' ? _layoutRpt.failed.length + ' of 3 failed' : 'all 3 passed'}</h3>`;
           html += `<p style="font-size:11px;color:#6b7280;margin:4px 0 8px">Measured by AlloFlow in the same rendered page, separately from axe-core and not counted in its score</p>`;
-          html += `<table><thead><tr><th scope="col">Check</th><th scope="col">WCAG</th><th scope="col">Result</th><th scope="col">What was measured</th></tr></thead><tbody>`;
+          html += `<table><caption class="sr-only">Rendered page layout accessibility checks</caption><thead><tr><th scope="col">Check</th><th scope="col">WCAG</th><th scope="col">Result</th><th scope="col">What was measured</th></tr></thead><tbody>`;
           _layoutRpt.rows.forEach(row => {
             html += `<tr><td style="padding:6px;border:1px solid #e2e8f0;font-size:12px">${esc(row.name)}</td><td style="padding:6px;border:1px solid #e2e8f0;font-size:11px;color:#64748b">${esc(row.criterion)}</td><td style="padding:6px;border:1px solid #e2e8f0;font-size:12px;font-weight:bold;color:${row.passed ? '#166534' : '#b91c1c'}">${row.passed ? 'Passed' : 'Failed'}</td><td style="padding:6px;border:1px solid #e2e8f0;font-size:12px">${esc(row.detail)}</td></tr>`;
           });
@@ -49283,7 +49364,7 @@ tr { page-break-inside: avoid; }
         if (axe.passes?.length > 0) {
           html += `<details open style="margin-top:1rem"><summary style="cursor:pointer;font-weight:bold;color:#16a34a;font-size:14px">✅ axe-core: ${axe.passes.length} Accessibility Checks Passed</summary>`;
           html += `<p style="font-size:11px;color:#6b7280;margin:4px 0 8px">Complete list of WCAG rules verified as passing by the axe-core automated scanner</p>`;
-          html += `<table style="margin-top:8px"><thead><tr><th scope="col">Rule</th><th scope="col">Description</th><th scope="col">WCAG</th><th scope="col">Elements Checked</th></tr></thead><tbody>`;
+          html += `<table style="margin-top:8px"><caption class="sr-only">Passing axe-core accessibility checks</caption><thead><tr><th scope="col">Rule</th><th scope="col">Description</th><th scope="col">WCAG</th><th scope="col">Elements Checked</th></tr></thead><tbody>`;
           axe.passes.forEach(p => {
             html += `<tr><td style="padding:6px;border:1px solid #e2e8f0;font-size:11px;font-family:monospace;color:#16a34a">${esc(p.id)}</td><td style="padding:6px;border:1px solid #e2e8f0;font-size:12px">${esc(p.description)}</td><td style="padding:6px;border:1px solid #e2e8f0;font-size:11px;color:#64748b">${esc(p.wcag || '—')}</td><td style="padding:6px;border:1px solid #e2e8f0;text-align:center;font-size:12px">${esc(p.nodes)}</td></tr>`;
           });
@@ -49333,6 +49414,7 @@ tr { page-break-inside: avoid; }
 
     html += `<h2 style="margin-top:2rem">Scoring Methodology</h2>
     <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:1rem">
+      <caption class="sr-only">Accessibility audit scoring deductions by severity</caption>
       <thead><tr style="background:#f8fafc"><th scope="col" style="padding:8px;border:1px solid #e2e8f0;text-align:left">Severity</th><th scope="col" style="padding:8px;border:1px solid #e2e8f0;text-align:center">Deduction</th><th scope="col" style="padding:8px;border:1px solid #e2e8f0;text-align:left">Examples</th></tr></thead>
       <tbody>
         <tr><td style="padding:8px;border:1px solid #e2e8f0;font-weight:bold;color:#dc2626">Critical</td><td style="padding:8px;border:1px solid #e2e8f0;text-align:center;font-weight:bold">-${SEVERITY_WEIGHTS.critical}</td><td style="padding:8px;border:1px solid #e2e8f0">Missing lang attribute, no page title, images without alt text, no main landmark, contrast below 3:1</td></tr>
@@ -49724,11 +49806,24 @@ tr { page-break-inside: avoid; }
         cc.lang ? String(cc.lang) : 'Missing',
         cc.lang ? 'Primary PDF catalog /Lang is declared for screen-reader voice selection.' : 'PDF catalog is missing /Lang.');
 
-      const hasTitle = Boolean(cc.docTitle || cc.xmpDcTitle);
+      const _decodeXmlEntities = (raw) => String(raw == null ? '' : raw).replace(/&(?:#x([0-9a-f]+)|#(\d+)|(amp|lt|gt|quot|apos));/gi, (m, hex, dec, named) => {
+        if (hex) { const cp = parseInt(hex, 16); return (cp > 0 && cp <= 0x10FFFF) ? String.fromCodePoint(cp) : m; }
+        if (dec) { const cp = parseInt(dec, 10); return (cp > 0 && cp <= 0x10FFFF) ? String.fromCodePoint(cp) : m; }
+        switch (String(named || '').toLowerCase()) {
+          case 'amp': return '&';
+          case 'lt': return '<';
+          case 'gt': return '>';
+          case 'quot': return '"';
+          case 'apos': return "'";
+          default: return m;
+        }
+      });
+      const _rawPdfTitle = cc.docTitle ? String(cc.docTitle) : (cc.xmpDcTitle ? _decodeXmlEntities(cc.xmpDcTitle) : '');
+      const hasTitle = Boolean(_rawPdfTitle);
       const hasDisp = String(cc.displayDocTitle || '') === 'true';
       add('pdf-title', 'PDF Structure Audit', 'Document title & DisplayDocTitle',
         (hasTitle && hasDisp) ? 'pass' : (hasTitle ? 'warn' : 'fail'),
-        hasTitle ? (String(cc.docTitle || cc.xmpDcTitle).slice(0, 70) + (hasDisp ? ' (DisplayDocTitle=true)' : ' (DisplayDocTitle missing)')) : 'Missing',
+        hasTitle ? (_rawPdfTitle.slice(0, 70) + (hasDisp ? ' (DisplayDocTitle=true)' : ' (DisplayDocTitle missing)')) : 'Missing',
         hasTitle && hasDisp ? 'Title metadata and ViewerPreferences /DisplayDocTitle are set.' : 'Set both document title metadata and /DisplayDocTitle=true.');
 
       const headingsOk = headingCount > 0 || (headingRule && headingRule.status === 'pass');
@@ -50004,6 +50099,7 @@ tr { page-break-inside: avoid; }
       <h2 style="font-size:18px;margin-top:32px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px">Score Stability (cross-pass)</h2>
       <p style="font-size:13px;color:#475569;margin:0 0 12px">Source document scored across <strong>${ar.auditorCount} passes of a single AI model</strong> — self-consistency, not independent reviewers. Higher agreement means more <em>stable</em> (repeatable) scoring, not more <em>valid</em> scoring.</p>
       <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:8px">
+        <caption class="sr-only">Cross-pass AI score stability metrics</caption>
         <thead><tr style="background:#f1f5f9"><th scope="col" style="text-align:left;padding:6px 10px;border:1px solid #cbd5e1">Metric</th><th scope="col" style="text-align:left;padding:6px 10px;border:1px solid #cbd5e1">Value</th></tr></thead>
         <tbody>
           <tr><td style="padding:6px 10px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600">Standard Deviation (across passes)</td><td style="padding:6px 10px;border:1px solid #e2e8f0">${ar.scoreSD ?? 'n/a'}</td></tr>
@@ -50094,7 +50190,7 @@ tr { page-break-inside: avoid; }
       return _h +
         '<p style="font-size:12px;color:#475569;margin:0 0 10px;font-style:italic">Result on the exported bytes from the open-source reference validator (veraPDF). It covers the machine-checkable ' + _pdfUaLabel + ' rules only; some PDF/UA requirements (alt-text quality, reading order, meaningful tags) can only be checked by a person. Independent of the content audit above — a high content score does not imply PDF/UA conformance. Not a certification of conformance.</p>' +
         '<div style="margin:0 0 12px;padding:10px 16px;background:' + _bg + ';border:1px solid ' + _color + ';border-radius:6px;display:inline-block"><strong style="color:' + _color + ';font-size:14px">' + _label + '</strong></div>' +
-        (_rows ? '<table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:8px"><thead><tr style="background:#f1f5f9"><th scope="col" style="text-align:left;padding:6px 10px;border:1px solid #cbd5e1">Clause</th><th scope="col" style="text-align:left;padding:6px 10px;border:1px solid #cbd5e1">Rule / Message</th></tr></thead><tbody>' + _rows + '</tbody></table>' : '');
+        (_rows ? '<table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:8px"><caption class="sr-only">Failed veraPDF ' + _esc(_pdfUaLabel) + ' validation rules</caption><thead><tr style="background:#f1f5f9"><th scope="col" style="text-align:left;padding:6px 10px;border:1px solid #cbd5e1">Clause</th><th scope="col" style="text-align:left;padding:6px 10px;border:1px solid #cbd5e1">Rule / Message</th></tr></thead><tbody>' + _rows + '</tbody></table>' : '');
     })();
 
     // Issue resolution block
@@ -50132,6 +50228,7 @@ tr { page-break-inside: avoid; }
       return `
         <h3 style="font-size:14px;margin:20px 0 8px;color:#1e293b">${_esc(cat)}</h3>
         <table style="width:100%;border-collapse:collapse;font-size:12px">
+          <caption class="sr-only">${_esc(cat)} accessibility self-check rules</caption>
           <thead><tr style="background:#f1f5f9"><th scope="col" style="text-align:left;padding:8px;border:1px solid #cbd5e1;width:35%">Rule</th><th scope="col" style="text-align:left;padding:8px;border:1px solid #cbd5e1;width:15%">Status</th><th scope="col" style="text-align:left;padding:8px;border:1px solid #cbd5e1">Details</th></tr></thead>
           <tbody>
             ${items.map(c => `<tr><td style="padding:8px;border:1px solid #e2e8f0;font-weight:600">${_esc(c.rule)}</td><td style="padding:8px;border:1px solid #e2e8f0">${_statusBadge(c.status)}</td><td style="padding:8px;border:1px solid #e2e8f0;color:#475569">${_esc(c.message || c.detail || '')}</td></tr>`).join('')}
@@ -50156,6 +50253,7 @@ tr { page-break-inside: avoid; }
   table { max-width: 100%; overflow-wrap: anywhere; }
   .skip-link { position: absolute; left: -9999px; top: 0; background: #1e3a5f; color: #ffffff; padding: 8px 14px; border-radius: 6px; font-weight: 700; text-decoration: none; z-index: 100; }
   .skip-link:focus { left: 12px; top: 12px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
   h1 { font-size: 26px; margin: 0 0 4px; color: #0f172a; }
   h2 { font-size: 18px; margin-top: 28px; color: #0f172a; border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; }
   .header { border-bottom: 3px solid #2563eb; padding-bottom: 16px; margin-bottom: 24px; }
@@ -50186,7 +50284,7 @@ tr { page-break-inside: avoid; }
 </style>
 </head>
 <body>
-<a href="#a11y-report-main" class="skip-link">Skip to report content</a>
+<nav class="skip-nav" aria-label="Skip link"><a href="#a11y-report-main" class="skip-link">Skip to report content</a></nav>
 <main id="a11y-report-main" role="main">
   <header class="header">
     <h1>♿ Accessibility Check Report</h1>
@@ -50419,6 +50517,7 @@ tr { page-break-inside: avoid; }
 
     const fixTableHtml = fixRows.length
       ? '<table style="width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:8px">'
+        + '<caption class="sr-only">Summary of accessibility barriers fixed and reader impact</caption>'
         + '<thead><tr style="background:#f1f5f9">'
         + '<th scope="col" style="text-align:left;padding:8px 10px;border:1px solid #cbd5e1;width:22%">Accessibility Area</th>'
         + '<th scope="col" style="text-align:left;padding:8px 10px;border:1px solid #cbd5e1;width:43%">What Was Fixed in This Document</th>'
@@ -50453,7 +50552,7 @@ tr { page-break-inside: avoid; }
     fr.integrityCoverage,
     opts.postExportValidator && opts.postExportValidator.summary,
     (fr.secondEngineAudit && typeof fr.secondEngineAudit.score === 'number' ? fr.secondEngineAudit.score : undefined),
-    { rtlSourceText: [fr.sourceText, fr.finalText, fr.accessibleHtml].filter((v) => typeof v === 'string' && v).join('\n'), rtlHtml: (typeof fr.accessibleHtml === 'string' ? fr.accessibleHtml : ''), aiVisualQa: (fr.aiVisualQa && typeof fr.aiVisualQa === 'object' ? fr.aiVisualQa : (opts && opts.aiVisualQa && typeof opts.aiVisualQa === 'object' ? opts.aiVisualQa : null)), integrityWarning: fr.integrityWarning, fidelityNotes: fr.fidelityNotes, axeIncomplete: ((fr.axeAudit || {}).totalIncomplete || 0), verificationCoverage: _accessibilityVerificationCoverage, verificationState: _accessibilityVerificationState, verificationReasons: _accessibilityVerification.reasons, requiresManualReview: _accessibilityRequiresReview, secondEngineAudit: fr.secondEngineAudit }
+    { rtlSourceText: [fr.sourceText, fr.finalText, fr.accessibleHtml].filter((v) => typeof v === 'string' && v).join('\n'), rtlHtml: (typeof fr.accessibleHtml === 'string' ? fr.accessibleHtml : ''), aiVisualQa: (fr.aiVisualQa && typeof fr.aiVisualQa === 'object' ? fr.aiVisualQa : (opts && opts.aiVisualQa && typeof opts.aiVisualQa === 'object' ? opts.aiVisualQa : null)), integrityWarning: fr.integrityWarning, fidelityNotes: fr.fidelityNotes, axeIncomplete: ((fr.axeAudit || {}).totalIncomplete || 0), verificationCoverage: _accessibilityVerificationCoverage, verificationState: _accessibilityVerificationState, verificationReasons: _accessibilityVerification.reasons, requiresManualReview: _accessibilityRequiresReview, secondEngineAudit: fr.secondEngineAudit, pdfUaPart: _isUa2 ? 2 : 1 }
   )}
 
   ${(() => {
@@ -50557,6 +50656,7 @@ tr { page-break-inside: avoid; }
       + '<div style="display:flex;gap:6px;flex-wrap:wrap">' + pills + '</div>'
       + '</div>'
       + '<table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:8px">'
+      + '<caption class="sr-only">Tagged PDF byte-level and rendered-page accessibility checks</caption>'
       + '<thead><tr style="background:#f1f5f9"><th scope="col" style="text-align:left;padding:7px 10px;border:1px solid #cbd5e1">PDF Check</th><th scope="col" style="text-align:left;padding:7px 10px;border:1px solid #cbd5e1">Status</th><th scope="col" style="text-align:left;padding:7px 10px;border:1px solid #cbd5e1">Measured</th><th scope="col" style="text-align:left;padding:7px 10px;border:1px solid #cbd5e1">Notes</th></tr></thead>'
       + '<tbody>' + rowsHtml + '</tbody></table>'
       + inherentPdfLimitsHtml
@@ -50598,6 +50698,7 @@ tr { page-break-inside: avoid; }
     <span style="color:#475569;font-size:12px;margin-left:8px">${passN} pass · ${failN} fail · ${pev.byteLength || 0} bytes · ${pev.pageCount || 0} page(s)</span>
   </div>
   <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:8px">
+    <caption class="sr-only">Independent post-export PDF structure self-check results</caption>
     <thead><tr style="background:#f1f5f9"><th scope="col" style="text-align:center;padding:6px 10px;border:1px solid #cbd5e1;width:54px">Status</th><th scope="col" style="text-align:left;padding:6px 10px;border:1px solid #cbd5e1">Check</th><th scope="col" style="text-align:left;padding:6px 10px;border:1px solid #cbd5e1">Detail</th></tr></thead>
     <tbody>${rows}</tbody>
   </table>`;
@@ -51182,6 +51283,7 @@ tr { page-break-inside: avoid; }
     </p>
     <h3 style="font-size:14.5px;color:#0f172a;margin:12px 0 8px">1. What Was Automated-Verified vs. What Requires Human Judgment</h3>
     <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:18px">
+      <caption class="sr-only">Automated verification results versus human review scope boundaries</caption>
       <thead>
         <tr style="background:#eff6ff">
           <th scope="col" style="text-align:left;padding:8px 10px;border:1px solid #cbd5e1">Verification Layer</th>

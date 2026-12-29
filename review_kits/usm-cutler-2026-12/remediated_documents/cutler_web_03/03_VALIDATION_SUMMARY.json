@@ -64,7 +64,7 @@
     "after": {
       "isCompliant": true,
       "compliant": true,
-      "passedChecks": 76184,
+      "passedChecks": 147589,
       "failedChecks": 0,
       "passedRules": 1727,
       "failedRules": 0,
@@ -79,5 +79,9 @@
     "stage1Fails": [],
     "stage1Warns": [],
     "stage2Findings": []
-  }
+  },
+  "humanReviewRequired": true,
+  "humanReviewed": false,
+  "lastPdfUa2VerifiedAt": "2026-12-26T15:51:13.789Z",
+  "verapdfVersion": "1.30.2"
 }

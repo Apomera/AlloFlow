@@ -290,18 +290,43 @@ function inspectPackageInventory(packageDir) {
   const sum = readJsonSafe(sumPath);
   if (sum && typeof sum === 'object') {
     const results = Array.isArray(sum.results) ? sum.results : [];
+    const tierCounts = {};
+    const gateCounts = {};
+    let totalPassed = 0;
+    let totalFailed = 0;
+    const heldDocs = [];
+    for (const r of results) {
+      if (!r || typeof r !== 'object') continue;
+      const tier = String(r.triageTier || r.tier || 'UNCLASSIFIED');
+      const gate = String(r.qualityGate || 'UNSPECIFIED');
+      tierCounts[tier] = (tierCounts[tier] || 0) + 1;
+      gateCounts[gate] = (gateCounts[gate] || 0) + 1;
+      const pVal = Number(r.afterPassed ?? r.passedChecks ?? r.passed);
+      const fVal = Number(r.afterFailed ?? r.failedChecks ?? r.failed);
+      if (Number.isFinite(pVal) && pVal >= 0) totalPassed += pVal;
+      if (Number.isFinite(fVal) && fVal >= 0) totalFailed += fVal;
+      if (gate === 'REQUIRES_RE_EXTRACTION' || gate === 'OCR_DRAFT_NEEDS_PROOFREAD') {
+        heldDocs.push({
+          id: String(r.id || ''),
+          title: String(r.title || r.id || ''),
+          triageTier: tier,
+          qualityGate: gate,
+          reasons: Array.isArray(r.gateReasons) ? r.gateReasons.map((x) => String(x)) : [],
+        });
+      }
+    }
     return {
       sourceFile: 'showcase_summary.json',
-      orgName: String(sum.orgName || ''),
+      orgName: String(sum.orgName || sum.organization || ''),
       totalDocs: Number.isFinite(Number(sum.totalDocs)) ? Number(sum.totalDocs) : results.length,
-      tierCounts: {},
-      gateCounts: {},
-      afterPassed: Number.isFinite(Number(sum.totalPassed)) ? Number(sum.totalPassed) : 0,
-      afterFailed: Number.isFinite(Number(sum.totalFailed)) ? Number(sum.totalFailed) : 0,
-      activeEpubBrfCount: null,
-      nativeHtmlDropInCount: null,
-      heldDocs: [],
-      heldCountTotal: 0,
+      tierCounts,
+      gateCounts: (sum.qualityGates && typeof sum.qualityGates === 'object') ? sum.qualityGates : gateCounts,
+      afterPassed: Number.isFinite(Number(sum.totalPassed)) ? Number(sum.totalPassed) : totalPassed,
+      afterFailed: Number.isFinite(Number(sum.totalFailed)) ? Number(sum.totalFailed) : totalFailed,
+      activeEpubBrfCount: Number.isFinite(Number(sum.activeEpubBrfCount)) ? Number(sum.activeEpubBrfCount) : null,
+      nativeHtmlDropInCount: Number.isFinite(Number(sum.nativeHtmlDropInCount)) ? Number(sum.nativeHtmlDropInCount) : null,
+      heldDocs: heldDocs.slice(0, 50),
+      heldCountTotal: heldDocs.length,
     };
   }
 
@@ -427,11 +452,38 @@ function renderBinderHtml(manifest) {
 
   const heldRows = inv && inv.heldDocs && inv.heldDocs.length
     ? inv.heldDocs.map((d) => `<tr><th scope="row">${escHtml(d.title)}</th><td>${escHtml(d.triageTier)}</td><td><span class="badge badge-warn">${escHtml(d.qualityGate)}</span></td><td>${escHtml(d.reasons.join('; ') || 'Manual review / source verification required')}</td></tr>`).join('\n')
+      + (inv.heldCountTotal > inv.heldDocs.length
+        ? `\n<tr><td colspan="4"><em>Showing ${escHtml(inv.heldDocs.length)} of ${escHtml(inv.heldCountTotal)} held documents; inspect package manifest for the complete list.</em></td></tr>`
+        : '')
     : '<tr><td colspan="4">No OCR-draft or re-extraction holds listed in package manifest.</td></tr>';
 
   const receiptRows = q && q.approvedItems && q.approvedItems.length
     ? q.approvedItems.map((it) => `<tr><th scope="row">${escHtml(it.title)}</th><td><span class="badge ${it.qualityGate === 'APPROVED_FOR_PUBLISH' ? 'badge-ok' : 'badge-info'}">${escHtml(it.qualityGate)}</span></td><td>${escHtml(it.rubricCompleted)}</td><td>${escHtml(it.lastActor || 'Pending')} (${escHtml(it.lastRole || 'unspecified')})</td><td><code>${escHtml((it.sourceSha256 || '').slice(0, 12) || 'n/a')}</code></td></tr>`).join('\n')
+      + (q.approvedCountTotal > q.approvedItems.length
+        ? `\n<tr><td colspan="5"><em>Showing ${escHtml(q.approvedItems.length)} of ${escHtml(q.approvedCountTotal)} sign-off records; inspect queue_state.json for the complete list.</em></td></tr>`
+        : '')
     : '<tr><td colspan="5">No human sign-off records present yet in the supplied queue directory.</td></tr>';
+
+  let integrityBadgeClass = 'badge-warn';
+  let integrityBadgeLabel = 'ABSENT';
+  if (sums && sums.present) {
+    if (sums.verification) {
+      integrityBadgeClass = sums.verification.ok ? 'badge-ok' : 'badge-warn';
+      integrityBadgeLabel = sums.verification.ok ? 'VERIFIED' : 'INTEGRITY FAILED';
+    } else if ((sums.malformedLineCount || 0) > 0 || (sums.duplicatePaths || 0) > 0) {
+      integrityBadgeClass = 'badge-warn';
+      integrityBadgeLabel = 'WARNINGS';
+    } else {
+      integrityBadgeClass = 'badge-info';
+      integrityBadgeLabel = 'PRESENT (UNVERIFIED)';
+    }
+  }
+  const sumsVerifyHtml = sums && sums.verification
+    ? `<p><strong>On-disk SHA-256 verification:</strong> ${escHtml(sums.verification.verifiedCount)}/${escHtml(sums.verification.checked)} matched &middot; ${escHtml(sums.verification.mismatchCount)} mismatch(es) &middot; ${escHtml(sums.verification.missingCount)} missing &middot; ${escHtml(sums.verification.unsafePathCount)} unsafe path(s).</p>`
+      + (Array.isArray(sums.verification.issues) && sums.verification.issues.length
+        ? `<h3>Integrity Issues (${sums.verification.issues.length})</h3><ul>${sums.verification.issues.slice(0, 20).map((iss) => `<li>${escHtml(iss)}</li>`).join('')}</ul>`
+        : '')
+    : '';
 
   const blockersBlock = val && val.blockers && val.blockers.length
     ? `<h3>Blockers (${val.blockers.length})</h3><ul>${val.blockers.map((b) => `<li>${escHtml(b)}</li>`).join('')}</ul>`
@@ -555,8 +607,9 @@ function renderBinderHtml(manifest) {
   <section class="card" aria-labelledby="sec-integrity">
     <h2 id="sec-integrity">3. Cryptographic Package Integrity (SHA-256)</h2>
     ${sums ? `
-    <p>${sums.present ? '<span class="badge badge-ok">PRESENT</span>' : '<span class="badge badge-warn">ABSENT</span>'} ${escHtml(sums.note)}</p>
+    <p><span class="badge ${integrityBadgeClass}">${integrityBadgeLabel}</span> ${escHtml(sums.note)}</p>
     ${sums.present ? `<p><strong>SHA-256 of <code>SHA256SUMS.txt</code>:</strong> <code>${escHtml(sums.fileDigestSha256)}</code> (${escHtml(sums.bytes.toLocaleString('en-US'))} bytes)</p>` : ''}
+    ${sumsVerifyHtml}
     ` : '<p>No package directory supplied for SHA-256 manifest inspection.</p>'}
   </section>
 

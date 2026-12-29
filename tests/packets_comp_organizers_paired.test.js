@@ -76,14 +76,17 @@ function makeDomHelper() {
 }
 
 describe('Upgrades #1, #5, #6a — Graphic Organizers, Synced Read-Aloud, Step-Down Rescue & Paired Texts', () => {
-  it('ships 54 passages (270 items, 54 curated organizers, 6 two-passage paired_synthesis sets) strictly in bounds', () => {
-    expect(compBank.PASSAGES).toHaveLength(54);
+  // 2026-12-26 Wave 1: expanded with 24 elementary passages (12 elem_23 + 12 elem_45) and 3 elementary organizer kinds.
+  it('ships 78 passages (390 items, 78 curated organizers, 10 two-passage paired_synthesis sets) strictly in bounds', () => {
+    expect(compBank.PASSAGES).toHaveLength(78);
     expect(compBank.GENRES.map((g) => g.id)).toContain('paired_synthesis');
 
-    const byZone = { hilo: 0, ms: 0, hs: 0 };
+    const byZone = { elem_23: 0, elem_45: 0, hilo: 0, ms: 0, hs: 0 };
     const byGenre = { informational: 0, literary: 0, argumentative: 0, paired_synthesis: 0 };
     const paired = compBank.filterPassages({ genre: 'paired_synthesis' });
-    expect(paired).toHaveLength(6);
+    expect(paired).toHaveLength(10);
+    expect(paired.filter((p) => p.zone === 'elem_23')).toHaveLength(2);
+    expect(paired.filter((p) => p.zone === 'elem_45')).toHaveLength(2);
     expect(paired.filter((p) => p.zone === 'ms')).toHaveLength(3);
     expect(paired.filter((p) => p.zone === 'hs')).toHaveLength(3);
 
@@ -100,11 +103,11 @@ describe('Upgrades #1, #5, #6a — Graphic Organizers, Synced Read-Aloud, Step-D
       const org = resolved.organizer;
       expect(org, `${p.id} organizer`).toBeTruthy();
       if (p.genre === 'informational') {
-        expect(['main_idea_web', 'cause_effect'], `${p.id} kind`).toContain(org.kind);
+        expect(['main_idea_web', 'cause_effect', 'sequence_flow'], `${p.id} kind`).toContain(org.kind);
       } else if (p.genre === 'literary') {
-        expect(org.kind, `${p.id} kind`).toBe('plot_arc');
+        expect(['plot_arc', 'story_retell_swbst'], `${p.id} kind`).toContain(org.kind);
       } else {
-        expect(org.kind, `${p.id} kind`).toBe('claim_counterclaim');
+        expect(['claim_counterclaim', 'compare_contrast'], `${p.id} kind`).toContain(org.kind);
       }
       expect(org.title && org.title.length > 4, `${p.id} org title`).toBe(true);
       expect(org.prompt && org.prompt.length > 10, `${p.id} org prompt`).toBe(true);
@@ -140,9 +143,9 @@ describe('Upgrades #1, #5, #6a — Graphic Organizers, Synced Read-Aloud, Step-D
         expect(it.evidenceSentence, `${p.id}/${it.id} sent`).toBeLessThan(resolved.paragraphs[it.evidenceParagraph].length);
       }
     }
-    expect(totalItems).toBe(270);
-    expect(byZone).toEqual({ hilo: 15, ms: 18, hs: 21 });
-    expect(byGenre).toEqual({ informational: 28, literary: 11, argumentative: 9, paired_synthesis: 6 });
+    expect(totalItems).toBe(390);
+    expect(byZone).toEqual({ elem_23: 12, elem_45: 12, hilo: 15, ms: 18, hs: 21 });
+    expect(byGenre).toEqual({ informational: 44, literary: 15, argumentative: 9, paired_synthesis: 10 });
   });
 
   it('runs interactive comp_organizer in JSDOM (Practice Miss 1 -> Miss 2 worked map, Correct, and Check mode suppression)', () => {
@@ -408,13 +411,13 @@ describe('Upgrades #1, #5, #6a — Graphic Organizers, Synced Read-Aloud, Step-D
     const assetCount = 1 + d.querySelectorAll('link[rel="icon"], link[rel="stylesheet"], script[src]').length;
     expect(assetCount).toBe(17);
     expect(d.getElementById('file-count').textContent.trim()).toBe('seventeen');
-    expect(d.querySelectorAll('#passage-list .template-card')).toHaveLength(54);
+    expect(d.querySelectorAll('#passage-list .template-card')).toHaveLength(78);
     expect(d.getElementById('f-include-organizer').checked).toBe(true);
     expect(d.body.textContent).not.toContain('!');
 
     // Filter by Paired Texts
     d.querySelector('#genre-filters button[data-genre="paired_synthesis"]').click();
-    expect(d.querySelectorAll('#passage-list .template-card')).toHaveLength(6);
+    expect(d.querySelectorAll('#passage-list .template-card')).toHaveLength(10);
 
     // Toggle optional pre-recorded audio shards when index.json is absent -> graceful fallback text
     const shardToggle = d.getElementById('f-use-audio-shards');
@@ -426,10 +429,10 @@ describe('Upgrades #1, #5, #6a — Graphic Organizers, Synced Read-Aloud, Step-D
 
     // 3. build_packets_comp_audio.cjs --plan exits 0 with zero network and prints all 54 passages + s_p_s keys
     const planned = audioCli.planPassages();
-    expect(planned.passageCount).toBe(54);
+    expect(planned.passageCount).toBe(78);
     expect(planned.totalSentences).toBeGreaterThan(1000);
     const cliOut = execFileSync(process.execPath, ['dev-tools/build_packets_comp_audio.cjs', '--plan'], { encoding: 'utf8' });
-    expect(cliOut).toContain('Passages: 54');
+    expect(cliOut).toContain('Passages: 78');
     expect(cliOut).toContain('comp_pair_hs_open_source_science');
     expect(cliOut).toContain('s_0_0');
 

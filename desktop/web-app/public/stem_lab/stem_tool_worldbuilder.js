@@ -90,7 +90,11 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('worldBuilder')
     return fnMuted || flagMuted;
   }
   function _wbSpeak(callTTSFn, text) {
-    if (typeof callTTSFn !== 'function' || !text || _wbIsGlobalMuted()) return;
+    if (!text || _wbIsGlobalMuted()) return;
+    if (typeof window !== 'undefined' && window.StemListen && typeof window.StemListen.speak === 'function') {
+      try { window.StemListen.speak(text); return; } catch (_) {}
+    }
+    if (typeof callTTSFn !== 'function') return;
     try { callTTSFn(text, undefined, undefined, { force: true }); } catch (_) {}
   }
 
@@ -248,7 +252,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('worldBuilder')
       '.theme-contrast [data-stem-tool-shell="worldBuilder"] :is(.wb-anim-flow,.wb-anim-flow-slow,.wb-anim-pulse,.wb-anim-beacon,.wb-anim-compass,.wb-anim-wind,.wb-anim-glint,.wb-anim-radar,.wb-anim-orbit){animation:none !important;}',
       '.wb-forge-panel{max-width:100%;overflow-x:hidden;}',
       '@media (forced-colors: active){.wb-world-card:focus-visible,.wb-forge-opt:focus-visible,.wb-mode-btn:focus-visible,.wb-spark-chip:focus-visible{outline:2px solid Highlight !important;outline-offset:2px;}}',
-      '@media (prefers-reduced-motion: reduce){.wb-anim-flow,.wb-anim-flow-slow,.wb-anim-pulse,.wb-anim-beacon,.wb-anim-compass,.wb-anim-wind,.wb-anim-glint,.wb-anim-radar,.wb-anim-orbit,.wb-rubric-fill,.wb-world-card,.wb-mode-btn,.wb-forge-opt{animation:none !important;transition:none !important;}}'
+      '@media (prefers-reduced-motion: reduce){.wb-anim-flow,.wb-anim-flow-slow,.wb-anim-pulse,.wb-anim-beacon,.wb-anim-compass,.wb-anim-wind,.wb-anim-glint,.wb-anim-radar,.wb-anim-orbit,.wb-rubric-fill,.wb-world-card,.wb-mode-btn,.wb-forge-opt{animation:none !important;transition:none !important;}}',
+      '@media print{[data-wb-engine] :is(button,[role="tablist"],input[type="range"],.wb-mode-bar){display:none!important}[data-wb-engine],[data-wb-engine] *{background:#fff!important;background-image:none!important;color:#000!important;box-shadow:none!important}[data-wb-engine] :is(canvas,svg,table){break-inside:avoid;max-width:100%}}'
     ].join('\n');
     document.head.appendChild(st);
   })();
@@ -3160,10 +3165,60 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('worldBuilder')
             var pt = climate.transect[next];
             setGaDesc(pt.zone + ': ' + Math.round(pt.elevationM) + ' m, ' + pt.tempC.toFixed(1) + '\u00B0C, ' + Math.round(pt.precipMmYr) + ' mm/yr');
           }
-        }, 'Step Transect (Arrows)')
+        }, 'Step Transect (Arrows)'),
+        h('button', {
+          type: 'button', 'data-wb-export-csv': 'true', style: btnStyle(false),
+          onClick: function () {
+            try {
+              var csv = wbClimateTransectToCsv(climate);
+              var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+              var url = URL.createObjectURL(blob);
+              var a = document.createElement('a');
+              a.href = url;
+              a.download = 'world-builder-climate-transect.csv';
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+            } catch (_) {}
+          }
+        }, '📊 Export Transect CSV'),
+        h('button', {
+          type: 'button', 'data-wb-print': 'true', style: btnStyle(false),
+          onClick: function () { if (typeof window !== 'undefined' && typeof window.print === 'function') window.print(); }
+        }, '🖨️ Print Biome Sheet')
       ),
       gaDesc ? h('p', { 'data-wb-ga-description': 'true', role: 'status', 'aria-live': 'polite', style: { margin: '8px 0 0', fontSize: 12, color: pal.ink } }, gaDesc) : null
     );
+  }
+
+  function _wbCsvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function wbClimateTransectToCsv(climate) {
+    var c = climate && Array.isArray(climate.transect) ? climate : simulateWorldClimateBiome({ latitudeDeg: 35, elevationM: 1800, oceanDistKm: 400, axialTiltDeg: 23.4 });
+    var lines = [['Zone', 'Elevation (m)', 'Temp (C)', 'Precip (mm/yr)', 'Koppen', 'Whittaker Biome'].map(_wbCsvCell).join(',')];
+    c.transect.forEach(function (pt) {
+      var b = classifyWhittakerKoppen(pt.tempC, pt.precipMmYr);
+      lines.push([pt.zone, Math.round(pt.elevationM), Number(pt.tempC).toFixed(1), Math.round(pt.precipMmYr), b.koppen, b.whittaker].map(_wbCsvCell).join(','));
+    });
+    return lines.join('\r\n');
+  }
+
+  function wbBiomeSummaryMarkdown(climate, worldName) {
+    var c = climate && Array.isArray(climate.transect) ? climate : simulateWorldClimateBiome({ latitudeDeg: 35, elevationM: 1800, oceanDistKm: 400, axialTiltDeg: 23.4 });
+    var name = String(worldName || 'Custom World').trim() || 'Custom World';
+    return [
+      '# ' + name + ' — Planetary Climate & Biome Sheet',
+      '',
+      '- **Mean Temperature:** ' + Number(c.meanTempC).toFixed(1) + ' °C (Sea level: ' + Number(c.seaLevelTempC).toFixed(1) + ' °C)',
+      '- **Rain Shadow Depletion:** -' + Math.round(c.rainShadowDepletionPct) + '% (' + Math.round(c.windwardPrecipMm) + ' → ' + Math.round(c.leewardPrecipMm) + ' mm/yr)',
+      '- **Leeward Biome:** ' + c.leewardBiome.koppen + ' (' + c.leewardBiome.whittaker + ')',
+      ''
+    ].join('\n');
   }
 
   if (typeof window !== 'undefined') {
@@ -3171,6 +3226,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('worldBuilder')
     window.__alloWorldBuilderPure = Object.freeze({
       simulateWorldClimateBiome: simulateWorldClimateBiome,
       classifyWhittakerKoppen: classifyWhittakerKoppen,
+      climateTransectToCsv: wbClimateTransectToCsv,
+      biomeSummaryMarkdown: wbBiomeSummaryMarkdown,
       WorldBuilderClimateCanvas: WorldBuilderClimateCanvas,
       WRITECRAFT_ENGINE: WRITECRAFT_ENGINE
     });

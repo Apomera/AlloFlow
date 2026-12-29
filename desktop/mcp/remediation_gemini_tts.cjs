@@ -21,7 +21,7 @@ const VERTEX_CLOUD_SCOPE = 'https://www.googleapis.com/auth/cloud-platform';
 const DEFAULT_GEMINI_TTS_MODEL = GEMINI_TTS_MODELS[0];
 const DEFAULT_GEMINI_TTS_VOICE = 'Kore';
 const GEMINI_INTERACTIONS_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/interactions';
-let _cachedVertexToken = { accessToken: '', expiresAtMs: 0, clientEmail: '' };
+let _cachedVertexToken = { accessToken: '', expiresAtMs: 0, tokenKey: '' };
 
 const GEMINI_TTS_VOICES = Object.freeze([
   'Kore', 'Puck', 'Charon', 'Fenrir', 'Aoede', 'Leda', 'Orus', 'Zephyr',
@@ -256,34 +256,61 @@ async function synthesizeGeminiTtsWav(opts = {}) {
     throw new Error('GEMINI_API_KEY is required when narration_provider is "gemini". Set GEMINI_API_KEY in your environment, ALLOFLOW_MCP_ENV_PATH, or Claude Desktop MCPB settings.');
   }
   const model = String(opts.model || DEFAULT_GEMINI_TTS_MODEL).trim();
+  if (!GEMINI_TTS_MODELS.includes(model) && opts.allowCustomModel !== true) {
+    throw new Error(`Unsupported Gemini TTS model "${model}". Supported models: ${GEMINI_TTS_MODELS.join(', ')}.`);
+  }
   const voice = (!opts.voice || opts.voice === 'auto') ? DEFAULT_GEMINI_TTS_VOICE : String(opts.voice).trim();
   const style = opts.style ? String(opts.style).trim() : '';
   const languageHint = opts.languageHint ? String(opts.languageHint).trim().slice(0, 32) : '';
   const fetchImpl = typeof opts.fetchImpl === 'function' ? opts.fetchImpl : fetch;
   const timeoutMs = Number.isFinite(opts.timeoutMs) ? Math.max(2000, opts.timeoutMs) : 45000;
+  const maxRetries = Number.isInteger(opts.maxRetries) ? Math.max(0, Math.min(5, opts.maxRetries)) : 2;
+  const baseRetryMs = Number.isFinite(Number(opts.baseRetryMs)) ? Math.max(10, Number(opts.baseRetryMs)) : 800;
 
   const body = buildSpeechRequestBody({ text, model, voice, style, languageHint });
-
-  const res = await fetchImpl(GEMINI_INTERACTIONS_ENDPOINT, {
-    method: 'POST',
-    headers: {
-      'x-goog-api-key': apiKey,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(body),
-    redirect: 'error',
-    signal: buildRequestSignal(timeoutMs, opts.signal),
-  });
-
-  if (!res || !res.ok) {
+  let res = null;
+  let lastErr = null;
+  for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
+    if (opts.signal && opts.signal.aborted) {
+      throw opts.signal.reason || new Error('Gemini TTS request cancelled.');
+    }
+    res = await fetchImpl(GEMINI_INTERACTIONS_ENDPOINT, {
+      method: 'POST',
+      headers: {
+        'x-goog-api-key': apiKey,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(body),
+      redirect: 'error',
+      signal: buildRequestSignal(timeoutMs, opts.signal),
+    });
+    if (res && res.ok) {
+      lastErr = null;
+      break;
+    }
+    const status = res ? res.status : 0;
     const rawErr = res && typeof res.text === 'function' ? (await res.text()).slice(0, 400) : '';
     const errText = rawErr
       .split(apiKey).join('[REDACTED_KEY]')
       .replace(/\bAIza[A-Za-z0-9_-]{20,}\b/g, '[REDACTED_KEY]');
-    throw new Error(`Gemini TTS request failed (HTTP ${res ? res.status : 0}): ${errText}`);
+    const err = new Error(`Gemini TTS request failed (HTTP ${status}): ${errText}`);
+    err.status = status;
+    lastErr = err;
+    if ((status === 429 || status === 500 || status === 502 || status === 503 || status === 504) && attempt < maxRetries) {
+      const jitter = Math.floor(Math.random() * Math.max(15, Math.round(baseRetryMs * 0.4)));
+      await _sleepMs(Math.min(30000, baseRetryMs * Math.pow(2, attempt) + jitter), opts.signal || null);
+      continue;
+    }
+    throw err;
   }
+  if (lastErr) throw lastErr;
 
-  const data = await res.json();
+  let data;
+  try {
+    data = await res.json();
+  } catch (err) {
+    throw new Error(`Gemini TTS returned invalid JSON: ${err && err.message ? err.message : String(err)}`);
+  }
   const extracted = extractAudioPayload(data);
   if (!extracted) {
     throw new Error('Gemini TTS response did not contain an audio payload.');
@@ -477,7 +504,8 @@ function loadVertexServiceAccountStrict(explicitPath) {
 
 async function getVertexAccessToken(sa, fetchImpl = fetch, signal = null) {
   const now = Date.now();
-  if (_cachedVertexToken.accessToken && _cachedVertexToken.clientEmail === sa.clientEmail && now < _cachedVertexToken.expiresAtMs - 120000) {
+  const tokenKey = `${sa.clientEmail}|${sa.tokenUri || VERTEX_OAUTH_TOKEN_URL}`;
+  if (_cachedVertexToken.accessToken && _cachedVertexToken.tokenKey === tokenKey && now < _cachedVertexToken.expiresAtMs - 120000) {
     return _cachedVertexToken.accessToken;
   }
   const iat = Math.floor(now / 1000);
@@ -510,7 +538,7 @@ async function getVertexAccessToken(sa, fetchImpl = fetch, signal = null) {
   _cachedVertexToken = {
     accessToken: data.access_token,
     expiresAtMs: now + (Number(data.expires_in) || 3600) * 1000,
-    clientEmail: sa.clientEmail,
+    tokenKey,
   };
   return _cachedVertexToken.accessToken;
 }

@@ -93,8 +93,21 @@ const CSV_COLUMNS = Object.freeze([
 
 function csvSafeCell(v) {
   let s = String(v == null ? '' : v);
-  if (/^[ \t]*[=+\-@\t\r]/.test(s)) s = "'" + s;
+  if (/^[\s]*[=+\-@]|^[\t\r\n]/.test(s)) s = "'" + s;
   return '"' + s.replace(/"/g, '""') + '"';
+}
+
+function finiteNum(v, fallback = 0) {
+  if (v === null || v === undefined || v === '') return fallback;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+function normalizeDocKey(v) {
+  const s = String(v || '').trim().toLowerCase().replace(/\\/g, '/');
+  if (!s) return '';
+  const base = path.posix.basename(s);
+  return base.replace(/\.(?:html?|pdf|json)$/i, '');
 }
 
 function walkJsonFiles(dir, out = [], depth = 0) {
@@ -120,22 +133,29 @@ function round2(n) {
   return Math.round((Number(n) || 0) * 100) / 100;
 }
 
-function aggregateTelemetryRecords(records, standaloneTtsFlags = []) {
-  // Index standalone TTS flag exports by doc_id + lang (or bare filename match)
+function aggregateTelemetryRecords(records, standaloneTtsFlags = [], opts = {}) {
+  // Index standalone TTS flag exports by exact doc_id + lang (and normalized basename stem + lang)
   const ttsIndex = new Map();
+  const ttsStemIndex = new Map();
   for (const tf of standaloneTtsFlags) {
     if (!tf || tf.schema !== 'alloflow.tts_audio_flags.v1') continue;
     const lang = String(tf.language || tf.lang || 'en').toLowerCase();
-    const docKey = String(tf.doc_id || tf.page || '').toLowerCase();
+    const docKey = String(tf.doc_id || tf.page || '').trim().toLowerCase();
+    if (!docKey) continue;
     const key = `${docKey}::${lang}`;
-    const bucket = ttsIndex.get(key) || { count: 0, reasons: {} };
-    const items = Array.isArray(tf.flags) ? tf.flags : [];
-    bucket.count += items.length;
-    for (const it of items) {
-      const r = String(it?.reason || 'unspecified');
-      bucket.reasons[r] = (bucket.reasons[r] || 0) + 1;
-    }
-    ttsIndex.set(key, bucket);
+    const stemKey = `${normalizeDocKey(docKey)}::${lang}`;
+    const addToBucket = (map, mapKey) => {
+      const bucket = map.get(mapKey) || { count: 0, reasons: {} };
+      const items = Array.isArray(tf.flags) ? tf.flags : [];
+      bucket.count += items.length;
+      for (const it of items) {
+        const r = String(it?.reason || 'unspecified');
+        bucket.reasons[r] = (bucket.reasons[r] || 0) + 1;
+      }
+      map.set(mapKey, bucket);
+    };
+    addToBucket(ttsIndex, key);
+    addToBucket(ttsStemIndex, stemKey);
   }
 
   const rows = [];
@@ -158,14 +178,16 @@ function aggregateTelemetryRecords(records, standaloneTtsFlags = []) {
     const revId = String(ses.reviewer_id || 'anonymous');
     const revRole = String(ses.reviewer_role || 'unspecified');
 
-    // Join standalone TTS flags if inline tts_audio_qa had 0
-    let ttsCount = Number(tts.flagged_sentences || 0);
+    // Join standalone TTS flags strictly by exact doc_id::lang or exact stem::lang (never fuzzy substring match)
+    let ttsCount = finiteNum(tts.flagged_sentences, 0);
     let ttsReasons = Object.assign({}, tts.reasons || {});
-    if (ttsCount === 0 && ttsIndex.size > 0) {
-      for (const [k, b] of ttsIndex.entries()) {
-        if (k.endsWith(`::${docLang}`) && k.includes(docId.toLowerCase())) {
-          ttsCount += b.count;
-          for (const [r, n] of Object.entries(b.reasons)) ttsReasons[r] = (ttsReasons[r] || 0) + n;
+    if (ttsCount === 0 && (ttsIndex.size > 0 || ttsStemIndex.size > 0)) {
+      const docIdLower = docId.trim().toLowerCase();
+      if (docIdLower && docIdLower !== 'unknown') {
+        const exactHit = ttsIndex.get(`${docIdLower}::${docLang}`) || ttsStemIndex.get(`${normalizeDocKey(docIdLower)}::${docLang}`);
+        if (exactHit) {
+          ttsCount += exactHit.count;
+          for (const [r, n] of Object.entries(exactHit.reasons)) ttsReasons[r] = (ttsReasons[r] || 0) + n;
         }
       }
     }
@@ -176,29 +198,29 @@ function aggregateTelemetryRecords(records, standaloneTtsFlags = []) {
       doc_lang: docLang,
       reviewer_id: revId,
       reviewer_role: revRole,
-      review_duration_sec: Number(ses.review_duration_sec || 0),
-      baseline_words: Number(tm.baseline_words || 0),
-      final_words: Number(tm.final_words || 0),
-      text_blocks_edited: Number(tm.text_blocks_edited || 0),
-      word_edit_distance: Number(tm.word_edit_distance || 0),
-      wer_pct: Number(tm.wer_pct || 0),
-      char_edit_distance: Number(tm.char_edit_distance || 0),
-      cer_pct: Number(tm.cer_pct || 0),
-      total_structure_edits: Number(sm.total_structure_edits || 0),
-      tag_reclassifications: Number(sm.tag_reclassifications || 0),
-      blocks_inserted: Number(sm.blocks_inserted || 0),
-      blocks_deleted: Number(sm.blocks_deleted || 0),
-      reading_order_moves: Number(sm.reading_order_moves || 0),
-      merges_splits: Number(sm.merges_splits || 0),
-      table_header_scope_fixes: Number(sm.table_header_scope_fixes || 0),
-      alt_text_edits: Number(sm.alt_text_edits || 0),
-      artifact_toggles: Number(sm.artifact_toggles || 0),
-      link_fixes: Number(sm.link_fixes || 0),
-      lang_title_fixes: Number(sm.lang_title_fixes || 0),
-      undo_count: Number(sm.undo_count || 0),
-      checker_issues_before: Number(cd.issues_before || 0),
-      checker_issues_after: Number(cd.issues_after || 0),
-      checker_issues_resolved: Number(cd.issues_resolved || 0),
+      review_duration_sec: finiteNum(ses.review_duration_sec, 0),
+      baseline_words: finiteNum(tm.baseline_words, 0),
+      final_words: finiteNum(tm.final_words, 0),
+      text_blocks_edited: finiteNum(tm.text_blocks_edited, 0),
+      word_edit_distance: finiteNum(tm.word_edit_distance, 0),
+      wer_pct: finiteNum(tm.wer_pct, 0),
+      char_edit_distance: finiteNum(tm.char_edit_distance, 0),
+      cer_pct: finiteNum(tm.cer_pct, 0),
+      total_structure_edits: finiteNum(sm.total_structure_edits, 0),
+      tag_reclassifications: finiteNum(sm.tag_reclassifications, 0),
+      blocks_inserted: finiteNum(sm.blocks_inserted, 0),
+      blocks_deleted: finiteNum(sm.blocks_deleted, 0),
+      reading_order_moves: finiteNum(sm.reading_order_moves, 0),
+      merges_splits: finiteNum(sm.merges_splits, 0),
+      table_header_scope_fixes: finiteNum(sm.table_header_scope_fixes, 0),
+      alt_text_edits: finiteNum(sm.alt_text_edits, 0),
+      artifact_toggles: finiteNum(sm.artifact_toggles, 0),
+      link_fixes: finiteNum(sm.link_fixes, 0),
+      lang_title_fixes: finiteNum(sm.lang_title_fixes, 0),
+      undo_count: finiteNum(sm.undo_count, 0),
+      checker_issues_before: finiteNum(cd.issues_before, 0),
+      checker_issues_after: finiteNum(cd.issues_after, 0),
+      checker_issues_resolved: finiteNum(cd.issues_resolved, 0),
       tts_flagged_sentences: ttsCount,
       tts_flag_reasons_json: JSON.stringify(ttsReasons),
       anonymized: Boolean(rec.anonymized),
@@ -231,12 +253,14 @@ function aggregateTelemetryRecords(records, standaloneTtsFlags = []) {
     if (s.size >= 2) multiRaterDocs++;
   }
 
+  const skippedMalformedFiles = Math.max(0, Math.floor(finiteNum(opts && opts.skippedMalformedFiles, 0)));
   const summary = {
     schema: 'alloflow.review_telemetry_cohort_summary.v1',
     generated_at: new Date().toISOString(),
     sessions_count: n,
     unique_documents: reviewersByDoc.size,
     docs_with_multiple_reviewers: multiRaterDocs,
+    ...(skippedMalformedFiles > 0 ? { skipped_malformed_files: skippedMalformedFiles } : {}),
     totals: {
       baseline_words: sum((r) => r.baseline_words),
       text_blocks_edited: sum((r) => r.text_blocks_edited),
@@ -299,6 +323,7 @@ function runCli(argv = process.argv.slice(2)) {
   const files = walkJsonFiles(args.inDir);
   const telemetryRecords = [];
   const ttsRecords = [];
+  let skippedMalformedFiles = 0;
   for (const f of files) {
     try {
       const data = readBoundedJsonNoFollow(f);
@@ -307,11 +332,12 @@ function runCli(argv = process.argv.slice(2)) {
       } else if (data?.schema === 'alloflow.tts_audio_flags.v1') {
         ttsRecords.push(data);
       }
-    } catch (_) {
-      // Skip malformed non-telemetry JSON files cleanly
+    } catch (err) {
+      skippedMalformedFiles += 1;
+      process.stderr.write(`Skipping malformed JSON ${path.relative(args.inDir, f)}: ${String((err && err.message) || err).slice(0, 120)}\n`);
     }
   }
-  const result = aggregateTelemetryRecords(telemetryRecords, ttsRecords);
+  const result = aggregateTelemetryRecords(telemetryRecords, ttsRecords, { skippedMalformedFiles });
   if (args.outCsv) {
     writeFileAtomic(args.outCsv, result.csv);
   }

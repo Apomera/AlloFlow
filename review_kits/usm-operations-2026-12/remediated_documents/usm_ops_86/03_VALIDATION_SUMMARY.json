@@ -1,12 +1,12 @@
 {
   "documentTitle": "Transfer Map: SMCC A.A.S. in Criminal Justice to USM B.A. in Criminology (November 2024)",
   "sourceUrl": "https://usm.maine.edu/transfer/wp-content/uploads/sites/591/2024/11/MAP-SMCC-AAS-Criminal-Justice-to-USM-BA-Criminology.pdf",
-  "generatedAt": "2026-12-18T21:31:00.403Z",
+  "generatedAt": "2026-12-26T16:03:23.095Z",
   "unsignedReviewDraft": true,
   "originalPages": 2,
   "originalPdfBytes": 297340,
-  "remediatedPdfBytes": 136394,
-  "accessibleHtmlBytes": 10181,
+  "remediatedPdfBytes": 177083,
+  "accessibleHtmlBytes": 14447,
   "verapdfPdfUa2": {
     "before": {
       "isCompliant": false,
@@ -17,22 +17,20 @@
     },
     "after": {
       "isCompliant": true,
-      "passedChecks": 20302,
+      "compliant": true,
+      "passedChecks": 39522,
       "failedChecks": 0,
       "passedRules": 1727,
-      "failedRules": 0
+      "failedRules": 0,
+      "failedSummaries": []
     }
   },
   "axeCoreWcag22AA": {
-    "desktop": {
-      "violations": 0,
-      "passes": 35
-    },
-    "mobile320": {
-      "overflowPx": 0,
-      "violations": 0,
-      "passes": 35
-    }
+    "violations": 0,
+    "passes": 19,
+    "incomplete": 0,
+    "mobile320Violations": 0,
+    "mobile320OverflowPx": 0
   },
   "stage1Qa": {
     "overallStatus": "clean_for_human_qa",
@@ -44,5 +42,6 @@
     "failCount": 0,
     "warnCount": 0,
     "codes": []
-  }
+  },
+  "humanReviewed": false
 }

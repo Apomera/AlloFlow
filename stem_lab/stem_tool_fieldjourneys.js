@@ -2012,6 +2012,9 @@
     function stopReading() {
       if (reading) {
         reading = null;
+        if (typeof window !== "undefined" && window.StemListen && typeof window.StemListen.stop === "function") {
+          try { window.StemListen.stop(); } catch (_) {}
+        }
         window.speechSynthesis?.cancel();
       }
     }
@@ -2022,12 +2025,23 @@
         message("App sound is muted. Unmute sound to hear read aloud.", true);
         return;
       }
+      const spokenText = view.title + ". " + view.body;
+      if (typeof window !== "undefined" && window.StemListen && typeof window.StemListen.speak === "function") {
+        stopReading();
+        reading = { stemListen: true };
+        try {
+          window.StemListen.speak(spokenText);
+          return;
+        } catch (_) {
+          reading = null;
+        }
+      }
       if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
         message("Read aloud is unavailable in this browser.", true);
         return;
       }
       stopReading();
-      const utterance = new SpeechSynthesisUtterance(view.title + ". " + view.body);
+      const utterance = new SpeechSynthesisUtterance(spokenText);
       reading = utterance;
       utterance.rate = 0.92;
       utterance.onstart = () => {
@@ -2087,6 +2101,38 @@
       try {
         a.click();
         okD = true;
+      } finally {
+        setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1e3 : 0);
+      }
+    }
+    function downloadMarkdownReport() {
+      const summary = summarizeFieldJournal(run, view, adapter);
+      const md = fieldJournalToMarkdown(summary, run, view);
+      const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob), a = el("a");
+      a.href = url;
+      a.download = "field-report-" + run.campaignId + "-" + run.runId + ".md";
+      let okD = false;
+      try {
+        a.click();
+        okD = true;
+        message("Markdown field report downloaded.");
+      } finally {
+        setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1e3 : 0);
+      }
+    }
+    function downloadCsvData() {
+      const summary = summarizeFieldJournal(run, view, adapter);
+      const csv = fieldJournalToCsv(summary, view);
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob), a = el("a");
+      a.href = url;
+      a.download = "field-data-" + run.campaignId + "-" + run.runId + ".csv";
+      let okD = false;
+      try {
+        a.click();
+        okD = true;
+        message("CSV field data downloaded.");
       } finally {
         setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1e3 : 0);
       }
@@ -2429,6 +2475,9 @@
       soundButton.setAttribute("aria-pressed", String(sound));
       if (view.sound) tools.append(soundButton);
       tools.append(button("Download journal", downloadJournal));
+      tools.append(button("Export report (.md)", downloadMarkdownReport));
+      if (!isSEL) tools.append(button("Export data (.csv)", downloadCsvData));
+      tools.append(button("Print report", () => { if (typeof window !== "undefined" && typeof window.print === "function") window.print(); }));
       heading.append(titles, tools);
       main.append(heading, makeNotice());
       const journey = el("div", "journey"), left = el("section"), right = el("section");
@@ -2602,6 +2651,23 @@
           activate(next);
         }));
         history.append(el("p", "status-line", "Opens a separate saved branch with the same world seed."));
+      }
+      const summary = summarizeFieldJournal(run, view, adapter);
+      if (!isSEL && (summary.strongestLocation || summary.decisionCount > 0)) {
+        const summaryCard = el("div", "location-info");
+        summaryCard.setAttribute("data-fj-journal-summary", "true");
+        summaryCard.style.minHeight = "0";
+        summaryCard.style.marginBottom = "16px";
+        const parts = [summary.decisionCount + " decision" + (summary.decisionCount === 1 ? "" : "s") + " recorded · " + summary.receiptCount + " log entr" + (summary.receiptCount === 1 ? "y" : "ies")];
+        if (summary.strongestLocation && summary.mostVulnerableLocation && summary.strongestLocation.id !== summary.mostVulnerableLocation.id) {
+          parts.push("Highest index: " + summary.strongestLocation.name + " (" + summary.strongestLocation.value + ") · Needs attention: " + summary.mostVulnerableLocation.name + " (" + summary.mostVulnerableLocation.value + ")");
+        }
+        summaryCard.append(
+          el("h3", "", "Ecological Decision Summary"),
+          el("p", "", parts.join(" · ")),
+          el("p", "status-line", summary.reflectionPrompt)
+        );
+        notes.append(summaryCard);
       }
       const label = el("label", "", "What changed, and what might you try next?");
       label.htmlFor = "field-note";
@@ -3049,6 +3115,130 @@
     );
   }
 
+  function _fjCsvCell(v) {
+    let s = String(v == null ? "" : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function summarizeFieldJournal(run, view, adapter) {
+    const r = run && typeof run === "object" ? run : {};
+    const v = view && typeof view === "object" ? view : {};
+    const cmds = Array.isArray(r.commands) ? r.commands : [];
+    const locs = Array.isArray(v.locations)
+      ? v.locations.map((l) => ({ id: l.id, name: l.name, value: Number(l.value) })).filter((l) => Number.isFinite(l.value))
+      : [];
+    const sorted = locs.slice().sort((a, b) => b.value - a.value);
+    const strongest = sorted.length ? sorted[0] : null;
+    const vulnerable = sorted.length ? sorted[sorted.length - 1] : null;
+    const actionCounts = {};
+    cmds.forEach((c) => {
+      const token = String(c || "").split(":").slice(0, 2).join(":") || "action";
+      actionCounts[token] = (actionCounts[token] || 0) + 1;
+    });
+    const evidenceSummary = Array.isArray(v.evidence)
+      ? v.evidence.map((e) => ({
+        label: e.label,
+        before: e.before == null ? null : Number(e.before),
+        after: e.after == null ? null : Number(e.after),
+        delta: e.before != null && e.after != null ? Number(e.after) - Number(e.before) : null
+      }))
+      : [];
+    const reflectionPrompt = vulnerable && strongest && vulnerable.id !== strongest.id
+      ? "Compare " + vulnerable.name + " (" + vulnerable.value + ") with " + strongest.name + " (" + strongest.value + "): which single action would test your hypothesis next?"
+      : "Note one cause-and-effect link you observed between your choices and the model values.";
+    return {
+      campaignId: r.campaignId || (adapter && adapter.id) || "field",
+      campaignTitle: (adapter && adapter.title) || v.title || "Field Journey",
+      seed: r.seed || "",
+      period: v.period || "",
+      decisionCount: cmds.length,
+      notesCount: Array.isArray(r.notes) ? r.notes.length : 0,
+      responsesCount: Array.isArray(r.responses) ? r.responses.length : 0,
+      receiptCount: Array.isArray(v.receipts) ? v.receipts.length : 0,
+      metrics: Array.isArray(v.metrics) ? v.metrics.map((m) => ({ label: m.label, value: m.value, unit: m.unit || "" })) : [],
+      locations: locs,
+      strongestLocation: strongest,
+      mostVulnerableLocation: vulnerable,
+      actionCounts,
+      evidenceSummary,
+      reflectionPrompt
+    };
+  }
+
+  function fieldJournalToMarkdown(summary, run, view) {
+    const s = summary || summarizeFieldJournal(run, view);
+    const r = run && typeof run === "object" ? run : {};
+    const v = view && typeof view === "object" ? view : {};
+    const lines = [
+      "# " + s.campaignTitle + " — Field Report",
+      "",
+      "- **Campaign:** " + s.campaignId,
+      s.seed ? "- **World seed:** `" + s.seed + "`" : null,
+      s.period ? "- **Period:** " + s.period : null,
+      "- **Decisions recorded:** " + s.decisionCount,
+      ""
+    ].filter((x) => x !== null);
+    if (s.metrics.length) {
+      lines.push("## Model Values (Educational Scale)");
+      s.metrics.forEach((m) => lines.push("- **" + m.label + ":** " + m.value + (m.unit ? " " + m.unit : "")));
+      lines.push("");
+    }
+    if (s.locations.length) {
+      lines.push("## Landscape Snapshot");
+      s.locations.forEach((l) => lines.push("- **" + l.name + ":** " + l.value));
+      lines.push("");
+    }
+    const receipts = Array.isArray(v.receipts) ? v.receipts : [];
+    if (receipts.length) {
+      lines.push("## Recorded Annual Evidence");
+      receipts.forEach((rec) => {
+        lines.push("### " + rec.title);
+        if (rec.text) lines.push(rec.text);
+        if (rec.detail) lines.push("_" + rec.detail + "_");
+        lines.push("");
+      });
+    }
+    const responses = Array.isArray(r.responses) ? r.responses : [];
+    if (responses.length) {
+      lines.push("## Written Responses");
+      responses.forEach((resp) => lines.push("- Decision " + resp.revision + ": " + resp.text));
+      lines.push("");
+    }
+    const notes = Array.isArray(r.notes) ? r.notes : [];
+    if (notes.length) {
+      lines.push("## Field Notes");
+      notes.forEach((n) => lines.push("- " + n.text));
+      lines.push("");
+    }
+    lines.push("_Generated offline from Field Journeys educational model indices._");
+    return lines.join("\n");
+  }
+
+  function fieldJournalToCsv(summary, view) {
+    const s = summary || summarizeFieldJournal({}, view);
+    const v = view && typeof view === "object" ? view : {};
+    const lines = [["Section", "Item", "Before", "After / Value", "Detail"].map(_fjCsvCell).join(",")];
+    s.locations.forEach((l) => {
+      lines.push(["Location", l.name, "", l.value, "Current index"].map(_fjCsvCell).join(","));
+    });
+    (Array.isArray(v.evidence) ? v.evidence : []).forEach((e) => {
+      lines.push(["Evidence", e.label, e.before == null ? "" : e.before, e.after == null ? "" : e.after, e.detail || ""].map(_fjCsvCell).join(","));
+    });
+    (Array.isArray(v.receipts) ? v.receipts : []).forEach((rec) => {
+      lines.push(["Journal", rec.title, "", rec.text || "", rec.detail || ""].map(_fjCsvCell).join(","));
+    });
+    return lines.join("\r\n");
+  }
+
+  if (typeof window !== "undefined") {
+    window.__alloFieldJourneysPure = Object.freeze({
+      summarizeFieldJournal,
+      fieldJournalToMarkdown,
+      fieldJournalToCsv
+    });
+  }
+
   // dev-tools/campaign-adventure-pilot/in-app.mjs
   if (typeof window !== "undefined" && window.StemLab && typeof window.StemLab.registerTool === "function") {
     window.StemLab.registerTool("fieldJourneys", {
@@ -3072,6 +3262,9 @@
       createWatershedRuntime,
       createAdapters,
       mountFieldJourneys,
+      summarizeFieldJournal,
+      fieldJournalToMarkdown,
+      fieldJournalToCsv,
       saveRun,
       readRun,
       saveKey,

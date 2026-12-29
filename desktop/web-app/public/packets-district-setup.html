@@ -108,6 +108,20 @@
         </div>
       </div>
 
+      <div class="field" id="ds-hub-mode-wrap">
+        <label for="ds-hub-mode">Optional District Progress Hub mode (<code>progressHub.mode</code>)</label>
+        <select id="ds-hub-mode">
+          <option value="none" selected>None (configure later or use offline mode)</option>
+          <option value="apps_script">Google Workspace District Hub (Apps Script + Sheets)</option>
+          <option value="self_hosted">Self-Hosted District Hub (Docker + SQLite)</option>
+        </select>
+      </div>
+      <div class="field" id="ds-hub-url-wrap" hidden>
+        <label for="ds-hub-url">District Progress Hub HTTPS endpoint URL (<code>progressHub.endpointUrl</code>)</label>
+        <input type="text" id="ds-hub-url" maxlength="512" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/a/macros/school.k12.us/s/.../exec">
+        <p class="hint">Stored in <code>district-config.json</code> without any secret tokens so loading an existing config preserves your Hub link cleanly.</p>
+      </div>
+
       <div class="field">
         <label for="ds-rti-pub">Optional district RTI study recovery public key (<code>AFPK1…</code>)</label>
         <input type="text" id="ds-rti-pub" maxlength="200" autocomplete="off" spellcheck="false" placeholder="Leave blank or press Generate keypair below">

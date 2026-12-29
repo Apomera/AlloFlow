@@ -79,7 +79,30 @@ async function resolveReviewServerPath(opts = {}) {
   return null;
 }
 
+const LOOPBACK_BROWSER_HOSTS = new Set(['127.0.0.1', 'localhost', '[::1]', '::1']);
+const STRICT_LOOPBACK_BROWSER_URL_RE = /^http:\/\/(?:127\.0\.0\.1|localhost|\[::1\]):(\d{1,5})(?:\/[A-Za-z0-9._~\/?#=&%-]*)?$/;
+
+function isSafeLoopbackBrowserUrl(rawUrl) {
+  if (typeof rawUrl !== 'string') return false;
+  if (!rawUrl || /[\x00-\x1f\x7f\s"'<>`$|&;\\]/.test(rawUrl)) return false;
+  const m = STRICT_LOOPBACK_BROWSER_URL_RE.exec(rawUrl);
+  if (!m) return false;
+  const port = Number(m[1]);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) return false;
+  let parsed;
+  try {
+    parsed = new URL(rawUrl);
+  } catch (_) {
+    return false;
+  }
+  if (parsed.protocol !== 'http:') return false;
+  if (parsed.username || parsed.password) return false;
+  if (!LOOPBACK_BROWSER_HOSTS.has(parsed.hostname.toLowerCase())) return false;
+  return true;
+}
+
 function openBrowserUrl(url) {
+  if (!isSafeLoopbackBrowserUrl(url)) return false;
   try {
     if (process.platform === 'darwin') {
       spawn('open', [url], { stdio: 'ignore', detached: true, shell: false }).unref();
@@ -156,4 +179,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { parseArgs, openBrowserUrl, resolveReviewServerPath };
+module.exports = { parseArgs, isSafeLoopbackBrowserUrl, openBrowserUrl, resolveReviewServerPath };

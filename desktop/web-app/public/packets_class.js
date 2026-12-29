@@ -69,6 +69,7 @@
   const record = o => o && typeof o === 'object' && !Array.isArray(o);
   const codeValid = s => typeof s === 'string' && s.length > 0 && s.length <= 40 &&
     /^[\p{L}\p{M}\p{N} ._-]+$/u.test(s) && /[\p{L}\p{N}]/u.test(s) && s === s.trim().replace(/\s+/g, ' ').normalize('NFC');
+  const validPathwayStep = (v, max) => v === '' || v === 'place' || (Number.isInteger(v) && v >= 1 && v <= max);
   function profile(value) {
     if (!record(value)) throw Error('Use a class file saved by Packets or the AlloFlow roster.');
     const choices = { focus, language, difficulty }, clean = {};
@@ -76,6 +77,16 @@
       if (k === 'wordStage') {
         if (typeof v !== 'string' || !own(wordStage, v)) throw Error('A learning setting is not supported. Check the class file or export it again.');
         if (v) clean.wordStage = v;
+        continue;
+      }
+      if (k === 'readingStep') {
+        if (!validPathwayStep(v, 16)) throw Error('A learning setting is not supported. Check the class file or export it again.');
+        if (v !== '') clean.readingStep = v;
+        continue;
+      }
+      if (k === 'mathStep') {
+        if (!validPathwayStep(v, 17)) throw Error('A learning setting is not supported. Check the class file or export it again.');
+        if (v !== '') clean.mathStep = v;
         continue;
       }
       if (own(choices, k) ? typeof v !== 'string' || !own(choices[k], v) :
@@ -134,6 +145,14 @@
       if (seen.has(key)) throw Error('Two students have the same code name. Give each student a different one.');
       seen.add(key);
       const clean = { code: s.code, profile: profile(s.profile === undefined ? {} : s.profile) };
+      if (s.readingStep !== undefined) {
+        if (!validPathwayStep(s.readingStep, 16)) throw Error('A learning setting is not supported. Check the class file or export it again.');
+        if (s.readingStep !== '') clean.readingStep = s.readingStep;
+      }
+      if (s.mathStep !== undefined) {
+        if (!validPathwayStep(s.mathStep, 17)) throw Error('A learning setting is not supported. Check the class file or export it again.');
+        if (s.mathStep !== '') clean.mathStep = s.mathStep;
+      }
       const current = { ...defaults, ...base, ...clean.profile };
       const checkIn = checkInFor(s,current), kept = keptFor(s,current);
       if (checkIn) clean.checkIn = checkIn;
@@ -254,6 +273,21 @@
     return roster({ kind, version: 1, students: text.split(/[\r\n]+/).map(t => t.trim().normalize('NFC').replace(/\s+/g, ' '))
       .filter(Boolean).map(code => ({ code })) });
   }
+  function pathwayStep(group, student, domain) {
+    const isMath = domain === 'math';
+    const key = isMath ? 'mathStep' : 'readingStep';
+    const max = isMath ? 17 : 16;
+    const candidates = [
+      student && student[key],
+      student && student.profile && student.profile[key],
+      group && group.defaults && group.defaults[key]
+    ];
+    for (const c of candidates) {
+      if (c === 'place') return 'place';
+      if (Number.isInteger(c) && c >= 1 && c <= max) return c;
+    }
+    return 'place';
+  }
   function resolve(group, student, today) {
     return Object.assign({}, defaults, group.defaults, student.profile, today || {});
   }
@@ -274,6 +308,8 @@
     for (const student of group.students) {
       const p = resolve(group, student, today);
       delete p.wordStage;
+      delete p.readingStep;
+      delete p.mathStep;
       // Count only distinct lessons. Preserve the saved preferences for another activity.
       if (levels) p.difficulty = levels.effective(p.focus, p.difficulty) || defaults.difficulty;
       if (p.focus === 'read_along') p.count = defaults.count;
@@ -352,7 +388,7 @@
     });
     return { kind: data.kind, version: 1, mailboxHash: data.mailboxHash, rows };
   }
-  const api = { focus, isMathFocus, isManipFocus, language, difficulty, wordStage, supports, decisionReasons, teachingMethods, outsideMeasures, defaults, kind, codeValid, profile, parse, roster, resolve, material, passageWords, tools, plan, track,
+  const api = { focus, isMathFocus, isManipFocus, language, difficulty, wordStage, supports, decisionReasons, teachingMethods, outsideMeasures, defaults, kind, codeValid, profile, parse, roster, resolve, pathwayStep, material, passageWords, tools, plan, track,
     checkInFor, keptFor, teacherFile, lesson, checklist, decisionRecordCsv };
   root.AlloPacketClass = api;
   if (typeof module === 'object' && module.exports) module.exports = api;

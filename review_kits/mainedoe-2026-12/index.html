@@ -1,6 +1,4 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
+<!DOCTYPE html><html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
@@ -87,30 +85,44 @@
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
   @media (forced-colors: active) { a:focus-visible, button:focus-visible { outline: 3px solid Highlight; } }
 </style>
+<style>/* wave4-print-exec */
+@media print {
+  @page { size: Letter; margin: 0.55in; }
+  .hero-actions, .filter-bar, .copy-link-btn, .skip-nav, .skip-link { display: none !important; }
+  body { background: #ffffff !important; color: #000000 !important; font-size: 10pt; }
+  header, .hero { background: #ffffff !important; color: #000000 !important; border-bottom: 2px solid #000000 !important; }
+  .card, .doc-card, tr { break-inside: avoid; page-break-inside: avoid; }
+  thead { display: table-row-group; }
+  a { color: #000000 !important; }
+}
+</style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 
 <header class="hero">
   <div class="inner">
     <p class="hero-kicker">Prepared for Maine Department of Education (Maine DOE) · Open-Source ADA Title II Preview · Dec 2026</p>
     <h1>AlloFlow Accessibility Preview: 3 Public Maine DOE 2026 Documents</h1>
-    <p>One-click browser preview of three live 2026 Maine Department of Education PDFs &mdash; including an upgraded <strong>230-field interactive PDF/UA-2 Individual Language Acquisition Plan (ILAP) Template</strong> (replacing 73 inaccessible Wingdings checkboxes with native interactive fields), the <strong>Multilingual Learners with Disabilities Policy Flyer</strong> (78% smaller file), and the <strong>ESEA Title I-A Parent &amp; Family Feedback Fact Sheet</strong> (eliminating a trailing blank page).</p>
+    <p>One-click browser preview of three live 2026 Maine Department of Education PDFs — including an upgraded <strong>230-field interactive PDF/UA-2 Individual Language Acquisition Plan (ILAP) Template</strong> (replacing 73 inaccessible Wingdings checkboxes with native interactive fields), the <strong>Multilingual Learners with Disabilities Policy Flyer</strong> (78% smaller file), and the <strong>ESEA Title I-A Parent &amp; Family Feedback Fact Sheet</strong> (eliminating a trailing blank page).</p>
     <div class="hero-actions">
       <a class="btn hero-btn" href="#documents">1. Remediated Documents (3)</a>
       <a class="btn hero-btn-ghost" href="#how-to-inspect">2. How to Inspect &amp; Verify</a>
+    
+      <a class="btn hero-btn-ghost" href="BEFORE_AFTER_DEMO.html">Side-by-Side &amp; Screen-Reader Viewer</a>
+      <a class="btn hero-btn-ghost" href="REQUEST_ACCESSIBLE_COPY.html">Request Accessible Copy (28 CFR § 35.160)</a>
     </div>
   </div>
 </header>
 
 <main id="main-content">
   <div class="notice">
-    <strong>Honest Verification Scope, Local Privacy &amp; Unsigned Review Policy:</strong> Every file in this preview is a 100% publicly posted document &mdash; zero student records, IEPs, or confidential internal files. AlloFlow is free open-source software (AGPL-3.0) that runs completely locally with zero cloud servers, zero logins, and zero institutional data egress. Every deliverable arrives intentionally <strong>unsigned</strong>. Automated checks (<strong>veraPDF 1.30.2</strong> PDF/UA-2 &amp; PDF/UA-1, <strong>axe-core</strong>, <strong>IBM Equal Access</strong>) plus semantic review and page-by-page visual QA check machine-verifiable structure and layout only &mdash; they never replace human review and do not constitute formal legal WCAG 2.2 AA or ADA Title II conformance certification.
+    <strong>Honest Verification Scope, Local Privacy &amp; Unsigned Review Policy:</strong> Every file in this preview is a 100% publicly posted document — zero student records, IEPs, or confidential internal files. AlloFlow is free open-source software (AGPL-3.0) that runs completely locally with zero cloud servers, zero logins, and zero institutional data egress. Every deliverable arrives intentionally <strong>unsigned</strong>. Automated checks (<strong>veraPDF 1.30.2</strong> PDF/UA-2 &amp; PDF/UA-1, <strong>axe-core</strong>, <strong>IBM Equal Access</strong>) plus semantic review and page-by-page visual QA check machine-verifiable structure and layout only — they never replace human review and do not constitute formal legal WCAG 2.2 AA or ADA Title II conformance certification.
   </div>
 
   <div class="kpi-row" aria-label="Preview verification highlights">
     <div class="kpi">
-      <div class="kpi-val">111 &rarr; 0 Failed</div>
+      <div class="kpi-val">111 → 0 Failed</div>
       <div class="kpi-lbl">Baseline veraPDF PDF/UA-2 failures eliminated across all 3 documents (90,858 checks passed)</div>
     </div>
     <div class="kpi">
@@ -131,63 +143,84 @@
     <h2 id="documents-heading">1. 3 Public Maine DOE 2026 Documents</h2>
     <p>Every document includes its untouched Original PDF, 0-failure veraPDF PDF/UA-2 output, responsive Accessible Web HTML, Unsigned Human Review Copy, and plain-English Accessibility Check Report.</p>
     <div class="primary-grid">
-      <article class="doc-card">
+      <article class="doc-card" id="doc-mainedoe-ilap-template">
         <div class="badge-row"><span class="badge">Doc 1 · Interactive District Form</span><span class="badge interactive">230 Interactive AcroForm Widgets</span></div>
-        <h3>Maine DOE &mdash; Individual Language Acquisition Plan (ILAP) Template (August 2026)</h3>
-        <p class="doc-meta">8 pp &rarr; 8 pp PDF/UA-2 · 230 Clickable AcroForm Widgets · Replaces 73 Wingdings Checkboxes · AI 100 · axe 100 (0 px @ 320 px)</p>
+        <h3>Maine DOE — Individual Language Acquisition Plan (ILAP) Template (August 2026)</h3>
+        <p class="doc-meta">8 pp → 8 pp PDF/UA-2 · 230 Clickable AcroForm Widgets · Replaces 73 Wingdings Checkboxes · AI 100 · axe 100 (0 px @ 320 px)</p>
         <div class="ba-strip">
           <div class="ba-before"><span>Original PDF (UA-2 check)</span><strong>87 failed checks</strong></div>
-          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-arrow" aria-hidden="true">→</div>
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (72,102 passed)</strong></div>
         </div>
-        <p class="doc-summary">Transformed Maine DOE&rsquo;s 8-page ILAP educator template from static tables and inaccessible Wingdings checkbox glyphs into a genuinely fillable, screen-reader-ready PDF/UA-2 form with <strong>230 native interactive AcroForm widgets</strong>.</p>
+        <p class="doc-summary">Transformed Maine DOE’s 8-page ILAP educator template from static tables and inaccessible Wingdings checkbox glyphs into a genuinely fillable, screen-reader-ready PDF/UA-2 form with <strong>230 native interactive AcroForm widgets</strong>.</p>
         <p class="mode-note highlight"><strong>Interactive PDF/UA-2 AcroForm Highlight:</strong> Replaces all 73 static Wingdings checkboxes with keyboard-accessible native checkboxes and labeled input fields, passing <strong>72,102 / 0</strong> veraPDF PDF/UA-2 checks.</p>
         <div class="btn-row">
-          <a class="btn primary" href="remediated_documents/mainedoe_ilap_template/05_ACCESSIBILITY_CHECK_REPORT.html">Report (What Was Fixed &amp; Guide)<span class="sr-only"> &mdash; Maine DOE ILAP Template 2026</span></a>
-          <a class="btn" href="remediated_documents/mainedoe_ilap_template/02_ACCESSIBLE_TAGGED_PDF_UA2.pdf">Interactive PDF/UA-2<span class="sr-only"> &mdash; Maine DOE ILAP Template 2026</span></a>
-          <a class="btn" href="remediated_documents/mainedoe_ilap_template/01_ORIGINAL_Maine-DOE-ILAP-Template-2026.pdf">Original PDF<span class="sr-only"> &mdash; Maine DOE ILAP Template 2026</span></a>
-          <a class="btn" href="remediated_documents/mainedoe_ilap_template/03_ACCESSIBLE_WEB_VERSION.html">Accessible Web HTML<span class="sr-only"> &mdash; Maine DOE ILAP Template 2026</span></a>
-          <a class="btn accent" href="remediated_documents/mainedoe_ilap_template/04_HUMAN_REVIEW_COPY_UNSIGNED.html">Unsigned Review Copy<span class="sr-only"> &mdash; Maine DOE ILAP Template 2026</span></a>
+          <a class="btn primary" href="remediated_documents/mainedoe_ilap_template/05_ACCESSIBILITY_CHECK_REPORT.html">Report (What Was Fixed &amp; Guide)<span class="sr-only"> — Maine DOE ILAP Template 2026</span></a>
+        <a class="btn" href="remediated_documents/mainedoe_ilap_template/06_LARGE_PRINT_18PT.html">Large Print 18pt<span class="sr-only"> — Maine DOE — Individual Language Acquisition Plan (ILAP) Template &amp; Guidance (August 2026)</span></a>
+        <a class="btn" href="remediated_documents/mainedoe_ilap_template/07_BEFORE_AFTER_TRANSCRIPT.html">SR Transcript<span class="sr-only"> — Maine DOE — Individual Language Acquisition Plan (ILAP) Template &amp; Guidance (August 2026)</span></a>
+        <a class="btn" href="remediated_documents/mainedoe_ilap_template/08_BRAILLE_GRADE1.brf" download="">Braille (.brf)<span class="sr-only"> — Maine DOE — Individual Language Acquisition Plan (ILAP) Template &amp; Guidance (August 2026)</span></a>
+        <a class="btn" href="remediated_documents/mainedoe_ilap_template/09_MARKDOWN.md" download="">Markdown<span class="sr-only"> — Maine DOE — Individual Language Acquisition Plan (ILAP) Template &amp; Guidance (August 2026)</span></a>
+        <a class="btn" href="remediated_documents/mainedoe_ilap_template/10_EBOOK_EPUB3.epub" download="">EPUB 3<span class="sr-only"> — Maine DOE — Individual Language Acquisition Plan (ILAP) Template &amp; Guidance (August 2026)</span></a>
+        <a class="btn" href="remediated_documents/mainedoe_ilap_template/11_WORD_EDITION.docx" download="">Word (.docx)<span class="sr-only"> — Maine DOE — Individual Language Acquisition Plan (ILAP) Template &amp; Guidance (August 2026)</span></a>
+        <a class="btn" href="BEFORE_AFTER_DEMO.html?doc=mainedoe_ilap_template">Side-by-Side<span class="sr-only"> — Maine DOE — Individual Language Acquisition Plan (ILAP) Template &amp; Guidance (August 2026)</span></a>
+          <a class="btn" href="remediated_documents/mainedoe_ilap_template/02_ACCESSIBLE_TAGGED_PDF_UA2.pdf">Interactive PDF/UA-2<span class="sr-only"> — Maine DOE ILAP Template 2026</span></a>
+          <a class="btn" href="remediated_documents/mainedoe_ilap_template/01_ORIGINAL_Maine-DOE-ILAP-Template-2026.pdf">Original PDF<span class="sr-only"> — Maine DOE ILAP Template 2026</span></a>
+          <a class="btn" href="remediated_documents/mainedoe_ilap_template/03_ACCESSIBLE_WEB_VERSION.html">Accessible Web HTML<span class="sr-only"> — Maine DOE ILAP Template 2026</span></a>
+          <a class="btn accent" href="remediated_documents/mainedoe_ilap_template/04_HUMAN_REVIEW_COPY_UNSIGNED.html">Unsigned Review Copy<span class="sr-only"> — Maine DOE ILAP Template 2026</span></a>
         </div>
       </article>
 
-      <article class="doc-card">
+      <article class="doc-card" id="doc-mainedoe-mls-disabilities-flyer">
         <div class="badge-row"><span class="badge">Doc 2 · Policy &amp; Resource Flyer · 92/100</span></div>
-        <h3>Maine DOE &mdash; Serving Multilingual Learners with Disabilities Policy Flyer (March 2026)</h3>
-        <p class="doc-meta">1 pp &rarr; 1 pp PDF/UA-2 · Score 92/100 · 100% Token Recall · 78% Smaller File · axe 100 (0 px @ 320 px)</p>
+        <h3>Maine DOE — Serving Multilingual Learners with Disabilities Policy Flyer (March 2026)</h3>
+        <p class="doc-meta">1 pp → 1 pp PDF/UA-2 · Score 92/100 · 100% Token Recall · 78% Smaller File · axe 100 (0 px @ 320 px)</p>
         <div class="ba-strip">
           <div class="ba-before"><span>Original PDF (UA-2 check)</span><strong>20 failed checks</strong></div>
-          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-arrow" aria-hidden="true">→</div>
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (10,226 passed)</strong></div>
         </div>
         <p class="doc-summary">Rebuilt a 3.1 MB graphic-heavy state policy flyer into a clean 663 KB tagged 1-page PDF/UA-2 (78% file-size reduction) with 100% token recall, clean heading hierarchy, verified alt text, and clickable resource links.</p>
         
         <div class="btn-row">
-          <a class="btn primary" href="remediated_documents/mainedoe_mls_disabilities_flyer/05_ACCESSIBILITY_CHECK_REPORT.html">Report (What Was Fixed &amp; Guide)<span class="sr-only"> &mdash; Maine DOE MLs with Disabilities Flyer</span></a>
-          <a class="btn" href="remediated_documents/mainedoe_mls_disabilities_flyer/02_ACCESSIBLE_TAGGED_PDF_UA2.pdf">PDF/UA-2<span class="sr-only"> &mdash; Maine DOE MLs with Disabilities Flyer</span></a>
-          <a class="btn" href="remediated_documents/mainedoe_mls_disabilities_flyer/01_ORIGINAL_Maine-DOE-Serving-MLs-with-Disabilities-Flyer-2026.pdf">Original PDF<span class="sr-only"> &mdash; Maine DOE MLs with Disabilities Flyer</span></a>
-          <a class="btn" href="remediated_documents/mainedoe_mls_disabilities_flyer/03_ACCESSIBLE_WEB_VERSION.html">Accessible Web HTML<span class="sr-only"> &mdash; Maine DOE MLs with Disabilities Flyer</span></a>
-          <a class="btn accent" href="remediated_documents/mainedoe_mls_disabilities_flyer/04_HUMAN_REVIEW_COPY_UNSIGNED.html">Unsigned Review Copy<span class="sr-only"> &mdash; Maine DOE MLs with Disabilities Flyer</span></a>
+          <a class="btn primary" href="remediated_documents/mainedoe_mls_disabilities_flyer/05_ACCESSIBILITY_CHECK_REPORT.html">Report (What Was Fixed &amp; Guide)<span class="sr-only"> — Maine DOE MLs with Disabilities Flyer</span></a>
+        <a class="btn" href="remediated_documents/mainedoe_mls_disabilities_flyer/06_LARGE_PRINT_18PT.html">Large Print 18pt<span class="sr-only"> — Maine DOE — Serving Multilingual Learners with Disabilities: Policy &amp; Resource Guidance Flyer (March 2026)</span></a>
+        <a class="btn" href="remediated_documents/mainedoe_mls_disabilities_flyer/07_BEFORE_AFTER_TRANSCRIPT.html">SR Transcript<span class="sr-only"> — Maine DOE — Serving Multilingual Learners with Disabilities: Policy &amp; Resource Guidance Flyer (March 2026)</span></a>
+        <a class="btn" href="remediated_documents/mainedoe_mls_disabilities_flyer/08_BRAILLE_GRADE1.brf" download="">Braille (.brf)<span class="sr-only"> — Maine DOE — Serving Multilingual Learners with Disabilities: Policy &amp; Resource Guidance Flyer (March 2026)</span></a>
+        <a class="btn" href="remediated_documents/mainedoe_mls_disabilities_flyer/09_MARKDOWN.md" download="">Markdown<span class="sr-only"> — Maine DOE — Serving Multilingual Learners with Disabilities: Policy &amp; Resource Guidance Flyer (March 2026)</span></a>
+        <a class="btn" href="remediated_documents/mainedoe_mls_disabilities_flyer/10_EBOOK_EPUB3.epub" download="">EPUB 3<span class="sr-only"> — Maine DOE — Serving Multilingual Learners with Disabilities: Policy &amp; Resource Guidance Flyer (March 2026)</span></a>
+        <a class="btn" href="remediated_documents/mainedoe_mls_disabilities_flyer/11_WORD_EDITION.docx" download="">Word (.docx)<span class="sr-only"> — Maine DOE — Serving Multilingual Learners with Disabilities: Policy &amp; Resource Guidance Flyer (March 2026)</span></a>
+        <a class="btn" href="BEFORE_AFTER_DEMO.html?doc=mainedoe_mls_disabilities_flyer">Side-by-Side<span class="sr-only"> — Maine DOE — Serving Multilingual Learners with Disabilities: Policy &amp; Resource Guidance Flyer (March 2026)</span></a>
+          <a class="btn" href="remediated_documents/mainedoe_mls_disabilities_flyer/02_ACCESSIBLE_TAGGED_PDF_UA2.pdf">PDF/UA-2<span class="sr-only"> — Maine DOE MLs with Disabilities Flyer</span></a>
+          <a class="btn" href="remediated_documents/mainedoe_mls_disabilities_flyer/01_ORIGINAL_Maine-DOE-Serving-MLs-with-Disabilities-Flyer-2026.pdf">Original PDF<span class="sr-only"> — Maine DOE MLs with Disabilities Flyer</span></a>
+          <a class="btn" href="remediated_documents/mainedoe_mls_disabilities_flyer/03_ACCESSIBLE_WEB_VERSION.html">Accessible Web HTML<span class="sr-only"> — Maine DOE MLs with Disabilities Flyer</span></a>
+          <a class="btn accent" href="remediated_documents/mainedoe_mls_disabilities_flyer/04_HUMAN_REVIEW_COPY_UNSIGNED.html">Unsigned Review Copy<span class="sr-only"> — Maine DOE MLs with Disabilities Flyer</span></a>
         </div>
       </article>
 
-      <article class="doc-card">
+      <article class="doc-card" id="doc-mainedoe-esea-b6-family-feedback">
         <div class="badge-row"><span class="badge">Doc 3 · Title I-A Fact Sheet · 90/100</span></div>
-        <h3>Maine DOE &mdash; ESEA Monitoring Fact Sheet (B6): Parent &amp; Family Feedback (June 2026)</h3>
-        <p class="doc-meta">2 pp &rarr; 1 pp PDF/UA-2 (Blank Page 2 Eliminated) · Score 90/100 · 100% Token Recall · axe 100 (0 px @ 320 px)</p>
+        <h3>Maine DOE — ESEA Monitoring Fact Sheet (B6): Parent &amp; Family Feedback (June 2026)</h3>
+        <p class="doc-meta">2 pp → 1 pp PDF/UA-2 (Blank Page 2 Eliminated) · Score 90/100 · 100% Token Recall · axe 100 (0 px @ 320 px)</p>
         <div class="ba-strip">
           <div class="ba-before"><span>Original PDF (UA-2 check)</span><strong>4 failed checks</strong></div>
-          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-arrow" aria-hidden="true">→</div>
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (8,530 passed)</strong></div>
         </div>
         <p class="doc-summary">Fixed missing PDF/UA-2 structure tags, preserved 100% of source text, and eliminated an empty trailing Page 2 to deliver a crisp single-page tagged PDF/UA-2 and responsive web fact sheet.</p>
         
         <div class="btn-row">
-          <a class="btn primary" href="remediated_documents/mainedoe_esea_b6_family_feedback/05_ACCESSIBILITY_CHECK_REPORT.html">Report (What Was Fixed &amp; Guide)<span class="sr-only"> &mdash; Maine DOE ESEA B6 Parent &amp; Family Feedback</span></a>
-          <a class="btn" href="remediated_documents/mainedoe_esea_b6_family_feedback/02_ACCESSIBLE_TAGGED_PDF_UA2.pdf">PDF/UA-2<span class="sr-only"> &mdash; Maine DOE ESEA B6 Parent &amp; Family Feedback</span></a>
-          <a class="btn" href="remediated_documents/mainedoe_esea_b6_family_feedback/01_ORIGINAL_Maine-DOE-ESEA-B6-Parent-Family-Feedback-2026.pdf">Original PDF<span class="sr-only"> &mdash; Maine DOE ESEA B6 Parent &amp; Family Feedback</span></a>
-          <a class="btn" href="remediated_documents/mainedoe_esea_b6_family_feedback/03_ACCESSIBLE_WEB_VERSION.html">Accessible Web HTML<span class="sr-only"> &mdash; Maine DOE ESEA B6 Parent &amp; Family Feedback</span></a>
-          <a class="btn accent" href="remediated_documents/mainedoe_esea_b6_family_feedback/04_HUMAN_REVIEW_COPY_UNSIGNED.html">Unsigned Review Copy<span class="sr-only"> &mdash; Maine DOE ESEA B6 Parent &amp; Family Feedback</span></a>
+          <a class="btn primary" href="remediated_documents/mainedoe_esea_b6_family_feedback/05_ACCESSIBILITY_CHECK_REPORT.html">Report (What Was Fixed &amp; Guide)<span class="sr-only"> — Maine DOE ESEA B6 Parent &amp; Family Feedback</span></a>
+        <a class="btn" href="remediated_documents/mainedoe_esea_b6_family_feedback/06_LARGE_PRINT_18PT.html">Large Print 18pt<span class="sr-only"> — Maine DOE — ESEA Monitoring Fact Sheet (B6): Title I, Part A Parent/Guardian and Family Feedback (June 2026)</span></a>
+        <a class="btn" href="remediated_documents/mainedoe_esea_b6_family_feedback/07_BEFORE_AFTER_TRANSCRIPT.html">SR Transcript<span class="sr-only"> — Maine DOE — ESEA Monitoring Fact Sheet (B6): Title I, Part A Parent/Guardian and Family Feedback (June 2026)</span></a>
+        <a class="btn" href="remediated_documents/mainedoe_esea_b6_family_feedback/08_BRAILLE_GRADE1.brf" download="">Braille (.brf)<span class="sr-only"> — Maine DOE — ESEA Monitoring Fact Sheet (B6): Title I, Part A Parent/Guardian and Family Feedback (June 2026)</span></a>
+        <a class="btn" href="remediated_documents/mainedoe_esea_b6_family_feedback/09_MARKDOWN.md" download="">Markdown<span class="sr-only"> — Maine DOE — ESEA Monitoring Fact Sheet (B6): Title I, Part A Parent/Guardian and Family Feedback (June 2026)</span></a>
+        <a class="btn" href="remediated_documents/mainedoe_esea_b6_family_feedback/10_EBOOK_EPUB3.epub" download="">EPUB 3<span class="sr-only"> — Maine DOE — ESEA Monitoring Fact Sheet (B6): Title I, Part A Parent/Guardian and Family Feedback (June 2026)</span></a>
+        <a class="btn" href="remediated_documents/mainedoe_esea_b6_family_feedback/11_WORD_EDITION.docx" download="">Word (.docx)<span class="sr-only"> — Maine DOE — ESEA Monitoring Fact Sheet (B6): Title I, Part A Parent/Guardian and Family Feedback (June 2026)</span></a>
+        <a class="btn" href="BEFORE_AFTER_DEMO.html?doc=mainedoe_esea_b6_family_feedback">Side-by-Side<span class="sr-only"> — Maine DOE — ESEA Monitoring Fact Sheet (B6): Title I, Part A Parent/Guardian and Family Feedback (June 2026)</span></a>
+          <a class="btn" href="remediated_documents/mainedoe_esea_b6_family_feedback/02_ACCESSIBLE_TAGGED_PDF_UA2.pdf">PDF/UA-2<span class="sr-only"> — Maine DOE ESEA B6 Parent &amp; Family Feedback</span></a>
+          <a class="btn" href="remediated_documents/mainedoe_esea_b6_family_feedback/01_ORIGINAL_Maine-DOE-ESEA-B6-Parent-Family-Feedback-2026.pdf">Original PDF<span class="sr-only"> — Maine DOE ESEA B6 Parent &amp; Family Feedback</span></a>
+          <a class="btn" href="remediated_documents/mainedoe_esea_b6_family_feedback/03_ACCESSIBLE_WEB_VERSION.html">Accessible Web HTML<span class="sr-only"> — Maine DOE ESEA B6 Parent &amp; Family Feedback</span></a>
+          <a class="btn accent" href="remediated_documents/mainedoe_esea_b6_family_feedback/04_HUMAN_REVIEW_COPY_UNSIGNED.html">Unsigned Review Copy<span class="sr-only"> — Maine DOE ESEA B6 Parent &amp; Family Feedback</span></a>
         </div>
       </article>
     </div>
@@ -208,7 +241,7 @@
       </div>
       <div class="step-card">
         <h3>Step 3: Review the Unsigned Human Review Copy</h3>
-        <p>Open <strong>Unsigned Review Copy</strong> to walk through flagged headings, tables, links, or image descriptions and optionally save a clean reviewed copy bound to a SHA-256 digest &mdash; 100% locally in your browser.</p>
+        <p>Open <strong>Unsigned Review Copy</strong> to walk through flagged headings, tables, links, or image descriptions and optionally save a clean reviewed copy bound to a SHA-256 digest — 100% locally in your browser.</p>
       </div>
     </div>
 
@@ -227,7 +260,7 @@
       </div>
       <div class="arch-card">
         <h3>Human-in-the-Loop Sign-Off</h3>
-        <p>Automated checkers verify roughly 30&ndash;50% of accessibility criteria. Every AlloFlow package arrives unsigned so a human editor or accessibility specialist owns final accuracy and sign-off.</p>
+        <p>Automated checkers verify roughly 30–50% of accessibility criteria. Every AlloFlow package arrives unsigned so a human editor or accessibility specialist owns final accuracy and sign-off.</p>
       </div>
     </div>
   </section>
@@ -235,9 +268,10 @@
 
 <footer>
   <div class="inner">
-    <p><strong>AlloFlow Accessibility Preview for Maine Department of Education (3 Public 2026 Documents)</strong> &middot; Prepared December 2026 by Aaron Pomeranz, PsyD (AlloFlow, open-source AGPL-3.0) &middot; Strict zero-JS dashboard (<code>script-src 'none'</code>) &middot; Zero JSON files.</p>
+    <p><strong>AlloFlow Accessibility Preview for Maine Department of Education (3 Public 2026 Documents)</strong> · Prepared December 2026 by Aaron Pomeranz, PsyD (AlloFlow, open-source AGPL-3.0) · Strict zero-JS dashboard (<code>script-src 'none'</code>) · Zero JSON files.</p>
     <p><strong>Hosted Online or Local Folder:</strong> Both <code>index.html</code> and an identical <code>00_START_HERE.html</code> are included. All outputs are unsigned drafts prepared for practitioner inspection; automated validation verifies machine-checkable PDF/UA and WCAG 2.2 AA rules only and does not replace human review or constitute legal conformance certification.</p>
   </div>
 </footer>
-</body>
-</html>
+
+
+</body></html>

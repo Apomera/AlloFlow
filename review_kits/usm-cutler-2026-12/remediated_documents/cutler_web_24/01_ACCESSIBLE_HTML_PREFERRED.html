@@ -1,6 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
+<html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quality Indicator Matrix for Residential Care Facilities (Version 6/2018)</title>
@@ -30,12 +29,16 @@
   code { font-family: ui-monospace, Consolas, monospace; font-size: 0.85em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
   pre code { background: transparent; padding: 0; }
   .callout { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0f766e; border-radius: 6px; padding: 0.85rem 1rem; margin: 1rem 0; font-size: 0.9rem; }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+
+  @media (forced-colors: active) { a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px; } table, th, td, aside, nav { border-color: CanvasText; } }
 </style>
-</head>
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; connect-src 'none'; form-action 'none'; object-src 'none';"></head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 <header class="paper-header">
-  <p class="kicker">Catherine Cutler Institute, University of Southern Maine &middot; MDS Technical Documentation &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
+  <p class="kicker">Catherine Cutler Institute, University of Southern Maine · MDS Technical Documentation · AlloFlow Accessible Rebuild (Unsigned Draft)</p>
   <h1>Quality Indicator Matrix for Residential Care Facilities (Version 6/2018)</h1>
   <p class="meta"><strong>Source Document:</strong> <a href="https://usm.maine.edu/directories/wp-content/uploads/sites/49/2022/12/RCF_QIMatrix_6-2018.pdf">USM Cutler Residential Care Quality Indicator Matrix PDF</a> (Maine DHHS Office of MaineCare Services / USM Muskie-Cutler MDS Technical Resources (13 pages))</p>
 </header>
@@ -47,15 +50,19 @@
   </ol>
 </nav>
 <main id="main-content">
+  <aside class="callout scope-notice" data-allo-scope-disclosure="1" aria-label="Document scope disclosure" style="background:#fffbeb;border:1px solid #cbd5e1;border-left:4px solid #b45309;border-radius:6px;padding:0.85rem 1rem;margin:1rem 0;font-size:0.92rem;">
+    <p><strong>Scope Disclosure:</strong> Structured reference summary edition of the original 13-page MDS-AH documentation; verify complete line-by-line original text in 00_ORIGINAL_SOURCE.pdf. <a href="00_ORIGINAL_SOURCE.pdf">Open full archived original PDF</a>.</p>
+  </aside>
+
 
   <section id="sec-1" aria-labelledby="sec-1-h">
     <h2 id="sec-1-h">1. Overview and ADL Transition Scoring Rules</h2>
-    <p>Published by the Maine Department of Health and Human Services, Office of MaineCare Services (Version Date 6/2018), this matrix defines all 36 Residential Care Facility (RCF) Quality Indicators calculated from MDS-RCA assessment records. For ADL decline and improvement indicators (QI 18&ndash;25), an ADL score of <code>8</code> ("did not occur") is recoded to <code>4</code>, and a decline threshold requires either a <span class="eq-inline" role="math" aria-label="is greater than or equal to 1" data-allo-latex="\ge 1" data-allo-spoken="is greater than or equal to 1"><math aria-label="is greater than or equal to 1" alttext="is greater than or equal to 1"><mrow><mo>≥</mo><mn>1</mn></mrow></math></span>-level worsening across <span class="eq-inline" role="math" aria-label="is greater than or equal to 2" data-allo-latex="\ge 2" data-allo-spoken="is greater than or equal to 2"><math aria-label="is greater than or equal to 2" alttext="is greater than or equal to 2"><mrow><mo>≥</mo><mn>2</mn></mrow></math></span> ADLs or a <span class="eq-inline" role="math" aria-label="is greater than or equal to 2" data-allo-latex="\ge 2" data-allo-spoken="is greater than or equal to 2"><math aria-label="is greater than or equal to 2" alttext="is greater than or equal to 2"><mrow><mo>≥</mo><mn>2</mn></mrow></math></span>-level worsening in <span class="eq-inline" role="math" aria-label="is greater than or equal to 1" data-allo-latex="\ge 1" data-allo-spoken="is greater than or equal to 1"><math aria-label="is greater than or equal to 1" alttext="is greater than or equal to 1"><mrow><mo>≥</mo><mn>1</mn></mrow></math></span> ADL. Unintended weight loss (QI 29) uses thresholds of <span class="eq-inline" role="math" aria-label="is greater than or equal to 5 percent sign" data-allo-latex="\ge 5\%" data-allo-spoken="is greater than or equal to 5 percent sign"><math aria-label="is greater than or equal to 5 percent sign" alttext="is greater than or equal to 5 percent sign"><mrow><mo>≥</mo><mn>5</mn><mi>%</mi></mrow></math></span> in 30 days or <span class="eq-inline" role="math" aria-label="is greater than or equal to 10 percent sign" data-allo-latex="\ge 10\%" data-allo-spoken="is greater than or equal to 10 percent sign"><math aria-label="is greater than or equal to 10 percent sign" alttext="is greater than or equal to 10 percent sign"><mrow><mo>≥</mo><mn>10</mn><mi>%</mi></mrow></math></span> in 180 days.</p>
+    <p>Published by the Maine Department of Health and Human Services, Office of MaineCare Services (Version Date 6/2018), this matrix defines all 36 Residential Care Facility (RCF) Quality Indicators calculated from MDS-RCA assessment records. For ADL decline and improvement indicators (QI 18–25), an ADL score of <code>8</code> ("did not occur") is recoded to <code>4</code>, and a decline threshold requires either a <span class="eq-inline" role="math" aria-label="is greater than or equal to 1" data-allo-latex="\ge 1" data-allo-spoken="is greater than or equal to 1"><math aria-label="is greater than or equal to 1" alttext="is greater than or equal to 1"><mrow><mo>≥</mo><mn>1</mn></mrow></math></span>-level worsening across <span class="eq-inline" role="math" aria-label="is greater than or equal to 2" data-allo-latex="\ge 2" data-allo-spoken="is greater than or equal to 2"><math aria-label="is greater than or equal to 2" alttext="is greater than or equal to 2"><mrow><mo>≥</mo><mn>2</mn></mrow></math></span> ADLs or a <span class="eq-inline" role="math" aria-label="is greater than or equal to 2" data-allo-latex="\ge 2" data-allo-spoken="is greater than or equal to 2"><math aria-label="is greater than or equal to 2" alttext="is greater than or equal to 2"><mrow><mo>≥</mo><mn>2</mn></mrow></math></span>-level worsening in <span class="eq-inline" role="math" aria-label="is greater than or equal to 1" data-allo-latex="\ge 1" data-allo-spoken="is greater than or equal to 1"><math aria-label="is greater than or equal to 1" alttext="is greater than or equal to 1"><mrow><mo>≥</mo><mn>1</mn></mrow></math></span> ADL. Unintended weight loss (QI 29) uses thresholds of <span class="eq-inline" role="math" aria-label="is greater than or equal to 5 percent" data-allo-latex="\ge 5\%" data-allo-spoken="is greater than or equal to 5 percent"><math aria-label="is greater than or equal to 5 percent" alttext="is greater than or equal to 5 percent"><mrow><mo>≥</mo><mn>5</mn><mi>%</mi></mrow></math></span> in 30 days or <span class="eq-inline" role="math" aria-label="is greater than or equal to 10 percent" data-allo-latex="\ge 10\%" data-allo-spoken="is greater than or equal to 10 percent"><math aria-label="is greater than or equal to 10 percent" alttext="is greater than or equal to 10 percent"><mrow><mo>≥</mo><mn>10</mn><mi>%</mi></mrow></math></span> in 180 days.</p>
   </section>
 
   <section id="sec-2" aria-labelledby="sec-2-h">
-    <h2 id="sec-2-h">2. Complete Residential Care Quality Indicator Matrix (QI 1&ndash;36)</h2>
-    <div class="table-wrap" role="region" tabindex="0" aria-label="Table 1. Quality Indicators for Residential Care Facilities (QI 1 through QI 36, Version Date 6/2018).">
+    <h2 id="sec-2-h">2. Complete Residential Care Quality Indicator Matrix (QI 1–36)</h2>
+    <div class="table-wrap">
       <table id="tab-qi-matrix">
         <caption><strong>Table 1.</strong> Quality Indicators for Residential Care Facilities (QI 1 through QI 36, Version Date 6/2018).</caption>
         <thead><tr><th scope="col">QI #</th><th scope="col">Quality Indicator Title</th><th scope="col">Description (Numerator / Denominator)</th><th scope="col">MDS-RCA Variable Definition and Exclusions</th></tr></thead>
@@ -102,5 +109,5 @@
   </section>
 
 </main>
-</body>
-</html>
+
+</body></html>

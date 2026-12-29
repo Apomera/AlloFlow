@@ -839,7 +839,7 @@
     if ($('cat-done-title')) $('cat-done-title').textContent = hideTeacher ? 'All done!' : 'Check summary';
     if ($('cat-student-done-msg')) $('cat-student-done-msg').hidden = !hideTeacher;
     if ($('cat-teacher-summary')) $('cat-teacher-summary').open = !hideTeacher;
-    ['cat-open-results', 'cat-download-docx', 'cat-copy-summary', 'cat-print-summary', 'cat-make-practice', 'cat-open-script', 'cat-teach-sounds'].forEach(function (id) {
+    ['cat-open-results', 'cat-download-docx', 'cat-copy-summary', 'cat-print-summary', 'cat-make-practice', 'cat-open-script', 'cat-teach-sounds', 'cat-open-chain', 'cat-open-spelling', 'cat-download-sound-wall'].forEach(function (id) {
       if ($(id)) $(id).hidden = hideTeacher;
     });
     $('cat-done-lead').textContent = codeName + ' · ' + sum.poolLabel + ' · ' + sum.totalRight + ' of ' + sum.itemsGiven + ' right (' + sum.totalAutomatic + ' quick) · ' + api.tierLine(sum) + '.';
@@ -884,6 +884,13 @@
       7: 'I do: Mark the vowel spots, scoop each syllable clearly, and blend the parts. We do: Scoop and read two-syllable words together. You do: Student decodes syllable by syllable.',
       8: 'I do: Peel off the prefix or suffix, read the base word, then blend the whole word. We do: Break and blend two multisyllabic words together. You do: Student decodes solo.',
     };
+    var catStudentParam = codeName ? ('&student=' + encodeURIComponent(codeName)) : '';
+    var catPathLangParam = catL1Param ? ('&lang=' + encodeURIComponent(rawCatL1)) : '';
+    var catTargetStep = sum.teachNext
+      ? Math.max(3, Math.min(10, Number((sum.teachNext.info && sum.teachNext.info.tier) || 1) + 2))
+      : 11;
+    var catPathZenHref = 'packets-pathway.html#from=cat&step=' + catTargetStep + catStudentParam + '&zen=1' + catPathLangParam;
+    var catPathTeacherHref = 'packets-pathway.html#from=cat&step=' + catTargetStep + catStudentParam + '&zen=0' + catPathLangParam;
     if (sum.teachNext) {
       var info = sum.teachNext.info;
       nextBox.appendChild(el('h3', '', 'Suggested next step: Step ' + info.tier + ' — ' + info.name));
@@ -898,16 +905,36 @@
       if (link) link.href = 'packets-make.html#' + rehearsePrefix + 'activities=' + encodeURIComponent(info.activities.join(',')) + ';from=cat' + catL1Param;
       if (scriptLink) scriptLink.href = 'packets-make.html#' + rehearsePrefix + 'activities=' + encodeURIComponent(info.activities.join(',')) + catL1Param + '&script=1';
       if (teachLink) teachLink.href = 'packets-make.html#' + rehearsePrefix + 'activities=' + encodeURIComponent(info.activities.join(',')) + catL1Param + (missedRehearseWords.length ? '&teach=words' : '&teach=1');
-      var catPathStep = Math.max(3, Math.min(10, Number(info.tier || 1) + 2));
       var catPathWrap = el('p', 'actions');
-      var catPathLink = el('a', 'btn btn-small', 'Start Guided Reading Pathway at Step ' + catPathStep);
+      var catPathLink = el('a', 'btn btn-small', 'Continue in Guided Reading Pathway (Step ' + catTargetStep + ' \u00b7 Student Focus)');
+      catPathLink.id = 'cat-pathway-link';
       catPathLink.setAttribute('data-cat-guided-pathway', '1');
-      catPathLink.href = 'packets-pathway.html#from=cat&step=' + catPathStep + (codeName ? ('&student=' + encodeURIComponent(codeName)) : '');
+      catPathLink.href = catPathZenHref;
       catPathWrap.appendChild(catPathLink);
+      if (!hideTeacher) {
+        var catPathTeacher = el('a', 'btn btn-small', 'Open Pathway Teacher View (Step ' + catTargetStep + ')');
+        catPathTeacher.setAttribute('data-cat-guided-pathway-teacher', '1');
+        catPathTeacher.href = catPathTeacherHref;
+        catPathWrap.appendChild(catPathTeacher);
+      }
       nextBox.appendChild(catPathWrap);
     } else {
       nextBox.appendChild(el('h3', '', 'All checked decoding steps were solid and quick'));
-      nextBox.appendChild(el('p', '', 'No lower decoding pattern was missed in this check. Continue with vocabulary, multisyllabic reading, or Maze reading practice.'));
+      nextBox.appendChild(el('p', '', 'No lower decoding pattern was missed in this check. Continue into PowerUp Bridge I (Step 11) in the Guided Reading Pathway, or run vocabulary, multisyllabic reading, or Maze reading practice.'));
+      var catBridgeWrap = el('p', 'actions');
+      var catBridgeLink = el('a', 'btn btn-small', 'Continue in Guided Reading Pathway \u2014 Step 11 (PowerUp Bridge I \u00b7 Student Focus)');
+      catBridgeLink.id = 'cat-pathway-link';
+      catBridgeLink.setAttribute('data-cat-guided-pathway', '1');
+      catBridgeLink.setAttribute('data-cat-powerup-bridge', '1');
+      catBridgeLink.href = catPathZenHref;
+      catBridgeWrap.appendChild(catBridgeLink);
+      if (!hideTeacher) {
+        var catBridgeTeacher = el('a', 'btn btn-small', 'Open Pathway Teacher View (Step 11)');
+        catBridgeTeacher.setAttribute('data-cat-guided-pathway-teacher', '1');
+        catBridgeTeacher.href = catPathTeacherHref;
+        catBridgeWrap.appendChild(catBridgeTeacher);
+      }
+      nextBox.appendChild(catBridgeWrap);
       if (!hideTeacher) {
         var catAdvLearnerHash = codeName ? ('#learners=' + encodeURIComponent(codeName)) : '';
         var advWrap = el('p', 'actions');
@@ -932,6 +959,22 @@
       if (link) link.href = (rehearsePrefix || catL1Param) ? ('packets-make.html#' + rehearsePrefix + (catL1Param ? catL1Param.slice(1) : '')).replace(/&$/, '') : 'packets-make.html';
       if (scriptLink) scriptLink.href = 'packets-make.html#' + rehearsePrefix + 'script=1' + catL1Param;
       if (teachLink) teachLink.href = 'packets-make.html#' + rehearsePrefix + (missedRehearseWords.length ? 'teach=words' : 'teach=1') + catL1Param;
+    }
+    var catDoneAnchor = $('cat-make-practice') || $('cat-restart');
+    if (catDoneAnchor && catDoneAnchor.parentNode) {
+      var catDonePath = $('cat-done-pathway');
+      if (!catDonePath) {
+        catDonePath = el('a', 'btn', 'Continue in Guided Reading Pathway');
+        catDonePath.id = 'cat-done-pathway';
+        catDonePath.setAttribute('data-cat-continue-pathway', '1');
+        catDoneAnchor.parentNode.insertBefore(catDonePath, catDoneAnchor);
+      }
+      catDonePath.href = catPathZenHref;
+      catDonePath.textContent = hideTeacher
+        ? 'Continue in Guided Reading Pathway'
+        : (sum.teachNext
+          ? ('Continue in Guided Reading Pathway (Step ' + catTargetStep + ')')
+          : 'Continue in Guided Reading Pathway (Step 11 \u00b7 PowerUp Bridge I)');
     }
     if (!hideTeacher && missedRehearseWords.length) {
       var catMissedLearnerTail = codeName ? ('&learners=' + encodeURIComponent(codeName)) : '';
@@ -1414,6 +1457,40 @@
     if ($('cat-print-summary')) {
       $('cat-print-summary').addEventListener('click', function () {
         if (typeof window.print === 'function') window.print();
+      });
+    }
+    if ($('cat-download-sound-wall')) {
+      $('cat-download-sound-wall').addEventListener('click', function () {
+        var btn = $('cat-download-sound-wall');
+        btn.disabled = true;
+        var ensureSw = function () {
+          if (window.AlloPacketSoundWallCard && typeof window.AlloPacketSoundWallCard.buildSoundWallDeskCardHtml === 'function') {
+            return Promise.resolve(window.AlloPacketSoundWallCard);
+          }
+          return new Promise(function (resolve, reject) {
+            var s = document.createElement('script');
+            s.src = 'packets_sound_wall_card.js';
+            s.async = true;
+            s.onload = function () {
+              if (window.AlloPacketSoundWallCard && typeof window.AlloPacketSoundWallCard.buildSoundWallDeskCardHtml === 'function') resolve(window.AlloPacketSoundWallCard);
+              else reject(new Error('Sound-Wall card builder did not load.'));
+            };
+            s.onerror = function () { reject(new Error('Could not load packets_sound_wall_card.js')); };
+            (document.head || document.body || document.documentElement).appendChild(s);
+          });
+        };
+        ensureSw().then(function (swApi) {
+          var res = swApi.buildSoundWallDeskCardHtml({ tier: 'k', heartWordCount: 24 });
+          var blob = new Blob([res.html], { type: 'text/html;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url; a.download = res.fileName;
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+          if ($('cat-done-said')) $('cat-done-said').textContent = 'Downloaded ' + res.fileName + ' (2-up printable Sound-Wall & Heart-Word Desk Card).';
+        }).catch(function (err) {
+          if ($('cat-done-said')) $('cat-done-said').textContent = 'Could not build Sound-Wall Desk Card: ' + String((err && err.message) || err);
+        }).finally(function () { btn.disabled = false; });
       });
     }
     if ($('cat-make-practice')) {

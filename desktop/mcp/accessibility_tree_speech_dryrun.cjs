@@ -28,8 +28,15 @@ const fs = require('fs');
 const path = require('path');
 const { isDraftDescription } = require('./remediation_image_review.cjs');
 
+const MATH_PARSE_ERROR_SPEECH_RE = /\b(?:ParseError|KaTeX\s+parse\s+error|Math\s+input\s+error|Unexpected\s+end\s+of\s+input|Unexpected\s+character|Expected\s+[^.,;]{1,40}\s+got\s+[^.,;]{1,40}EOF)\b/i;
+const MATH_SPOKEN_LATEX_CMD_RE = /\bbackslash\s+(?:frac|binom|sqrt|sum|int|dots|left|right|text|mathbb|mathrm|mathbf|vertical\s+bar|infty|le|ge|alpha|beta|gamma|theta|lambda|sigma)\b/i;
+const MATH_LEAKED_HTML_ATTR_RE = /\b(?:data-allo-spoken|data-allo-latex|aria-label|tabindex)\s*=/i;
+const CORRUPTED_AX_ENTITY_RE = /&(?:ndash|mdash|ldquo|rdquo|lsquo|rsquo|nbsp|amp|lt|gt|quot|apos|hellip|#\d{1,6}|#[xX][0-9a-fA-F]{1,6});|&amp;(?:[a-zA-Z]{1,10}|#\d{1,6}|#[xX][0-9a-fA-F]{1,6})$|&(?:#\d{1,6}|#[xX][0-9a-fA-F]{1,6}|(?:nd|md|ld|rd|ls|rs|nb|hel|qu|ap|am)[a-z]{0,7})$/;
+const PAGE_NUM_HEADING_RE = /^(?:page|pg\.?|p\.?)\s*\d+(?:\s*(?:of|\/)\s*\d+)?$/i;
+const CRYPTIC_PDF_TOOLTIP_RE = /^(?:text\s*\d+|check\s*box\s*\d+|radio\s*(?:button\s*)?\d+|combo\s*box\s*\d+|list\s*box\s*\d+|field\s*\d+|topmostsubform(?:\[\d+\])?.*|f\d+_\d+(?:\[\d+\])?|undefined|null)$/i;
+
 /**
- * Pure audit of a single spoken math label (`aria-label` or `alttext`).
+ * Pure audit of a single spoken math label (`aria-label`, `alttext`, or `data-allo-spoken`).
  * Returns an array of defect codes + human-readable detail strings.
  */
 function auditSpokenMathLabel(spoken, rawLatex = '') {
@@ -39,7 +46,14 @@ function auditSpokenMathLabel(spoken, rawLatex = '') {
     issues.push({ code: 'math-missing-speech', severity: 'fail', detail: 'Math element has no spoken aria-label or alttext.' });
     return issues;
   }
-  if (/\\(?:frac|sqrt|sum|int|mathrm|mathbf|Delta|Lambda|hbar|pi|gamma|mu|sigma|alpha|beta)\b|[_^]\{/.test(s)) {
+  if (MATH_PARSE_ERROR_SPEECH_RE.test(s) || MATH_SPOKEN_LATEX_CMD_RE.test(s) || MATH_LEAKED_HTML_ATTR_RE.test(s)) {
+    issues.push({
+      code: 'math-parse-error-speech',
+      severity: 'fail',
+      detail: 'Spoken math label contains a math ParseError or leaked raw LaTeX/attribute syntax: "' + s.slice(0, 100) + '".',
+    });
+  }
+  if (/\\(?:frac|sqrt|binom|sum|int|mathrm|mathbf|mathbb|text|Delta|Lambda|hbar|pi|gamma|mu|sigma|alpha|beta|dots|infty)\b|[_^]\{/.test(s)) {
     issues.push({ code: 'math-raw-latex-leak', severity: 'fail', detail: 'Spoken math label still contains raw LaTeX syntax: "' + s.slice(0, 90) + '".' });
   }
   if (/\bnormal\s+(?:[A-Za-z]|volts?|seconds?|meters?|watts?|hertz|joules?|kelvin|newtons?)\b/.test(s)) {
@@ -61,6 +75,13 @@ function auditSpokenMathLabel(spoken, rawLatex = '') {
       detail: 'Particle charge superscript spoken as an exponent ("plus/minus power"): "' + s.slice(0, 100) + '".',
     });
   }
+  if (/\b\d+(?:\.\d+)?\s+percent\s+sign\b/i.test(s)) {
+    issues.push({
+      code: 'math-sre-percent-sign',
+      severity: 'warn',
+      detail: 'Spoken math reads percentage as "percent sign" (often from <mi>%</mi> wrapping a plain percentage): "' + s.slice(0, 90) + '".',
+    });
+  }
   return issues;
 }
 
@@ -78,16 +99,20 @@ function analyzeDomLayoutAudit(domAudit) {
     findings.push({ severity, category, code, detail, ...(sample && sample.length ? { sample } : {}) });
   };
 
-  // 1. Live computed CSS color contrast (WCAG 1.4.3 / 1.4.6)
+  // 1. Live computed CSS color contrast (WCAG 1.4.3 AA)
   const contrastItems = Array.isArray(audit.contrastViolations) ? audit.contrastViolations : [];
-  const contrastFails = contrastItems.filter((c) => c && (c.severity === 'fail' || Number(c.ratio) < 3.0));
-  const contrastWarns = contrastItems.filter((c) => c && c.severity !== 'fail' && Number(c.ratio) >= 3.0);
+  const contrastFails = contrastItems.filter((c) => {
+    if (!c) return false;
+    const req = c.isLarge ? 3.0 : 4.5;
+    return c.severity === 'fail' || Number(c.ratio) < req - 0.05;
+  });
+  const contrastWarns = contrastItems.filter((c) => c && !contrastFails.includes(c));
   if (contrastFails.length) {
     addFinding(
       'fail',
       'contrast',
       'computed-color-contrast',
-      contrastFails.length + ' visible text element(s) fail severe computed CSS contrast (< 3.0:1, or large-text < 3.0:1).',
+      contrastFails.length + ' visible text element(s) fail WCAG 2.2 AA computed CSS contrast (< 4.5:1 normal text, or < 3.0:1 large text).',
       contrastFails.slice(0, 5).map((c) => `${c.selector || 'text'} (${Number(c.ratio).toFixed(2)}:1, ${c.fg} on ${c.bg}) "${String(c.sample || '').slice(0, 40)}"`),
     );
   }
@@ -96,16 +121,34 @@ function analyzeDomLayoutAudit(domAudit) {
       'warn',
       'contrast',
       'computed-color-contrast-aa',
-      contrastWarns.length + ' normal-text element(s) fall below WCAG 2.2 AA computed contrast (3.0–4.49:1).',
+      contrastWarns.length + ' text element(s) have borderline WCAG 2.2 AA computed contrast.',
       contrastWarns.slice(0, 5).map((c) => `${c.selector || 'text'} (${Number(c.ratio).toFixed(2)}:1, ${c.fg} on ${c.bg}) "${String(c.sample || '').slice(0, 40)}"`),
     );
   }
+  if (audit.contrastScanTruncated === true) {
+    addFinding(
+      'warn',
+      'contrast',
+      'contrast-scan-truncated',
+      'Computed CSS contrast scan reached its element budget on a very large document; spot-check contrast on trailing sections.',
+    );
+  }
 
-  // 2. WCAG 1.4.10 Reflow at 320px CSS viewport width
+  // 2. WCAG 1.4.10 Reflow at 320px CSS viewport width (including overflow-x: hidden clipping)
   const reflow = audit.reflow320 && typeof audit.reflow320 === 'object' ? audit.reflow320 : null;
+  const reflow320Error = typeof audit.reflow320Error === 'string' && audit.reflow320Error.trim() ? audit.reflow320Error.trim() : '';
+  const reflow320Checked = !reflow320Error && Boolean(reflow);
   const overflowPx = reflow ? Math.max(0, Math.round(Number(reflow.scrollWidth || 0) - Number(reflow.viewportWidth || 320))) : 0;
   const overflowOffenders = reflow && Array.isArray(reflow.offenders) ? reflow.offenders : [];
-  if (overflowPx > 24) {
+  const clippedOffenders = reflow && Array.isArray(reflow.clippedOffenders) ? reflow.clippedOffenders : [];
+  if (reflow320Error) {
+    addFinding(
+      'warn',
+      'reflow',
+      'reflow-320px-check-unavailable',
+      `320px Reflow check could not run (${reflow320Error}); verify WCAG 1.4.10 manually.`,
+    );
+  } else if (overflowPx > 24) {
     addFinding(
       'fail',
       'reflow',
@@ -120,6 +163,16 @@ function analyzeDomLayoutAudit(domAudit) {
       'reflow-horizontal-overflow-320px',
       `Document slightly overflows a 320px CSS viewport by ${overflowPx}px (verify WCAG 1.4.10 Reflow).`,
       overflowOffenders.slice(0, 5).map((o) => `${o.selector || 'el'} (${Math.round(Number(o.right || 0))}px > ${Math.round(Number(reflow.viewportWidth || 320))}px)`),
+    );
+  }
+  if (clippedOffenders.length > 0) {
+    const maxClipPx = clippedOffenders.reduce((mx, c) => Math.max(mx, Math.round(Number(c.clippedPx || 0))), 0);
+    addFinding(
+      maxClipPx > 24 ? 'fail' : 'warn',
+      'reflow',
+      'reflow-320px-clipped-content',
+      `${clippedOffenders.length} container(s) clip horizontal content under overflow-x: hidden/clip at 320px (up to ${maxClipPx}px hidden — WCAG 1.4.10 Reflow).`,
+      clippedOffenders.slice(0, 5).map((c) => `${c.selector || 'el'} (+${Math.round(Number(c.clippedPx || 0))}px clipped)`),
     );
   }
 
@@ -144,6 +197,19 @@ function analyzeDomLayoutAudit(domAudit) {
       'broken-internal-anchor',
       brokenAnchors.length + ' internal #anchor link(s) reference an element id that does not exist in the document.',
       brokenAnchors.slice(0, 5).map((a) => `${a.href || '#'} ("${String(a.text || '').slice(0, 50)}")`),
+    );
+  }
+
+  // 4b. Skip-link reachability & focusability in live DOM (WCAG 2.4.1)
+  const skipLinkIssues = Array.isArray(audit.skipLinkIssues) ? audit.skipLinkIssues : [];
+  if (skipLinkIssues.length) {
+    const hasMissingTarget = skipLinkIssues.some((s) => s && s.issue === 'missing-target');
+    addFinding(
+      hasMissingTarget ? 'fail' : 'warn',
+      'links',
+      'skip-link-target-unfocusable',
+      skipLinkIssues.length + ' skip link(s) target a missing, hidden, or non-focusable landmark (WCAG 2.4.1).',
+      skipLinkIssues.slice(0, 5).map((s) => `${s.href || '#'} (${s.issue || 'unfocusable'})`),
     );
   }
 
@@ -179,9 +245,13 @@ function analyzeDomLayoutAudit(domAudit) {
     layoutSummary: {
       computedContrastFailures: contrastFails.length,
       computedContrastWarnings: contrastWarns.length,
+      ...(audit.contrastScanTruncated ? { contrastScanTruncated: true } : {}),
       reflow320pxOverflowPx: overflowPx,
+      ...(clippedOffenders.length ? { reflow320pxClippedCount: clippedOffenders.length } : {}),
+      ...(reflow320Error ? { reflow320Checked: false } : {}),
       smallTargets24px: smallTargets.length,
       brokenAnchors: brokenAnchors.length,
+      ...(skipLinkIssues.length ? { skipLinkIssues: skipLinkIssues.length } : {}),
       duplicateIds: duplicateIds.length,
       rtlDirMismatch,
     },
@@ -247,6 +317,7 @@ function analyzeAccessibilityTree(axNodes, domHints = {}) {
   const tables = [];
   const tablesMissingHeaders = [];
   const tablesMissingCaption = [];
+  let emptyTableHeaderCells = 0;
 
   const links = [];
   const emptyLinks = [];
@@ -257,21 +328,46 @@ function analyzeAccessibilityTree(axNodes, domHints = {}) {
   const unlabeledButtons = [];
 
   const images = [];
+  const missingAltImages = [];
   const badAltImages = [];
   let draftAltCount = 0;
   const verboseAltImages = [];
+  const corruptedEntityNames = [];
 
-  const landmarks = { main: 0, banner: 0, navigation: [], region: [] };
+  const landmarks = { main: 0, banner: 0, navigation: [], complementary: [], region: [] };
+  const unnamedFieldsets = [];
 
   for (const n of nodes) {
     if (!n || n.ignored) continue;
     const role = roleOf(n);
     const name = nameOf(n);
 
+    if (name && /^(?:heading|link|button|image|img|table|region|navigation|complementary|textbox|checkbox|radio|combobox|math)$/.test(role) && CORRUPTED_AX_ENTITY_RE.test(name)) {
+      if (corruptedEntityNames.length < 8) corruptedEntityNames.push(`${role}: "${name.slice(0, 70)}"`);
+    }
+
     if (role === 'main') landmarks.main++;
     else if (role === 'banner') landmarks.banner++;
     else if (role === 'navigation') landmarks.navigation.push(name);
+    else if (role === 'complementary') landmarks.complementary.push(name);
     else if (role === 'region') landmarks.region.push(name);
+    else if ((role === 'group' || role === 'radiogroup' || role === 'fieldset') && !name) {
+      // Flag unnamed fieldset / radiogroup / group containers that hold interactive form controls
+      const stack = Array.isArray(n.childIds) ? n.childIds.slice() : [];
+      const seen = new Set();
+      let hasChildControl = false;
+      while (stack.length && !hasChildControl) {
+        const cid = stack.pop();
+        if (seen.has(cid)) continue;
+        seen.add(cid);
+        const cn = byId.get(cid);
+        if (!cn) continue;
+        const cr = roleOf(cn);
+        if (FORM_ROLES.has(cr)) hasChildControl = true;
+        else if (Array.isArray(cn.childIds)) for (const k of cn.childIds) stack.push(k);
+      }
+      if (hasChildControl) unnamedFieldsets.push(role);
+    }
 
     if (role === 'heading') {
       const level = Number(propOf(n, 'level')) || 0;
@@ -297,11 +393,13 @@ function analyzeAccessibilityTree(axNodes, domHints = {}) {
         transcript.push(grpPrefix + (name || '[UNLABELED]') + ', ' + spokenRole + (checked ? ', ' + checked : ''));
       }
     } else if (role === 'table') {
-      // Count descendant columnheader / rowheader nodes
+      // Count descendant non-empty columnheader / rowheader nodes and collect realistic NVDA/VoiceOver cell samples
       let colHeaders = 0;
       let rowHeaders = 0;
       let rowCount = 0;
-      const stack = Array.isArray(n.childIds) ? n.childIds.slice() : [];
+      const colHeaderNames = [];
+      const sampleCellAnnouncements = [];
+      const stack = Array.isArray(n.childIds) ? n.childIds.slice().reverse() : [];
       const seen = new Set();
       while (stack.length) {
         const cid = stack.pop();
@@ -310,33 +408,65 @@ function analyzeAccessibilityTree(axNodes, domHints = {}) {
         const cn = byId.get(cid);
         if (!cn) continue;
         const cr = roleOf(cn);
-        if (cr === 'columnheader') colHeaders++;
-        else if (cr === 'rowheader') rowHeaders++;
-        else if (cr === 'row') rowCount++;
+        const cName = nameOf(cn);
+        if (cr === 'columnheader') {
+          if (cName) {
+            colHeaders++;
+            colHeaderNames.push(cName);
+          } else {
+            emptyTableHeaderCells++;
+          }
+        } else if (cr === 'rowheader') {
+          if (cName) rowHeaders++;
+          else emptyTableHeaderCells++;
+        } else if (cr === 'row') {
+          rowCount++;
+          if (sampleCellAnnouncements.length < 2 && Array.isArray(cn.childIds)) {
+            let colPos = 0;
+            for (const cellId of cn.childIds) {
+              const cellNode = byId.get(cellId);
+              if (!cellNode) continue;
+              const cellRole = roleOf(cellNode);
+              if (cellRole === 'cell' || cellRole === 'gridcell') {
+                const cellVal = nameOf(cellNode);
+                if (cellVal && sampleCellAnnouncements.length < 2) {
+                  const hdr = colHeaderNames[colPos] ? colHeaderNames[colPos] + ': ' : '';
+                  sampleCellAnnouncements.push('Row ' + rowCount + ' Col ' + (colPos + 1) + ' (' + hdr + cellVal.slice(0, 40) + ')');
+                }
+                colPos++;
+              } else if (cellRole === 'columnheader' || cellRole === 'rowheader') {
+                colPos++;
+              }
+            }
+          }
+        }
         if (Array.isArray(cn.childIds) && cr !== 'table') {
-          for (const k of cn.childIds) stack.push(k);
+          for (let ki = cn.childIds.length - 1; ki >= 0; ki--) stack.push(cn.childIds[ki]);
         }
       }
       tables.push({ name, colHeaders, rowHeaders, rowCount });
       if (rowCount >= 2 && colHeaders === 0 && rowHeaders === 0) tablesMissingHeaders.push(name || '(untitled table)');
       if (rowCount >= 2 && !name) tablesMissingCaption.push('table (' + rowCount + ' rows)');
       if (transcript.length < 40) {
-        transcript.push('Table' + (name ? ' "' + name + '"' : ' (untitled)') + ', ' + rowCount + ' rows, ' + colHeaders + ' column headers');
+        const cellPreview = sampleCellAnnouncements.length ? ' — ' + sampleCellAnnouncements.join('; ') : '';
+        transcript.push('Table' + (name ? ' "' + name + '"' : ' (untitled)') + ', ' + rowCount + ' rows, ' + colHeaders + ' column headers' + cellPreview);
       }
     } else if (role === 'link') {
       links.push(name);
       if (!name) emptyLinks.push('(empty link)');
       else if (/^https?:\/\//i.test(name)) rawUrlLinks.push(name.slice(0, 70));
-      else if (/^(?:click here|here|read more|more|link|download)$/i.test(name)) genericLinks.push(name);
+      else if (/^(?:click here|here|read more|learn more|more|link|this link|details|download|view|open)$/i.test(name)) genericLinks.push(name);
     } else if (role === 'button') {
       buttons.push(name);
       if (!name) unlabeledButtons.push('(unnamed button)');
     } else if (role === 'image' || role === 'img') {
       images.push(name);
-      if (name) {
+      if (!name) {
+        missingAltImages.push('(unlabeled image)');
+      } else {
         if (isDraftDescription(name)) {
           draftAltCount++;
-        } else if (/^(?:image|photo|picture|graphic|logo|icon|img|screenshot|untitled|figure)(?:\s*\d+)?(?:\.[a-z]{3,4})?$/i.test(name) || /\.(?:png|jpe?g|gif|webp|svg|bmp)$/i.test(name)) {
+        } else if (/^(?:image|photo|picture|graphic|logo|seal|emblem|icon|img|screenshot|untitled|figure|placeholder|thumbnail)(?:\s*\d+)?(?:\.[a-z]{3,4})?$/i.test(name) || /\.(?:png|jpe?g|gif|webp|svg|bmp)$/i.test(name)) {
           badAltImages.push(name.slice(0, 70));
         } else if (/^(?:image of|picture of|photo of|graphic of)\s+/i.test(name)) {
           badAltImages.push('redundant prefix: ' + name.slice(0, 70));
@@ -349,14 +479,22 @@ function analyzeAccessibilityTree(axNodes, domHints = {}) {
   // Heading hierarchy checks
   let headingSkips = 0;
   let dupConsecHeadings = 0;
+  let emptyHeadings = 0;
+  let pageNumberHeadings = 0;
   const h1Count = headings.filter((h) => h.level === 1).length;
-  for (let i = 1; i < headings.length; i++) {
-    if (headings[i].level > headings[i - 1].level + 1) headingSkips++;
-    if (headings[i].name && headings[i].name.toLowerCase() === headings[i - 1].name.toLowerCase()) dupConsecHeadings++;
+  for (let i = 0; i < headings.length; i++) {
+    if (!headings[i].name) emptyHeadings++;
+    else if (headings[i].level >= 2 && PAGE_NUM_HEADING_RE.test(headings[i].name)) pageNumberHeadings++;
+    if (i > 0) {
+      if (headings[i].level > headings[i - 1].level + 1) headingSkips++;
+      if (headings[i].name && headings[i - 1].name && headings[i].name.toLowerCase() === headings[i - 1].name.toLowerCase()) dupConsecHeadings++;
+    }
   }
   if (h1Count === 0) addFinding('fail', 'headings', 'missing-h1', 'No level-1 heading found in the accessibility tree.');
   else if (h1Count > 1) addFinding('warn', 'headings', 'multiple-h1', 'Found ' + h1Count + ' level-1 headings; prefer a single primary document title <h1>.');
+  if (emptyHeadings > 0) addFinding('fail', 'headings', 'empty-heading', emptyHeadings + ' empty heading(s) found in the accessibility tree.');
   if (headingSkips > 0) addFinding('warn', 'headings', 'heading-level-skip', 'Detected ' + headingSkips + ' skipped heading level jump(s) in screen-reader outline.');
+  if (pageNumberHeadings > 0) addFinding('warn', 'headings', 'page-number-heading', 'Detected ' + pageNumberHeadings + ' bare page-number heading(s) (e.g., "Page 1") in screen-reader outline.');
   if (dupConsecHeadings > 0) addFinding('warn', 'headings', 'duplicate-consecutive-heading', 'Detected ' + dupConsecHeadings + ' consecutive duplicate heading(s).');
 
   // Form control checks
@@ -365,6 +503,9 @@ function analyzeAccessibilityTree(axNodes, domHints = {}) {
   }
   if (ungroupedRadios.length) {
     addFinding('warn', 'forms', 'ungrouped-radio-buttons', ungroupedRadios.length + ' radio button(s) lack an enclosing named fieldset/radiogroup legend.', ungroupedRadios.slice(0, 5));
+  }
+  if (unnamedFieldsets.length) {
+    addFinding('warn', 'forms', 'unnamed-fieldset-group', unnamedFieldsets.length + ' form <fieldset>/group/radiogroup container(s) lack an accessible <legend> or aria-label in the accessibility tree.', unnamedFieldsets.slice(0, 5));
   }
   const dupControls = Array.from(dupControlMap.entries()).filter(([, c]) => c > 1).map(([k, c]) => k + ' (x' + c + ')');
   if (dupControls.length) {
@@ -376,7 +517,10 @@ function analyzeAccessibilityTree(axNodes, domHints = {}) {
 
   // Table checks
   if (tablesMissingHeaders.length) {
-    addFinding('fail', 'tables', 'table-missing-headers', tablesMissingHeaders.length + ' data table(s) have zero column/row headers in the accessibility tree.', tablesMissingHeaders.slice(0, 5));
+    addFinding('fail', 'tables', 'table-missing-headers', tablesMissingHeaders.length + ' data table(s) have zero non-empty column/row headers in the accessibility tree.', tablesMissingHeaders.slice(0, 5));
+  }
+  if (emptyTableHeaderCells > 0) {
+    addFinding('warn', 'tables', 'table-empty-header-cell', emptyTableHeaderCells + ' table header cell(s) have an empty accessible name in the accessibility tree.');
   }
   if (tablesMissingCaption.length) {
     addFinding('warn', 'tables', 'table-missing-caption', tablesMissingCaption.length + ' data table(s) have no accessible caption or aria-label.', tablesMissingCaption.slice(0, 5));
@@ -412,11 +556,37 @@ function analyzeAccessibilityTree(axNodes, domHints = {}) {
       );
     }
   }
+  if (landmarks.complementary.length >= 2) {
+    const asideSeen = new Set();
+    let unnamedAsides = 0;
+    let dupAsides = 0;
+    for (const asideName of landmarks.complementary) {
+      const normAside = asideName.toLowerCase();
+      if (!normAside) unnamedAsides++;
+      else if (asideSeen.has(normAside)) dupAsides++;
+      else asideSeen.add(normAside);
+    }
+    if (unnamedAsides > 0 || dupAsides > 0) {
+      addFinding(
+        'warn',
+        'landmarks',
+        'unlabeled-multiple-aside-landmarks',
+        'Multiple complementary (<aside>) landmarks (' + landmarks.complementary.length + ') lack unique accessible names (add distinct aria-label attributes).',
+        landmarks.complementary.map((nm) => nm || '(unnamed aside)').slice(0, 5)
+      );
+    }
+  }
   if (rawUrlLinks.length) {
     addFinding('warn', 'links', 'raw-url-link-name', rawUrlLinks.length + ' link(s) announce raw http(s):// URLs to screen readers.', rawUrlLinks.slice(0, 5));
   }
   if (genericLinks.length) {
     addFinding('warn', 'links', 'generic-link-name', genericLinks.length + ' link(s) use non-descriptive text ("click here", "read more").', genericLinks.slice(0, 5));
+  }
+  if (missingAltImages.length) {
+    addFinding('fail', 'images', 'missing-image-alt', missingAltImages.length + ' non-decorative image(s) have no computed accessible name in the accessibility tree (WCAG 1.1.1).', missingAltImages.slice(0, 5));
+  }
+  if (corruptedEntityNames.length) {
+    addFinding('fail', 'structure', 'corrupted-entity-in-ax-name', corruptedEntityNames.length + ' accessible name(s) contain double-escaped or truncated HTML entities that screen readers speak literally.', corruptedEntityNames.slice(0, 5));
   }
   if (draftAltCount) addFinding('fail', 'images', 'draft-alt-placeholder', draftAltCount + ' image name(s) contain draft instructions in the accessibility tree.');
   if (badAltImages.length) {
@@ -426,14 +596,30 @@ function analyzeAccessibilityTree(axNodes, domHints = {}) {
     addFinding('info', 'images', 'long-alt-text', verboseAltImages.length + ' image(s) have alt text longer than 260 characters (consider moving detail into figcaption or adjacent summary).', verboseAltImages.slice(0, 3));
   }
 
-  // Math audit (passed in from DOM inspection)
+  // Math audit (passed in from DOM inspection: <math>, [role="math"], and .temml-error/.katex-error/<merror>)
+  const mathRenderErrors = Array.isArray(domHints.mathRenderErrors) ? domHints.mathRenderErrors : [];
+  if (mathRenderErrors.length > 0) {
+    addFinding(
+      'fail',
+      'math',
+      'math-render-error',
+      mathRenderErrors.length + ' broken math rendering error element(s) (.temml-error / .katex-error / <merror>) detected in DOM.',
+      mathRenderErrors.slice(0, 5).map((e) => String(e).slice(0, 90)),
+    );
+  }
   const mathItems = Array.isArray(domHints.mathItems) ? domHints.mathItems : [];
   let mathFailed = 0;
   let mathWarned = 0;
   const mathSamples = [];
   for (const mi of mathItems) {
-    const label = mi.ariaLabel || mi.alttext || '';
+    const label = mi.ariaLabel || mi.alttext || mi.dataAlloSpoken || '';
     const probs = auditSpokenMathLabel(label, mi.latex || '');
+    // Also audit distinct data-allo-spoken attribute so broken narration speech cannot hide behind a clean aria-label
+    if (mi.dataAlloSpoken && mi.dataAlloSpoken.trim() && mi.dataAlloSpoken.trim() !== label.trim()) {
+      for (const sp of auditSpokenMathLabel(mi.dataAlloSpoken, mi.latex || '')) {
+        if (!probs.some((p) => p.code === sp.code)) probs.push(sp);
+      }
+    }
     for (const pr of probs) {
       if (pr.severity === 'fail') mathFailed++;
       else mathWarned++;
@@ -444,10 +630,10 @@ function analyzeAccessibilityTree(axNodes, domHints = {}) {
     }
   }
   if (mathFailed > 0) {
-    addFinding('fail', 'math', 'math-speech-failures', mathFailed + ' MathML equation(s) have missing spoken labels or leaked LaTeX commands.', mathSamples.slice(0, 5));
+    addFinding('fail', 'math', 'math-speech-failures', mathFailed + ' MathML / role="math" equation(s) have missing spoken labels, ParseError text, or leaked LaTeX commands.', mathSamples.slice(0, 5));
   }
   if (mathWarned > 0) {
-    addFinding('warn', 'math', 'math-speech-artifacts', mathWarned + ' MathML equation(s) have Speech Rule Engine phrasing artifacts (units, Greek, or charge superscripts).', mathSamples.slice(0, 5));
+    addFinding('warn', 'math', 'math-speech-artifacts', mathWarned + ' MathML / role="math" equation(s) have Speech Rule Engine phrasing artifacts (units, Greek, or charge superscripts).', mathSamples.slice(0, 5));
   }
 
   // Live DOM/layout/contrast/reflow/target-size/anchor audit (optional, passed from Chromium or tests)
@@ -469,24 +655,29 @@ function analyzeAccessibilityTree(axNodes, domHints = {}) {
       dupConsecHeadings,
       mainLandmarks: landmarks.main,
       navLandmarkCount: landmarks.navigation.length,
+      complementaryLandmarkCount: landmarks.complementary.length,
       linkCount: links.length,
       emptyLinkCount: emptyLinks.length,
       rawUrlLinkCount: rawUrlLinks.length,
       buttonCount: buttons.length,
       unlabeledButtonCount: unlabeledButtons.length,
       imageCount: images.length,
+      missingAltImageCount: missingAltImages.length,
       tableCount: tables.length,
       tablesMissingHeaders: tablesMissingHeaders.length,
+      emptyTableHeaderCells,
     },
     formSummary: {
       controlCount: formControls.length,
       unlabeledCount: unlabeledControls.length,
       ungroupedRadioCount: ungroupedRadios.length,
+      unnamedFieldsetCount: unnamedFieldsets.length,
       duplicateNameGroups: dupControls.length,
       verboseLabelCount: verboseControls.length,
     },
     mathSummary: {
       equationCount: mathItems.length,
+      renderErrors: mathRenderErrors.length,
       failedLabels: mathFailed,
       speechArtifacts: mathWarned,
     },
@@ -618,14 +809,38 @@ async function runAccessibilityTreeSpeechDryRun({ html, pdfPath, pdfBase64, asse
     const axResp = await withStepTimeout(cdp.send('Accessibility.getFullAXTree'), 'getFullAXTree');
     const axNodes = (axResp && Array.isArray(axResp.nodes)) ? axResp.nodes : [];
 
-    // 2. DOM MathML + live computed CSS contrast, target size (24px), broken #anchors, duplicate IDs, RTL dir
+    // 2. DOM MathML + [role="math"] + .temml-error/.katex-error + live computed CSS contrast, target size (24px), broken #anchors, duplicate IDs, RTL dir
     const domHints = await withStepTimeout(page.evaluate(() => {
-      const mathEls = Array.from(document.querySelectorAll('math'));
-      const mathItems = mathEls.map((m) => ({
-        ariaLabel: m.getAttribute('aria-label') || '',
-        alttext: m.getAttribute('alttext') || '',
-        latex: m.getAttribute('data-allo-latex') || (m.querySelector('annotation[encoding="application/x-tex"]') && m.querySelector('annotation[encoding="application/x-tex"]').textContent) || '',
-      }));
+      const mathRenderErrors = Array.from(document.querySelectorAll('.temml-error, .katex-error, .mjx-merror, merror'))
+        .slice(0, 30)
+        .map((el) => String(el.textContent || el.className || 'math-error').replace(/\s+/g, ' ').trim().slice(0, 120));
+
+      const mathItems = [];
+      const coveredMath = new Set();
+      for (const el of Array.from(document.querySelectorAll('[role="math"]'))) {
+        const innerMath = el.querySelector('math');
+        if (innerMath) coveredMath.add(innerMath);
+        mathItems.push({
+          ariaLabel: el.getAttribute('aria-label') || (innerMath && innerMath.getAttribute('aria-label')) || '',
+          alttext: el.getAttribute('alttext') || (innerMath && innerMath.getAttribute('alttext')) || '',
+          dataAlloSpoken: el.getAttribute('data-allo-spoken') || (innerMath && innerMath.getAttribute('data-allo-spoken')) || '',
+          latex: el.getAttribute('data-allo-latex')
+            || (innerMath && innerMath.getAttribute('data-allo-latex'))
+            || (el.querySelector('annotation[encoding="application/x-tex"]') && el.querySelector('annotation[encoding="application/x-tex"]').textContent)
+            || '',
+        });
+      }
+      for (const m of Array.from(document.querySelectorAll('math'))) {
+        if (coveredMath.has(m)) continue;
+        mathItems.push({
+          ariaLabel: m.getAttribute('aria-label') || '',
+          alttext: m.getAttribute('alttext') || '',
+          dataAlloSpoken: m.getAttribute('data-allo-spoken') || '',
+          latex: m.getAttribute('data-allo-latex')
+            || (m.querySelector('annotation[encoding="application/x-tex"]') && m.querySelector('annotation[encoding="application/x-tex"]').textContent)
+            || '',
+        });
+      }
 
       const parseRgba = (raw) => {
         const m = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:\s*[,/]\s*([\d.]+))?\s*\)$/i.exec(String(raw || '').trim());
@@ -700,22 +915,27 @@ async function runAccessibilityTreeSpeechDryRun({ html, pdfPath, pdfBase64, asse
         return acc;
       };
 
-      // Computed CSS contrast scan (bounded to 1,200 elements)
+      // Computed CSS contrast scan via TreeWalker(SHOW_TEXT) to cover long documents cleanly
       const contrastViolations = [];
-      const allEls = Array.from(document.querySelectorAll('body *')).slice(0, 1200);
-      for (const el of allEls) {
+      let contrastScanTruncated = false;
+      const visitedContrastEls = new Set();
+      const CONTRAST_EL_CAP = 5000;
+      const tw = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT);
+      while (tw.nextNode()) {
         if (contrastViolations.length >= 25) break;
+        const tn = tw.currentNode;
+        const txt = tn && tn.nodeValue ? tn.nodeValue.trim() : '';
+        if (!txt) continue;
+        const el = tn.parentElement;
+        if (!el || visitedContrastEls.has(el)) continue;
+        if (visitedContrastEls.size >= CONTRAST_EL_CAP) {
+          contrastScanTruncated = true;
+          break;
+        }
+        visitedContrastEls.add(el);
         const tag = el.tagName ? el.tagName.toLowerCase() : '';
         if (tag === 'script' || tag === 'style' || tag === 'svg' || tag === 'math' || tag === 'noscript' || tag === 'template') continue;
         if (el.closest('svg, math, template, noscript')) continue;
-        let directText = '';
-        for (const ch of el.childNodes) {
-          if (ch.nodeType === 3 && ch.nodeValue && ch.nodeValue.trim()) {
-            directText += ' ' + ch.nodeValue.trim();
-          }
-        }
-        directText = directText.trim();
-        if (!directText) continue;
         const cs = window.getComputedStyle(el);
         if (isHiddenOrSrOnly(el, cs)) continue;
         const fgRaw = parseRgba(cs.color);
@@ -735,15 +955,15 @@ async function runAccessibilityTreeSpeechDryRun({ html, pdfPath, pdfBase64, asse
             fg: toHex(fg),
             bg: toHex(bg),
             isLarge,
-            severity: ratio < 3.0 ? 'fail' : 'warn',
-            sample: directText.slice(0, 50),
+            severity: 'fail',
+            sample: txt.slice(0, 50),
           });
         }
       }
 
       // WCAG 2.5.8 Target Size Minimum (24x24 CSS px) for non-inline interactive controls
       const smallTargets = [];
-      const interactiveEls = Array.from(document.querySelectorAll('button, input:not([type="hidden"]), select, summary, a[href], [role="button"]')).slice(0, 500);
+      const interactiveEls = Array.from(document.querySelectorAll('button, input:not([type="hidden"]), select, summary, a[href], [role="button"]')).slice(0, 2000);
       for (const el of interactiveEls) {
         if (smallTargets.length >= 20) break;
         const cs = window.getComputedStyle(el);
@@ -774,6 +994,8 @@ async function runAccessibilityTreeSpeechDryRun({ html, pdfPath, pdfBase64, asse
         if (count > 1 && duplicateIds.length < 20) duplicateIds.push({ id, count });
       }
       const brokenAnchors = [];
+      const skipLinkIssues = [];
+      const NATIVELY_FOCUSABLE_RE = /^(?:a|button|input|select|textarea|summary|area|iframe)$/;
       for (const a of document.querySelectorAll('a[href^="#"]')) {
         if (brokenAnchors.length >= 20) break;
         const href = String(a.getAttribute('href') || '').trim();
@@ -781,8 +1003,36 @@ async function runAccessibilityTreeSpeechDryRun({ html, pdfPath, pdfBase64, asse
         const rawTarget = href.slice(1);
         let decodedTarget = rawTarget;
         try { decodedTarget = decodeURIComponent(rawTarget); } catch (_) {}
-        if (!idCounts.has(decodedTarget) && !idCounts.has(rawTarget) && !document.getElementsByName(decodedTarget).length) {
-          brokenAnchors.push({ href, text: String(a.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60) });
+        const linkText = String(a.textContent || '').replace(/\s+/g, ' ').trim();
+        const isSkip = /\bskip-link\b/i.test(String(a.className || '')) || /^skip\s+to\b/i.test(linkText);
+        const targetEl = document.getElementById(decodedTarget) || document.getElementById(rawTarget) || document.getElementsByName(decodedTarget)[0] || null;
+        if (!targetEl) {
+          brokenAnchors.push({ href, text: linkText.slice(0, 60) });
+          if (isSkip && skipLinkIssues.length < 10) skipLinkIssues.push({ href, issue: 'missing-target' });
+        } else if (isSkip && skipLinkIssues.length < 10) {
+          const tcs = window.getComputedStyle(targetEl);
+          const hidden = !tcs || tcs.display === 'none' || tcs.visibility === 'hidden' || targetEl.hasAttribute('hidden') || targetEl.getAttribute('aria-hidden') === 'true';
+          if (hidden) {
+            skipLinkIssues.push({ href, issue: 'hidden-target' });
+          } else {
+            // Check programmatic focusability (tabindex attribute, natively focusable element, or focusable first heading/control inside landmark)
+            const tTag = targetEl.tagName ? targetEl.tagName.toLowerCase() : '';
+            const hasTabindex = targetEl.hasAttribute('tabindex');
+            const nativelyFocusable = NATIVELY_FOCUSABLE_RE.test(tTag) && !targetEl.hasAttribute('disabled');
+            if (!hasTabindex && !nativelyFocusable) {
+              // Verify whether focusing moves activeElement onto targetEl (non-destructive restore)
+              const prevActive = document.activeElement;
+              let focusMoved = false;
+              try {
+                targetEl.focus({ preventScroll: true });
+                focusMoved = (document.activeElement === targetEl);
+              } catch (_) {}
+              try { if (prevActive && typeof prevActive.focus === 'function') prevActive.focus({ preventScroll: true }); } catch (_) {}
+              if (!focusMoved && !targetEl.querySelector('a[href], button, input, select, textarea, [tabindex]')) {
+                skipLinkIssues.push({ href, issue: 'non-focusable-landmark-no-tabindex' });
+              }
+            }
+          }
         }
       }
 
@@ -792,12 +1042,15 @@ async function runAccessibilityTreeSpeechDryRun({ html, pdfPath, pdfBase64, asse
         || '';
 
       return {
+        mathRenderErrors,
         mathItems,
         domAudit: {
           contrastViolations,
+          contrastScanTruncated,
           smallTargets,
           duplicateIds,
           brokenAnchors,
+          skipLinkIssues,
           docLang,
           docDir,
         },
@@ -814,41 +1067,62 @@ async function runAccessibilityTreeSpeechDryRun({ html, pdfPath, pdfBase64, asse
           document.body ? document.body.scrollWidth : 0,
         );
         const offenders = [];
-        if (sw > vw + 4) {
-          const all = Array.from(document.querySelectorAll('body *')).slice(0, 800);
-          for (const el of all) {
-            if (offenders.length >= 8) break;
-            const cs = window.getComputedStyle(el);
-            if (!cs || cs.display === 'none' || cs.visibility === 'hidden') continue;
-            // Skip children inside an intentionally scrollable horizontal container (e.g. .table-wrap)
+        const clippedOffenders = [];
+        const candidates = [
+          ...(document.documentElement ? [document.documentElement] : []),
+          ...(document.body ? [document.body] : []),
+          ...Array.from(document.querySelectorAll('body *')).slice(0, 1500),
+        ];
+        for (const el of candidates) {
+          const cs = window.getComputedStyle(el);
+          if (!cs || cs.display === 'none' || cs.visibility === 'hidden') continue;
+          const rect = el.getBoundingClientRect();
+          const tag = el.tagName.toLowerCase();
+          const cls = typeof el.className === 'string' ? el.className.trim().split(/\s+/).filter(Boolean)[0] : '';
+          const sel = el.id ? `${tag}#${el.id.slice(0, 32)}` : (cls ? `${tag}.${cls.slice(0, 32)}` : tag);
+          const isRoot = (el === document.documentElement || el === document.body);
+
+          // Catch content invisibly clipped by overflow-x: hidden/clip (including html/body root; excluding sr-only/skip-link)
+          if (clippedOffenders.length < 8 && (cs.overflowX === 'hidden' || cs.overflowX === 'clip')
+              && (isRoot || (rect.width > 24 && rect.height > 8))
+              && !/\b(?:sr-only|skip-link|visually-hidden)\b/i.test(String(el.className || ''))
+              && el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 6) {
+            clippedOffenders.push({
+              selector: sel,
+              clientWidth: Math.round(el.clientWidth),
+              scrollWidth: Math.round(el.scrollWidth),
+              clippedPx: Math.round(el.scrollWidth - el.clientWidth),
+            });
+          }
+
+          if (!isRoot && sw > vw + 4 && offenders.length < 8) {
+            // Skip children inside an intentionally scrollable horizontal container (overflow-x: auto/scroll only; NOT hidden!)
             let p = el.parentElement;
             let inScroller = false;
             while (p && p !== document.body && p !== document.documentElement) {
               const pcs = window.getComputedStyle(p);
-              if (pcs && (pcs.overflowX === 'auto' || pcs.overflowX === 'scroll' || pcs.overflowX === 'hidden')) {
+              if (pcs && (pcs.overflowX === 'auto' || pcs.overflowX === 'scroll')) {
                 inScroller = true;
                 break;
               }
               p = p.parentElement;
             }
-            if (inScroller) continue;
-            const rect = el.getBoundingClientRect();
-            if (rect.right > vw + 4 && rect.width > vw * 0.5) {
-              const tag = el.tagName.toLowerCase();
-              const cls = typeof el.className === 'string' ? el.className.trim().split(/\s+/).filter(Boolean)[0] : '';
+            if (!inScroller && rect.right > vw + 4 && rect.width > vw * 0.5) {
               offenders.push({
-                selector: el.id ? `${tag}#${el.id.slice(0, 32)}` : (cls ? `${tag}.${cls.slice(0, 32)}` : tag),
+                selector: sel,
                 right: Number(rect.right.toFixed(1)),
                 width: Number(rect.width.toFixed(1)),
               });
             }
           }
         }
-        return { viewportWidth: vw, scrollWidth: sw, offenders };
+        return { viewportWidth: vw, scrollWidth: sw, offenders, clippedOffenders };
       }), 'reflow 320px evaluation');
       if (domHints && domHints.domAudit) domHints.domAudit.reflow320 = reflow320;
-    } catch (_) {
-      // Non-fatal if viewport resize is unsupported in a custom mock browser
+    } catch (reflowErr) {
+      if (domHints && domHints.domAudit) {
+        domHints.domAudit.reflow320Error = String((reflowErr && reflowErr.message) || reflowErr).slice(0, 120);
+      }
     }
 
     const report = analyzeAccessibilityTree(axNodes, domHints);
@@ -870,7 +1144,17 @@ async function runAccessibilityTreeSpeechDryRun({ html, pdfPath, pdfBase64, asse
       };
       const pdfjsPath = findAsset(['runtime_assets/document/pdfjs-3.11.174/pdf.min.js', 'vendor/pdfjs.min.js', 'vendor/pdf.min.js']);
       const workerPath = findAsset(['runtime_assets/document/pdfjs-3.11.174/pdf.worker.min.js', 'vendor/pdf.worker.min.js']);
-      if (pdfjsPath) {
+      if (!pdfjsPath) {
+        report.pdfStructSummary = { skipped: true, reason: 'pdfjs_asset_unavailable' };
+        report.findings.push({
+          severity: 'warn',
+          category: 'pdf-struct',
+          code: 'pdf-struct-check-unavailable',
+          detail: 'Offline pdf.js asset could not be located; PDF /StructTreeRoot and AcroForm /TU tooltips were not inspected in Stage 2.',
+        });
+        report.warnCount++;
+        if (report.status === 'passed') report.status = 'warn';
+      } else {
         pdfContext = await withStepTimeout(
           browser.newContext({ serviceWorkers: 'block', javaScriptEnabled: true, offline: true }),
           'pdf context creation',
@@ -897,6 +1181,7 @@ async function runAccessibilityTreeSpeechDryRun({ html, pdfPath, pdfBase64, asse
           let widgetCount = 0;
           let unlabeledWidgets = 0;
           const unlabeledSamples = [];
+          const widgetTooltips = [];
           const cap = Math.min(pdf.numPages, maxPdfPages);
           const walk = (node) => {
             if (!node || typeof node !== 'object') return;
@@ -916,10 +1201,13 @@ async function runAccessibilityTreeSpeechDryRun({ html, pdfPath, pdfBase64, asse
                 for (const a of annots || []) {
                   if (a && a.subtype === 'Widget') {
                     widgetCount++;
-                    const tip = String(a.alternativeText || a.fieldName || '').trim();
-                    if (!a.alternativeText || !String(a.alternativeText).trim()) {
+                    const altTip = String(a.alternativeText || '').trim();
+                    const tip = String(altTip || a.fieldName || '').trim();
+                    if (!altTip) {
                       unlabeledWidgets++;
                       if (unlabeledSamples.length < 5) unlabeledSamples.push('p' + pn + ': ' + (tip || '(unnamed widget)'));
+                    } else if (widgetTooltips.length < 100) {
+                      widgetTooltips.push('p' + pn + ': ' + altTip.slice(0, 120));
                     }
                   }
                 }
@@ -938,8 +1226,17 @@ async function runAccessibilityTreeSpeechDryRun({ html, pdfPath, pdfBase64, asse
             widgetCount,
             unlabeledWidgets,
             unlabeledSamples,
+            widgetTooltips,
           };
         }, { b64, workerUrl, maxPdfPages }), 'pdf struct evaluation');
+
+        const crypticTooltips = (Array.isArray(pdfStruct.widgetTooltips) ? pdfStruct.widgetTooltips : [])
+          .filter((entry) => {
+            const label = String(entry).replace(/^p\d+:\s*/, '').trim();
+            return CRYPTIC_PDF_TOOLTIP_RE.test(label);
+          });
+        pdfStruct.genericTooltipWidgets = crypticTooltips.length;
+        delete pdfStruct.widgetTooltips;
 
         report.pdfStructSummary = pdfStruct;
         if (pdfStruct.pagesWithStruct === 0) {
@@ -951,6 +1248,29 @@ async function runAccessibilityTreeSpeechDryRun({ html, pdfPath, pdfBase64, asse
           });
           report.failCount++;
           report.status = 'failed';
+        } else {
+          const roleKeys = Object.keys(pdfStruct.roles || {});
+          const hasPdfHeading = roleKeys.some((r) => /^H[1-6]?$/i.test(r));
+          if (report.axSummary && report.axSummary.headingCount > 0 && !hasPdfHeading) {
+            report.findings.push({
+              severity: 'warn',
+              category: 'pdf-struct',
+              code: 'pdf-struct-missing-headings',
+              detail: 'HTML has ' + report.axSummary.headingCount + ' heading(s), but PDF /StructTreeRoot has zero H/H1-H6 tags on checked pages.',
+            });
+            report.warnCount++;
+            if (report.status === 'passed') report.status = 'warn';
+          }
+          if ((pdfStruct.roles && pdfStruct.roles.Table > 0) && !(pdfStruct.roles.TH > 0)) {
+            report.findings.push({
+              severity: 'warn',
+              category: 'pdf-struct',
+              code: 'pdf-struct-table-missing-th',
+              detail: 'PDF /StructTreeRoot contains ' + pdfStruct.roles.Table + ' Table tag(s) with zero TH header tags on checked pages.',
+            });
+            report.warnCount++;
+            if (report.status === 'passed') report.status = 'warn';
+          }
         }
         if (pdfStruct.pageCount > pdfStruct.pagesChecked) {
           report.findings.push({
@@ -969,6 +1289,17 @@ async function runAccessibilityTreeSpeechDryRun({ html, pdfPath, pdfBase64, asse
             code: 'pdf-widget-missing-tooltip',
             detail: pdfStruct.unlabeledWidgets + ' of ' + pdfStruct.widgetCount + ' PDF AcroForm widget(s) lack a /TU accessible tooltip.',
             sample: pdfStruct.unlabeledSamples,
+          });
+          report.warnCount++;
+          if (report.status === 'passed') report.status = 'warn';
+        }
+        if (crypticTooltips.length > 0) {
+          report.findings.push({
+            severity: 'warn',
+            category: 'pdf-forms',
+            code: 'pdf-widget-generic-tooltip',
+            detail: crypticTooltips.length + ' PDF AcroForm widget(s) carry generic/internal /TU tooltip names (e.g., Text1, topmostSubform).',
+            sample: crypticTooltips.slice(0, 5),
           });
           report.warnCount++;
           if (report.status === 'passed') report.status = 'warn';

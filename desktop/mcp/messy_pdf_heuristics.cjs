@@ -186,10 +186,10 @@ function normalizeTableForPdfUa(html) {
   }
   out += src.slice(lastPos);
 
-  // Replace empty <td>...</td> (whitespace or empty only) with <td>&#160;</td> preserving attributes
-  out = out.replace(/<td(\b[^>]*)>([\s]*)<\/td>/gi, (_m, attrs) => {
+  // Replace empty <td>...</td> and <th>...</th> (whitespace or empty only) with &#160; preserving attributes
+  out = out.replace(/<(td|th)(\b[^>]*)>([\s]*)<\/\1>/gi, (_m, tag, attrs) => {
     filledEmptyCells++;
-    return `<td${attrs}>&#160;</td>`;
+    return `<${tag}${attrs}>&#160;</${tag}>`;
   });
 
   return { html: out, removedEmptyTables, filledEmptyCells };
@@ -232,6 +232,9 @@ function detectGarbledOrScannedPdf(sampleText, imageCount = 0, pageCount = 1) {
     }
   }
   const cidTokens = (text.match(/\(cid:\d+\)/g) || []).length;
+  const puaGlyphCount = (text.match(/[\uF020-\uF0FF]/g) || []).length;
+  const ocrGibberishMatches = text.match(/(?:([a-zA-Z])\1{7,}|[iIl1uvn]{14,})/g) || [];
+  const ocrGibberishHits = ocrGibberishMatches.length;
   const controlRatio = totalLen > 0 ? +(controlCount / totalLen).toFixed(4) : 0;
 
   if (controlRatio > 0.05 || cidTokens >= 5 || (nullBytes >= 3 && totalLen > 0 && replacementChars + controlCount > 2)) {
@@ -242,6 +245,8 @@ function detectGarbledOrScannedPdf(sampleText, imageCount = 0, pageCount = 1) {
       recommendedRoute: 'ocr_or_vision',
       controlRatio,
       cidTokens,
+      puaGlyphCount,
+      ocrGibberishHits,
       nullBytes,
       nonWsChars: nonWsLen,
       pages,
@@ -258,6 +263,8 @@ function detectGarbledOrScannedPdf(sampleText, imageCount = 0, pageCount = 1) {
       recommendedRoute: 'ocr_or_vision',
       controlRatio,
       cidTokens,
+      puaGlyphCount,
+      ocrGibberishHits,
       nullBytes,
       nonWsChars: nonWsLen,
       pages,
@@ -274,6 +281,8 @@ function detectGarbledOrScannedPdf(sampleText, imageCount = 0, pageCount = 1) {
       recommendedRoute: 'ocr_or_vision',
       controlRatio,
       cidTokens,
+      puaGlyphCount,
+      ocrGibberishHits,
       nullBytes,
       nonWsChars: nonWsLen,
       pages,
@@ -294,6 +303,8 @@ function detectGarbledOrScannedPdf(sampleText, imageCount = 0, pageCount = 1) {
       recommendedRoute: 'de_kern_or_visual_verify',
       controlRatio,
       cidTokens,
+      puaGlyphCount,
+      ocrGibberishHits,
       nullBytes,
       nonWsChars: nonWsLen,
       spacedHits: spacedMatches.length,
@@ -307,15 +318,19 @@ function detectGarbledOrScannedPdf(sampleText, imageCount = 0, pageCount = 1) {
     kind: 'born_digital_text',
     needsOcr: false,
     needsDeKerning: spacedMatches.length > 0,
-    recommendedRoute: 'semantic_extract',
+    recommendedRoute: (puaGlyphCount >= 3 || ocrGibberishHits >= 2) ? 'visual_verify_glyphs' : 'semantic_extract',
     controlRatio,
     cidTokens,
+    puaGlyphCount,
+    ocrGibberishHits,
     nullBytes,
     nonWsChars: nonWsLen,
     spacedHits: spacedMatches.length,
     pages,
     images,
-    note: 'Usable embedded text layer detected. Advisory heuristic only; human QA remains required.',
+    note: (puaGlyphCount >= 3 || ocrGibberishHits >= 2)
+      ? 'Text layer contains Private-Use-Area (Wingdings/Symbol) glyphs or repeated-character OCR gibberish; review and normalize before publishing.'
+      : 'Usable embedded text layer detected. Advisory heuristic only; human QA remains required.',
   };
 }
 

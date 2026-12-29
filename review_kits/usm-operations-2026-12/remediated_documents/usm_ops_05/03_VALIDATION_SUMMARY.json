@@ -1,12 +1,12 @@
 {
   "documentTitle": "Unlocking Accessibility: Practical Tips for Inclusive Presentations (USM DSC Resource)",
   "sourceUrl": "https://usm.maine.edu/disability-services-center/wp-content/uploads/sites/280/2025/11/partners-accessible-presentations013025-1.pdf",
-  "generatedAt": "2026-12-18T19:54:14.938Z",
+  "generatedAt": "2026-12-26T16:03:23.095Z",
   "unsignedReviewDraft": true,
   "originalPages": 8,
   "originalPdfBytes": 964521,
-  "remediatedPdfBytes": 204439,
-  "accessibleHtmlBytes": 13944,
+  "remediatedPdfBytes": 193023,
+  "accessibleHtmlBytes": 14208,
   "verapdfPdfUa2": {
     "before": {
       "isCompliant": false,
@@ -17,16 +17,20 @@
     },
     "after": {
       "isCompliant": true,
-      "passedChecks": 26323,
+      "compliant": true,
+      "passedChecks": 26056,
       "failedChecks": 0,
       "passedRules": 1727,
-      "failedRules": 0
+      "failedRules": 0,
+      "failedSummaries": []
     }
   },
   "axeCoreWcag22AA": {
     "violations": 0,
-    "passes": 39,
-    "incomplete": 0
+    "passes": 20,
+    "incomplete": 0,
+    "mobile320Violations": 0,
+    "mobile320OverflowPx": 0
   },
   "stage1Qa": {
     "overallStatus": "clean_for_human_qa",
@@ -41,7 +45,8 @@
   },
   "mathml": {
     "engine": "Local Temml 0.14.1 + Speech Rule Engine 4.1.5 (ClearSpeak)",
-    "renderedFormulas": 2,
-    "attachedPdfAfCount": 2
-  }
+    "renderedFormulas": 0,
+    "attachedPdfAfCount": 0
+  },
+  "humanReviewed": false
 }

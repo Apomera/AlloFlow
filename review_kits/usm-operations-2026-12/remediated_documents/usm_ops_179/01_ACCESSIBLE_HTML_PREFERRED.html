@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';">
   <title>USM Add/Drop and Withdrawal Financial Adjustments Policy: Fall 2025 | University of Southern Maine</title>
   <style>
     :root {
@@ -18,7 +20,7 @@
       margin: 0;
       padding: 0;
       max-width: 100%;
-      overflow-x: hidden;
+      
       font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
       font-size: 15.5px;
       line-height: 1.55;
@@ -127,10 +129,13 @@
       .table-wrap { overflow: visible; border: none; }
       .skip-link { display: none; }
     }
-  </style>
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) { a:focus-visible { outline: 3px solid Highlight; } th, td { border: 1px solid CanvasText; } }
+</style>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
   <header>
     <div class="header-inner">
       <p class="eyebrow">University of Southern Maine | Student Financial Services</p>
@@ -156,7 +161,7 @@
       <p>Tuition and mandatory fees for dropped classes will be reduced in accordance with the following schedules. Percentage reductions of charges for tuition and fees do not apply for class drops.</p>
       <h3>Classes 12 Weeks or More in Length (Drop Schedule)</h3>
       
-      <div class="table-wrap" role="region" tabindex="0" aria-label="Fall 2025 drop schedule for classes 12 weeks or more">
+      <div class="table-wrap" tabindex="0">
         <table>
           <caption>Fall 2025 Class Drop Financial Adjustment Schedule for Classes 12 Weeks or More in Length</caption>
           <thead><tr><th scope="col">Adjustment Percentage</th><th scope="col">Deadline Window</th><th scope="col">Fall 2025 Date</th></tr></thead>
@@ -168,7 +173,7 @@
       </div>
       <h3>Classes 11 Weeks or Less in Length (Drop Schedule)</h3>
       
-      <div class="table-wrap" role="region" tabindex="0" aria-label="Fall 2025 drop schedule for classes 11 weeks or less">
+      <div class="table-wrap" tabindex="0">
         <table>
           <caption>Fall 2025 Class Drop Financial Adjustment Schedule for Classes 11 Weeks or Less in Length</caption>
           <thead><tr><th scope="col">Class Length</th><th scope="col">100% Adjustment Deadline</th></tr></thead>
@@ -197,7 +202,7 @@
       <h3>Classes 12 Weeks or More in Length (Full Withdrawal Schedule)</h3>
       <p>Attendance for classes 12 weeks or more in length begins on the start date posted for the semester and ends on the date the student officially withdraws from all University of Maine System classes. Attendance includes weekends and holidays.</p>
       
-      <div class="table-wrap" role="region" tabindex="0" aria-label="Fall 2025 full withdrawal schedule for classes 12 weeks or more">
+      <div class="table-wrap" tabindex="0">
         <table>
           <caption>Fall 2025 Full Withdrawal Financial Adjustment Schedule for Classes 12 Weeks or More in Length</caption>
           <thead><tr><th scope="col">Adjustment Percentage</th><th scope="col">Withdrawal Window</th><th scope="col">Fall 2025 Deadline</th></tr></thead>
@@ -213,7 +218,7 @@
       <h3>Classes 11 Weeks or Less in Length (Full Withdrawal Schedule)</h3>
       <p>Attendance for classes 11 weeks or less in length begins on the start date posted for the individual class and ends on the date the student officially withdraws. Attendance includes weekends and holidays.</p>
       
-      <div class="table-wrap" role="region" tabindex="0" aria-label="Fall 2025 full withdrawal schedule for classes 11 weeks or less">
+      <div class="table-wrap" tabindex="0">
         <table>
           <caption>Fall 2025 Full Withdrawal Financial Adjustment Schedule for Classes 11 Weeks or Less in Length</caption>
           <thead><tr><th scope="col">Class Length</th><th scope="col">100% Adjustment Deadline</th></tr></thead>
@@ -239,7 +244,7 @@
       <h2 id="fa-room-board">Room and Board Financial Adjustments</h2>
       <h3>Room Charge Adjustment Schedule</h3>
       
-      <div class="table-wrap" role="region" tabindex="0" aria-label="Fall 2025 room charge adjustment schedule">
+      <div class="table-wrap" tabindex="0">
         <table>
           <caption>Fall 2025 Room Charge Adjustment Schedule for University Withdrawal</caption>
           <thead><tr><th scope="col">Withdrawal Timing</th><th scope="col">Room Charge Adjustment</th></tr></thead>

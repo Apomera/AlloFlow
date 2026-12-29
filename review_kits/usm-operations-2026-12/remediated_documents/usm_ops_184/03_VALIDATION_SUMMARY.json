@@ -7,7 +7,7 @@
   "pages": 37,
   "sourceUrl": "https://usm.maine.edu/accreditation/wp-content/uploads/sites/535/2022/12/NECHE_NEASC-2018-Progress-Report-Final.pdf",
   "sourceLabel": "USM 2018 NEASC Progress Report (PDF)",
-  "generatedAt": "2026-12-18T23:56:30.446Z",
+  "generatedAt": "2026-12-27T03:44:13.332Z",
   "baseline": {
     "bytes": 5593807,
     "compliant": false,
@@ -17,32 +17,32 @@
     "passedChecks": 458007
   },
   "remediated": {
-    "htmlBytes": 14088,
-    "pdfBytes": 149047,
+    "htmlBytes": 130483,
+    "pdfBytes": 1631887,
     "mathMlAfCount": 0,
     "verapdf": {
       "compliant": true,
       "failedRules": 0,
       "failedChecks": 0,
       "passedRules": 1727,
-      "passedChecks": 27340,
+      "passedChecks": 399723,
       "ruleSummaries": []
     },
     "axe": {
       "violations": 0,
-      "passes": 24,
+      "passes": 20,
       "incomplete": 0,
       "violationIds": []
     },
     "axe320": {
       "violations": 0,
-      "passes": 24,
-      "overflowPx": 0,
-      "violationIds": []
+      "passes": 21,
+      "violationIds": [],
+      "overflowPx": 0
     },
     "stage1Qa": {
       "failCount": 0,
-      "warnCount": 0,
+      "warnCount": 1,
       "findings": []
     },
     "stage2Speech": {
@@ -50,5 +50,8 @@
       "warnCount": 0,
       "findings": []
     }
-  }
+  },
+  "humanReviewed": false,
+  "unsignedReviewDraft": true,
+  "fullVerbatimEdition": true
 }

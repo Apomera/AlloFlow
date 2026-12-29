@@ -106,6 +106,8 @@ function humanizeFieldLabel(rawLabel, rawName) {
   if (/_signature$/i.test(nm) && !/signature/i.test(s)) {
     s = `${s} — Signature`;
   }
+  // Clean Adobe XFA hierarchical prefixes (e.g. "topmostSubform[0].Page1[0].Student_First_Name[0]")
+  s = s.replace(/^(?:(?:topmostSubform|Page\d+|form\d+|Subform\d*)\[\d+\]\.)+/gi, '').replace(/\[\d+\]$/g, '').trim();
   // Clean "_Row_1" / "Row1" table-field artifacts
   s = s.replace(/_+Row_?(\d+)/gi, ' (Row $1)').replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
   // Balance unclosed opening parenthesis (e.g. "Concentration (if applicable")
@@ -134,7 +136,7 @@ function renderField(field, sectionIdx, fieldIdx, usedIds) {
   if (type === 'checkbox') {
     return `      <div class="field">
         ${hintHtml}
-        <label class="choice" for="${fid}"><input id="${fid}" type="checkbox" name="${name}" value="yes" data-label="${escHtml(field.label || name)}"${reqAttrs}${describedBy}> <span>${label}${reqMark}</span></label>
+        <label class="choice" for="${fid}"><input id="${fid}" type="checkbox" name="${name}" value="yes" data-label="${label}"${reqAttrs}${describedBy}> <span>${label}${reqMark}</span></label>
       </div>`;
   }
 
@@ -149,7 +151,7 @@ function renderField(field, sectionIdx, fieldIdx, usedIds) {
         return `        <label class="choice" for="${oid}"><input id="${oid}" type="${inputType}" name="${name}" value="${escHtml(optVal)}"${optReq}> <span>${escHtml(optLabel)}</span></label>`;
       })
       .join('\n');
-    return `      <fieldset class="choice-group" id="${fid}" data-label="${escHtml(field.label || name)}" data-type="${inputType}"${required ? ' data-required="true"' : ''}${describedBy}>
+    return `      <fieldset class="choice-group" id="${fid}" data-label="${label}" data-type="${inputType}"${required ? ' data-required="true"' : ''}${describedBy}>
         <legend>${label}${reqMark}</legend>
         ${hintHtml}
         <div class="choices">
@@ -162,7 +164,7 @@ ${itemsHtml}
   if (type === 'textarea') {
     const parsedRows = Math.trunc(Number(field.rows));
     const safeRows = Number.isFinite(parsedRows) && parsedRows > 0 ? Math.max(1, Math.min(20, parsedRows)) : 4;
-    controlHtml = `<textarea id="${fid}" name="${name}" rows="${safeRows}" data-label="${escHtml(field.label || name)}"${reqAttrs}${describedBy}></textarea>`;
+    controlHtml = `<textarea id="${fid}" name="${name}" rows="${safeRows}" data-label="${label}"${reqAttrs}${describedBy}></textarea>`;
   } else if (type === 'select') {
     const optHtml = [
       '<option value="">-- Select an option --</option>',
@@ -172,13 +174,13 @@ ${itemsHtml}
         return `<option value="${escHtml(optVal)}">${escHtml(optLabel)}</option>`;
       }),
     ].join('\n          ');
-    controlHtml = `<select id="${fid}" name="${name}" data-label="${escHtml(field.label || name)}"${reqAttrs}${describedBy}>\n          ${optHtml}\n        </select>`;
+    controlHtml = `<select id="${fid}" name="${name}" data-label="${label}"${reqAttrs}${describedBy}>\n          ${optHtml}\n        </select>`;
   } else {
     const inputType = ['text', 'email', 'tel', 'date', 'number', 'url'].includes(type) ? type : 'text';
     const minAttr = inputType === 'number' && Number.isFinite(Number(field.min)) ? ` min="${Number(field.min)}"` : '';
     const maxAttr = inputType === 'number' && Number.isFinite(Number(field.max)) ? ` max="${Number(field.max)}"` : '';
     const maxLenAttr = Number.isInteger(field.maxlength) && field.maxlength > 0 ? ` maxlength="${field.maxlength}"` : '';
-    controlHtml = `<input id="${fid}" name="${name}" type="${inputType}" data-label="${escHtml(field.label || name)}"${reqAttrs}${autoAttr}${minAttr}${maxAttr}${maxLenAttr}${describedBy}>`;
+    controlHtml = `<input id="${fid}" name="${name}" type="${inputType}" data-label="${label}"${reqAttrs}${autoAttr}${minAttr}${maxAttr}${maxLenAttr}${describedBy}>`;
   }
 
   return `      <div class="field">
@@ -198,8 +200,9 @@ function generateAccessibleFillableFormHtml(opts = {}) {
   const accentColor = sanitizeAccentColor(opts.accentColor);
   const backHref = sanitizeSafeHref(opts.backHref, 'index.html');
   const backLabel = String(opts.backLabel || `Back to ${orgName} Pilot Hub`);
-  const mastheadLogoDataUri = typeof opts.mastheadLogoDataUri === 'string' && /^data:image\/(?:png|jpeg|webp);base64,/i.test(opts.mastheadLogoDataUri)
-    ? opts.mastheadLogoDataUri
+  const rawMastheadUri = typeof opts.mastheadLogoDataUri === 'string' ? opts.mastheadLogoDataUri.trim() : '';
+  const mastheadLogoDataUri = /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/i.test(rawMastheadUri)
+    ? rawMastheadUri
     : '';
   const mastheadLogoAlt = String(opts.mastheadLogoAlt || `${orgName} official logo`);
   const sourceUrl = opts.sourceUrl ? sanitizeSafeHref(opts.sourceUrl, '') : '';
@@ -277,6 +280,14 @@ ${fields.map((f, fIdx) => renderField(f, sIdx + 1, fIdx + 1, usedIds)).join('\n'
   .btn.primary{background:var(--brand);color:#fff}
   .btn.secondary{background:#fff;color:var(--brand)}
   footer{max-width:880px;margin:0 auto;padding:1rem 1.25rem 2.5rem;border-top:1px solid var(--border);font-size:0.86rem;color:var(--muted)}
+  body.allo-theme-sepia header,body.allo-theme-sepia header h1,body.allo-theme-sepia header p{background:#fbf0d9!important;color:#3b2f1e!important}
+  body.allo-theme-sepia header a{color:#1d4ed8!important}
+  body.allo-theme-sepia fieldset.form-section,body.allo-theme-sepia fieldset.choice-group{background:#fff8eb!important;border-color:#b08968!important;color:#3b2f1e!important}
+  body.allo-theme-sepia legend,body.allo-theme-sepia label,body.allo-theme-sepia .hint,body.allo-theme-sepia .sec-desc,body.allo-theme-sepia .notice{background:#fbf0d9!important;color:#3b2f1e!important;border-color:#b08968!important}
+  body.allo-theme-sepia input,body.allo-theme-sepia select,body.allo-theme-sepia textarea{background:#fffdf7!important;color:#3b2f1e!important;border-color:#7f5539!important}
+  body.allo-theme-sepia .btn.primary{background:#3b2f1e!important;color:#fbf0d9!important;border-color:#3b2f1e!important}
+  body.allo-theme-sepia .btn.secondary{background:#fff8eb!important;color:#3b2f1e!important;border-color:#7f5539!important}
+  body.allo-theme-sepia .error-summary,body.allo-theme-sepia .error-summary h2,body.allo-theme-sepia .error-summary a,body.allo-theme-sepia .status-banner{background:#fff8eb!important;color:#3b2f1e!important;border-color:#7f5539!important}
   body.allo-theme-yob fieldset.form-section,body.allo-theme-yob fieldset.choice-group{background:#111!important;border-color:#ffea00!important;color:#ffea00!important}
   body.allo-theme-yob legend,body.allo-theme-yob label,body.allo-theme-yob .hint,body.allo-theme-yob .sec-desc,body.allo-theme-yob .notice{background:#111!important;color:#ffea00!important;border-color:#ffea00!important}
   body.allo-theme-yob input,body.allo-theme-yob select,body.allo-theme-yob textarea{background:#000!important;color:#ffea00!important;border-color:#ffea00!important}
@@ -299,7 +310,7 @@ ${fields.map((f, fIdx) => renderField(f, sIdx + 1, fIdx + 1, usedIds)).join('\n'
 <header>
   <div class="wrap">
     <a class="back" href="${escHtml(backHref)}">${backArrow} ${escHtml(backLabel)}</a>
-    <div class="header-brand">${mastheadLogoDataUri ? `<img class="header-logo" src="${mastheadLogoDataUri}" alt="${escHtml(mastheadLogoAlt)}">` : ''}<div>
+    <div class="header-brand">${mastheadLogoDataUri ? `<img class="header-logo" src="${escHtml(mastheadLogoDataUri)}" alt="${escHtml(mastheadLogoAlt)}">` : ''}<div>
       <h1>${escHtml(title)}</h1>
       <p>${escHtml(subtitle)}</p>
     </div></div>

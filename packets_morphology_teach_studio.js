@@ -550,6 +550,7 @@
     var revealed = false;
     var perLearner = {};
     var firmUpStore = normalizeFirmUpStore(null);
+    var firmUpCtrl = null;
 
     var bankSets = (win && win.AlloMorphologyBank && Array.isArray(win.AlloMorphologyBank.WORD_SETS))
       ? win.AlloMorphologyBank.WORD_SETS.map(function (s) {
@@ -585,7 +586,9 @@
     }
 
     function refreshFirmUpBanner() {
-      try { firmUpStore = normalizeFirmUpStore(win.localStorage && win.localStorage.getItem(FIRMUP_KEY)); } catch (_) {}
+      if (!firmUpCtrl) {
+        try { firmUpStore = normalizeFirmUpStore(win.localStorage && win.localStorage.getItem(FIRMUP_KEY)); } catch (_) {}
+      }
       var waiting = activeFirmUpEntries(firmUpStore);
       if (!$('mt-firmup-banner')) return;
       if (!waiting.length) { $('mt-firmup-banner').hidden = true; return; }
@@ -649,7 +652,9 @@
 
     applyPreset(PRESETS[0].id);
 
-    // Consume #learners= & #words= URL fragments and scrub immediately
+    // Consume #learners=, #words= & #from= URL fragments and scrub immediately
+    var mtHandedLearners = [];
+    var mtHandedFrom = '';
     if (win.location && win.location.hash && win.location.hash.length > 1) {
       var rawHash = win.location.hash.slice(1);
       var changed = false;
@@ -660,7 +665,8 @@
         var v = '';
         try { v = decodeURIComponent(seg.slice(eq + 1).replace(/\+/g, ' ')); } catch (_) { v = seg.slice(eq + 1); }
         if (k === 'learners' && v.trim()) {
-          $('mt-learners').value = parseLearnerCodes(v).join(', ');
+          mtHandedLearners = parseLearnerCodes(v);
+          $('mt-learners').value = mtHandedLearners.join(', ');
           changed = true;
         } else if (k === 'words' && v.trim()) {
           var words = v.split(/[,;\r\n]+/).map(function (s) { return cleanStr(s, 48); }).filter(Boolean);
@@ -671,11 +677,40 @@
             updateWordsHint();
             changed = true;
           }
+        } else if (k === 'from' && v.trim()) {
+          mtHandedFrom = cleanStr(v, 40).toLowerCase();
+          changed = true;
         }
       });
       if (changed && win.history && typeof win.history.replaceState === 'function') {
         try { win.history.replaceState(null, '', win.location.pathname + (win.location.search || '')); } catch (_) {}
       }
+    }
+    if (mtHandedFrom && CORE && typeof CORE.mountReturnContextBanner === 'function') {
+      CORE.mountReturnContextBanner(doc, win, {
+        from: mtHandedFrom,
+        learners: mtHandedLearners,
+        setupHost: $('mt-setup'),
+        doneHost: $('mt-done')
+      });
+    }
+    if (CORE && typeof CORE.wireFirmUpControls === 'function') {
+      firmUpCtrl = CORE.wireFirmUpControls({
+        doc: doc,
+        win: win,
+        storageKey: FIRMUP_KEY,
+        kind: FIRMUP_KEY,
+        bucket: 'items',
+        rememberCheckbox: $('mt-remember-firmup'),
+        bannerEl: $('mt-firmup-banner'),
+        clearBtn: $('mt-clear-firmup'),
+        learnerInput: $('mt-learners'),
+        statusEl: $('mt-setup-status'),
+        normalizeStore: normalizeFirmUpStore,
+        mergeStores: mergeFirmUpStores,
+        activeEntries: activeFirmUpEntries,
+        onStoreChange: function (st) { firmUpStore = st; refreshFirmUpBanner(); }
+      });
     }
     refreshFirmUpBanner();
 
@@ -900,7 +935,7 @@
         startLesson(missedEntries, 'Re-teach Missed Morpheme Words');
       });
     }
-    if ($('mt-clear-firmup')) {
+    if ($('mt-clear-firmup') && !firmUpCtrl) {
       $('mt-clear-firmup').addEventListener('click', function () {
         try { if (win.localStorage) win.localStorage.removeItem(FIRMUP_KEY); } catch (_) {}
         refreshFirmUpBanner();
@@ -911,7 +946,10 @@
     function persistFirmUp(entry, gotIt) {
       if (!$('mt-remember-firmup') || !$('mt-remember-firmup').checked) return;
       firmUpStore = recordFirmUpResult(firmUpStore, entry, gotIt);
-      try { if (win.localStorage) win.localStorage.setItem(FIRMUP_KEY, JSON.stringify(firmUpStore)); } catch (_) {}
+      if (firmUpCtrl) firmUpCtrl.setStore(firmUpStore, true);
+      else {
+        try { if (win.localStorage) win.localStorage.setItem(FIRMUP_KEY, JSON.stringify(firmUpStore)); } catch (_) {}
+      }
     }
 
     $('mt-toggle-scaffold').addEventListener('click', function () {
@@ -1097,6 +1135,71 @@
           stationBilingual: win.AlloPacketStationBilingual
         });
         $('mt-done-status').textContent = 'Downloaded ' + name + ' (2-per-page cut-apart family practice slip).';
+      });
+    }
+    function exportStudentMorphologyPacket(entriesList, btnEl, statusEl) {
+      var list = Array.isArray(entriesList) && entriesList.length ? entriesList : parseMorphemeLines(($('mt-words') && $('mt-words').value) || '');
+      if (!list.length) {
+        if (statusEl) statusEl.textContent = 'Add at least one multisyllabic word first.';
+        return;
+      }
+      if (btnEl) btnEl.disabled = true;
+      if (statusEl) statusEl.textContent = 'Building offline student Morphology packet (.html)...';
+      var loadMod = function (src, getter) {
+        if (getter()) return Promise.resolve(getter());
+        return new Promise(function (resolve, reject) {
+          var s = doc.createElement('script');
+          s.src = src;
+          s.async = true;
+          s.onload = function () {
+            var got = getter();
+            if (got) resolve(got);
+            else reject(new Error(src + ' did not expose expected API.'));
+          };
+          s.onerror = function () { reject(new Error('Could not load ' + src)); };
+          (doc.head || doc.body || doc.documentElement).appendChild(s);
+        });
+      };
+      Promise.all([
+        loadMod('word_sounds_take_home_loader.js', function () { return win.AlloWordSoundsTakeHome; }),
+        loadMod('packet_morphology_builder.js', function () { return win.AlloPacketMorphology; }),
+      ]).then(function () {
+        var loaderApi = win.AlloWordSoundsTakeHome;
+        var morphBuilder = win.AlloPacketMorphology;
+        var morphBank = win.AlloMorphologyBank;
+        if (!loaderApi || !morphBuilder || typeof morphBuilder.buildHtml !== 'function') {
+          throw new Error('Morphology packet builder unavailable.');
+        }
+        var customLines = list.slice(0, 12).map(function (e) {
+          var partsStr = Array.isArray(e.parts) && e.parts.length
+            ? e.parts.map(function (p) { return p.text; }).join(' + ')
+            : (e.breakdown || e.word);
+          return partsStr + ' | ' + (e.meaning || ('word built from ' + partsStr)) + ' | ' + (e.sentence || ('Use ' + e.word + ' in an academic sentence.'));
+        }).join('\n');
+        var res = morphBuilder.buildHtml({
+          bank: morphBank,
+          loader: loaderApi,
+          mode: 'practice',
+          customText: customLines,
+          readAloud: true,
+          title: (activeTitle || 'Multisyllabic Word Study').slice(0, 80),
+        });
+        downloadBlob(doc, win, res.fileName, res.html, 'text/html;charset=utf-8');
+        if (statusEl) statusEl.textContent = 'Saved offline student packet: ' + res.fileName + ' (' + list.length + ' taught words, Peel/Meaning/Build/Context).';
+      }).catch(function (err) {
+        if (statusEl) statusEl.textContent = 'Could not build student Morphology packet: ' + String((err && err.message) || err);
+      }).finally(function () {
+        if (btnEl) btnEl.disabled = false;
+      });
+    }
+    if ($('mt-save-student-packet-setup')) {
+      $('mt-save-student-packet-setup').addEventListener('click', function () {
+        exportStudentMorphologyPacket(null, $('mt-save-student-packet-setup'), $('mt-setup-status'));
+      });
+    }
+    if ($('mt-save-student-packet')) {
+      $('mt-save-student-packet').addEventListener('click', function () {
+        exportStudentMorphologyPacket(activeEntries, $('mt-save-student-packet'), $('mt-done-status'));
       });
     }
   }

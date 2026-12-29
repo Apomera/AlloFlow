@@ -5,29 +5,36 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<title>Before &amp; After Screen-Reader Comparison — 07_kms_calendar_2026_27_list — 2026–2027 District Calendar</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Simulated reading preview — King Middle School (PPS) — 2026–2027 Calendar (List Version)</title>
 <style>
-  :root{--navy:#0f2942;--red:#991b1b;--red-bg:#fef2f2;--green:#166534;--green-bg:#f0fdf4;--border:#cbd5e1;--bg:#f8fafc;--text:#0f172a;--focus:#0b57d0}
+  :root{--navy:#0f2942;--red:#991b1b;--red-bg:#fef2f2;--green:#166534;--green-bg:#f0fdf4;--warn:#78350f;--warn-bg:#fef3c7;--border:#cbd5e1;--bg:#f8fafc;--text:#0f172a;--focus:#0b57d0}
   *{box-sizing:border-box}
   body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:var(--bg);color:var(--text);line-height:1.55}
+  nav.skip-nav{position:relative}
   .skip-link{position:absolute;left:-9999px;top:0;background:#fff;color:var(--navy);padding:0.6rem 1rem;font-weight:700;z-index:10}
   .skip-link:focus{left:0.5rem;top:0.5rem;outline:3px solid var(--focus);outline-offset:2px}
-  a:focus-visible,button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  .delta-card{display:flex;flex-wrap:wrap;gap:0.5rem 1.25rem;align-items:center;background:#fff;border:1px solid var(--border);border-radius:10px;padding:0.75rem 1rem;margin:0 0 1.1rem;font-size:0.88rem}
+  .delta-card strong{color:var(--navy)}
+  .delta-warn{color:var(--warn);background:var(--warn-bg);border:1px solid #d97706;padding:0.15rem 0.55rem;border-radius:999px;font-weight:700;font-size:0.8rem}
   .chip-bar{display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center;margin:0 0 0.9rem}
-  .chip-btn{padding:0.3rem 0.7rem;border-radius:999px;border:1px solid #64748b;background:#fff;color:var(--text);font-size:0.82rem;font-weight:600;cursor:pointer}
+  .chip-btn{padding:0.3rem 0.75rem;min-height:26px;border-radius:999px;border:1px solid #64748b;background:#fff;color:var(--text);font-size:0.82rem;font-weight:600;cursor:pointer}
   .chip-btn[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
-  .chip-status{font-size:0.82rem;color:#475569;margin-left:auto}
+  .chip-tools{display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;margin:0 0 0.75rem}
+  .chip-tools input[type="search"]{flex:1 1 180px;min-width:0;max-width:100%;min-height:34px;padding:0.3rem 0.65rem;border:1px solid #64748b;border-radius:8px;font-size:0.86rem;background:#fff;color:var(--text)}
+  .chip-status{font-size:0.82rem;color:#475569;margin-inline-start:auto}
   ul.transcript li[hidden]{display:none}
+  ul.transcript li[data-kind="warning"]{background:var(--warn-bg);border-color:#d97706;color:var(--warn);font-weight:600}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
-  @media (forced-colors:active){.panel,.badge,.chip-btn,ul.transcript li{border:1px solid CanvasText}a:focus-visible,button:focus-visible,.skip-link:focus{outline:3px solid Highlight}}
-  @media print{body{background:#fff}.skip-link,.chip-bar{display:none!important}.panel{break-inside:avoid;border-color:#000}header{background:#fff;color:#000;border-bottom:2px solid #000}.stat-pill{background:#f1f5f9;color:#000;border:1px solid #94a3b8}}
+  @media (forced-colors:active){.panel,.badge,.chip-btn,.delta-card,ul.transcript li{border:1px solid CanvasText}a:focus-visible,button:focus-visible,input:focus-visible,.skip-link:focus{outline:3px solid Highlight}}
+  @media print{body{background:#fff}.skip-nav,.chip-bar,.chip-tools{display:none!important}.panel{break-inside:avoid;border-color:#000}header{background:#fff;color:#000;border-bottom:2px solid #000}.stat-pill{background:#f1f5f9;color:#000;border:1px solid #94a3b8}}
   header{background:var(--navy);color:#fff;padding:1.5rem 1.25rem}
   main{max-width:1100px;margin:1.5rem auto 2.5rem;padding:0 1.25rem}
   .stats{display:flex;flex-wrap:wrap;gap:0.45rem;margin-top:0.75rem}
   .stat-pill{display:inline-block;padding:0.18rem 0.6rem;border-radius:999px;background:rgba(255,255,255,0.16);color:#fff;font-size:0.8rem;font-weight:600}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.25rem}
-  .panel{background:#fff;border:1px solid var(--border);border-radius:10px;padding:1.25rem}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1.25rem}
+  .panel{background:#fff;border:1px solid var(--border);border-radius:10px;padding:1.25rem;min-width:0}
   .panel.before{border-top:5px solid var(--red)}
   .panel.after{border-top:5px solid var(--green)}
   h1{margin:0 0 0.25rem;font-size:1.5rem}
@@ -36,7 +43,7 @@
   .before .badge{background:var(--red-bg);color:var(--red)}
   .after .badge.pass{background:var(--green-bg);color:var(--green)}
   .after .badge.fail{background:var(--red-bg);color:var(--red)}
-  .after .badge.unverified{background:#fef3c7;color:#78350f;border:1px solid #b45309}
+  .after .badge.unverified{background:var(--warn-bg);color:var(--warn);border:1px solid #b45309}
   ul.transcript{list-style:none;padding:0;margin:0;font-family:ui-monospace,Consolas,monospace;font-size:0.86rem}
   ul.transcript li{padding:0.45rem 0.65rem;margin-bottom:0.4rem;border-radius:6px;background:#f8fafc;border:1px solid #e2e8f0;word-break:break-word}
   .after ul.transcript li{background:var(--green-bg);border-color:#bbf7d0}
@@ -44,56 +51,377 @@
 </style>
 </head>
 <body>
-<a class="skip-link" href="#comparison-main">Skip to comparison</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#comparison-main">Skip to comparison</a></nav>
 <header>
-  <h1>Before &amp; After Screen-Reader Comparison</h1>
-  <p style="margin:0;opacity:0.9">07_kms_calendar_2026_27_list — 2026–2027 District Calendar</p>
+  <h1>Before and after · Simulated reading preview</h1>
+  <p style="margin:0;opacity:0.9">King Middle School (PPS) — 2026–2027 Calendar (List Version)</p>
   <div class="stats" aria-label="Remediated semantic structure counts">
-    <span class="stat-pill">0 Headings</span>
-    <span class="stat-pill">0 Tables</span>
+    <span class="stat-pill">19 Headings</span>
+    <span class="stat-pill">15 Tables</span>
     <span class="stat-pill">0 Described Graphics</span>
+    <span class="stat-pill">4 Links</span>
+    <span class="stat-pill">4 Landmarks</span>
   </div>
 </header>
 <main id="comparison-main">
+  <p>This preview uses extracted text and HTML structure. Actual announcements vary by reader and settings. Test the files with assistive technology before sharing.</p>
+  <section class="delta-card" aria-label="Before to after semantic delta summary">
+    <span><strong>Source preview:</strong> extracted (6 lines)</span>
+    <span><strong>Remediated cues:</strong> 264 structured announcements (19 headings, 15 tables, 4 landmarks)</span>
+    
+  </section>
   <div class="grid">
     <section class="panel before" aria-labelledby="before-h">
       <span class="badge">Original Document (Before)</span>
-      <h2 id="before-h">What NVDA / VoiceOver Hears Before Remediation</h2>
+      <h2 id="before-h">Original text preview</h2>
       <ul class="transcript">
-        <li>[Document Warning] Untagged or flat text layer — no heading navigation, table headers, or reading landmarks.</li>
-        <li>[Blank / Image-Only Page] Screen reader announces: &quot;Empty page&quot; or &quot;Graphic, unlabelled&quot;.</li>
+        <li>[Reported findings] Original PDF failed 19 automated veraPDF PDF/UA checks prior to remediation.</li>
+        <li>[Source text] Page 1: 2026 - 2027 District Calendar Standard Hours (unless otherwise approved or posted) Elementary Schools 7:40 a.m. - 2: 1 0 p.m. East E</li>
+        <li>[Source text] Page 2: H olidays and N otable D ates *Religious Observance: School remains in session. Students observing these dates may have excused abse</li>
+        <li>[Source text] Page 3: 1 4 Early Release Day 2 1 Early Release Day 2 8 Early Release Day November 4 Early Release Day 6 Quarter 1 Ends 9 Quarter 2 Begins, </li>
+        <li>[Source text] Page 4: 2 0 Early Release Day 22 Quarter 2 Ends, Semester 1 Ends 25 Quarter 3 Begins, Semester 2 Begins 2 7 Early Release Day February 3 Ear</li>
+        <li>[Source text] Page 5: 2 Quarter 3 Ends 5 Quarter 4 Begins 7 Early Release Day 1 4 Early Release Day 19 Patriot ’ s Day (District Closed) 2 0 - 2 3 April B</li>
       </ul>
     </section>
     <section class="panel after" aria-labelledby="after-h">
-      <span class="badge unverified">Accessible Semantic HTML (Unverified — Human Review Required)</span>
-      <h2 id="after-h">What NVDA / VoiceOver Hears After AlloFlow</h2>
-      
+      <span class="badge pass">PDF/UA-2: 0 failed / 46,431 passed (human AT review required)</span>
+      <h2 id="after-h">Simulated reading after remediation</h2>
+      <div class="chip-tools">
+        <label for="after-search" style="font-size:0.84rem;font-weight:700">Search:</label>
+        <input id="after-search" type="search" placeholder="Filter announcements..." autocomplete="off">
+        <button type="button" class="chip-btn" id="copy-transcript-btn">Copy Transcript</button>
+      </div>
+      <div class="chip-bar" role="group" aria-label="Filter remediated announcements by element type">
+        <button type="button" class="chip-btn" data-kind="all" aria-pressed="true">All (264)</button>
+        <button type="button" class="chip-btn" data-kind="heading" aria-pressed="false">Headings (19)</button>
+        <button type="button" class="chip-btn" data-kind="table" aria-pressed="false">Tables (15)</button>
+        <button type="button" class="chip-btn" data-kind="link" aria-pressed="false">Links (4)</button>
+        <button type="button" class="chip-btn" data-kind="landmark" aria-pressed="false">Landmarks (4)</button>
+        <span id="after-filter-status" class="chip-status" role="status" aria-live="polite">Showing 264 of 264</span>
+      </div>
       <ul class="transcript" id="after-transcript">
-        
+        <li data-kind="landmark">[Landmark: Banner]</li>
+        <li data-kind="heading">[Heading Level 1] 2026-2027 District Calendar</li>
+        <li data-kind="text">[Paragraph] Portland Public Schools — Accessible List Version (published on King Middle School)</li>
+        <li data-kind="landmark">[Landmark: Navigation — Calendar sections]</li>
+        <li data-kind="link">[Link] Standard Hours</li>
+        <li data-kind="link">[Link] Holidays and Notable Dates</li>
+        <li data-kind="link">[Link] Notes</li>
+        <li data-kind="landmark">[Landmark: Main Content]</li>
+        <li data-kind="heading">[Heading Level 2] Standard Hours</li>
+        <li data-kind="text">[Paragraph] (unless otherwise approved or posted)</li>
+        <li data-kind="heading">[Heading Level 3] Elementary Schools</li>
+        <li data-kind="table">[Table &quot;Elementary Schools standard hours and early release Wednesday times&quot;: 4 rows, headers: Hours | Schools | 7:40 a.m.-2:10 p.m. | 9:00 a.m.-3:30 p.m. | 8:20 a.m.-3:05 p.m.]</li>
+        <li data-kind="table">[Table header] Hours</li>
+        <li data-kind="table">[Table header] Schools</li>
+        <li data-kind="table">[Table header] 7:40 a.m.-2:10 p.m.</li>
+        <li data-kind="table">[Table cell] East End, Longfellow, Ocean Avenue &amp; Talbot *early release Wednesdays is 1:10 p.m.</li>
+        <li data-kind="table">[Table header] 9:00 a.m.-3:30 p.m.</li>
+        <li data-kind="table">[Table cell] Lyseth, Presumpscot, Reiche &amp; Rowe *early release Wednesdays is 2:30 p.m.</li>
+        <li data-kind="table">[Table header] 8:20 a.m.-3:05 p.m.</li>
+        <li data-kind="table">[Table cell] Cliff Island &amp; Peaks Island *early release Wednesdays is 12:20 p.m.</li>
+        <li data-kind="heading">[Heading Level 3] Middle and High Schools</li>
+        <li data-kind="table">[Table &quot;Middle and High Schools standard hours and early release Wednesday times&quot;: 3 rows, headers: Hours | Schools | 8:20 a.m.-2:50 p.m. | 8:00 a.m.-10:30 a.m. and 11:00 a.m.-1:30 p.m.]</li>
+        <li data-kind="table">[Table header] Hours</li>
+        <li data-kind="table">[Table header] Schools</li>
+        <li data-kind="table">[Table header] 8:20 a.m.-2:50 p.m.</li>
+        <li data-kind="table">[Table cell] All middle and high schools except PATHS *early release Wednesdays is 1:50 p.m.</li>
+        <li data-kind="table">[Table header] 8:00 a.m.-10:30 a.m. and 11:00 a.m.-1:30 p.m.</li>
+        <li data-kind="table">[Table cell] PATHS</li>
+        <li data-kind="heading">[Heading Level 3] Pre-K</li>
+        <li data-kind="text">[Paragraph] Pre-K students attending district elementary schools follow those schools’ schedules</li>
+        <li data-kind="table">[Table &quot;Pre-K program standard hours and early release Wednesday times&quot;: 2 rows, headers: Hours | Programs | 9:00 a.m.-3:30 p.m.]</li>
+        <li data-kind="table">[Table header] Hours</li>
+        <li data-kind="table">[Table header] Programs</li>
+        <li data-kind="table">[Table header] 9:00 a.m.-3:30 p.m.</li>
+        <li data-kind="table">[Table cell] PATHS Pre-K program, Youth &amp; Family Outreach &amp; Catherine Morrill Day Nursery *early release Wednesdays is 2:30 p.m.</li>
+        <li data-kind="heading">[Heading Level 2] Holidays and Notable Dates</li>
+        <li data-kind="text">[Paragraph] *Religious Observance: School remains in session unless otherwise noted. Students observing these dates may have excused absences.</li>
+        <li data-kind="heading">[Heading Level 3] August</li>
+        <li data-kind="table">[Table &quot;August 2026 notable dates&quot;: 5 rows, headers: Date | Event | 24-27 | 28 | 31 | 31]</li>
+        <li data-kind="table">[Table header] Date</li>
+        <li data-kind="table">[Table header] Event</li>
+        <li data-kind="table">[Table header] 24-27</li>
+        <li data-kind="table">[Table cell] Teacher/Ed Tech Days</li>
+        <li data-kind="table">[Table header] 28</li>
+        <li data-kind="table">[Table cell] No School &amp; No Teacher/Ed Tech</li>
+        <li data-kind="table">[Table header] 31</li>
+        <li data-kind="table">[Table cell] First Day of School for Grades 1-12</li>
+        <li data-kind="table">[Table header] 31</li>
+        <li data-kind="table">[Table cell] Quarter 1 Begins, Semester 1 Begins, Trimester 1 Begins</li>
+        <li data-kind="heading">[Heading Level 3] September</li>
+        <li data-kind="table">[Table &quot;September 2026 notable dates&quot;: 12 rows, headers: Date | Event | 1 | 2 | 4 | 7]</li>
+        <li data-kind="table">[Table header] Date</li>
+        <li data-kind="table">[Table header] Event</li>
+        <li data-kind="table">[Table header] 1</li>
+        <li data-kind="table">[Table cell] First Day for Pre-K &amp; K</li>
+        <li data-kind="table">[Table header] 2</li>
+        <li data-kind="table">[Table cell] Early Release Day</li>
+        <li data-kind="table">[Table header] 4</li>
+        <li data-kind="table">[Table cell] No School &amp; No Teacher/Ed Tech</li>
+        <li data-kind="table">[Table header] 7</li>
+        <li data-kind="table">[Table cell] Labor Day (District Closed)</li>
+        <li data-kind="table">[Table header] 9</li>
+        <li data-kind="table">[Table cell] Early Release Day</li>
+        <li data-kind="table">[Table header] 11-13</li>
+        <li data-kind="table">[Table cell] Rosh Hashanah (Religious Observance)*</li>
+        <li data-kind="table">[Table header] 16</li>
+        <li data-kind="table">[Table cell] Early Release Day</li>
+        <li data-kind="table">[Table header] 21</li>
+        <li data-kind="table">[Table cell] Yom Kippur (District Closed)</li>
+        <li data-kind="table">[Table header] 23</li>
+        <li data-kind="table">[Table cell] Early Release Day</li>
+        <li data-kind="table">[Table header] 26-30</li>
+        <li data-kind="table">[Table cell] Sukkot (Religious Observance)*</li>
+        <li data-kind="table">[Table header] 30</li>
+        <li data-kind="table">[Table cell] Early Release Day</li>
+        <li data-kind="heading">[Heading Level 3] October</li>
+        <li data-kind="table">[Table &quot;October 2026 notable dates&quot;: 8 rows, headers: Date | Event | 1-2 | 2-4 | 7 | 12]</li>
+        <li data-kind="table">[Table header] Date</li>
+        <li data-kind="table">[Table header] Event</li>
+        <li data-kind="table">[Table header] 1-2</li>
+        <li data-kind="table">[Table cell] Sukkot (Religious Observance)*</li>
+        <li data-kind="table">[Table header] 2-4</li>
+        <li data-kind="table">[Table cell] Simchat Torah (Religious Observance)*</li>
+        <li data-kind="table">[Table header] 7</li>
+        <li data-kind="table">[Table cell] Early Release Day</li>
+        <li data-kind="table">[Table header] 12</li>
+        <li data-kind="table">[Table cell] Indigenous Peoples’ Day (District Closed)</li>
+        <li data-kind="table">[Table header] 14</li>
+        <li data-kind="table">[Table cell] Early Release Day</li>
+        <li data-kind="table">[Table header] 21</li>
+        <li data-kind="table">[Table cell] Early Release Day</li>
+        <li data-kind="table">[Table header] 28</li>
+        <li data-kind="table">[Table cell] Early Release Day</li>
+        <li data-kind="heading">[Heading Level 3] November</li>
+        <li data-kind="table">[Table &quot;November 2026 notable dates&quot;: 10 rows, headers: Date | Event | 4 | 6 | 9 | 11]</li>
+        <li data-kind="table">[Table header] Date</li>
+        <li data-kind="table">[Table header] Event</li>
+        <li data-kind="table">[Table header] 4</li>
+        <li data-kind="table">[Table cell] Early Release Day</li>
+        <li data-kind="table">[Table header] 6</li>
+        <li data-kind="table">[Table cell] Quarter 1 Ends</li>
+        <li data-kind="table">[Table header] 9</li>
+        <li data-kind="table">[Table cell] Quarter 2 Begins, Trimester 1 Report Cards Available (Nov. 9-20)</li>
+        <li data-kind="table">[Table header] 11</li>
+        <li data-kind="table">[Table cell] Veterans’ Day (District Closed)</li>
+        <li data-kind="table">[Table header] 18</li>
+        <li data-kind="table">[Table cell] Early Release Day</li>
+        <li data-kind="table">[Table header] 24</li>
+        <li data-kind="table">[Table cell] Trimester 1 Ends</li>
+        <li data-kind="table">[Table header] 25</li>
+        <li data-kind="table">[Table cell] Thanksgiving Break (No School &amp; No Teacher/Ed Tech)</li>
+        <li data-kind="table">[Table header] 26-27</li>
+        <li data-kind="table">[Table cell] Thanksgiving Holidays (District Closed)</li>
+        <li data-kind="table">[Table header] 30</li>
+        <li data-kind="table">[Table cell] Trimester 2 Begins</li>
+        <li data-kind="heading">[Heading Level 3] December</li>
+        <li data-kind="table">[Table &quot;December 2026 notable dates&quot;: 7 rows, headers: Date | Event | 2 | 4-12 | 9 | 16]</li>
+        <li data-kind="table">[Table header] Date</li>
+        <li data-kind="table">[Table header] Event</li>
+        <li data-kind="table">[Table header] 2</li>
+        <li data-kind="table">[Table cell] Early Release Day</li>
+        <li data-kind="table">[Table header] 4-12</li>
+        <li data-kind="table">[Table cell] Hanukkah (Religious Observance)*</li>
+        <li data-kind="table">[Table header] 9</li>
+        <li data-kind="table">[Table cell] Early Release Day</li>
+        <li data-kind="table">[Table header] 16</li>
+        <li data-kind="table">[Table cell] Early Release Day</li>
+        <li data-kind="table">[Table header] 23-31</li>
+        <li data-kind="table">[Table cell] Winter Break (No School &amp; No Teacher/Ed Tech)</li>
+        <li data-kind="table">[Table header] 25</li>
+        <li data-kind="table">[Table cell] Christmas Day (District Closed)</li>
+        <li data-kind="heading">[Heading Level 3] January</li>
+        <li data-kind="table">[Table &quot;January 2027 notable dates&quot;: 9 rows, headers: Date | Event | 1 | 6 | 13 | 18]</li>
+        <li data-kind="table">[Table header] Date</li>
+        <li data-kind="table">[Table header] Event</li>
+        <li data-kind="table">[Table header] 1</li>
+        <li data-kind="table">[Table cell] New Year’s Day (District Closed)</li>
+        <li data-kind="table">[Table header] 6</li>
+        <li data-kind="table">[Table cell] Early Release Day</li>
+        <li data-kind="table">[Table header] 13</li>
+        <li data-kind="table">[Table cell] Early Release Day</li>
+        <li data-kind="table">[Table header] 18</li>
+        <li data-kind="table">[Table cell] Martin Luther King Jr. Day (District Closed)</li>
+        <li data-kind="table">[Table header] 20</li>
+        <li data-kind="table">[Table cell] Early Release Day</li>
+        <li data-kind="table">[Table header] 22</li>
+        <li data-kind="table">[Table cell] Quarter 2 Ends, Semester 1 Ends</li>
+        <li data-kind="table">[Table header] 25</li>
+        <li data-kind="table">[Table cell] Quarter 3 Begins, Semester 2 Begins</li>
+        <li data-kind="table">[Table header] 27</li>
+        <li data-kind="table">[Table cell] Early Release Day</li>
+        <li data-kind="heading">[Heading Level 3] February</li>
+        <li data-kind="table">[Table &quot;February 2027 notable dates&quot;: 7 rows, headers: Date | Event | 3 | 7 | 10 | 15]</li>
+        <li data-kind="table">[Table header] Date</li>
+        <li data-kind="table">[Table header] Event</li>
+        <li data-kind="table">[Table header] 3</li>
+        <li data-kind="table">[Table cell] Early Release Day</li>
+        <li data-kind="table">[Table header] 7</li>
+        <li data-kind="table">[Table cell] Beginning of Ramadan (Religious Observance)*</li>
+        <li data-kind="table">[Table header] 10</li>
+        <li data-kind="table">[Table cell] Early Release Day</li>
+        <li data-kind="table">[Table header] 15</li>
+        <li data-kind="table">[Table cell] Presidents’ Day (District Closed)</li>
+        <li data-kind="table">[Table header] 16-19</li>
+        <li data-kind="table">[Table cell] February Break (No School &amp; No Teacher/Ed Tech)</li>
+        <li data-kind="table">[Table header] 24</li>
+        <li data-kind="table">[Table cell] Early Release Day</li>
+        <li data-kind="heading">[Heading Level 3] March</li>
+        <li data-kind="table">[Table &quot;March 2027 notable dates&quot;: 13 rows, headers: Date | Event | 3 | 5 | 6 | 8]</li>
+        <li data-kind="table">[Table header] Date</li>
+        <li data-kind="table">[Table header] Event</li>
+        <li data-kind="table">[Table header] 3</li>
+        <li data-kind="table">[Table cell] Early Release Day</li>
+        <li data-kind="table">[Table header] 5</li>
+        <li data-kind="table">[Table cell] Trimester 2 Ends</li>
+        <li data-kind="table">[Table header] 6</li>
+        <li data-kind="table">[Table cell] Lailat al-Qadr (Religious Observance)*</li>
+        <li data-kind="table">[Table header] 8</li>
+        <li data-kind="table">[Table cell] Trimester 3 Begins</li>
+        <li data-kind="table">[Table header] 10</li>
+        <li data-kind="table">[Table cell] Eid al-Fitr (Estimated) (District Closed)</li>
+        <li data-kind="table">[Table header] 15-26</li>
+        <li data-kind="table">[Table cell] Trimester 2 Report Cards Available</li>
+        <li data-kind="table">[Table header] 17</li>
+        <li data-kind="table">[Table cell] Early Release Day</li>
+        <li data-kind="table">[Table header] 19</li>
+        <li data-kind="table">[Table cell] District-Wide Professional Development Day (All Staff; No School for Students)</li>
+        <li data-kind="table">[Table header] 22-23</li>
+        <li data-kind="table">[Table cell] Purim (Religious Observance)*</li>
+        <li data-kind="table">[Table header] 24</li>
+        <li data-kind="table">[Table cell] Early Release Day</li>
+        <li data-kind="table">[Table header] 26</li>
+        <li data-kind="table">[Table cell] Good Friday (Religious Observance)*</li>
+        <li data-kind="table">[Table header] 31</li>
+        <li data-kind="table">[Table cell] Early Release Day</li>
+        <li data-kind="heading">[Heading Level 3] April</li>
+        <li data-kind="table">[Table &quot;April 2027 notable dates&quot;: 9 rows, headers: Date | Event | 2 | 5 | 7 | 14]</li>
+        <li data-kind="table">[Table header] Date</li>
+        <li data-kind="table">[Table header] Event</li>
+        <li data-kind="table">[Table header] 2</li>
+        <li data-kind="table">[Table cell] Quarter 3 Ends</li>
+        <li data-kind="table">[Table header] 5</li>
+        <li data-kind="table">[Table cell] Quarter 4 Begins</li>
+        <li data-kind="table">[Table header] 7</li>
+        <li data-kind="table">[Table cell] Early Release Day</li>
+        <li data-kind="table">[Table header] 14</li>
+        <li data-kind="table">[Table cell] Early Release Day</li>
+        <li data-kind="table">[Table header] 19</li>
+        <li data-kind="table">[Table cell] Patriot’s Day (District Closed)</li>
+        <li data-kind="table">[Table header] 20-23</li>
+        <li data-kind="table">[Table cell] April Break (No School &amp; No Teacher/Ed Tech)</li>
+        <li data-kind="table">[Table header] 21-22</li>
+        <li data-kind="table">[Table cell] Passover (Religious Observance)*</li>
+        <li data-kind="table">[Table header] 28</li>
+        <li data-kind="table">[Table cell] Early Release Day</li>
+        <li data-kind="heading">[Heading Level 3] May</li>
+        <li data-kind="table">[Table &quot;May 2027 notable dates&quot;: 7 rows, headers: Date | Event | 5 | 12 | 16-17 | 19]</li>
+        <li data-kind="table">[Table header] Date</li>
+        <li data-kind="table">[Table header] Event</li>
+        <li data-kind="table">[Table header] 5</li>
+        <li data-kind="table">[Table cell] Early Release Day</li>
+        <li data-kind="table">[Table header] 12</li>
+        <li data-kind="table">[Table cell] Early Release Day</li>
+        <li data-kind="table">[Table header] 16-17</li>
+        <li data-kind="table">[Table cell] Eid al-Adha (Religious Observance)*</li>
+        <li data-kind="table">[Table header] 19</li>
+        <li data-kind="table">[Table cell] Early Release Day</li>
+        <li data-kind="table">[Table header] 26</li>
+        <li data-kind="table">[Table cell] Early Release Day</li>
+        <li data-kind="table">[Table header] 31</li>
+        <li data-kind="table">[Table cell] Memorial Day (District Closed)</li>
+        <li data-kind="heading">[Heading Level 3] June</li>
+        <li data-kind="table">[Table &quot;June 2027 notable dates&quot;: 9 rows, headers: Date | Event | 2 | 9 | 10-12 | 11]</li>
+        <li data-kind="table">[Table header] Date</li>
+        <li data-kind="table">[Table header] Event</li>
+        <li data-kind="table">[Table header] 2</li>
+        <li data-kind="table">[Table cell] Early Release Day</li>
+        <li data-kind="table">[Table header] 9</li>
+        <li data-kind="table">[Table cell] Early Release Day</li>
+        <li data-kind="table">[Table header] 10-12</li>
+        <li data-kind="table">[Table cell] Shavuot (Religious Observance)*</li>
+        <li data-kind="table">[Table header] 11</li>
+        <li data-kind="table">[Table cell] Last Student Day (Tentative)**</li>
+        <li data-kind="table">[Table header] 11</li>
+        <li data-kind="table">[Table cell] Quarter 4 Ends, Semester 2 Ends, Trimester 3 Ends, Trimester 3 Report Cards Available</li>
+        <li data-kind="table">[Table header] 14/15/16</li>
+        <li data-kind="table">[Table cell] Storm Make-Up Days (As Needed)**</li>
+        <li data-kind="table">[Table header] 14/15/16/17</li>
+        <li data-kind="table">[Table cell] Teacher Last Day**</li>
+        <li data-kind="table">[Table header] 18</li>
+        <li data-kind="table">[Table cell] Juneteenth (District Closed)</li>
+        <li data-kind="heading">[Heading Level 3] July</li>
+        <li data-kind="table">[Table &quot;July 2027 notable dates&quot;: 2 rows, headers: Date | Event | 5]</li>
+        <li data-kind="table">[Table header] Date</li>
+        <li data-kind="table">[Table header] Event</li>
+        <li data-kind="table">[Table header] 5</li>
+        <li data-kind="table">[Table cell] Independence Day Observed (District Closed)</li>
+        <li data-kind="heading">[Heading Level 2] Notes</li>
+        <li data-kind="text">[Paragraph] *Religious Observance: School remains in session unless otherwise noted. Students may be excused from school to observe religious holidays and practic</li>
+        <li data-kind="text">[Paragraph] **Last Day of School: Please note the last day of school is subject to change, depending on the number of storm-related make-up days that must be used</li>
+        <li data-kind="link">[Link] www.portlandschools.org</li>
+        <li data-kind="text">[Paragraph] *Calendar last updated March 31, 2026.</li>
+        <li data-kind="landmark">[Landmark: Footer]</li>
+        <li data-kind="text">[Paragraph] Remediated locally with AlloFlow from the original public PDF (pending human assistive-technology review).</li>
       </ul>
     </section>
   </div>
 </main>
 <script>
 (function () {
-  var btns = Array.prototype.slice.call(document.querySelectorAll('.chip-btn'));
+  var btns = Array.prototype.slice.call(document.querySelectorAll('.chip-btn[data-kind]'));
   var items = Array.prototype.slice.call(document.querySelectorAll('#after-transcript li'));
+  var searchEl = document.getElementById('after-search');
+  var copyBtn = document.getElementById('copy-transcript-btn');
   var status = document.getElementById('after-filter-status');
-  if (!btns.length || !items.length) return;
+  var activeKind = 'all';
+  var activeLabel = 'total';
+  function applyFilter() {
+    var q = (searchEl ? searchEl.value : '').trim().toLowerCase();
+    var shown = 0;
+    items.forEach(function (li) {
+      var kindOk = activeKind === 'all' || li.getAttribute('data-kind') === activeKind;
+      var qOk = !q || (li.textContent || '').toLowerCase().indexOf(q) !== -1;
+      var vis = kindOk && qOk;
+      li.hidden = !vis;
+      if (vis) shown += 1;
+    });
+    if (status) {
+      status.textContent = 'Showing ' + shown + ' ' + (activeKind === 'all' ? 'total' : activeLabel.toLowerCase()) + ' of ' + items.length + ' announcements' + (q ? ' matching "' + q + '"' : '');
+    }
+  }
   btns.forEach(function (btn) {
     btn.addEventListener('click', function () {
-      var kind = btn.getAttribute('data-kind') || 'all';
-      var kindLabel = (btn.textContent || kind).replace(/s*(d+)s*$/, '').trim();
+      activeKind = btn.getAttribute('data-kind') || 'all';
+      activeLabel = (btn.textContent || activeKind).replace(/\s*\(\d+\)\s*$/, '').trim();
       btns.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
-      var shown = 0;
-      items.forEach(function (li) {
-        var vis = kind === 'all' || li.getAttribute('data-kind') === kind;
-        li.hidden = !vis;
-        if (vis) shown += 1;
-      });
-      if (status) status.textContent = 'Showing ' + shown + ' ' + (kind === 'all' ? 'total' : kindLabel.toLowerCase()) + ' of ' + items.length + ' announcements';
+      applyFilter();
     });
   });
+  if (searchEl) {
+    searchEl.addEventListener('input', applyFilter);
+    searchEl.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && !ev.isComposing && searchEl.value) {
+        searchEl.value = '';
+        applyFilter();
+      }
+    });
+  }
+  if (copyBtn) {
+    copyBtn.addEventListener('click', function () {
+      var text = items.filter(function (li) { return !li.hidden; }).map(function (li) { return li.textContent || ''; }).join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          if (status) status.textContent = 'Copied ' + items.filter(function (li) { return !li.hidden; }).length + ' visible announcement(s) to clipboard.';
+        }).catch(function () {
+          if (status) status.textContent = 'Clipboard unavailable in this browser context.';
+        });
+      } else if (status) {
+        status.textContent = 'Clipboard API unavailable; select and copy from the transcript list.';
+      }
+    });
+  }
 })();
 </script>
 </body>

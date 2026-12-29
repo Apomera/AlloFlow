@@ -137,6 +137,12 @@ const osha30SafetyBuildPath = path.join(root, 'dev-tools', 'build_osha_30_safety
 const osha30SafetyQaScriptPath = path.join(root, 'dev-tools', 'qa_osha_30_safety_foundation.cjs');
 const gedCompleteBuildPath = path.join(root, 'dev-tools', 'build_ged_complete_foundation.cjs');
 const gedCompleteQaScriptPath = path.join(root, 'dev-tools', 'qa_ged_complete_foundation.cjs');
+const hisetCompleteBuildPath = path.join(root, 'dev-tools', 'build_hiset_complete_foundation.cjs');
+const hisetCompleteQaScriptPath = path.join(root, 'dev-tools', 'qa_hiset_complete_foundation.cjs');
+const casasNrsEflBuildPath = path.join(root, 'dev-tools', 'build_casas_nrs_efl_foundation.cjs');
+const casasNrsEflQaScriptPath = path.join(root, 'dev-tools', 'qa_casas_nrs_efl_foundation.cjs');
+const uscisCitizenshipBuildPath = path.join(root, 'dev-tools', 'build_uscis_citizenship_foundation.cjs');
+const uscisCitizenshipQaScriptPath = path.join(root, 'dev-tools', 'qa_uscis_citizenship_foundation.cjs');
 const asvabBuildPath = path.join(root, 'dev-tools', 'build_asvab_foundation.cjs');
 const asvabQaScriptPath = path.join(root, 'dev-tools', 'qa_asvab_foundation.cjs');
 const clepFoundationsBuildPath = path.join(root, 'dev-tools', 'build_clep_foundations_foundation.cjs');
@@ -743,6 +749,9 @@ if (manifestOnly) {
   execFileSync(process.execPath, [finraSieBuildPath], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [osha30SafetyBuildPath], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [gedCompleteBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [hisetCompleteBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [casasNrsEflBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [uscisCitizenshipBuildPath], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [asvabBuildPath], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [clepFoundationsBuildPath], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [awsSaaC03BuildPath], { cwd: root, stdio: 'inherit' });
@@ -1063,6 +1072,18 @@ if (manifestOnly) {
   if (manifest.entries.some((entry) => entry.id === 'ged-complete-foundation-pilot')) {
     if (!fs.existsSync(gedCompleteQaScriptPath)) fail('GED Complete QA generator is missing.');
     execFileSync(process.execPath, [gedCompleteQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'hiset-complete-foundation-pilot')) {
+    if (!fs.existsSync(hisetCompleteQaScriptPath)) fail('Maine HiSET Complete QA generator is missing.');
+    execFileSync(process.execPath, [hisetCompleteQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'casas-nrs-efl-foundation-pilot')) {
+    if (!fs.existsSync(casasNrsEflQaScriptPath)) fail('CASAS NRS EFL 1-6 QA generator is missing.');
+    execFileSync(process.execPath, [casasNrsEflQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'uscis-citizenship-foundation-pilot')) {
+    if (!fs.existsSync(uscisCitizenshipQaScriptPath)) fail('USCIS Citizenship QA generator is missing.');
+    execFileSync(process.execPath, [uscisCitizenshipQaScriptPath], { cwd: root, stdio: 'inherit' });
   }
   if (manifest.entries.some((entry) => entry.id === 'asvab-foundation-pilot')) {
     if (!fs.existsSync(asvabQaScriptPath)) fail('ASVAB QA generator is missing.');

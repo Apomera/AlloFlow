@@ -70,146 +70,386 @@
   var MINI_BOOKS = {
     1: {
       step: 1, title: 'Sam in the Sun', patternFocus: 'Listening for /s/, /m/, /t/ & rhymes',
+      focusWords: ['sun', 'sits', 'map', 'mat', 'cat', 'naps'],
       pages: [
         { scene: 'meadow', text: 'Sam sits in the warm sun.', focusWords: ['Sam', 'sits', 'sun'] },
         { scene: 'meadow', text: 'Sam sees a small map on a mat.', focusWords: ['Sam', 'map', 'mat'] },
         { scene: 'pond', text: 'Tap, tap, tap! A cat naps by Sam.', focusWords: ['Tap', 'cat', 'naps'] },
         { scene: 'meadow', text: 'Sam and the cat sit in the sun.', focusWords: ['Sam', 'cat', 'sun'] },
       ],
+      checkQuestions: [
+        {
+          prompt: 'What does Sam see on the mat?',
+          choices: ['A big hat', 'A small map', 'A red cup'],
+          answer: 1,
+          feedback: 'Page 2 says Sam sees a small map on a mat.',
+        },
+        {
+          prompt: 'Which two words from the story rhyme with the same -at ending?',
+          choices: ['sun and sits', 'map and naps', 'mat and cat'],
+          answer: 2,
+          feedback: 'Mat and cat both end with the rhyming chunk -at.',
+        },
+      ],
     },
     2: {
       step: 2, title: 'Pip and the Big Map', patternFocus: 'First & last letter sounds (p, b, m, t, d, n)',
+      focusWords: ['big', 'tan', 'map', 'pond', 'mud', 'pin'],
       pages: [
         { scene: 'cottage', text: 'Pip had a big tan map.', focusWords: ['Pip', 'big', 'map'] },
         { scene: 'pond', text: 'Pip ran to the pond with Ben.', focusWords: ['Pip', 'ran', 'Ben'] },
         { scene: 'forest', text: 'Ben dug in the mud and found a tin pin.', focusWords: ['Ben', 'mud', 'pin'] },
         { scene: 'cottage', text: 'Pip and Ben did a fun jig!', focusWords: ['Pip', 'fun', 'jig'] },
       ],
+      checkQuestions: [
+        {
+          prompt: 'What did Ben find when he dug in the mud?',
+          choices: ['A tin pin', 'A red hat', 'A wet log'],
+          answer: 0,
+          feedback: 'Page 3 tells us Ben dug in the mud and found a tin pin.',
+        },
+        {
+          prompt: 'Why did Pip and Ben do a fun jig at the end?',
+          choices: ['They wanted to take a nap.', 'They felt happy after finding the tin pin.', 'They lost their tan map.'],
+          answer: 1,
+          feedback: 'After finding the tin pin in the mud, Pip and Ben celebrated with a fun jig.',
+        },
+      ],
     },
     3: {
       step: 3, title: 'The Red Hen at the Pond', patternFocus: 'Short-vowel CVC words (a, e, i, o, u)',
+      focusWords: ['red', 'hen', 'log', 'bug', 'cup', 'hut'],
       pages: [
         { scene: 'pond', text: 'A red hen sat on a wet log by the pond.', focusWords: ['red', 'hen', 'log'] },
         { scene: 'pond', text: 'A big bug fell into a cup in the mud.', focusWords: ['big', 'bug', 'cup'] },
         { scene: 'meadow', text: 'The red hen did not peck the bug. She let it hop!', focusWords: ['hen', 'not', 'hop'] },
         { scene: 'cottage', text: 'Then the red hen ran back to her warm hut.', focusWords: ['red', 'ran', 'hut'] },
       ],
+      checkQuestions: [
+        {
+          prompt: 'Where did the big bug fall?',
+          choices: ['Into a red hut', 'Onto a dry mat', 'Into a cup in the mud'],
+          answer: 2,
+          feedback: 'Page 2 says the big bug fell into a cup in the mud.',
+        },
+        {
+          prompt: 'What does the hen show by letting the bug hop away?',
+          choices: ['She is gentle and leaves the bug unharmed.', 'She cannot see the pond.', 'She is looking for a map.'],
+          answer: 0,
+          feedback: 'The hen did not peck the bug and let it hop away instead.',
+        },
+      ],
     },
     4: {
       step: 4, title: 'Chip and the Ship Shop', patternFocus: 'Consonant digraphs (sh, ch, th, wh, ck)',
+      focusWords: ['dock', 'ship', 'shop', 'thick', 'shell', 'fish'],
       pages: [
         { scene: 'harbor', text: 'Chip ran down the dock to the bright ship shop.', focusWords: ['Chip', 'dock', 'ship', 'shop'] },
         { scene: 'harbor', text: 'Beth held a thick shell with a shiny spot.', focusWords: ['Beth', 'thick', 'shell'] },
         { scene: 'harbor', text: 'Which red ship can rush past the big rock?', focusWords: ['Which', 'ship', 'rush', 'rock'] },
         { scene: 'lighthouse', text: 'Chip and Beth had fresh fish snacks on the bench.', focusWords: ['Chip', 'fresh', 'fish', 'bench'] },
       ],
+      checkQuestions: [
+        {
+          prompt: 'What did Beth hold at the harbor?',
+          choices: ['A wooden oar', 'A thick shell with a shiny spot', 'A yellow coat'],
+          answer: 1,
+          feedback: 'Page 2 says Beth held a thick shell with a shiny spot.',
+        },
+        {
+          prompt: 'Which two words from the story start with the /sh/ digraph?',
+          choices: ['ship and shell', 'dock and rock', 'bench and snacks'],
+          answer: 0,
+          feedback: 'Ship and shell both begin with the two-letter digraph sh for /sh/.',
+        },
+      ],
     },
     5: {
       step: 5, title: 'Frog on the Pine Trail', patternFocus: 'Consonant blends (fr, tr, cl, sp, st, gr)',
+      focusWords: ['brisk', 'green', 'frog', 'slid', 'stump', 'grass'],
       pages: [
         { scene: 'forest', text: 'A brisk green frog hopped onto the pine trail.', focusWords: ['brisk', 'green', 'frog', 'trail'] },
         { scene: 'pond', text: 'Plop! Splash! The frog slid off a slick flat rock.', focusWords: ['Splash', 'frog', 'slid', 'flat'] },
         { scene: 'forest', text: 'Clap, clap! Trent spotted ten bright stars past the stump.', focusWords: ['Clap', 'spotted', 'stump'] },
         { scene: 'meadow', text: 'The glad frog slept on a soft clump of grass.', focusWords: ['glad', 'slept', 'clump', 'grass'] },
       ],
+      checkQuestions: [
+        {
+          prompt: 'Where did the frog sleep at the end of the story?',
+          choices: ['On a slick flat rock', 'Inside a wooden stump', 'On a soft clump of grass'],
+          answer: 2,
+          feedback: 'Page 4 says the glad frog slept on a soft clump of grass.',
+        },
+        {
+          prompt: 'What clue tells you it is evening on the pine trail?',
+          choices: ['The frog slid off a rock.', 'Trent spotted ten bright stars in the sky.', 'The grass felt soft.'],
+          answer: 1,
+          feedback: 'Spotting ten bright stars past the stump shows night was falling.',
+        },
+      ],
     },
     6: {
       step: 6, title: 'Kate and the Kite by the Lake', patternFocus: 'Silent-e long vowels (a_e, i_e, o_e, u_e)',
+      focusWords: ['rode', 'bike', 'lake', 'wide', 'kite', 'cake'],
       pages: [
         { scene: 'pond', text: 'Kate rode her fine bike down the pine lane to the lake.', focusWords: ['Kate', 'rode', 'bike', 'lake'] },
         { scene: 'meadow', text: 'Dave gave Kate a wide kite with a long white rope.', focusWords: ['Dave', 'wide', 'kite', 'rope'] },
         { scene: 'pond', text: 'The kite rose high above the huge waves at noon.', focusWords: ['kite', 'rose', 'huge', 'waves'] },
         { scene: 'cottage', text: 'Back home, Kate and Dave ate warm cake and smiled.', focusWords: ['home', 'cake', 'smiled'] },
       ],
+      checkQuestions: [
+        {
+          prompt: 'How did Kate travel down the pine lane to the lake?',
+          choices: ['She rode her fine bike.', 'She sailed a small boat.', 'She walked with a lantern.'],
+          answer: 0,
+          feedback: 'Page 1 says Kate rode her fine bike down the pine lane.',
+        },
+        {
+          prompt: 'In kite, bike, and wide, what job does the final silent e do?',
+          choices: ['It adds an extra syllable.', 'It makes the vowel short like in kit.', 'It signals the long /i/ sound while staying silent.'],
+          answer: 2,
+          feedback: 'Final silent e makes the vowel say its long name in kite, bike, and wide.',
+        },
+      ],
     },
     7: {
       step: 7, title: 'Rain Day at the Boat Bay', patternFocus: 'Vowel teams (ai, ay, ee, ea, oa, ow)',
+      focusWords: ['rain', 'bay', 'green', 'oak', 'coat', 'toast'],
       pages: [
         { scene: 'harbor', text: 'Gray rain clouds floated slowly over the calm bay.', focusWords: ['Gray', 'rain', 'floated', 'bay'] },
         { scene: 'harbor', text: 'Dean waited near the green oak pier to see the sailboat.', focusWords: ['Dean', 'waited', 'green', 'sailboat'] },
         { scene: 'lighthouse', text: 'Each team member wore a yellow coat and waved from the bow.', focusWords: ['Each', 'team', 'yellow', 'coat'] },
         { scene: 'cottage', text: 'Later they ate sweet peach toast while the rain tapped the pane.', focusWords: ['sweet', 'peach', 'toast', 'rain'] },
       ],
+      checkQuestions: [
+        {
+          prompt: 'What did the team members wear on the sailboat?',
+          choices: ['Blue scarves', 'Yellow coats', 'Thick boots'],
+          answer: 1,
+          feedback: 'Page 3 says each team member wore a yellow coat.',
+        },
+        {
+          prompt: 'Why did the group move inside to eat sweet peach toast?',
+          choices: ['Rain was falling outside and tapping the window pane.', 'The sailboat lost its anchor.', 'The pier closed at sunrise.'],
+          answer: 0,
+          feedback: 'Page 4 mentions the rain tapping the pane while they ate warm toast inside.',
+        },
+      ],
     },
     8: {
       step: 8, title: 'The Star Lighthouse', patternFocus: 'R-controlled vowels & diphthongs (ar, or, er, oi, oy, ou)',
+      focusWords: ['harbor', 'dark', 'loud', 'horn', 'storm', 'south'],
       pages: [
         { scene: 'lighthouse', text: 'Far past the harbor, a tall lighthouse stood near dark rocks.', focusWords: ['Far', 'harbor', 'dark'] },
         { scene: 'lighthouse', text: 'Roy heard the loud horn warn boats through the storm.', focusWords: ['Roy', 'loud', 'horn', 'storm'] },
         { scene: 'observatory', text: 'With her sharp lantern beam, the keeper pointed south.', focusWords: ['sharp', 'pointed', 'south'] },
         { scene: 'lighthouse', text: 'At morning, joyful gulls circled over the calm port.', focusWords: ['morning', 'joyful', 'port'] },
       ],
+      checkQuestions: [
+        {
+          prompt: 'Which direction did the keeper point with her lantern beam?',
+          choices: ['North', 'East', 'South'],
+          answer: 2,
+          feedback: 'Page 3 says the keeper pointed south with her sharp lantern beam.',
+        },
+        {
+          prompt: 'Why did the lighthouse sound a loud horn during the storm?',
+          choices: ['To wake up the gulls', 'To warn boats away from the dark rocks', 'To signal morning arrival'],
+          answer: 1,
+          feedback: 'Page 2 explains the loud horn warned boats through the storm near the dark rocks.',
+        },
+      ],
     },
     9: {
       step: 9, title: 'Sunset at the Observatory', patternFocus: 'Two- & three-syllable division (VC/CV, V/CV, C+le)',
+      focusWords: ['sunset', 'basket', 'gentle', 'maple', 'garden', 'silver'],
       pages: [
         { scene: 'observatory', text: 'Before sunset, Maya packed a notebook inside her canvas basket.', focusWords: ['sunset', 'notebook', 'canvas', 'basket'] },
         { scene: 'observatory', text: 'A gentle breeze rustled the maple leaves along the hilltop garden.', focusWords: ['gentle', 'maple', 'hilltop', 'garden'] },
         { scene: 'observatory', text: 'Inside the silver dome, planets appeared like tiny lanterns.', focusWords: ['Inside', 'silver', 'planets', 'lanterns'] },
         { scene: 'summit', text: 'Maya sketched Saturn and smiled at the quiet autumn sky.', focusWords: ['sketched', 'Saturn', 'quiet', 'autumn'] },
       ],
+      checkQuestions: [
+        {
+          prompt: 'What did Maya pack inside her canvas basket?',
+          choices: ['A notebook', 'A telescope lens', 'A warm blanket'],
+          answer: 0,
+          feedback: 'Page 1 says Maya packed a notebook inside her canvas basket.',
+        },
+        {
+          prompt: 'Why did Maya bring a notebook to the observatory?',
+          choices: ['To list garden plants', 'To write a shopping list', 'To sketch planets like Saturn that she observed'],
+          answer: 2,
+          feedback: 'Page 4 connects back to her notebook: Maya sketched Saturn inside the dome.',
+        },
+      ],
     },
     10: {
       step: 10, title: 'Trail Builders at Word Summit', patternFocus: 'Prefixes, suffixes & Latin roots (re-, un-, pre-, -ful, -less)',
+      focusWords: ['helpful', 'previewed', 'unsteady', 'uneven', 'reconstructed', 'thankful'],
       pages: [
         { scene: 'summit', text: 'A helpful volunteer crew previewed the steep rocky footpath before sunrise.', focusWords: ['helpful', 'previewed', 'footpath'] },
         { scene: 'summit', text: 'Heavy spring runoff had made wooden bridges unsteady and uneven.', focusWords: ['unsteady', 'uneven', 'wooden'] },
         { scene: 'forest', text: 'Working carefully, the team reconstructed solid stone steps across the brook.', focusWords: ['carefully', 'reconstructed'] },
         { scene: 'summit', text: 'Hikers felt thankful for a clear, dependable trail up to the overlook.', focusWords: ['thankful', 'dependable', 'overlook'] },
       ],
+      checkQuestions: [
+        {
+          prompt: 'What caused the wooden bridges to become unsteady and uneven?',
+          choices: ['Fallen autumn leaves', 'Heavy spring runoff', 'Winter snowdrifts'],
+          answer: 1,
+          feedback: 'Page 2 states that heavy spring runoff made the wooden bridges unsteady and uneven.',
+        },
+        {
+          prompt: 'Using the word parts re- (again) and con- + struct (build), what does RECONSTRUCTED mean?',
+          choices: ['Built back together again', 'Took apart completely', 'Walked across quickly'],
+          answer: 0,
+          feedback: 'Re- means again and struct means build, so the team built solid stone steps back together.',
+        },
+      ],
     },
     11: {
       step: 11, title: 'Folio 11: Designing Cooler City Blocks', patternFocus: 'PowerUp Bridge I — Prefixes, Clauses & Main Idea',
+      focusWords: ['treeless', 'reveal', 'reconstruct', 'sidewalks', 'dependable', 'rainfall'],
       pages: [
         { scene: 'academic', text: 'Summer satellite maps reveal that treeless asphalt blocks trap heat long after sunset.', focusWords: ['treeless', 'reveal', 'sunset'] },
         { scene: 'academic', text: 'When crews reconstruct bare curbs into planted tree pits, shaded sidewalks drop ten degrees.', focusWords: ['reconstruct', 'sidewalks'] },
         { scene: 'academic', text: 'Because newly planted saplings need dependable moisture, student watering teams track weekly rainfall.', focusWords: ['dependable', 'rainfall'] },
         { scene: 'academic', text: 'Simple urban forestry plans lower energy demand while making neighborhood walks more comfortable.', focusWords: ['forestry', 'comfortable'] },
       ],
+      checkQuestions: [
+        {
+          prompt: 'How much cooler can shaded sidewalks become after crews plant street trees?',
+          choices: ['Two degrees cooler', 'Five degrees cooler', 'Ten degrees cooler'],
+          answer: 2,
+          feedback: 'Page 2 reports that shaded sidewalks drop ten degrees when bare curbs become planted tree pits.',
+        },
+        {
+          prompt: 'Why do student watering teams track weekly rainfall?',
+          choices: ['To measure satellite orbit speed', 'To ensure newly planted saplings receive dependable moisture', 'To estimate asphalt thickness'],
+          answer: 1,
+          feedback: 'Page 3 explains newly planted saplings need dependable moisture, so students monitor rainfall.',
+        },
+      ],
     },
     12: {
       step: 12, title: 'Folio 12: Restoring Tidal Alewife Runs', patternFocus: 'PowerUp Bridge II — Latin Roots (tract, struct, port) & Evidence',
+      focusWords: ['migrate', 'obstructed', 'fraction', 'extracted', 'constructed', 'documented'],
       pages: [
         { scene: 'academic', text: 'Each spring, silver alewives migrate from ocean bays into freshwater ponds to spawn.', focusWords: ['migrate', 'freshwater'] },
         { scene: 'academic', text: 'Old concrete dams once obstructed rivers, cutting historic fish runs down to a fraction.', focusWords: ['obstructed', 'historic', 'fraction'] },
         { scene: 'academic', text: 'Engineers extracted collapsed culverts and constructed gently sloped rock fishways.', focusWords: ['extracted', 'constructed'] },
         { scene: 'academic', text: 'Within five seasons, volunteer counters documented hundreds of thousands of returning fish.', focusWords: ['volunteer', 'documented'] },
       ],
+      checkQuestions: [
+        {
+          prompt: 'What did engineers build after removing collapsed culverts?',
+          choices: ['Gently sloped rock fishways', 'Higher concrete walls', 'Floating ocean docks'],
+          answer: 0,
+          feedback: 'Page 3 states engineers extracted collapsed culverts and constructed gently sloped rock fishways.',
+        },
+        {
+          prompt: 'Both OBSTRUCTED and CONSTRUCTED share the Latin root STRUCT (build). How do their prefixes contrast?',
+          choices: ['Both mean tearing stone apart.', 'Both mean carrying water downstream.', 'Ob- (against/blocking) contrasts with con- (building together).'],
+          answer: 2,
+          feedback: 'Old dams built a barrier against flow (obstructed), whereas fishways were built together (constructed) to restore passage.',
+        },
+      ],
     },
     13: {
       step: 13, title: 'Folio 13: Chronology Inside Tree Rings', patternFocus: 'PowerUp Builder I — Greek Roots (chron, bio, geo) & Inference',
+      focusWords: ['biological', 'archive', 'abundant', 'prolonged', 'chronologies', 'centuries'],
       pages: [
         { scene: 'academic', text: 'Every growth season leaves a distinct ring inside a tree trunk, forming a biological archive.', focusWords: ['biological', 'archive'] },
         { scene: 'academic', text: 'Wide rings indicate abundant rainfall, whereas narrow rings record prolonged drought years.', focusWords: ['abundant', 'prolonged'] },
         { scene: 'academic', text: 'By matching overlapping ring patterns across timber beams, scientists build precise chronologies.', focusWords: ['overlapping', 'chronologies'] },
         { scene: 'academic', text: 'Because wooden rafters survive for centuries, dendrochronology extends climate records far beyond weather stations.', focusWords: ['dendrochronology', 'centuries'] },
       ],
+      checkQuestions: [
+        {
+          prompt: 'What do narrow tree rings indicate about past weather?',
+          choices: ['Abundant spring rainfall', 'Prolonged drought years', 'Severe winter windstorms'],
+          answer: 1,
+          feedback: 'Page 2 contrasts wide rings (abundant rainfall) with narrow rings (prolonged drought years).',
+        },
+        {
+          prompt: 'How can dendrochronology extend climate records further back than modern weather stations?',
+          choices: ['Scientists match overlapping ring patterns from old wooden beams that last centuries.', 'Weather stations copy data from soil fossils.', 'Trees grow faster inside historic buildings.'],
+          answer: 0,
+          feedback: 'Pages 3 and 4 explain that matching overlapping rings in centuries-old rafters builds long climate chronologies.',
+        },
+      ],
     },
     14: {
       step: 14, title: 'Folio 14: Acoustic Design in Quiet Classrooms', patternFocus: 'PowerUp Builder II — Cohesion, Transitions & Author Craft',
+      focusWords: ['perception', 'unfamiliar', 'consequently', 'consonant', 'reverberation', 'acoustics'],
       pages: [
         { scene: 'academic', text: 'Clear speech perception matters especially when students are decoding unfamiliar academic vocabulary.', focusWords: ['perception', 'unfamiliar'] },
         { scene: 'academic', text: 'Hard tile floors and bare walls bounce echoes across the room; consequently, soft consonant sounds blur.', focusWords: ['consequently', 'consonant'] },
         { scene: 'academic', text: 'Nevertheless, modest upgrades such as felt ceiling panels and tennis-ball chair glides reduce reverberation significantly.', focusWords: ['Nevertheless', 'reverberation', 'significantly'] },
         { scene: 'academic', text: 'Educators note that calmer room acoustics help multilingual learners and early readers concentrate longer.', focusWords: ['acoustics', 'multilingual', 'concentrate'] },
       ],
+      checkQuestions: [
+        {
+          prompt: 'What happens when hard tile floors and bare walls bounce echoes across a classroom?',
+          choices: ['Ceiling panels fall loose.', 'Chairs slide faster.', 'Soft consonant sounds blur.'],
+          answer: 2,
+          feedback: 'Page 2 states that bounced echoes cause soft consonant sounds to blur.',
+        },
+        {
+          prompt: 'Why does Page 3 open with the transition NEVERTHELESS?',
+          choices: ['To repeat the exact same problem', 'To pivot from the echo problem to practical low-cost solutions', 'To conclude that classrooms cannot change'],
+          answer: 1,
+          feedback: 'Nevertheless signals a contrast: despite hard-surface echoes, modest upgrades significantly reduce reverberation.',
+        },
+      ],
     },
     15: {
       step: 15, title: 'Folio 15: Empirical Testing of Oyster Reefs', patternFocus: 'PowerUp Stretch I — Multi-Morpheme Analysis & Argument Evidence',
+      focusWords: ['empirical', 'restored', 'unprotected', 'sensors', 'corroborated', 'salinity'],
       pages: [
         { scene: 'academic', text: 'Coastal engineers wanted empirical evidence showing whether restored oyster reefs soften storm waves.', focusWords: ['empirical', 'restored'] },
         { scene: 'academic', text: 'Research teams placed pressure sensors behind natural reefs and beside unprotected muddy banks.', focusWords: ['unprotected', 'sensors'] },
         { scene: 'academic', text: 'Wave-height readings corroborated computer models: dense oyster beds absorbed nearly forty percent of incoming energy.', focusWords: ['corroborated', 'absorbed'] },
         { scene: 'academic', text: 'Although reefs require calm salinity ranges to establish, living shorelines grow stronger after each tide.', focusWords: ['salinity', 'establish'] },
       ],
+      checkQuestions: [
+        {
+          prompt: 'About how much incoming wave energy did dense oyster beds absorb?',
+          choices: ['Nearly forty percent', 'About ten percent', 'Almost ninety percent'],
+          answer: 0,
+          feedback: 'Page 3 reports that dense oyster beds absorbed nearly forty percent of incoming wave energy.',
+        },
+        {
+          prompt: 'Why did researchers place pressure sensors beside unprotected muddy banks as well as behind reefs?',
+          choices: ['To count passing boats', 'To raise water salinity', 'To compare wave height with and without an oyster reef'],
+          answer: 2,
+          feedback: 'Measuring both protected reefs and unprotected banks gives a direct comparison to verify reef impact.',
+        },
+      ],
     },
     16: {
       step: 16, title: 'Folio 16: Synthesizing Local Library Access Studies', patternFocus: 'PowerUp Stretch II — Cross-Text Synthesis & Calibrated Claims',
+      focusWords: ['eliminated', 'renewals', 'steadily', 'criteria', 'transparent', 'sustain'],
       pages: [
         { scene: 'academic', text: 'Source A tracked elementary borrowing across twelve towns after libraries eliminated overdue book fines.', focusWords: ['eliminated', 'elementary'] },
         { scene: 'academic', text: 'Within one year, family card renewals rose twenty-two percent, and long-overdue titles returned steadily.', focusWords: ['renewals', 'steadily'] },
         { scene: 'academic', text: 'Source B observed that small branch budgets still required clear replacement criteria for permanently lost copies.', focusWords: ['criteria', 'permanently'] },
         { scene: 'academic', text: 'Synthesizing both studies suggests fine-free policies widen reading access while transparent replacement rules sustain collections.', focusWords: ['Synthesizing', 'transparent', 'sustain'] },
+      ],
+      checkQuestions: [
+        {
+          prompt: 'What happened to family card renewals within one year after libraries eliminated overdue fines?',
+          choices: ['They dropped ten percent.', 'They rose twenty-two percent.', 'They stayed unchanged.'],
+          answer: 1,
+          feedback: 'Page 2 notes that family card renewals rose twenty-two percent within one year.',
+        },
+        {
+          prompt: 'How does Source B refine the finding from Source A?',
+          choices: ['It adds that small branches still need clear rules for permanently lost books.', 'It argues that overdue fines increased renewals.', 'It proves twelve towns closed their libraries.'],
+          answer: 0,
+          feedback: 'Synthesizing both studies pairs fine-free access (Source A) with transparent replacement criteria (Source B).',
+        },
       ],
     },
   };
@@ -220,34 +460,145 @@
   }
 
   // ==================== 3. TACTILE MODE #8: 68 AUDIO-DICTATION ORTHOGRAPHIC MAPPING ITEMS (STEPS 2-16) ====================
+  var VOWEL_GRAPHEME_RE = /^(?:a|e|i|o|u|ai|ay|ee|ea|oa|oo|ou|ow|oi|oy|aw|au|ar|er|ir|or|ur)$/i;
+  var FOIL_BLOCKLIST = { crap: 1, shat: 1, shart: 1, damn: 1, hell: 1, piss: 1, shit: 1, ass: 1, cock: 1, dick: 1, slut: 1, mun: 1 };
+  var PREFIX_PART_RE = /^(?:re|un|dis|mis|pre|pro|in|im|il|ir|ex|sub|trans|con|col|cor|contra|syn|sym|auto|bio|geo|hydro|thermo|tele|micro|macro|demo)$/i;
+  var SUFFIX_PART_RE = /^(?:ful|full|less|able|ible|tion|sion|ate|sy|cal|logy|graph|gram|scope|meter|ble|bel|ple|pel)$/i;
+
+  function isVowelGrapheme(g) {
+    return VOWEL_GRAPHEME_RE.test(String(g || '').trim());
+  }
+
+  function swapMatchedGrapheme(word, graphemes, distractor, step) {
+    var d = String(distractor || '').trim();
+    var list = Array.isArray(graphemes) ? graphemes.slice() : [];
+    if (!d || !list.length) return '';
+    var dLow = d.toLowerCase();
+    var baseLow = String(word || '').toLowerCase();
+
+    if (step >= 9) {
+      var bestIdx = -1;
+      var bestScore = -1;
+      var isPref = PREFIX_PART_RE.test(dLow);
+      var isSuff = SUFFIX_PART_RE.test(dLow);
+      for (var i = 0; i < list.length; i += 1) {
+        var g = String(list[i] || '').toLowerCase();
+        if (!g || g === dLow) continue;
+        var score = 0;
+        if (isPref && i === 0) score += 7;
+        if (isSuff && i === list.length - 1) score += 7;
+        if (g.charAt(0) === dLow.charAt(0)) score += 4;
+        if (g.charAt(g.length - 1) === dLow.charAt(dLow.length - 1)) score += 4;
+        if (Math.abs(g.length - dLow.length) <= 1) score += 3;
+        for (var bi = 0; bi < dLow.length - 1; bi += 1) {
+          if (g.indexOf(dLow.slice(bi, bi + 2)) >= 0) score += 2;
+        }
+        if (score > bestScore) {
+          bestScore = score;
+          bestIdx = i;
+        }
+      }
+      if (bestIdx >= 0) {
+        var partSwapped = list.slice();
+        partSwapped[bestIdx] = d;
+        var partWord = partSwapped.join('');
+        if (partWord.toLowerCase() !== baseLow && !FOIL_BLOCKLIST[partWord.toLowerCase()]) return partWord;
+      }
+      return '';
+    }
+
+    var dIsVowel = isVowelGrapheme(dLow);
+    var hasSilentE = list.length >= 4 && String(list[list.length - 1]).toLowerCase() === 'e';
+    var hasOnsetBlend = list.length >= 4 && !isVowelGrapheme(list[0]) && !isVowelGrapheme(list[1]);
+    var slots = [];
+    for (var s = 0; s < list.length; s += 1) {
+      if (dIsVowel && hasSilentE && s === list.length - 1) continue;
+      if (dLow === 'ck' && s === 0) continue;
+      if (!dIsVowel && hasOnsetBlend && s === 0 && /^[lr]$/.test(dLow)) continue;
+      var gLow = String(list[s] || '').toLowerCase();
+      if (isVowelGrapheme(gLow) === dIsVowel && gLow !== dLow) slots.push(s);
+    }
+    if (!dIsVowel && slots.length >= 2) {
+      if (dLow === 'ck' || dLow === 'k') {
+        slots.sort(function (a, b) { return b - a; });
+      } else if (hasOnsetBlend && /^[lrtpk]$/.test(dLow)) {
+        var i1 = slots.indexOf(1);
+        if (i1 > 0) {
+          slots.splice(i1, 1);
+          slots.unshift(1);
+        }
+      }
+    }
+    for (var si = 0; si < slots.length; si += 1) {
+      var swapped = list.slice();
+      swapped[slots[si]] = d;
+      var cand = swapped.join('');
+      var candLow = cand.toLowerCase();
+      if (candLow !== baseLow && !FOIL_BLOCKLIST[candLow] && !/^(?:rl|spop|ptop|ck)/.test(candLow)) return cand;
+    }
+    return '';
+  }
+
+  function buildDictationChoices(word, graphemes, distractors, step) {
+    var out = [word];
+    var list = Array.isArray(distractors) ? distractors.slice() : [];
+    // On phonics steps (< 9), try vowel distractors before consonant distractors when both exist
+    // so fallback foils prioritize clean vowel-sound contrasts over awkward onset swaps.
+    var ordered = step < 9
+      ? list.filter(isVowelGrapheme).concat(list.filter(function (d) { return !isVowelGrapheme(d); }))
+      : list;
+    var candidates = [];
+    for (var di = 0; di < ordered.length; di += 1) {
+      candidates.push(swapMatchedGrapheme(word, graphemes, ordered[di], step));
+    }
+    if (step < 9) {
+      var backupVowels = ['a', 'e', 'i', 'o', 'u'];
+      for (var vi = 0; vi < backupVowels.length; vi += 1) {
+        candidates.push(swapMatchedGrapheme(word, graphemes, backupVowels[vi], step));
+      }
+    }
+    candidates.push(word + 's');
+    candidates.push(word.length > 2 ? (word.slice(0, -1) + (word.slice(-1) === 'e' ? 'a' : 'e')) : (word + 'e'));
+    candidates.push(word + 'ed');
+    candidates.push(word + 'er');
+    for (var i = 0; i < candidates.length && out.length < 4; i += 1) {
+      var cand = String(candidates[i] || '').trim();
+      if (cand && !FOIL_BLOCKLIST[cand.toLowerCase()] && out.indexOf(cand) < 0) out.push(cand);
+    }
+    return out;
+  }
+
   function makeDictation(id, step, word, graphemes, distractors, sentence, cue, ruleTitle, ruleBody) {
     var tilePool = shuffle(graphemes.concat(distractors), id + ':dict');
+    var choices = buildDictationChoices(word, graphemes, distractors, step);
+    var isPartMode = step >= 9;
     return {
       id: id,
       source: 'dictation_orthographic',
       itemType: 'audio_dictation_spell',
       step: step,
-      strand: step >= 11 ? 'structural' : 'phonics',
+      strand: step >= 9 ? 'structural' : 'phonics',
       skillCode: 'dictation_s' + step + '_' + word,
+      skillGroup: 'dictation_s' + step,
       skillName: 'Hear & Spell (' + word + ')',
       targetWord: word,
       prompt: 'Listen to the word and tap the letter tiles in order to spell it.',
       stimulus: sentence,
       graphemes: graphemes.slice(),
       tileBank: tilePool,
-      choices: [word, word + 's', word.slice(0, -1) || word, word],
+      choices: choices,
       answer: 0,
-      guidedChoices: [word, graphemes.slice().reverse().join('')],
+      guidedChoices: [word, choices[1] || (word + 's')],
       guidedAnswer: 0,
-      visualCue: cue,
-      guidedHint: 'Tap one tile for each sound you hear: ' + graphemes.join(' - '),
+      visualCue: graphemes.length + (isPartMode ? ' word-part tiles · ' : ' sound tiles · ') + ruleTitle,
+      guidedHint: 'Listen carefully: tap ' + graphemes.length + (isPartMode ? ' word-part tiles left to right.' : ' sound tiles left to right.'),
       microLesson: {
         ruleTitle: ruleTitle,
         ruleBody: ruleBody,
         workedExamples: [{ word: word, breakdown: graphemes.join(' + '), cue: cue }],
         checkPrompt: 'Which spelling matches the sounds you heard?',
         checkStimulus: sentence,
-        checkChoices: [word, distractors[0] + graphemes.slice(1).join('')],
+        checkChoices: [word, choices[1] || (word + 's')],
         checkAnswer: 0,
       },
     };
@@ -359,6 +710,7 @@
       step: step,
       strand: 'structural',
       skillCode: 'clause_s' + step + '_' + id,
+      skillGroup: 'clause_s' + step,
       skillName: 'Academic Clause Assembly',
       targetWord: chunks[0].slice(0, 24),
       prompt: prompt,
@@ -525,6 +877,117 @@
       '[Whereas Study A scope], + [Study B scope] + [Timing detail].', 'Parallel Cross-Text Scope Contrast', 'Mirror subject-verb order across both halves of a Whereas comparison.'),
   ];
 
+  // ==================== 5. DEDICATED 1-MINUTE ORAL FLUENCY PASSAGES (STEPS 1-16, ~100-120 WORDS EACH) ====================
+  // Distinct from Form A Story Checks and Mini-Books so 1-minute oral WCPM checks never spoil comprehension checks.
+  var ORAL_FLUENCY_PASSAGES = {
+    1: {
+      step: 1,
+      title: 'Pat and the Tan Cat',
+      patternFocus: 'Early high-frequency & CVC listening/reading fluency',
+      text: 'Pat sat on a big mat by the sun. A tan cat ran up to Pat and sat by his hat. Pat had a red cup and a tin pan. The cat saw a bug on a flat log. Tap, tap, tap! The little bug did not hop. Pat and the tan cat sat still in the warm sun. Then Mom came out with a bun and a fig on a dish. Pat set the pan by the rug. The tan cat took a nap on the soft mat. Pat gave Mom a big hug and a wide grin. It was a calm, fun day in the yard.',
+    },
+    2: {
+      step: 2,
+      title: 'Meg and the Mud Pup',
+      patternFocus: 'Consonant & short-vowel decoding in connected sentences',
+      text: 'Meg had a small brown pup named Gus. Gus loved to dig in the wet mud by the shed. Meg put a red cap on her head and got a tin mop. Gus ran past a big log and hid behind a wooden tub. Meg did not yell at Gus. She held up a ham bit and let Gus trot back to the deck. Meg filled the warm tub with suds and gave Gus a quick wash. Then Gus shook his wet fur and ran onto the dry grass. Meg dried his paws with a soft rag. At noon, Gus took a long nap on his cot.',
+    },
+    3: {
+      step: 3,
+      title: 'Ben Packs for a Picnic',
+      patternFocus: 'Short-vowel CVC words in smooth phrases',
+      text: 'Ben set a woven bag on the big red rug. Today he and Dad had a plan to jog to the park pond. Ben put a tin cup, a crisp bun, a ripe fig, and six nuts into his pack. His little dog Kit sat by the mat and gave a quick wag. When Dad picked up his map and tan cap, Kit let out a happy yap. At the park, a red hen pecked near a wet log while a fat bug crept up a stem. Ben and Dad sat on a flat bench in the sun. Kit took a sip from her dish and rested by their feet.',
+    },
+    4: {
+      step: 4,
+      title: 'Josh and the Shell Dish',
+      patternFocus: 'Consonant digraphs (sh, ch, th, wh, ck) & doubled endings',
+      text: 'Josh walked down the thin dirt path to the shallow brook with his sister Beth. A cool breeze made the tall grass swish beside the wooden dock. Josh bent down near a flat gray rock and spotted a thick pink shell resting on soft moss. Beth checked the wet bank with her mesh net and saw a quick silver fish dart under a branch. They did not rush or splash the water. Instead, they sat on a smooth bench and sketched both the shell and the fish on a thick pad. Back at home, Mom set the bright shell in a glass dish on the top shelf.',
+    },
+    5: {
+      step: 5,
+      title: 'Camp Breakfast at Pine Ridge',
+      patternFocus: 'Beginning and ending consonant blends',
+      text: 'At dawn, crisp wind swept through the tall pine trees on the ridge. Trent crept out of the green tent and lit the small camp stove on a flat stump. His friend Lin stacked dry twigs beside the stone ring and checked their trail map. Soon the smell of warm oat cakes drifted across the camp. A swift green frog leaped off a damp plank and splashed into the pond below. Trent packed crisp plums, fresh mint, and a brass lamp into his canvas pack. Before they left, both campers picked up every scrap and brushed off the wooden bench so the ridge stayed clean.',
+    },
+    6: {
+      step: 6,
+      title: 'A Fine Bike Ride to the Cove',
+      patternFocus: 'Silent-e long vowels (a_e, i_e, o_e, u_e)',
+      text: 'June checked the tires on her red bike before riding down the shady pine lane with Dave. A gentle breeze blew off the wide lake as they passed a white stone gate. Near the open cove, two hawks began to glide in smooth circles above the ripples. June and Dave parked their bikes beside a pale oak bench and took out a notebook to sketch the shoreline. Dave tied a bright paper kite to a wooden spool and watched it rise high in the warm noon sun. Before riding home, they ate ripe grapes, shared a slice of lime cake, and waved to a rowboat.',
+    },
+    7: {
+      step: 7,
+      title: 'Morning Tide at Oak Harbor',
+      patternFocus: 'Vowel teams (ai, ay, ee, ea, oa, oo) & r-controlled vowels',
+      text: 'Before the morning rain cleared, Maya walked along the oak pier with her grandfather to check the moored sailboat. Gray clouds drifted slowly toward the northern shore while distant gulls called from the dark rocks. Maya coiled the damp rope neatly beside the brass lantern and wiped sea spray off the wooden bench. At noon, a bright beam of sunlight broke through the mist and made the green harbor water gleam. Soon the coastal ferry sounded its deep low horn as it steered smoothly past the channel marker. Maya smiled, pulled on her yellow coat, and helped hoist the clean white sail.',
+    },
+    8: {
+      step: 8,
+      title: 'Crossing the Arch Bridge at Dawn',
+      patternFocus: 'Diphthongs (ou, ow, oi, oy, aw), silent letters & soft c/g',
+      text: 'A gentle breeze carried cool mist across the city river as our science group stepped onto the old stone arch bridge. Every hiker walked with cautious steps along the damp granite walkway while bright lamps still glowed overhead. Near the center span, Tariq pointed toward a quiet hawk perched high on a cedar post. We knew from our field guide that coastal hawks search the marsh edges for motion at dawn. Using soft pencils, each student drew a quick sketch and wrote brief notes about cloud height, water flow, and tidal soil. By eight o\'clock, golden light warmed the quiet harbor.',
+    },
+    9: {
+      step: 9,
+      title: 'Testing Rain Gardens After a Storm',
+      patternFocus: 'Two- and three-syllable words (closed, open, VCe, C-le)',
+      text: 'After an autumn cloudburst soaked the hillside, two sixth-period lab partners walked outside to inspect the school rain garden. Wooden benches and maple trees bordered a shallow basin filled with native pebbles, clover, and sturdy sedge grass. Before volunteers built the garden, muddy runoff used to puddle across the sidewalk and spill straight toward the harbor drain. Today, however, Maya measured clear water soaking rapidly through the sandy gravel bed within twenty minutes. Her partner entered every measurement into a tablet chart and photographed two bumblebees resting on purple asters. Both students agreed that small campus designs can protect local rivers.',
+    },
+    10: {
+      step: 10,
+      title: 'Portable Solar Kits for Field Stations',
+      patternFocus: 'Multisyllabic words, prefixes, suffixes & Latin roots',
+      text: 'Portable solar chargers have become a practical invention for trail crews and coastal research stations working far from regular power lines. Each compact folding panel collects daytime sunlight and stores energy inside a lightweight rechargeable battery. Because field workers previously carried heavy disposable cells on multi-day trips, switching to reusable panels reduced both pack weight and weekly landfill waste. Before purchasing new equipment, student volunteers previewed three durable models under cloudy sky conditions to verify predictable charging speeds. Their careful comparison showed that waterproof seams and replaceable cables extended unit lifespan, helping community science programs conserve funds across multiple seasons.',
+    },
+    11: {
+      step: 11,
+      title: 'Designing Shaded Commuter Walkways',
+      patternFocus: 'PowerUp Bridge I — Prefixes, dependent clauses & central ideas',
+      text: 'During midsummer heat waves, unshaded asphalt sidewalks absorb solar radiation all afternoon and radiate warmth well past sunset. When neighborhood planners inspect surface temperature maps, wide concrete corridors consistently register ten to twelve degrees warmer than tree-lined residential streets only two blocks away. Although mature oaks require years to establish deep roots, municipal forestry crews can reconstruct narrow curb strips with porous soil beds that support resilient native saplings. While young canopies grow, light-colored reflective pavers and simple canvas awnings offer immediate relief at bus stops. Combining short-term shade structures with durable street trees lowers cooling demand and invites more residents to walk.',
+    },
+    12: {
+      step: 12,
+      title: 'Restoring Coastal Kelp and Eelgrass Beds',
+      patternFocus: 'PowerUp Bridge II — Latin roots, Greek combining forms & evidence',
+      text: 'Along shallow Atlantic coves, underwater eelgrass meadows perform quiet engineering work that benefits both marine ecosystems and shoreline towns. Dense root mats anchor shifting bottom sediment; consequently, tidal currents carry far less cloudy silt across nearby shellfish flats. Each of the submerged beds also slows incoming wave energy before storm swells reach fragile earthen banks. When older coastal causeways restricted ocean circulation, biologists documented sharp declines in native seagrass coverage. After engineers replaced narrow pipes with wider arched bridges, saltwater exchange returned quickly. Five-year aerial telemetry confirmed expanding green beds alongside higher counts of juvenile herring, flounder, and coastal crabs.',
+    },
+    13: {
+      step: 13,
+      title: 'Reading Rainfall Chronologies in Old Timber',
+      patternFocus: 'PowerUp Builder I — Greek roots, complex clauses & inference',
+      text: 'Inside historic wooden barns and covered bridges, seasoned spruce beams preserve more than nineteenth-century carpentry techniques. Because conifers add one visible growth ring every summer, each timber cross-section functions as a natural climate chronicle. Wide light bands indicate seasons with abundant spring moisture, whereas tightly compressed dark rings record prolonged regional droughts. Examining overlapping ring sequences across dozens of dated structures, dendrochronologists reconstruct multi-century precipitation timelines long before modern weather stations existed. Provided that historians pair tree-ring measurements with archived harbor diaries and farm almanacs, they can verify how severe dry spells shaped settlement patterns, crop choices, and early reservoir planning.',
+    },
+    14: {
+      step: 14,
+      title: 'Auditing Cafeteria Compost Programs Fairly',
+      patternFocus: 'PowerUp Builder II — Claims, counterclaims, credibility & cohesion',
+      text: 'When a regional school board proposed expanding cafeteria composting to all middle and high schools, community responses reflected two practical concerns. Supporters cited environmental benefits; conversely, facilities managers questioned whether busy lunch periods would produce contaminated bins and higher hauling expenses. Rather than relying on anecdotal impressions, four pilot schools weighed sorted compost and landfill bags daily for six consecutive weeks. Audit logs substantiated a forty-six percent reduction in landfill tonnage; nonetheless, early sorting errors rose whenever printed signs wore out. After custodians mounted laminated bilingual icon charts above each station, contamination dropped below four percent while monthly disposal invoices fell.',
+    },
+    15: {
+      step: 15,
+      title: 'Rhetorical Choices in Civic Architecture',
+      patternFocus: 'PowerUp Stretch I — Nuanced tone, connotation & rhetorical structure',
+      text: 'Public libraries rarely announce their mission through bold billboards; instead, their architectural details speak through quiet visual craft. Wide glass street-level windows juxtapose sunlit reading tables with busy downtown sidewalks, underscoring the principle that learning belongs in plain civic view. Inside, acoustic wood panels soften footsteps without turning the hall into a rigid vault. Describing a branch as bustling rather than chaotic signals an author\'s respect for shared inquiry, where teenagers studying chemistry sit beside retired machinists tracing local archives. Although digital catalogs expand remote borrowing, physical reading rooms remain pragmatic anchors that invite unhurried conversation across generations and neighborhoods.',
+    },
+    16: {
+      step: 16,
+      title: 'Synthesizing Urban Dark-Sky Lighting Pilots',
+      patternFocus: 'PowerUp Stretch II — Cross-text synthesis & calibrated claims',
+      text: 'Municipal lighting debates often frame pedestrian visibility and dark-sky conservation as competing goals, yet recent field pilots qualify that assumption. Source A, an engineering audit across six coastal towns, documented that replacing unshielded globe lamps with downward-aimed warm LED fixtures reduced upward glare by fifty-eight percent while maintaining uniform crosswalk illumination. Source B, an autumn ornithology survey across the same corridor, recorded fewer disoriented nocturnal songbirds around shielded plazas than around unshielded intersections. Taken together, both studies suggest well-designed optics address human visibility and wildlife migration simultaneously. Preliminary energy ledgers further indicate lower electricity outlays, offering transparent criteria for phased municipal upgrades.',
+    },
+  };
+
+  Object.keys(ORAL_FLUENCY_PASSAGES).forEach(function (k) {
+    var rec = ORAL_FLUENCY_PASSAGES[k];
+    rec.wordCount = String(rec.text || '').trim().split(/\s+/).filter(Boolean).length;
+  });
+
+  function getOralPassageForStep(step) {
+    var s = Math.max(1, Math.min(16, Math.round(Number(step) || 1)));
+    return ORAL_FLUENCY_PASSAGES[s] || ORAL_FLUENCY_PASSAGES[1];
+  }
+
   function getDictationItemsForStep(step) {
     var s = Math.round(Number(step) || 1);
     return DICTATION_ITEMS.filter(function (it) { return it.step === s; });
@@ -539,10 +1002,12 @@
     VERSION: VERSION,
     BOOK_SCENES: BOOK_SCENES,
     MINI_BOOKS: MINI_BOOKS,
+    ORAL_FLUENCY_PASSAGES: ORAL_FLUENCY_PASSAGES,
     DICTATION_ITEMS: DICTATION_ITEMS,
     CLAUSE_ASSEMBLY_ITEMS: CLAUSE_ASSEMBLY_ITEMS,
     buildSceneSvg: buildSceneSvg,
     getMiniBook: getMiniBook,
+    getOralPassageForStep: getOralPassageForStep,
     getDictationItemsForStep: getDictationItemsForStep,
     getClauseItemsForStep: getClauseItemsForStep,
   };

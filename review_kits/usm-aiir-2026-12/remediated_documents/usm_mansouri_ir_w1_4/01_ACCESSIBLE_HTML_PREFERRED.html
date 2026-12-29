@@ -1,6 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
+<html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Introduction to Information Retrieval: Session 4 - Tokenization and Stemming</title>
@@ -38,14 +37,18 @@
     table { page-break-inside: auto; }
     tr, .callout, pre { page-break-inside: avoid; }
   }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+
+  @media (forced-colors: active) { a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px; } table, th, td, aside, nav { border-color: CanvasText; } }
 </style>
-</head>
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; connect-src 'none'; form-action 'none'; object-src 'none';"></head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 <header class="paper-header">
-  <p class="kicker">University of Southern Maine &middot; Department of Computer Science &middot; Fall 2022 &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
+  <p class="kicker">University of Southern Maine · Department of Computer Science · Fall 2022 · AlloFlow Accessible Rebuild (Unsigned Draft)</p>
   <h1>Introduction to Information Retrieval: Session 4 - Tokenization and Stemming</h1>
-  <p class="subtitle">Instructor: Behrooz Mansouri &middot; Course: Introduction to Information Retrieval &middot; Session 4: Tokenization and Stemming (56 Lecture Slides)</p>
+  <p class="subtitle">Instructor: Behrooz Mansouri · Course: Introduction to Information Retrieval · Session 4: Tokenization and Stemming (56 Lecture Slides)</p>
   <p class="subtitle">Original Slide Deck: <a href="https://cs.usm.maine.edu/~behrooz.mansouri/courses/Slides_IR_22/Introduction%20to%20Information%20Retrieval%20--%20Session%204%20-%20Tokenization%20and%20Stemming.pdf">USM CS Course Slides (Session 4: Tokenization and Stemming PDF)</a></p>
 </header>
 <nav class="toc" aria-label="Table of contents">
@@ -58,12 +61,15 @@
   </ol>
 </nav>
 <main id="main-content">
+  <aside class="callout scope-notice" data-allo-scope-disclosure="1" aria-label="Document scope disclosure">
+    <p><strong>Condensed Study Guide Edition (56 Original Slides):</strong> This accessible HTML and PDF/UA-2 rebuild synthesizes the key concepts, definitions, formulas, and summary tables from Dr. Mansouri’s 56-slide lecture deck rather than reproducing every visual slide verbatim. Consult the complete original slide deck in <a href="00_ORIGINAL_SOURCE.pdf"><code>00_ORIGINAL_SOURCE.pdf</code></a> alongside this study guide during human accessibility review.</p>
+  </aside>
 
   <section id="sec-encoding" aria-labelledby="h-encoding">
     <h2 id="h-encoding">1. Character Encoding and Retrieval Units (Slides 1-11)</h2>
     <h3>Character Encodings (Slides 3-8)</h3>
     <p>Before indexing, raw bytes must be decoded into a linear character sequence:</p>
-    <div class="table-wrap" role="region" tabindex="0" aria-label="Table 4.1. Character Encoding Schemes for Digital Documents (Slides 6-8)">
+    <div class="table-wrap">
       <table>
         <caption>Table 4.1. Character Encoding Schemes for Digital Documents (Slides 6-8)</caption>
         <thead>
@@ -88,7 +94,7 @@
     <p>For "to sleep more to learn": <strong>Tokens</strong> = <code>to, sleep, more, to, learn</code>; <strong>Types</strong> = <code>to, sleep, more, learn</code>; <strong>Terms</strong> (after stopword removal) = <code>sleep, more, learn</code>. Practical issues include apostrophes (Maine's), hyphens (Dover-Foxcroft), multi-word names (San Francisco), dates and phone numbers such as <a href="tel:+16867532910">(686) 753-2910</a>, French elisions (<code>L'ensemble</code>), German compounds (<code>Kraftfahrzeughaftpflichtversicherung</code>), unsegmented Chinese/Japanese text, and right-to-left connected Persian/Arabic scripts.</p>
 
     <h3>Word, Character, and Subword Tokenization (Slides 16-19)</h3>
-    <div class="table-wrap" role="region" tabindex="0" aria-label="Table 4.2. Comparison of Tokenization Strategies (Slides 16-19)">
+    <div class="table-wrap">
       <table>
         <caption>Table 4.2. Comparison of Tokenization Strategies (Slides 16-19)</caption>
         <thead>
@@ -114,7 +120,7 @@
     <h3>Stemming vs. Lemmatization (Slides 33-42)</h3>
     <p>Stemmers are evaluated by correctness, retrieval efficiency, and compression. Errors include <strong>over-stemming</strong> (false positives: <em>centennial, century, center</em> all mapped to <code>cent</code>) and <strong>under-stemming</strong> (false negatives: <em>acquire</em> to <code>acquir</code> vs. <em>acquisition</em> to <code>acquis</code>).</p>
     <ul>
-      <li><strong><a href="https://tartarus.org/martin/PorterStemmer/">Porter Stemmer (1980)</a>:</strong> Rule-based English suffix stripper using word measure <span class="eq-inline" role="math" aria-label="m is greater than 0" data-allo-latex="m &gt; 0" data-allo-spoken="m is greater than 0"><math aria-label="m is greater than 0" alttext="m is greater than 0" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi><mo>&gt;</mo><mn>0</mn></mrow></math></span> over vowel-consonant pattern <span class="eq-inline" role="math" aria-label="open paren V C close paren to the m-th power" data-allo-latex="(VC)^m" data-allo-spoken="open paren V C close paren to the m-th power"><math aria-label="open paren V C close paren to the m-th power" alttext="open paren V C close paren to the m-th power" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>V</mi><mi>C</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>m</mi></msup></math></span> (e.g., <code>connecting -> connect</code>, <code>caresses -> caress</code>, <code>agreed -> agree</code> while <code>feed -> feed</code>). Low error rate, though stems are not always valid dictionary words.</li>
+      <li><strong><a href="https://tartarus.org/martin/PorterStemmer/">Porter Stemmer (1980)</a>:</strong> Rule-based English suffix stripper using word measure <span class="eq-inline" role="math" aria-label="m is greater than 0" data-allo-latex="m &gt; 0" data-allo-spoken="m is greater than 0"><math aria-label="m is greater than 0" alttext="m is greater than 0" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi><mo>&gt;</mo><mn>0</mn></mrow></math></span> over vowel-consonant pattern <span class="eq-inline" role="math" aria-label="open paren V C close paren to the m-th power" data-allo-latex="(VC)^m" data-allo-spoken="open paren V C close paren to the m-th power"><math aria-label="open paren V C close paren to the m-th power" alttext="open paren V C close paren to the m-th power" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>V</mi><mi>C</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>m</mi></msup></math></span> (e.g., <code>connecting -&gt; connect</code>, <code>caresses -&gt; caress</code>, <code>agreed -&gt; agree</code> while <code>feed -&gt; feed</code>). Low error rate, though stems are not always valid dictionary words.</li>
       <li><strong>Krovetz Stemmer (1993):</strong> Hybrid dictionary + suffix method producing real words; lower false positives (e.g., <em>Policy</em> vs. <em>Police</em>) with slightly higher false negatives (<em>noise/noisy</em>).</li>
       <li><strong>Lemmatization (Slides 41-42):</strong> Context-aware reduction to dictionary headwords (lemmas) using lexical resources such as WordNet (e.g., <em>am, are, is</em> to <em>be</em>; <em>the boy's cars are different colors</em> to <em>the boy car be different color</em>).</li>
     </ul>
@@ -137,5 +143,5 @@
 <footer>
   <p>Accessible HTML and PDF/UA-2 rebuild generated by AlloFlow from USM Department of Computer Science Fall 2022 lecture slides using local Temml 0.14.1 and Speech Rule Engine 4.1.5 semantic math processing. Unsigned working draft held for human review.</p>
 </footer>
-</body>
-</html>
+
+</body></html>

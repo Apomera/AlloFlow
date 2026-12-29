@@ -217,7 +217,16 @@
       .replace(/([\d)_])\s*[xX*\u00B7\u22C5]\s*(?=[\d(_])/g, '$1 \u00D7 ')
       .replace(/([\d)_])\s*:\s*(?=[\d(_])/g, '$1 \u00F7 ');
   }
+  function isTerminatingFrac(num, den) {
+    if (!Number.isSafeInteger(num) || !Number.isSafeInteger(den) || den === 0) return false;
+    var g = gcdInt(num, den);
+    var d = Math.abs(den / g);
+    while (d % 2 === 0) d /= 2;
+    while (d % 5 === 0) d /= 5;
+    return d === 1;
+  }
   function evalExtendedFact(clean) {
+    clean = text(clean).replace(/^([-\u2212\u2013\u2014])\s+(?=\d|\.)/, '-');
     // 1. Piped expression | answer (supports any 1-step equation, fraction, decimal, or signed problem)
     if (clean.indexOf('|') >= 0) {
       var pp = clean.split('|');
@@ -290,12 +299,21 @@
       var sa = Number(sdM[1].replace('\u2212', '-')), sb = Number(sdM[3].replace('\u2212', '-')), sop = OPS[sdM[2]];
       if (!sop || Math.abs(sa) > 9999 || Math.abs(sb) > 9999) return null;
       if (sop === 'div' && sb === 0) return null;
-      var sAns = sop === 'add' ? sa + sb : sop === 'sub' ? sa - sb : sop === 'mul' ? sa * sb : sa / sb;
-      sAns = Math.round(sAns * 1e6) / 1e6;
-      if (!isFinite(sAns) || Math.abs(sAns) > 99999999) return null;
+      var sAnsStr = '';
+      if (sop === 'div' && Number.isSafeInteger(sa) && Number.isSafeInteger(sb) && !isTerminatingFrac(sa, sb)) {
+        var dn = sb < 0 ? -sa : sa, dd = Math.abs(sb);
+        var dg = gcdInt(dn, dd);
+        dn /= dg; dd /= dg;
+        sAnsStr = dd === 1 ? String(dn) : (dn + '/' + dd);
+      } else {
+        var sAns = sop === 'add' ? sa + sb : sop === 'sub' ? sa - sb : sop === 'mul' ? sa * sb : sa / sb;
+        sAns = Math.round(sAns * 1e6) / 1e6;
+        if (!isFinite(sAns) || Math.abs(sAns) > 99999999) return null;
+        sAnsStr = String(sAns);
+      }
       var sSym = sop === 'add' ? '+' : sop === 'sub' ? '\u2212' : sop === 'mul' ? '\u00D7' : '\u00F7';
       var bDisp = sb < 0 ? ('(' + String(sb).replace('-', '\u2212') + ')') : String(sb);
-      return { word: String(sa).replace('-', '\u2212') + ' ' + sSym + ' ' + bDisp, answer: String(sAns), allowExtended: true };
+      return { word: String(sa).replace('-', '\u2212') + ' ' + sSym + ' ' + bDisp, answer: sAnsStr, allowExtended: true };
     }
     return null;
   }
@@ -338,10 +356,15 @@
   }
   // "7 x 8, 6+7; 12 - 5" -> [{ a, b, op }]. For a plain text box and the command line.
   // Also tolerates real-world pasted worksheets: BOM, leading numbering/bullets, trailing blank = / = ? / = ___, and Word/Docs dashes or middle dots.
-  function cleanFactLine(raw) {
-    return text(raw).replace(/^\uFEFF/, '').trim()
-      .replace(/^(?:\(\d{1,3}\)|\d{1,3}[.)]|[\u2022\u25CF\u25CB\u25AA\u2023\u2043*\u2013\u2014-])\s+/, '')
-      .replace(/\s*=\s*(?:\?|_+|[\u25A1\u2B1C])?$/, '').trim();
+  function cleanFactLine(raw, ext) {
+    var s = text(raw).replace(/^\uFEFF/, '').trim();
+    if (ext) {
+      s = s.replace(/^(?:\(\d{1,3}\)|\d{1,3}[.)]|[\u2022\u25CF\u25CB\u25AA\u2023\u2043*])\s+/, '')
+        .replace(/^[\u2013\u2014-]\s+(?![\d.(a-zA-Z])/, '');
+    } else {
+      s = s.replace(/^(?:\(\d{1,3}\)|\d{1,3}[.)]|[\u2022\u25CF\u25CB\u25AA\u2023\u2043*\u2013\u2014-])\s+/, '');
+    }
+    return s.replace(/\s*=\s*(?:\?|_+|[\u25A1\u2B1C])?$/, '').trim();
   }
   var MAX_PARSE_CHARS = 65536;
   function parseFacts(value, opts) {
@@ -350,7 +373,7 @@
     if (raw.length > MAX_PARSE_CHARS) throw new Error('That list is too long to read at once. Paste ' + MAX_FACTS + ' facts or fewer.');
     var shape = new RegExp('^(\\d+)\\s*([-+xX*/:' + String.fromCharCode(0x2212, 0x2013, 0x2014, 0xD7, 0xB7, 0x22C5, 0xF7) + '])\\s*(\\d+)(?:\\s*=\\s*(\\d+))?$');
     return raw.split(/[,;\n]+/).map(function (part) { return part.trim(); }).filter(Boolean).map(function (part, i) {
-      var clean = cleanFactLine(part);
+      var clean = cleanFactLine(part, ext);
       var m = shape.exec(clean);
       if (m && (!ext || (Number(m[1]) <= MAX_NUMBER && Number(m[3]) <= MAX_NUMBER))) {
         try {
@@ -574,6 +597,240 @@
     return cards;
   }
 
+  // Wave 18A: K-5 Contextual Word-Problem Transfer & 2-Step Strategy Hint Ladder
+  // Pure deterministic helpers; strictly opt-in (default OFF) and never active in Check mode.
+  function coerceBinaryFact(raw) {
+    if (!raw) return null;
+    if (typeof raw === 'string') {
+      try {
+        var parsed = parseFacts(raw);
+        if (parsed && parsed.length) return parsed[0];
+      } catch (_) {}
+      return null;
+    }
+    var src = (raw.fact && typeof raw.fact === 'object') ? raw.fact : raw;
+    if (src && !src.allowExtended && Number.isSafeInteger(src.a) && Number.isSafeInteger(src.b) && (src.op === 'add' || src.op === 'sub' || src.op === 'mul' || src.op === 'div')) {
+      return { a: src.a, b: src.b, op: src.op };
+    }
+    var expr = text(raw.word || src.word || raw.expr || src.expr || '');
+    if (expr) {
+      try {
+        var p2 = parseFacts(expr);
+        if (p2 && p2.length) return p2[0];
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  function pluralize(n, singular, plural) {
+    return n === 1 ? singular : (plural || (singular + 's'));
+  }
+
+  function buildContextualWordProblem(factInput, seed) {
+    var f = coerceBinaryFact(factInput);
+    if (!f) return '';
+    var a = f.a, b = f.b, op = f.op;
+    var h = parseInt(fnv(keyOf(f) + ':' + text(seed)), 16) || 0;
+    if (op === 'add') {
+      var addTemplates = [
+        'Maya read ' + a + ' ' + pluralize(a, 'page') + ' before lunch and ' + b + ' more ' + pluralize(b, 'page') + ' after lunch. How many pages did Maya read in all?',
+        'A classroom bin holds ' + a + ' red ' + pluralize(a, 'marker') + ' and ' + b + ' blue ' + pluralize(b, 'marker') + '. How many markers are in the bin altogether?',
+        'Devon collected ' + a + ' ' + pluralize(a, 'shell') + ' on Saturday and found ' + b + ' more ' + pluralize(b, 'shell') + ' on Sunday. How many shells does Devon have now?',
+        'The school garden has ' + a + ' tomato ' + pluralize(a, 'plant') + ' and ' + b + ' pepper ' + pluralize(b, 'plant') + '. How many plants are in the garden in all?',
+      ];
+      return addTemplates[h % addTemplates.length];
+    }
+    if (op === 'sub') {
+      var subTemplates = [
+        'Lina baked ' + a + ' ' + pluralize(a, 'muffin') + ' and shared ' + b + ' ' + pluralize(b, 'muffin') + ' with neighbors. How many muffins are left?',
+        'There were ' + a + ' ' + pluralize(a, 'book') + ' on a library cart. Students checked out ' + b + ' ' + pluralize(b, 'book') + '. How many books remain on the cart?',
+        'Noah scored ' + a + ' ' + pluralize(a, 'point') + ' and Kai scored ' + b + ' ' + pluralize(b, 'point') + ' in a beanbag game. How many more points did Noah score than Kai?',
+        'A bus started with ' + a + ' ' + pluralize(a, 'rider') + ', and ' + b + ' ' + pluralize(b, 'rider') + ' got off at the park stop. How many riders stayed on the bus?',
+      ];
+      return subTemplates[h % subTemplates.length];
+    }
+    if (op === 'mul') {
+      var mulTemplates = [
+        'A teacher sets up ' + a + ' ' + pluralize(a, 'row') + ' of chairs with ' + b + ' ' + pluralize(b, 'chair') + ' in each row. How many chairs are there in all?',
+        'Sam packs ' + a + ' snack ' + pluralize(a, 'bag') + ' with ' + b + ' ' + pluralize(b, 'pretzel') + ' in each bag. How many pretzels does Sam pack altogether?',
+        'A garden has ' + a + ' raised ' + pluralize(a, 'bed') + ' with ' + b + ' ' + pluralize(b, 'sunflower') + ' planted in each bed. How many sunflowers are planted in all?',
+        'Elena stacks ' + a + ' ' + pluralize(a, 'box', 'boxes') + ' of crayons with ' + b + ' ' + pluralize(b, 'crayon') + ' in each box. How many crayons are there in total?',
+      ];
+      return mulTemplates[h % mulTemplates.length];
+    }
+    if (op === 'div' && b > 0) {
+      var divTemplates = [
+        'A coach shares ' + a + ' soccer ' + pluralize(a, 'ball') + ' equally among ' + b + ' ' + pluralize(b, 'team') + '. How many soccer balls does each team get?',
+        'Priya has ' + a + ' ' + pluralize(a, 'sticker') + ' and puts ' + b + ' ' + pluralize(b, 'sticker') + ' on each bookmark. How many bookmarks can Priya decorate?',
+        'A baker packs ' + a + ' granola ' + pluralize(a, 'bar') + ' into boxes of ' + b + ' ' + pluralize(b, 'bar') + ' each. How many full boxes does the baker fill?',
+        'Mr. Ortiz divides ' + a + ' ' + pluralize(a, 'pencil') + ' equally among ' + b + ' table ' + pluralize(b, 'group') + '. How many pencils does each table group receive?',
+      ];
+      return divTemplates[h % divTemplates.length];
+    }
+    return '';
+  }
+
+  function buildStrategyHintSteps(factInput) {
+    var f = coerceBinaryFact(factInput);
+    if (!f) return [];
+    var a = f.a, b = f.b, op = f.op;
+    if (op === 'add') {
+      if (a === 0 || b === 0) {
+        return [
+          'Zero rule: adding 0 keeps the starting number the same.',
+          'Look at the nonzero number in ' + a + ' + ' + b + '.',
+        ];
+      }
+      if (a === b) {
+        return [
+          'Doubles strategy: picture two equal groups of ' + a + '.',
+          'Combine the two equal groups: ' + a + ' + ' + a + '.',
+        ];
+      }
+      if (Math.abs(a - b) === 1) {
+        var loNd = Math.min(a, b);
+        return [
+          'Near double: start with ' + loNd + ' + ' + loNd + ' = ' + (loNd * 2) + '.',
+          'Add 1 more: ' + (loNd * 2) + ' + 1.',
+        ];
+      }
+      if (a < 10 && b < 10 && a + b > 10) {
+        var hiM10 = Math.max(a, b), loM10 = Math.min(a, b), need10 = 10 - hiM10, rem10 = loM10 - need10;
+        return [
+          'Make 10: take ' + need10 + ' from ' + loM10 + ' to turn ' + hiM10 + ' into 10 (' + hiM10 + ' + ' + need10 + ' = 10).',
+          'Add the leftover ' + rem10 + ': 10 + ' + rem10 + '.',
+        ];
+      }
+      if (a + b === 10) {
+        return [
+          'Make-10 pair: place ' + a + ' counters on a ten-frame and fill the rest with ' + b + '.',
+          'Count the full ten-frame for ' + a + ' + ' + b + '.',
+        ];
+      }
+      if (a >= 10 || b >= 10) {
+        var tA = Math.floor(a / 10) * 10, oA = a % 10;
+        var tB = Math.floor(b / 10) * 10, oB = b % 10;
+        return [
+          'Break apart by place value: (' + tA + ' + ' + tB + ') and (' + oA + ' + ' + oB + ').',
+          'Combine the tens and ones: ' + (tA + tB) + ' + ' + (oA + oB) + '.',
+        ];
+      }
+      var hiS = Math.max(a, b), loS = Math.min(a, b);
+      return [
+        'Count on from the larger number: start at ' + hiS + '.',
+        'Hop up ' + loS + ' on a number line from ' + hiS + '.',
+      ];
+    }
+    if (op === 'sub') {
+      if (b === 0) {
+        return [
+          'Zero rule: taking away 0 leaves the starting number unchanged.',
+          'Keep the starting value ' + a + '.',
+        ];
+      }
+      if (a > 10 && a < 20 && (a - b) < 10 && b > (a - 10)) {
+        var to10 = a - 10, remSub = b - to10;
+        return [
+          'Friendly ten: subtract ' + to10 + ' first to land on 10 (' + a + ' \u2212 ' + to10 + ' = 10).',
+          'Subtract the remaining ' + remSub + ' from 10: 10 \u2212 ' + remSub + '.',
+        ];
+      }
+      if (a >= 20 && b > 0 && b < a) {
+        var nextTen = Math.ceil(b / 10) * 10;
+        if (b % 10 !== 0 && nextTen < a) {
+          return [
+            'Count up to a friendly ten: from ' + b + ' to ' + nextTen + ' is +' + (nextTen - b) + '.',
+            'Jump from ' + nextTen + ' to ' + a + ' (+' + (a - nextTen) + '), then add ' + (nextTen - b) + ' + ' + (a - nextTen) + '.',
+          ];
+        }
+      }
+      return [
+        'Count up (think addition): start at ' + b + ' and ask ' + b + ' + ? = ' + a + '.',
+        'Count the hops from ' + b + ' up to ' + a + ' on a number line.',
+      ];
+    }
+    if (op === 'mul') {
+      if (a === 0 || b === 0) {
+        return [
+          'Zero property: ' + a + ' groups of ' + b + ' has nothing inside.',
+          'Any number multiplied by 0 equals 0.',
+        ];
+      }
+      if (a === 1 || b === 1) {
+        return [
+          'Identity rule: 1 group keeps the other factor the same.',
+          'Look at the factor paired with 1 in ' + a + ' \u00d7 ' + b + '.',
+        ];
+      }
+      if ((a === 9 || b === 9) && a >= 2 && b >= 2) {
+        var o9 = a === 9 ? b : a;
+        return [
+          'Friendly 10 minus 1 group: 9 \u00d7 ' + o9 + ' = (10 \u00d7 ' + o9 + ') \u2212 (1 \u00d7 ' + o9 + ').',
+          'Subtract one group: ' + (10 * o9) + ' \u2212 ' + o9 + '.',
+        ];
+      }
+      if (a > 10) {
+        var tM = Math.floor(a / 10) * 10, oM = a - tM;
+        return [
+          'Break apart: ' + a + ' \u00d7 ' + b + ' = (' + tM + ' \u00d7 ' + b + ') + (' + oM + ' \u00d7 ' + b + ').',
+          'Add the partial products: ' + (tM * b) + ' + ' + (oM * b) + '.',
+        ];
+      }
+      if (a >= 6) {
+        var rA = a - 5;
+        return [
+          'Break apart: ' + a + ' \u00d7 ' + b + ' = (5 \u00d7 ' + b + ') + (' + rA + ' \u00d7 ' + b + ').',
+          'Add the partial products: ' + (5 * b) + ' + ' + (rA * b) + '.',
+        ];
+      }
+      if (b >= 6) {
+        var rB = b - 5;
+        return [
+          'Break apart: ' + a + ' \u00d7 ' + b + ' = (' + a + ' \u00d7 5) + (' + a + ' \u00d7 ' + rB + ').',
+          'Add the partial products: ' + (a * 5) + ' + ' + (a * rB) + '.',
+        ];
+      }
+      if (a === 4 || b === 4) {
+        var o4 = a === 4 ? b : a;
+        return [
+          'Double-double: double ' + o4 + ' once to get ' + (o4 * 2) + '.',
+          'Double again: ' + (o4 * 2) + ' + ' + (o4 * 2) + '.',
+        ];
+      }
+      if (a === 3 || b === 3) {
+        var o3 = a === 3 ? b : a;
+        return [
+          'Double plus 1 group: 3 \u00d7 ' + o3 + ' = (2 \u00d7 ' + o3 + ') + (1 \u00d7 ' + o3 + ').',
+          'Add the parts: ' + (2 * o3) + ' + ' + o3 + '.',
+        ];
+      }
+      return [
+        'Equal groups: build ' + a + ' groups with ' + b + ' in each group.',
+        'Skip-count by ' + b + 's ' + a + ' times.',
+      ];
+    }
+    if (op === 'div' && b > 0) {
+      if (a === 0) {
+        return [
+          'Zero rule: sharing 0 equally among ' + b + ' groups leaves 0 in each group.',
+          '0 divided by any nonzero number is 0.',
+        ];
+      }
+      if (a >= b * 6 && a % b === 0) {
+        var chunk5 = 5 * b, leftDiv = a - chunk5;
+        return [
+          'Inverse multiplication & chunk by 5s: ' + b + ' \u00d7 5 = ' + chunk5 + ', leaving ' + a + ' \u2212 ' + chunk5 + ' = ' + leftDiv + '.',
+          'Find how many more groups of ' + b + ' make ' + leftDiv + ', then add 5 + that number.',
+        ];
+      }
+      return [
+        'Think multiplication (inverse fact): ' + b + ' \u00d7 ? = ' + a + '.',
+        'Skip-count by ' + b + 's until you reach ' + a + ' and count the jumps.',
+      ];
+    }
+    return [];
+  }
+
   // The lesson for a practice file. loader = AlloWordSoundsTakeHome (word_sounds_take_home_loader.js).
   //   lessonFromMathPractice({ loader, mode: 'ccc', factSet: 'mul-7' })
   //   lessonFromMathPractice({ loader, mode: 'rehearsal', facts: '7 x 8, 6 x 7, ...', known: ['mul:6:7', ...], title })
@@ -598,6 +855,14 @@
       var n = (i < 9 ? '0' : '') + (i + 1);
       var builtItem = Object.assign({ id: plan.activity + '-' + n + (card.role ? '-' + card.role : '') }, made.item);
       if (plan.recallFirst) builtItem.study = false;
+      if (o.includeWordProblems === true && o.mode !== 'probe') {
+        var wsText = buildContextualWordProblem(card.fact, (o.seed || 'mp') + ':' + i);
+        if (wsText) builtItem.wordStory = wsText;
+      }
+      if (o.includeStrategyHints === true && o.mode !== 'probe') {
+        var stSteps = buildStrategyHintSteps(card.fact);
+        if (stSteps.length) builtItem.strategyHints = stSteps;
+      }
       return builtItem;
     });
     // "× 7 facts: cover, copy, compare", "Doubles facts: new and known facts", "My math facts: cover, copy, compare".
@@ -614,6 +879,8 @@
     // are the same with the switch on or off. teachMissed: false leaves it out.
     if (o.teachMissed !== false) lesson.teachFacts = teachFactsFor(plan.cards, items, loader, plan.factFamily);
     if (o.readAloud === true) lesson.readAloud = true;
+    if (o.includeWordProblems === true && o.mode !== 'probe') lesson.includeWordProblems = true;
+    if (o.includeStrategyHints === true && o.mode !== 'probe') lesson.includeStrategyHints = true;
     return lesson;
   }
 
@@ -676,13 +943,32 @@
   var EXTENDED_ANSWERS = Object.freeze({
     soundAnswerMatches: function (given, answer) {
       var parseV = function (s) {
-        var c = String(s == null ? '' : s).replace(/\u2212/g, '-').replace(/\s+/g, '').trim();
-        var fm = /^(-?\d+)\/([1-9]\d*)$/.exec(c);
-        if (fm) return Number(fm[1]) / Number(fm[2]);
-        return /^-?(?:\d+(?:\.\d+)?|\.\d+)$/.test(c) ? Number(c) : NaN;
+        var raw = String(s == null ? '' : s).replace(/[\u2212\u2013\u2014]/g, '-').replace(/\u2044/g, '/').trim();
+        if (!raw) return null;
+        // Parse mixed numbers (e.g. "1 1/2", "-2 3/4", "1,000 1/2") BEFORE stripping whitespace
+        var mx = /^([+-]?)\s*(\d{1,3}(?:,\d{3})+|\d+)\s+(\d+)\s*\/\s*([1-9]\d*)$/.exec(raw);
+        if (mx) {
+          var w = Number(mx[2].replace(/,/g, '')), mn = Number(mx[3]), md = Number(mx[4]);
+          if (mn >= md) return null;
+          var sg = mx[1] === '-' ? -1 : 1;
+          return { v: sg * (w + mn / md), isFrac: true, decDigits: 0 };
+        }
+        var c = raw.replace(/\s+/g, '');
+        var fm = /^([+-]?\d+(?:,\d{3})*)\/([1-9]\d*)$/.exec(c);
+        if (fm) {
+          return { v: Number(fm[1].replace(/,/g, '')) / Number(fm[2]), isFrac: true, decDigits: 0 };
+        }
+        if (/^[+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?$|^[+-]?\.\d+$/.test(c)) {
+          var noComma = c.replace(/,/g, '');
+          var dot = noComma.indexOf('.');
+          return { v: Number(noComma), isFrac: false, decDigits: dot >= 0 ? (noComma.length - dot - 1) : 0 };
+        }
+        return null;
       };
-      var tv = parseV(given), wv = parseV(answer);
-      return isFinite(tv) && isFinite(wv) && Math.abs(tv - wv) < 1e-9;
+      var tp = parseV(given), wp = parseV(answer);
+      if (!tp || !wp || !isFinite(tp.v) || !isFinite(wp.v)) return false;
+      var tol = ((tp.isFrac && wp.decDigits >= 6) || (wp.isFrac && tp.decDigits >= 6)) ? 1e-6 : 1e-9;
+      return Math.abs(tp.v - wp.v) < tol;
     },
   });
 
@@ -724,8 +1010,78 @@
         : (labels[activity + '_intro'] || adapterLabels[activity + '_intro']);
     }
     var PRINT_CSS = '@media print{button,[data-tools-open],.tools-bar,.actions{display:none!important}body{background:#fff!important;color:#000!important}}';
+    var isProbeLesson = lesson.mode === 'probe';
+    if (isProbeLesson) {
+      delete lesson.includeWordProblems;
+      delete lesson.includeStrategyHints;
+      if (Array.isArray(firstBlock.items)) {
+        firstBlock.items.forEach(function (it) {
+          if (it && typeof it === 'object') { delete it.wordStory; delete it.strategyHints; }
+        });
+      }
+    }
+    var wantStories = !isProbeLesson && (o.includeWordProblems === true || lesson.includeWordProblems === true
+      || (Array.isArray(firstBlock.items) && firstBlock.items.some(function (it) { return !!(it && it.wordStory); })));
+    var wantHints = !isProbeLesson && (o.includeStrategyHints === true || lesson.includeStrategyHints === true
+      || (Array.isArray(firstBlock.items) && firstBlock.items.some(function (it) { return !!(it && Array.isArray(it.strategyHints) && it.strategyHints.length); })));
+    if ((wantStories || wantHints) && Array.isArray(firstBlock.items)) {
+      firstBlock.items.forEach(function (it, idx) {
+        if (!it || typeof it !== 'object') return;
+        if (wantStories && !it.wordStory) {
+          var genStory = buildContextualWordProblem(it.word, (o.seed || 'mp') + ':' + idx);
+          if (genStory) it.wordStory = genStory;
+        }
+        if (wantHints && (!Array.isArray(it.strategyHints) || !it.strategyHints.length)) {
+          var genHints = buildStrategyHintSteps(it.word);
+          if (genHints.length) it.strategyHints = genHints;
+        }
+      });
+    }
     var hasExtended = Array.isArray(firstBlock.items) && firstBlock.items.some(function (it) { return !!(it && it.allowExtended); });
-    var buildOpts = { core: hasExtended ? EXTENDED_ANSWERS : WHOLE_NUMBER_ANSWERS, labels: labels, extraCss: PRINT_CSS };
+    var extraCss = PRINT_CSS;
+    var extraAdapters = null;
+    if (wantStories || wantHints) {
+      extraCss += '\n' + [
+        '.mp-word-story{margin:0 0 12px;padding:10px 14px;border:1.5px solid var(--accent);border-radius:12px;background:var(--soft);color:var(--ink);text-align:start;line-height:1.45}',
+        '.mp-word-story-kicker{display:block;font-size:.78rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px;color:var(--ink)}',
+        '.mp-word-story-text{margin:0;font-size:1rem;font-weight:600}',
+        '.mp-strategy-hint{margin:12px 0 0;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-align:start}',
+        '.mp-strategy-hint summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}',
+        '.mp-strategy-steps{margin:6px 0 4px;padding-left:22px;display:grid;gap:6px;font-size:.96rem;line-height:1.45}',
+        '@media (forced-colors:active){.mp-word-story,.mp-strategy-hint{forced-color-adjust:none;border:2px solid Highlight}}',
+      ].join('\n');
+      var baseAdapter = loader.CHECK_ADAPTERS[activity];
+      if (baseAdapter && typeof baseAdapter.render === 'function') {
+        var origRender = baseAdapter.render;
+        var wrappedRender = function (item, ctx) { return origRender(item, ctx); };
+        var wrappedSrc = 'function(item,ctx){'
+          + 'var ret=(' + origRender.toString() + ')(item,ctx);'
+          + 'if(ctx&&ctx.root&&ctx.el&&!(ctx.lesson&&ctx.lesson.mode==="probe")){'
+          + 'if(item&&item.wordStory){'
+          + 'var sc=ctx.el("div",{class:"mp-word-story","data-mp-word-story":"1",role:"note"},['
+          + 'ctx.el("span",{class:"mp-word-story-kicker",text:"Word problem"}), '
+          + 'ctx.el("p",{class:"mp-word-story-text",text:String(item.wordStory)})]);'
+          + 'if(ctx.root.firstChild){ctx.root.insertBefore(sc,ctx.root.firstChild);}else{ctx.root.appendChild(sc);}'
+          + '}'
+          + 'if(item&&Array.isArray(item.strategyHints)&&item.strategyHints.length){'
+          + 'var det=ctx.el("details",{class:"mp-strategy-hint","data-mp-strategy-hint":"1"});'
+          + 'det.appendChild(ctx.el("summary",{text:"Strategy hint (2 steps)"}));'
+          + 'var ol=ctx.el("ol",{class:"mp-strategy-steps"});'
+          + 'for(var si=0;si<item.strategyHints.length;si++){ol.appendChild(ctx.el("li",{text:String(item.strategyHints[si])}));}'
+          + 'det.appendChild(ol);'
+          + 'var logged=false;'
+          + 'det.addEventListener("toggle",function(){if(det.open&&!logged){logged=true;if(typeof ctx.support==="function")ctx.support("strategy_hint");}});'
+          + 'ctx.root.appendChild(det);'
+          + '}'
+          + '}'
+          + 'return ret;}';
+        wrappedRender.toString = function () { return wrappedSrc; };
+        extraAdapters = {};
+        extraAdapters[activity] = Object.assign({}, baseAdapter, { render: wrappedRender });
+      }
+    }
+    var buildOpts = { core: hasExtended ? EXTENDED_ANSWERS : WHOLE_NUMBER_ANSWERS, labels: labels, extraCss: extraCss };
+    if (extraAdapters) buildOpts.extraAdapters = extraAdapters;
     if (o.readAloud === true || lesson.readAloud === true) buildOpts.readAloud = true;
     if (o.stationMode === true) buildOpts.stationMode = true;
     if (Array.isArray(o.homeLanguages) && o.homeLanguages.length) buildOpts.homeLanguages = o.homeLanguages.slice();
@@ -767,6 +1123,7 @@
 
   var api = Object.freeze({ VERSION: VERSION, METHODS: METHODS, FAMILIES: FAMILIES.map(copyFamily), MAX_FACTS: MAX_FACTS, MAX_NEW: MAX_NEW, MIN_KNOWN: MIN_KNOWN, STEPS: STEPS,
     factKey: keyOf, turnaround: turnaround, related: related, expandFactFamily: expandFactFamily, answerOf: answerOf, factWord: factWord, checkFact: checkFact, parseFacts: parseFacts, knownByOrder: knownByOrder,
+    buildContextualWordProblem: buildContextualWordProblem, buildStrategyHintSteps: buildStrategyHintSteps,
     planMathPractice: planMathPractice, lessonFromMathPractice: lessonFromMathPractice, buildMathPracticePacket: buildMathPracticePacket, codeName: codeName, withCodeName: withCodeName });
   if (root && typeof root === 'object') root.AlloPacketMathPractice = api;
   if (typeof module === 'object' && module && module.exports) module.exports = api;

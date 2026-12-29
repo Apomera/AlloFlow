@@ -59,6 +59,12 @@ function assertAllowedDownloadUrl(rawUrl) {
   if (parsed.protocol !== 'https:') {
     throw new Error('Refusing non-HTTPS download URL: ' + parsed.protocol);
   }
+  if (parsed.username || parsed.password) {
+    throw new Error('Refusing download URL with embedded credentials.');
+  }
+  if (parsed.port && parsed.port !== '443') {
+    throw new Error('Refusing non-443 download port: ' + parsed.port);
+  }
   const host = parsed.hostname.toLowerCase();
   if (!ALLOWED_DOWNLOAD_HOSTS.has(host)) {
     throw new Error('Refusing untrusted download host: ' + host);
@@ -143,7 +149,7 @@ function downloadToFile(rawUrl, destPath, { maxBytes, timeoutMs = DOWNLOAD_TIMEO
         reject(new Error(`Download exceeds byte limit (${contentLen} > ${maxBytes}): ${parsed.href}`));
         return;
       }
-      const tmpPath = destPath + '.part-' + process.pid + '-' + Date.now();
+      const tmpPath = destPath + '.part-' + process.pid + '-' + crypto.randomBytes(6).toString('hex');
       const out = fs.createWriteStream(tmpPath, { flags: 'wx', mode: 0o600 });
       let received = 0;
       let settled = false;

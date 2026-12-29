@@ -82,7 +82,7 @@ describe('1. District / RTI Console polish: search, quick status filters, MTSS b
     expect(csp).toContain("script-src 'self'");
     expect(csp).toContain("style-src 'self'");
     expect(doc.querySelector('noscript')).toBeTruthy();
-    expect(doc.getElementById('file-count')?.textContent.trim()).toBe('eleven');
+    expect(doc.getElementById('file-count')?.textContent.trim()).toBe('twelve');
     for (const node of doc.querySelectorAll('*')) {
       for (const attr of node.attributes) {
         expect(/^on|^style$/i.test(attr.name), `${node.tagName} ${attr.name}`).toBe(false);

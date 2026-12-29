@@ -129,6 +129,8 @@ describe('headless driver security integration without browser or network', () =
     const pdfPath = path.join(evidence, 'mock-self-test', 'self-test.pdf');
     const context = vm.createContext({ Buffer, path, Map, Date, Number,
       options: { readInputFile() { callerReads++; throw Error('outside configured roots'); } },
+      _openDefaultRegularInputSync() { throw Error('unexpected default open'); },
+      _readDefaultRegularInputSync() { throw Error('unexpected default read'); },
       fs: { mkdtempSync: () => path.dirname(pdfPath), writeFileSync() { writes++; }, rmSync() {} },
       os: { tmpdir: () => evidence }, process: { env: {} },
       http: { createServer: () => ({ listen(_port, _host, ready) { ready(); }, address: () => ({ port: 0 }), close() { closes++; } }) },

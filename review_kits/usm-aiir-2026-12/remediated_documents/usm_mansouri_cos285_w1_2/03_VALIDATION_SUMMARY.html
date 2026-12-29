@@ -11,15 +11,20 @@
   table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; }
   th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
   thead th { background: #eef2ff; color: #0b2545; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #ffffff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; outline: 3px solid #ffd166; outline-offset: 2px; }
+  caption { text-align: left; font-weight: 700; color: #0b2545; margin-bottom: 0.4rem; }
 </style>
 </head>
 <body>
-  <main>
+  <nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
+  <main id="main-content">
     <h1>Accessibility Validation Summary (Unsigned Working Draft)</h1>
     <p><strong>Document:</strong> <em>Database Systems: Session 1 - Introduction</em> (COS 457: Database Systems (Fall 2023), Dr. Behrooz Mansouri, University of Southern Maine)</p>
     <div class="card">
       <h2>Before vs. After Verification</h2>
       <table>
+        <caption>Before-and-after accessibility verification metrics</caption>
         <thead><tr><th scope="col">Check</th><th scope="col">Original Slide Deck PDF</th><th scope="col">AlloFlow Clean-Rebuild PDF/UA-2 &amp; HTML</th></tr></thead>
         <tbody>
           <tr><th scope="row">veraPDF PDF/UA-2 Failed Checks</th><td>1,289 failed (7 rules)</td><td><strong>0 failed</strong> (68,314 checks passed; compliant: true)</td></tr>

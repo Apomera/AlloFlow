@@ -5293,6 +5293,88 @@
     }
   };
 
+  // Wave 11 (2026-12-26): Complete 8 extended languages (uk, ru, hi, bn, ur, ne, ko, tl) for all 70 K-12 math vocabulary terms.
+  var MATH_VOCAB_EXT8 = {
+    sum: { uk: 'сума', ru: 'сумма', hi: 'योग', bn: 'যোগফল', ur: 'مجموعہ', ne: 'योगफल', ko: '합', tl: 'kabuuan (suma)' },
+    difference: { uk: 'різниця', ru: 'разность', hi: 'अंतर', bn: 'বিয়োগফল', ur: 'فرق', ne: 'अन्तर', ko: '차', tl: 'kaibahan (pagkakaiba)' },
+    product: { uk: 'добуток', ru: 'произведение', hi: 'गुणनफल', bn: 'গুণফল', ur: 'حاصلِ ضرب', ne: 'गुणनफल', ko: '곱', tl: 'produkto (bunga ng pagpaparami)' },
+    quotient: { uk: 'частка', ru: 'частное', hi: 'भागफल', bn: 'ভাগফল', ur: 'حاصلِ تقسیم', ne: 'भागफल', ko: '몫', tl: 'kosyente (sagot sa paghahati)' },
+    factor: { uk: 'множник', ru: 'множитель', hi: 'गुणनखंड', bn: 'উৎপাদক', ur: 'جزوِ ضربی', ne: 'गुणनखण्ड', ko: '인수', tl: 'salik (factor)' },
+    'fact family': { uk: 'сім’я прикладів', ru: 'семья примеров', hi: 'संबंधित तथ्यों का परिवार', bn: 'সম্পর্কিত অঙ্কের পরিবার', ur: 'متعلقہ حسابات کا خاندان', ne: 'सम्बन्धित तथ्य समूह', ko: '관련 식 묶음', tl: 'pamilya ng mga pamilang' },
+    'inverse operation': { uk: 'обернена дія', ru: 'обратное действие', hi: 'विपरीत संक्रिया', bn: 'বিপরীত প্রক্রিয়া', ur: 'الٹ عمل (معکوس)', ne: 'विपरीत क्रिया', ko: '역연산', tl: 'kabaligtarang operasyon' },
+    'equal groups': { uk: 'рівні групи', ru: 'равные группы', hi: 'समान समूह', bn: 'সমান দল', ur: 'برابر گروہ', ne: 'बराबर समूहहरू', ko: '같은 묶음', tl: 'pantay na mga pangkat' },
+    'place value': { uk: 'розрядне значення', ru: 'разрядное значение', hi: 'स्थानीय मान', bn: 'স্থানীয় মান', ur: 'مقامی قدر', ne: 'स्थानीय मान', ko: '자릿값', tl: 'halaga ng puwesto (place value)' },
+    ones: { uk: 'одиниці', ru: 'единицы', hi: 'इकाई', bn: 'একক', ur: 'اکائی', ne: 'एकाइ', ko: '일의 자리', tl: 'isahan' },
+    tens: { uk: 'десятки', ru: 'десятки', hi: 'दहाई', bn: 'দশক', ur: 'دہائی', ne: 'दश', ko: '십의 자리', tl: 'sampuan' },
+    hundreds: { uk: 'сотні', ru: 'сотни', hi: 'सैकड़ा', bn: 'শতক', ur: 'سیکڑا', ne: 'सय', ko: '백의 자리', tl: 'daanan' },
+    thousands: { uk: 'тисячі', ru: 'тысячи', hi: 'हज़ार', bn: 'হাজার', ur: 'ہزار', ne: 'हजार', ko: '천의 자리', tl: 'libuhan' },
+    regroup: { uk: 'перегрупувати', ru: 'перегруппировать', hi: 'पुनर्समूहन (हासिल लेना)', bn: 'পুনর্গঠন (হাতে রাখা)', ur: 'دوبارہ گروہ بندی (حاصل)', ne: 'पुनर्समूह बनाउनु', ko: '받아올림 / 받아내림', tl: 'muling pagpapangkat (regroup)' },
+    decimal: { uk: 'десятковий дріб', ru: 'десятичная дробь', hi: 'दशमलव', bn: 'দশমিক', ur: 'اعشاریہ', ne: 'दशमलव', ko: '소수', tl: 'desimal' },
+    'area model': { uk: 'модель площі', ru: 'модель площади', hi: 'क्षेत्रफल मॉडल', bn: 'ক্ষেত্রফল মডেল', ur: 'رقبہ ماڈل', ne: 'क्षेत्रफल मोडेल', ko: '넓이 모델', tl: 'modelo ng lawak (area model)' },
+    'partial product': { uk: 'неповний добуток', ru: 'неполное произведение', hi: 'आंशिक गुणनफल', bn: 'আংশিক গুণফল', ur: 'جزوی حاصلِ ضرب', ne: 'आंशिक गुणनफल', ko: '부분곱', tl: 'bahagyang produkto' },
+    'partial quotient': { uk: 'неповна частка', ru: 'неполное частное', hi: 'आंशिक भागफल', bn: 'আংশিক ভাগফল', ur: 'جزوی حاصلِ تقسیم', ne: 'आंशिक भागफल', ko: '부분몫', tl: 'bahagyang kosyente' },
+    remainder: { uk: 'остача', ru: 'остаток', hi: 'शेषफल', bn: 'ভাগশেষ', ur: 'باقی', ne: 'शेष', ko: '나머지', tl: 'natira (remainder)' },
+    'distributive property': { uk: 'розподільна властивість', ru: 'распределительное свойство', hi: 'वितरण नियम', bn: 'বণ্টন বিধি', ur: 'تقسیمی خاصیت', ne: 'वितरण नियम', ko: '분배법칙', tl: 'katangiang pamamahagi (distributive property)' },
+    total: { uk: 'усього (разом)', ru: 'всего (итого)', hi: 'कुल', bn: 'মোট', ur: 'کل', ne: 'जम्मा', ko: '전체 (합계)', tl: 'kabuuan (total)' },
+    part: { uk: 'частина', ru: 'часть', hi: 'भाग (हिस्सा)', bn: 'অংশ', ur: 'حصہ', ne: 'भाग', ko: '부분', tl: 'bahagi' },
+    compare: { uk: 'порівняти', ru: 'сравнить', hi: 'तुलना करना', bn: 'তুলনা করা', ur: 'موازنہ کرنا', ne: 'तुलना गर्नु', ko: '비교하다', tl: 'ihambing' },
+    unknown: { uk: 'невідоме', ru: 'неизвестное', hi: 'अज्ञात मान', bn: 'অজানা মান', ur: 'نامعلوم قدر', ne: 'अज्ञात मान', ko: '미지수', tl: 'hindi alam na halaga' },
+    estimate: { uk: 'оцінити приблизно', ru: 'оценить приближённо', hi: 'अनुमान लगाना', bn: 'অনুমান করা', ur: 'اندازہ لگانا', ne: 'अनुमान गर्नु', ko: '어림하다', tl: 'tantyahin' },
+    fraction: { uk: 'дріб', ru: 'дробь', hi: 'भिन्न', bn: 'ভগ্নাংশ', ur: 'کسر', ne: 'भिन्न', ko: '분수', tl: 'hatimbilang (praksyon)' },
+    numerator: { uk: 'чисельник', ru: 'числитель', hi: 'अंश', bn: 'লব', ur: 'شمار کنندہ (اوپر والا عدد)', ne: 'अंश', ko: '분자', tl: 'numerador (itaas na bilang)' },
+    denominator: { uk: 'знаменник', ru: 'знаменатель', hi: 'हर', bn: 'হর', ur: 'نسب نما (نیچے والا عدد)', ne: 'हर', ko: '분모', tl: 'denominador (ibabang bilang)' },
+    equivalent: { uk: 'рівносильний (еквівалентний)', ru: 'равносильный (эквивалентный)', hi: 'समतुल्य (बराबर)', bn: 'সমতুল্য', ur: 'مساوی (ہم قیمت)', ne: 'समतुल्य', ko: '같은 값 (동치)', tl: 'katumbas' },
+    'mixed number': { uk: 'мішане число', ru: 'смешанное число', hi: 'मिश्रित भिन्न', bn: 'মিশ্র ভগ্নাংশ', ur: 'مخلوط عدد', ne: 'मिश्रित संख्या', ko: '대분수', tl: 'halong bilang (mixed number)' },
+    'improper fraction': { uk: 'неправильний дріб', ru: 'неправильная дробь', hi: 'विषम भिन्न', bn: 'অপ্রকৃত ভগ্নাংশ', ur: 'غیر واجب کسر', ne: 'अनुचित भिन्न', ko: '가분수', tl: 'di-wastong praksyon' },
+    'common denominator': { uk: 'спільний знаменник', ru: 'общий знаменатель', hi: 'समान हर', bn: 'সাধারণ হর', ur: 'مشترک نسب نما', ne: 'समान हर', ko: '공통분모', tl: 'parehong denominador' },
+    benchmark: { uk: 'орієнтир', ru: 'ориентир (эталон)', hi: 'संदर्भ बिंदु', bn: 'তুলনার মানদণ্ড', ur: 'حوالہ عدد', ne: 'आधार बिन्दु', ko: '기준수', tl: 'batayang bilang (benchmark)' },
+    'elapsed time': { uk: 'минулий час', ru: 'прошедшее время', hi: 'बीता हुआ समय', bn: 'অতিবাহিত সময়', ur: 'گزرا ہوا وقت', ne: 'बितेको समय', ko: '경과 시간', tl: 'lumipas na oras' },
+    hour: { uk: 'година', ru: 'час', hi: 'घंटा', bn: 'ঘণ্টা', ur: 'گھنٹہ', ne: 'घण्टा', ko: '시간', tl: 'oras' },
+    minute: { uk: 'хвилина', ru: 'минута', hi: 'मिनट', bn: 'মিনিট', ur: 'منٹ', ne: 'मिनेट', ko: '분', tl: 'minuto' },
+    'start time': { uk: 'час початку', ru: 'время начала', hi: 'शुरुआती समय', bn: 'শুরুর সময়', ur: 'شروع کا وقت', ne: 'सुरु हुने समय', ko: '시작 시각', tl: 'oras ng simula' },
+    'end time': { uk: 'час завершення', ru: 'время окончания', hi: 'समाप्ति समय', bn: 'শেষের সময়', ur: 'ختم ہونے کا وقت', ne: 'अन्त्य हुने समय', ko: '끝난 시각', tl: 'oras ng pagtatapos' },
+    'quarter hour': { uk: 'чверть години (15 хв)', ru: 'четверть часа (15 мин)', hi: 'चौथाई घंटा (15 मिनट)', bn: 'সোয়া ঘণ্টা (১৫ মিনিট)', ur: 'چوتھائی گھنٹہ (۱۵ منٹ)', ne: 'पौने/चौथाइ घण्टा (१५ मिनेट)', ko: '15분 (1/4시간)', tl: 'sangkapat ng oras (15 min)' },
+    'half hour': { uk: 'півгодини (30 хв)', ru: 'полчаса (30 мин)', hi: 'आधा घंटा (30 मिनट)', bn: 'আধা ঘণ্টা (৩০ মিনিট)', ur: 'آدھا گھنٹہ (۳۰ منٹ)', ne: 'आधा घण्टा (३० मिनेट)', ko: '30분 (반 시간)', tl: 'kalahating oras (30 min)' },
+    noon: { uk: 'полудень (12:00)', ru: 'полдень (12:00)', hi: 'दोपहर (12:00 PM)', bn: 'দুপুর ১২টা', ur: 'دوپہر (۱۲:۰۰)', ne: 'मध्यान्ह (१२:००)', ko: '정오 (낮 12시)', tl: 'tanghali (12:00 PM)' },
+    midnight: { uk: 'північ (00:00)', ru: 'полночь (00:00)', hi: 'आधी रात (12:00 AM)', bn: 'মধ্যরাত ১২টা', ur: 'آدھی رات (۱۲:۰۰)', ne: 'मध्यरात (१२:००)', ko: '자정 (밤 12시)', tl: 'hatinggabi (12:00 AM)' },
+    equation: { uk: 'рівняння', ru: 'уравнение', hi: 'समीकरण', bn: 'সমীকরণ', ur: 'مساوات', ne: 'समीकरण', ko: '방정식', tl: 'ekuwasyon' },
+    variable: { uk: 'змінна', ru: 'переменная', hi: 'चर', bn: 'চলক', ur: 'متغیر', ne: 'चर (परिवर्त्य)', ko: '변수', tl: 'baryabol' },
+    balance: { uk: 'рівновага (терези)', ru: 'равновесие (весы)', hi: 'संतुलन (तराजू)', bn: 'ভারসাম্য (দাঁড়িপাল্লা)', ur: 'توازن (ترازو)', ne: 'सन्तुलन (तराजु)', ko: '균형 (저울)', tl: 'balanse (timbangan)' },
+    solution: { uk: 'розв’язок', ru: 'решение (корень)', hi: 'हल', bn: 'সমাধান', ur: 'حل', ne: 'हल (उत्तर)', ko: '해 (풀이)', tl: 'solusyon (sagot)' },
+    'zero pair': { uk: 'нульова пара', ru: 'нулевая пара', hi: 'शून्य युग्म', bn: 'শূন্য জোড়া', ur: 'صفری جوڑا', ne: 'शून्य जोडी', ko: '영쌍 (합이 0인 쌍)', tl: 'pares na sero' },
+    coefficient: { uk: 'коефіцієнт', ru: 'коэффициент', hi: 'गुणांक', bn: 'সহগ', ur: 'عددی سر', ne: 'गुणांक', ko: '계수', tl: 'koepisyente' },
+    'number line': { uk: 'числова пряма', ru: 'числовая прямая', hi: 'संख्या रेखा', bn: 'সংখ্যারেখা', ur: 'عددی خط', ne: 'संख्या रेखा', ko: '수직선', tl: 'linya ng bilang (number line)' },
+    jump: { uk: 'стрибок', ru: 'прыжок', hi: 'छलांग', bn: 'লাফ (ধাপ)', ur: 'چھلانگ', ne: 'फड्को', ko: '뛰어세기 (점프)', tl: 'talon (hakbang)' },
+    integer: { uk: 'ціле число', ru: 'целое число', hi: 'पूर्णांक', bn: 'পূর্ণসংখ্যা', ur: 'صحیح عدد', ne: 'पूर्णाङ्क', ko: '정수', tl: 'buong bilang (integer)' },
+    'negative number': { uk: 'від’ємне число', ru: 'отрицательное число', hi: 'ऋणात्मक संख्या', bn: 'ঋণাত্মক সংখ্যা', ur: 'منفی عدد', ne: 'ऋणात्मक संख्या', ko: '음수', tl: 'negatibong bilang' },
+    'rational number': { uk: 'раціональне число', ru: 'рациональное число', hi: 'परिमेय संख्या', bn: 'মূলদ সংখ্যা', ur: 'ناطق عدد', ne: 'परिमेय संख्या', ko: '유리수', tl: 'rasyonal na bilang' },
+    ratio: { uk: 'відношення', ru: 'отношение', hi: 'अनुपात', bn: 'অনুপাত', ur: 'نسبت', ne: 'अनुपात', ko: '비', tl: 'rasyo (ratio)' },
+    'unit rate': { uk: 'одинична швидкість / норма', ru: 'единичная ставка', hi: 'इकाई दर', bn: 'একক হার', ur: 'اکائی شرح', ne: 'एकाइ दर', ko: '단위 비율', tl: 'antas ng yunit (unit rate)' },
+    proportion: { uk: 'пропорція', ru: 'пропорция', hi: 'समानुपात', bn: 'সমানুপাত', ur: 'تناسب', ne: 'समानुपात', ko: '비례식', tl: 'proporsyon' },
+    percent: { uk: 'відсоток', ru: 'процент', hi: 'प्रतिशत', bn: 'শতাংশ', ur: 'فیصد', ne: 'प्रतिशत', ko: '백분율 (퍼센트)', tl: 'porsyento' },
+    inequality: { uk: 'нерівність', ru: 'неравенство', hi: 'असमानता', bn: 'অসমতা', ur: 'غیر مساوات', ne: 'असमानता', ko: '부등식', tl: 'di-pagkakapantay (inequality)' },
+    slope: { uk: 'кутовий коефіцієнт (нахил)', ru: 'угловой коэффициент (наклон)', hi: 'ढलान (प्रवणता)', bn: 'ঢাল', ur: 'ڈھلوان (میل)', ne: 'झुकाव (ढलान)', ko: '기울기', tl: 'hilig (slope)' },
+    'coordinate plane': { uk: 'координатна площина', ru: 'координатная плоскость', hi: 'निर्देशांक तल', bn: 'স্থানাঙ্ক সমতল', ur: 'مختصاتی مستوی', ne: 'निर्देशाङ्क समतल', ko: '좌표평면', tl: 'coordinate plane' },
+    area: { uk: 'площа', ru: 'площадь', hi: 'क्षेत्रफल', bn: 'ক্ষেত্রফল', ur: 'رقبہ', ne: 'क्षेत्रफल', ko: '넓이', tl: 'lawak (area)' },
+    volume: { uk: 'об’єм', ru: 'объём', hi: 'आयतन', bn: 'আয়তন', ur: 'حجم', ne: 'आयतन', ko: '부피', tl: 'laman (volume)' },
+    mean: { uk: 'середнє арифметичне', ru: 'среднее арифметическое', hi: 'माध्य (औसत)', bn: 'গড়', ur: 'اوسط', ne: 'मध्यक (औसत)', ko: '평균', tl: 'katamtaman (mean)' },
+    median: { uk: 'медіана', ru: 'медиана', hi: 'माध्यिका', bn: 'মধ্যক', ur: 'وسطانیہ', ne: 'मध्यिका', ko: '중앙값', tl: 'gitnang halaga (median)' },
+    probability: { uk: 'ймовірність', ru: 'вероятность', hi: 'प्रायिकता', bn: 'সম্ভাবনা', ur: 'احتمال', ne: 'सम्भाव्यता', ko: '확률', tl: 'probabilidad' },
+    'y-intercept': { uk: 'точка перетину з віссю y', ru: 'точка пересечения с осью y', hi: 'y-अंतःखंड', bn: 'y-ছেদক', ur: 'y-محور پر تقاطع', ne: 'y-अन्तःखण्ड', ko: 'y절편', tl: 'y-intercept' },
+    'Pythagorean theorem': { uk: 'теорема Піфагора', ru: 'теорема Пифагора', hi: 'पाइथागोरस प्रमेय', bn: 'পিথাগোরাসের উপপাদ্য', ur: 'مسئلہ فیثاغورث', ne: 'पाइथागोरस प्रमेय', ko: '피타고라스 정리', tl: 'teorama ni Pythagoras' },
+    'interquartile range': { uk: 'міжквартильний розмах (IQR)', ru: 'межквартильный размах (IQR)', hi: 'अंतरचतुर्थक परास (IQR)', bn: 'আন্তঃচতুর্থক পরিসর (IQR)', ur: 'بین چارکی وسعت (IQR)', ne: 'अन्तरचतुर्थांश विस्तार (IQR)', ko: '사분위수 범위 (IQR)', tl: 'interquartile range (IQR)' },
+    'scientific notation': { uk: 'стандартний вигляд числа', ru: 'стандартный вид числа', hi: 'वैज्ञानिक संकेतन', bn: 'বৈজ্ঞানিক রূপ', ur: 'سائنسی ترقیم', ne: 'वैज्ञानिक सङ्केतन', ko: '과학적 표기법', tl: 'notasyong siyentipiko' },
+    'absolute value': { uk: 'модуль числа', ru: 'модуль числа', hi: 'निरपेक्ष मान', bn: 'পরম মান', ur: 'مطلق قدر', ne: 'निरपेक्ष मान', ko: '절댓값', tl: 'ganap na halaga (absolute value)' }
+  };
+  Object.keys(MATH_VOCAB_EXT8).forEach(function (term) {
+    if (MATH_VOCAB_TERMS[term] && MATH_VOCAB_TERMS[term].t) {
+      var ext = MATH_VOCAB_EXT8[term];
+      Object.keys(ext).forEach(function (lc) {
+        MATH_VOCAB_TERMS[term].t[lc] = ext[lc];
+      });
+    }
+  });
+
   var MATH_VOCAB_TOPICS = {
     mt: ['sum', 'difference', 'product', 'quotient', 'factor', 'fact family', 'inverse operation', 'equal groups'],
     pv: ['place value', 'ones', 'tens', 'hundreds', 'thousands', 'regroup', 'decimal', 'sum', 'difference'],
@@ -5331,7 +5413,7 @@
       var entry = MATH_VOCAB_TERMS[term];
       if (!entry) return;
       var copy = Object.create(null);
-      SUPPORTED_LANGUAGES.forEach(function (lc) {
+      ALL_LANGUAGES.forEach(function (lc) {
         if (entry.t && typeof entry.t[lc] === 'string') copy[lc] = entry.t[lc];
       });
       topicMap[term] = copy;
@@ -5357,7 +5439,11 @@
     if (langCode == null) return '';
     var c = String(langCode).trim().toLowerCase().slice(0, 12);
     if (/[-_]/.test(c)) c = c.split(/[-_]/)[0];
-    return SUPPORTED_LANGUAGES.indexOf(c) >= 0 ? c : '';
+    return ALL_LANGUAGES.indexOf(c) >= 0 ? c : '';
+  }
+
+  function resolveMathLangPack(code) {
+    return LANGUAGES[code] || WORD_SOUND_TEXT_PACKS[code] || null;
   }
 
   function collectMathTermNames(topicKey) {
@@ -5382,13 +5468,13 @@
       return names.map(function (term) {
         var def = MATH_VOCAB_TERMS[term];
         var translations = {};
-        SUPPORTED_LANGUAGES.forEach(function (lc) { translations[lc] = def.t[lc]; });
+        ALL_LANGUAGES.forEach(function (lc) { translations[lc] = def.t[lc]; });
         return { term: term, translations: translations, cognates: (def.cognates || []).slice() };
       });
     }
     var code = normalizeMathLangCode(langCode);
     if (!code) return [];
-    var pack = LANGUAGES[code];
+    var pack = resolveMathLangPack(code);
     var dir = pack && pack.dir === 'rtl' ? 'rtl' : 'ltr';
     var rtl = dir === 'rtl';
     return names.map(function (term) {
@@ -5409,7 +5495,7 @@
     var topicOut = topics.length === 1 ? topics[0] : (topics.length > 1 ? topics.join(',') : '');
     var names = collectMathTermNames(topicKey);
     if (Array.isArray(langCode)) {
-      var codes = normalizeHomeLanguages(langCode, null, false);
+      var codes = normalizeHomeLanguages(langCode, null, true);
       var multiGloss = {};
       names.forEach(function (term) {
         var def = MATH_VOCAB_TERMS[term];
@@ -5417,15 +5503,16 @@
         codes.forEach(function (lc) { if (def.t[lc]) map[lc] = def.t[lc]; });
         if (Object.keys(map).length) multiGloss[term] = map;
       });
+      var p0 = codes.length === 1 ? resolveMathLangPack(codes[0]) : null;
       return {
         topic: topicOut,
         lang: codes[0] || '',
         langs: codes,
-        name: codes.length === 1 && LANGUAGES[codes[0]] ? LANGUAGES[codes[0]].name : '',
-        nativeName: codes.length === 1 && LANGUAGES[codes[0]] ? LANGUAGES[codes[0]].nativeName : '',
-        dir: codes.length === 1 && LANGUAGES[codes[0]] && LANGUAGES[codes[0]].dir === 'rtl' ? 'rtl' : 'ltr',
-        rtl: codes.length === 1 && !!(LANGUAGES[codes[0]] && LANGUAGES[codes[0]].dir === 'rtl'),
-        heading: codes.length === 1 && LANGUAGES[codes[0]] && LANGUAGES[codes[0]].strings ? LANGUAGES[codes[0]].strings.glossary_heading : 'Math vocabulary',
+        name: p0 ? p0.name : '',
+        nativeName: p0 ? p0.nativeName : '',
+        dir: p0 && p0.dir === 'rtl' ? 'rtl' : 'ltr',
+        rtl: !!(p0 && p0.dir === 'rtl'),
+        heading: p0 && p0.strings && p0.strings.glossary_heading ? p0.strings.glossary_heading : 'Math vocabulary',
         glossary: multiGloss,
         map: {},
         terms: codes.length === 1 ? getMathTerms(topicKey, codes[0]) : []
@@ -5436,13 +5523,13 @@
       names.forEach(function (term) {
         var def = MATH_VOCAB_TERMS[term];
         var map = {};
-        SUPPORTED_LANGUAGES.forEach(function (lc) { if (def.t[lc]) map[lc] = def.t[lc]; });
+        ALL_LANGUAGES.forEach(function (lc) { if (def.t[lc]) map[lc] = def.t[lc]; });
         allGloss[term] = map;
       });
       return {
         topic: topicOut,
         lang: '',
-        langs: SUPPORTED_LANGUAGES.slice(),
+        langs: ALL_LANGUAGES.slice(),
         name: '',
         nativeName: '',
         dir: 'ltr',
@@ -5454,7 +5541,8 @@
       };
     }
     var code = normalizeMathLangCode(langCode);
-    if (!code || !LANGUAGES[code]) {
+    var pack = code ? resolveMathLangPack(code) : null;
+    if (!code || !pack) {
       return {
         topic: topicOut,
         lang: '',
@@ -5469,7 +5557,6 @@
         terms: []
       };
     }
-    var pack = LANGUAGES[code];
     var dir = pack.dir === 'rtl' ? 'rtl' : 'ltr';
     var rtl = dir === 'rtl';
     var terms = getMathTerms(topicKey, code);
@@ -5841,6 +5928,158 @@
       percent: 'سلنه',
       square_root: 'مربع جذر د',
       to_the_power_of: 'په طاقت د'
+    },
+    uk: {
+      plus: 'плюс',
+      minus: 'мінус',
+      negative: 'мінус',
+      times: 'помножити на',
+      divided_by: 'поділити на',
+      equals: 'дорівнює',
+      over: 'на',
+      squared: 'у квадраті',
+      cubed: 'у кубі',
+      less_than: 'менше за',
+      greater_than: 'більше за',
+      less_or_equal: 'менше або дорівнює',
+      greater_or_equal: 'більше або дорівнює',
+      not_equal: 'не дорівнює',
+      percent: 'відсотків',
+      square_root: 'квадратний корінь із',
+      to_the_power_of: 'у степені'
+    },
+    ru: {
+      plus: 'плюс',
+      minus: 'минус',
+      negative: 'минус',
+      times: 'умножить на',
+      divided_by: 'разделить на',
+      equals: 'равно',
+      over: 'делить на',
+      squared: 'в квадрате',
+      cubed: 'в кубе',
+      less_than: 'меньше',
+      greater_than: 'больше',
+      less_or_equal: 'меньше или равно',
+      greater_or_equal: 'больше или равно',
+      not_equal: 'не равно',
+      percent: 'процентов',
+      square_root: 'квадратный корень из',
+      to_the_power_of: 'в степени'
+    },
+    hi: {
+      plus: 'जमा',
+      minus: 'घटा',
+      negative: 'ऋण',
+      times: 'गुणा',
+      divided_by: 'भाग',
+      equals: 'बराबर है',
+      over: 'बटा',
+      squared: 'का वर्ग',
+      cubed: 'का घन',
+      less_than: 'से छोटा है',
+      greater_than: 'से बड़ा है',
+      less_or_equal: 'से छोटा या बराबर है',
+      greater_or_equal: 'से बड़ा या बराबर है',
+      not_equal: 'के बराबर नहीं है',
+      percent: 'प्रतिशत',
+      square_root: 'का वर्गमूल',
+      to_the_power_of: 'की घात'
+    },
+    bn: {
+      plus: 'যোগ',
+      minus: 'বিয়োগ',
+      negative: 'ঋণাত্মক',
+      times: 'গুণ',
+      divided_by: 'ভাগ',
+      equals: 'সমান',
+      over: 'ভাগের',
+      squared: 'এর বর্গ',
+      cubed: 'এর ঘন',
+      less_than: 'এর চেয়ে ছোট',
+      greater_than: 'এর চেয়ে বড়',
+      less_or_equal: 'এর চেয়ে ছোট বা সমান',
+      greater_or_equal: 'এর চেয়ে বড় বা সমান',
+      not_equal: 'সমান নয়',
+      percent: 'শতাংশ',
+      square_root: 'এর বর্গমূল',
+      to_the_power_of: 'এর ঘাত'
+    },
+    ur: {
+      plus: 'جمع',
+      minus: 'منفی',
+      negative: 'منفی',
+      times: 'ضرب',
+      divided_by: 'تقسیم',
+      equals: 'برابر ہے',
+      over: 'بٹا',
+      squared: 'کا مربع',
+      cubed: 'کا مکعب',
+      less_than: 'سے چھوٹا ہے',
+      greater_than: 'سے بڑا ہے',
+      less_or_equal: 'سے چھوٹا یا برابر ہے',
+      greater_or_equal: 'سے بڑا یا برابر ہے',
+      not_equal: 'برابر نہیں ہے',
+      percent: 'فیصد',
+      square_root: 'کا جزر المربع',
+      to_the_power_of: 'کی قوت'
+    },
+    ne: {
+      plus: 'जोड',
+      minus: 'घटाउ',
+      negative: 'ऋणात्मक',
+      times: 'गुणा',
+      divided_by: 'भाग',
+      equals: 'बराबर',
+      over: 'बटा',
+      squared: 'को वर्ग',
+      cubed: 'को घन',
+      less_than: 'भन्दा सानो',
+      greater_than: 'भन्दा ठूलो',
+      less_or_equal: 'भन्दा सानो वा बराबर',
+      greater_or_equal: 'भन्दा ठूलो वा बराबर',
+      not_equal: 'बराबर छैन',
+      percent: 'प्रतिशत',
+      square_root: 'को वर्गमूल',
+      to_the_power_of: 'को घाताङ्क'
+    },
+    ko: {
+      plus: '더하기',
+      minus: '빼기',
+      negative: '마이너스',
+      times: '곱하기',
+      divided_by: '나누기',
+      equals: '는',
+      over: '분의',
+      squared: '의 제곱',
+      cubed: '의 세제곱',
+      less_than: '보다 작다',
+      greater_than: '보다 크다',
+      less_or_equal: '보다 작거나 같다',
+      greater_or_equal: '보다 크거나 같다',
+      not_equal: '와 같지 않다',
+      percent: '퍼센트',
+      square_root: '루트',
+      to_the_power_of: '의 거듭제곱'
+    },
+    tl: {
+      plus: 'dagdag',
+      minus: 'bawas',
+      negative: 'negatibo',
+      times: 'beses',
+      divided_by: 'hinati sa',
+      equals: 'ay katumbas ng',
+      over: 'sa ibabaw ng',
+      squared: 'parisukat',
+      cubed: 'kubiko',
+      less_than: 'mas maliit kaysa sa',
+      greater_than: 'mas malaki kaysa sa',
+      less_or_equal: 'mas maliit o katumbas ng',
+      greater_or_equal: 'mas malaki o katumbas ng',
+      not_equal: 'hindi katumbas ng',
+      percent: 'porsyento',
+      square_root: 'parisukat na ugat ng',
+      to_the_power_of: 'sa kapangyarihan ng'
     }
   };
 
@@ -5851,6 +6090,147 @@
       ? MATH_SPOKEN_OPERATORS[raw]
       : MATH_SPOKEN_OPERATORS.en;
     return Object.assign({}, src);
+  }
+
+  // Wave 11 (2026-12-26): Dedicated math-specific student directions across all 22 non-English languages + English.
+  // Kept separate from LANGUAGES[code].strings so reading-pack strings remain immutable.
+  var MATH_DIRECTIONS = {
+    en: {
+      practice: 'Solve each math problem step by step. Use the visual model or hint whenever you need support.',
+      check: 'Read or listen to each math problem carefully, show your answer, and save your work when finished.',
+      visual: 'Use the visual model to build the problem, check your steps, and compare your strategy.'
+    },
+    es: {
+      practice: 'Resuelve cada problema de matemáticas paso a paso. Usa el modelo visual o una pista cuando necesites apoyo.',
+      check: 'Lee o escucha cada problema de matemáticas con atención, escribe tu respuesta y guarda tu trabajo al terminar.',
+      visual: 'Usa el modelo visual para representar el problema, revisa tus pasos y compara tu estrategia.'
+    },
+    pt: {
+      practice: 'Resolva cada problema de matemática passo a passo. Use o modelo visual ou uma dica sempre que precisar.',
+      check: 'Leia ou ouça cada problema de matemática com atenção, escreva sua resposta e salve seu trabalho ao terminar.',
+      visual: 'Use o modelo visual para montar o problema, confira seus passos e compare sua estratégia.'
+    },
+    fr: {
+      practice: 'Résous chaque problème de mathématiques étape par étape. Utilise le modèle visuel ou un indice si besoin.',
+      check: 'Lis ou écoute attentivement chaque problème de mathématiques, écris ta réponse et enregistre ton travail à la fin.',
+      visual: 'Utilise le modèle visuel pour représenter le problème, vérifie tes étapes et compare ta stratégie.'
+    },
+    ar: {
+      practice: 'احلل كل مسألة رياضية خطوة بخطوة. استخدم النموذج البصري أو التلميح كلما احتجت إلى مساعدة.',
+      check: 'اقرأ أو استمع لكل مسألة رياضية بعناية، اكتب إجابتك، واحفظ عملك عند الانتهاء.',
+      visual: 'استخدم النموذج البصري لبناء المسألة، وتحقق من خطواتك، وقارن طريقتك.'
+    },
+    vi: {
+      practice: 'Giải từng bài toán theo từng bước. Dùng mô hình trực quan hoặc gợi ý bất cứ khi nào em cần hỗ trợ.',
+      check: 'Đọc hoặc nghe kỹ từng bài toán, nhập câu trả lời và lưu bài làm khi hoàn thành.',
+      visual: 'Dùng mô hình trực quan để biểu diễn bài toán, kiểm tra từng bước và so sánh cách giải.'
+    },
+    zh: {
+      practice: '一步一步解答每道数学题。需要帮助时可以随时使用图示模型或提示。',
+      check: '仔细读题或听题，写出你的答案，完成后保存作业。',
+      visual: '使用图示模型搭建题目，检查每一步并比较你的解题方法。'
+    },
+    so: {
+      practice: 'Xalli su’aal kasta oo xisaab ah tallaabo-tallaabo. Isticmaal qaabka muuqaalka ama tilmaanta markaad caawimo u baahato.',
+      check: 'Si taxaddar leh u akhri ama u dhegeyso su’aal kasta oo xisaab ah, qor jawaabtaada, oo keydi shaqadaada marka aad dhammayso.',
+      visual: 'Isticmaal qaabka muuqaalka si aad u dhisto su’aasha, hubi tallaabooyinkaaga, oo isbarbardhig habkaaga.'
+    },
+    ht: {
+      practice: 'Rezoud chak pwoblèm matematik etap pa etap. Sèvi ak modèl vizyèl la oswa yon endis lè ou bezwen èd.',
+      check: 'Li oswa koute chak pwoblèm matematik ak atansyon, ekri repons ou, epi sove travay ou lè ou fini.',
+      visual: 'Sèvi ak modèl vizyèl la pou konstwi pwoblèm nan, verifye etap ou yo, epi konpare estrateji ou.'
+    },
+    sw: {
+      practice: 'Tatua kila swali la hisabati hatua kwa hatua. Tumia kielelezo cha picha au dokezo unapohitaji msaada.',
+      check: 'Soma au sikiliza kila swali la hisabati kwa makini, andika jibu lako, kisha hifadhi kazi yako ukimaliza.',
+      visual: 'Tumia kielelezo cha picha kuunda swali, kagua hatua zako, na linganisha mbinu yako.'
+    },
+    fa: {
+      practice: 'هر مسئله ریاضی را گام‌به‌گام حل کنید. هر زمان به کمک نیاز داشتید از مدل تصویری یا راهنما استفاده کنید.',
+      check: 'هر مسئله ریاضی را با دقت بخوانید یا گوش دهید، پاسخ خود را بنویسید و در پایان کارتان را ذخیره کنید.',
+      visual: 'از مدل تصویری برای ساخت مسئله استفاده کنید، مراحل خود را بررسی کنید و روش خود را مقایسه کنید.'
+    },
+    ln: {
+      practice: 'Sála motuna mokomoko ya matematiki litambe na litambe. Salelá elilingi to lisalisi ntango ozali na mposa.',
+      check: 'Tángá to yoká motuna mokomoko ya matematiki malamu, komá eyano na yo mpe bombá mosala na yo soki osilisi.',
+      visual: 'Salelá elilingi mpo na kotonga motuna, talá matambe na yo mpe kokanisá mayele na yo.'
+    },
+    rw: {
+      practice: 'Subiza buri kibazo cy’imibare intambwe ku yindi. Koresha ishusho cyangwa ubufasha igihe ukeneye gufashwa.',
+      check: 'Soma cyangwa wumve buri kibazo cy’imibare witonze, andika igisubizo cyawe, maze ubike umurimo wawe nurangiza.',
+      visual: 'Koresha ishusho wubake ikibazo, ugenzure intambwe zawe kandi ugereranye uburyo bwawe.'
+    },
+    rn: {
+      practice: 'Ishura ikibazo cose c’ibiharuro intambwe ku ntambwe. Koresha igishushanyo canke akabanga igihe ukeneye gufashwa.',
+      check: 'Soma canke wumvirize ikibazo cose c’ibiharuro witonze, andika inyishu yawe, hanyuma ubike igikorwa cawe uhejeje.',
+      visual: 'Koresha igishushanyo wubake ikibazo, usuzume intambwe zawe kandi ugereranye uburyo bwawe.'
+    },
+    ps: {
+      practice: 'هره ریاضي مسئله ګام په ګام حل کړئ. کله چې مرستې ته اړتیا لرئ له بصري ماډل یا لارښوونې کار واخلئ.',
+      check: 'هره ریاضي پوښتنه په دقت ولولئ یا واورئ، خپل ځواب ولیکئ او په پای کې خپل کار خوندي کړئ.',
+      visual: 'د پوښتنې د جوړولو لپاره بصري ماډل وکاروئ، خپل ګامونه وګورئ او خپله طریقه پرتله کړئ.'
+    },
+    uk: {
+      practice: 'Розв’язуй кожну математичну задачу крок за кроком. Користуйся візуальною моделлю або підказкою, коли потрібна допомога.',
+      check: 'Уважно прочитай або прослухай кожну математичну задачу, запиши відповідь і збережи роботу після завершення.',
+      visual: 'Використовуй візуальну модель для побудови задачі, перевіряй кроки й порівнюй свій спосіб.'
+    },
+    ru: {
+      practice: 'Решай каждую математическую задачу шаг за шагом. Используй визуальную модель или подсказку, когда нужна помощь.',
+      check: 'Внимательно прочитай или прослушай каждую математическую задачу, запиши ответ и сохрани работу по окончании.',
+      visual: 'Используй визуальную модель для построения задачи, проверяй шаги и сравнивай свой способ.'
+    },
+    hi: {
+      practice: 'हर गणित के सवाल को चरण-दर-चरण हल करें। मदद चाहिए तो दृश्य मॉडल या संकेत का उपयोग करें।',
+      check: 'हर गणित के सवाल को ध्यान से पढ़ें या सुनें, अपना उत्तर लिखें और पूरा होने पर काम सहेजें।',
+      visual: 'सवाल को बनाने के लिए दृश्य मॉडल का उपयोग करें, अपने चरण जांचें और अपनी विधि की तुलना करें।'
+    },
+    bn: {
+      practice: 'প্রতিটি গণিতের সমস্যা ধাপে ধাপে সমাধান করো। সাহায্য লাগলে ভিজ্যুয়াল মডেল বা ইঙ্গিত ব্যবহার করো।',
+      check: 'প্রতিটি গণিতের সমস্যা মন দিয়ে পড়ো বা শোনো, উত্তর লেখো এবং শেষ হলে তোমার কাজ সংরক্ষণ করো।',
+      visual: 'সমস্যাটি সাজাতে ভিজ্যুয়াল মডেল ব্যবহার করো, প্রতিটি ধাপ যাচাই করো এবং নিজের পদ্ধতি তুলনা করো।'
+    },
+    ur: {
+      practice: 'ریاضی کا ہر سوال مرحلہ وار حل کریں۔ جب بھی مدد چاہیے ہو تصویری ماڈل یا اشارہ استعمال کریں۔',
+      check: 'ریاضی کا ہر سوال غور سے پڑھیں یا سنیں، اپنا جواب لکھیں اور مکمل ہونے پر اپنا کام محفوظ کریں۔',
+      visual: 'سوال کو سمجھنے کے لیے تصویری ماڈل استعمال کریں، اپنے مراحل جانچیں اور اپنے طریقے کا موازنہ کریں۔'
+    },
+    ne: {
+      practice: 'हरेक गणितको समस्या चरणबद्ध रूपमा समाधान गर्नुहोस्। सहयोग चाहिएमा दृश्यात्मक मोडेल वा सङ्केत प्रयोग गर्नुहोस्।',
+      check: 'हरेक गणितको समस्या ध्यान दिएर पढ्नुहोस् वा सुन्नुहोस्, आफ्नो उत्तर लेख्नुहोस् र सकिएपछि काम सुरक्षित गर्नुहोस्।',
+      visual: 'समस्या निर्माण गर्न दृश्यात्मक मोडेल प्रयोग गर्नुहोस्, आफ्ना चरण जाँच्नुहोस् र विधि तुलना गर्नुहोस्।'
+    },
+    ko: {
+      practice: '각 수학 문제를 단계별로 풀어 보세요. 도움이 필요할 때마다 시각 모델이나 힌트를 사용할 수 있습니다.',
+      check: '각 수학 문제를 주의 깊게 읽거나 듣고 답을 입력한 뒤 끝나면 작업을 저장하세요.',
+      visual: '시각 모델로 문제를 만들어 보고 단계를 확인하며 풀이 전략을 비교해 보세요.'
+    },
+    tl: {
+      practice: 'Lutasin ang bawat tanong sa matematika nang hakbang-hakbang. Gamitin ang biswal na modelo o pahiwatig kapag kailangan ng tulong.',
+      check: 'Basahin o pakinggan nang mabuti ang bawat tanong sa matematika, isulat ang sagot mo, at i-save ang iyong gawa pagkatapos.',
+      visual: 'Gamitin ang biswal na modelo upang buuin ang problema, suriin ang iyong mga hakbang, at ihambing ang iyong estratehiya.'
+    }
+  };
+
+  function getMathDirections(langCode, mode) {
+    var raw = langCode == null ? '' : String(langCode).trim().toLowerCase().slice(0, 12);
+    if (/[-_]/.test(raw)) raw = raw.split(/[-_]/)[0];
+    var code = Object.prototype.hasOwnProperty.call(MATH_DIRECTIONS, raw) ? raw : 'en';
+    var entry = MATH_DIRECTIONS[code];
+    var pack = code === 'en' ? { name: 'English', nativeName: 'English', dir: 'ltr' } : resolveMathLangPack(code);
+    var dir = pack && pack.dir === 'rtl' ? 'rtl' : 'ltr';
+    if (mode && typeof mode === 'string') {
+      var m = mode.trim().toLowerCase();
+      return entry[m] || entry.practice;
+    }
+    return {
+      lang: code,
+      dir: dir,
+      rtl: dir === 'rtl',
+      practice: entry.practice,
+      check: entry.check,
+      visual: entry.visual
+    };
   }
 
   var api = {
@@ -5867,9 +6247,11 @@
     MATH_GLOSSARY: MATH_VOCAB_GLOSSARY,
     MATH_VOCAB_GLOSSARY: MATH_VOCAB_GLOSSARY,
     MATH_SPOKEN_OPERATORS: MATH_SPOKEN_OPERATORS,
+    MATH_DIRECTIONS: MATH_DIRECTIONS,
     getMathGlossary: getMathGlossary,
     getMathTerms: getMathTerms,
     getMathSpokenOperators: getMathSpokenOperators,
+    getMathDirections: getMathDirections,
     buildMathGlossaryHtml: buildMathGlossaryHtml,
     renderMathGlossaryPanel: renderMathGlossaryPanel,
     listLanguages: listLanguages,

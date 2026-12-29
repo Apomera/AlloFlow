@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
+<title>Multi-Tool Student QR Desk Cards</title>
+<meta name="description" content="Zero-storage classroom QR desk card generator. Import a .txt or .csv list of 1–40 student code names and print one laminated card per student with scannable QR codes for Typing, Reading, Math, and Graphing.">
+<link rel="icon" type="image/svg+xml" href="packets-mark.svg">
+<link rel="stylesheet" href="packets.css">
+<link rel="stylesheet" href="packets-fonts.css">
+<link rel="stylesheet" href="packets-desk-cards.css">
+<script src="packets-page.js" defer></script>
+<script src="packets_qr_crypto.js" defer></script>
+<script src="packets_family_privacy.js" defer></script>
+<script src="packets-desk-cards.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the main part</a>
+
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="packets.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
+      <span id="product-name">AlloFlow Packets</span>
+    </a>
+    <details class="top-menu">
+      <summary>All tools</summary>
+      <nav aria-label="Other Packets tools"></nav>
+    </details>
+    <a class="top-link" href="packets-vpat.html">WCAG 2.1 AA VPAT</a>
+  </div>
+  <details class="proof">
+    <summary class="wrap">
+      <span class="proof-line">This page runs without AI. No account. Roster code names are never saved or uploaded (<code>connect-src &#39;none&#39;</code>).</span>
+      <span class="proof-open proof-open-closed">See the details</span>
+      <span class="proof-open proof-open-opened">Hide the details</span>
+    </summary>
+    <div class="wrap proof-body">
+      <ul>
+        <li>Student code names stay only in this tab&#39;s memory while you print and vanish immediately when you close or clear the page.</li>
+        <li>All QR codes are encoded 100% locally in your browser via <code>packets_qr_crypto.js</code>. Zero third-party hosts, zero cookies, zero accounts.</li>
+      </ul>
+      <p>The rule this page gives your browser:
+        <code class="rule-text" data-show-rule>It is the Content-Security-Policy line near the top of this page&#39;s source.</code>
+      </p>
+    </div>
+  </details>
+</header>
+
+<main id="main" tabindex="-1" class="dc-main">
+  <div class="wrap">
+    <section class="dc-card-panel no-print" aria-labelledby="dc-title">
+      <h1 id="dc-title">Multi-Tool Student QR Desk Cards</h1>
+      <p>Print <strong>one laminated desk card per student</strong> with scannable zero-AI QR codes for Chromebooks and iPads—no logins, no passwords, and no student roster stored on your device.</p>
+
+      <div class="dc-presets" role="group" aria-label="Grade-band and role quick presets">
+        <span class="dc-presets-label">Quick grade-band presets:</span>
+        <button type="button" class="btn btn-small dc-preset-btn" data-dc-preset="k2">K–2 Starter</button>
+        <button type="button" class="btn btn-small dc-preset-btn" data-dc-preset="35">3–5 Elementary</button>
+        <button type="button" class="btn btn-small dc-preset-btn" data-dc-preset="68">6–8 Middle School</button>
+        <button type="button" class="btn btn-small dc-preset-btn" data-dc-preset="912">9–12 High School STEM</button>
+        <button type="button" class="btn btn-small dc-preset-btn" data-dc-preset="sped">SPED / OT Caseload</button>
+      </div>
+
+      <div class="dc-grid">
+        <div class="dc-field">
+          <label for="dc-roster">Student code names (1–150, one per line; accepts AlloFlow CSV or raw Clever / Infinite Campus / Synergy / Google Classroom CSVs — auto-anonymized locally, never saved)</label>
+          <textarea id="dc-roster" rows="6" maxlength="12000" spellcheck="false" placeholder="code,wpm_goal,acc_goal,preset,layout,band,drill_lang,home_lang,group,supports&#10;BlueFox,25,92,dyslexia,,4-5,en,es,Period 1,ruler|untimed&#10;CedarJay,18,90,motor-planning,dvorak-left,4-5,en,en,Period 1,switchScan&#10;MapleOwl">BlueFox
+CedarJay</textarea>
+          <label for="dc-print-format">Card print format</label>
+          <select id="dc-print-format">
+            <option value="quarter" selected>Quarter-Sheet Desk Cards (2×2 · Crisp White Quiet Zone)</option>
+            <option value="badge">Chromebook-Lid / Lanyard Badges (2×4 · Compact)</option>
+            <option value="tent">Foldable Station Table Tents (QR Front + Cues Back)</option>
+            <option value="large">Large-Print / Low-Vision Mats (1 per Page)</option>
+          </select>
+        </div>
+        <div class="dc-field">
+          <label for="dc-preset">Accessibility support preset (applied to Typing, Pathways &amp; STEM)</label>
+          <select id="dc-preset">
+            <option value="">Default supports</option>
+            <option value="dyslexia">Dyslexia-friendly (Lexend font)</option>
+            <option value="low-vision">Low vision (Atkinson + high contrast)</option>
+            <option value="motor-planning">Motor planning (error-tolerant)</option>
+            <option value="focus">Focus / ADHD (calm pace + break nudge)</option>
+            <option value="screen-reader">Eyes-free / Screen-reader (ChromeVox &amp; NVDA)</option>
+          </select>
+          <label for="dc-layout">Typing keyboard layout</label>
+          <select id="dc-layout">
+            <option value="">US QWERTY (default)</option>
+            <option value="dvorak">Dvorak</option>
+            <option value="colemak">Colemak</option>
+            <option value="dvorak-left">Dvorak, left hand</option>
+            <option value="dvorak-right">Dvorak, right hand</option>
+            <option value="azerty-fr">French AZERTY</option>
+            <option value="qwertz-de">German QWERTZ</option>
+          </select>
+          <label for="dc-typing-autostart">Typing QR launch target</label>
+          <select id="dc-typing-autostart">
+            <option value="">Main menu (student chooses)</option>
+            <option value="next-lesson">Next Curriculum Lesson</option>
+            <option value="picture-words">K–2 Picture Words</option>
+            <option value="es-accents">Spanish Accents (DLI Chromebook)</option>
+            <option value="timed-3">3-Minute Timed Test</option>
+            <option value="state-test">State Test Writing (OSAS / SBAC)</option>
+          </select>
+          <div class="dc-inline-pair">
+            <div class="dc-field">
+              <label for="dc-band">Default grade band</label>
+              <select id="dc-band">
+                <option value="">Auto</option>
+                <option value="K">K</option>
+                <option value="1">Grade 1</option>
+                <option value="2-3">2–3</option>
+                <option value="4-5">4–5</option>
+                <option value="6-8">6–8</option>
+                <option value="9-12">9–12</option>
+              </select>
+            </div>
+            <div class="dc-field">
+              <label for="dc-drill-lang">Typing drill language</label>
+              <select id="dc-drill-lang">
+                <option value="">Auto</option>
+                <option value="en">English</option>
+                <option value="es">Español</option>
+                <option value="fr">Français</option>
+                <option value="de">Deutsch</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <fieldset class="dc-checks">
+        <legend>Choose zero-AI tools to include on each student desk card</legend>
+        <div class="dc-tool-summary-row">
+          <span id="dc-tool-count-badge" class="dc-tool-count-badge" role="status" aria-live="polite">3 QR codes per card · fits cleanly on 1 card</span>
+          <label class="dc-zen-inline"><input type="checkbox" id="dc-zen" checked> Launch in Focus view (<code>#zen=1</code>)</label>
+          <label class="dc-zen-inline"><input type="checkbox" id="dc-bilingual-footer" checked> Bilingual scan tip on cards</label>
+          <label class="dc-zen-inline" for="dc-card-lang">Card tip language:
+            <select id="dc-card-lang" class="dc-compact-select">
+              <option value="es" selected>EN + Español</option>
+              <option value="en">English only</option>
+              <option value="fr">EN + Français</option>
+              <option value="zh">EN + 中文</option>
+              <option value="vi">EN + Tiếng Việt</option>
+              <option value="ar">EN + العربية</option>
+              <option value="ru">EN + Русский</option>
+              <option value="pt">EN + Português</option>
+              <option value="ko">EN + 한국어</option>
+              <option value="tl">EN + Tagalog</option>
+              <option value="uk">EN + Українська</option>
+              <option value="so">EN + Soomaali</option>
+              <option value="fa">EN + فارسی</option>
+            </select>
+          </label>
+        </div>
+        <div class="dc-tool-group">
+          <span class="dc-tool-group-title">Core K–12 Foundations</span>
+          <div class="dc-tool-group-grid">
+            <label><input type="checkbox" id="dc-tool-typing" checked> Accessible Typing Practice</label>
+            <label><input type="checkbox" id="dc-tool-reading" checked> Guided Reading Pathway</label>
+            <label><input type="checkbox" id="dc-tool-math" checked> Guided Math Pathway</label>
+            <label><input type="checkbox" id="dc-tool-progress"> My Reading &amp; Math Progress</label>
+          </div>
+        </div>
+        <div class="dc-tool-group">
+          <span class="dc-tool-group-title">Secondary Math &amp; Physics Labs (Grades 6–12)</span>
+          <div class="dc-tool-group-grid">
+            <label><input type="checkbox" id="dc-tool-graphcalc"> Accessible Graphing Calculator</label>
+            <label><input type="checkbox" id="dc-tool-algebra"> Algebra &amp; Equation Lab</label>
+            <label><input type="checkbox" id="dc-tool-stats"> Statistics &amp; Data Lab</label>
+            <label><input type="checkbox" id="dc-tool-calculus"> Calculus &amp; Riemann Lab</label>
+            <label><input type="checkbox" id="dc-tool-physics"> Physics Mechanics &amp; Projectile Lab</label>
+            <label><input type="checkbox" id="dc-tool-optics"> Optics &amp; Wave Physics Lab</label>
+            <label><input type="checkbox" id="dc-tool-magnetism"> Magnetism &amp; Electromagnetism Lab</label>
+          </div>
+        </div>
+        <div class="dc-tool-group">
+          <span class="dc-tool-group-title">Chemistry &amp; Biology NGSS Labs (Grades 6–12)</span>
+          <div class="dc-tool-group-grid">
+            <label><input type="checkbox" id="dc-tool-chemistry"> Chemistry &amp; Equation Balancing Lab</label>
+            <label><input type="checkbox" id="dc-tool-genetics"> Genetics &amp; Punnett Square Lab</label>
+            <label><input type="checkbox" id="dc-tool-dna"> DNA &amp; CRISPR Lab</label>
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="dc-actions">
+        <button type="button" class="btn btn-primary" id="dc-print-btn">Print Class QR Desk Cards</button>
+        <button type="button" class="btn" id="dc-import-btn">Import .txt / .csv roster</button>
+        <button type="button" class="btn" id="dc-download-name-key" hidden>Download Private Name-to-Codename Key (.csv)</button>
+        <button type="button" class="btn" id="dc-download-csv-template">Download CSV Template</button>
+        <button type="button" class="btn" id="dc-sample-btn">Load 5-student IEP sample</button>
+        <button type="button" class="btn" id="dc-copy-cfg-btn">Copy Setup Template Link</button>
+        <input type="file" id="dc-file-input" accept=".txt,.csv,text/plain,text/csv" hidden aria-label="Import student code name list">
+        <button type="button" class="btn" id="dc-clear-btn">Clear roster</button>
+      </div>
+      <div class="dc-actions dc-family-row">
+        <label for="dc-school-name"><strong>School / Class (optional):</strong></label>
+        <input type="text" id="dc-school-name" class="dc-school-input" maxlength="96" placeholder="e.g., Oak Ridge Room 14">
+        <label for="dc-family-lang"><strong>Family letter language:</strong></label>
+        <select id="dc-family-lang">
+          <option value="en">English</option>
+          <option value="es">Español</option>
+          <option value="fr">Français</option>
+          <option value="zh">中文</option>
+          <option value="vi">Tiếng Việt</option>
+          <option value="ar">العربية</option>
+          <option value="ru">Русский</option>
+          <option value="pt">Português</option>
+          <option value="ko">한국어</option>
+          <option value="tl">Tagalog</option>
+          <option value="uk">Українська</option>
+          <option value="so">Soomaali</option>
+          <option value="fa">فارسی</option>
+        </select>
+        <label class="dc-zen-inline"><input type="checkbox" id="dc-family-duallang"> Dual-language (EN + L1)</label>
+        <button type="button" class="btn" id="dc-family-letter-btn">Print Sample Family Letter</button>
+        <button type="button" class="btn btn-primary" id="dc-family-batch-btn">Print All Personalized Family Letters</button>
+      </div>
+      <p id="dc-status" class="dc-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section aria-labelledby="dc-preview-title">
+      <h2 id="dc-preview-title" class="no-print">Desk Card Sheet Preview (cut along card borders)</h2>
+      <div id="dc-sheet" class="dc-sheet"></div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p>Free to use. Open source, license AGPL-3.0.</p>
+    <p><a href="packets.html">AlloFlow Packets</a> <a href="packets-typing.html">Typing Practice</a> <a href="packets-graphcalc.html">Graphing Calculator</a> <a href="packets-algebra.html">Algebra Lab</a> <a href="packets-vpat.html">WCAG 2.1 AA VPAT</a></p>
+  </div>
+</footer>
+</body>
+</html>

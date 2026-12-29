@@ -265,6 +265,97 @@
     return chain;
   }
 
+  var COMPARE_PRESETS = Object.freeze([
+    { id: 'agaricus-amanita', a: 'Agaricus', b: 'Amanita', label: 'Portobello vs. Death Cap' },
+    { id: 'daucus-conium', a: 'Daucus', b: 'Conium', label: 'Wild Carrot vs. Poison Hemlock' },
+    { id: 'morchella-gyromitra', a: 'Morchella', b: 'Gyromitra', label: 'True vs. False Morel' },
+    { id: 'danaus-limenitis', a: 'Danaus', b: 'Limenitis', label: 'Monarch vs. Viceroy' },
+    { id: 'agaricus-daucus', a: 'Agaricus', b: 'Daucus', label: 'Mushroom vs. Wild Carrot' }
+  ]);
+
+  function comparableTaxaList() {
+    return ALL_NODES.filter(function (n) {
+      return n.rank === 'genus' || !n.kids || !n.kids.length;
+    });
+  }
+
+  function findLookalikeEdge(nameA, nameB) {
+    var loA = String(nameA || '').toLowerCase();
+    var loB = String(nameB || '').toLowerCase();
+    if (!loA || !loB || loA === loB) return null;
+    for (var i = 0; i < EDGES.length; i++) {
+      var e = EDGES[i];
+      var s = (String(e.safe[1] || '') + ' ' + String(e.safe[0] || '')).toLowerCase();
+      var g = (String(e.danger[1] || '') + ' ' + String(e.danger[0] || '')).toLowerCase();
+      var matchForward = s.indexOf(loA) !== -1 && g.indexOf(loB) !== -1;
+      var matchReverse = s.indexOf(loB) !== -1 && g.indexOf(loA) !== -1;
+      if (matchForward || matchReverse) return e;
+    }
+    return null;
+  }
+
+  function compareTaxaLineage(nameA, nameB) {
+    var nodeA = NODE_BY_NAME[nameA] || null;
+    var nodeB = NODE_BY_NAME[nameB] || null;
+    if (!nodeA || !nodeB) {
+      return { valid: false, summary: 'Choose two organisms from the tree to compare their shared lineage.' };
+    }
+    var chainA = lineageOf(nodeA.name);
+    var chainB = lineageOf(nodeB.name);
+    var shared = [];
+    var minLen = Math.min(chainA.length, chainB.length);
+    for (var i = 0; i < minLen; i++) {
+      if (chainA[i].name === chainB[i].name) shared.push(chainA[i]);
+      else break;
+    }
+    var lca = shared.length ? shared[shared.length - 1] : TREE;
+    var branchA = chainA[shared.length] || null;
+    var branchB = chainB[shared.length] || null;
+    var sameTaxon = nodeA.name === nodeB.name;
+    var isAncestor = !sameTaxon && (!branchA || !branchB);
+    var divergenceRank = sameTaxon || isAncestor ? 'none' : ((branchA && branchA.rank) || (branchB && branchB.rank) || 'branch');
+    var relationKind = sameTaxon
+      ? 'same'
+      : isAncestor
+        ? 'ancestor'
+        : (divergenceRank === 'genus' || divergenceRank === 'family')
+          ? 'close'
+          : (divergenceRank === 'kingdom' || divergenceRank === 'domain')
+            ? 'distant'
+            : 'moderate';
+    var lookalikeEdge = findLookalikeEdge(nodeA.name, nodeB.name);
+    var labelA = nodeA.name + (nodeA.common ? ' (' + nodeA.common + ')' : '');
+    var labelB = nodeB.name + (nodeB.common ? ' (' + nodeB.common + ')' : '');
+    var lcaRank = RANK_LABEL[lca.rank] || lca.rank;
+    var divRankLabel = RANK_LABEL[divergenceRank] || divergenceRank;
+    var summary = sameTaxon
+      ? (labelA + ' compared with itself — identical lineage across ' + chainA.length + ' recorded ranks.')
+      : isAncestor
+        ? (labelA + ' and ' + labelB + ' sit on the same direct branch, sharing ' + lca.name + ' (' + lcaRank + ').')
+        : (labelA + ' and ' + labelB + ' share ancestry down to ' + lcaRank + ' ' + lca.name +
+            ', then split at ' + divRankLabel + ' (' + branchA.name + ' vs. ' + branchB.name + ').' +
+            (lookalikeEdge ? (' Lookalike alert (' + lookalikeEdge.tier + '): ' + lookalikeEdge.tell) : ''));
+
+    return {
+      valid: true,
+      sameTaxon: sameTaxon,
+      isAncestor: isAncestor,
+      nodeA: { name: nodeA.name, rank: nodeA.rank, common: nodeA.common || '', tier: nodeA.tier || null },
+      nodeB: { name: nodeB.name, rank: nodeB.rank, common: nodeB.common || '', tier: nodeB.tier || null },
+      lineageA: chainA.map(function (n) { return { name: n.name, rank: n.rank, common: n.common || '', tier: n.tier || null }; }),
+      lineageB: chainB.map(function (n) { return { name: n.name, rank: n.rank, common: n.common || '', tier: n.tier || null }; }),
+      shared: shared.map(function (n) { return { name: n.name, rank: n.rank, common: n.common || '' }; }),
+      sharedDepth: shared.length,
+      lca: { name: lca.name, rank: lca.rank, common: lca.common || '' },
+      branchA: branchA ? { name: branchA.name, rank: branchA.rank, common: branchA.common || '' } : null,
+      branchB: branchB ? { name: branchB.name, rank: branchB.rank, common: branchB.common || '' } : null,
+      divergenceRank: divergenceRank,
+      relationKind: relationKind,
+      lookalikeEdge: lookalikeEdge,
+      summary: summary
+    };
+  }
+
   function tieredNodes(tier) {
     return ALL_NODES.filter(function (node) { return node.tier === tier; });
   }
@@ -1065,6 +1156,8 @@
       ORGANISM_MORPHOLOGY_TAXA: ORGANISM_MORPHOLOGY_TAXA,
       ORGANISM_TRAIT_LABELS: ORGANISM_TRAIT_LABELS,
       ORGANISM_TAXA_PRESETS: ORGANISM_TAXA_PRESETS,
+      COMPARE_PRESETS: COMPARE_PRESETS,
+      compareTaxaLineage: compareTaxaLineage,
       computeDichotomousEntropy: computeDichotomousEntropy,
       OrganismIdEntropyCanvas: OrganismIdEntropyCanvas
     });
@@ -1093,6 +1186,9 @@
       return;
     }
     try {
+      if (typeof window !== 'undefined' && window.StemListen && typeof window.StemListen.speak === 'function') {
+        if (window.StemListen.speak(text)) return;
+      }
       if (ctx && typeof ctx.handleSpeak === 'function') { ctx.handleSpeak(text); return; }
       if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(text); return; }
       if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') {
@@ -1143,7 +1239,9 @@
           var root = prev || {};
           var current = Object.assign({}, root.organismId || {});
           var nextPatch = typeof patch === 'function' ? patch(current) : patch;
-          return Object.assign({}, root, { organismId: Object.assign(current, nextPatch || {}) });
+          var merged = Object.assign(current, nextPatch || {});
+          if (announcement) merged._liveStatus = String(announcement);
+          return Object.assign({}, root, { organismId: merged });
         });
       }
       if (announcement && typeof ctx.announceToSR === 'function') ctx.announceToSR(announcement);
@@ -1151,6 +1249,7 @@
 
     function focusObservation(id) {
       var focus = function () {
+        if (typeof document !== 'undefined' && document.hidden) return;
         var target = document.getElementById(id);
         if (target && typeof target.focus === 'function') target.focus();
       };
@@ -1861,6 +1960,150 @@
       );
     }
 
+    function renderCompareSection() {
+      var options = comparableTaxaList();
+      var compareA = NODE_BY_NAME[d.compareA] ? d.compareA : 'Agaricus';
+      var compareB = NODE_BY_NAME[d.compareB] ? d.compareB : 'Amanita';
+      var cmp = compareTaxaLineage(compareA, compareB);
+      var relBadge = cmp.relationKind === 'close'
+        ? 'Close relatives (narrow divergence)'
+        : cmp.relationKind === 'moderate'
+          ? 'Mid-tree divergence'
+          : cmp.relationKind === 'distant'
+            ? 'Distant kingdoms (convergent lookalike risk)'
+            : cmp.relationKind === 'same'
+              ? 'Identical taxon'
+              : 'Direct ancestor-descendant branch';
+
+      return h('section', {
+        'data-organism-compare-lab': 'true',
+        'aria-labelledby': 'oid-compare-heading',
+        className: 'oid-compare-card',
+        style: { marginTop: 18, padding: 15, borderRadius: 12, background: C.panel, border: (contrast ? '2px solid ' : '1px solid ') + C.border, color: C.text }
+      },
+        h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
+          h('div', null,
+            h('h2', { id: 'oid-compare-heading', style: { margin: '0 0 3px', fontSize: 16, fontWeight: 800, color: C.text } },
+              'Compare Two Taxa & Common Ancestor'),
+            h('p', { style: { margin: 0, fontSize: 12.5, color: C.muted, lineHeight: 1.45 } },
+              'Trace two organisms back to their lowest common ancestor to see exactly which rank separates an edible lookalike from a deadly twin.')
+          ),
+          h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6 } },
+            h('button', {
+              type: 'button',
+              className: 'oid-filter-chip',
+              onClick: function () { speakOidText(ctx, cmp.summary); },
+              style: { background: C.raised, borderColor: C.controlBorder, color: C.text, minHeight: 40 }
+            }, '🔊 ' + __alloT('stem.organismid.listen_detail', 'Listen')),
+            h('button', {
+              type: 'button',
+              className: 'oid-filter-chip oid-no-print',
+              onClick: function () { try { if (typeof window !== 'undefined' && typeof window.print === 'function') window.print(); } catch (_) {} },
+              style: { background: C.raised, borderColor: C.controlBorder, color: C.text, minHeight: 40 }
+            }, '🖨️ Print guide')
+          )
+        ),
+        h('div', { className: 'oid-filter-bar oid-no-print', style: { marginBottom: 10 } },
+          COMPARE_PRESETS.map(function (pr) {
+            var active = compareA === pr.a && compareB === pr.b;
+            return h('button', {
+              key: pr.id,
+              type: 'button',
+              'data-oid-compare-preset': pr.id,
+              'aria-pressed': active ? 'true' : 'false',
+              className: 'oid-filter-chip',
+              onClick: function () {
+                patchState({ compareA: pr.a, compareB: pr.b, compareCount: (Number(d.compareCount) || 0) + 1 },
+                  'Comparing ' + pr.a + ' and ' + pr.b + '. ' + compareTaxaLineage(pr.a, pr.b).summary);
+              },
+              style: {
+                background: active ? C.accent : C.raised,
+                borderColor: active ? C.accent : C.border,
+                color: active ? C.accentText : C.text,
+                minHeight: 40
+              }
+            }, pr.label);
+          })
+        ),
+        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 10, marginBottom: 12 } },
+          h('div', null,
+            h('label', { htmlFor: 'oid-compare-a', style: { display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 4, color: C.text } }, 'Taxon A'),
+            h('select', {
+              id: 'oid-compare-a',
+              value: compareA,
+              onChange: function (e) {
+                var nextA = e.target.value;
+                patchState({ compareA: nextA, compareCount: (Number(d.compareCount) || 0) + 1 },
+                  'Taxon A set to ' + nextA + '. ' + compareTaxaLineage(nextA, compareB).summary);
+              },
+              style: { width: '100%', minHeight: 44, padding: '8px 10px', borderRadius: 8, background: C.raised, color: C.text, border: '1px solid ' + C.controlBorder }
+            }, options.map(function (n) {
+              return h('option', { key: n.name, value: n.name }, n.name + (n.common ? ' — ' + n.common : ''));
+            }))
+          ),
+          h('div', null,
+            h('label', { htmlFor: 'oid-compare-b', style: { display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 4, color: C.text } }, 'Taxon B'),
+            h('select', {
+              id: 'oid-compare-b',
+              value: compareB,
+              onChange: function (e) {
+                var nextB = e.target.value;
+                patchState({ compareB: nextB, compareCount: (Number(d.compareCount) || 0) + 1 },
+                  'Taxon B set to ' + nextB + '. ' + compareTaxaLineage(compareA, nextB).summary);
+              },
+              style: { width: '100%', minHeight: 44, padding: '8px 10px', borderRadius: 8, background: C.raised, color: C.text, border: '1px solid ' + C.controlBorder }
+            }, options.map(function (n) {
+              return h('option', { key: n.name, value: n.name }, n.name + (n.common ? ' — ' + n.common : ''));
+            }))
+          )
+        ),
+        cmp.valid ? h('div', { 'data-oid-compare-result': 'true' },
+          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 8, marginBottom: 10, fontSize: 12.5 } },
+            h('div', { style: { padding: '8px 10px', borderRadius: 8, background: C.raised, border: '1px solid ' + C.border } },
+              h('div', { style: { fontSize: 11, fontWeight: 700, color: C.muted } }, 'Lowest Common Ancestor'),
+              h('div', { style: { fontWeight: 800, color: C.text } }, cmp.lca.name + ' (' + (RANK_LABEL[cmp.lca.rank] || cmp.lca.rank) + ')')),
+            h('div', { style: { padding: '8px 10px', borderRadius: 8, background: C.raised, border: '1px solid ' + C.border } },
+              h('div', { style: { fontSize: 11, fontWeight: 700, color: C.muted } }, 'Divergence Split'),
+              h('div', { style: { fontWeight: 800, color: C.text } },
+                cmp.branchA && cmp.branchB
+                  ? ((RANK_LABEL[cmp.divergenceRank] || cmp.divergenceRank) + ': ' + cmp.branchA.name + ' vs. ' + cmp.branchB.name)
+                  : relBadge)),
+            h('div', { style: { padding: '8px 10px', borderRadius: 8, background: C.raised, border: '1px solid ' + C.border } },
+              h('div', { style: { fontSize: 11, fontWeight: 700, color: C.muted } }, 'Shared Ranks'),
+              h('div', { style: { fontWeight: 800, color: C.text } }, cmp.sharedDepth + ' shared · ' + relBadge))
+          ),
+          h('p', { style: { margin: '0 0 10px', fontSize: 13, lineHeight: 1.5, color: C.text } }, cmp.summary),
+          cmp.lookalikeEdge ? h('p', {
+            style: { margin: '0 0 10px', padding: '9px 11px', borderRadius: 8, background: C.raised, border: '1px solid ' + tierColor(cmp.lookalikeEdge.tier), borderLeftWidth: 4, fontSize: 12.5, color: C.text }
+          },
+            h('strong', { style: { color: tierColor(cmp.lookalikeEdge.tier) } }, cmp.lookalikeEdge.tier + ' Lookalike Pair: '),
+            cmp.lookalikeEdge.tell) : null,
+          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 } },
+            [
+              { key: 'a', label: cmp.nodeA.name, tier: cmp.nodeA.tier, chain: cmp.lineageA },
+              { key: 'b', label: cmp.nodeB.name, tier: cmp.nodeB.tier, chain: cmp.lineageB }
+            ].map(function (side) {
+              return h('div', {
+                key: side.key,
+                style: { padding: 10, borderRadius: 8, background: C.raised, border: '1px solid ' + C.border }
+              },
+                h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6, marginBottom: 6 } },
+                  h('strong', { className: 'is-latin', style: { fontSize: 13.5, color: C.text } }, side.label),
+                  side.tier ? h('span', { className: 'oid-badge', style: { color: tierColor(side.tier), borderColor: tierColor(side.tier) } }, side.tier) : null
+                ),
+                h('ol', { className: 'oid-lineage', style: { margin: 0 } }, side.chain.map(function (step, idx) {
+                  var isShared = idx < cmp.sharedDepth;
+                  return h('li', { key: step.name, style: { color: isShared ? C.accent : C.text, fontWeight: isShared ? 700 : 500 } },
+                    h('span', { className: 'oid-lineage-rank' }, RANK_LABEL[step.rank] || step.rank),
+                    h('span', { className: 'oid-lineage-name' }, step.name + (isShared ? ' ✓' : '')));
+                }))
+              );
+            })
+          )
+        ) : null
+      );
+    }
+
     function renderTreeView() {
       return h('div', { className: 'oid-view' },
         h('details', { 'data-oid-legend-details': 'true', className: 'oid-tree-guide', style: { margin: '0 0 10px' } },
@@ -1882,6 +2125,7 @@
           ),
           renderDetail()
         ),
+        renderCompareSection(),
         h(OrganismIdEntropyCanvas, {
           React: React,
           isDark: dark,
@@ -2261,6 +2505,8 @@
 
       h('div', { id: 'oid-view-panel', role: 'tabpanel', tabIndex: 0, 'data-oid-focus': true, 'aria-labelledby': 'oid-tab-' + activeView }, body),
 
+      h('div', { id: 'oid-live-region', className: 'sr-only', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' }, d._liveStatus || ''),
+
       h('p', { className: 'oid-footer', style: { color: C.muted } },
         __alloT('stem.organismid.footer', 'Taxonomy Explorer · Ranks are conventions · No photograph makes a wild organism safe'))
     );
@@ -2397,7 +2643,8 @@
       '.theme-contrast .organism-id-lab .oid-motion-deco{opacity:0!important;display:none!important}',
       '.theme-contrast .oid-hero{background:#000000!important;border:2px solid #facc15;box-shadow:none;color:#ffff00}',
       '.theme-contrast .oid-hero-pill{background:#000000!important;border-color:#facc15;color:#ffff00}',
-      '@media(forced-colors:active){.organism-id-lab *{forced-color-adjust:auto}.oid-hero{background:Canvas;color:CanvasText}.oid-tier-dot,.oid-swatch{border:1px solid CanvasText}}'
+      '@media(forced-colors:active){.organism-id-lab *{forced-color-adjust:auto}.oid-hero{background:Canvas;color:CanvasText}.oid-tier-dot,.oid-swatch{border:1px solid CanvasText}}',
+      '@media print{.organism-id-lab{background:#ffffff!important;color:#000000!important;padding:0!important}.oid-tabs,.oid-filter-bar,.oid-no-print,.oid-show-in-tree{display:none!important}.oid-hero{background:#ffffff!important;color:#000000!important;border:2px solid #000000!important;box-shadow:none!important}.oid-hero-pill{background:#ffffff!important;color:#000000!important;border-color:#000000!important}.oid-explorer{grid-template-columns:1fr!important}.oid-detail,.oid-compare-card,.oid-catblock,.oid-edge,.oid-expcard{break-inside:avoid;background:#ffffff!important;color:#000000!important;border-color:#000000!important;box-shadow:none!important}}'
     ].join('\n');
     document.head.appendChild(style);
   }
@@ -2432,9 +2679,16 @@
         id: 'read_explainer', label: 'Read a Taxonomy 101 section', icon: '📖',
         check: function (d) { return typeof (d && d.openSection) === 'number' && d.openSection >= 0; },
         progress: function (d) { return (typeof (d && d.openSection) === 'number' && d.openSection >= 0) ? 'Done!' : 'Not yet'; }
+      },
+      {
+        id: 'compare_taxa', label: 'Compare two taxa to find their common ancestor', icon: '🌿',
+        check: function (d) { return Number(d && d.compareCount) >= 1; },
+        progress: function (d) { return Number(d && d.compareCount) >= 1 ? 'Done!' : '0/1'; }
       }
     ],
     testHooks: {
+      compareTaxaLineage: compareTaxaLineage,
+      comparePresets: COMPARE_PRESETS,
       observationEvidenceReview:observationEvidenceReview, observationExampleId:observationExampleId,
       observationRoute: observationRoute, compareObservations: compareObservations, observationJournal: observationJournal, observationMarkdown: observationMarkdown,
       photoIdEnabled: function () { return PHOTO_ID_ENABLED; },

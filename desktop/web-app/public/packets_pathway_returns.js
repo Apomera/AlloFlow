@@ -85,6 +85,20 @@
     return true;
   }
 
+  function sortOralChecks(list) {
+    if (!Array.isArray(list) || list.length < 2) return;
+    list.sort(function (a, b) {
+      var sa = a && Number.isSafeInteger(a.seq) ? a.seq : null;
+      var sb = b && Number.isSafeInteger(b.seq) ? b.seq : null;
+      if (sa !== null && sb !== null && sa !== sb) return sa - sb;
+      var ta = a ? Date.parse(a.recordedAt || a.timestamp || a.at || '') : NaN;
+      var tb = b ? Date.parse(b.recordedAt || b.timestamp || b.at || '') : NaN;
+      if (Number.isFinite(ta) && Number.isFinite(tb) && ta !== tb) return ta - tb;
+      return String((a && (a.recordedAt || a.timestamp || a.at)) || '')
+        .localeCompare(String((b && (b.recordedAt || b.timestamp || b.at)) || ''));
+    });
+  }
+
   function restore(profile, data, pattern) {
     var win = data.resultWindow;
     var seq = data.returnSequence;
@@ -105,9 +119,12 @@
       profile.resultWindow = win;
       profile.returnSequence = seq;
       profile.attemptHistory.sort(function (a, b) { return a.seq - b.seq; });
+      sortOralChecks(profile.oralChecks);
       return true;
     }
     // Older files have no sequence numbers. Keep every valid response.
+    sortOralChecks(profile.oralChecks);
+    all = (profile.attemptHistory || []).concat(profile.oralChecks || []);
     all.forEach(function (row) { row.seq = ++profile.returnSequence; });
     return false;
   }

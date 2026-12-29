@@ -4050,6 +4050,16 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
 
           function draw() {
             if (!canvas.isConnected) { cancelAnimationFrame(animId); canvas._dcAnimRunning = false; releaseDecomposerCanvasSize(canvas, 'Atoms'); return; }
+            if (typeof document !== 'undefined' && document.hidden) {
+              canvas._dcAnimId = null;
+              document.addEventListener('visibilitychange', function () {
+                if (!document.hidden && canvas.isConnected && !canvas._dcAnimId) {
+                  animId = requestAnimationFrame(draw);
+                  canvas._dcAnimId = animId;
+                }
+              }, { once: true });
+              return;
+            }
             var pausedMotion = canvas.dataset.motionPaused === 'true' || dcPrefersReducedMotion(reduceMotion);
             var isHC = dcIsHighContrast(isContrast);
             var paintKey = canvas.dataset.formula + '|' + canvas.dataset.decomposed + '|' + canvas.dataset.materialName + '|' + canvas.dataset.elementsJson + '|' + (isHC ? '1' : '0');
@@ -5992,8 +6002,17 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                         c.restore();
 
                         if (!staticSoil) {
-                          soilTick++;
-                          canvas._sceneAnimId = requestAnimationFrame(drawOutdoorsLivingSoil);
+                          if (typeof document !== 'undefined' && document.hidden) {
+                            canvas._sceneAnimId = null;
+                            document.addEventListener('visibilitychange', function () {
+                              if (!document.hidden && canvas.isConnected && !canvas._sceneAnimId) {
+                                canvas._sceneAnimId = requestAnimationFrame(drawOutdoorsLivingSoil);
+                              }
+                            }, { once: true });
+                          } else {
+                            soilTick++;
+                            canvas._sceneAnimId = requestAnimationFrame(drawOutdoorsLivingSoil);
+                          }
                         }
                       }
                       drawOutdoorsLivingSoil();
@@ -6661,6 +6680,15 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
 
                   function drawState() {
                     if (!canvas.isConnected) { cancelAnimationFrame(canvas._stateAnimId); releaseDecomposerCanvasSize(canvas, 'States'); return; }
+                    if (typeof document !== 'undefined' && document.hidden) {
+                      canvas._stateAnimId = null;
+                      document.addEventListener('visibilitychange', function () {
+                        if (!document.hidden && canvas.isConnected && !canvas._stateAnimId) {
+                          canvas._stateAnimId = requestAnimationFrame(drawState);
+                        }
+                      }, { once: true });
+                      return;
+                    }
                     var pausedMotion = canvas.dataset.motionPaused === 'true' || dcPrefersReducedMotion(reduceMotion);
                     var isHCSt = dcIsHighContrast(isContrast);
                     if (pausedMotion && !firstStatePaint) {

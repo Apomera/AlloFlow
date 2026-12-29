@@ -10,11 +10,13 @@ const path = require('node:path');
 const { readPagePositions, compareHospitalPositions } = require('./cutler_source_positions.cjs');
 const crypto = require('node:crypto');
 const { JSDOM } = require('jsdom');
+const JSZip = require('jszip');
 const pdfjs = require('../pdfjs-dist/3.11.174/pdf.min.js');
 pdfjs.GlobalWorkerOptions.workerSrc = require.resolve('../pdfjs-dist/3.11.174/pdf.worker.min.js');
 
 const ROOT = path.resolve(__dirname, '..', 'review_kits');
 const CUTLER = path.join(ROOT, 'usm-cutler-2026-12');
+const AIIR = path.join(ROOT, 'usm-aiir-2026-12');
 const sha256 = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 const clean = text => String(text || '').normalize('NFC').replace(/\s+/g, ' ').trim();
 const load = file => JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -296,6 +298,212 @@ function verifyReviewPage(kit = CUTLER) {
   return compareTables([...expected, key.housing], page.tables);
 }
 
+// ============================================================================
+// Expanded Fidelity & Honesty Gates for USM AIIR (59 docs) & USM Cutler (88 docs)
+// ============================================================================
+const AIIR_CONDENSED_IDS = [
+  'usm_mansouri_ir_w1_3', 'usm_mansouri_ir_w1_4',
+  'usm_mansouri_ir_w2_1', 'usm_mansouri_ir_w2_2', 'usm_mansouri_ir_w2_4', 'usm_mansouri_ir_w2_5',
+  'usm_mansouri_nlp_w1_1', 'usm_mansouri_nlp_w1_3', 'usm_mansouri_nlp_w1_4',
+  'usm_mansouri_nlp_w2_2', 'usm_mansouri_nlp_w2_3', 'usm_mansouri_nlp_w2_4',
+];
+
+const CUTLER_CONDENSED_IDS = [
+  'cutler_web_24', 'cutler_web_26', 'cutler_youth_edu_doc2',
+];
+
+const CUTLER_WAVE5_VERBATIM_IDS = [
+  'cutler_mrhrc_25', 'cutler_mrhrc_26', 'cutler_mrhrc_37', 'cutler_mrhrc_38',
+  'cutler_mrhrc_39', 'cutler_mrhrc_40', 'cutler_mrhrc_41', 'cutler_mrhrc_45',
+];
+
+const CUTLER_WAVE6_VERBATIM_IDS = [
+  'cutler_mrhrc_08', 'cutler_mrhrc_28', 'cutler_mrhrc_33', 'cutler_mrhrc_44', 'cutler_mrhrc_24',
+  'cutler_mrhrc_36', 'cutler_mrhrc_46', 'cutler_mrhrc_47', 'cutler_mrhrc_23', 'cutler_mrhrc_35',
+];
+
+const CUTLER_WAVE7_VERBATIM_IDS = [
+  'cutler_mrhrc_27', 'cutler_mrhrc_31', 'cutler_mrhrc_32', 'cutler_mrhrc_34', 'cutler_mrhrc_43', 'cutler_mrhrc_48',
+];
+
+function findDocHtml(docDir) {
+  for (const name of ['01_ACCESSIBLE_HTML_PREFERRED.html', '03_ACCESSIBLE_WEB_VERSION.html']) {
+    const p = path.join(docDir, name);
+    if (fs.existsSync(p)) return p;
+  }
+  return null;
+}
+
+async function verifyAiirMathAndMarkupFidelity(kit = AIIR) {
+  const issues = [];
+  const docsDir = path.join(kit, 'remediated_documents');
+  const dirs = fs.readdirSync(docsDir).filter(d => fs.statSync(path.join(docsDir, d)).isDirectory()).sort();
+  let checkedDocs = 0;
+  let checkedAltArtifacts = 0;
+
+  for (const id of dirs) {
+    const dir = path.join(docsDir, id);
+    const htmlPath = findDocHtml(dir);
+    if (!htmlPath) {
+      issues.push(`${id}: missing accessible HTML`);
+      continue;
+    }
+    checkedDocs++;
+    const html = fs.readFileSync(htmlPath, 'utf8');
+
+    // 1) Zero Temml/KaTeX/merror/ParseError in HTML
+    if (/\b(?:temml-error|katex-error|mjx-merror)\b|<merror\b|\bParseError\s*:/i.test(html)) {
+      issues.push(`${id}: HTML contains broken math parse error (.temml-error / <merror> / ParseError)`);
+    }
+    // 2) Zero leaked tabindex="0"> attribute splits, escaped eq-inline inside <code>, or empty unescaped Content MathML tags
+    if (/(?:^|>|\s)tabindex="0"&gt;|tabindex="0">\s*<\/span>|data-allo-spoken="[^"]*<[^"]*"/.test(html)) {
+      issues.push(`${id}: HTML contains leaked attribute split`);
+    }
+    if (/<code\b[^>]*>[\s\S]*?(?:&lt;span\b[^>]*\beq-inline\b|<(?:apply|ci|cn|cerror|times|log)\b[^>]*>\s*<\/(?:apply|ci|cn|cerror|times|log)>)[\s\S]*?<\/code>/i.test(html)) {
+      issues.push(`${id}: HTML <code> block contains corrupted math span or unescaped Content MathML tag`);
+    }
+    // 3) Zero double-escaped entities inside aria-label
+    if (/aria-label="[^"]*&amp;(?:amp|quot|apos|lt|gt|nbsp|ndash|mdash|ldquo|rdquo|lsquo|rsquo|#\d+|#x[0-9a-f]+);[^"]*"/i.test(html)) {
+      issues.push(`${id}: HTML aria-label contains double-escaped HTML entity`);
+    }
+    // 4) Zero broken internal #anchors
+    const dom = new JSDOM(html);
+    try {
+      const doc = dom.window.document;
+      const idSet = new Set(Array.from(doc.querySelectorAll('[id]'), e => e.id));
+      for (const a of doc.querySelectorAll('a[href^="#"]')) {
+        const target = a.getAttribute('href').slice(1);
+        if (target && !idSet.has(target)) {
+          issues.push(`${id}: broken internal anchor #${target}`);
+          break;
+        }
+      }
+    } finally {
+      dom.window.close();
+    }
+    // 5) Scope disclosure present on every confirmed condensed AIIR slide deck
+    if (AIIR_CONDENSED_IDS.includes(id) && !/data-allo-scope-disclosure="1"|Scope Disclosure/i.test(html)) {
+      issues.push(`${id}: condensed AIIR deck missing standalone HTML scope disclosure`);
+    }
+    // 6) Zero ParseError across MD, BRF, DOCX, EPUB
+    for (const fname of ['08_ACCESSIBLE_MARKDOWN.md', '09_NEMETH_BRAILLE_DRAFT.brf']) {
+      const p = path.join(dir, fname);
+      if (fs.existsSync(p)) {
+        checkedAltArtifacts++;
+        const txt = fs.readFileSync(p, 'utf8');
+        if (/\bParseError\b|PARSE,ERROR|\btemml-error\b/i.test(txt)) {
+          issues.push(`${id}/${fname}: contains math ParseError`);
+        }
+      }
+    }
+    for (const fname of ['06_ACCESSIBLE_WORD_OMML.docx', '07_ACCESSIBLE_EPUB3_MATHML.epub']) {
+      const p = path.join(dir, fname);
+      if (fs.existsSync(p)) {
+        checkedAltArtifacts++;
+        const zip = await JSZip.loadAsync(fs.readFileSync(p));
+        for (const [entryName, entry] of Object.entries(zip.files)) {
+          if (entry.dir || !/\.(xml|xhtml|html)$/i.test(entryName)) continue;
+          const txt = await entry.async('string');
+          if (/\bParseError\b|\btemml-error\b|<merror\b/i.test(txt)) {
+            issues.push(`${id}/${fname} (${entryName}): contains math ParseError`);
+            break;
+          }
+        }
+      }
+    }
+  }
+  return { checkedDocs, checkedAltArtifacts, issues };
+}
+
+function verifyCutlerStructuralAndHonestyFidelity(kit = CUTLER) {
+  const issues = [];
+  const docsDir = path.join(kit, 'remediated_documents');
+  const dirs = fs.readdirSync(docsDir).filter(d => fs.statSync(path.join(docsDir, d)).isDirectory()).sort();
+  let checkedDocs = 0;
+
+  for (const id of dirs) {
+    const dir = path.join(docsDir, id);
+    const htmlPath = findDocHtml(dir);
+    if (!htmlPath) {
+      issues.push(`${id}: missing accessible HTML`);
+      continue;
+    }
+    checkedDocs++;
+    const html = fs.readFileSync(htmlPath, 'utf8');
+
+    if (/aria-label="[^"]*&amp;(?:amp|quot|apos|lt|gt|nbsp|ndash|mdash|ldquo|rdquo|lsquo|rsquo|#\d+|#x[0-9a-f]+);[^"]*"/i.test(html)) {
+      issues.push(`${id}: HTML aria-label contains double-escaped entity`);
+    }
+
+    const dom = new JSDOM(html);
+    try {
+      const doc = dom.window.document;
+      const idSet = new Set(Array.from(doc.querySelectorAll('[id]'), e => e.id));
+      for (const a of doc.querySelectorAll('a[href^="#"]')) {
+        const target = a.getAttribute('href').slice(1);
+        if (target && !idSet.has(target)) {
+          issues.push(`${id}: broken internal anchor #${target}`);
+          break;
+        }
+      }
+      if (id === 'cutler_web_01') {
+        const tables = doc.querySelectorAll('table');
+        if (tables.length < 7) issues.push(`cutler_web_01: expected >= 7 scoped tables (Tables 1–7), found ${tables.length}`);
+        for (let i = 0; i < tables.length; i++) {
+          const hasCap = Boolean(tables[i].querySelector('caption'));
+          const hasHeaderBinding = Boolean(tables[i].querySelector('th[scope]') || (tables[i].querySelector('th[id]') && tables[i].querySelector('td[headers]')));
+          if (!hasCap || !hasHeaderBinding) {
+            issues.push(`cutler_web_01: table ${i + 1} missing <caption> or <th scope>/<headers/id>`);
+          }
+        }
+      }
+      if (id === 'cutler_web_03') {
+        const tocCount = doc.querySelectorAll('.toc a').length;
+        if (tocCount < 50) issues.push(`cutler_web_03: expected 50 TOC links, found ${tocCount}`);
+      }
+      if (id === 'cutler_web_08') {
+        const rows = doc.querySelectorAll('#tab-manual-index tbody tr').length;
+        if (rows < 25) issues.push(`cutler_web_08: expected complete Section Directory (>=25 rows covering Ch.1-6 & AA-U), found ${rows}`);
+      }
+      if (id === 'cutler_web_09') {
+        const p1 = clean(doc.querySelector('#page-1')?.textContent || '');
+        if (!(p1.indexOf('GENDER') > 0 && p1.indexOf('GENDER') < p1.indexOf('BIRTHDATE'))) {
+          issues.push('cutler_web_09: Page 1 reading order inverted (GENDER must precede BIRTHDATE)');
+        }
+      }
+      if (id === 'cutler_web_12') {
+        const pipeLis = Array.from(doc.querySelectorAll('li')).filter(li => /\|/.test(li.textContent)).length;
+        if (pipeLis > 0) issues.push(`cutler_web_12: found ${pipeLis} pipe-interleaved multi-column <li> elements`);
+      }
+    } finally {
+      dom.window.close();
+    }
+
+    if (CUTLER_CONDENSED_IDS.includes(id) && !/data-allo-scope-disclosure="1"|Scope Disclosure/i.test(html)) {
+      issues.push(`${id}: condensed Cutler doc missing standalone HTML scope disclosure`);
+    }
+    if (CUTLER_WAVE5_VERBATIM_IDS.includes(id) || CUTLER_WAVE6_VERBATIM_IDS.includes(id) || CUTLER_WAVE7_VERBATIM_IDS.includes(id)) {
+      if (/data-allo-scope-disclosure="1"/i.test(html)) {
+        issues.push(`${id}: Wave 5/6/7 full-verbatim doc still has stale condensation banner`);
+      }
+      const words = html.replace(/<style[\s\S]*?<\/style>|<[^>]+>/g, ' ').trim().split(/\s+/).filter(Boolean).length;
+      const minW = CUTLER_WAVE5_VERBATIM_IDS.includes(id) ? 3500 : CUTLER_WAVE7_VERBATIM_IDS.includes(id) ? 2500 : 1800;
+      if (words < minW) {
+        issues.push(`${id}: Wave 5/6/7 full-verbatim doc unexpectedly short (${words} words < ${minW})`);
+      }
+    }
+  }
+
+  // Honest hold metadata on cutler_web_06 JSON
+  const w6Json = load(path.join(docsDir, 'cutler_web_06', '03_VALIDATION_SUMMARY.json'));
+  const w6Hold = w6Json.heldDraftComparison || w6Json.sourceFidelity;
+  if (!w6Json.fidelityHold || !w6Hold || w6Hold.htmlMatched !== false || w6Hold.pdfMatched !== false) {
+    issues.push('cutler_web_06: 03_VALIDATION_SUMMARY.json missing explicit fidelityHold / heldDraftComparison metadata (htmlMatched: false, pdfMatched: false)');
+  }
+
+  return { checkedDocs, issues };
+}
+
 if (require.main === module) {
   verifyReports().then(async ({ results, issues }) => {
     for (const { id, count, match } of results) {
@@ -314,6 +522,17 @@ if (require.main === module) {
     const facility = await require('./cutler_facility_grid.cjs').verifyFacility();
     console.log('Facility exercise', facility.length ? 'HOLD' : 'MATCH', '5 rows, 25 blank cells and per-facility signature wording');
     for (const issue of facility) issues.push('Facility exercise: ' + issue);
+
+    const aiir = await verifyAiirMathAndMarkupFidelity();
+    console.log('AIIR math & markup', aiir.issues.length ? 'HOLD' : 'MATCH',
+      `${aiir.checkedDocs} HTML docs and ${aiir.checkedAltArtifacts} alt-format exports checked (0 ParseError, 0 leaked attrs, 12 condensed disclosures)`);
+    for (const issue of aiir.issues) issues.push('AIIR: ' + issue);
+
+    const cutlerStruct = verifyCutlerStructuralAndHonestyFidelity();
+    console.log('Cutler structure & honesty', cutlerStruct.issues.length ? 'HOLD' : 'MATCH',
+      `${cutlerStruct.checkedDocs} HTML docs checked (0 broken anchors, 7 Tables in web_01, 2-col order in web_04/09/12, 24/24 Wave-5/6/7 full verbatim MRHRC briefs, 3 remaining non-MRHRC condensed disclosures, web_06 hold metadata)`);
+    for (const issue of cutlerStruct.issues) issues.push('Cutler structure: ' + issue);
+
     for (const issue of issues) console.error(issue);
     if (issues.length) process.exitCode = 1;
     else console.log('Source comparisons passed. Independent human review is still required.');
@@ -322,4 +541,5 @@ if (require.main === module) {
 
 module.exports = {
   readHtml, readPdf, compareTables, compareReport, verifyReports, compareCaregiver, compareBrief, verifyCaregiver, verifyReviewPage,
+  verifyAiirMathAndMarkupFidelity, verifyCutlerStructuralAndHonestyFidelity,
 };

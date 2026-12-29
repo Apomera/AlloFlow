@@ -76,7 +76,7 @@
     "after": {
       "isCompliant": true,
       "compliant": true,
-      "passedChecks": 393473,
+      "passedChecks": 392597,
       "failedChecks": 0,
       "passedRules": 1727,
       "failedRules": 0,
@@ -102,5 +102,9 @@
     "taggedPdfUa2": "02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
     "validationSummaryJson": "03_VALIDATION_SUMMARY.json",
     "validationSummaryHtml": "03_VALIDATION_SUMMARY.html"
-  }
+  },
+  "humanReviewRequired": true,
+  "humanReviewed": false,
+  "lastPdfUa2VerifiedAt": "2026-12-27T02:32:55.965Z",
+  "verapdfVersion": "1.30.2"
 }

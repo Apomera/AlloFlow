@@ -51,7 +51,7 @@ function sanitizeSafeRelativePdfHref(raw) {
   return s;
 }
 
-const REVIEW_CSP_CONTENT = "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; frame-src 'self'; object-src 'self'; base-uri 'none'; form-action 'none'; script-src 'unsafe-inline';";
+const REVIEW_CSP_CONTENT = "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self' data:; frame-src 'self'; object-src 'self'; base-uri 'none'; form-action 'none'; script-src 'unsafe-inline';";
 
 function normalizeReviewCopyCsp(html) {
   const metaTag = `<meta http-equiv="Content-Security-Policy" content="${REVIEW_CSP_CONTENT}">`;
@@ -84,6 +84,11 @@ const FULL_REVIEW_AND_SBS_CSS = `<style id="allo-sbs-review-style" data-allo-rev
 #allo-review-bar .allo-rv-check{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:4px 8px;background:rgba(255,255,255,.12);border-radius:8px;cursor:pointer;font-weight:600}
 #allo-review-bar input[type="checkbox"]{width:20px;height:20px;accent-color:#10b981}
 #allo-review-bar input[type="text"]{min-height:42px;padding:6px 10px;border-radius:8px;border:2px solid #fbbf24;background:#fff;color:#0f172a;font:inherit;width:210px;max-width:100%}
+#allo-review-bar .allo-rv-hotspots{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(254,243,199,.28)}
+#allo-review-bar .allo-rv-hotspots-lbl{font-size:12px;font-weight:800;color:#fef3c7;margin-inline-end:4px}
+#allo-review-bar button.allo-hs-chip{min-height:30px;padding:3px 10px;border-radius:999px;border:1px solid #fbbf24;background:rgba(255,255,255,.1);color:#fffbeb;font-size:12px;font-weight:700}
+#allo-review-bar button.allo-hs-chip[aria-pressed="true"]{background:#1d4ed8;border-color:#93c5fd;color:#fff}
+.allo-hs-active{outline:3px solid #f59e0b!important;outline-offset:3px!important;background:rgba(254,243,199,.35)!important}
 #allo-review-status{margin-top:8px;font-size:13px;font-weight:600;color:#fef3c7;min-height:1.2em}
 body.allo-editing [contenteditable]{outline:2px dashed #2563eb;outline-offset:3px;border-radius:4px;background:rgba(219,234,254,.25)}
 body.allo-editing [contenteditable]:focus{outline:3px solid #1d4ed8;background:rgba(219,234,254,.45)}
@@ -219,7 +224,7 @@ function buildReviewBarHtml(originalPdfHref) {
   const openPdfLink = safePdf
     ? `<a class="allo-rv-link" href="${escAttr(safePdf)}" target="_blank" rel="noopener">Open Original PDF</a>`
     : '';
-  return `<div id="allo-review-bar" data-allo-review-chrome="1" data-allo-sbs-review="1" role="region" aria-label="Document review tools" lang="en"><div class="allo-rv-top"><div><p class="allo-rv-title">REVIEW &amp; EDIT WORKBENCH</p><p class="allo-rv-sub">Compare side-by-side, inspect live X-Ray tags, edit wording or accessibility structure (with Undo/Redo), and export a clean copy or research diff log. Human review is required&mdash;verify safety, legal, form, or translated drafts before publishing.</p></div></div><div class="allo-rv-controls">${sbsBtn}<button type="button" id="allo-rv-xray-btn" aria-pressed="false">X-Ray Overlay</button><button type="button" id="allo-rv-edit-btn" aria-pressed="false">Edit text</button><button type="button" id="allo-rv-struct-btn" aria-pressed="false">Edit Structure &amp; Tags</button><button type="button" id="allo-rv-diff-btn" aria-haspopup="dialog">Diff &amp; Study Log</button>${openPdfLink}<label class="allo-rv-check"><input type="checkbox" id="allo-rv-confirm"> I have read this document and checked it against the original.</label><label for="allo-rv-name" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Your name (optional)</label><input type="text" id="allo-rv-name" maxlength="80" value="" placeholder="Your name (optional)" aria-label="Your name (optional, shown in reviewed footer)"><button type="button" id="allo-rv-save-btn" class="allo-rv-save" disabled>Save reviewed copy</button></div><div id="allo-review-status" role="status" aria-live="polite"></div></div>`;
+  return `<div id="allo-review-bar" data-allo-review-chrome="1" data-allo-sbs-review="1" role="region" aria-label="Document review tools" lang="en"><div class="allo-rv-top"><div><p class="allo-rv-title">REVIEW &amp; EDIT WORKBENCH</p><p class="allo-rv-sub">Compare side-by-side, inspect live X-Ray tags, edit wording or accessibility structure (with Undo/Redo), and export a clean copy or research diff log. Human review is required&mdash;verify safety, legal, form, or translated drafts before publishing.</p></div></div><div class="allo-rv-controls">${sbsBtn}<button type="button" id="allo-rv-xray-btn" aria-pressed="false">X-Ray Overlay</button><button type="button" id="allo-rv-edit-btn" aria-pressed="false">Edit text</button><button type="button" id="allo-rv-struct-btn" aria-pressed="false">Edit Structure &amp; Tags</button><button type="button" id="allo-rv-diff-btn" aria-haspopup="dialog">Diff &amp; Study Log</button>${openPdfLink}<label class="allo-rv-check"><input type="checkbox" id="allo-rv-confirm"> I have read this document and checked it against the original.</label><label for="allo-rv-name" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Your name (optional)</label><input type="text" id="allo-rv-name" maxlength="80" value="" placeholder="Your name (optional)" aria-label="Your name (optional, shown in reviewed footer)"><button type="button" id="allo-rv-save-btn" class="allo-rv-save" disabled>Save reviewed copy</button></div><div id="allo-rv-hotspots" class="allo-rv-hotspots" role="group" aria-label="Hotspot quick-jump filters"><span class="allo-rv-hotspots-lbl">Quick-jump hotspots (j/k):</span><button type="button" class="allo-hs-chip" data-hs-cat="all" aria-pressed="true">All</button><button type="button" class="allo-hs-chip" data-hs-cat="math" aria-pressed="false">Math</button><button type="button" class="allo-hs-chip" data-hs-cat="tables" aria-pressed="false">Tables</button><button type="button" class="allo-hs-chip" data-hs-cat="images" aria-pressed="false">Images</button><button type="button" class="allo-hs-chip" data-hs-cat="forms" aria-pressed="false">Forms</button><button type="button" class="allo-hs-chip" data-hs-cat="headings" aria-pressed="false">Headings</button><button type="button" class="allo-hs-chip" id="allo-hs-prev" title="Previous hotspot (k)">&larr; Prev (k)</button><button type="button" class="allo-hs-chip" id="allo-hs-next" title="Next hotspot (j)">Next (j) &rarr;</button></div><div id="allo-review-status" role="status" aria-live="polite"></div></div>`;
 }
 
 function buildUniversalReviewScript({ originalPdfHref, baseName, origTitle }) {
@@ -740,7 +745,8 @@ function renderInspector(){
           el.removeEventListener('blur',onBlur);
           el.removeAttribute('contenteditable');
           var afterSnap=captureSnapshot();
-          if(JSON.stringify(beforeSnap.nodes)!==JSON.stringify(afterSnap.nodes)){
+          var snapSig=function(s){return (s&&Array.isArray(s.nodes)?s.nodes:[]).map(function(n){return n&&typeof n.outerHTML==='string'?n.outerHTML:String(n||'');}).join('\\u0000');};
+          if(snapSig(beforeSnap)!==snapSig(afterSnap)){
             undoStack.push({snap:beforeSnap,label:'edit text'});
             if(undoStack.length>MAX_UNDO)undoStack.shift();
             redoStack=[];structEditsCount++;recordAction('edit text');
@@ -1458,6 +1464,7 @@ function triggerDownload(filename,content,mime){
 function openDiffModal(){
   var existing=$('allo-diff-modal');
   if(existing&&existing.parentNode)existing.parentNode.removeChild(existing);
+  var prevFocus=d.activeElement;
   var tel=computeReviewTelemetry({anonymize:false});
   var modal=d.createElement('div');
   modal.id='allo-diff-modal';
@@ -1469,7 +1476,7 @@ function openDiffModal(){
   var head=d.createElement('div');head.className='allo-dm-head';
   var h2=d.createElement('h2');h2.textContent='Review Diff & Research Study Telemetry';
   var closeBtn=d.createElement('button');closeBtn.type='button';closeBtn.textContent='Close (Esc)';
-  function closeModal(){if(modal.parentNode)modal.parentNode.removeChild(modal);d.removeEventListener('keydown',onEsc);}
+  function closeModal(){if(modal.parentNode)modal.parentNode.removeChild(modal);d.removeEventListener('keydown',onEsc);if(prevFocus&&typeof prevFocus.focus==='function'){try{prevFocus.focus();}catch(_){}}}
   function onEsc(ev){if(ev.key==='Escape')closeModal();}
   closeBtn.addEventListener('click',closeModal);
   d.addEventListener('keydown',onEsc);
@@ -1550,9 +1557,103 @@ function openDiffModal(){
   card.appendChild(head);card.appendChild(body);modal.appendChild(card);
   modal.addEventListener('click',function(ev){if(ev.target===modal)closeModal();});
   d.body.appendChild(modal);
+  try{closeBtn.focus();}catch(_){}
 }
 var diffBtn=$('allo-rv-diff-btn');
 if(diffBtn){diffBtn.addEventListener('click',openDiffModal);}
+
+// 2b. Hotspot category quick-jump filters + WCAG 2.1.4-safe j/k navigation
+var activeHsCat='all';
+var activeHsIdx=-1;
+var activeHsEl=null;
+function ensureHotspotBar(){
+  var bar=$('allo-review-bar');
+  if(!bar||$('allo-rv-hotspots'))return;
+  var hsWrap=d.createElement('div');
+  hsWrap.id='allo-rv-hotspots';
+  hsWrap.className='allo-rv-hotspots';
+  hsWrap.setAttribute('role','group');
+  hsWrap.setAttribute('aria-label','Hotspot quick-jump filters');
+  var lbl=d.createElement('span');lbl.className='allo-rv-hotspots-lbl';lbl.textContent='Quick-jump hotspots (j/k):';
+  hsWrap.appendChild(lbl);
+  [['all','All'],['math','Math'],['tables','Tables'],['images','Images'],['forms','Forms'],['headings','Headings']].forEach(function(pair,idx){
+    var b=d.createElement('button');b.type='button';b.className='allo-hs-chip';
+    b.setAttribute('data-hs-cat',pair[0]);b.setAttribute('aria-pressed',idx===0?'true':'false');
+    b.textContent=pair[1];hsWrap.appendChild(b);
+  });
+  var pb=d.createElement('button');pb.type='button';pb.className='allo-hs-chip';pb.id='allo-hs-prev';pb.textContent='← Prev (k)';
+  var nb=d.createElement('button');nb.type='button';nb.className='allo-hs-chip';nb.id='allo-hs-next';nb.textContent='Next (j) →';
+  hsWrap.appendChild(pb);hsWrap.appendChild(nb);
+  var st=$('allo-review-status');
+  if(st&&st.parentNode===bar)bar.insertBefore(hsWrap,st);else bar.appendChild(hsWrap);
+}
+ensureHotspotBar();
+function collectHotspots(cat){
+  var root=docContainer();
+  if(!root)return [];
+  var selMap={
+    math:'math,merror,.temml-error,.katex-error,[role="math"]',
+    tables:'table',
+    images:'img,svg,figure',
+    forms:'input:not([type="hidden"]),select,textarea,fieldset',
+    headings:'h1,h2,h3,h4,h5,h6,[role="heading"]',
+    all:'math,merror,.temml-error,.katex-error,[role="math"],table,img,svg,figure,input:not([type="hidden"]),select,textarea,fieldset,h1,h2,h3,h4,h5,h6,[role="heading"]'
+  };
+  var sel=selMap[cat]||selMap.all;
+  var found=[].slice.call(root.querySelectorAll(sel));
+  return found.filter(function(el){return isEditableDocNode(el);});
+}
+function clearHotspotHighlight(){
+  if(activeHsEl){activeHsEl.classList.remove('allo-hs-active');activeHsEl=null;}
+}
+function jumpHotspot(delta){
+  var list=collectHotspots(activeHsCat);
+  if(!list.length){
+    clearHotspotHighlight();
+    activeHsIdx=-1;
+    announce('No matching '+activeHsCat+' hotspots found in this document.');
+    return null;
+  }
+  activeHsIdx=(activeHsIdx===-1)?(delta>0?0:list.length-1):((activeHsIdx+delta+list.length)%list.length);
+  clearHotspotHighlight();
+  activeHsEl=list[activeHsIdx];
+  activeHsEl.classList.add('allo-hs-active');
+  try{if(typeof activeHsEl.scrollIntoView==='function')activeHsEl.scrollIntoView({block:'center'});}catch(_){}
+  var tag=activeHsEl.tagName?activeHsEl.tagName.toLowerCase():'element';
+  var preview=String(activeHsEl.getAttribute('alt')||activeHsEl.getAttribute('aria-label')||activeHsEl.textContent||'').replace(/\\s+/g,' ').trim().slice(0,80);
+  announce('Hotspot '+(activeHsIdx+1)+' of '+list.length+' ['+activeHsCat+' · <'+tag+'>]'+(preview?': '+preview:''));
+  return activeHsEl;
+}
+var hsBar=$('allo-rv-hotspots');
+if(hsBar){
+  hsBar.addEventListener('click',function(ev){
+    var btn=ev.target&&ev.target.closest?ev.target.closest('button'):null;
+    if(!btn)return;
+    if(btn.id==='allo-hs-prev'){jumpHotspot(-1);return;}
+    if(btn.id==='allo-hs-next'){jumpHotspot(1);return;}
+    var cat=btn.getAttribute('data-hs-cat');
+    if(!cat)return;
+    activeHsCat=cat;
+    activeHsIdx=-1;
+    clearHotspotHighlight();
+    [].slice.call(hsBar.querySelectorAll('.allo-hs-chip[data-hs-cat]')).forEach(function(b){
+      b.setAttribute('aria-pressed',b===btn?'true':'false');
+    });
+    var cnt=collectHotspots(cat).length;
+    announce('Hotspot filter set to '+btn.textContent+': '+cnt+' item'+(cnt===1?'':'s')+'. Press j or k to step through.');
+  });
+}
+d.addEventListener('keydown',function(ev){
+  if(!ev||ev.ctrlKey||ev.metaKey||ev.altKey||ev.isComposing)return;
+  if($('allo-diff-modal'))return;
+  var k=String(ev.key||'').toLowerCase();
+  if(k!=='j'&&k!=='k')return;
+  var t=ev.target;
+  var tag=t&&t.tagName?String(t.tagName).toUpperCase():'';
+  if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||(t&&(t.isContentEditable||(typeof t.getAttribute==='function'&&t.getAttribute('contenteditable')==='true')||(typeof t.closest==='function'&&t.closest('[contenteditable="true"]')))))return;
+  ev.preventDefault();
+  jumpHotspot(k==='j'?1:-1);
+});
 
 // 3. Patch existing student-copy builder (if present) so exported clean HTML strips structure dock, badges & unwraps #allo-sbs-workspace cleanly
 var origBuilder=window.__alloReviewCopyBuildStudentHtml;
@@ -1566,7 +1667,7 @@ if(typeof origBuilder==='function'){
     d.querySelectorAll('[data-allo-st-hover],[data-allo-artifact],[data-allo-xray-node],[data-allo-xray-warn]').forEach(function(el){
       el.removeAttribute('data-allo-st-hover');el.removeAttribute('data-allo-artifact');el.removeAttribute('data-allo-xray-node');el.removeAttribute('data-allo-xray-warn');
     });
-    d.querySelectorAll('.allo-st-selected,.allo-ro-host,.allo-xray-host').forEach(function(el){el.classList.remove('allo-st-selected','allo-ro-host','allo-xray-host');});
+    d.querySelectorAll('.allo-st-selected,.allo-ro-host,.allo-xray-host,.allo-hs-active').forEach(function(el){el.classList.remove('allo-st-selected','allo-ro-host','allo-xray-host','allo-hs-active');});
     var out=origBuilder();
     if(out){
       out=out.replace(/<div[^>]*id="allo-sbs-workspace"[^>]*>\\s*<div[^>]*id="allo-sbs-doc-pane"[^>]*>/i,'');
@@ -1647,7 +1748,7 @@ function buildCleanHtml(){
   clone.querySelectorAll('[contenteditable],[data-allo-st-hover],[data-allo-artifact],[data-allo-xray-node],[data-allo-xray-warn]').forEach(function(el){
     el.removeAttribute('contenteditable');el.removeAttribute('data-allo-st-hover');el.removeAttribute('data-allo-artifact');el.removeAttribute('data-allo-xray-node');el.removeAttribute('data-allo-xray-warn');
   });
-  clone.querySelectorAll('.allo-st-selected,.allo-ro-host,.allo-xray-host').forEach(function(el){el.classList.remove('allo-st-selected','allo-ro-host','allo-xray-host');});
+  clone.querySelectorAll('.allo-st-selected,.allo-ro-host,.allo-xray-host,.allo-hs-active').forEach(function(el){el.classList.remove('allo-st-selected','allo-ro-host','allo-xray-host','allo-hs-active');});
   var titleEl=clone.querySelector('head > title');
   if(titleEl){titleEl.textContent=String(cfg.origTitle||titleEl.textContent||'').replace(/^\\[REVIEW (?:COPY|WORKBENCH)[^\\]]*\\]\\s*/i,'').trim()||'Accessible document';}
   clone.querySelectorAll('meta[http-equiv]').forEach(function(m){

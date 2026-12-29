@@ -7,7 +7,7 @@
   "pages": 11,
   "sourceUrl": "https://usm.maine.edu/accreditation/wp-content/uploads/sites/535/2022/12/NECHE_neasc-accreditation-follow-up.pdf",
   "sourceLabel": "NEASC November 29, 2011 Reaccreditation Action Letter (PDF, 11 Pages)",
-  "generatedAt": "2026-12-18T23:59:16.297Z",
+  "generatedAt": "2026-12-27T03:33:20.289Z",
   "baseline": {
     "bytes": 440596,
     "compliant": false,
@@ -17,32 +17,32 @@
     "passedChecks": 24742
   },
   "remediated": {
-    "htmlBytes": 9134,
-    "pdfBytes": 94468,
+    "htmlBytes": 44859,
+    "pdfBytes": 293831,
     "mathMlAfCount": 0,
     "verapdf": {
       "compliant": true,
       "failedRules": 0,
       "failedChecks": 0,
       "passedRules": 1727,
-      "passedChecks": 12554,
+      "passedChecks": 52286,
       "ruleSummaries": []
     },
     "axe": {
       "violations": 0,
-      "passes": 19,
+      "passes": 18,
       "incomplete": 0,
       "violationIds": []
     },
     "axe320": {
       "violations": 0,
-      "passes": 19,
-      "overflowPx": 0,
-      "violationIds": []
+      "passes": 18,
+      "violationIds": [],
+      "overflowPx": 0
     },
     "stage1Qa": {
       "failCount": 0,
-      "warnCount": 0,
+      "warnCount": 2,
       "findings": []
     },
     "stage2Speech": {
@@ -50,5 +50,8 @@
       "warnCount": 0,
       "findings": []
     }
-  }
+  },
+  "humanReviewed": false,
+  "unsignedReviewDraft": true,
+  "fullVerbatimEdition": true
 }

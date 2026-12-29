@@ -625,6 +625,12 @@
     return (raw.length === 1 && raw[0] === 'SmallGroup' && !/smallgroup/i.test(decoded)) ? [] : raw;
   }
 
+  function parseHashFrom(hashStr) {
+    var m = /(?:^|[#&])from=([^&]+)/i.exec(String(hashStr || ''));
+    if (!m) return '';
+    try { return CORE.cleanStr(decodeURIComponent(m[1].replace(/\+/g, ' ')), 40).toLowerCase(); } catch (_) { return ''; }
+  }
+
   function downloadBlob(doc, win, fileName, text, mime) { return CORE.downloadBlob(doc, win, fileName, text, mime); }
 
   function copyTextOffline(doc, win, text, onOk, onFail) { return CORE.copyTextOffline(doc, win, text, onOk, onFail); }
@@ -633,13 +639,7 @@
     if (!doc || !doc.getElementById('vt-start')) return;
     var $ = function (id) { return doc.getElementById(id); };
     var firmUpStore = normalizeFirmUpStore(null);
-    try {
-      var saved = win.localStorage && win.localStorage.getItem(STORE_KEY);
-      if (saved) {
-        firmUpStore = normalizeFirmUpStore(safeParseJson(saved));
-        if ($('vt-remember-firmup')) $('vt-remember-firmup').checked = true;
-      }
-    } catch (_) {}
+    var firmUpCtrl = null;
 
     var presetSel = $('vt-preset');
     var emptyOpt = doc.createElement('option');
@@ -675,6 +675,7 @@
     }
 
     function persistFirmUpIfOptedIn() {
+      if (firmUpCtrl) { firmUpCtrl.setStore(firmUpStore, true); return; }
       try {
         if (!win.localStorage) return;
         if ($('vt-remember-firmup') && $('vt-remember-firmup').checked) {
@@ -732,6 +733,7 @@
     }
     var rawHash = win.location && win.location.hash;
     var handedLearners = parseHashLearners(rawHash);
+    var handedFrom = parseHashFrom(rawHash);
     if (handedLearners.length && $('vt-learner')) {
       $('vt-learner').value = handedLearners.join(', ');
     }
@@ -744,8 +746,16 @@
       presetSel.value = PRESETS[0].id;
       $('vt-words').value = formatVocabLines(PRESETS[0].entries);
     }
-    if (handedLearners.length || handedWords.length) {
+    if (handedLearners.length || handedWords.length || handedFrom) {
       try { if (win.history && win.history.replaceState) win.history.replaceState(null, '', String(win.location.href || '').split('#')[0]); } catch (_) {}
+    }
+    if (handedFrom && CORE && typeof CORE.mountReturnContextBanner === 'function') {
+      CORE.mountReturnContextBanner(doc, win, {
+        from: handedFrom,
+        learners: handedLearners,
+        setupHost: $('vt-setup'),
+        doneHost: $('vt-done')
+      });
     }
 
     if ($('vt-lookup-bank')) {
@@ -783,12 +793,31 @@
       });
     }
 
-    if ($('vt-remember-firmup')) $('vt-remember-firmup').addEventListener('change', persistFirmUpIfOptedIn);
-    if ($('vt-move-days')) {
-      $('vt-move-days').addEventListener('change', function () {
-        firmUpStore.moveOnDays = Math.max(1, Math.min(3, Math.round(Number($('vt-move-days').value) || DEFAULT_MOVE_ON_DAYS)));
-        persistFirmUpIfOptedIn();
+    if (CORE && typeof CORE.wireFirmUpControls === 'function') {
+      firmUpCtrl = CORE.wireFirmUpControls({
+        doc: doc,
+        win: win,
+        storageKey: STORE_KEY,
+        kind: FIRMUP_KIND,
+        bucket: 'words',
+        rememberCheckbox: $('vt-remember-firmup'),
+        moveDaysSelect: $('vt-move-days'),
+        bannerEl: $('vt-firmup-banner'),
+        learnerInput: $('vt-learner'),
+        statusEl: $('vt-setup-status'),
+        normalizeStore: normalizeFirmUpStore,
+        mergeStores: mergeFirmUpStores,
+        activeEntries: activeFirmUpEntries,
+        onStoreChange: function (st) { firmUpStore = st; renderFirmUpBanner(); }
       });
+    } else {
+      if ($('vt-remember-firmup')) $('vt-remember-firmup').addEventListener('change', persistFirmUpIfOptedIn);
+      if ($('vt-move-days')) {
+        $('vt-move-days').addEventListener('change', function () {
+          firmUpStore.moveOnDays = Math.max(1, Math.min(3, Math.round(Number($('vt-move-days').value) || DEFAULT_MOVE_ON_DAYS)));
+          persistFirmUpIfOptedIn();
+        });
+      }
     }
     if ($('vt-load-firmup') && $('vt-firmup-file')) {
       $('vt-load-firmup').addEventListener('click', function () { $('vt-firmup-file').click(); });
@@ -807,9 +836,13 @@
             $('vt-setup-status').textContent = 'That file is not a Vocabulary Teaching Studio firm-up (.json) file.';
             return;
           }
-          firmUpStore = mergeFirmUpStores(firmUpStore, parsed);
-          renderFirmUpBanner();
-          persistFirmUpIfOptedIn();
+          if (firmUpCtrl) {
+            firmUpCtrl.mergeImported(parsed);
+          } else {
+            firmUpStore = mergeFirmUpStores(firmUpStore, parsed);
+            renderFirmUpBanner();
+            persistFirmUpIfOptedIn();
+          }
           $('vt-setup-status').textContent = 'Merged saved firm-up file (' + activeFirmUpEntries(firmUpStore).length + ' firm-up word(s) from ' + f.name + ').';
         }, function () {
           $('vt-setup-status').textContent = 'Could not read that firm-up file.';
@@ -1259,6 +1292,68 @@
     if ($('vt-open-offline-quiz')) {
       $('vt-open-offline-quiz').addEventListener('click', function () { openOfflineQuiz(null, $('vt-setup-status'), ' Vocabulary Exit Ticket'); });
     }
+    if ($('vt-save-deep-vocab')) {
+      $('vt-save-deep-vocab').addEventListener('click', function () {
+        var statusEl = $('vt-setup-status');
+        var btn = $('vt-save-deep-vocab');
+        var entries = parseVocabLines($('vt-words') ? $('vt-words').value : '');
+        if (entries.length < 3) {
+          if (statusEl) statusEl.textContent = 'Add at least 3 vocabulary words with meanings first.';
+          return;
+        }
+        var loadOnce = function (src) {
+          return new Promise(function (resolve, reject) {
+            var ex = doc.querySelector('script[src="' + src + '"]');
+            if (ex && ex.getAttribute('data-loaded') === '1') { resolve(); return; }
+            var s = doc.createElement('script');
+            s.src = src; s.async = false;
+            s.onload = function () { s.setAttribute('data-loaded', '1'); resolve(); };
+            s.onerror = function () { reject(new Error('Could not load ' + src)); };
+            doc.head.appendChild(s);
+          });
+        };
+        btn.disabled = true;
+        if (statusEl) statusEl.textContent = 'Building offline Deep Vocabulary packet (.html)...';
+        Promise.all([
+          loadOnce('word_sounds_take_home_loader.js'),
+          loadOnce('packet_vocab_builder.js'),
+        ]).then(function () {
+          var vApi = win.AlloPacketVocab;
+          var loaderApi = win.AlloWordSoundsTakeHome;
+          if (!vApi || !loaderApi) throw new Error('Deep Vocabulary builder could not load.');
+          var edits = { words: {} };
+          var words = entries.map(function (e) {
+            var k = String(e.word || '').toLowerCase().trim();
+            edits.words[k] = {
+              def: e.meaning || e.def || ('Key unit term: ' + e.word),
+              example: e.example || ('Use ' + e.word + ' in a clear sentence.'),
+            };
+            return e.word;
+          });
+          var rows = vApi.draftRows({ words: words, bank: null, edits: edits });
+          var qCheck = vApi.questions(rows, ['meaning', 'example_sort', 'context_clue', 'own_it']);
+          var types = ['meaning', 'example_sort', 'context_clue', 'own_it'].filter(function (tid) {
+            return qCheck.items[tid] && qCheck.items[tid].length > 0;
+          });
+          if (!types.length) types = ['meaning'];
+          var lesson = vApi.lessonFromVocab({ loader: loaderApi, rows: rows, types: types, mode: 'practice', title: 'Deep Vocabulary Practice', order: 'mix' });
+          var pkt = vApi.buildVocabPacket({ loader: loaderApi, lesson: lesson, rows: rows, bank: null, previewWords: true, teachMissed: true, repeatMissed: true });
+          var fname = 'deep-vocabulary-' + words.length + '-words.html';
+          var blob = new Blob([pkt.html], { type: 'text/html;charset=utf-8' });
+          var u = URL.createObjectURL(blob);
+          var a = doc.createElement('a');
+          a.href = u; a.download = fname; a.hidden = true;
+          doc.body.appendChild(a);
+          try { a.click(); } finally {
+            if (a.parentNode) a.parentNode.removeChild(a);
+            setTimeout(function () { try { URL.revokeObjectURL(u); } catch (_) {} }, 15000);
+          }
+          if (statusEl) statusEl.textContent = 'Downloaded ' + fname + ' (' + words.length + ' words: Frayer Preview, Example/Not, Context-Clue & Own It).';
+        }).catch(function (err) {
+          if (statusEl) statusEl.textContent = 'Could not build Deep Vocabulary packet: ' + String((err && err.message) || err);
+        }).finally(function () { btn.disabled = false; });
+      });
+    }
     if ($('vt-done-offline-quiz')) {
       $('vt-done-offline-quiz').addEventListener('click', function () {
         var missed = lastSummary && Array.isArray(lastSummary.needFirmUp) && lastSummary.needFirmUp.length >= 2
@@ -1276,6 +1371,7 @@
           title: activeTitle,
           studioLabel: 'Vocabulary Studio',
           items: list.map(function (e) { return { primary: e.word, secondary: e.def }; }),
+          literacySkill: 'deep_vocab',
           homeTip: 'Pick 1 or 2 words at dinner or on the ride home and challenge each other to use them in a real sentence!',
           homeLang: langSelect ? String(langSelect.value || '') : '',
           stationBilingual: bi

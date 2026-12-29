@@ -55,9 +55,9 @@ function collectNormalizedFindings(qaResult) {
   const push = (stage, item, fallbackSeverity) => {
     if (!item || typeof item !== 'object') return;
     const rawSev = String(item.severity || fallbackSeverity || 'info').toLowerCase();
-    const severity = (rawSev === 'fail' || rawSev === 'error' || rawSev === 'high' || rawSev === 'critical')
+    const severity = (rawSev === 'fail' || rawSev === 'error' || rawSev === 'high' || rawSev === 'critical' || rawSev === 'serious')
       ? 'error'
-      : ((rawSev === 'warn' || rawSev === 'warning' || rawSev === 'medium') ? 'warning' : 'note');
+      : ((rawSev === 'warn' || rawSev === 'warning' || rawSev === 'medium' || rawSev === 'moderate') ? 'warning' : 'note');
     findings.push({
       stage,
       ruleId: String(item.code || item.id || item.ruleId || `${stage}.finding`).slice(0, 120),
@@ -274,8 +274,12 @@ function buildSarifReport(qaResult, metadata = {}) {
           physicalLocation: {
             artifactLocation: { uri: artifactUri },
           },
+          ...(f.location ? { logicalLocations: [{ name: f.location }] } : {}),
         }],
-        properties: { stage: f.stage },
+        properties: {
+          stage: f.stage,
+          ...(f.location ? { location: f.location } : {}),
+        },
       })),
     }],
   };
@@ -327,10 +331,12 @@ function buildOpenAcrDraft(qaResult, metadata = {}) {
       name: 'Revised Section 508 / WCAG 2.2 AA (Draft Mapping)',
       criteria: [
         mapCriteria('1.1.1', 'Non-text Content', 'A', /alt|figure|13-001|image/i),
-        mapCriteria('1.3.1', 'Info and Relationships', 'A', /heading|table|list|14-001|15-003|16-001|01-005|01-006|dangling-label|missing-main-landmark/i),
+        mapCriteria('1.3.1', 'Info and Relationships', 'A', /heading|table|list|14-001|15-003|16-001|01-005|01-006|dangling-label|missing-main-landmark|math[-_]?parse[-_]?error|temml[-_]?error|katex[-_]?error|merror/i),
         mapCriteria('1.3.2', 'Meaningful Sequence', 'A', /reading|multicolumn|order/i),
         mapCriteria('1.4.3', 'Contrast (Minimum)', 'AA', /contrast|color-contrast|low-inline-color-contrast|computed-color-contrast/i),
+        mapCriteria('1.4.4', 'Resize Text', 'AA', /resize[-_]?text|viewport[-_]?zoom|user[-_]?scalable|maximum[-_]?scale/i),
         mapCriteria('1.4.10', 'Reflow', 'AA', /reflow|overflow-320px|horizontal-overflow/i),
+        mapCriteria('1.4.12', 'Text Spacing', 'AA', /text[-_]?spacing|line[-_]?height|letter[-_]?spacing/i),
         mapCriteria('2.1.1', 'Keyboard', 'A', /09-004|tab[-_ ]?order|keyboard|nested-interactive/i),
         mapCriteria('2.4.1', 'Bypass Blocks', 'A', /skip-link|broken-internal-anchor|missing-main-landmark|unlabelled-duplicate-nav|unlabeled-multiple-nav/i),
         mapCriteria('2.4.2', 'Page Titled', 'A', /07-001|title/i),
@@ -339,6 +345,8 @@ function buildOpenAcrDraft(qaResult, metadata = {}) {
         mapCriteria('2.4.5', 'Multiple Ways', 'AA', /outline|bookmark|pdf2-outlines|toc/i),
         mapCriteria('2.5.8', 'Target Size (Minimum)', 'AA', /target-size|small-interactive-target/i),
         mapCriteria('3.1.1', 'Language of Page', 'A', /11-001|lang|rtl-lang-missing-dir/i),
+        mapCriteria('3.1.2', 'Language of Parts', 'AA', /lang[-_]?of[-_]?parts|inline[-_]?lang|mixed[-_]?lang|invalid[-_]?lang/i),
+        mapCriteria('3.3.2', 'Labels or Instructions', 'A', /label|placeholder[-_]?only|fieldset|legend|form[-_]?instruction|missing[-_]?label/i),
         mapCriteria('4.1.2', 'Name, Role, Value', 'A', /unlabeled|dangling-aria|nested-interactive|duplicate-dom-id|mathml-missing-accessible-fallback|widget-missing-tooltip/i),
       ],
     },
@@ -456,18 +464,41 @@ function normalizeValidationSummary(raw, meta = {}) {
     axe?.violations, axe?.violationCount, axe?.totalViolations,
     axe?.desktop?.violations, src.axeViolations
   );
+  const axe320Obj = obj(axe?.mobile320)
+    || obj(axe?.mobile)
+    || obj(src.axeCoreWcag22Aa320px)
+    || obj(src.axeMobile320)
+    || obj(src.axe320)
+    || obj(verificationObj?.axe320)
+    || obj(verificationObj?.axeMobile320);
+  const axeMobileViolations = firstInt(
+    axe320Obj?.violations, axe320Obj?.violationCount, axe320Obj?.totalViolations,
+    src.mobile320?.axeViolations, src.axeMobileViolations
+  );
+  const reflowObj = obj(src.mobile320) || obj(src.reflow320) || obj(verificationObj?.reflow320);
+  const reflow320Overflow = Boolean(
+    reflowObj && (reflowObj.overflow === true || reflowObj.hasHorizontalOverflow === true || reflowObj.pass === false)
+  );
   const eqObj = obj(verificationObj?.equalAccess) || obj(src.equalAccess);
   const equalAccessViolations = firstInt(
     eqObj?.failViolations, eqObj?.violations, eqObj?.totalViolations
   );
   const s1FailCount = firstInt(compQaObj?.stage1?.failCount);
   const s2FailCount = compQaObj?.stage2?.ran ? firstInt(compQaObj?.stage2?.failCount) : null;
+  const s3FailCount = compQaObj?.stage3?.ran ? firstInt(compQaObj?.stage3?.failCount) : null;
+  const incompleteStages = Array.isArray(compQaObj?.incompleteStages)
+    ? compQaObj.incompleteStages
+    : (Array.isArray(src.incompleteStages) ? src.incompleteStages : []);
   const aiStatus = String(src.aiReview?.status || src.aiSemanticReview || src.semanticReviewStatus || (src.semanticAuditComplete === true ? 'complete' : 'unknown'));
   const humanReviewed = src.humanReviewed === true || src.signoff?.signed === true;
   const rawSchema = String(src.schema || src.format || 'legacy-unversioned');
-  const verificationIncomplete = failedChecks === null || axeViolations === null;
+  const verificationIncomplete = failedChecks === null || passedChecks === null || axeViolations === null || incompleteStages.length > 0;
+  const mobileAxeOk = (axeMobileViolations === null || axeMobileViolations === 0) && !reflow320Overflow;
   const equalAccessOk = equalAccessViolations === null || equalAccessViolations === 0;
-  const compQaOk = (s1FailCount === null || s1FailCount === 0) && (s2FailCount === null || s2FailCount === 0);
+  const compQaOk = (s1FailCount === null || s1FailCount === 0)
+    && (s2FailCount === null || s2FailCount === 0)
+    && (s3FailCount === null || s3FailCount === 0)
+    && incompleteStages.length === 0;
 
   return {
     schema: 'alloflow.doc_validation.v1',
@@ -481,6 +512,8 @@ function normalizeValidationSummary(raw, meta = {}) {
       failedChecks,
       passedChecks,
       axeViolations,
+      ...(axeMobileViolations !== null ? { axeMobileViolations } : {}),
+      ...(reflow320Overflow ? { reflow320Overflow: true } : {}),
       ...(equalAccessViolations !== null ? { equalAccessViolations } : {}),
     },
     ...(compQaObj ? {
@@ -488,13 +521,15 @@ function normalizeValidationSummary(raw, meta = {}) {
         stage1FailCount: s1FailCount,
         stage2Ran: Boolean(compQaObj?.stage2?.ran),
         stage2FailCount: s2FailCount,
+        ...(compQaObj?.stage3 ? { stage3Ran: Boolean(compQaObj.stage3.ran), stage3FailCount: s3FailCount } : {}),
+        ...(incompleteStages.length ? { incompleteStages } : {}),
       },
     } : {}),
     aiReviewStatus: aiStatus,
     humanReviewed,
     humanReviewRequired: true,
     verificationIncomplete,
-    verified: failedChecks === 0 && axeViolations === 0 && equalAccessOk && compQaOk,
+    verified: failedChecks === 0 && passedChecks !== null && passedChecks > 0 && axeViolations === 0 && mobileAxeOk && equalAccessOk && compQaOk,
     disclaimer: ADVISORY_DISCLAIMER,
   };
 }

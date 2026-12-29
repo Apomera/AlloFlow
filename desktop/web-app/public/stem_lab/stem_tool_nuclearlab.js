@@ -3322,6 +3322,11 @@
     @media(forced-colors:active){
       .nk-workspace .nk-quick-menu,.nk-workspace .nk-quick-menu summary,.nk-workspace .nk-quick-menu summary span{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important;forced-color-adjust:auto}
     }
+    @media print{
+      .nk-workspace :is(button,[role="tablist"],.nk-quick-menu,input[type="range"]){display:none!important}
+      .nk-workspace,.nk-workspace *{background:#fff!important;background-image:none!important;color:#000!important;box-shadow:none!important}
+      .nk-workspace :is(canvas,svg,table){break-inside:avoid;max-width:100%}
+    }
     .nk-workspace .nk-quick-bar{padding:8px}
     .nk-workspace .nk-quick-bar button{min-height:44px!important}
     .nk-workspace .nk-quick-chip{font-size:13px;font-weight:650;padding:6px 11px}
@@ -4167,6 +4172,9 @@
     if (isNuclearGlobalMuted()) return false;
     var msg = typeof text === 'string' ? text.trim() : '';
     if (!msg) return false;
+    if (typeof window !== 'undefined' && window.StemListen && typeof window.StemListen.speak === 'function') {
+      try { window.StemListen.speak(msg); return true; } catch (e) {}
+    }
     if (!ctx || typeof ctx.callTTS !== 'function') return false;
     try {
       ctx.callTTS(msg, undefined, undefined, { force: true });
@@ -4969,12 +4977,107 @@
         h('div', { style: { padding: 7, borderRadius: 8, border: '1px solid ' + borderCol } },
           h('strong', null, 'Restart dead-time: '), sim.deadTimeHours > 0 ? (sim.deadTimeHours.toFixed(1) + ' h') : 'None'
         )
-      )
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 } },
+        h('button', {
+          type: 'button', 'data-nk-export-xenon-csv': 'true', style: btnStyle(false),
+          onClick: function () {
+            try {
+              var csv = nkXenonTransientToCsv(sim);
+              var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+              var url = URL.createObjectURL(blob);
+              var a = document.createElement('a');
+              a.href = url;
+              a.download = 'nuclear-xenon-transient-' + powerBeforePct + '-to-' + powerAfterPct + '.csv';
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+            } catch (_) {}
+          }
+        }, '📊 Export Xenon CSV'),
+        h('button', {
+          type: 'button', 'data-nk-print-sheet': 'true', style: btnStyle(false),
+          onClick: function () { if (typeof window !== 'undefined' && typeof window.print === 'function') window.print(); }
+        }, '🖨️ Print reactor sheet')
+      ),
+      (function () {
+        var shTable = nkComputeShieldingComparison(5);
+        return h('details', { 'data-nk-shielding-table': 'true', style: { marginTop: 10, padding: '8px 10px', borderRadius: 8, border: '1px solid ' + borderCol } },
+          h('summary', { style: { cursor: 'pointer', fontWeight: 700, fontSize: 12.5, color: inkCol } }, '🛡️ Gamma Shielding Comparison (HVL / TVL at 5 cm)'),
+          h('div', { style: { overflowX: 'auto', marginTop: 8 } },
+            h('table', { style: { width: '100%', borderCollapse: 'collapse', fontSize: 12 } },
+              h('thead', null, h('tr', null,
+                ['Material', 'Transmission @ 5 cm', 'HVL (50%)', 'TVL (10%)', '99% Shielding'].map(function (col) { return h('th', { key: col, scope: 'col', style: { textAlign: 'left', padding: '5px 8px', borderBottom: '1px solid ' + borderCol } }, col); })
+              )),
+              h('tbody', null, shTable.rows.map(function (r) {
+                return h('tr', { key: r.id },
+                  h('th', { scope: 'row', style: { textAlign: 'left', padding: '5px 8px' } }, r.name),
+                  h('td', { style: { padding: '5px 8px', fontFamily: 'monospace' } }, r.transmissionPct.toFixed(2) + '%'),
+                  h('td', { style: { padding: '5px 8px', fontFamily: 'monospace' } }, r.hvlCm != null ? (r.hvlCm.toFixed(2) + ' cm') : '—'),
+                  h('td', { style: { padding: '5px 8px', fontFamily: 'monospace' } }, r.tvlCm != null ? (r.tvlCm.toFixed(2) + ' cm') : '—'),
+                  h('td', { style: { padding: '5px 8px', fontFamily: 'monospace' } }, r.cmFor99Pct != null ? (r.cmFor99Pct.toFixed(1) + ' cm') : '—')
+                );
+              }))
+            )
+          )
+        );
+      })()
     );
   }
 
+  function _nkCsvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function nkComputeShieldingComparison(thicknessCm) {
+    var th = Math.max(0.1, Math.min(200, Number(thicknessCm) || 5));
+    var rows = (Array.isArray(SHIELDS) ? SHIELDS : []).map(function (sh) {
+      var tx = nkGammaTransmissionPct(sh.id, th);
+      var pct = tx == null ? 100 : Math.round(tx * 1000) / 1000;
+      var mu = Number(sh.mu) || 0;
+      var hvl = mu > 0 ? Math.round((Math.LN2 / mu) * 100) / 100 : null;
+      var tvl = mu > 0 ? Math.round((Math.LN10 / mu) * 100) / 100 : null;
+      var cm99 = mu > 0 ? Math.round(((Math.log(100)) / mu) * 10) / 10 : null;
+      return {
+        id: sh.id,
+        name: sh.name || sh.id,
+        thicknessCm: th,
+        transmissionPct: pct,
+        hvlCm: hvl,
+        tvlCm: tvl,
+        cmFor99Pct: cm99
+      };
+    });
+    return { thicknessCm: th, rows: rows };
+  }
+
+  function nkShieldingTableToCsv(table) {
+    var data = table && Array.isArray(table.rows) ? table : nkComputeShieldingComparison(5);
+    var lines = [['Material', 'Thickness (cm)', 'Gamma Transmission (%)', 'HVL (cm)', 'TVL (cm)', '99% Attenuation Thickness (cm)'].map(_nkCsvCell).join(',')];
+    data.rows.forEach(function (r) {
+      lines.push([r.name, r.thicknessCm, r.transmissionPct, r.hvlCm == null ? '' : r.hvlCm, r.tvlCm == null ? '' : r.tvlCm, r.cmFor99Pct == null ? '' : r.cmFor99Pct].map(_nkCsvCell).join(','));
+    });
+    return lines.join('\r\n');
+  }
+
+  function nkXenonTransientToCsv(sim) {
+    var s = sim && (Array.isArray(sim.series) || Array.isArray(sim.points)) ? sim : simulateXenonTransient({ powerBeforePct: 100, powerAfterPct: 0, hours: 36 });
+    var pts = Array.isArray(s.series) ? s.series : (Array.isArray(s.points) ? s.points : []);
+    var lines = [['Hour', 'Iodine-135 (norm)', 'Xenon-135 (norm)', 'Xenon Reactivity (pcm)'].map(_nkCsvCell).join(',')];
+    pts.forEach(function (pt) {
+      var hr = pt.tHours != null ? pt.tHours : (pt.hours != null ? pt.hours : (pt.t != null ? pt.t : 0));
+      var iod = pt.iodineNorm != null ? pt.iodineNorm : (pt.iodine != null ? pt.iodine : 0);
+      var xen = pt.xenonNorm != null ? pt.xenonNorm : (pt.xenon != null ? pt.xenon : 0);
+      lines.push([Number(hr).toFixed(2), Number(iod).toFixed(4), Number(xen).toFixed(4), Math.round(Number(pt.reactivityPcm || 0))].map(_nkCsvCell).join(','));
+    });
+    return lines.join('\r\n');
+  }
+
   var NuclearLabPure = Object.freeze({
-    version: '13.1',
+    version: '13.2',
     offlineOnly: true,
     xi: nkXi,
     collisionsToThermal: nkCollisionsToThermal,
@@ -4990,6 +5093,9 @@
     decayHeat: rxDecayHeat,
     scenarioProgress: rxScenarioProgress,
     simulateXenonTransient: simulateXenonTransient,
+    computeShieldingComparison: nkComputeShieldingComparison,
+    shieldingTableToCsv: nkShieldingTableToCsv,
+    xenonTransientToCsv: nkXenonTransientToCsv,
     configureReactorRenderer: nkConfigureReactorRenderer,
     NuclearXenonPitCanvas: NuclearXenonPitCanvas,
     safeXpLedger: nkSafeXpLedger,

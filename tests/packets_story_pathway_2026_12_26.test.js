@@ -83,7 +83,7 @@ describe('Guided Pathway links into Story Trail', () => {
     const result = resolve({ subject: 'math', title: 'Step ' + step + ': ' + name });
     expect(result.blocked).toBe(false);
     expect(story.createStoryRun(result.params).words).toEqual(expected);
-    expect(result.links.every(([href]) => existsSync(href))).toBe(true);
+    expect(result.links.every(([href]) => existsSync(href.split('#')[0]))).toBe(true);
   });
 
   it.each([
@@ -94,10 +94,11 @@ describe('Guided Pathway links into Story Trail', () => {
     [10, 'Balance-Scale 1- & 2-Step Equations', 'balance'],
     [11, 'Bridge: Signed Integers on the Number Line', 'number-line'],
     [13, 'Bridge: Multi-Step Equations & Inverse Operations', 'balance']
-  ])('offers the appropriate visual lesson for Guided Math Step %i', (step, name, studio) => {
+  ])('offers a playable Story Trail math set plus the companion visual lesson for Guided Math Step %i', (step, name, studio) => {
     const result = resolve({ subject: 'math', title: 'Step ' + step + ': ' + name });
-    expect(result.blocked).toBe(true);
-    expect(result.params).toBeUndefined();
+    expect(result.blocked).toBe(false);
+    expect(result.params).toBeTruthy();
+    expect(story.createStoryRun(result.params).words.length).toBeGreaterThan(0);
     expect(result.links[0][0]).toBe('packets-' + studio + '-teach.html');
     expect(result.links.every(([href]) => existsSync(href.split('#')[0]))).toBe(true);
   });
@@ -108,7 +109,7 @@ describe('Guided Pathway links into Story Trail', () => {
     const mount = doc.getElementById('mount');
     try {
       present(mount, resolve({ pathway: 'math', step: '8' }));
-      expect(mount.hidden).toBe(true);
+      expect(mount.hidden).toBe(false);
       expect(doc.querySelector('main > details').hidden).toBe(false);
       expect(doc.querySelector('a').getAttribute('href')).toBe('packets-fraction-teach.html');
       for (const [step, phrase] of [[3, 'big red van'], [5, 'crisp wind'], [7, 'near the shore'], [16, 'one clear principle']]) {

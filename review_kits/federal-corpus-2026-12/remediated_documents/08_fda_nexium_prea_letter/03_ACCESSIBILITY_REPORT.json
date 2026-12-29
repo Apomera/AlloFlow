@@ -208,24 +208,18 @@
     },
     "brf": {
       "file": "06_BRAILLE_GRADE1.brf",
-      "bytes": 17239,
-      "sha256": "953300a16546fc1a51c2790745058f4ee7f2061e73396af2648c7e4169eb4ae1",
+      "bytes": 17296,
+      "sha256": "30659464d0651f54cec90b563150dcd334628ee35ead0a4f4af0050dd89f726e",
       "standard": "UEB-Grade-1",
       "engine": "fallback-nabcc",
-      "droppedCharacters": 14,
+      "droppedCharacters": 3,
       "droppedSample": [
-        "®",
-        "[",
-        "]",
-        ">",
-        "%",
-        "*",
-        "@"
+        "®"
       ],
       "diacriticsSimplified": 0,
       "reviewRequired": true,
       "warnings": [
-        "Fallback Grade 1 NABCC Braille dropped 14 unsupported character(s) (sample: ® [ ] > % * @). Human braille review required.",
+        "Fallback Grade 1 NABCC Braille dropped 3 unsupported character(s) (sample: ®). Human braille review required.",
         "Fallback NABCC encoder outputs uncontracted UEB Grade 1 only (no Grade 2 contractions, Nemeth math, or table formatting); human braille review required."
       ]
     },
@@ -234,6 +228,28 @@
       "bytes": 15971,
       "sha256": "207333a6439d891991df0fef0206cad641c910a7270ffc096e1b59db97e91870",
       "generator": "jsdom-semantic-html-to-gfm"
+    },
+    "beforeAfter": {
+      "file": "04_BEFORE_AFTER_TRANSCRIPT.html",
+      "bytes": 24015,
+      "sha256": "85acaa0d4925093b0eb2e6d0548007a58ab83975550404212a390e80c38189f6"
+    },
+    "epub": {
+      "file": "08_EBOOK_EPUB3.epub",
+      "bytes": 16600,
+      "sha256": "cc80b68bd8486e1e39fad23854da93659ef64e43c5af3d28387ed354a4ad7d35",
+      "standard": "EPUB-3.3-Reflowable",
+      "engine": "alloflow-node-exporters",
+      "selfCheckedValid": true,
+      "reviewRequired": true
+    },
+    "docx": {
+      "file": "09_WORD_EDITION.docx",
+      "bytes": 16947,
+      "sha256": "6bab61ba85737013234d52d73a75b1d49d07f493b02fc642271af7d9b9a188ad",
+      "standard": "OOXML-Accessible-DOCX",
+      "engine": "alloflow-node-exporters",
+      "reviewRequired": true
     }
   }
 }

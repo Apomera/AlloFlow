@@ -21,7 +21,8 @@ function isDraftDescription(value) {
     || /\b(?:requires? human alt text review|human alt text verification required|verify meaning and alt text during human review)\b/i.test(s)
     || /^(?:figure \d+\s*[:.]\s*)?(?:visual extracted from (?:the )?original pdf \(item on sheet \d+|embedded visual graphic from source document section \d+ \(\d+\s*[x×]\s*\d+ pixels\)|draft visual \d+ extracted from (?:section|page) \d+\b)/i.test(s)
     || /^(?:draft )?(?:alt(?:ernative)? text|(?:image|visual|figure) description) (?:is )?(?:pending|missing|unavailable|needed|placeholder|awaiting (?:human )?review|requires? (?:human )?review)[.!]?$/i.test(s)
-    || /^\[?(?:describe (?:this|the) image|image not described|alt text here|insert (?:alt text|image description)(?: here)?)\]?[.!]?$/i.test(s);
+    || /^\[?(?:describe (?:this|the) image|image not described|alt text here|insert (?:alt text|image description)(?: here)?|todo\s*[:\s]+(?:add\s+)?(?:alt\s*text|image\s*description)|tbd\s*[:\s]+(?:alt\s*text|image\s*description))\]?[.!]?$/i.test(s)
+    || /^\[(?:diagram|figure|chart|graph|image|visual|photo)\s*:\s*[^\]\n]{0,60}\bsee\s+original\s+pdf\b[^\]\n]{0,60}\]$/i.test(s);
 }
 
 // Use the same inert parser in the connector and isolated runner. The runner
@@ -95,7 +96,7 @@ function scanImages(html) {
   }
   // Some legacy pages retained the editorial section heading after the
   // per-image labels were removed. Do not count these as known bad alt fields.
-  if (images.length && !issues.length) {
+  if ((images.length || visual > 0) && !issues.length) {
     let index = 0;
     for (const h of headings) {
       index++;
@@ -293,7 +294,14 @@ function pdfDraftLabels(objects) {
             j += octal[0].length;
           } else if (j + 1 < objects.length) {
             const next = objects[++j];
-            value += 'nrtbf'.includes(next) ? ' ' : next;
+            // PDF literal string backslash-newline line continuation is elided cleanly
+            if (next === '\r') {
+              if (objects[j + 1] === '\n') j++;
+            } else if (next === '\n') {
+              // skip line continuation
+            } else {
+              value += 'nrtbf'.includes(next) ? ' ' : next;
+            }
           }
         } else {
           if (c === '(') depth++;
@@ -367,10 +375,10 @@ function pictureReviewPage(result, summary) {
   // Keep the proof script-free. Source text is rendered only as escaped,
   // isolated text nodes. A crop appears once, including in the table view.
   const used = new Set();
-  const escape = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const escape = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   const tables = (result.tables || []).map(({ page, rows }) => {
     const group = cards.filter(c => c.page === page && c.cell);
-    if (!group.length) return '';
+    if (!group.length || !Array.isArray(rows) || !rows.length || !Array.isArray(rows[0])) return '';
     const id = 'pg' + number(page);
     const headings = rows[0].map((s, j) => '<th scope="col" id="' + id + '-c' + j + '"><bdi>' + escape(s) + '</bdi></th>').join('');
     const body = rows.slice(1).map((row, i) => {

@@ -145,6 +145,7 @@ window.StemLab = window.StemLab || {
       '.theme-contrast [data-stem-tool-shell="molecule"] .mol-starter-chip[data-active="true"] { background: #ffff00 !important; color: #000000 !important; border-color: #ffff00 !important; }'
     ].join('\n');
     st.textContent += '@media (forced-colors: active) { [data-stem-tool-shell="molecule"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; outline: 2px solid Highlight !important; outline-offset: 2px !important; forced-color-adjust: auto; } [data-stem-tool-shell="molecule"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) * { color: HighlightText !important; -webkit-text-fill-color: HighlightText !important; } }';
+    st.textContent += '@media print { [data-stem-tool-shell="molecule"] :is(button,[role="tablist"],.mol-toolbar,.mol-library,.mol-starter-strip) { display: none !important; } [data-stem-tool-shell="molecule"], [data-stem-tool-shell="molecule"] * { background: #fff !important; background-image: none !important; color: #000 !important; box-shadow: none !important; } [data-stem-tool-shell="molecule"] :is(canvas,svg,table) { break-inside: avoid; max-width: 100%; } }';
     document.head.appendChild(st);
   })();
   (function() {
@@ -2531,6 +2532,82 @@ window.StemLab = window.StemLab || {
     );
   }
 
+  function _molCsvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function _molGcd(a, b) {
+    a = Math.abs(Math.round(a)); b = Math.abs(Math.round(b));
+    while (b) { var t = b; b = a % b; a = t; }
+    return a || 1;
+  }
+
+  var _MOL_STD_MASS = {
+    H: 1.008, He: 4.003, Li: 6.94, Be: 9.012, B: 10.81, C: 12.011, N: 14.007, O: 15.999,
+    F: 18.998, Ne: 20.18, Na: 22.99, Mg: 24.305, Al: 26.982, Si: 28.085, P: 30.974, S: 32.06,
+    Cl: 35.45, Ar: 39.948, K: 39.098, Ca: 40.078, Fe: 55.845, Cu: 63.546, Zn: 65.38, Br: 79.904, Ag: 107.868, I: 126.904, Au: 196.967
+  };
+
+  function computeElementalComposition(atomCounts, massMap) {
+    var counts = atomCounts && typeof atomCounts === 'object' ? atomCounts : {};
+    var masses = massMap && typeof massMap === 'object' ? massMap : _MOL_STD_MASS;
+    var symbols = Object.keys(counts).filter(function (sym) { return Number(counts[sym]) > 0; });
+    if (!symbols.length) return { totalMass: 0, totalAtoms: 0, empiricalFormula: '', rows: [] };
+    var gcdVal = symbols.reduce(function (acc, sym) { return _molGcd(acc, counts[sym]); }, Number(counts[symbols[0]]) || 1);
+    var totalMass = 0, totalAtoms = 0;
+    var raw = symbols.map(function (sym) {
+      var n = Math.round(Number(counts[sym]) || 0);
+      var am = Number(masses[sym] != null ? masses[sym] : (_MOL_STD_MASS[sym] || 12));
+      var subMass = n * am;
+      totalMass += subMass;
+      totalAtoms += n;
+      return { symbol: sym, count: n, atomicMass: am, massContribution: Math.round(subMass * 1000) / 1000 };
+    });
+    var rows = raw.map(function (r) {
+      return Object.assign({}, r, {
+        massPercent: totalMass > 0 ? Math.round((r.massContribution / totalMass) * 10000) / 100 : 0
+      });
+    });
+    // Hill system ordering: C first, H second, then alphabetical
+    var ordered = symbols.slice().sort(function (a, b) {
+      if (counts.C) {
+        if (a === 'C') return -1; if (b === 'C') return 1;
+        if (a === 'H') return -1; if (b === 'H') return 1;
+      }
+      return a.localeCompare(b);
+    });
+    var empiricalFormula = ordered.map(function (sym) {
+      var k = Math.round(Number(counts[sym]) / gcdVal);
+      return sym + (k > 1 ? String(k) : '');
+    }).join('');
+    return {
+      totalMass: Math.round(totalMass * 1000) / 1000,
+      totalAtoms: totalAtoms,
+      empiricalFormula: empiricalFormula,
+      gcdFactor: gcdVal,
+      rows: rows
+    };
+  }
+
+  function compositionToCsv(comp, formulaLabel) {
+    var data = comp && Array.isArray(comp.rows) ? comp : computeElementalComposition({});
+    var lines = [['Formula', 'Element', 'Atom Count', 'Atomic Mass (g/mol)', 'Mass Contribution (g/mol)', 'Mass Percent (%)'].map(_molCsvCell).join(',')];
+    data.rows.forEach(function (r) {
+      lines.push([formulaLabel || data.empiricalFormula, r.symbol, r.count, r.atomicMass, r.massContribution, r.massPercent].map(_molCsvCell).join(','));
+    });
+    lines.push([formulaLabel || data.empiricalFormula, 'TOTAL (Empirical: ' + data.empiricalFormula + ')', data.totalAtoms, '', data.totalMass, '100'].map(_molCsvCell).join(','));
+    return lines.join('\r\n');
+  }
+
+  if (typeof window !== 'undefined') {
+    window.__alloMoleculePure = _deepFreeze(Object.assign({}, window.__alloMoleculePure || {}, {
+      computeElementalComposition: computeElementalComposition,
+      compositionToCsv: compositionToCsv
+    }));
+  }
+
   window.StemLab.registerTool('molecule', {
     icon: "⚛️",
     label: "Molecule Lab",
@@ -2595,7 +2672,14 @@ window.StemLab = window.StemLab || {
         return true;
       };
       var callGemini = (ctx && ctx.aiAvailable !== false && ctx.aiHintsEnabled !== false && typeof ctx.callGemini === 'function' && !ctx.callGemini._alloQrBlocked && _aiUsable('text', ctx.callGemini)) ? ctx.callGemini : null;
-      var callTTS = ctx.callTTS;
+      var _rawMolTTS = ctx.callTTS;
+      var callTTS = typeof _rawMolTTS === 'function' ? function (text, a, b, opts) {
+        if (_molIsGlobalMuted()) return;
+        if (typeof window !== 'undefined' && window.StemListen && typeof window.StemListen.speak === 'function') {
+          try { window.StemListen.speak(text); return; } catch (_) {}
+        }
+        return _rawMolTTS(text, a, b, opts);
+      } : null;
       var callImagen = ctx.callImagen;
       var callGeminiVision = ctx.callGeminiVision;
       var gradeLevel = ctx.gradeLevel;
@@ -5855,7 +5939,43 @@ window.StemLab = window.StemLab || {
                   ),
                   viewModel.formula && (Array.isArray(viewModel.atoms) ? viewModel.atoms : []).length > 0 && React.createElement('p', { className: 'mol-caption' },
                     __alloT('stem.molecule.displayed_atom_mass', 'Mass from displayed atoms:') + ' ' + calcMolarMass(Object.fromEntries(Object.entries(counts).map(([symbol, entry]) => [symbol, entry.count]))) + ' g/mol'
-                  )
+                  ),
+                  (Array.isArray(viewModel.atoms) ? viewModel.atoms : []).length > 0 && (() => {
+                    const countMap = Object.fromEntries(Object.entries(counts).map(([symbol, entry]) => [symbol, entry.count]));
+                    const comp = computeElementalComposition(countMap, ATOMIC_MASS);
+                    const exportCompCsv = () => {
+                      try {
+                        const csv = compositionToCsv(comp, viewModel.formula || comp.empiricalFormula);
+                        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = 'molecule-composition-' + (comp.empiricalFormula || 'model') + '.csv';
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        setTimeout(() => URL.revokeObjectURL(url), 1000);
+                      } catch (_) {}
+                    };
+                    return React.createElement('details', { 'data-molecule-composition-lab': 'true', style: { gridColumn: '1 / -1', marginTop: 6, fontSize: 12 } },
+                      React.createElement('summary', { style: { cursor: 'pointer', fontWeight: 700 } }, '⚗️ Elemental Mass % & Empirical Formula (' + comp.empiricalFormula + ')'),
+                      React.createElement('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, margin: '6px 0' } },
+                        React.createElement('button', { type: 'button', 'data-molecule-export-csv': 'true', onClick: exportCompCsv, className: 'px-2.5 py-1 rounded-lg text-xs font-bold border' }, '📊 Export CSV'),
+                        React.createElement('button', { type: 'button', 'data-molecule-print': 'true', onClick: () => { if (typeof window !== 'undefined' && typeof window.print === 'function') window.print(); }, className: 'px-2.5 py-1 rounded-lg text-xs font-bold border' }, '🖨️ Print sheet')
+                      ),
+                      React.createElement('table', { style: { width: '100%', borderCollapse: 'collapse', fontSize: 11.5 } },
+                        React.createElement('thead', null, React.createElement('tr', null,
+                          ['Element', 'Count', 'Mass (g/mol)', 'Mass %'].map(col => React.createElement('th', { key: col, scope: 'col', style: { textAlign: 'left', padding: '4px 6px', borderBottom: '1px solid currentColor' } }, col))
+                        )),
+                        React.createElement('tbody', null, comp.rows.map(r => React.createElement('tr', { key: r.symbol },
+                          React.createElement('th', { scope: 'row', style: { textAlign: 'left', padding: '4px 6px' } }, r.symbol),
+                          React.createElement('td', { style: { padding: '4px 6px', fontFamily: 'monospace' } }, String(r.count)),
+                          React.createElement('td', { style: { padding: '4px 6px', fontFamily: 'monospace' } }, r.massContribution.toFixed(2)),
+                          React.createElement('td', { style: { padding: '4px 6px', fontFamily: 'monospace' } }, r.massPercent.toFixed(1) + '%')
+                        )))
+                      )
+                    );
+                  })()
                 );
               })(),
 

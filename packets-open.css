@@ -149,3 +149,23 @@ body.is-running { overflow: hidden; }
     outline-offset: 2px;
   }
 }
+
+@media print {
+  .skip,
+  .run-bar,
+  .drop-over {
+    display: none !important;
+  }
+  body {
+    background: #ffffff;
+    color: #000000;
+    color-scheme: light;
+  }
+  body.is-running {
+    overflow: visible;
+  }
+  .run {
+    position: static;
+    background: #ffffff;
+  }
+}

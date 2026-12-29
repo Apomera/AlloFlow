@@ -175,10 +175,12 @@ function extractXlsxWorkbookToSemanticHtml(input, opts) {
   };
 
   const extractConcatT = (inner) => {
+    // Strip CJK phonetic ruby runs (<rPh>...</rPh>) so furigana/phonetic guides are never concatenated into visible cell text.
+    const withoutPhonetic = String(inner || '').replace(/<(?:\w+:)?rPh\b[^>]*>[\s\S]*?<\/(?:\w+:)?rPh>/gi, '');
     let out = '';
     const re = /<(?:\w+:)?t(?:\s[^>]*)?>([\s\S]*?)<\/(?:\w+:)?t>/g;
     let m;
-    while ((m = re.exec(inner)) !== null) out += xmlDecode(m[1]);
+    while ((m = re.exec(withoutPhonetic)) !== null) out += xmlDecode(m[1]);
     return out;
   };
 
@@ -417,25 +419,28 @@ function extractXlsxWorkbookToSemanticHtml(input, opts) {
       });
     }
 
-    // Parse populated rows & cells (count populated rows, measure column boundary from column A)
-    const rowsByOrig = new Map();
-    const omittedCols = new Set();
+    // Parse populated rows & cells (collect all real cells first so stale <dimension ref> never drops
+    // cells to its left and ECMA-376 optional `r` cell attributes infer sequential column coordinates).
+    const rawRowsByOrig = new Map();
     const visitedLinkKeys = new Set();
+    let minObservedCol = Infinity;
     let rawRowCount = 0;
-    const rowRe = /<(?:\w+:)?row\s([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?row>)/g;
+    const rowRe = /<(?:\w+:)?row(?:\s([^>]*?))?(?:\/>|>([\s\S]*?)<\/(?:\w+:)?row>)/g;
     let rm;
     while ((rm = rowRe.exec(sheetXml)) !== null) {
       rawRowCount++;
-      const rAttrs = parseAttrs(rm[1]);
+      const rAttrs = parseAttrs(rm[1] || '');
       const rNum = rAttrs.r ? parseInt(rAttrs.r, 10) - 1 : rawRowCount - 1;
       if (rNum < 0) continue;
       const rowBody = rm[2] || '';
-      const cellRe = /<(?:\w+:)?c\s([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?c>)/g;
+      const cellRe = /<(?:\w+:)?c(?:\s([^>]*?))?(?:\/>|>([\s\S]*?)<\/(?:\w+:)?c>)/g;
       let cm;
+      let inferredCol = 0;
       while ((cm = cellRe.exec(rowBody)) !== null) {
-        const cAttrs = parseAttrs(cm[1]);
-        const pos = parseCellRef(cAttrs.r);
+        const cAttrs = parseAttrs(cm[1] || '');
+        const pos = cAttrs.r ? parseCellRef(cAttrs.r) : { r: rNum, c: inferredCol };
         if (!pos) continue;
+        inferredCol = pos.c + 1;
         const cellBody = cm[2] || '';
         const type = cAttrs.t || '';
         const styleIdx = cAttrs.s !== undefined ? parseInt(cAttrs.s, 10) : -1;
@@ -471,13 +476,9 @@ function extractXlsxWorkbookToSemanticHtml(input, opts) {
         const rawHref = cellRawLinks.get(linkKey) || '';
         if (rawHref) visitedLinkKeys.add(linkKey);
         if (!trimmed && !rawHref) continue;
-        if (pos.c < rangeStartCol || pos.c >= maxColsPerSheet) {
-          omittedCols.add(pos.c);
-          if (rawHref) totalTruncatedLinks++;
-          continue;
-        }
-        if (!rowsByOrig.has(pos.r)) rowsByOrig.set(pos.r, new Map());
-        rowsByOrig.get(pos.r).set(pos.c, {
+        if (pos.c < minObservedCol) minObservedCol = pos.c;
+        if (!rawRowsByOrig.has(pos.r)) rawRowsByOrig.set(pos.r, new Map());
+        rawRowsByOrig.get(pos.r).set(pos.c, {
           text: trimmed || encodeCellRef(pos.r, pos.c),
           isNumeric,
           rawHref,
@@ -491,12 +492,27 @@ function extractXlsxWorkbookToSemanticHtml(input, opts) {
       const [rrStr, ccStr] = linkKey.split(':');
       const rr = parseInt(rrStr, 10);
       const cc = parseInt(ccStr, 10);
-      if (cc < rangeStartCol || cc >= maxColsPerSheet) {
-        omittedCols.add(cc);
-        totalTruncatedLinks++;
-      } else {
-        if (!rowsByOrig.has(rr)) rowsByOrig.set(rr, new Map());
-        rowsByOrig.get(rr).set(cc, { text: encodeCellRef(rr, cc), isNumeric: false, rawHref });
+      if (cc < minObservedCol) minObservedCol = cc;
+      if (!rawRowsByOrig.has(rr)) rawRowsByOrig.set(rr, new Map());
+      rawRowsByOrig.get(rr).set(cc, { text: encodeCellRef(rr, cc), isNumeric: false, rawHref });
+    }
+
+    // Use the leftmost real cell if a stale <dimension ref> started further right, and enforce
+    // maxColsPerSheet relative to effectiveStartCol rather than absolute column A.
+    const effectiveStartCol = Number.isFinite(minObservedCol) ? Math.min(rangeStartCol, minObservedCol) : rangeStartCol;
+    rangeStartCol = effectiveStartCol;
+    const colUpperExclusive = rangeStartCol + maxColsPerSheet;
+    const rowsByOrig = new Map();
+    const omittedCols = new Set();
+    for (const [origRow, colMap] of rawRowsByOrig.entries()) {
+      for (const [absCol, cellVal] of colMap.entries()) {
+        if (absCol >= colUpperExclusive) {
+          omittedCols.add(absCol);
+          if (cellVal.rawHref) totalTruncatedLinks++;
+          continue;
+        }
+        if (!rowsByOrig.has(origRow)) rowsByOrig.set(origRow, new Map());
+        rowsByOrig.get(origRow).set(absCol, cellVal);
       }
     }
 
@@ -625,7 +641,7 @@ function extractXlsxWorkbookToSemanticHtml(input, opts) {
         if (span && span.rowspan > 1) attrs.push(`rowspan="${span.rowspan}"`);
         const innerHtml = validHref
           ? `<a href="${escHtml(validHref)}">${escHtml(cell.text)}</a>`
-          : escHtml(cell.text);
+          : (cell.text ? escHtml(cell.text) : '&#160;');
         if (isHeadRow) {
           const scopeVal = span && span.colspan > 1 ? 'colgroup' : 'col';
           attrs.push(`scope="${scopeVal}"`);

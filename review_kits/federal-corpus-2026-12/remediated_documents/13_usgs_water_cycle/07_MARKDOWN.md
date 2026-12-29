@@ -6,7 +6,7 @@ U.S. Department of the Interior
 
 U.S. Geological Survey
 
-**The Life Cycle of a Mineral Deposit—A Teacher’s Guide for Hands-On Mineral Education Activities**
+The Life Cycle of a Mineral Deposit—A Teacher’s Guide for Hands-On Mineral Education Activities
 
 By Dave Frank, John Galloway, and Ken Assmus
 
@@ -16,11 +16,11 @@ U.S. Department of the Interior
 
 U.S. Geological Survey
 
-**U.S. Department of the Interior**
+U.S. Department of the Interior
 
 Gale A. Norton, Secretary
 
-**U.S. Geological Survey**
+U.S. Geological Survey
 
 P. Patrick Leahy , Acting Director
 
@@ -28,19 +28,19 @@ U.S. Geological Survey, Reston, Virginia: 2005
 
 For sale by U.S. Geological Survey Information Services Box 25286, Denver Federal Center Denver, CO 80225
 
-This report and any updates to it are available online at: [http://pubs.usgs.gov/gip/2005/17/](http://pubs.usgs.gov/gip/2005/17/)
+This report and any updates to it are available online at: pubs.usgs.gov — gip/2005/17
 
 For additional information write to: U.S. Geological Survey Box 25046, Mail Stop 421, Denver Federal Center Denver, CO 80225-0046
 
-Additional USGS publications can be found at: [http://geology.usgs.gov/products.html](http://geology.usgs.gov/products.html)
+Additional USGS publications can be found at: geology.usgs.gov — products
 
-For more information about the USGS and its products: Telephone: 1–888–ASK–USGS (1–888–275–8747) World Wide Web: [http://www.usgs.gov/](http://www.usgs.gov/)
+For more information about the USGS and its products: Telephone: 1–888–ASK–USGS (1–888–275–8747) World Wide Web: usgs.gov website
 
 Any use of trade, product, or firm names in this publication is for descriptive purposes only and does not imply endorsement of the U.S. Government.
 
 Although this report is in the public domain, it contains copyrighted materials that are noted in the text. Permission to reproduce those items must be secured from the individual copyright owners.
 
-**Cataloging-in-publication data are on file with the Library of Congress (URL http://www.loc.gov/).**
+Cataloging-in-publication data are on file with the Library of Congress (URL loc.gov website).
 
 Produced in the Western Region, Menlo Park, California
 
@@ -112,7 +112,7 @@ Cover. A thin slice of an igneous rock viewed under a polarizing microscope. The
 
 This teacher’s guide defines what a mineral deposit is and how a mineral deposit is identified and measured, how the mineral resources are extracted, and how the mining site is reclaimed; how minerals and mineral resources are processed; and how we use mineral resources in our every day lives. Included are 10 activity-based learning exercises that educate students on basic geologic concepts; the processes of finding, identifying, and extracting the resources from a mineral deposit; and the uses of minerals. The guide is intended for grades 5 through 8 science teachers and students and is designed to meet the National Science Content Standards as defined by the National Research Council (1996). Several of these activities can be modified to meet the National Science Content Standards for grades 9 through 12. To assist in the understanding of some of the geology and mineral terms, see the Glossary (appendix 1) and Minerals and Their Uses (appendix 2).
 
-**The Life Cycle of a Mineral Deposit—A Teacher’s Guide for Hands-On Mineral Education Activities**
+The Life Cycle of a Mineral Deposit—A Teacher’s Guide for Hands-On Mineral Education Activities
 
 By Dave Frank, John Galloway, and Ken Assmus
 
@@ -126,12 +126,12 @@ Mineral deposits are the source of many important commodities, such as copper an
 
 The technical definition of a mineral is a naturally occurring, inorganic, homogeneous solid with a definite chemical composition and an ordered atomic arrangement. In more general terms, a mineral is a substance that is (1) made of a single element like gold (Au) or a compound of elements like salt (NaCl) and (or) (2) a building block of rock (for example, granite is composed primarily of the minerals quartz and feldspar). Minerals may be metallic, like gold, or nonmetallic, such as talc. Oil, natural gas, and coal are generally considered to be “energy minerals” and are not discussed in this report. Additional mineral resource terms are:
 
-- 1. *Aggregate*—A rock or mineral material used separately and as filler in cement, asphalt, plaster, and other materials.
-- 2. *Alloy*—A substance having metallic properties and composed of two or more chemical elements, of which at least one is a metal.
-- 3. *Element*—A substance whose atoms have the same atomic number.
-- 4. *Metal*—A class of chemical elements, such as iron, gold, and aluminum, that have a characteristic luster, are good conductors of heat and electricity, and are opaque, fusible, and generally malleable and ductile.
-- 5. *Ore*—The naturally occurring material from which a mineral or minerals of economic value can be extracted.
-- 6. *Rock*—A naturally formed material composed of a mineral or minerals; any hard consolidated material derived from the Earth (Kesler, 1994; Hudson, Fox, and Plumlee, 1999).
+- 1. Aggregate—A rock or mineral material used separately and as filler in cement, asphalt, plaster, and other materials.
+- 2. Alloy—A substance having metallic properties and composed of two or more chemical elements, of which at least one is a metal.
+- 3. Element—A substance whose atoms have the same atomic number.
+- 4. Metal—A class of chemical elements, such as iron, gold, and aluminum, that have a characteristic luster, are good conductors of heat and electricity, and are opaque, fusible, and generally malleable and ductile.
+- 5. Ore—The naturally occurring material from which a mineral or minerals of economic value can be extracted.
+- 6. Rock—A naturally formed material composed of a mineral or minerals; any hard consolidated material derived from the Earth (Kesler, 1994; Hudson, Fox, and Plumlee, 1999).
 
 Minerals occur in a range of concentrations, not all of which have economic significance:
 
@@ -158,7 +158,7 @@ Figure 1.—Cross sections of Earth’s crust and mantle, showing the (A) plate 
 
 ### Mineral Deposits
 
-**Table: Table 1. Abundances of the elements in the Earth’s crust (modified from Nave, 2000).**
+**Table 1. Abundances of the elements in the Earth’s crust (modified from Nave, 2000).**
 
 | Element | Approximate percent by weight |
 | --- | --- |
@@ -180,7 +180,7 @@ Gold, for example, can be concentrated with other minerals in veins that form in
 
 Figure 1.—Continued
 
-**Table: Table 2. Average abundance of geochemically scarce metals from ore deposits in continental crust (modified from Skinner, 1976).**
+**Table 2. Average abundance of geochemically scarce metals from ore deposits in continental crust (modified from Skinner, 1976).**
 
 | Element | Average abundance in continental crust, in percent |
 | --- | --- |
@@ -217,7 +217,7 @@ Geochemistry is the study of the distribution and amounts of elements in mineral
 
 ### Satellite Imagery
 
-The use of satellite imagery has become a valuable tool for exploration geologists. Geologists are now able to perform large-scale surveys of remote unexplored regions for the presence of geologic structures and key minerals that may indicate areas favorable for mineral deposits. Ground-based surveys are expensive, and one can often experience difficulty in mapping large-scale structures. However, large geological structures are often readily visible on satellite imagery. The National Aeronautics and Space Administration (NASA) presents an excellent tutorial on the use of remote sensing that can be found at http://rst.gsfc.nasa.gov/Homepage/Homepage.html (section 5 is titled Geological Applications II—Minerals and Petroleum Exploration).
+The use of satellite imagery has become a valuable tool for exploration geologists. Geologists are now able to perform large-scale surveys of remote unexplored regions for the presence of geologic structures and key minerals that may indicate areas favorable for mineral deposits. Ground-based surveys are expensive, and one can often experience difficulty in mapping large-scale structures. However, large geological structures are often readily visible on satellite imagery. The National Aeronautics and Space Administration (NASA) presents an excellent tutorial on the use of remote sensing that can be found at rst.gsfc.nasa.gov — Homepage/Homepage (section 5 is titled Geological Applications II—Minerals and Petroleum Exploration).
 
 ## How Big is the Deposit and How Much is it Worth?
 
@@ -255,21 +255,21 @@ The reclamation process takes place throughout the mining life cycle. The proces
 
 This section contains activity-based teaching guides designed to educate students about geology, plate tectonics, and mineral resources and how mineral resources are found, extracted, processed, and used. The teaching guides are suited for the entire K-12 grade level range, but some may be best suited for the 5-8 or 9-12 grade levels (table 3). Each activity includes a required list of materials (most of which can be found in the home), instructions, discussion questions, and summaries of the activities¹. The activities are as follows:
 
-**Basic Geology—Concepts**
+Basic Geology—Concepts
 
 - Activity 1—Orange Peel Plate Tectonics
 - Activity 2—Peanut Butter and Jelly Geology
 
-**Exploring for Minerals**
+Exploring for Minerals
 
 - Activity 3—Cupcake Core Sampling
 
-**Extracting Minerals**
+Extracting Minerals
 
 - Activity 4—Chocolate Chip Cookie Mining
 - Activity 5—Extracting Metal (copper) from a Rock
 
-**Uses of Minerals**
+Uses of Minerals
 
 - Activity 6—Minerals in your Body
 - Activity 7—The Mineral Talc or “Rocks on Your Face”
@@ -277,7 +277,7 @@ This section contains activity-based teaching guides designed to educate student
 - Activity 9—Mineral Flash Cards
 - Activity 10—Personal Mineral Consumption
 
-**Mineral Resources and Economics**
+Mineral Resources and Economics
 
 - Activity 4—Chocolate Chip Cookie Mining
 - Activity 9—Mineral Flash Cards
@@ -291,7 +291,7 @@ Foods are commonly used as instructional tools and in many hands-on activities p
 
 Remember, when doing any activity that involves the use of chemicals, be sure to use the proper Personal Protective Equipment (PPE), such as gloves, safety glasses, and laboratory coats.
 
-**Table: Table 3. National Science Standards matrix for grades 5 through 8, showing the content standard(s) addressed by each activity; the complete standards are available from the National Research Council (1996). Columns A through G are the National Science Content Standards.**
+**Table 3. National Science Standards matrix for grades 5 through 8, showing the content standard(s) addressed by each activity; the complete standards are available from the National Research Council (1996). Columns A through G are the National Science Content Standards.**
 
 | Name of Activity | A | B | C | D | E | F | G | Other Content Standards |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -350,21 +350,21 @@ G = History and Nature of Science
 
 ### Activity 1—Orange Peel Plate Tectonics
 
-**Suggested Grade Level: 5 through 8**
+Suggested Grade Level: 5 through 8
 
-**Objective:** Students will learn that the Earth’s surface is made up of tectonic plates, which collide and shift causing earthquakes and producing volcanoes.
+Objective: Students will learn that the Earth’s surface is made up of tectonic plates, which collide and shift causing earthquakes and producing volcanoes.
 
-**Materials:** One orange for each student and 1 box of round toothpicks
+Materials: One orange for each student and 1 box of round toothpicks
 
-**Instructions:**
+Instructions:
 
-- **STEP 1.** Discuss with the students that the Earth is spherical like an orange, but because the Earth is so large we cannot see the roundness of our own planet unless we see it from outer space.
-- **STEP 2.** Instruct the students to peel the orange without the use of a knife and to peel it into at least five pieces. This peel represents the part of the Earth called the crust. Each segment of the peel represents a tectonic plate.
-- **STEP 3.** Discuss the “flatness” of each section of peel. The peel does not appear to be as round as when it was wrapped around the orange in one piece.
-- **STEP 4.** Have the students replace the peel on the orange, securing it with toothpicks. Think of this as a spherical jigsaw puzzle.
-- **STEP 5.** Once the pieces of the peel are placed back on the orange, it can be pointed out that this is now a more accurate representation of the Earth’s crust. This is a good time to discuss the concept of plate tectonics. The cracks in the orange peel represent plate boundaries, “faults” or “spreading centers” or “subduction zones” where the Earth’s plates (pieces of orange peel) shift and collide. Now is also the time to discuss the relationship between plate boundaries and the present-day distribution of earthquake and volcanic activity.
+- STEP 1. Discuss with the students that the Earth is spherical like an orange, but because the Earth is so large we cannot see the roundness of our own planet unless we see it from outer space.
+- STEP 2. Instruct the students to peel the orange without the use of a knife and to peel it into at least five pieces. This peel represents the part of the Earth called the crust. Each segment of the peel represents a tectonic plate.
+- STEP 3. Discuss the “flatness” of each section of peel. The peel does not appear to be as round as when it was wrapped around the orange in one piece.
+- STEP 4. Have the students replace the peel on the orange, securing it with toothpicks. Think of this as a spherical jigsaw puzzle.
+- STEP 5. Once the pieces of the peel are placed back on the orange, it can be pointed out that this is now a more accurate representation of the Earth’s crust. This is a good time to discuss the concept of plate tectonics. The cracks in the orange peel represent plate boundaries, “faults” or “spreading centers” or “subduction zones” where the Earth’s plates (pieces of orange peel) shift and collide. Now is also the time to discuss the relationship between plate boundaries and the present-day distribution of earthquake and volcanic activity.
 
-**Evaluation and Discussion:**
+Evaluation and Discussion:
 
 - 1. The Earth’s surface is divided into more than 12 rigid crustal plates. Have students list the names of these tectonic plates.
 - 2. What types of boundaries does each crustal plate have?
@@ -373,15 +373,15 @@ G = History and Nature of Science
 - 5. What is the relationship between plate boundaries and the distribution of earthquakes?
 - 6. What is the relationship between plate boundaries and the distribution of volcanoes?
 
-Answers to these questions and additional information on plate tectonics can be found in “This Dynamic Planet” (Simkin and others, 1994) a USGS map ([**http://pubs.usgs.gov/pdf/planet.html**](http://pubs.usgs.gov/pdf/planet.html)) and in “This Dynamic Earth: the Story of Plate Tectonics” (Kious and Tilling, 1996) ([**http://pubs.usgs.gov/publications/text/dynamic.html**](http://pubs.usgs.gov/publications/text/dynamic.html)). The map “This Dynamic Planet” shows the Earth’s physiographic features, the current movements of its major tectonic plates, and the locations of its volcanoes, earthquakes, and impact craters. The use of color and shaded relief helps the reader to identify significant features of the land surface and the ocean floor. More than 1,500 volcanoes active during the past 10,000 years are plotted on the map in four age categories. The locations (epicenters) of more than 24,000 earthquakes, largely from 1960 through 1990, are plotted in three magnitude categories and in two depth ranges.
+Answers to these questions and additional information on plate tectonics can be found in “This Dynamic Planet” (Simkin and others, 1994) a USGS map (pubs.usgs.gov — pdf/planet) and in “This Dynamic Earth: the Story of Plate Tectonics” (Kious and Tilling, 1996) (pubs.usgs.gov — publications/text/dynamic). The map “This Dynamic Planet” shows the Earth’s physiographic features, the current movements of its major tectonic plates, and the locations of its volcanoes, earthquakes, and impact craters. The use of color and shaded relief helps the reader to identify significant features of the land surface and the ocean floor. More than 1,500 volcanoes active during the past 10,000 years are plotted on the map in four age categories. The locations (epicenters) of more than 24,000 earthquakes, largely from 1960 through 1990, are plotted in three magnitude categories and in two depth ranges.
 
 ### Activity 2—Peanut Butter and Jelly Geology
 
-**Suggested Grade Level: 5 through 8**
+Suggested Grade Level: 5 through 8
 
-**Objective:** In this project students will learn how natural forces shape the rock layers of the Earth’s crust. It usually takes 45 to 60 minutes to complete this activity.
+Objective: In this project students will learn how natural forces shape the rock layers of the Earth’s crust. It usually takes 45 to 60 minutes to complete this activity.
 
-**Materials (for each pair of students):**
+Materials (for each pair of students):
 
 - One slice of white bread
 - One slice of whole wheat bread
@@ -392,15 +392,15 @@ Answers to these questions and additional information on plate tectonics can be 
 - Wooden tongue depressor or plastic knife
 - Measuring spoons for serving jelly
 
-**Instructions:**
+Instructions:
 
-- **STEP 1.** Have students work in pairs. Each pair will need a paper plate with the above ingredients.
-- **STEP 2.** Tell the students you will show them how to make and manipulate a sandwich in the same way that natural forces shape layers of rock.
-- **STEP 3.** Have all students place the white bread on a paper plate. Next, spread the peanut butter on the white bread. Next, add the whole wheat bread and cover with jelly. Next, add the rye bread.
-- **STEP 4.** Have the students call the layers just what they are. If you have been studying rocks and the students are familiar with the various rock types, have them name the various layers of the sandwich. They can use imaginative rock names such as “wholesome shale” for whole wheat bread or “sticky conglomerate” for chunky peanut butter.
-- **STEP 5.** As the students add the various parts to their sandwich, which represent various layers of the crust, keep track of their progress by drawing a diagram on the chalkboard of the various layers. All students should have identical three layer sandwiches.
+- STEP 1. Have students work in pairs. Each pair will need a paper plate with the above ingredients.
+- STEP 2. Tell the students you will show them how to make and manipulate a sandwich in the same way that natural forces shape layers of rock.
+- STEP 3. Have all students place the white bread on a paper plate. Next, spread the peanut butter on the white bread. Next, add the whole wheat bread and cover with jelly. Next, add the rye bread.
+- STEP 4. Have the students call the layers just what they are. If you have been studying rocks and the students are familiar with the various rock types, have them name the various layers of the sandwich. They can use imaginative rock names such as “wholesome shale” for whole wheat bread or “sticky conglomerate” for chunky peanut butter.
+- STEP 5. As the students add the various parts to their sandwich, which represent various layers of the crust, keep track of their progress by drawing a diagram on the chalkboard of the various layers. All students should have identical three layer sandwiches.
 
-**Evaluation and Discussion:**
+Evaluation and Discussion:
 
 - 1. When all the sandwiches are assembled, discuss the concept of how some rocks in the Earth’s crust are layered. Note that geologists rarely find rocks as flat and horizontal layers. Often they will see layers that are bent or broken. To illustrate these structures, have the students gently bend their sandwich to form an arch. (Always keep the oldest layer, white bread, on the bottom). This structural form is called an “anticline.”
 - 2. Now, have students bend the sandwich to form a trough. This structure is called a “syncline.” Adding pressure to a horizontal layer can cause it to bend up or down, one-way in which mountains and valleys are formed.
@@ -414,19 +414,19 @@ This project has other ways to demonstrate how the Earth is layered and how the 
 - 4. If the middle layers of the sandwich layers bend downward, what type of structure do you have? (syncline)
 - 5. If the sandwich is broken (cut), look at the relationship of the various layers to tell what type of fault movement you have.
 
-**Additional Resources:**
+Additional Resources:
 
-Alpha, T.A., and Lahr, J.C., 1990, Seven paper models that describe faulting in the Earth: U.S. Geological Survey Open-File Report 90-257 [URL: [http://wrgis.wr.usgs.gov/docs/parks/deform/7modelsa.html](http://wrgis.wr.usgs.gov/docs/parks/deform/7modelsa.html)].
+Alpha, T.A., and Lahr, J.C., 1990, Seven paper models that describe faulting in the Earth: U.S. Geological Survey Open-File Report 90-257 [URL: wrgis.wr.usgs.gov — docs/parks/deform/7modelsa].
 
-U.S. Geological Survey, 2002, A Model of three faults: U.S. Geological Survey Learning Web [URL: [http://interactive2.usgs.gov/learningweb/teachers/faults.htm](http://interactive2.usgs.gov/learningweb/teachers/faults.htm)].
+U.S. Geological Survey, 2002, A Model of three faults: U.S. Geological Survey Learning Web [URL: interactive2.usgs.gov — learningweb/teachers/faults].
 
 ### Activity 3—Cupcake Core Sampling
 
-**Suggested Grade Level: 5 through 8**
+Suggested Grade Level: 5 through 8
 
-**Objective:** To demonstrate how geologists can find (discover) mineral deposits that are buried in the Earth’s crust and determine what their distribution is by collecting and analyzing cores.
+Objective: To demonstrate how geologists can find (discover) mineral deposits that are buried in the Earth’s crust and determine what their distribution is by collecting and analyzing cores.
 
-**Materials:**
+Materials:
 
 - White cupcake mix
 - Foil baking cups
@@ -437,22 +437,22 @@ U.S. Geological Survey, 2002, A Model of three faults: U.S. Geological Survey Le
 - Toothpicks
 - Plastic transparent straws
 
-**Instructions:**
+Instructions:
 
 Make white batter cupcakes with at least three layers of colored batter. You can use red for “zinc,” blue for “copper,” and yellow for “gold.” Thickness differences and irregularities in the layers are encouraged. Frost each cupcake. Provide each student with a cupcake, clear straw, toothpick, and drawing paper. Foil baking cups and frosting will prevent the students from seeing the interior of the cupcakes in much the same way that a geologist can’t see the interior of the Earth.
 
-- **STEP 1.** Give each student a cupcake and a piece of drawing paper or photocopies of figure 4.
-- **STEP 2.** If drawing paper is used, ask the students to fold it into four sections (see fig. 4). Have them draw on one of the sections what they think the inside of the cupcake would look like if there were three different layers present (use fig. 4A).
-- **STEP 3.** Ask the students how they might get more information about the internal structure of the cupcake without peeling the foil or cutting it open with a knife. (Discussion)
-- **STEP 4.** Someone may suggest using the straw to take a “core sample.” Demonstrate to the students how to rotate and push the straw to “drill” into the cupcake and pull out a sample (straws can be cut to a length slightly longer than the depth of the cupcake).
-- **STEP 5.** Have the students take a core sample from the center of the cupcake.
-- **STEP 6.** The students should make a second drawing of their cupcake based on the information from the core sample (use fig. 4B). This would represent the first exploration drill hole.
-- **STEP 7.** Have the students take two additional core samples either side of the center hole (line up the drill holes across the cupcake). The students should make a new drawing based upon this new data (use fig. 4C).
-- **STEP 8.** Have the students cut open their cupcakes, bisecting the drill holes. Have the students make a final cross section of the inside of their cupcake and compare it to their previous drawings (use fig. 4D). Discuss how additional drill holes give a better understanding of the “mineral deposit.”
+- STEP 1. Give each student a cupcake and a piece of drawing paper or photocopies of figure 4.
+- STEP 2. If drawing paper is used, ask the students to fold it into four sections (see fig. 4). Have them draw on one of the sections what they think the inside of the cupcake would look like if there were three different layers present (use fig. 4A).
+- STEP 3. Ask the students how they might get more information about the internal structure of the cupcake without peeling the foil or cutting it open with a knife. (Discussion)
+- STEP 4. Someone may suggest using the straw to take a “core sample.” Demonstrate to the students how to rotate and push the straw to “drill” into the cupcake and pull out a sample (straws can be cut to a length slightly longer than the depth of the cupcake).
+- STEP 5. Have the students take a core sample from the center of the cupcake.
+- STEP 6. The students should make a second drawing of their cupcake based on the information from the core sample (use fig. 4B). This would represent the first exploration drill hole.
+- STEP 7. Have the students take two additional core samples either side of the center hole (line up the drill holes across the cupcake). The students should make a new drawing based upon this new data (use fig. 4C).
+- STEP 8. Have the students cut open their cupcakes, bisecting the drill holes. Have the students make a final cross section of the inside of their cupcake and compare it to their previous drawings (use fig. 4D). Discuss how additional drill holes give a better understanding of the “mineral deposit.”
 
 [Hint: Keep relating what the students are doing to what real-life geologists do. Nobody eats until the discussion is complete!]
 
-**Evaluation and Discussion:**
+Evaluation and Discussion:
 
 Questions to have the students answer are:
 
@@ -466,13 +466,13 @@ Figure 4. Template for drawing cupcake core-drilling cross sections.
 
 ### Activity 4—Chocolate Chip Cookie Mining
 
-**Suggested Grade Level: 5 through 8**
+Suggested Grade Level: 5 through 8
 
-**Objective:** The purpose of this game is to give the students an introduction to the economics of mining. Each student buys “property,” purchases the “mining equipment,” pays for the “mining operation cost,” and completes “reclamation” of his or her property while receiving money for the “ore mined.”
+Objective: The purpose of this game is to give the students an introduction to the economics of mining. Each student buys “property,” purchases the “mining equipment,” pays for the “mining operation cost,” and completes “reclamation” of his or her property while receiving money for the “ore mined.”
 
 Students must make decisions on which property to buy and which tools to use, some of the same decisions that must be made in the mining industry. The objective of the game is to learn how to run a profitable mining operation that is environmentally sound.
 
-**Materials:**
+Materials:
 
 - Play money
 - Large square graph paper
@@ -482,21 +482,21 @@ Students must make decisions on which property to buy and which tools to use, so
 - Paper clips
 - Pencils
 
-**Instructions:**
+Instructions:
 
 - Each student starts with $19 of cookie mining money.
 - Each student receives a sheet of graph paper.
 - Each student must buy his/her own “mining property” (cookie); only one property per student.
 
-**Cookies for sale are:**
+Cookies for sale are:
 
 - Brand 1—$3.00
 - Brand 2—$5.00
 - Brand 3—$7.00
 
-- **STEP 1.** Have the students purchase a “mining property” (cookie).
-- **STEP 2.** After the cookie is bought, the student places the cookie on the graph paper and using a pencil traces the outline of the cookie. The student must then count each square that falls inside the circle. (Note: Count squares that are one-half or more inside the circle as a full square. Do not count squares having less than one-half of their area inside the circle.)
-- **STEP 3.** Now each student must buy his/her own “mining equipment.” More than one piece of equipment may be purchased. (Note: Equipment may not be shared between players.)
+- STEP 1. Have the students purchase a “mining property” (cookie).
+- STEP 2. After the cookie is bought, the student places the cookie on the graph paper and using a pencil traces the outline of the cookie. The student must then count each square that falls inside the circle. (Note: Count squares that are one-half or more inside the circle as a full square. Do not count squares having less than one-half of their area inside the circle.)
+- STEP 3. Now each student must buy his/her own “mining equipment.” More than one piece of equipment may be purchased. (Note: Equipment may not be shared between players.)
 
 Mining equipment costs:
 
@@ -504,9 +504,9 @@ Mining equipment costs:
 - Round toothpick—$4.00
 - Paper clip—$6.00
 
-- **STEP 4.** Have the students mine their property, removing the chocolate chips, following the rules below.
+- STEP 4. Have the students mine their property, removing the chocolate chips, following the rules below.
 
-**Rules:**
+Rules:
 
 - (1) No student can use his or her fingers to hold the cookie. The only things that can touch the cookie are the mining tools and the paper the cookie is sitting on.
 - (2) Students should be allowed a maximum of 5 minutes to “mine” their cookie. Players that finish before the 5 minutes are up should only use the actual time spent “mining” to calculate mining cost ($1.00 per minute).
@@ -519,7 +519,7 @@ Mining equipment costs:
 - (9) The player with the largest net profit at the end of the game wins.
 - (10) All players WIN at the end, because they get to eat what’s left of their cookie!
 
-**Evaluation and Discussion:**
+Evaluation and Discussion:
 
 Have the students discuss the following:
 
@@ -533,11 +533,11 @@ Have the students discuss the following:
 
 ### Activity 5—Extracting Metal (Copper) From A Rock
 
-**Suggested Grade Level: 5 through 8**
+Suggested Grade Level: 5 through 8
 
-**Objective:** The lesson objective is to demonstrate how metal (copper) can be extracted from mined rock through a process called “solvent extraction.”
+Objective: The lesson objective is to demonstrate how metal (copper) can be extracted from mined rock through a process called “solvent extraction.”
 
-**Materials:**
+Materials:
 
 - Small plastic container
 - 2 tablespoons of crushed oxide copper ore
@@ -548,23 +548,23 @@ Have the students discuss the following:
 - Rubber gloves
 - Laboratory coat
 
-**Instructions:**
+Instructions:
 
-- **STEP 1.** Put approximately two tablespoons of crushed oxide copper ore into the plastic container.
-- **STEP 2.** Completely cover the crushed rock with diluted (5% solution) sulfuric acid (H2SO4).
-- **STEP 3.** Wait 5 to 10 minutes for the copper to dissolve and a blue solution to appear.
-- **STEP 4.** Next dip a clean iron nail into the solution. The iron nails should be cleaned before use with steel wool to remove any residual wax.
-- **STEP 5.** Through ion exchange, the positive iron ions attract the copper ions in solution and copper instantly plates onto the iron nail.
+- STEP 1. Put approximately two tablespoons of crushed oxide copper ore into the plastic container.
+- STEP 2. Completely cover the crushed rock with diluted (5% solution) sulfuric acid (H2SO4).
+- STEP 3. Wait 5 to 10 minutes for the copper to dissolve and a blue solution to appear.
+- STEP 4. Next dip a clean iron nail into the solution. The iron nails should be cleaned before use with steel wool to remove any residual wax.
+- STEP 5. Through ion exchange, the positive iron ions attract the copper ions in solution and copper instantly plates onto the iron nail.
 
 Note: Perform this activity in a well ventilated area, avoid breathing any fumes produced. Remember, when doing any activity that involves the use of chemicals, be sure to use the proper Personal Protective Equipment (PPE), such as gloves, safety glasses, and laboratory coats. Although relatively dilute, every precaution should be taken to keep the acid from touching skin or clothing. If you get some acid on your skin, rinse the skin immediately with plenty of cold water. Remember to dispose of the remaining blue solution properly; be sure to dilute the solution with 1 gallon of water, and wash the plastic container thoroughly.
 
-**Evaluation and Discussion:**
+Evaluation and Discussion:
 
 Extraction of metals from ores is usually a two-step process. Step one is to produce a concentrate of the ore mineral. This is what you did by adding the crushed copper ore that contains both copper carbonate (CuCO3) and copper hydroxide (Cu(OH)2) minerals. The next step is to use a caustic solution (acid) to leach (dissolve) the metal from the ore or concentrate. The metal is recovered from solution by an electrolytic process known as electrowinning. This is where a pure metal is precipitated onto the cathode of an electrochemical cell. Many types of metals are recovered using this system referred to as solvent extraction-electrowinning (SX-EW). With the help of electricity, copper can be electroplated onto large (4 foot by 4 foot) stainless-steel plates, producing approximately 200 pounds of copper on each side of a plate in 3 to 5 days.
 
 The activity you preformed involved crushing the copper ore and treating it with a weak solution of sulfuric acid. The acid solution resulting from this treatment contained a high concentration of dissolved copper sulfate. To precipitate the copper an iron nail was added. The iron nail reacts with dissolved copper sulfate to produce solid copper and dissolved iron sulfate. The remaining iron sulfate is a by product that must be either used or disposed of. As mentioned above, copper can also be extracted from an acid solution through the use of electrolytic methods.
 
-**Group questions:**
+Group questions:
 
 - 1. Where is copper ore found?
 - 2. How is copper recovered and processed?
@@ -572,32 +572,32 @@ The activity you preformed involved crushing the copper ore and treating it with
 - 4. Think about the cost of finding, crushing, and transporting the ore to a processing plant and the cost of electricity.
 - 5. How would our daily lives be affected if all the copper on Earth disappeared? (Hint: Copper is a good conductor of both heat and electricity. More than 70% of the copper consumed in the United States is used for electrical purposes. Copper is used in many industrial processes, airplane and automobile manufacturing, plumbing, and in major communications systems that use copper circuits and wires.)
 
-**Additional Resources:**
+Additional Resources:
 
-Brown, Phil, 2004, Extraction of Metals: [URL: [http://www.wpbschoolhouse.btinternet.co.uk/page04/Mextract.htm#copper/](http://www.wpbschoolhouse.btinternet.co.uk/page04/Mextract.htm#copper/)].
+Brown, Phil, 2004, Extraction of Metals: [URL: wpbschoolhouse.btinternet.co.uk — page04/Mextract.htm#copper].
 
-University of California, 2000, Material Resources: The Regents of the University of California [URL:[http://www.sepup.com/docs1/SnS_print_samples.pdf/SnS_TG-24_Copier_Extraction.pdf](http://www.sepup.com/docs1/SnS_print_samples.pdf/SnS_TG-24_Copier_Extraction.pdf)].
+University of California, 2000, Material Resources: The Regents of the University of California [URL:sepup.com — docs1/SnS print samples.pdf/SnS TG 24 Copier Extraction.pdf].
 
-U.S. Geological Survey, 2005a, Minerals Information: [URL: [http://minerals.usgs.gov/minerals/](http://minerals.usgs.gov/minerals/)].
+U.S. Geological Survey, 2005a, Minerals Information: [URL: minerals.usgs.gov — minerals].
 
 ### Activity 6—Minerals in Your Body
 
-**Suggested Grade Level: 5 through 8**
+Suggested Grade Level: 5 through 8
 
-**Objective:** This is an exercise to help students learn about the distribution of elements in their bodies. Which elements are important for growth and development? Which of these elements are derived from minerals? Do the quantities of these elements change through time, as they grow?
+Objective: This is an exercise to help students learn about the distribution of elements in their bodies. Which elements are important for growth and development? Which of these elements are derived from minerals? Do the quantities of these elements change through time, as they grow?
 
-**Materials:** Copy of table 4 for each student
+Materials: Copy of table 4 for each student
 
-**Instructions:**
+Instructions:
 
 Oxygen (O) is the most abundant element in the Earth’s crust and in your body. Remember, that an element is a substance whose atoms have the same atomic number, and a mineral may be composed of a single element like copper (Cu) or a compound of elements like halite or “salt” (NaCl). For a 66 pound (30 kg person) 40.3 pounds (18.3 kg) of oxygen (61% of total body weight) is found in the body in the form of water, proteins, nucleic acids, carbohydrates, and fats.
 
 Minerals in their elemental form are important as they are used by protein “enzymes” to run most of the body’s chemical reactions. More than 30 elements play a key role in helping plants and animals live a healthy life. Elements are the basic building blocks of life. Our bodies use various elements such as calcium to build strong bones, iron to make tendons and ligaments, and iron to help blood carry oxygen. The greatest source of these elements is the food we eat. Sometimes we need to take additional dietary supplements, such as vitamins, to assure that we maintain the proper chemical balance in our body.
 
-- **STEP 1.** Using table 4, have the student find the amount of minerals in their body, based on their weight.
-- **STEP 2.** Assign an element (preferably a mineral) to each student or group of students to study. Have the students present their findings to the class as part of a group discussion or as part of a writing assignment.
+- STEP 1. Using table 4, have the student find the amount of minerals in their body, based on their weight.
+- STEP 2. Assign an element (preferably a mineral) to each student or group of students to study. Have the students present their findings to the class as part of a group discussion or as part of a writing assignment.
 
-**Evaluation and Discussion:**
+Evaluation and Discussion:
 
 Once each student or group of students has obtained information on his/her element, have the student(s) present their findings to the class. Discussion items should include what biological functions (role) the element has for growth and development.
 
@@ -609,15 +609,15 @@ You can lead the class in a general discussion by asking the following questions
 - 4. For Grades 9 to 12, have the students discuss the role of (certain elements)—Mg, Ca, Zn—as they are used by protein “enzymes” to run most of the body’s chemical reactions.
 - 5. For Grades 9 to 12, have the students discuss the relation between minerals and vitamins.
 
-**Additional Resources:**
+Additional Resources:
 
-American Salt Institute: [URL: [http://www.saltinstitute.org/15.html](http://www.saltinstitute.org/15.html)].
+American Salt Institute: [URL: saltinstitute.org — 15].
 
-Mineral Information Institute, 2004a, The role of elements in life processes: [URL: [http://www.mii.org/periodic/LifeElement.html](http://www.mii.org/periodic/LifeElement.html)].
+Mineral Information Institute, 2004a, The role of elements in life processes: [URL: mii.org — periodic/LifeElement].
 
-Winter, Mark, 2005, WebElementsTM Periodic Table: [URL: [http://www.webelements.com/](http://www.webelements.com/)].
+Winter, Mark, 2005, WebElementsTM Periodic Table: [URL: webelements.com website].
 
-**Table: Table 4. The most common elements in the human body (data derived from Winters, 2005).**
+**Table 4. The most common elements in the human body (data derived from Winters, 2005).**
 
 | Element Name | Element Symbol | 30 kg person¹ (Grams) | 40 kg person² (Grams) | 50 kg person³ (Grams) |
 | --- | --- | --- | --- | --- |
@@ -648,11 +648,11 @@ Winter, Mark, 2005, WebElementsTM Periodic Table: [URL: [http://www.webelements.
 
 ### Activity 7—The Mineral Talc or “Rocks on Your Face”
 
-**Suggested Grade Level: 5 through 8**
+Suggested Grade Level: 5 through 8
 
-**Objective:** Students will learn about the chemical characteristics of minerals. Talc may have been the first mineral that most students came into close contact with. Talc is the main ingredient in talcum powder, which is used to prevent diaper rash.
+Objective: Students will learn about the chemical characteristics of minerals. Talc may have been the first mineral that most students came into close contact with. Talc is the main ingredient in talcum powder, which is used to prevent diaper rash.
 
-**Materials:**
+Materials:
 
 - Talc (solid piece)
 - 100-grit sandpaper
@@ -661,16 +661,16 @@ Winter, Mark, 2005, WebElementsTM Periodic Table: [URL: [http://www.webelements.
 - No. 4 (0000) steel wool
 - Old blue jean rag or soft cloth
 
-**Instructions:**
+Instructions:
 
-- **STEP 1.** The talc can be cut on a wood band saw to obtain a flat surface to polish.
-- **STEP 2.** Start with the 100-grit sandpaper; sand the flat surface until you have made a small pile of talcum or “baby powder.” Remember, it doesn’t smell like baby powder because no fragrance has been added. Feel how soft and smooth the powder is.
-- **STEP 3.** With the 220-grit sandpaper, continue to sand the same flat surface taking out all the deep scratches. You will notice that the powder is finer; it is the same as that used in cosmetics (this is why we call it “Rocks on your Face”).
-- **STEP 4.** Use the 600-grit black sand paper to produce an even finer powder. Such fine powder is used in deodorants and in making paper, plastics, and paint.
-- **STEP 5.** With the no. 4 (0000) steel wool you will be able to take out the last of the scratches on the talc block and produce a very fine powder like that used on the outside of chewing gum. Remember, its not powdered sugar but talc that keeps the gum from sticking to the wrapper.
-- **STEP 6.** With an old blue jean rag or soft cloth you can rub really hard to polish the talc surface by hand to a gloss.
+- STEP 1. The talc can be cut on a wood band saw to obtain a flat surface to polish.
+- STEP 2. Start with the 100-grit sandpaper; sand the flat surface until you have made a small pile of talcum or “baby powder.” Remember, it doesn’t smell like baby powder because no fragrance has been added. Feel how soft and smooth the powder is.
+- STEP 3. With the 220-grit sandpaper, continue to sand the same flat surface taking out all the deep scratches. You will notice that the powder is finer; it is the same as that used in cosmetics (this is why we call it “Rocks on your Face”).
+- STEP 4. Use the 600-grit black sand paper to produce an even finer powder. Such fine powder is used in deodorants and in making paper, plastics, and paint.
+- STEP 5. With the no. 4 (0000) steel wool you will be able to take out the last of the scratches on the talc block and produce a very fine powder like that used on the outside of chewing gum. Remember, its not powdered sugar but talc that keeps the gum from sticking to the wrapper.
+- STEP 6. With an old blue jean rag or soft cloth you can rub really hard to polish the talc surface by hand to a gloss.
 
-**Evaluation and Discussion:**
+Evaluation and Discussion:
 
 Below is a list of mineralogical and physical characteristics of talc.
 
@@ -690,25 +690,25 @@ Physical characteristics (see Plante, Peck, and von Bargen, 2003 for an on-line 
 - Other Characteristics—cleavage flakes are slightly flexible but not elastic, and talc has a soapy feel to the touch (talc is sometimes called soapstone).
 - Best Field Indicators—softness, color, soapy feel, luster, and cleavage.
 
-**Evaluation and Discussion:**
+Evaluation and Discussion:
 
 Talc is an important industrial mineral. Its resistance to heat, electricity, and acids make it an ideal surface for laboratory counters tops, electrical switchboards, and artwork (soapstone carvings). Talc is used as an ingredient in paints, plastics, paper, rubber products, roofing materials, ceramics, and insecticides. It is most commonly known as the primary ingredient in talcum powder. Talc is also used in deodorants and cosmetics and is even found on chewing gum. Have the students read the labels from a variety of cosmetic products. Is talc listed as one of the ingredients? Have the students discuss how talc is used in their daily lives.
 
-**Additional Resources:**
+Additional Resources:
 
-Plante, Alan, Peck, Donald, and von Bargen, Donald, 2003, Mineral Identification Key II: [URL: [http://www.minsocam.org/MSA/collectors_corner/id/mineral_id_keyi1.htm](http://www.minsocam.org/MSA/collectors_corner/id/mineral_id_keyi1.htm)].
+Plante, Alan, Peck, Donald, and von Bargen, Donald, 2003, Mineral Identification Key II: [URL: minsocam.org — MSA/collectors corner/id/mineral id keyi1].
 
-U.S. Geological Survey, 2005a, Minerals Information: [URL: [http://minerals.usgs.gov/minerals/](http://minerals.usgs.gov/minerals/)].
+U.S. Geological Survey, 2005a, Minerals Information: [URL: minerals.usgs.gov — minerals].
 
-Weisgarber, S.L., and Van Doren, Lisa, 2004, Rocks and minerals everywhere: Ohio Department of Natural Resources Hands on Earth Science No. 6 [URL: [http://www.dnr.state.oh.us/geosurvey/pdf/ho06.pdf](http://www.dnr.state.oh.us/geosurvey/pdf/ho06.pdf)].
+Weisgarber, S.L., and Van Doren, Lisa, 2004, Rocks and minerals everywhere: Ohio Department of Natural Resources Hands on Earth Science No. 6 [URL: dnr.state.oh.us — geosurvey/pdf/ho06.pdf].
 
 ### Activity 8—Make Your Own Toothpaste
 
-**Suggested Grade Level: 5 through 8**
+Suggested Grade Level: 5 through 8
 
-**Objective:** The Earth is made of materials that have distinct properties and provide resources for human activities. Students will learn about the basic composition of a product (toothpaste) that they use on a daily basis. This activity can lead to a discussion of what products we use on a daily basis and the importance of minerals in our environment (refer to the following: Frank and others, 2001; Weathers and others, 2001).
+Objective: The Earth is made of materials that have distinct properties and provide resources for human activities. Students will learn about the basic composition of a product (toothpaste) that they use on a daily basis. This activity can lead to a discussion of what products we use on a daily basis and the importance of minerals in our environment (refer to the following: Frank and others, 2001; Weathers and others, 2001).
 
-**Materials:**
+Materials:
 
 - 3 colored antacid tablets (about 1 tsp of powder)
 - 1/8 tsp baking soda
@@ -716,15 +716,15 @@ Weisgarber, S.L., and Van Doren, Lisa, 2004, Rocks and minerals everywhere: Ohio
 - Small paper or plastic cup (like the kind you put ketchup in at fast-food restaurants)
 - Small mortar and pestle
 
-**Instructions:**
+Instructions:
 
-- **STEP 1.** Pick an antacid color to use to make white, green, or pink toothpaste.
-- **STEP 2.** Grind 3 antacid tablets into powder using a mortar and pestle (coffee grinder will work for bulk amounts).
-- **STEP 3.** Place powder in plastic/paper cup.
-- **STEP 4.** Add baking soda and water.
-- **STEP 5.** Stir using toothpick until a paste forms.
+- STEP 1. Pick an antacid color to use to make white, green, or pink toothpaste.
+- STEP 2. Grind 3 antacid tablets into powder using a mortar and pestle (coffee grinder will work for bulk amounts).
+- STEP 3. Place powder in plastic/paper cup.
+- STEP 4. Add baking soda and water.
+- STEP 5. Stir using toothpick until a paste forms.
 
-**Evaluation and Discussion:**
+Evaluation and Discussion:
 
 Ask your students the following questions:
 
@@ -734,29 +734,29 @@ Ask your students the following questions:
 - 4. Antacid tablets contain silica and calcium carbonates, which work as abrasives keeping plaque from building up on teeth. Calcium carbonate is derived from mined and processed limestone, and baking soda is obtained from the mineral trona. When the right amount of water is combined with the powered minerals, it forms a paste. The average toothpaste purchased by consumers today contains some or all of the above ingredients. The toothpaste tube contains aluminum, from bauxite, and plastics, derived from petroleum products.
 - 5. Was toothpaste always put into a tube container? Have student’s research antique toothpaste containers. Modern toothpaste was developed in the 1800s. Soap was added to toothpaste in 1824. By the 1850s, chalk was added to toothpaste. Colgate was the first company to mass-produce toothpaste in jars. The first collapsible tube of toothpaste was manufactured in 1896.
 
-**Additional Resources:**
+Additional Resources:
 
-Prencipe, M., Masters, J.G., Thomas, K.P., and Novfleet, J., 1995, Squeezing out a better toothpaste: American Chemical Society, Chemtech, Dec. 1995 [[http://pubs.acs.org/hotartcl/chemtech/95/dec/dec.html](http://pubs.acs.org/hotartcl/chemtech/95/dec/dec.html)].
+Prencipe, M., Masters, J.G., Thomas, K.P., and Novfleet, J., 1995, Squeezing out a better toothpaste: American Chemical Society, Chemtech, Dec. 1995 [pubs.acs.org — hotartcl/chemtech/95/dec/dec].
 
-Weisgarber, S.L., and Van Doren, Lisa, 2004, Rocks and minerals everywhere: Ohio Department of Natural Resources Hands on Earth Science No. 6 [URL: [http://www.dnr.state.oh.us/geosurvey/pdf/ho06.pdf](http://www.dnr.state.oh.us/geosurvey/pdf/ho06.pdf)].
+Weisgarber, S.L., and Van Doren, Lisa, 2004, Rocks and minerals everywhere: Ohio Department of Natural Resources Hands on Earth Science No. 6 [URL: dnr.state.oh.us — geosurvey/pdf/ho06.pdf].
 
 ### Activity 9—Mineral Flash Cards
 
-**Suggested Grade Level: 5 through 8**
+Suggested Grade Level: 5 through 8
 
-**Objective:** Every segment of society uses minerals or a product of mineral resources everyday. The roads on which we drive and the buildings in which we live, learn, and work all contain minerals. The student will gain a better understanding of the importance of minerals to our economy and environment by understanding how commonly used metallic and nonmetallic minerals, ore minerals, mineral byproducts, and rock types are used to make products we use in our daily lives.
+Objective: Every segment of society uses minerals or a product of mineral resources everyday. The roads on which we drive and the buildings in which we live, learn, and work all contain minerals. The student will gain a better understanding of the importance of minerals to our economy and environment by understanding how commonly used metallic and nonmetallic minerals, ore minerals, mineral byproducts, and rock types are used to make products we use in our daily lives.
 
-**Materials:** Flash cards (5 × 7 inch); number of cards required will vary depending on the assignment. (Refer to appendix 2, Minerals and Their Uses.)
+Materials: Flash cards (5 × 7 inch); number of cards required will vary depending on the assignment. (Refer to appendix 2, Minerals and Their Uses.)
 
-**Instructions:**
+Instructions:
 
 Give each student one to five cards. For Grades 9 to 12 each student will have 2 cards for each assigned mineral or commodity. Figure 5 is an example of a template you can use.
 
-- **STEP 1.** From appendix 2, randomly assign each student one to five minerals or commodities.
-- **STEP 2.** At the top of each card, have the student write the name of the assigned mineral or commodity.
-- **STEP 3.** Assign the following:
+- STEP 1. From appendix 2, randomly assign each student one to five minerals or commodities.
+- STEP 2. At the top of each card, have the student write the name of the assigned mineral or commodity.
+- STEP 3. Assign the following:
 
-**For grades 5 to 8 have the students answer the following five questions, which should be listed on each card.**
+For grades 5 to 8 have the students answer the following five questions, which should be listed on each card.
 
 - 1. What is the chemical composition of the resource?
 - 2. What is the source of the mineral/commodity?
@@ -764,7 +764,7 @@ Give each student one to five cards. For Grades 9 to 12 each student will have 2
 - 4. Where is it mined, and is it mined in your state?
 - 5. What are two uses for this resource?
 
-**For grades 9 to 12, have the students use an additional card and answer the following 6 questions.**
+For grades 9 to 12, have the students use an additional card and answer the following 6 questions.
 
 - 1. What is the domestic (United States) production of this resource?
 - 2. How much does the United States consume on a yearly basis?
@@ -773,42 +773,42 @@ Give each student one to five cards. For Grades 9 to 12 each student will have 2
 - 5. What is the current market price of this resource? Has the market price changed over time?
 - 6. Can this mineral be recycled?
 
-**Evaluation and Discussion:**
+Evaluation and Discussion:
 
 Each student (cards can be assigned to a group of students) should think about and answer the questions and be able to present the information to the class. You can also have students write an essay based on what they have learned about the assigned commodities. Examples of completed cards are shown in figure 5.
 
-**Additional Resources:**
+Additional Resources:
 
-Barthelmy, David, 2005, Mineralogy Database: [URL: [http://webmineral.com/index.shtml](http://webmineral.com/index.shtml)]. (This mineral database contains 4,442 individual mineral species descriptions with links and a comprehensive image library.)
+Barthelmy, David, 2005, Mineralogy Database: [URL: webmineral.com — index.shtml]. (This mineral database contains 4,442 individual mineral species descriptions with links and a comprehensive image library.)
 
-Winter, Mark, 2005, WebElementsTM Periodic Table: [URL: [http://www.webelements.com/](http://www.webelements.com/)].
+Winter, Mark, 2005, WebElementsTM Periodic Table: [URL: webelements.com website].
 
 Kesler, S.E., 1994, Mineral resources, economics, and the environment: New York, N.Y., MacMillan College Publishing Company, 391 p.
 
-U.S. Geological Survey, 2005a, Minerals Information: [URL: [http://minerals.usgs.gov/minerals/](http://minerals.usgs.gov/minerals/)].
+U.S. Geological Survey, 2005a, Minerals Information: [URL: minerals.usgs.gov — minerals].
 
 Figure 5. Examples of flash cards used in activity 9. A, an example of questions to use for card 1 (grades 5-12); B, an example of questions to use for card 2 (grades 9-12); C, an example of a completed card 1; D, an example of a completed card 2.
 
-(A) CARD 1 Assigned mineral or commodity: 1. CHEMICAL COMPOSITION: 2. SOURCE: 3. HOW IS IT MINED? 4. WHERE IS IT FOUND? 5. NAME TWO USES. (a) (b) 6. SOURCE OF YOUR INFORMATION:
+(A) CARD 1Assigned mineral or commodity:1. CHEMICAL COMPOSITION:2. SOURCE:3. HOW IS IT MINED?4. WHERE IS IT FOUND?5. NAME TWO USES.(a)(b)6. SOURCE OF YOUR INFORMATION:
 
-(B) CARD 2 Assigned mineral or commodity: 1. DOMESTIC PRODUCTION: 2. DOMESTIC CONSUMPTION: 3. U.S. IMPORTS: 4. CURRENT MARKET VALUE: 5. WORLD or UNITED STATES DISTRIBUTION: 6. RECYCLED: 7. SOURCE OF YOUR INFORMATION:
+(B) CARD 2Assigned mineral or commodity:1. DOMESTIC PRODUCTION:2. DOMESTIC CONSUMPTION:3. U.S. IMPORTS:4. CURRENT MARKET VALUE:5. WORLD or UNITED STATES DISTRIBUTION:6. RECYCLED:7. SOURCE OF YOUR INFORMATION:
 
-(C) CARD 1 Assigned mineral or commodity: CADMIUM 1. CHEMICAL COMPOSITION: Symbol Cd. 2. SOURCE: Ore mineral, Greenockite CdS, and Sphalerite (Zn,Cd)S. Cadium is associated with zinc deposits. Sphalerite is found almost entirely in hydrothermal deposits. “Sedimentary exhalative (sedex) deposits consist of layers of lead-zinc-iron sulfide that were precipitated by submarine hot springs that flowed into basins filled with fine-grained, clastic sediments” (Kesler, 1994, p. 215). 3. HOW IS IT MINED? Extracted as a byproduct of the mining and processing of zinc ores. “Primary cadmium metal in the United States is produced by two companies, one in Illinois and one in Tennessee, as a byproduct of smelting and refining of zinc metals from sulfide ore concentrates” (USGS, 2005a). 4. WHERE IS IT FOUND? Cadmium is refined in 27 countries. The United States is the world’s second largest refiner. 5. NAME TWO USES: (a) Seventy-five percent of the cadium consumed goes into nickel cadium (NiCd) batteries. (b) Twelve percent of the cadium consumed is used as pigments for glass, plastics, and paints. 6. SOURCE OF YOUR INFORMATION. Kesler, 1994; Butterman and Plachy, 2004.
+(C) CARD 1Assigned mineral or commodity: CADMIUM1. CHEMICAL COMPOSITION: Symbol Cd.2. SOURCE: Ore mineral, Greenockite CdS, and Sphalerite (Zn,Cd)S. Cadium is associated with zinc deposits. Sphalerite is found almost entirely in hydrothermal deposits. “Sedimentary exhalative (sedex) deposits consist of layers of lead-zinc-iron sulfide that were precipitated by submarine hot springs that flowed into basins filled with fine-grained, clastic sediments” (Kesler, 1994, p. 215).3. HOW IS IT MINED? Extracted as a byproduct of the mining and processing of zinc ores. “Primary cadmium metal in the United States is produced by two companies, one in Illinois and one in Tennessee, as a byproduct of smelting and refining of zinc metals from sulfide ore concentrates” (USGS, 2005a).4. WHERE IS IT FOUND? Cadmium is refined in 27 countries. The United States is the world’s second largest refiner.5. NAME TWO USES:(a) Seventy-five percent of the cadium consumed goes into nickel cadium (NiCd) batteries.(b) Twelve percent of the cadium consumed is used as pigments for glass, plastics, and paints.6. SOURCE OF YOUR INFORMATION. Kesler, 1994; Butterman and Plachy, 2004.
 
-(D) CARD 2 Assigned mineral or commodity: CADMIUM 1. DOMESTIC PRODUCTION: 700 metric tons (2002 data). 2. DOMESTIC CONSUMPTION: 2,250 metric tons (2002 data). The United States is the third largest world consumer of cadmium. 3. U.S. IMPORTS: 25 metric tons (2002 data). 4. CURRENT MARKET VALUE: $639.00/metric ton (2002 data). 5: WORLD or UNITED STATES DISTRIBUTION: Refined in 27 countries. 6. RECYCLED: In the United States the recycling of NiCd batteries provides a source of secondary cadmium (Plachy, 2003). 7. SOURCE OF YOUR INFORMATION: Kesler, 1994; Kelley and others, 2004; Plachy, 2003; USGS, 2004 and 2005a.
+(D) CARD 2Assigned mineral or commodity: CADMIUM1. DOMESTIC PRODUCTION: 700 metric tons (2002 data).2. DOMESTIC CONSUMPTION: 2,250 metric tons (2002 data). The United States is the third largest world consumer of cadmium.3. U.S. IMPORTS: 25 metric tons (2002 data).4. CURRENT MARKET VALUE: $639.00/metric ton (2002 data).5: WORLD or UNITED STATES DISTRIBUTION: Refined in 27 countries.6. RECYCLED: In the United States the recycling of NiCd batteries provides a source of secondary cadmium (Plachy, 2003).7. SOURCE OF YOUR INFORMATION: Kesler, 1994; Kelley and others, 2004; Plachy, 2003; USGS, 2004 and 2005a.
 
 ### Activity 10—Personal Mineral Consumption
 
-**Suggested Grade Level: 5 through 8**
+Suggested Grade Level: 5 through 8
 
-**Objective:** Students will calculate the total amount of selected minerals they consume in a lifetime. The exercise will look at mineral production from the “demand side”—what we consume on a yearly basis. The exercise will also help students learn to critically think about how their lives may be affected if the supply (availability) of a mineral resource changes.
+Objective: Students will calculate the total amount of selected minerals they consume in a lifetime. The exercise will look at mineral production from the “demand side”—what we consume on a yearly basis. The exercise will also help students learn to critically think about how their lives may be affected if the supply (availability) of a mineral resource changes.
 
-**Materials:**
+Materials:
 
 - Figure 6
 - Copy of worksheet 1 and 2 (figs. 7, 8)
 
-**Instructions:**
+Instructions:
 
 This exercise can be done on an individual basis or as a class project. Have the students find the current cost for the commodities listed on worksheet 1 and complete worksheets 1 and 2. Mineral and economic information can be obtained from the following sources:
 
@@ -818,25 +818,25 @@ This exercise can be done on an individual basis or as a class project. Have the
 
 Figure 6. Every American Born Will Need...(from Mineral Information Institute, 2004b; used with permission).
 
-**Using Worksheet 1:**
+Using Worksheet 1:
 
-- **STEP 1.** Our society is based on mineral resources. Column A lists eight minerals or commodities that we use on a daily basis, whether metals for machinery, mineral fertilizers for agriculture, or aggregates for construction. Have the students look at the list and have them name several products which are made from the minerals or commodities listed in column A. (Refer to appendix 2, Minerals and Their Uses.) The values obtained for this exercise are the values listed for each commodity in fig. 9. (Note: For the purpose of this exercise, we have combined the 1.55 million pounds of stone, sand, and gravel (fig. 9) as one entry—1.55 million pounds of sand/gravel (construction)).
-- **STEP 2.** Column B lists the estimated number of pounds (or metric ton equivalent) of each commodity that a person will use in his/her lifetime. Determine the cost per pound or metric ton for each commodity and enter the number in the appropriate column—column C, cost per pound, or column D, cost per metric ton. Note that the cost for aluminum, copper, and lead is usually quoted in dollars per pound ($/pound); cost for cement, iron ore, phosphate, salt, and sand/gravel is usually quoted in dollars per metric ton ($/ton).
-- **STEP 3.** Multiply the price in column B (pounds or metric ton) times either column C (Cost $/pound) or D (Cost $/metric ton) and enter the number in column E. Column E will give you the total value ($) of the commodity you consumed in your lifetime.
-- **STEP 4.** Next divide column E by 75 (estimated life expectancy) and enter the number in column F. Column F will give you the dollar value for each commodity you use per year.
-- **STEP 5.** Total the values for column E and column F and enter them at the bottom right of the worksheet.
+- STEP 1. Our society is based on mineral resources. Column A lists eight minerals or commodities that we use on a daily basis, whether metals for machinery, mineral fertilizers for agriculture, or aggregates for construction. Have the students look at the list and have them name several products which are made from the minerals or commodities listed in column A. (Refer to appendix 2, Minerals and Their Uses.) The values obtained for this exercise are the values listed for each commodity in fig. 9. (Note: For the purpose of this exercise, we have combined the 1.55 million pounds of stone, sand, and gravel (fig. 9) as one entry—1.55 million pounds of sand/gravel (construction)).
+- STEP 2. Column B lists the estimated number of pounds (or metric ton equivalent) of each commodity that a person will use in his/her lifetime. Determine the cost per pound or metric ton for each commodity and enter the number in the appropriate column—column C, cost per pound, or column D, cost per metric ton. Note that the cost for aluminum, copper, and lead is usually quoted in dollars per pound ($/pound); cost for cement, iron ore, phosphate, salt, and sand/gravel is usually quoted in dollars per metric ton ($/ton).
+- STEP 3. Multiply the price in column B (pounds or metric ton) times either column C (Cost $/pound) or D (Cost $/metric ton) and enter the number in column E. Column E will give you the total value ($) of the commodity you consumed in your lifetime.
+- STEP 4. Next divide column E by 75 (estimated life expectancy) and enter the number in column F. Column F will give you the dollar value for each commodity you use per year.
+- STEP 5. Total the values for column E and column F and enter them at the bottom right of the worksheet.
 
-**Using Worksheet 2:**
+Using Worksheet 2:
 
-- **STEP 1.** Write the total value obtained from worksheet 1, column F, in column A of worksheet 2.
-- **STEP 2.** Write your age in column B.
-- **STEP 3.** Multiply column A (Total $ Value used/year) times column B (Your age) and enter the number in column C. Column C represents the dollar amount of the selected commodities you have used since you were born (Total $ Value used).
-- **STEP 4.** Subtract your age from 75. Multiply this value with the value in column A and enter it in column D. This will give you the Total future $ Value used.
-- **STEP 5.** Add the values from column C and D together and enter it in column E. Column E represents the $ Value used in a lifetime. (Note: this should be the same value, to the nearest dollar, as the total value for column E on worksheet 1.)
+- STEP 1. Write the total value obtained from worksheet 1, column F, in column A of worksheet 2.
+- STEP 2. Write your age in column B.
+- STEP 3. Multiply column A (Total $ Value used/year) times column B (Your age) and enter the number in column C. Column C represents the dollar amount of the selected commodities you have used since you were born (Total $ Value used).
+- STEP 4. Subtract your age from 75. Multiply this value with the value in column A and enter it in column D. This will give you the Total future $ Value used.
+- STEP 5. Add the values from column C and D together and enter it in column E. Column E represents the $ Value used in a lifetime. (Note: this should be the same value, to the nearest dollar, as the total value for column E on worksheet 1.)
 
 Examples of completed worksheets 1 and 2 are given in figure 9.
 
-**Evaluation and Discussion:**
+Evaluation and Discussion:
 
 Have students study one resource and write an essay on how their lives would change if that resource were no longer available. Have the students think about the following:
 
@@ -857,7 +857,7 @@ At the beginning of the [20th] century, some minerals and metals industries were
 
 An additional source of historical information is presented by Moyer (2004) as an on-line PowerPoint digital movie package that displays patterns of Nevada mineral activity from 1851 to 1995 and historical factors that influenced these patterns. The digital package consists of a full length educational movie with text and two short animations showing the evolving patterns of significant Nevada mineral deposits and mining districts over selected decades.
 
-**Table: Figure 7. Worksheet 1 Activity 10—personal mineral consumption.**
+**Figure 7. Worksheet 1 Activity 10—personal mineral consumption.**
 
 | A: Mineral/commodity | B: Pounds (Amount used per American in a lifetime) | B: Metric tons (Amount used per American in a lifetime) | C: Cost $/pound | D: Cost $/metric ton | E: $ Value used in a lifetime | F: $ Value used per year |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -871,7 +871,7 @@ An additional source of historical information is presented by Moyer (2004) as a
 | Sand/gravel (construction) | 1,550,000 | 775.00 |  | $ | $ | $ |
 | TOTAL |  |  |  |  | $ | $ |
 
-**Table: Figure 8. Worksheet 2 Activity 10—personal mineral consumption.**
+**Figure 8. Worksheet 2 Activity 10—personal mineral consumption.**
 
 | A: Total $ Value used/year | B: Your age | C: Total $ Value used | D: Total future $ Value used | E: $ Value used in a lifetime |
 | --- | --- | --- | --- | --- |
@@ -880,9 +880,9 @@ An additional source of historical information is presented by Moyer (2004) as a
 | $ |  | $ | $ | $ |
 | $ |  | $ | $ | $ |
 
-**Worksheet 1**
+Worksheet 1
 
-**Table: Worksheet 1 (completed example)**
+**Worksheet 1 (completed example)**
 
 | A: Mineral/commodity | B: Pounds (Amount used per American in a lifetime) | B: Metric tons (Amount used per American in a lifetime) | C: Cost $/pound | D: Cost $/metric ton | E: $ Value used in a lifetime | F: $ Value used per year |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -896,9 +896,9 @@ An additional source of historical information is presented by Moyer (2004) as a
 | Sand/gravel (construction) | 1,550,000 | 775.00 |  | $5.07 | $3,929.25 | $52.39 |
 | TOTAL |  |  |  |  | $12,772.77 | $170.30 |
 
-**Worksheet 2**
+Worksheet 2
 
-**Table: Worksheet 2 (completed example)**
+**Worksheet 2 (completed example)**
 
 | A: Total $ Value use/year | B: Your age | C: Total $ Value used | D: Total future $ Value used | E: $ Value used in a lifetime |
 | --- | --- | --- | --- | --- |
@@ -907,292 +907,288 @@ An additional source of historical information is presented by Moyer (2004) as a
 | $170.30 | 12 | $2,043.60 | $10,728.90 | $12,772.50 |
 | $170.30 | 14 | $2,384.20 | $10,388.30 | $12,772.50 |
 
-**Values set at 1992 prices. Current prices can be found at http://minerals.usgs.gov/minerals/pubs/mcs/.**
+Values set at 1992 prices. Current prices can be found at minerals.usgs.gov — minerals/pubs/mcs.
 
 Figure 9. Examples of completed worksheets for Activity 10.
 
 ## How to Obtain Mineral Specimens
 
-There are many sources for mineral specimens. Check your local yellow pages under lapidary, rock or gem shop, or mineral specimens. Many operating mines and mining companies have websites, and some active mines will send ore if you request it. To find a location of a mine, go to the U.S. Geological Survey Minerals Web Site ([http://minerals.usgs.gov/minerals](http://minerals.usgs.gov/minerals)) and select the Mine and Mineral Processing Plant Locations link. The Association of American State Geologists ([http://www.stategeologists.org/](http://www.stategeologists.org/)) lists individual state geological surveys that may have additional information on mines and mining in their states.
+There are many sources for mineral specimens. Check your local yellow pages under lapidary, rock or gem shop, or mineral specimens. Many operating mines and mining companies have websites, and some active mines will send ore if you request it. To find a location of a mine, go to the U.S. Geological Survey Minerals Web Site (minerals.usgs.gov — minerals (minerals.usgs.gov/minerals)) and select the Mine and Mineral Processing Plant Locations link. The Association of American State Geologists (stategeologists.org website) lists individual state geological surveys that may have additional information on mines and mining in their states.
 
 ## Selected References
 
-Alpha, T.A., and Lahr, J.C., 1990, Seven paper models that describe faulting in the Earth: U.S. Geological Survey Open-File Report 90-257. [URL: http://wrgis.wr.usgs.gov/docs/parks/deform/7modelsa.html].
+Alpha, T.A., and Lahr, J.C., 1990, Seven paper models that describe faulting in the Earth: U.S. Geological Survey Open-File Report 90-257. [URL: wrgis.wr.usgs.gov — docs/parks/deform/7modelsa].
 
-American Geological Institute, 2005, Earth Science Week—Plan an activity for your class or group: [URL: http://www.earthsciweek.org/forteachers/index.html].
+American Geological Institute, 2005, Earth Science Week—Plan an activity for your class or group: [URL: earthsciweek.org — forteachers/index].
 
-Barthelmy, David, 2005, Mineralogy Database: [URL: http://webmineral.com/index.shtml].
+Barthelmy, David, 2005, Mineralogy Database: [URL: webmineral.com — index.shtml].
 
-Bat Conservation International, 2004, Bat and Mines (Introduction) [To tour a mine click on “Idaho Mine Survey”]: [URL: http://www.batcon.org/mines/].
+Bat Conservation International, 2004, Bat and Mines (Introduction) [To tour a mine click on “Idaho Mine Survey”]: [URL: batcon.org — mines].
 
-Brown, Phil, 2004, Extraction of Metals: [URL: http://www.wpbschoolhouse.btinternet.co.uk/page04/Mextract.htm#copper/].
+Brown, Phil, 2004, Extraction of Metals: [URL: wpbschoolhouse.btinternet.co.uk — page04/Mextract.htm#copper].
 
-Butterman, W.C., and Plachy, Jozef, 2004, Mineral commodity profiles—Cadmium: U.S. Geological Survey Open-File Report 02-238 [URL: http://pubs.usgs.gov/of/2002/of02-238/].
+Butterman, W.C., and Plachy, Jozef, 2004, Mineral commodity profiles—Cadmium: U.S. Geological Survey Open-File Report 02-238 [URL: pubs.usgs.gov — of/2002/of02 238].
 
-California Office of Mine Reclamation, 2004:[URL: http://www.consrv.ca.gov/omr/reclamation/index.htm].
+California Office of Mine Reclamation, 2004:[URL: consrv.ca.gov — omr/reclamation/index].
 
-Cox, D.P., and Singer, D.A., eds., 1986, Mineral deposit models: U.S. Geological Survey Bulletin 1693, 379 p. [URL: http://pubs.usgs.gov/bul/b1693/html/bullfrms.htm].
+Cox, D.P., and Singer, D.A., eds., 1986, Mineral deposit models: U.S. Geological Survey Bulletin 1693, 379 p. [URL: pubs.usgs.gov — bul/b1693/html/bullfrms].
 
 Francek, M.A., and Winstanley, J.D.W., 2004, Using food to demonstrate earth science concepts—A review: Journal of Geoscience Education, v. 52, no. 2, p. 154-160.
 
-Frank, Dave, Weathers, Judy, and Galloway, John, 2001, Mineral resources out of the ground into our daily lives: U.S. Geological Survey Open-File Report 01-360 [URL: http://geopubs.wr.usgs.gov/open-file/of01-360/].
+Frank, Dave, Weathers, Judy, and Galloway, John, 2001, Mineral resources out of the ground into our daily lives: U.S. Geological Survey Open-File Report 01-360 [URL: geopubs.wr.usgs.gov — open file/of01 360].
 
-Goonan, T.G., 1999, Recycled aggregates—profitable resource conservation: U.S. Geological Survey, Fact Sheet FS-181-99 [URL: http://pubs.usgs.gov/fs/fs-0181-99/].
+Goonan, T.G., 1999, Recycled aggregates—profitable resource conservation: U.S. Geological Survey, Fact Sheet FS-181-99 [URL: pubs.usgs.gov — fs/fs 0181 99].
 
 Hudson, T.L., Fox, F.D., and Plumlee, G.S., 1999, Metal mining and the environment: Alexandria, Virginia, American Geological Institute, AGI Environmental Awareness Series 3, 64 p.
 
-Kelly, Thomas, Buckingham, David, DiFrancesco, Carl, Porter, Kenneth, Goonan, Thomas, Sznopek, John, Berry, Cyrus, and Crane, Melissa, 2004, Historical statistics for mineral and material commodities in the United States: U.S. Geological Survey Open-File Report 01-006: [URL: http://minerals.usgs.gov/minerals/pubs/of01-006/].
+Kelly, Thomas, Buckingham, David, DiFrancesco, Carl, Porter, Kenneth, Goonan, Thomas, Sznopek, John, Berry, Cyrus, and Crane, Melissa, 2004, Historical statistics for mineral and material commodities in the United States: U.S. Geological Survey Open-File Report 01-006: [URL: minerals.usgs.gov — minerals/pubs/of01 006].
 
 Kesler, S.E., 1994, Mineral resources, economics, and the environment: New York, N.Y., MacMillan College Publishing Company, 391 p.
 
-Kious, W.J., and Tilling, R.I., 1996, This dynamic planet—The story of plate tectonics: U.S. Geological Survey, 77 p. [URL: http://pubs.usgs.gov/publications/text/dynamic.html].
+Kious, W.J., and Tilling, R.I., 1996, This dynamic planet—The story of plate tectonics: U.S. Geological Survey, 77 p. [URL: pubs.usgs.gov — publications/text/dynamic].
 
 MacLaren, D.C., and White, M.A., 2003, Cement—Its chemistry and properties: Journal of Chemical Education, v. 80, no. 6, p. 623-635.
 
-Mineral Information Institute, 2004a, The Role of Elements in Life Processes: [URL: http://www.mii.org/periodic/LifeElement.html].
+Mineral Information Institute, 2004a, The Role of Elements in Life Processes: [URL: mii.org — periodic/LifeElement].
 
-Mineral Information Institute, 2004b, Every American born will need...: [URL: http://www.mii.org/].
+Mineral Information Institute, 2004b, Every American born will need...: [URL: mii.org website].
 
-Moyer, L.A., 2004, Mining activity in Nevada 1851-1995: [URL: http://pubs.usgs.gov/of/2004/1244/]
+Moyer, L.A., 2004, Mining activity in Nevada 1851-1995: [URL: pubs.usgs.gov — of/2004/1244]
 
-National Research Council, 1996, National Science Education Standards: [URL: http://www.nap.edu/readingroom/books/nses/html/].
+National Research Council, 1996, National Science Education Standards: [URL: nap.edu — readingroom/books/nses/html].
 
-Nave, C.R., 2000, HyperPhysics CD-ROM, Department of Physics and Astronomy, Georgia State University [URL: http://hyperphysics.phy-astr.gsu.edu/hbase/hframe.html]. (Click “Geophysics,” then on “Minerals,” and “abundances of elements.”)
+Nave, C.R., 2000, HyperPhysics CD-ROM, Department of Physics and Astronomy, Georgia State University [URL: hyperphysics.phy-astr.gsu.edu — hbase/hframe]. (Click “Geophysics,” then on “Minerals,” and “abundances of elements.”)
 
 Neuendorf, K.K.E., Mehl, J.P., Jr., and Jackson, J.A., eds., 1997, Glossary of Geology, 5th ed.: Washington, D.C., American Geological Institute, 800 p.
 
-Plachy, Jozef, 2003 Cadmium recycling in the United States in 2000: U.S. Geological Survey Circular 1196: Online only version 1.0 [URL: http://pubs.usgs.gov/circ/c1196o/].
+Plachy, Jozef, 2003 Cadmium recycling in the United States in 2000: U.S. Geological Survey Circular 1196: Online only version 1.0 [URL: pubs.usgs.gov — circ/c1196o].
 
-Plante, Alan, Peck, Donald, and von Bargen, Donald, 2003, Mineral Identification Key II: [URL: http://www.minsocam.org/MSA/collectors_corner/id/mineral_id_keyi1.htm].
+Plante, Alan, Peck, Donald, and von Bargen, Donald, 2003, Mineral Identification Key II: [URL: minsocam.org — MSA/collectors corner/id/mineral id keyi1].
 
-Prencipe, M., Masters, J.G., Thomas, K.P., and Novfleet, J., 1995, Squeezing out a better toothpaste: American Chemical Society, Chemtech, Dec. 1995 [http://pubs.acs.org/hotartcl/chemtech/95/dec/dec.html].
+Prencipe, M., Masters, J.G., Thomas, K.P., and Novfleet, J., 1995, Squeezing out a better toothpaste: American Chemical Society, Chemtech, Dec. 1995 [pubs.acs.org — hotartcl/chemtech/95/dec/dec].
 
-Schneider, Mark, 2003, Cupcake core sample, Iowa 4-9 Science Project: [URL: http://www.aea10.k12.ia.us/curr/science/sci4-9/Geology/Geolo463.html].
+Schneider, Mark, 2003, Cupcake core sample, Iowa 4-9 Science Project: [URL: aea10.k12.ia.us — curr/science/sci4 9/Geology/Geolo463].
 
-Simkin, Tom, Unger, J.D., Tilling, R.I., Vogt, P.R., and Spall, Henry, 1994, This Dynamic Planet: World map of volcanoes, earthquakes, impact craters, and plate tectonics: U.S. Geological Survey, scale 1:30,000,000, 1 sheet [URL: http://pubs.usgs.gov/pdf/planet.html].
+Simkin, Tom, Unger, J.D., Tilling, R.I., Vogt, P.R., and Spall, Henry, 1994, This Dynamic Planet: World map of volcanoes, earthquakes, impact craters, and plate tectonics: U.S. Geological Survey, scale 1:30,000,000, 1 sheet [URL: pubs.usgs.gov — pdf/planet].
 
 Singer, D.A., 1995, World-class base and precious metal deposits—A quantitative analysis: Economic Geology, v. 90, p. 88-104.
 
 Skinner, B.J., 1976, A second Iron Age ahead?: American Scientists, v. 64, no. 3, p. 258-269.
 
-Stalter, Pam, 2003, Peanut Butter/Jelly Geology, Iowa 4-9 Science Project: [URL: http://www.aea10.k12.ia.us/curr/science/sci4-9/Landform/LANDF481.html].
+Stalter, Pam, 2003, Peanut Butter/Jelly Geology, Iowa 4-9 Science Project: [URL: aea10.k12.ia.us — curr/science/sci4 9/Landform/LANDF481].
 
-Stoeser, D.B., and Heran, W.D., eds., 2000, USGS mineral deposit models: U.S. Geological Survey Digital Data Series DDS-64, CD-ROM [URL: http://minerals.cr.usgs.gov/team/depmod.html].
+Stoeser, D.B., and Heran, W.D., eds., 2000, USGS mineral deposit models: U.S. Geological Survey Digital Data Series DDS-64, CD-ROM [URL: minerals.cr.usgs.gov — team/depmod].
 
-Stoffer, Philip, 2002, Rocks and geology in the San Francisco Bay Region: U.S. Geological Survey Bulletin 2195 [URL http://geopubs.wr.usgs.gov/bulletin/b2195/].
+Stoffer, Philip, 2002, Rocks and geology in the San Francisco Bay Region: U.S. Geological Survey Bulletin 2195 [URL geopubs.wr.usgs.gov — bulletin/b2195].
 
-Tepordei, V.V., 1997, Natural aggregates—foundation of America’s future: U.S. Geological Survey, Fact Sheet FS-144-97 [URL: http://minerals.usgs.gov/minerals/pubs/commodity/aggregates/fs14497.pdf].
+Tepordei, V.V., 1997, Natural aggregates—foundation of America’s future: U.S. Geological Survey, Fact Sheet FS-144-97 [URL: minerals.usgs.gov — minerals/pubs/commodity/aggregates/fs14497.pdf].
 
-University of California, 2000, Material Resources: The Regents of the University of Californian [URL: http://www.sepup.com/docs1/SnS_print_samples.pdf/SnS_TG-24_Copier_Extraction.pdf].
+University of California, 2000, Material Resources: The Regents of the University of Californian [URL: sepup.com — docs1/SnS print samples.pdf/SnS TG 24 Copier Extraction.pdf].
 
-U.S. Geological Survey, 2002, A Model of three faults: U.S. Geological Survey Learning Web [URL: http://interactive2.usgs.gov/learningweb/teachers/faults.htm].
+U.S. Geological Survey, 2002, A Model of three faults: U.S. Geological Survey Learning Web [URL: interactive2.usgs.gov — learningweb/teachers/faults].
 
-U.S. Geological Survey, 2004, Metal Prices in the United States through 1998: [URL: http://minerals.usgs.gov/minerals/pubs/metal_prices/].
+U.S. Geological Survey, 2004, Metal Prices in the United States through 1998: [URL: minerals.usgs.gov — minerals/pubs/metal prices].
 
-U.S. Geological Survey, 2005a, Minerals Information: [URL: http://minerals.usgs.gov/minerals/].
+U.S. Geological Survey, 2005a, Minerals Information: [URL: minerals.usgs.gov — minerals].
 
-U.S. Geological Survey, 2005b, Events Affecting the U.S. Nonfuel Minerals Industry 1900-2000: [URL: http://minerals.usgs.gov/minerals/pubs/commodity/timeline/].
+U.S. Geological Survey, 2005b, Events Affecting the U.S. Nonfuel Minerals Industry 1900-2000: [URL: minerals.usgs.gov — minerals/pubs/commodity/timeline].
 
-U.S. Geological Survey, 2005c, Mineral commodities summaries: [URL: http://minerals.usgs.gov/minerals/pubs/mcs/].
+U.S. Geological Survey, 2005c, Mineral commodities summaries: [URL: minerals.usgs.gov — minerals/pubs/mcs].
 
-Weathers, Judy, Galloway, John, and Frank, Dave, 2001, Minerals in our environment: U.S. Geological Survey Open-File Report 00-144, print on demand version 1.0 [URL: http://geopubs.wr.usgs.gov/open-file/of00-144/].
+Weathers, Judy, Galloway, John, and Frank, Dave, 2001, Minerals in our environment: U.S. Geological Survey Open-File Report 00-144, print on demand version 1.0 [URL: geopubs.wr.usgs.gov — open file/of00 144].
 
-Weisgarber, S.L., and Van Doren, Lisa, 2004, Rocks and minerals everywhere: Ohio Department of Natural Resources Hands on Earth Science No. 6 [URL: http://www.dnr.state.oh.us/geosurvey/pdf/ho06.pdf].
+Weisgarber, S.L., and Van Doren, Lisa, 2004, Rocks and minerals everywhere: Ohio Department of Natural Resources Hands on Earth Science No. 6 [URL: dnr.state.oh.us — geosurvey/pdf/ho06.pdf].
 
-Winter, Mark, 2005, WebElementsTM Periodic Table: [URL: http://www.webelements.com/].
+Winter, Mark, 2005, WebElementsTM Periodic Table: [URL: webelements.com website].
 
-Women in Mining Education Foundation, 2004, Classroom Activities: [URL: http://www.womeninmining.org/activity.htm]
+Women in Mining Education Foundation, 2004, Classroom Activities: [URL: womeninmining.org — activity]
 
 ## Appendixes 1–2
 
 ## Appendix 1.—Glossary
 
-**Aggregates** Particles of rocks. Natural sand, gravel, and crushed rock are important aggregates used in the construction industry.
+Aggregates Particles of rocks. Natural sand, gravel, and crushed rock are important aggregates used in the construction industry.
 
-**Anticline** Layers of rock folded into the shape of an arch. The youngest rock layers are on the outer layer of the arch, and the oldest layers are at the core of the fold. Anticlines with reservoir-quality rocks in their core and impermeable rocks in the outer layers of the fold are excellent traps for oil and gas and are therefore important in petroleum exploration and extraction. The opposite of a syncline.
+Anticline Layers of rock folded into the shape of an arch. The youngest rock layers are on the outer layer of the arch, and the oldest layers are at the core of the fold. Anticlines with reservoir-quality rocks in their core and impermeable rocks in the outer layers of the fold are excellent traps for oil and gas and are therefore important in petroleum exploration and extraction. The opposite of a syncline.
 
-**Asthenosphere** The layer of the Earth’s interior below the lithosphere. The “plastic-like”material in the asthenosphere is weak, able to flow and convect, and the rigid tectonic plates of the lithosphere rest on and move over the asthenosphere.
+Asthenosphere The layer of the Earth’s interior below the lithosphere. The “plastic-like”material in the asthenosphere is weak, able to flow and convect, and the rigid tectonic plates of the lithosphere rest on and move over the asthenosphere.
 
-**Average crustal abundance** The average amount of an element contained in the Earth’s crust.
+Average crustal abundance The average amount of an element contained in the Earth’s crust.
 
-**Bedrock** Solid rock that underlies unconsolidated material (sediments) near the surface.
+Bedrock Solid rock that underlies unconsolidated material (sediments) near the surface.
 
-**Beneficiation** Improvement of the grade of ore by milling, floatation, sintering, gravity, concentration, or other process.
+Beneficiation Improvement of the grade of ore by milling, floatation, sintering, gravity, concentration, or other process.
 
-**Byproduct** A secondary or additional product; something produced, as in the course of a manufacture, in addition to the principal product.
+Byproduct A secondary or additional product; something produced, as in the course of a manufacture, in addition to the principal product.
 
-**Commodity** An article of trade or commerce, especially an agricultural or mining product that can be processed and resold.
+Commodity An article of trade or commerce, especially an agricultural or mining product that can be processed and resold.
 
-**Covergent boundary** A boundary where two of the Earth’s tectonic plates are moving toward one another. Most convergent plate boundaries are called “subduction zones” because one of the plates moves down, or is “subducted,” beneath the other. A subduction zone is usually marked by a deep trench on the sea floor. An example is the Cascadia Subduction Zone offshore of Washington, Oregon, and northern California. Earthquakes in subduction zones are common.
+Covergent boundary A boundary where two of the Earth’s tectonic plates are moving toward one another. Most convergent plate boundaries are called “subduction zones” because one of the plates moves down, or is “subducted,” beneath the other. A subduction zone is usually marked by a deep trench on the sea floor. An example is the Cascadia Subduction Zone offshore of Washington, Oregon, and northern California. Earthquakes in subduction zones are common.
 
-**Divergent boundary** A boundary where two of the Earth’s tectonic plates are moving away from each other. This generally occurs along “oceanic spreading ridges,” submarine features that are impressive mountain ranges. New ocean floor is produced along the spreading ridges as molten rock (magma) from the Earth’s mantle rises into their crests (axes) to form new oceanic crust. About an equal volume of old crust is lost each year along convergent plate boundaries, so the overall size of the Earth stays the same.
+Divergent boundary A boundary where two of the Earth’s tectonic plates are moving away from each other. This generally occurs along “oceanic spreading ridges,” submarine features that are impressive mountain ranges. New ocean floor is produced along the spreading ridges as molten rock (magma) from the Earth’s mantle rises into their crests (axes) to form new oceanic crust. About an equal volume of old crust is lost each year along convergent plate boundaries, so the overall size of the Earth stays the same.
 
-**Erosion** The general process by which the materials of the Earth’s crust are loosened, dissolved, or worn away and simultaneously moved from one place to another by natural agencies.
+Erosion The general process by which the materials of the Earth’s crust are loosened, dissolved, or worn away and simultaneously moved from one place to another by natural agencies.
 
-**Fault** A fracture or crack along which two blocks of rock slide past one another. Blocks can be displaced vertically (vertical fault) or horizontally (lateral or strike-slip fault). Movement on active faults may occur rapidly, in the form of an earthquake, or slowly.
+Fault A fracture or crack along which two blocks of rock slide past one another. Blocks can be displaced vertically (vertical fault) or horizontally (lateral or strike-slip fault). Movement on active faults may occur rapidly, in the form of an earthquake, or slowly.
 
-**Grade of ore** The concentration of a desired commodity within an ore deposit.
+Grade of ore The concentration of a desired commodity within an ore deposit.
 
-**Hydrosphere** The hydrosphere includes all water on Earth.
+Hydrosphere The hydrosphere includes all water on Earth.
 
-**Igneous rock** Rock formed when molten rock has cooled and solidified, either intrusive (granite) cooling inside the Earth or extrusive (basalt) cooling on the surface.
+Igneous rock Rock formed when molten rock has cooled and solidified, either intrusive (granite) cooling inside the Earth or extrusive (basalt) cooling on the surface.
 
-**Lithosphere** The outermost shell of the Earth, which is composed of a mosaic of a dozen or so large, rigid slabs of rock called “lithospheric” or “tectonic” plates.
+Lithosphere The outermost shell of the Earth, which is composed of a mosaic of a dozen or so large, rigid slabs of rock called “lithospheric” or “tectonic” plates.
 
-**Mafic** Dark-colored intrusive igneous rock, such as basalt, composed chiefly of minerals such as olivine and pyroxene that contain abundant magnesium and iron. The term mafic also applies to dark-colored minerals rich in iron and magnesium as a group and to metamorphic rocks composed of these minerals.
+Mafic Dark-colored intrusive igneous rock, such as basalt, composed chiefly of minerals such as olivine and pyroxene that contain abundant magnesium and iron. The term mafic also applies to dark-colored minerals rich in iron and magnesium as a group and to metamorphic rocks composed of these minerals.
 
-**Metallic mineral** A naturally occurring substance that has metallic properties, such as high luster, conductivity, opaqueness, and ductility; pertaining to minerals from which a metal or metals can be extracted.
+Metallic mineral A naturally occurring substance that has metallic properties, such as high luster, conductivity, opaqueness, and ductility; pertaining to minerals from which a metal or metals can be extracted.
 
-**Metamorphic rock** Any rock derived from preexisting rocks by mineralogical, chemical, and (or) structural changes, essentially in the solid state, in response to marked changes in temperature, pressure, shearing stress, and chemical environment, generally at depth in the Earth’s crust.
+Metamorphic rock Any rock derived from preexisting rocks by mineralogical, chemical, and (or) structural changes, essentially in the solid state, in response to marked changes in temperature, pressure, shearing stress, and chemical environment, generally at depth in the Earth’s crust.
 
-**Mineral** A naturally occurring inorganic element or compound having an orderly internal structure and characteristic chemical composition, crystal form, and physical properties.
+Mineral A naturally occurring inorganic element or compound having an orderly internal structure and characteristic chemical composition, crystal form, and physical properties.
 
-**Mineralization** The process or processes by which a mineral or minerals are introduced into a rock, resulting in a valuable or potentially valuable deposit.
+Mineralization The process or processes by which a mineral or minerals are introduced into a rock, resulting in a valuable or potentially valuable deposit.
 
-**Mineral deposit** A mineral occurrence of sufficient size and grade (concentration) that it might, under the most favorable of circumstances, be considered to have economic potential.
+Mineral deposit A mineral occurrence of sufficient size and grade (concentration) that it might, under the most favorable of circumstances, be considered to have economic potential.
 
-**Mineral occurrence** A concentration of a mineral (usually considered in terms of some commodity, such as gold) that is considered valuable by someone somewhere or that is of scientific or technical interest. In rare instances, the commodity might not even be concentrated above its average crustal abundance.
+Mineral occurrence A concentration of a mineral (usually considered in terms of some commodity, such as gold) that is considered valuable by someone somewhere or that is of scientific or technical interest. In rare instances, the commodity might not even be concentrated above its average crustal abundance.
 
-**Mining life-cycle** The processes of deposit exploration and identification; quantitative and qualitative measurement of the deposit; extraction of material and ore beneficiation; and site reclamation.
+Mining life-cycle The processes of deposit exploration and identification; quantitative and qualitative measurement of the deposit; extraction of material and ore beneficiation; and site reclamation.
 
-**Muck** The material left behind after blasting during the underground mining process.
+Muck The material left behind after blasting during the underground mining process.
 
-**Non-metallic mineral** A naturally occurring substance that does not have metallic properties, such as high luster, conductivity, opaqueness, and ductility.
+Non-metallic mineral A naturally occurring substance that does not have metallic properties, such as high luster, conductivity, opaqueness, and ductility.
 
-**Ore deposit** A mineral deposit that has been tested and is known to be of sufficient size, grade, and accessibility to be producible at a profit.
+Ore deposit A mineral deposit that has been tested and is known to be of sufficient size, grade, and accessibility to be producible at a profit.
 
-**Reclamation** The process of reestablishing stable soils and vegetation in disturbed areas.
+Reclamation The process of reestablishing stable soils and vegetation in disturbed areas.
 
-**Sedimentary rock** A “clastic” rock resulting from the consolidation of loose fragments of mechanically formed fragments of older rocks (sandstone), a “chemical” rock formed by precipitation (salt), or an “organic” rock composed of the remains or secretions of plants and animals (certain limestones).
+Sedimentary rock A “clastic” rock resulting from the consolidation of loose fragments of mechanically formed fragments of older rocks (sandstone), a “chemical” rock formed by precipitation (salt), or an “organic” rock composed of the remains or secretions of plants and animals (certain limestones).
 
-**Spreading center** Associated with a divergent boundary. A spreading center is an area where new crust is formed.
+Spreading center Associated with a divergent boundary. A spreading center is an area where new crust is formed.
 
-**Subduction zone** Associated with a convergent boundary. A region where one crustal block descends beneath another crustal block
+Subduction zone Associated with a convergent boundary. A region where one crustal block descends beneath another crustal block
 
-**Syncline** Layers of rock folded into the shape of a trough or “U.” The youngest rock layers are at the core of the fold, and the oldest layers on the outer surface of the fold. Synclines do not usually form traps for oil and gas. The opposite of an anticline.
+Syncline Layers of rock folded into the shape of a trough or “U.” The youngest rock layers are at the core of the fold, and the oldest layers on the outer surface of the fold. Synclines do not usually form traps for oil and gas. The opposite of an anticline.
 
-**Tectonic plate** One of the several large, relatively strong “plates” that constitute the Earth’s outer layer. Convection in the underlying astenoshere causes these plates to move relative to each other at an average rate of less than an inch per year. Movements on the faults that define plate boundaries produce most earthquakes.
+Tectonic plate One of the several large, relatively strong “plates” that constitute the Earth’s outer layer. Convection in the underlying astenoshere causes these plates to move relative to each other at an average rate of less than an inch per year. Movements on the faults that define plate boundaries produce most earthquakes.
 
-**Tectonics** A branch of geology dealing with the broad architecture of the outer part of the Earth, that is, the regional assembling of structural or deformational features, a study of their mutual relations, origin and historical evolution.
+Tectonics A branch of geology dealing with the broad architecture of the outer part of the Earth, that is, the regional assembling of structural or deformational features, a study of their mutual relations, origin and historical evolution.
 
-**Ultramafic** Igneous rocks with very low silica content (less than 45%), usually composed of greater than 90 % mafic minerals. Such rocks are typical of the Earth’s mantle.
+Ultramafic Igneous rocks with very low silica content (less than 45%), usually composed of greater than 90 % mafic minerals. Such rocks are typical of the Earth’s mantle.
 
-**Unconformity** A surface or break between layers of rock representing a substantial gap in geologic time. For example, such a break exists where a rock unit overlies the heavily eroded surface of an older rock unit.
+Unconformity A surface or break between layers of rock representing a substantial gap in geologic time. For example, such a break exists where a rock unit overlies the heavily eroded surface of an older rock unit.
 
-**Vein** A fracture in rock that has been sealed with minerals precipitated from a solution.
+Vein A fracture in rock that has been sealed with minerals precipitated from a solution.
 
-**Weight percent** The percentage of a component relative to the total weight of an item. A common way to express concentrations of an element, sometimes referred to as mass percent.
+Weight percent The percentage of a component relative to the total weight of an item. A common way to express concentrations of an element, sometimes referred to as mass percent.
 
 ## Appendix 2.—Minerals and Their Uses
 
 Every segment of society uses minerals and mineral resources everyday. The roads we ride or drive on and the buildings we live learn and work in all contain minerals. Below is a selected list of commonly used metallic and nonmetallic minerals, ore minerals, mineral byproducts, aggregates, and rock types that are used to make products we use in our daily life (see Frank, Weathers, and Galloway, 2001; Weathers, Galloway, and Frank, 2001).
 
-**Aggregates** Natural aggregates include sand, gravel, and crushed stone. Aggregates are composed of rock fragments that may be used in their natural state or after mechanical processing, such as crushing, washing, or sizing. Recycled aggregates consist mainly of crushed concrete and crushed asphalt pavement (Goonan, 1999). For additional information on aggregates see Tepordei (1997).
+Aggregates Natural aggregates include sand, gravel, and crushed stone. Aggregates are composed of rock fragments that may be used in their natural state or after mechanical processing, such as crushing, washing, or sizing. Recycled aggregates consist mainly of crushed concrete and crushed asphalt pavement (Goonan, 1999). For additional information on aggregates see Tepordei (1997).
 
-**Aluminum** Aluminum is the most abundant metallic element in the Earth’s crust. Bauxite ore is the main source of aluminum. Aluminum is used in automobiles and airplanes (36%), bottling and canning industries (25%), building and electrical (14%) and in other applications (25%).
+Aluminum Aluminum is the most abundant metallic element in the Earth’s crust. Bauxite ore is the main source of aluminum. Aluminum is used in automobiles and airplanes (36%), bottling and canning industries (25%), building and electrical (14%) and in other applications (25%).
 
-**Asbestos** Asbestos is a class of minerals that can be readily separated into thin, strong fibers that are flexible, heat resistant, and chemically inert. Asbestos minerals are used in fireproof fabrics, yarn, cloth, and paper and paint filler. Asbestos is used to make friction products, asbestos cement pipes and sheets, coatings and compounds, packing and gaskets, roofing and flooring products, paints and caulking, and chemical filters. Fibers are dangerous when breathed, so uses must protect against fibers becoming airborne.
+Asbestos Asbestos is a class of minerals that can be readily separated into thin, strong fibers that are flexible, heat resistant, and chemically inert. Asbestos minerals are used in fireproof fabrics, yarn, cloth, and paper and paint filler. Asbestos is used to make friction products, asbestos cement pipes and sheets, coatings and compounds, packing and gaskets, roofing and flooring products, paints and caulking, and chemical filters. Fibers are dangerous when breathed, so uses must protect against fibers becoming airborne.
 
-**Basalt** Basalt is an extrusive igneous rock. Crushed basalt is used for railroad ballast, aggregate in highway construction, and is a major component of asphalt.
+Basalt Basalt is an extrusive igneous rock. Crushed basalt is used for railroad ballast, aggregate in highway construction, and is a major component of asphalt.
 
-**Barium** Barium is an element, derived primarily from the mineral barite, and used as a heavy additive in oil-well-drilling mud, paints, rubber, plastic and paper; production of barium chemicals; and glass manufacturing.
+Barium Barium is an element, derived primarily from the mineral barite, and used as a heavy additive in oil-well-drilling mud, paints, rubber, plastic and paper; production of barium chemicals; and glass manufacturing.
 
-**Beryllium** Beryllium, an element commonly associated with igneous rocks, has industrial and nuclear defense applications and is used in light, very strong alloys for the aircraft industry. Beryllium salts are used in x-ray tubes and as a deoxidizer in bronze metallurgy. The gemstones of beryl, a beryllium mineral, are emerald and aquamarine.
+Beryllium Beryllium, an element commonly associated with igneous rocks, has industrial and nuclear defense applications and is used in light, very strong alloys for the aircraft industry. Beryllium salts are used in x-ray tubes and as a deoxidizer in bronze metallurgy. The gemstones of beryl, a beryllium mineral, are emerald and aquamarine.
 
-**Bromine** Bromine, recovered commercially through the treatment of seawater brines, is used in leaded gasoline, fire extinguishers and retardants, well-completion fluids, and sanitary preparations. Bromine is the only liquid nonmetallic element.
+Bromine Bromine, recovered commercially through the treatment of seawater brines, is used in leaded gasoline, fire extinguishers and retardants, well-completion fluids, and sanitary preparations. Bromine is the only liquid nonmetallic element.
 
-**Cadmium** Cadmium is used in plating and alloying, pigments, plastics, and batteries. Cadmium is obtained from the ore minerals Sphalerite (Zn,Cd)S and Greenockite (CdS)
+Cadmium Cadmium is used in plating and alloying, pigments, plastics, and batteries. Cadmium is obtained from the ore minerals Sphalerite (Zn,Cd)S and Greenockite (CdS)
 
-**Cement** Cement is used for building materials, stucco, and mortar. Cement is “a mixture of powdered lime, clay, and other minerals that crystallize to form a hard solid when water is added (hydraulic cement) or as a binding material in concrete” (Kesler, 1994). An excellent overview of cement, its chemistry, and properties can be found in MacLaren and White (2003).
+Cement Cement is used for building materials, stucco, and mortar. Cement is “a mixture of powdered lime, clay, and other minerals that crystallize to form a hard solid when water is added (hydraulic cement) or as a binding material in concrete” (Kesler, 1994). An excellent overview of cement, its chemistry, and properties can be found in MacLaren and White (2003).
 
-**Chromium** Chromium is used in the production of stainless and heat-resistant steel, full-alloy steel, super alloys and other alloys. Chromium is obtained from the ore mineral Chromite (Mg,Fe)(Cr,Al,Fe)2O4
+Chromium Chromium is used in the production of stainless and heat-resistant steel, full-alloy steel, super alloys and other alloys. Chromium is obtained from the ore mineral Chromite (Mg,Fe)(Cr,Al,Fe)2O4
 
-**Clays** There are many different clay minerals that are used for industrial applications. Clays are used in the manufacturing of paper, refractories, rubber, ball clay, dinnerware and pottery, floor and wall tile, sanitary wear, fire clay, firebricks, foundry sands, drilling mud, iron-ore pelletizing, absorbent and filtering materials, construction materials, and cosmetics.
+Clays There are many different clay minerals that are used for industrial applications. Clays are used in the manufacturing of paper, refractories, rubber, ball clay, dinnerware and pottery, floor and wall tile, sanitary wear, fire clay, firebricks, foundry sands, drilling mud, iron-ore pelletizing, absorbent and filtering materials, construction materials, and cosmetics.
 
-**Cobalt** Half of the consumption of cobalt is used in corrosion- and abrasion-resistant alloys with steel, nickel, and other metals for the production of industrial engines. Other uses of cobalt metal include magnets and cutting tools. Cobalt salts are used to produce a blue color in paint pigments, porcelain, glass, and pottery. Cobalt is obtained from the ore minerals Linneaite (Co3S4), Cobaltite (Mg,Fe)(Cr,Al,Fe)2O4, and (Fe,Ni,Co)1-xSx.
+Cobalt Half of the consumption of cobalt is used in corrosion- and abrasion-resistant alloys with steel, nickel, and other metals for the production of industrial engines. Other uses of cobalt metal include magnets and cutting tools. Cobalt salts are used to produce a blue color in paint pigments, porcelain, glass, and pottery. Cobalt is obtained from the ore minerals Linneaite (Co3S4), Cobaltite (Mg,Fe)(Cr,Al,Fe)2O4, and (Fe,Ni,Co)1-xSx.
 
-**Copper** Copper is used in electric cables and wires, switches, plumbing; heating, electrical, and roofing materials; electronic components; industrial machinery and equipment; transportation; consumer and general products; coins; and jewelry.
+Copper Copper is used in electric cables and wires, switches, plumbing; heating, electrical, and roofing materials; electronic components; industrial machinery and equipment; transportation; consumer and general products; coins; and jewelry.
 
-**Diatomite** Diatomite is a rock composed of the skeletons of diatoms, single-celled organisms with skeletons made of silica, which are found in fresh and salt water. Diatomite is primarily used for filtration of drinks, such as juices and wines, but it is also being used as filler in paints and pharmaceuticals and environmental cleanup technologies.
+Diatomite Diatomite is a rock composed of the skeletons of diatoms, single-celled organisms with skeletons made of silica, which are found in fresh and salt water. Diatomite is primarily used for filtration of drinks, such as juices and wines, but it is also being used as filler in paints and pharmaceuticals and environmental cleanup technologies.
 
-**Dolomite** Dolomite is the near twin-sister rock to limestone. Like limestone, it typically forms in a marine environment but also as has a primary magnesium component. Dolomite is used in agriculture, chemical and industrial applications, cement construction, refractories, and environmental industries.
+Dolomite Dolomite is the near twin-sister rock to limestone. Like limestone, it typically forms in a marine environment but also as has a primary magnesium component. Dolomite is used in agriculture, chemical and industrial applications, cement construction, refractories, and environmental industries.
 
-**Feldspar** Feldspar is a rock-forming mineral. It is used in glass and ceramic industries; pottery, porcelain and enamelware; soaps; bond for abrasive wheels; cement; glues; fertilizer; and tarred roofing materials and as a sizing, or filler, in textiles and paper applications.
+Feldspar Feldspar is a rock-forming mineral. It is used in glass and ceramic industries; pottery, porcelain and enamelware; soaps; bond for abrasive wheels; cement; glues; fertilizer; and tarred roofing materials and as a sizing, or filler, in textiles and paper applications.
 
-**Fluorite** Fluorite is used in production of hydrofluoric acid, which is used in the pottery, ceramics, optical, electroplating, and plastics industries. It is also used in the metallurgical treatment of bauxite, as a flux in open-hearth steel furnaces, and in metal smelting, as well as in carbon electrodes, emery wheels, electric arc welders, and toothpaste as a source of fluorine.
+Fluorite Fluorite is used in production of hydrofluoric acid, which is used in the pottery, ceramics, optical, electroplating, and plastics industries. It is also used in the metallurgical treatment of bauxite, as a flux in open-hearth steel furnaces, and in metal smelting, as well as in carbon electrodes, emery wheels, electric arc welders, and toothpaste as a source of fluorine.
 
-**Garnet** Garnet is used in water filtration, electronic components, ceramics, glass, jewelry, and abrasives used in wood furniture and transport manufacturing. “Garnet is a common metamorphic mineral that becomes abundant enough to mine in a few rocks” (Kesler, 1994).
+Garnet Garnet is used in water filtration, electronic components, ceramics, glass, jewelry, and abrasives used in wood furniture and transport manufacturing. “Garnet is a common metamorphic mineral that becomes abundant enough to mine in a few rocks” (Kesler, 1994).
 
-**Germanium** “Most germanium is recovered as a byproduct of zinc smelting. It is also found in some copper ores” (Kesler, 1994). Applications include use in fiber-optic components, which are replacing copper in long-distance telecommunication lines, as well as in camera lenses and other glasses and infrared lenses.
+Germanium “Most germanium is recovered as a byproduct of zinc smelting. It is also found in some copper ores” (Kesler, 1994). Applications include use in fiber-optic components, which are replacing copper in long-distance telecommunication lines, as well as in camera lenses and other glasses and infrared lenses.
 
-**Gold** Gold is used in dentistry and medicine, jewelry and arts, medallions and coins, and in ingots. It is also used for scientific and electronic instruments, computer circuitry, as an electrolyte in the electroplating industry, and in many applications for the aerospace industry.
+Gold Gold is used in dentistry and medicine, jewelry and arts, medallions and coins, and in ingots. It is also used for scientific and electronic instruments, computer circuitry, as an electrolyte in the electroplating industry, and in many applications for the aerospace industry.
 
-**Granite** Granite can be cut into large blocks and used as a building stone. When polished, it is used for monuments, headstones, countertops, statues, and facing on buildings. It is also suitable for railroad ballast and for road aggregate in highway construction.
+Granite Granite can be cut into large blocks and used as a building stone. When polished, it is used for monuments, headstones, countertops, statues, and facing on buildings. It is also suitable for railroad ballast and for road aggregate in highway construction.
 
-**Graphite** Graphite is the crystal form of carbon. Graphite is used as a dry lubricant and steel hardener and for brake linings and the production of “lead” in pencils. Most graphite production comes from Korea, India, and Mexico.
+Graphite Graphite is the crystal form of carbon. Graphite is used as a dry lubricant and steel hardener and for brake linings and the production of “lead” in pencils. Most graphite production comes from Korea, India, and Mexico.
 
-**Gypsum** Processed gypsum is used in industrial or building plaster, prefabricated wallboard, cement manufacture, and for agriculture.
+Gypsum Processed gypsum is used in industrial or building plaster, prefabricated wallboard, cement manufacture, and for agriculture.
 
-**Halite** Halite (salt) is used in the human and animal diet, primarily as food seasoning and as a food preservation. It is also used to prepare sodium hydroxide, soda ash, caustic soda, hydrochloric acid, chlorine, and metallic sodium, and it is used in ceramic glazes, metallurgy, curing of hides, mineral waters, soap manufacture, home water softeners, highway deicing, photography, and scientific equipment for optical parts. An excellent review of the salt industry can be found at http://www.saltinstitute.org/15.html.
+Halite Halite (salt) is used in the human and animal diet, primarily as food seasoning and as a food preservation. It is also used to prepare sodium hydroxide, soda ash, caustic soda, hydrochloric acid, chlorine, and metallic sodium, and it is used in ceramic glazes, metallurgy, curing of hides, mineral waters, soap manufacture, home water softeners, highway deicing, photography, and scientific equipment for optical parts. An excellent review of the salt industry can be found at saltinstitute.org — 15.
 
-**Industrial Diamond** Industrial diamonds are those that can not be used as gems. Large diamonds are used in tools and drilling bits to cut rock and small stone. Small diamonds, also known as dust or grit, are used for cutting and polishing stone and ceramic products.
+Industrial Diamond Industrial diamonds are those that can not be used as gems. Large diamonds are used in tools and drilling bits to cut rock and small stone. Small diamonds, also known as dust or grit, are used for cutting and polishing stone and ceramic products.
 
-**Iron Ore** Iron ore is used to manufacture steels of various types and other metallurgical products, such as magnets, auto parts, and catalysts. Most U.S. production is from Minnesota and Michigan. The Earth’s crust contains about 5% iron, the fourth most abundant element in the crust.
+Iron Ore Iron ore is used to manufacture steels of various types and other metallurgical products, such as magnets, auto parts, and catalysts. Most U.S. production is from Minnesota and Michigan. The Earth’s crust contains about 5% iron, the fourth most abundant element in the crust.
 
-**Lead** Lead is used in batteries, construction, ammunition, television tubes, nuclear shielding, ceramics, weights, and tubes or containers. The United States is largest producer (mainly from Missouri), consumer, and recycler of lead metal.
+Lead Lead is used in batteries, construction, ammunition, television tubes, nuclear shielding, ceramics, weights, and tubes or containers. The United States is largest producer (mainly from Missouri), consumer, and recycler of lead metal.
 
-**Limestone** “A sedimentary rock consisting largely of the minerals calcite and aragonite, which have the same composition CaCO3” (Kesler, 1994). Limestone, along with dolomite, is one of the basic building blocks of the construction industry. Limestone is used as aggregate, building stone, cement, and lime and in fluxes, glass, refractories, fillers, abrasives, soil conditioners, and a host of chemical processes.
+Limestone “A sedimentary rock consisting largely of the minerals calcite and aragonite, which have the same composition CaCO3” (Kesler, 1994). Limestone, along with dolomite, is one of the basic building blocks of the construction industry. Limestone is used as aggregate, building stone, cement, and lime and in fluxes, glass, refractories, fillers, abrasives, soil conditioners, and a host of chemical processes.
 
-**Magnesium** Magnesium (see dolomite) is used in cement, rubber, paper, insulation, chemicals and fertilizers, animal feed, and pharmaceuticals. Magnesium is obtained from the ore minerals Olivine (Fe,Mg)2SiO4, Magnesite MgCO3, and Dolomite CaMg(CO3)2.
+Magnesium Magnesium (see dolomite) is used in cement, rubber, paper, insulation, chemicals and fertilizers, animal feed, and pharmaceuticals. Magnesium is obtained from the ore minerals Olivine (Fe,Mg)2SiO4, Magnesite MgCO3, and Dolomite CaMg(CO3)2.
 
-**Manganese** Manganese is essential to iron and steel production. Manganese is obtained from the ore minerals Braunite (Mn,Si)2O3, Pyrolusite MnO2, and Psilomelane BaMn9O18•2H2O.
+Manganese Manganese is essential to iron and steel production. Manganese is obtained from the ore minerals Braunite (Mn,Si)2O3, Pyrolusite MnO2, and Psilomelane BaMn9O18•2H2O.
 
-**Mercury** Mercury is extracted from the mineral cinnabar and is used in electrical products, electrolytic production of chlorine and caustic soda, paint, and industrial and control instruments (thermometers and thermostats).
+Mercury Mercury is extracted from the mineral cinnabar and is used in electrical products, electrolytic production of chlorine and caustic soda, paint, and industrial and control instruments (thermometers and thermostats).
 
-**Mica** Mica minerals commonly occur as flakes, scales, or shreds. Sheet muscovite (white) mica is used in electronic insulators, paints, as joint cement, as a dusting agent, in well-drilling mud and lubricants, and in plastics, roofing, rubber, and welding rods.
+Mica Mica minerals commonly occur as flakes, scales, or shreds. Sheet muscovite (white) mica is used in electronic insulators, paints, as joint cement, as a dusting agent, in well-drilling mud and lubricants, and in plastics, roofing, rubber, and welding rods.
 
-**Molybdenum** Molybdenum is used in stainless steels (21%), tool steels (9%), cast irons (7%), and chemical lubricants (8%), and in other applications (55%). It is commonly used to make automotive parts, construction equipment, gas transmission pipes, and as a pure metal molybdenum is used as filament supports in light bulbs, metalworking dies, and furnace parts because of its high melting temperature (2,623°C).
+Molybdenum Molybdenum is used in stainless steels (21%), tool steels (9%), cast irons (7%), and chemical lubricants (8%), and in other applications (55%). It is commonly used to make automotive parts, construction equipment, gas transmission pipes, and as a pure metal molybdenum is used as filament supports in light bulbs, metalworking dies, and furnace parts because of its high melting temperature (2,623°C).
 
-**Nickel** Nickel is vital as an alloy to stainless steel, and it plays a key roll in the chemical and aerospace industries. Leading producers are Canada, Norway, and Russia.
+Nickel Nickel is vital as an alloy to stainless steel, and it plays a key roll in the chemical and aerospace industries. Leading producers are Canada, Norway, and Russia.
 
-**Phosphate rock** Primarily a sedimentary rock used to produce phosphoric acid and ammoniated phosphate fertilizers, feed additives for livestock, elemental phosphorus, and a variety of phosphate chemicals for industrial and home consumers. The majority of U.S. production comes from Florida, North Carolina, Idaho, and Utah.
+Phosphate rock Primarily a sedimentary rock used to produce phosphoric acid and ammoniated phosphate fertilizers, feed additives for livestock, elemental phosphorus, and a variety of phosphate chemicals for industrial and home consumers. The majority of U.S. production comes from Florida, North Carolina, Idaho, and Utah.
 
-**Platinum Group Metals (PGMs)** PGM’s include platinum, palladium, rhodium, iridium, osmium, and ruthenium. These elements commonly occur together in nature and are among the scarcest of the metallic elements. Platinum is used principally in catalytic converters for the control of automobile and industrial plant emissions; in jewelry; in catalysts to produce acids, organic chemicals, and pharmaceuticals; and in dental alloys used for making crowns and bridges.
+Platinum Group Metals (PGMs) PGM’s include platinum, palladium, rhodium, iridium, osmium, and ruthenium. These elements commonly occur together in nature and are among the scarcest of the metallic elements. Platinum is used principally in catalytic converters for the control of automobile and industrial plant emissions; in jewelry; in catalysts to produce acids, organic chemicals, and pharmaceuticals; and in dental alloys used for making crowns and bridges.
 
-**Potash** Potash is an industry term that refers to a group of water-soluble salts containing the element potassium, as well as to ores containing these salts (Kesler, 1994). Potash is used in fertilizer, medicine, the chemical industry, and to produce decorative color effects on brass, bronze, and nickel.
+Potash Potash is an industry term that refers to a group of water-soluble salts containing the element potassium, as well as to ores containing these salts (Kesler, 1994). Potash is used in fertilizer, medicine, the chemical industry, and to produce decorative color effects on brass, bronze, and nickel.
 
-**Pyrite** Pyrite (fools gold) is used in the manufacture of sulfur, sulfuric acid, and sulfur dioxide; pellets of pressed pyrite dust are used to recover iron, gold, copper, cobalt, and nickel.
+Pyrite Pyrite (fools gold) is used in the manufacture of sulfur, sulfuric acid, and sulfur dioxide; pellets of pressed pyrite dust are used to recover iron, gold, copper, cobalt, and nickel.
 
-**Quartz** Quartz crystals are popular as a semiprecious gemstone; crystalline varieties include amethyst, citrine, rose quartz, and smoky quartz. Because of its piezoelectric properties (the ability to generate electricity under mechanical stress), quartz is used for pressure gauges, oscillators, resonators, and wave stabilizers. Quartz is also used in the manufacture of glass, paints, abrasives, refractories, and precision instruments.
+Quartz Quartz crystals are popular as a semiprecious gemstone; crystalline varieties include amethyst, citrine, rose quartz, and smoky quartz. Because of its piezoelectric properties (the ability to generate electricity under mechanical stress), quartz is used for pressure gauges, oscillators, resonators, and wave stabilizers. Quartz is also used in the manufacture of glass, paints, abrasives, refractories, and precision instruments.
 
-**Sandstone** Sandstone is used as a building stone, road bases and coverings, construction fill, concrete, railroad ballast, and snow and ice control.
+Sandstone Sandstone is used as a building stone, road bases and coverings, construction fill, concrete, railroad ballast, and snow and ice control.
 
-**Silica** Silica is used in the manufacture of computer chips, glass and refractory materials, ceramics, abrasives, and water filtration; and is a component of hydraulic cements, a filler in cosmetics, pharmaceuticals, paper, and insecticides; as an anti-caking agent in foods; a flatting agent in paint, and as a thermal insulator.
+Silica Silica is used in the manufacture of computer chips, glass and refractory materials, ceramics, abrasives, and water filtration; and is a component of hydraulic cements, a filler in cosmetics, pharmaceuticals, paper, and insecticides; as an anti-caking agent in foods; a flatting agent in paint, and as a thermal insulator.
 
-**Silicon** Silicon is used in iron, steel, and aluminum, as well as in the chemical and electronic industries.
+Silicon Silicon is used in iron, steel, and aluminum, as well as in the chemical and electronic industries.
 
-**Silver** Silver is used in photography, chemistry, electrical and electronic products (because of its very high conductivity), fine silverware, electroplated wire, jewelry, coins, and brazing alloys and solders.
+Silver Silver is used in photography, chemistry, electrical and electronic products (because of its very high conductivity), fine silverware, electroplated wire, jewelry, coins, and brazing alloys and solders.
 
-**Sulfur** Sulfur is widely used in manufacturing processes, drugs, and fertilizers.
+Sulfur Sulfur is widely used in manufacturing processes, drugs, and fertilizers.
 
-**Talc** The primary use for talc is in the production of paper. Ground talc is used as filler in ceramics, paint, paper, roofing, plastics, cosmetics, and in agriculture. Talc is found in many common household products, such as baby (talcum) powder, deodorant, and makeup. Very pure talc is used in fine arts and is called soapstone. It is often used to carve figurines.
+Talc The primary use for talc is in the production of paper. Ground talc is used as filler in ceramics, paint, paper, roofing, plastics, cosmetics, and in agriculture. Talc is found in many common household products, such as baby (talcum) powder, deodorant, and makeup. Very pure talc is used in fine arts and is called soapstone. It is often used to carve figurines.
 
-**Tin** Tin is used in the manufacture of cans and containers, electrical equipment, and chemicals.
+Tin Tin is used in the manufacture of cans and containers, electrical equipment, and chemicals.
 
-**Titanium** Titanium is a metal used mostly in jet engines, airframes, and space and missile applications. In powdered form, titanium is used as a white pigment for paints, paper, plastics, rubber, and other materials.
+Titanium Titanium is a metal used mostly in jet engines, airframes, and space and missile applications. In powdered form, titanium is used as a white pigment for paints, paper, plastics, rubber, and other materials.
 
-**Trona** Trona is used in glass container manufacture, fiberglass, specialty glass, flat glass, liquid detergents, medicine, food additives, photography, cleaning and boiler compounds, and control of water pH. Trona is mined mainly in Wyoming.
+Trona Trona is used in glass container manufacture, fiberglass, specialty glass, flat glass, liquid detergents, medicine, food additives, photography, cleaning and boiler compounds, and control of water pH. Trona is mined mainly in Wyoming.
 
-**Tungsten** Tungsten is used in steel production, metalworking, cutting applications, construction electrical machinery and equipment, transportation equipment, light bulbs, carbide drilling equipment, heat and radiation shielding, textile dyes, enamels, paints, and for coloring glass.
+Tungsten Tungsten is used in steel production, metalworking, cutting applications, construction electrical machinery and equipment, transportation equipment, light bulbs, carbide drilling equipment, heat and radiation shielding, textile dyes, enamels, paints, and for coloring glass.
 
-**Uranium** Uranium is a radioactive material used in nuclear defense systems and for nuclear generation of electricity. It is also used in nuclear-medicine x-ray machines, atomic dating, and electronic instruments.
+Uranium Uranium is a radioactive material used in nuclear defense systems and for nuclear generation of electricity. It is also used in nuclear-medicine x-ray machines, atomic dating, and electronic instruments.
 
-**Zeolites** Some of the uses of zeolite minerals include aquaculture (for removing ammonia from the water in fish hatcheries), water softener, catalysts, cat litter, odor control, and removing radioactive ions from nuclear-plant effluent.
+Zeolites Some of the uses of zeolite minerals include aquaculture (for removing ammonia from the water in fish hatcheries), water softener, catalysts, cat litter, odor control, and removing radioactive ions from nuclear-plant effluent.
 
-**Zinc** Zinc is used as protective coating on steel, as die casting, as an alloying metal with copper to make brass, and as chemical compounds in rubber and paint. Additional uses include galvanizing iron, electroplating, metal spraying, automotive parts, electrical fuses, anodes, dry-cell batteries, nutrition, chemicals, roof gutters, cable wrapping, and pennies. Zinc oxide is used in medicine, paints, vulcanizing rubber, and sun-block lotions.
+Zinc Zinc is used as protective coating on steel, as die casting, as an alloying metal with copper to make brass, and as chemical compounds in rubber and paint. Additional uses include galvanizing iron, electroplating, metal spraying, automotive parts, electrical fuses, anodes, dry-cell batteries, nutrition, chemicals, roof gutters, cable wrapping, and pennies. Zinc oxide is used in medicine, paints, vulcanizing rubber, and sun-block lotions.
 
-**Zirconium** Zirconium is a metal recovered from zircon. “Zircon is used in mineral form in refractory products, where it is valued for its high melting temperature of 2,550°C. Some zircon is processed by chemical leaching to yield elemental zirconium. The best known use for zirconium metal is in nuclear reactors, where zirconium contains the fuel” (Kesler, 1994).
-
----
-
-> _Markdown edition generated locally by AlloFlow from `01_ACCESSIBLE_HTML_PREFERRED.html`. Advisory alternative format — verify figures, spanning tables, and content accuracy with a human reviewer before public release._
+Zirconium Zirconium is a metal recovered from zircon. “Zircon is used in mineral form in refractory products, where it is valued for its high melting temperature of 2,550°C. Some zircon is processed by chemical leaching to yield elemental zirconium. The best known use for zirconium metal is in nuclear reactors, where zirconium contains the fuel” (Kesler, 1994).

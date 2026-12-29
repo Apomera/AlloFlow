@@ -194,6 +194,8 @@
     multiplication_group_slip: 'fiveGroups',
     negative_sign_flip: 'signedOps',
     fraction_decimal_error: 'equivalent',
+    order_of_operations: 'linearEq',
+    percent_fraction_of_quantity: 'ratioRate',
     qd_digit_reversal: 'unbundle',
     qd_same_tens_ones: 'columns',
     qd_close_magnitude: 'line',
@@ -201,19 +203,68 @@
     diag_add_not_mul: 'groups',
     diag_group_count: 'fiveGroups',
     diag_regroup_trade: 'regroupSubtract',
+    diag_smaller_from_larger: 'regroupSubtract',
+    diag_missed_box: 'areaTwoDigit',
+    diag_like_terms: 'linearEq',
+    diag_keyword_trap: 'story',
     diag_wrong_operation: 'story',
     diag_zero_rule: 'parts',
     diag_sign_error: 'signedOps',
     diag_frac_add_den: 'equivalent',
+    diag_added_denoms: 'equivalent',
     diag_decimal_place: 'decimalAdd',
     diag_eq_inverse: 'linearEq',
+    diag_wrong_inverse: 'linearEq',
+    diag_inverse_sign: 'linearEq',
+    diag_one_side_only: 'linearEq',
+    diag_distribute_second_term: 'areaTwoDigit',
+    diag_inequality_flip_sign: 'signedOps',
+    diag_order_ops_ltr: 'linearEq',
+    diag_slope_inverted_run_rise: 'linearEq',
+    diag_slope_run_over_rise: 'linearEq',
+    diag_area_perimeter_swap: 'splitTimes',
+    diag_median_unsorted: 'ratioRate',
+    diag_ratio_scale: 'ratioRate',
     diag_ratio_add: 'ratioRate',
     diag_slope_invert: 'linearEq',
     diag_neg_sign: 'signedOps',
     diag_order_ops: 'linearEq',
-    diag_pct_base: 'tenths',
+    diag_pct_base: 'ratioRate',
+    diag_ratio_live_reteach: 'ratioRate',
+    diag_coord_live_reteach: 'linearEq',
     diag_geom_area_perim: 'splitTimes',
+    diag_geom_live_reteach: 'splitTimes',
   });
+  function rtiStudioRouteForCode(code, secondary) {
+    const c = String(code || '').trim().toLowerCase();
+    if (c === 'diag_slope_inverted_run_rise' || c === 'diag_slope_run_over_rise' || c === 'diag_slope_invert' || c === 'diag_coord_live_reteach') {
+      return { href: 'packets-coord-teach.html#from=rti', label: 'Coordinate Plane & Linear Studio' };
+    }
+    if (c === 'diag_ratio_scale' || c === 'diag_ratio_add' || c === 'diag_pct_base' || c === 'diag_ratio_live_reteach') {
+      return { href: 'packets-ratio-teach.html#from=rti', label: 'Ratios & Double Number Line Studio' };
+    }
+    if (c === 'diag_area_perimeter_swap' || c === 'diag_geom_area_perim' || c === 'diag_geom_live_reteach') {
+      return { href: 'packets-geom-teach.html#from=rti', label: 'Geometry, Angles & Volume Studio' };
+    }
+    if (c === 'diag_one_side_only' || c === 'diag_wrong_inverse' || c === 'diag_eq_inverse' || c === 'diag_inverse_sign' || c === 'diag_distribute_second_term' || c === 'diag_inequality_flip_sign') {
+      return { href: 'packets-balance-teach.html#from=rti', label: 'Balance-Scale Equations Studio' };
+    }
+    if (c === 'diag_sign_error' || c === 'diag_neg_sign' || c === 'diag_wrong_direction' || c === 'diag_tick_count' || c === 'diag_lost_jump_part') {
+      return { href: 'packets-number-line-teach.html#from=rti', label: 'Open Number Lines & Integers Studio' };
+    }
+    if (c === 'diag_frac_add_den' || c === 'diag_added_denoms' || c === 'diag_whole_num_bias' || c === 'diag_additive_equiv') {
+      return { href: 'packets-fraction-teach.html#from=rti', label: 'Fraction Comparison Studio' };
+    }
+    if (c === 'diag_decimal_place' || c === 'diag_regroup_carry' || c === 'diag_regroup_borrow' || c === 'diag_regroup_trade' || c === 'diag_smaller_from_larger') {
+      return { href: 'packets-place-value-teach.html#from=rti', label: 'Place Value & Regrouping Studio' };
+    }
+    if (c === 'diag_area_partial' || c === 'diag_tens_zero' || c === 'diag_missed_box' || c === 'diag_like_terms') {
+      return { href: 'packets-area-model-teach.html#from=rti', label: 'Multiplication Area Models Studio' };
+    }
+    return secondary
+      ? { href: 'packets-math-secondary.html#from=rti', label: 'Secondary Math Studio (6-12)' }
+      : { href: 'packets-math-teach.html#from=rti', label: 'Math Facts Teach Studio' };
+  }
   function sanitizeDiag(raw) {
     if (!obj(raw)) return null;
     const keys = Object.keys(raw).filter(k => /^[a-z][a-z0-9_]{1,47}$/.test(k)).sort().slice(0, 20);
@@ -270,18 +321,25 @@
       if (any) sessionsWithDiag++;
     }
     const diagLabels = (reader && reader.MATH_DIAG_LABELS) || {};
+    const mi = root && root.AlloPacketMathInstruction;
     const secondary = db.config.measure === 'arithmetic' || Number(db.config.grade) >= 6;
     const patterns = Object.keys(counts).sort((a, b) => counts[b] - counts[a] || a.localeCompare(b)).map(code => {
       const meta = reader && typeof reader.mathCheckPatternMeta === 'function' ? reader.mathCheckPatternMeta(code) : null;
-      const skillId = RTI_MATH_STUDIO_SKILL_BY_PATTERN[code] || (secondary ? 'signedOps' : 'bridge');
-      const fallbackLabel = diagLabels[code] || code.replace(/^diag_/, '').replace(/_/g, ' ');
+      const coach = mi && typeof mi.resolveDiagCoaching === 'function' ? mi.resolveDiagCoaching(code) : null;
+      const canonCode = (coach && coach.code) || (mi && mi.DIAG_ALIASES && mi.DIAG_ALIASES[code]) || code;
+      const skillId = RTI_MATH_STUDIO_SKILL_BY_PATTERN[code] || RTI_MATH_STUDIO_SKILL_BY_PATTERN[canonCode] || (secondary ? 'signedOps' : 'bridge');
+      const fallbackLabel = diagLabels[code] || diagLabels[canonCode] || code.replace(/^diag_/, '').replace(/_/g, ' ');
+      const route = rtiStudioRouteForCode(canonCode, secondary);
+      const rawHref = (coach && coach.studioHref) || (meta && (meta.studioHref || meta.href)) || route.href;
+      const studioHref = String(rawHref).replace(/#from=results\b/, '#from=rti');
+      const studioLabel = (coach && coach.studioLabel) || (meta && (meta.studioLabel || meta.linkLabel)) || route.label;
       return {
         code,
         count: counts[code],
-        label: (meta && meta.linkLabel) ? fallbackLabel : fallbackLabel,
+        label: (coach && coach.label) || fallbackLabel,
         cue: (meta && meta.cue) || ('Target ' + fallbackLabel + ' with visual modeling before timed recall.'),
-        studioHref: (meta && (meta.studioHref || meta.href)) || (secondary ? 'packets-math-secondary.html' : 'packets-math-teach.html'),
-        studioLabel: (meta && (meta.studioLabel || meta.linkLabel)) || (secondary ? 'Open Secondary Math Studio' : 'Open Math Teach Studio'),
+        studioHref,
+        studioLabel,
         visualLessonHref: (meta && meta.visualLessonHref) || 'packets-math-routines.html',
         studioSkill: skillId,
       };
@@ -317,25 +375,66 @@
     need(Number.isFinite(score) && score === r.score, 'Score and counts disagree.');
     const diag = r.diag !== undefined ? sanitizeDiag(r.diag) : null;
     if (r.diag !== undefined && r.diag !== null) need(!!diag, 'Invalid error-pattern summary.');
+    const hasSc = r.selfCorrections !== undefined && r.selfCorrections !== null && r.selfCorrections !== '';
+    const scVal = hasSc ? Number(r.selfCorrections) : null;
+    if (hasSc) need(f.measure === 'orf' && integer(scVal, 0, r.attempted), 'Invalid self-correction count.');
     const out = { sid: r.sid, code: id, date: r.date, letter: r.letter, fp: f.fp, score, correct: r.correct, attempted: r.attempted,
       seconds: r.seconds, digits: digits ? r.digits : null, condition: r.condition, flag: r.flag };
     if (diag) out.diag = diag;
+    if (hasSc) out.selfCorrections = scVal;
     return out;
   }
   function oralRecord(db, fields) {
-    const { date, letter, attempted, errors, seconds, condition } = fields;
+    const { date, letter, attempted, errors, seconds, condition, selfCorrections } = fields;
     const id = member(db, fields.code), f = canonical(db, letter);
     const sc = F.oral(f, id, date, attempted, errors, seconds).result.score;
     const sid = F.digest(['examiner', id, date, letter, f.fp, attempted, errors, seconds]);
-    return validateRecord(db, { sid, date, code: id, letter, fp: f.fp, score: sc.score, correct: attempted - errors, attempted,
-      seconds: sc.elapsedS, condition, flag: f.measure === 'ran' && errors * 10 > attempted ? 'Check accuracy' : '' });
+    const rec = { sid, date, code: id, letter, fp: f.fp, score: sc.score, correct: attempted - errors, attempted,
+      seconds: sc.elapsedS, condition, flag: f.measure === 'ran' && errors * 10 > attempted ? 'Check accuracy' : '' };
+    if (selfCorrections !== undefined && selfCorrections !== null && selfCorrections !== '') {
+      rec.selfCorrections = Number(selfCorrections);
+    }
+    return validateRecord(db, rec);
+  }
+  const PATHWAY_REDIRECT_MSG = 'Guided Pathway or District RTI export file detected. Open in District Progress Console (packets-district-console.html) or import practice minutes under Interventions -> Log a scheduled day below. Excluded from local norms.';
+  function isPathwayOrDistrictExportSource(source) {
+    if (typeof source !== 'string') return false;
+    const trimmed = source.replace(/^\uFEFF/, '').trim();
+    if (!trimmed) return false;
+    const firstLine = trimmed.split(/\r?\n/, 1)[0].toLowerCase().replace(/["\s]/g, '');
+    if (firstLine.startsWith('learner_code,school_id,class_id,benchmark_window')) return true;
+    if (trimmed.charAt(0) === '{') {
+      try {
+        const parsed = JSON.parse(trimmed, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return false;
+        const kind = String(parsed.kind || '').toLowerCase();
+        if (kind === 'alloflow-reading-pathway-backpack' || kind === 'alloflow-pathway-backpack' ||
+            kind === 'alloflow-math-pathway-backpack' || kind === 'alloflow-kiosk-station-backpacks' ||
+            kind === 'alloflow-kiosk-station-bundle') return true;
+        const act = String(parsed.activity || '').toLowerCase();
+        if (act === 'guided_reading_pathway' || act === 'guided_math_pathway') return true;
+        const player = String(parsed.player || '').toLowerCase();
+        if (player.startsWith('alloflow-reading-pathway/') || player.startsWith('alloflow-math-pathway/')) return true;
+        const meas = String((parsed.packet && parsed.packet.measure) || parsed.measure || '').toLowerCase();
+        if (meas === 'guided_pathway' || meas === 'guided_reading_pathway' || meas === 'guided_math_pathway') return true;
+        if (Array.isArray(parsed.items) && parsed.items.some(it => it && (it.activity === 'guided_reading_pathway' || it.activity === 'guided_math_pathway'))) return true;
+      } catch (_) {}
+    }
+    return false;
   }
   // Re-score the actual sequence with the registered key. A file checksum can
   // catch accidental edits, but it is not a signature or proof of supervision.
   async function digitalRecord(db, source, condition) {
+    need(!isPathwayOrDistrictExportSource(source), PATHWAY_REDIRECT_MSG);
     const result = await reader.read(source);
     need(result.ok && !result.bundle && result.sessions.length === 1, 'Use one original student JSON or CSV return per file.');
     const s = result.sessions[0], sc = s.stated;
+    const isPathwaySess = Boolean(
+      s.pathwayDomain ||
+      /^guided-(?:reading|math)-pathway/i.test(String(s.packetId || '')) ||
+      (Array.isArray(s.items) && s.items.some(it => it && (it.activity === 'guided_reading_pathway' || it.activity === 'guided_math_pathway')))
+    );
+    need(!isPathwaySess, PATHWAY_REDIRECT_MSG);
     need(s.mode === 'probe' && sc && /^rti1-/.test(s.packetId), 'Classroom or custom check. Open in Add up results. Excluded from norms.');
     const f = canonical(db, s.form), l = f.lesson;
     need(s.packetId.endsWith('-staff-rehearsal') === !!db.config.rehearsal, 'Keep staff rehearsal returns separate from field studies.');
@@ -674,8 +773,11 @@
     need(inYear(db.config, date), 'Use a date in the school year.');
     const base = { code: id, date };
     if (kind === 'plans') {
+      const lower = !!(F.specs[db.config.measure] && F.specs[db.config.measure].lower);
       need(num(entry.baseline, 0, 10000) && num(entry.goal, 0, 10000) && inYear(db.config, entry.target) && entry.target > date &&
         integer(entry.minutes, 1, 480) && integer(entry.frequency, 1, 7) && integer(entry.size, 1, 100), 'Check the goal, dates, group size and weekly schedule.');
+      need(lower ? entry.goal < entry.baseline : entry.goal > entry.baseline,
+        lower ? 'Set a goal time lower than the baseline for this timed measure.' : 'Set a goal higher than the baseline.');
       return { ...base, focus: note(entry.focus, true), strategy: note(entry.strategy, true), baseline: entry.baseline,
         goal: entry.goal, target: entry.target, minutes: entry.minutes, frequency: entry.frequency, size: entry.size };
     }
@@ -740,6 +842,155 @@
       ...v, minutes: /^\d{1,3}$/.test(v.minutes) ? Number(v.minutes) : NaN, note: ''
     }));
     return historyBatch(db, 'visits', visits, true);
+  }
+  function cleanPathwayNotePart(raw, maxLen) {
+    return String(raw == null ? '' : raw)
+      .replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, maxLen || 120);
+  }
+  function parseIsoDateFromValue(raw) {
+    if (typeof raw === 'number' && Number.isFinite(raw) && raw > 0) {
+      const d = new Date(raw);
+      return Number.isNaN(d.getTime()) ? '' : d.toISOString().slice(0, 10);
+    }
+    const s = String(raw || '').trim();
+    const m = /^(20\d\d-\d\d-\d\d)/.exec(s);
+    if (m && validDate(m[1])) return m[1];
+    if (s && Number.isFinite(Date.parse(s))) {
+      const iso = new Date(Date.parse(s)).toISOString().slice(0, 10);
+      return validDate(iso) ? iso : '';
+    }
+    return '';
+  }
+  function unpackPathwayVisitRecords(parsed) {
+    const out = [];
+    const visit = (node, inheritedDomain) => {
+      if (!node || typeof node !== 'object' || Array.isArray(node)) return;
+      if (node.kind === 'alloflow-take-home-submission' && obj(node.takeHomeResult)) {
+        visit(node.takeHomeResult, inheritedDomain);
+        return;
+      }
+      if (node.kind === 'alloflow-kiosk-station-backpacks' && Array.isArray(node.backpacks)) {
+        node.backpacks.slice(0, 60).forEach(bp => visit(bp, node.domain || inheritedDomain));
+        return;
+      }
+      if (node.kind === 'alloflow-kiosk-station-bundle' && Array.isArray(node.sessions)) {
+        node.sessions.slice(0, 40).forEach(sess => visit(sess, node.domain || inheritedDomain));
+        return;
+      }
+      const kind = String(node.kind || '').toLowerCase();
+      const act = String(node.activity || '').toLowerCase();
+      const player = String(node.player || '').toLowerCase();
+      const packetId = String(node.lessonId || (node.packet && node.packet.id) || node.packetId || '').toLowerCase();
+      const isMathBp = kind === 'alloflow-math-pathway-backpack';
+      const isReadBp = kind === 'alloflow-reading-pathway-backpack' || kind === 'alloflow-pathway-backpack';
+      const isMathResult = !isMathBp && !isReadBp && kind === 'alloflow-take-home-result' && (
+        node.domain === 'math' || act === 'guided_math_pathway' || packetId.includes('math-pathway') ||
+        player.startsWith('alloflow-math-pathway/') ||
+        (Array.isArray(node.items) && node.items.some(it => it && it.activity === 'guided_math_pathway'))
+      );
+      const isReadResult = !isMathBp && !isReadBp && !isMathResult && kind === 'alloflow-take-home-result' && (
+        node.domain === 'reading' || act === 'guided_reading_pathway' || packetId.includes('reading-pathway') ||
+        player.startsWith('alloflow-reading-pathway/') ||
+        (node.packet && node.packet.measure === 'guided_pathway') ||
+        (Array.isArray(node.items) && node.items.some(it => it && (it.activity === 'guided_reading_pathway' || it.activity === 'pathway_step')))
+      );
+      if (!isMathBp && !isReadBp && !isMathResult && !isReadResult) return;
+      const domain = (isMathBp || isMathResult || inheritedDomain === 'math') ? 'math' : 'reading';
+      const maxStep = domain === 'math' ? 17 : 16;
+      const rawStep = Number(node.currentStep) || (node.packet && Number(node.packet.pathwayStep)) ||
+        (node.score && node.score.measure === 'guided_pathway' ? Number(node.score.value) : 0) || 1;
+      const step = Math.max(1, Math.min(maxStep, Math.round(rawStep) || 1));
+      const rawLearner = String(node.learnerCode || node.learner || node.learnerName || '').trim();
+      const date = parseIsoDateFromValue(node.finishedLocal || node.finishedAt || node.updatedAt || node.startedLocal);
+      let minutes = 0;
+      if (Number(node.activeSeconds) > 0) minutes = Math.round(Number(node.activeSeconds) / 60);
+      else if (Number(node.activeMinutes) > 0) minutes = Math.round(Number(node.activeMinutes));
+      else if (Number(node.activeMs) > 0) minutes = Math.round(Number(node.activeMs) / 60000);
+      else if (Number(node.durationMs) > 0) minutes = Math.round(Number(node.durationMs) / 60000);
+      const hasWork = (Number(node.activeSeconds) > 0 || Number(node.activeMs) > 0 || Number(node.durationMs) > 0 ||
+        (Array.isArray(node.attemptHistory) && node.attemptHistory.length > 0) ||
+        (Array.isArray(node.items) && node.items.length > 0));
+      if (minutes <= 0 && hasWork) minutes = 1;
+      minutes = Math.max(0, Math.min(480, minutes));
+      const hist = Array.isArray(node.attemptHistory) ? node.attemptHistory : (Array.isArray(node.items) ? node.items : []);
+      const lastItem = hist.length ? hist[hist.length - 1] : null;
+      const skillRaw = (lastItem && (lastItem.strand || lastItem.skillCode || lastItem.skill || lastItem.taught_from)) ||
+        node.focusSkill || node.strand || '';
+      const skillPart = cleanPathwayNotePart(String(skillRaw).replace(/_/g, ' '), 60);
+      const label = (domain === 'math' ? 'Guided Math Pathway' : 'Guided Reading Pathway') +
+        ' · Step ' + step + (skillPart ? (' · ' + skillPart) : '');
+      out.push({ rawLearner, date, minutes, note: cleanPathwayNotePart(label, 220), domain, step });
+    };
+    visit(parsed, '');
+    return out;
+  }
+  // Norm-safe bridge: imports Guided Reading (1-16) / Guided Math (1-17) session minutes strictly
+  // into db.visits (Implementation Log) for matching study codes without touching db.rows norms.
+  function importPathwayVisits(db, sources, opts = {}) {
+    need(!db.demo && db.roster.length, 'Load the coded roster before importing Pathway practice logs.');
+    const list = Array.isArray(sources) ? sources : [sources];
+    const rosterSet = new Set(db.roster.map(r => r.code));
+    const starts = new Map();
+    for (const p of db.plans) {
+      if (!starts.has(p.code) || starts.get(p.code) > p.date) starts.set(p.code, p.date);
+    }
+    const existingKeys = new Set(db.visits.map(r => r.code + '/' + r.date));
+    const byKey = new Map();
+    let totalRead = 0, skippedUnmatched = 0, skippedNoPlan = 0, skippedOutOfYear = 0, skippedExisting = 0, skippedNoMinutes = 0;
+
+    for (const src of list) {
+      let parsed = null;
+      if (typeof src === 'string') {
+        try {
+          parsed = JSON.parse(src.replace(/^\uFEFF/, ''), (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);
+        } catch (_) { parsed = null; }
+      } else if (obj(src)) {
+        parsed = src;
+      }
+      if (!parsed) continue;
+      const recs = unpackPathwayVisitRecords(parsed);
+      for (const rec of recs) {
+        totalRead += 1;
+        const normCode = rec.rawLearner.trim().toUpperCase();
+        if (!rosterSet.has(normCode)) { skippedUnmatched += 1; continue; }
+        const date = rec.date || (opts.fallbackDate && validDate(opts.fallbackDate) ? opts.fallbackDate : '');
+        if (!date || !inYear(db.config, date)) { skippedOutOfYear += 1; continue; }
+        if (!(rec.minutes > 0)) { skippedNoMinutes += 1; continue; }
+        if (!starts.has(normCode) || starts.get(normCode) > date) { skippedNoPlan += 1; continue; }
+        const key = normCode + '/' + date;
+        if (existingKeys.has(key)) { skippedExisting += 1; continue; }
+        if (!byKey.has(key)) {
+          byKey.set(key, { code: normCode, date, attendance: 'Present', minutes: rec.minutes, fidelity: 'As planned', notes: [rec.note] });
+        } else {
+          const cur = byKey.get(key);
+          cur.minutes = Math.min(480, cur.minutes + rec.minutes);
+          if (rec.note && !cur.notes.includes(rec.note)) cur.notes.push(rec.note);
+        }
+      }
+    }
+    need(totalRead > 0, 'No Guided Reading or Guided Math Pathway backpack or session JSON records were found in the chosen file(s).');
+    const entries = [...byKey.values()].map(v => ({
+      code: v.code,
+      date: v.date,
+      attendance: v.attendance,
+      minutes: v.minutes,
+      fidelity: v.fidelity,
+      note: cleanPathwayNotePart(v.notes.join(' | '), 240)
+    }));
+    const res = entries.length ? historyBatch(db, 'visits', entries, true) : { added: 0, copies: 0 };
+    return {
+      added: res.added,
+      copies: res.copies,
+      totalRead,
+      skippedUnmatched,
+      skippedNoPlan,
+      skippedOutOfYear,
+      skippedExisting,
+      skippedNoMinutes
+    };
   }
   // Keep the approved instructional calendar independent from both the log
   // of actual minutes and the schedule of monitoring probes.
@@ -1395,10 +1646,237 @@
     }
     return d;
   }
+  function addWeekdaysIso(startIso, count) {
+    const out = [];
+    const baseMs = /^\d{4}-\d{2}-\d{2}$/.test(String(startIso || ''))
+      ? Date.parse(String(startIso) + 'T00:00:00Z')
+      : Date.now();
+    const cur = new Date(baseMs);
+    while (out.length < count) {
+      const dow = cur.getUTCDay();
+      if (dow !== 0 && dow !== 6) {
+        const names = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        out.push({ iso: cur.toISOString().slice(0, 10), dayName: names[dow] });
+      }
+      cur.setUTCDate(cur.getUTCDate() + 1);
+    }
+    return out;
+  }
+
+  function evaluateFourPointAimline(phase, lowerIsBetter) {
+    if (!phase || !phase.plan || !Array.isArray(phase.points) || phase.points.length < 4 || !Number.isFinite(phase.weekly)) {
+      return {
+        status: 'insufficient',
+        summary: 'Fewer than 4 monitoring probes in current phase; collect weekly probes to apply the 4-point aimline decision rule.',
+      };
+    }
+    const p = phase.plan;
+    const start = S.day(p.date);
+    const last4 = phase.points.slice(-4).map(r => [(S.day(r.date) - start) / 7, r.score]);
+    const allBelow = last4.every(([wk, sc]) => {
+      const aim = p.baseline + wk * phase.weekly;
+      return lowerIsBetter ? (sc > aim) : (sc < aim);
+    });
+    const allAtOrAbove = last4.every(([wk, sc]) => {
+      const aim = p.baseline + wk * phase.weekly;
+      return lowerIsBetter ? (sc <= aim) : (sc >= aim);
+    });
+    if (allBelow) {
+      return {
+        status: 'below',
+        summary: '4-Point Rule (Intensify): Last 4 consecutive probes are below the goal aimline; intensify CRA reteach or modify instructional focus.',
+      };
+    }
+    if (allAtOrAbove) {
+      return {
+        status: 'above',
+        summary: '4-Point Rule (Advance / Fade): Last 4 consecutive probes are at or above the goal aimline; consider raising the goal or fading scaffolds.',
+      };
+    }
+    return {
+      status: 'mixed',
+      summary: '4-Point Rule (Continue): Recent probes cross the goal aimline; maintain current targeted CRA plan and continue monitoring.',
+    };
+  }
+
+  function buildTwoWeekMathRtiPlanModel(dbOrData, studentCodeOrOpts, checkedArg, optsArg) {
+    const isDb = !!(dbOrData && typeof dbOrData === 'object' && dbOrData.config && Array.isArray(dbOrData.rows));
+    const opts = (isDb ? optsArg : studentCodeOrOpts) || {};
+    const mi = opts.mathInstruction
+      || (root && root.AlloPacketMathInstruction)
+      || (typeof require === 'function' ? (function () { try { return require('./packets_math_instruction.js'); } catch (_) { return null; } })() : null);
+
+    let studentCode = 'Student';
+    let measure = 'arithmetic';
+    let measureName = 'Math Computation (DCPM)';
+    let unitName = 'digits correct / min';
+    let grade = '6';
+    let lowerIsBetter = false;
+    let phase = null;
+    let patterns = [];
+    let probeDates = [];
+    let nextForms = ['D', 'E'];
+
+    const startIso = String(opts.today || opts.startDate || new Date().toISOString().slice(0, 10)).slice(0, 10);
+
+    if (isDb) {
+      const db = dbOrData;
+      studentCode = String(studentCodeOrOpts || 'Student').trim() || 'Student';
+      const checked = checkedArg || audit(db);
+      measure = db.config.measure || 'arithmetic';
+      const spec = F && F.specs && F.specs[measure];
+      measureName = (spec && spec.name) || measure;
+      unitName = (spec && spec.unit) || 'score';
+      lowerIsBetter = !!(spec && spec.lower);
+      grade = String(db.config.grade || '');
+      const phases = progress(db, studentCode, checked);
+      phase = phases.length ? phases[phases.length - 1] : null;
+      const stDiag = mathDiagnostics(db, studentCode, checked);
+      const coDiag = !stDiag.patterns.length ? mathDiagnostics(db, null, checked) : null;
+      patterns = stDiag.patterns.length ? stDiag.patterns : ((coDiag && coDiag.patterns) || []);
+      const upcoming = (db.schedule || [])
+        .filter(r => r.code === studentCode && (r.rescheduled || r.scheduled) >= startIso)
+        .map(r => r.rescheduled || r.scheduled)
+        .sort();
+      if (upcoming.length) probeDates = upcoming.slice(0, 2);
+      try {
+        const rot = rotation(db, studentCode);
+        if (rot && Array.isArray(rot.order)) {
+          const unused = rot.order.filter(l => !rot.used.has(l) && !rot.reserved.has(l));
+          if (unused.length) nextForms = unused.slice(0, 2);
+        }
+      } catch (_) {}
+    } else {
+      const d = dbOrData && typeof dbOrData === 'object' ? dbOrData : {};
+      studentCode = String(d.studentCode || d.code || d.learner || 'Student').trim() || 'Student';
+      measure = String(d.measure || 'arithmetic');
+      measureName = String(d.measureName || measure);
+      unitName = String(d.unit || 'digits correct / min');
+      grade = String(d.grade || '7');
+      lowerIsBetter = !!d.lower;
+      phase = d.phase || null;
+      patterns = Array.isArray(d.patterns) ? d.patterns : (d.topDiag ? [{ code: d.topDiag, count: Number(d.count) || 1 }] : []);
+      if (Array.isArray(d.probeDates) && d.probeDates.length) probeDates = d.probeDates.slice(0, 2);
+      if (Array.isArray(d.nextForms) && d.nextForms.length) nextForms = d.nextForms.slice(0, 2);
+    }
+
+    const secondary = measure === 'arithmetic' || Number(grade) >= 6;
+    const rawTop = patterns[0] || null;
+    const topCode = rawTop ? String(rawTop.code || '').trim().toLowerCase() : '';
+    const topCoach = (mi && typeof mi.resolveDiagCoaching === 'function' && topCode) ? mi.resolveDiagCoaching(topCode) : null;
+    const route = rtiStudioRouteForCode(topCode, secondary);
+    const studioHref = String((rawTop && rawTop.studioHref) || (topCoach && topCoach.studioHref) || route.href).replace(/#from=results\b/, '#from=rti');
+    const studioLabel = (rawTop && rawTop.studioLabel) || (topCoach && topCoach.studioLabel) || route.label;
+    const studioFile = String(studioHref).split('#')[0];
+    const topLabel = (rawTop && rawTop.label) || (topCoach && topCoach.label) || (topCode ? topCode.replace(/^diag_/, '').replace(/_/g, ' ') : 'Core Math Fluency & Visual Reasoning');
+    const concreteStep = (topCoach && topCoach.concrete) || 'Model the target skill with concrete counters, base-ten blocks, fraction strips, or grid manipulatives.';
+    const repStep = (topCoach && topCoach.representational) || 'Draw a labeled visual representation (double number line, coordinate plane, area box, or bar model) before computing.';
+    const absStep = (topCoach && topCoach.abstract) || 'Connect the visual model directly to symbolic equations and verify with an inverse or unit reasonableness check.';
+
+    const aimEval = (dbOrData && !isDb && dbOrData.aimlineDecision)
+      ? { status: String(dbOrData.aimlineStatus || 'mixed'), summary: String(dbOrData.aimlineDecision) }
+      : evaluateFourPointAimline(phase, lowerIsBetter);
+    const planSummary = phase && phase.plan
+      ? ('Baseline ' + phase.plan.baseline + ' -> Goal ' + phase.plan.goal + ' ' + unitName + ' by ' + phase.plan.target
+        + ' (' + phase.plan.minutes + ' min, ' + phase.plan.frequency + 'x/wk; weekly aimline +' + (Number.isFinite(phase.weekly) ? phase.weekly.toFixed(2) : '—') + '/wk).')
+      : 'No active intervention phase logged yet; use baseline probe score to set an aimline goal.';
+
+    const tenDays = addWeekdaysIso(startIso, 10);
+    const probe1Date = probeDates[0] || tenDays[4].iso;
+    const probe2Date = probeDates[1] || tenDays[9].iso;
+    const form1 = nextForms[0] || 'Next unused form';
+    const form2 = nextForms[1] || 'Subsequent unused form';
+
+    const coachingRows = (patterns.length ? patterns.slice(0, 3) : [{ code: topCode || 'general', label: topLabel, count: 0 }]).map(p => {
+      const pc = (mi && typeof mi.resolveDiagCoaching === 'function' && p.code) ? mi.resolveDiagCoaching(p.code) : null;
+      const pr = rtiStudioRouteForCode(p.code, secondary);
+      const href = p.studioHref || (pc && pc.studioHref) || pr.href;
+      const lbl = p.studioLabel || (pc && pc.studioLabel) || pr.label;
+      return [
+        (p.label || (pc && pc.label) || topLabel) + (p.count ? (' (' + p.count + ')') : ''),
+        (pc && pc.concrete) || concreteStep,
+        (pc && pc.representational) || repStep,
+        (pc && pc.abstract) || absStep,
+        lbl + ' (' + String(href).split('#')[0] + ')',
+      ];
+    });
+
+    const week1Rows = [
+      [tenDays[0].dayName + ' ' + tenDays[0].iso, 'Concrete (10 min)', 'Model 2 worked examples aloud: ' + concreteStep, studioLabel + ' (' + studioFile + ')', '[ ] Delivered  [ ] Absent'],
+      [tenDays[1].dayName + ' ' + tenDays[1].iso, 'Concrete -> Rep (10 min)', 'Guided pair build then sketch: ' + repStep, studioLabel + ' (' + studioFile + ')', '[ ] Delivered  [ ] Absent'],
+      [tenDays[2].dayName + ' ' + tenDays[2].iso, 'Error Contrast (10 min)', 'Contrast 1 correct model against the "' + topLabel + '" error pattern; student explains the fix.', studioLabel + ' (' + studioFile + ')', '[ ] Delivered  [ ] Absent'],
+      [tenDays[3].dayName + ' ' + tenDays[3].iso, 'Rep -> Abstract (10 min)', 'Fade visual cue on 3 parallel items: ' + absStep, studioLabel + ' (' + studioFile + ')', '[ ] Delivered  [ ] Absent'],
+      [tenDays[4].dayName + ' ' + tenDays[4].iso, 'Progress Probe (10 min)', 'Administer timed Math RTI Progress Probe (Form ' + form1 + ') + 3-min immediate review of missed item.', 'RTI Probe Form ' + form1 + ' (' + probe1Date + ')', '[ ] Scored  [ ] Logged'],
+    ];
+
+    const week2Rows = [
+      [tenDays[5].dayName + ' ' + tenDays[5].iso, 'Targeted Re-Model (10 min)', 'Re-model any error from Probe Form ' + form1 + ' with concrete/visual check: ' + concreteStep, studioLabel + ' (' + studioFile + ')', '[ ] Delivered  [ ] Absent'],
+      [tenDays[6].dayName + ' ' + tenDays[6].iso, 'Mixed Visual Practice (10 min)', 'Interleave 2 target problems with 2 prior mastered items using visual verification: ' + repStep, studioLabel + ' (' + studioFile + ')', '[ ] Delivered  [ ] Absent'],
+      [tenDays[7].dayName + ' ' + tenDays[7].iso, 'Faded Independent Check (10 min)', 'Student completes 4 symbolic items independently, then justifies each answer: ' + absStep, 'Secondary / Math Studio Practice', '[ ] Delivered  [ ] Absent'],
+      [tenDays[8].dayName + ' ' + tenDays[8].iso, 'Transfer & Word Context (10 min)', 'Apply target skill in 2 short applied/context items and verify units or reasonableness.', studioLabel + ' (' + studioFile + ')', '[ ] Delivered  [ ] Absent'],
+      [tenDays[9].dayName + ' ' + tenDays[9].iso, 'Week 2 Probe & Aimline Review', 'Administer Progress Probe (Form ' + form2 + ') and evaluate 4-Point Aimline Rule with team.', 'RTI Probe Form ' + form2 + ' (' + probe2Date + ')', '[ ] Scored  [ ] Team Review'],
+    ];
+
+    return {
+      title: '2-Week Targeted Math RTI Intervention Plan',
+      subtitle: 'Code: ' + studentCode + ' · Grade ' + (grade || '—') + ' · ' + measureName + ' · Zero-PII Editable Staff Plan',
+      meta: {
+        studentCode,
+        measure,
+        grade,
+        aimlineStatus: aimEval.status,
+        topCode,
+        studioHref,
+        studioLabel,
+        probeDates: [probe1Date, probe2Date],
+      },
+      sections: [
+        {
+          heading: '1. Student RTI Snapshot & Aimline Decision Status (Code Name Only)',
+          type: 'checklist',
+          items: [
+            { label: 'Student Code & Grade', detail: studentCode + (grade ? (' · Grade ' + grade) : '') + ' · Measure: ' + measureName },
+            { label: 'Current Aimline Plan', detail: planSummary },
+            { label: '4-Point Aimline Decision Status', detail: aimEval.summary },
+            { label: 'Primary Misconception Focus', detail: topLabel + (topCode ? (' [' + topCode + ']') : '') },
+            { label: 'Matched Live CRA Teach Studio', detail: studioLabel + ' (' + studioFile + ')' },
+          ],
+        },
+        {
+          heading: '2. Primary Error Pattern & CRA Coaching Card',
+          type: 'table',
+          columns: ['Error Pattern', 'Concrete (Build)', 'Representational (Draw)', 'Abstract (Symbol & Check)', 'Live CRA Studio'],
+          rows: coachingRows,
+        },
+        {
+          heading: '3. Week 1 — Daily 10-Minute CRA Reteach Cadence (Days 1-5)',
+          type: 'table',
+          columns: ['Day / Date', 'CRA Stage', '10-Minute Intervention Routine', 'Matched Studio / Tool', 'Fidelity Check'],
+          rows: week1Rows,
+        },
+        {
+          heading: '4. Week 2 — Daily 10-Minute CRA Transfer & Monitoring Cadence (Days 6-10)',
+          type: 'table',
+          columns: ['Day / Date', 'CRA Stage', '10-Minute Intervention Routine', 'Matched Studio / Tool', 'Fidelity Check'],
+          rows: week2Rows,
+        },
+        {
+          heading: '5. Scheduled Progress-Monitoring Probes & Decision Criteria',
+          type: 'checklist',
+          items: [
+            { label: 'Week 1 Progress-Monitoring Probe', detail: probe1Date + ' — Use unused alternate Form ' + form1 + ' under standard timed administration.' },
+            { label: 'Week 2 Progress-Monitoring Probe', detail: probe2Date + ' — Use unused alternate Form ' + form2 + ' under standard timed administration.' },
+            { label: '4-Point Aimline Decision Rule', detail: '4 consecutive scores below aimline = intensify/revise strategy; 4 at or above aimline = raise goal or fade support; crossing aimline = continue current plan.' },
+          ],
+        },
+      ],
+    };
+  }
+
   const api = { conditions, noScoreReasons, columns, defaults, study, validDate, code, makeRoster, setRoster, rosterLocked,
-    companionMeasures, companion, canonical, rotation, miss, seenForms, oralRecord, digitalRecord, mathDiagnostics, append, audit, summary, coverage, reconcile,
+    companionMeasures, companion, canonical, rotation, miss, seenForms, oralRecord, digitalRecord, mathDiagnostics, buildTwoWeekMathRtiPlanModel, append, audit, summary, coverage, reconcile,
     roomChoices, roomColumns, planRooms, roomSummary, roomTemplate, recordRooms, importRooms,
-    scheduleColumns, scheduleTemplate, scheduleBatch, monitoring, freeze, reference, band, log, visitTemplate, importVisits, progress,
+    scheduleColumns, scheduleTemplate, scheduleBatch, monitoring, freeze, reference, band, log, visitTemplate, importVisits, importPathwayVisits, progress,
     instructionCsv, instructionTemplate, instructionBatch, delivery, missingLogs, allocate, allocationCsv, registerRule, ruleFor, compareYears,
     assignForms, comparisonStatus, criteria, outcomeTemplate, outcomeBatch, setOutcomes, evidence, save, open, verifyCopy, merge, rehearsal, demo };
   root.AlloRTI = api;

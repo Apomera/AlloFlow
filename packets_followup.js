@@ -32,6 +32,11 @@
     read_sentence: true,
     sentence_match: true,
     read_passage: true,
+    heart_words: true,
+    word_chain: true,
+    sound_box_dictation: true,
+    contrast_warmup: true,
+    decodable_transfer: true,
   };
 
   var TOOL_LABELS = {
@@ -178,6 +183,23 @@
     diag_ratio_scale: 'Misconception cue: added instead of scaling multiplicatively in ratio',
     diag_remainder_drop: 'Misconception cue: dropped or misread remainder in division',
     diag_area_partial: 'Misconception cue: missed partial-product box in area model',
+    diag_smaller_from_larger: 'Misconception cue: subtracted smaller digit from larger instead of regrouping',
+    diag_missed_box: 'Misconception cue: missed partial-product or partial-quotient box',
+    diag_like_terms: 'Misconception cue: did not combine matching variable like terms',
+    diag_keyword_trap: 'Misconception cue: picked operation from surface keyword instead of schema',
+    diag_guessed_quotient: 'Misconception cue: guessed quotient without checking multiplication',
+    diag_reversed_symbol: 'Misconception cue: reversed comparison symbol (< vs. >)',
+    diag_lost_jump_part: 'Misconception cue: lost part of a number-line jump',
+    diag_unbalanced_move: 'Misconception cue: changed only one side of balance equation',
+    diag_hour_100_min: 'Misconception cue: treated 1 hour as 100 minutes',
+    diag_duration_vs_clock: 'Misconception cue: confused duration with clock-face time',
+    diag_wrong_quantity: 'Misconception cue: solved for a different quantity than asked',
+    diag_fraction_live_reteach: 'Live Studio reteach: fraction comparison modeling',
+    diag_place_value_live_reteach: 'Live Studio reteach: Base-10 regrouping model',
+    diag_area_model_live_reteach: 'Live Studio reteach: area-model partial products',
+    diag_time_live_reteach: 'Live Studio reteach: clock and elapsed-time model',
+    diag_balance_live_reteach: 'Live Studio reteach: balance-scale inverse operation',
+    diag_number_line_live_reteach: 'Live Studio reteach: open number-line jumps',
     diag_studio_path_0: 'Math Intervention Studio: guided strategy-model step needed',
     diag_studio_path_1: 'Math Intervention Studio: alternative concrete model needed',
     error_analysis_pass: 'Spotted the mistake in worked-example error analysis',
@@ -433,6 +455,17 @@
     if (own(ITEM_SUPPORT_LABELS, key)) return ITEM_SUPPORT_LABELS[key];
     var low = String(key || '').toLowerCase();
     if (own(ITEM_SUPPORT_LABELS_LOWER, low)) return ITEM_SUPPORT_LABELS_LOWER[low];
+    var mi = typeof root !== 'undefined' && root && root.AlloPacketMathInstruction;
+    if (mi && /^diag_/.test(low)) {
+      if (typeof mi.resolveDiagCoaching === 'function') {
+        var cCoach = mi.resolveDiagCoaching(low);
+        if (cCoach && cCoach.label) return 'Misconception cue: ' + cCoach.label;
+      }
+      if (mi.DIAG_ALIASES && own(mi.DIAG_ALIASES, low)) {
+        var canonLow = String(mi.DIAG_ALIASES[low] || '').toLowerCase();
+        if (own(ITEM_SUPPORT_LABELS_LOWER, canonLow)) return ITEM_SUPPORT_LABELS_LOWER[canonLow];
+      }
+    }
     if (/^(?:bilingual_|lang_|home_lang_)/.test(low)) return 'Home-language support';
     if (/^lab_/.test(low)) {
       var labPart = low.slice(4).replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
@@ -905,9 +938,12 @@
     var visualPracticeAcc = { students: [], seenStu: Object.create(null), total: 0, firstTry: 0, errors: 0, hints: 0, items: [], seenItem: Object.create(null), forms: Object.create(null) };
     var hsMathPlaceAcc = {
       students: [], seenStu: Object.create(null), sessions: 0,
-      ratTotal: 0, ratRight: 0, ratZ1Total: 0, ratZ1Right: 0,
-      algTotal: 0, algRight: 0, algZ1Total: 0, algZ1Right: 0,
-      geoTotal: 0, geoRight: 0, geoZ1Total: 0, geoZ1Right: 0,
+      adaptive: false, hsReadyHint: false,
+      ratTotal: 0, ratRight: 0, ratZ1Total: 0, ratZ1Right: 0, ratZ3Total: 0, ratZ3Right: 0, ratHsTotal: 0, ratHsRight: 0,
+      algTotal: 0, algRight: 0, algZ1Total: 0, algZ1Right: 0, algZ3Total: 0, algZ3Right: 0, algHsTotal: 0, algHsRight: 0,
+      geoTotal: 0, geoRight: 0, geoZ1Total: 0, geoZ1Right: 0, geoZ3Total: 0, geoZ3Right: 0, geoHsTotal: 0, geoHsRight: 0,
+      summaryTracks: Object.create(null),
+      diags: Object.create(null),
       missed: [], seenMissed: Object.create(null),
     };
     var makeSecMathAcc = function (strandKey, studioHref, studioName, label) {
@@ -1195,7 +1231,7 @@
             return;
           }
 
-          if (/^vocab_/i.test(act)) {
+          if (/^vocab_/i.test(act) || act === 'cognate_match') {
             var vw = String(it.word || it.target || '').trim();
             if (!vw) return;
             var vk = vw.toLowerCase();
@@ -1257,7 +1293,14 @@
           if (isWordSoundsActivity(act, reader)) {
             // 2026-12-07: a made-up follow-up word ("shib") checks a taught sound; it is never a word to practice or review.
             if (it.transferType === 'made-up') return;
-            var ww = String(it.word || it.target || '').trim();
+            var wwRaw = String(it.word || '').trim();
+            var tgtRaw = String(it.target || '').trim();
+            var ww = /^[a-z]{2,16}$/i.test(wwRaw) ? wwRaw
+              : (/^[a-z]{2,16}$/i.test(tgtRaw) ? tgtRaw : '');
+            if (!ww && (act === 'contrast_warmup' || act === 'decodable_transfer' || act === 'heart_words' || act === 'word_chain' || act === 'sound_box_dictation')) {
+              var tokM = /[a-z]{2,16}/i.exec(tgtRaw || wwRaw);
+              if (tokM) ww = tokM[0];
+            }
             if (!ww || !/^[a-z]{2,16}$/i.test(ww)) return;
             var wk = ww.toLowerCase();
             if (!masteredOnItem) {
@@ -1354,21 +1397,42 @@
 
           if (act === 'math_placement_item') {
             addStudentCode(hsMathPlaceAcc, studentLabel);
+            if (/adaptive|mst/i.test(String(s.form || '')) || s.adaptive === true) hsMathPlaceAcc.adaptive = true;
+            var mpSup = parseRawSupportsMap(it.supports);
+            if (Number(mpSup.adaptive) > 0 || Number(mpSup.mst) > 0 || Number(mpSup.mst_adaptive) > 0) hsMathPlaceAcc.adaptive = true;
             var mpId = String(it.itemId || '').toLowerCase();
             var mpW = String(it.word || '').toLowerCase();
-            var isZ1 = /z1|bridge/.test(mpId) || /z1|bridge/.test(mpW) || /_[123]$/.test(mpId);
+            var isHs = /_(?:9|10)$/.test(mpId) || /\b(?:hs_ceiling|hs_stretch)\b/.test(mpId + ' ' + mpW) || Number(mpSup.hs_ceiling_item) > 0;
+            var isZ1 = !isHs && (/z1|bridge/.test(mpId) || /z1|bridge/.test(mpW) || /_[123]$/.test(mpId));
+            var isZ3 = isHs || (!isZ1 && (/z3|stretch/.test(mpId) || /z3|stretch/.test(mpW) || /_[78]$/.test(mpId)));
             if (/^ms_rat_|rational/.test(mpId) || /^ms_rat/.test(mpW)) {
               hsMathPlaceAcc.ratTotal += 1;
               if (it.correct) hsMathPlaceAcc.ratRight += 1;
+              if (isHs) { hsMathPlaceAcc.ratHsTotal += 1; if (it.correct) hsMathPlaceAcc.ratHsRight += 1; }
               if (isZ1) { hsMathPlaceAcc.ratZ1Total += 1; if (it.correct) hsMathPlaceAcc.ratZ1Right += 1; }
+              else if (isZ3) { hsMathPlaceAcc.ratZ3Total += 1; if (it.correct) hsMathPlaceAcc.ratZ3Right += 1; }
             } else if (/^ms_alg_|alg|prop/.test(mpId) || /^ms_alg/.test(mpW)) {
               hsMathPlaceAcc.algTotal += 1;
               if (it.correct) hsMathPlaceAcc.algRight += 1;
+              if (isHs) { hsMathPlaceAcc.algHsTotal += 1; if (it.correct) hsMathPlaceAcc.algHsRight += 1; }
               if (isZ1) { hsMathPlaceAcc.algZ1Total += 1; if (it.correct) hsMathPlaceAcc.algZ1Right += 1; }
+              else if (isZ3) { hsMathPlaceAcc.algZ3Total += 1; if (it.correct) hsMathPlaceAcc.algZ3Right += 1; }
             } else {
               hsMathPlaceAcc.geoTotal += 1;
               if (it.correct) hsMathPlaceAcc.geoRight += 1;
+              if (isHs) { hsMathPlaceAcc.geoHsTotal += 1; if (it.correct) hsMathPlaceAcc.geoHsRight += 1; }
               if (isZ1) { hsMathPlaceAcc.geoZ1Total += 1; if (it.correct) hsMathPlaceAcc.geoZ1Right += 1; }
+              else if (isZ3) { hsMathPlaceAcc.geoZ3Total += 1; if (it.correct) hsMathPlaceAcc.geoZ3Right += 1; }
+            }
+            var mpMi = typeof root !== 'undefined' && root && root.AlloPacketMathInstruction;
+            Object.keys(mpSup).forEach(function (dk) {
+              if (dk.indexOf('diag_') !== 0) return;
+              var canonDk = (mpMi && typeof mpMi.canonicalDiagCode === 'function') ? (mpMi.canonicalDiagCode(dk) || dk) : dk;
+              hsMathPlaceAcc.diags[canonDk] = (hsMathPlaceAcc.diags[canonDk] || 0) + Number(mpSup[dk] || 1);
+            });
+            if (it.diag && typeof it.diag === 'string' && it.diag.indexOf('diag_') === 0) {
+              var cDirect = (mpMi && typeof mpMi.canonicalDiagCode === 'function') ? (mpMi.canonicalDiagCode(it.diag) || it.diag) : it.diag;
+              hsMathPlaceAcc.diags[cDirect] = (hsMathPlaceAcc.diags[cDirect] || 0) + 1;
             }
             if (!it.correct) {
               var mpLbl = String(it.word || it.itemId || '').trim().slice(0, 60);
@@ -1384,6 +1448,37 @@
           if (act === 'math_placement_summary') {
             addStudentCode(hsMathPlaceAcc, studentLabel);
             hsMathPlaceAcc.sessions += 1;
+            var mpsSup = parseRawSupportsMap(it.supports);
+            if (Number(mpsSup.adaptive) > 0 || Number(mpsSup.mst) > 0 || Number(mpsSup.mst_adaptive) > 0) hsMathPlaceAcc.adaptive = true;
+            if (Number(mpsSup.hsready) > 0 || Number(mpsSup.hs_ready) > 0) hsMathPlaceAcc.hsReadyHint = true;
+            var mpsMi = typeof root !== 'undefined' && root && root.AlloPacketMathInstruction;
+            Object.keys(mpsSup).forEach(function (dk) {
+              if (dk.indexOf('diag_') !== 0) return;
+              var canonDk = (mpsMi && typeof mpsMi.canonicalDiagCode === 'function') ? (mpsMi.canonicalDiagCode(dk) || dk) : dk;
+              hsMathPlaceAcc.diags[canonDk] = (hsMathPlaceAcc.diags[canonDk] || 0) + Number(mpsSup[dk] || 1);
+            });
+            var mpsResp = Array.isArray(it.responses) ? it.responses : [];
+            var mpsTok = String(mpsResp[mpsResp.length - 1] || '').trim();
+            mpsTok.split(';').forEach(function (part) {
+              var tr = part.trim();
+              if (!tr) return;
+              if (/^(?:adaptive(?:[:=](?:1|true|yes))?|mode[:=]adaptive|mst(?:[:=](?:1|true|yes))?)$/i.test(tr)) {
+                hsMathPlaceAcc.adaptive = true;
+                return;
+              }
+              if (/^hs[_-]?ready(?:[:=](?:1|true|yes))?$/i.test(tr)) {
+                hsMathPlaceAcc.hsReadyHint = true;
+                return;
+              }
+              var dm = /^(diag_[a-z0-9_]+)(?:[:=](\d+))?$/i.exec(tr);
+              if (dm) {
+                var cCode = (mpsMi && typeof mpsMi.canonicalDiagCode === 'function') ? (mpsMi.canonicalDiagCode(dm[1]) || dm[1].toLowerCase()) : dm[1].toLowerCase();
+                hsMathPlaceAcc.diags[cCode] = (hsMathPlaceAcc.diags[cCode] || 0) + (dm[2] ? Number(dm[2]) : 1);
+                return;
+              }
+              var pm = /^(rational_ops|proportions_algebra|geometry_data):(bridge|builder|stretch):(\d+)\/(\d+)/i.exec(tr);
+              if (pm) hsMathPlaceAcc.summaryTracks[pm[1].toLowerCase()] = pm[2].toLowerCase();
+            });
             return;
           }
 
@@ -1398,7 +1493,7 @@
             Object.keys(smSup).forEach(function (dk) {
               if (dk.indexOf('diag_') === 0) smA.diags[dk] = (smA.diags[dk] || 0) + Number(smSup[dk] || 1);
             });
-            var unitMatch = /\b(ms_(?:rat|alg|geo)_u[1-8])\b/i.exec(String(it.itemId || s.packetId || it.word || ''));
+            var unitMatch = /(?:^|[^a-z0-9])(ms_(?:rat|alg|geo)_u(?:10|[1-9]))(?![0-9])/i.exec(String(it.itemId || s.packetId || it.word || ''));
             if (unitMatch) {
               var uKey = unitMatch[1].toLowerCase();
               smA.units[uKey] = (smA.units[uKey] || 0) + 1;
@@ -2475,24 +2570,64 @@
     }
 
     if (hsMathPlaceAcc.ratTotal + hsMathPlaceAcc.algTotal + hsMathPlaceAcc.geoTotal > 0) {
+      var mpTotalAll = hsMathPlaceAcc.ratTotal + hsMathPlaceAcc.algTotal + hsMathPlaceAcc.geoTotal;
+      var mpHsTotal = hsMathPlaceAcc.ratHsTotal + hsMathPlaceAcc.algHsTotal + hsMathPlaceAcc.geoHsTotal;
+      var mpHsCorrect = hsMathPlaceAcc.ratHsRight + hsMathPlaceAcc.algHsRight + hsMathPlaceAcc.geoHsRight;
+      var mpHsReady = hsMathPlaceAcc.hsReadyHint || (mpHsTotal > 0 && (mpHsCorrect / mpHsTotal) >= 0.5);
+      var mpAdaptive = hsMathPlaceAcc.adaptive
+        || (mpHsTotal > 0 && Math.max(hsMathPlaceAcc.ratTotal, hsMathPlaceAcc.algTotal, hsMathPlaceAcc.geoTotal) <= 5)
+        || (hsMathPlaceAcc.ratTotal === 5 && hsMathPlaceAcc.algTotal === 5 && hsMathPlaceAcc.geoTotal === 5);
       var mpZ1Low = (hsMathPlaceAcc.ratZ1Total > 0 && (hsMathPlaceAcc.ratZ1Right / hsMathPlaceAcc.ratZ1Total) < 0.6)
         || (hsMathPlaceAcc.algZ1Total > 0 && (hsMathPlaceAcc.algZ1Right / hsMathPlaceAcc.algZ1Total) < 0.6)
         || (hsMathPlaceAcc.geoZ1Total > 0 && (hsMathPlaceAcc.geoZ1Right / hsMathPlaceAcc.geoZ1Total) < 0.6);
-      var mpTrackOf = function (r, t) {
-        if (!t) return 'Foundational Bridge';
-        var p = (r / t) * 100;
-        return p >= 80 ? 'Stretch & Mastery' : (p >= 50 ? 'Core Builder' : 'Foundational Bridge');
+      var mpTrackLabelOf = function (key) {
+        if (key === 'bridge') return 'Foundational Bridge';
+        if (key === 'stretch') return 'Stretch & Mastery';
+        return 'Core Builder';
       };
-      var ratTrack = mpTrackOf(hsMathPlaceAcc.ratRight, hsMathPlaceAcc.ratTotal);
-      var algTrack = mpTrackOf(hsMathPlaceAcc.algRight, hsMathPlaceAcc.algTotal);
-      var geoTrack = mpTrackOf(hsMathPlaceAcc.geoRight, hsMathPlaceAcc.geoTotal);
+      var mpTrackOf = function (strandKey, r, t, z1R, z1T, z3R, z3T) {
+        if (hsMathPlaceAcc.summaryTracks[strandKey]) return mpTrackLabelOf(hsMathPlaceAcc.summaryTracks[strandKey]);
+        if (!t) return 'Foundational Bridge';
+        var p = Math.round((r / t) * 100);
+        var z1P = z1T > 0 ? Math.round((z1R / z1T) * 100) : p;
+        var z3P = z3T > 0 ? Math.round((z3R / z3T) * 100) : p;
+        if (p < 60 || z1P < 60) return 'Foundational Bridge';
+        if (p >= 80 && z3P >= 50) return 'Stretch & Mastery';
+        return 'Core Builder';
+      };
+      var ratTrack = mpTrackOf('rational_ops', hsMathPlaceAcc.ratRight, hsMathPlaceAcc.ratTotal, hsMathPlaceAcc.ratZ1Right, hsMathPlaceAcc.ratZ1Total, hsMathPlaceAcc.ratZ3Right, hsMathPlaceAcc.ratZ3Total);
+      var algTrack = mpTrackOf('proportions_algebra', hsMathPlaceAcc.algRight, hsMathPlaceAcc.algTotal, hsMathPlaceAcc.algZ1Right, hsMathPlaceAcc.algZ1Total, hsMathPlaceAcc.algZ3Right, hsMathPlaceAcc.algZ3Total);
+      var geoTrack = mpTrackOf('geometry_data', hsMathPlaceAcc.geoRight, hsMathPlaceAcc.geoTotal, hsMathPlaceAcc.geoZ1Right, hsMathPlaceAcc.geoZ1Total, hsMathPlaceAcc.geoZ3Right, hsMathPlaceAcc.geoZ3Total);
       var mpTier = mpZ1Low || (ratTrack === 'Foundational Bridge' && algTrack === 'Foundational Bridge' && geoTrack === 'Foundational Bridge')
         ? 'reteach'
         : ((ratTrack === 'Stretch & Mastery' && algTrack === 'Stretch & Mastery' && geoTrack === 'Stretch & Mastery') ? 'advance' : 'parallel');
+      var mpMi = typeof root !== 'undefined' && root && root.AlloPacketMathInstruction;
+      var mpCoachingCards = Object.keys(hsMathPlaceAcc.diags).filter(function (k) { return Number(hsMathPlaceAcc.diags[k]) > 0; }).sort(function (a, b) {
+        return (hsMathPlaceAcc.diags[b] - hsMathPlaceAcc.diags[a]) || a.localeCompare(b);
+      }).slice(0, 6).map(function (code) {
+        var coach = (mpMi && typeof mpMi.resolveDiagCoaching === 'function') ? mpMi.resolveDiagCoaching(code) : null;
+        return {
+          code: code,
+          count: Number(hsMathPlaceAcc.diags[code]) || 1,
+          label: (coach && coach.label) ? coach.label : humanSupportLabel(code),
+          summary: (coach && coach.summary) || '',
+          concrete: (coach && coach.concrete) || '',
+          representational: (coach && coach.representational) || '',
+          abstract: (coach && coach.abstract) || '',
+          studioHref: (coach && coach.studioHref) || 'packets-math-secondary.html',
+          studioLabel: (coach && coach.studioLabel) || '',
+          coaching: coach || null,
+        };
+      });
+      var mpTopDiag = mpCoachingCards.length ? mpCoachingCards[0].code : '';
+      var mpDiagSuffix = mpCoachingCards.length ? (' · Top cue: ' + mpCoachingCards[0].label) : '';
+      var mpHsSuffix = mpHsReady ? (' · HS Stretch Ready (' + mpHsCorrect + '/' + mpHsTotal + ')') : '';
       var mpSummary = 'Rational Ops: ' + ratTrack
         + ' | Proportions & Equations: ' + algTrack
         + ' | Linear, Geometry & Data: ' + geoTrack
-        + (mpZ1Low ? ' (Zone 1 < 60%: bridge to foundational K–5 visual math routines & checks)' : '');
+        + (mpZ1Low ? ' (Zone 1 < 60%: bridge to foundational K–5 visual math routines & checks)' : '')
+        + mpHsSuffix
+        + mpDiagSuffix;
       var mpLearnersHash = hsMathPlaceAcc.students.length ? ('#learners=' + encodeURIComponent(hsMathPlaceAcc.students.slice(0, 6).join(','))) : '';
       var mpHref = mpZ1Low
         ? ('packets-math-routines.html' + mpLearnersHash)
@@ -2505,6 +2640,15 @@
         href: mpHref,
         buttonLabel: mpZ1Low ? 'Open Foundational Visual Math Bridge' : 'Open Grades 6\u201312 Interactive Math Studio',
         recommendationBand: mpTier,
+        adaptive: mpAdaptive,
+        mode: mpAdaptive ? 'adaptive' : 'fixed',
+        totalItems: mpTotalAll,
+        hsTotal: mpHsTotal,
+        hsCorrect: mpHsCorrect,
+        hsReady: mpHsReady,
+        diagCounts: Object.assign({}, hsMathPlaceAcc.diags),
+        topDiag: mpTopDiag,
+        coachingCards: mpCoachingCards,
         bridgeNudge: mpZ1Low,
         k5BridgeNudge: mpZ1Low,
         tracks: { rationalOps: ratTrack, proportionsAlgebra: algTrack, geometryData: geoTrack },
@@ -2521,6 +2665,12 @@
           kind: 'hs_math_placement',
           title: clipTitle('Grades 6-12 Math Track Plan - ' + who),
           recommendationBand: mpTier,
+          adaptive: mpAdaptive,
+          hsTotal: mpHsTotal,
+          hsCorrect: mpHsCorrect,
+          hsReady: mpHsReady,
+          topDiag: mpTopDiag,
+          coachingCards: mpCoachingCards,
           bridgeNudge: mpZ1Low,
           studentCodes: hsMathPlaceAcc.students.slice(),
         },

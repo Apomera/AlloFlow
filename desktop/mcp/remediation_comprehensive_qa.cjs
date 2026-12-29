@@ -34,14 +34,58 @@ const SpeechDryRun = require('./accessibility_tree_speech_dryrun.cjs');
 const ImageReview = require('./remediation_image_review.cjs');
 const PdfCore = require('./remediation_pdf_core.cjs');
 
-const GENERIC_ALT_RE = /^(?:image|img|photo|picture|graphic|figure|chart|graph|map|diagram|table|screenshot|icon|banner|slide|page|untitled|dsc_?\d+|img_?\d+|\d+\.(?:png|jpe?g|gif|webp|svg))$/i;
+const GENERIC_ALT_RE = /^(?:image|img|photo|picture|graphic|figure|chart|graph|map|diagram|table|screenshot|icon|banner|slide|page|untitled|logo|seal|emblem|placeholder|thumbnail|watermark|decorative|divider|spacer|tbd|n\/a|none|alt\s+text|no\s+alt\s+text|dsc_?\d+|img_?\d+|\d+\.(?:png|jpe?g|gif|webp|svg))$/i;
 const GENERIC_TITLE_RE = /^(?:document|untitled(?:\s+document)?|page|index|home|new\s+document|accessible\s+document)$/i;
 const BARE_URL_LINK_RE = /^https?:\/\/\S{24,}$/i;
 const LEFTOVER_PAGE_NUM_RE = /^(?:page\s+\d+(?:\s+of\s+\d+)?|\d+\s*\/\s*\d+|-\s*\d+\s*-)$/i;
+const PAGE_NUM_HEADING_RE = /^(?:page|pg\.?|p\.?)\s*\d+(?:\s*(?:of|\/)\s*\d+)?$/i;
 const HYPHEN_SPLIT_RE = /\b[A-Za-zÀ-ÖØ-öø-ÿ]{3,}-\s+[a-zà-öø-ÿ]{3,}\b/;
+const MID_WORD_KERNING_SPLIT_RE = /\b(?:(?:[Ss]e\s+lf|[Tt]h\s+e|[Aa]n\s+d|[Ee]v\s+aluation|[Aa]ccred\s+itation|[Ii]nstit\s+ution|[Cc]onstitue\s+ncy|[Uu]ndergradua\s+te|[Oo]rganiza\s+tion|[Aa]dministr\s+ation|[Ee]duca\s+tion|[Gg]overn\s+ment|[Cc]ommun\s+ity|[Dd]epart\s+ment|[Rr]equire\s+ment|[Aa]ssess\s+ment|[Ii]nform\s+ation|[Dd]evelop\s+ment)|[A-Za-z][a-z]{3,}\s+(?:tion|tions|sion|sions|ment|ments|ity|ities|ency|encies|ance|ances|ence|ences|ness|ible|ous|ive|ical|ically))\b/g;
+const PSEUDO_BULLET_P_RE = /^(?:[•●○▪▫■□◆◇‣⁃▸▹►▻–—\-*]|\(\s*\d{1,2}\s*\)|[a-z]\))\s+\S/;
+const STUBBED_FIGURE_RE = /\[(?:diagram|figure|chart|graph|image|visual|photo)\s*:\s*[^\]\n]{0,80}\b(?:see\s+original\s+pdf|omitted|not\s+reproduced|placeholder)\b[^\]\n]{0,80}\]|\bdraft\s+visual\b[^.\n]{0,80}\b(?:review|original|source|placeholder)\b/i;
+const SCOPE_DISCLOSURE_PROSE_RE = /\b(?:structured\s+reference|reference\s+edition|selected[- ]chapters?\s+preview|summary\s+(?:edition|version|scope)|abridged|condensed\s+(?:summary|reference)|statistical\s+summary|scope\s+disclosure)\b/i;
 const PHONE_RE = /(?:\(\d{3}\)\s*|\b\d{3}[-.])\d{3}[-.]\d{4}\b/g;
 const DISTRICT_ACRONYMS = ['IEP', 'FAPE', 'LRE', 'ESSA', 'FERPA', 'IDEA', 'ELL', 'MLL', 'PBIS', 'MTSS', 'SBHC', 'CIP', 'CBA', 'MOU'];
-const RAW_LATEX_PROSE_RE = /\$\$[^$]{2,160}\$\$|\\(?:frac|sqrt|sum|int|alpha|beta|theta|leq|geq|neq|times|cdot)\b/;
+const RAW_LATEX_CMD_RE = /\\(?:frac|sqrt|binom|sum|int|alpha|beta|gamma|theta|lambda|sigma|infty|leq|geq|neq|times|cdot)\b/;
+const RAW_LATEX_DOLLAR_RE = /\$\$[^$\n]{2,160}\$\$/;
+const CORRUPTED_ATTR_ENTITY_RE = /&amp;(?:[a-zA-Z][a-zA-Z0-9]{1,10}|#\d{1,6}|#[xX][0-9a-fA-F]{1,6});|&amp;(?:[a-zA-Z]{1,10}|#\d{1,6}|#[xX][0-9a-fA-F]{1,6})$|&(?:#\d{1,6}|#[xX][0-9a-fA-F]{1,6}|(?:nd|md|ld|rd|ls|rs|nb|hel|qu|ap|am)[a-z]{0,7})$/;
+const PUA_GLYPH_RE = /[\uE000-\uF8FF]/g;
+const MOJIBAKE_SEQ_RE = /Ã¢â‚¬|â€™|â€œ|â€\u009d|â€”|â€“|Ã©|Ã¨|Ã±|Ã¡|Ã³|Ãº|Ã¼|Ã¶|Ã¤|Â\u00a0/g;
+const LEAKED_HTML_ATTR_RE = /\b(?:data-allo-spoken|data-allo-latex|aria-label)\s*=\s*["'][^"'\n]{0,80}|\btabindex\s*=\s*["']0["']\s*>/i;
+const ESCAPED_MATH_SPAN_IN_CODE_RE = /<code\b[^>]*>[\s\S]*?(?:&lt;span\b[^>]*\beq-inline\b|<(?:\s*)(?:apply|ci|cn|cerror|times|divide|plus|minus|log|ln|sin|cos|exp)\b[^>]*>\s*<\/(?:apply|ci|cn|cerror|times|divide|plus|minus|log|ln|sin|cos|exp)>)[\s\S]*?<\/code>/gi;
+const PIPELINE_META_IN_MAIN_RE = /\b(?:veraPDF(?:\s+\d[\d.]*)?\s+(?:PDF\/UA|pass|passed|0\s+failed|validation|compliant)|Matterhorn\s+Protocol|PDF\/UA-[12]\s+(?:compliance\s+note|remediation\s+note|0\s+failed\s+checks|validated\s+by\s+veraPDF))\b/i;
+const RAW_MD_LINE_RE = /(?:^|\n)\s*(?:#{2,6}\s+\S|```|\|(?:\s*:?-{3,}:?\s*\|)+)/;
+const RAW_MD_LINK_RE = /\[[^\]\n]{2,80}\]\(https?:\/\/[^\s)\n]+\)/;
+const RAW_MD_BOLD_RE = /(?:^|[\s(])\*\*[^\s*](?:[^*\n]{1,80}[^\s*])?\*\*(?=[\s.,;:!?)]|$)/;
+
+const NAMED_CSS_COLORS = Object.freeze({
+  white: [255, 255, 255],
+  black: [0, 0, 0],
+  red: [255, 0, 0],
+  green: [0, 128, 0],
+  blue: [0, 0, 255],
+  yellow: [255, 255, 0],
+  gray: [128, 128, 128],
+  grey: [128, 128, 128],
+  silver: [192, 192, 192],
+  lightgray: [211, 211, 211],
+  lightgrey: [211, 211, 211],
+  darkgray: [169, 169, 169],
+  darkgrey: [169, 169, 169],
+  navy: [0, 0, 128],
+  teal: [0, 128, 128],
+  maroon: [128, 0, 0],
+  purple: [128, 0, 128],
+  orange: [255, 165, 0],
+  cyan: [0, 255, 255],
+  aqua: [0, 255, 255],
+  magenta: [255, 0, 255],
+  pink: [255, 192, 203],
+  brown: [165, 42, 42],
+  gold: [255, 215, 0],
+  beige: [245, 245, 220],
+  ivory: [255, 255, 240],
+});
 
 const NON_LATIN_LANG_SCRIPTS = Object.freeze({
   ar: { label: 'Arabic', re: /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/g },
@@ -72,6 +116,10 @@ const NON_EN_LATIN_STOPWORDS = Object.freeze({
 
 function parseCssColorRgb(raw) {
   const s = String(raw || '').trim().toLowerCase();
+  if (!s) return null;
+  if (Object.prototype.hasOwnProperty.call(NAMED_CSS_COLORS, s)) {
+    return NAMED_CSS_COLORS[s].slice();
+  }
   const hex3 = /^#([0-9a-f]{3})$/.exec(s);
   if (hex3) {
     const h = hex3[1];
@@ -82,10 +130,19 @@ function parseCssColorRgb(raw) {
     const h = hex6[1];
     return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
   }
-  const rgbM = /^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/.exec(s);
+  const rgbM = /^rgba?\(\s*(\d{1,3})\s*[,\s]\s*(\d{1,3})\s*[,\s]\s*(\d{1,3})(?:\s*[,/]\s*([0-9.]+%?))?\s*\)$/.exec(s);
   if (rgbM) {
     const vals = [Number(rgbM[1]), Number(rgbM[2]), Number(rgbM[3])];
-    if (vals.every((v) => v >= 0 && v <= 255)) return vals;
+    if (!vals.every((v) => v >= 0 && v <= 255)) return null;
+    if (rgbM[4] !== undefined) {
+      const a = rgbM[4].endsWith('%') ? parseFloat(rgbM[4]) / 100 : parseFloat(rgbM[4]);
+      if (!Number.isFinite(a) || a <= 0) return null;
+      const alpha = Math.max(0, Math.min(1, a));
+      if (alpha < 0.999) {
+        return vals.map((c) => Math.round(c * alpha + 255 * (1 - alpha)));
+      }
+    }
+    return vals;
   }
   return null;
 }
@@ -150,48 +207,57 @@ function auditInlineContrastFindings(html) {
 }
 
 function detectDeclaredLangMismatch(plainText, langCode) {
+  const baseLang = String(langCode || '').trim().toLowerCase().split(/[-_]/)[0];
+  if (!baseLang) return null;
   const text = String(plainText || '');
   const latinChars = (text.match(/[A-Za-zÀ-ÖØ-öø-ÿ]/g) || []).length;
   const nonLatinCounts = {};
-  let totalNonLatin = 0;
   for (const [code, spec] of Object.entries(NON_LATIN_LANG_SCRIPTS)) {
-    const n = (text.match(spec.re) || []).length;
-    nonLatinCounts[code] = n;
-    if (code === 'ar' || code === 'he' || code === 'km' || code === 'zh' || code === 'ru' || code === 'el' || code === 'hi' || code === 'th') {
-      totalNonLatin += n;
-    }
+    nonLatinCounts[code] = (text.match(spec.re) || []).length;
   }
+  // Disjoint script counts so Arabic/Persian/Urdu or Han/Japanese Kana/Korean Hangul are never double-counted or dropped
+  const kanaCount = (text.match(/[\u3040-\u30FF]/g) || []).length;
+  const totalNonLatin = (nonLatinCounts.ar || 0)
+    + (nonLatinCounts.he || 0)
+    + (nonLatinCounts.km || 0)
+    + (nonLatinCounts.zh || 0)
+    + kanaCount
+    + (nonLatinCounts.ko || 0)
+    + (nonLatinCounts.ru || 0)
+    + (nonLatinCounts.el || 0)
+    + (nonLatinCounts.hi || 0)
+    + (nonLatinCounts.th || 0);
   const totalLetters = latinChars + totalNonLatin;
   if (totalLetters >= 40) {
-    if (Object.prototype.hasOwnProperty.call(NON_LATIN_LANG_SCRIPTS, langCode)) {
-      const expected = nonLatinCounts[langCode] || 0;
+    if (Object.prototype.hasOwnProperty.call(NON_LATIN_LANG_SCRIPTS, baseLang)) {
+      const expected = nonLatinCounts[baseLang] || 0;
       const expectedRatio = expected / totalLetters;
       const latinRatio = latinChars / totalLetters;
       if (expectedRatio < 0.1 && latinRatio >= 0.75) {
         return {
           severity: 'fail',
           code: 'declared-lang-script-mismatch',
-          detail: `Declared lang="${langCode}" (${NON_LATIN_LANG_SCRIPTS[langCode].label} script) contradicts body text (${Math.round(latinRatio * 100)}% Latin, ${Math.round(expectedRatio * 100)}% expected script). Correct <html lang> and PDF /Lang before distribution (WCAG 3.1.1).`,
+          detail: `Declared lang="${baseLang}" (${NON_LATIN_LANG_SCRIPTS[baseLang].label} script) contradicts body text (${Math.round(latinRatio * 100)}% Latin, ${Math.round(expectedRatio * 100)}% expected script). Correct <html lang> and PDF /Lang before distribution (WCAG 3.1.1).`,
         };
       }
-    } else if (LATIN_ONLY_LANGS.has(langCode)) {
+    } else if (LATIN_ONLY_LANGS.has(baseLang)) {
       const latinRatio = latinChars / totalLetters;
       const nonLatinRatio = totalNonLatin / totalLetters;
       if (latinRatio < 0.2 && nonLatinRatio >= 0.6) {
         return {
           severity: 'fail',
           code: 'declared-lang-script-mismatch',
-          detail: `Declared Latin-script lang="${langCode}" contradicts body text (${Math.round(nonLatinRatio * 100)}% non-Latin script, ${Math.round(latinRatio * 100)}% Latin). Correct <html lang>, dir, and PDF /Lang before distribution (WCAG 3.1.1).`,
+          detail: `Declared Latin-script lang="${baseLang}" contradicts body text (${Math.round(nonLatinRatio * 100)}% non-Latin script, ${Math.round(latinRatio * 100)}% Latin). Correct <html lang>, dir, and PDF /Lang before distribution (WCAG 3.1.1).`,
         };
       }
     }
   }
   // Conservative Latin-language prose mismatch check (e.g., English roadmap mis-tagged lang="id-ID" or lang="es")
-  if (langCode !== 'en' && LATIN_ONLY_LANGS.has(langCode)) {
+  if (baseLang !== 'en' && LATIN_ONLY_LANGS.has(baseLang)) {
     const words = (text.toLowerCase().match(/\b[a-zà-öø-ÿ]{2,}\b/g) || []);
     if (words.length >= 30) {
       let enHits = 0;
-      const targetSet = NON_EN_LATIN_STOPWORDS[langCode] || null;
+      const targetSet = NON_EN_LATIN_STOPWORDS[baseLang] || null;
       let targetHits = 0;
       for (const w of words) {
         if (ENGLISH_STOPWORDS.has(w)) enHits += 1;
@@ -203,12 +269,45 @@ function detectDeclaredLangMismatch(plainText, langCode) {
         return {
           severity: 'warn',
           code: 'declared-lang-prose-mismatch',
-          detail: `Declared lang="${langCode}" appears to mismatch English body prose (${enHits}/${words.length} = ${Math.round(enRatio * 100)}% English function words${targetSet ? `, ${targetHits} "${langCode}" matches` : ''}). Verify <html lang> and PDF /Lang (WCAG 3.1.1).`,
+          detail: `Declared lang="${baseLang}" appears to mismatch English body prose (${enHits}/${words.length} = ${Math.round(enRatio * 100)}% English function words${targetSet ? `, ${targetHits} "${baseLang}" matches` : ''}). Verify <html lang> and PDF /Lang (WCAG 3.1.1).`,
         };
       }
     }
   }
   return null;
+}
+
+function stripAlloChromeBlocks(html) {
+  const src = String(html || '');
+  const openRe = /<(div|nav|section|aside)\b([^>]*)>/gi;
+  const isChrome = (attrs) => (
+    /\bdata-allo-(?:lang-switcher|udl-bar|udl-mask|low-vision-bar|karaoke|hotspot-overlay|bilingual-review|bi-en-pane|review-chrome|nocost-qa|advisory-banner|review-banner|framing-banner)\b/i.test(attrs)
+    || /\bid\s*=\s*(?:"allo-(?:reader-bar|reader-ruler|lv-bar|udl-mask)"|'allo-(?:reader-bar|reader-ruler|lv-bar|udl-mask)')/i.test(attrs)
+  );
+  let out = '';
+  let pos = 0;
+  let m;
+  while ((m = openRe.exec(src)) !== null) {
+    if (m.index < pos) continue;
+    if (!isChrome(m[2] || '')) continue;
+    const tag = m[1].toLowerCase();
+    out += src.slice(pos, m.index) + ' ';
+    const tagRe = new RegExp('<(/?)' + tag + '\\b[^>]*>', 'gi');
+    tagRe.lastIndex = openRe.lastIndex;
+    let depth = 1;
+    let t;
+    while ((t = tagRe.exec(src)) !== null) {
+      if (t[1] === '/') {
+        depth -= 1;
+        if (depth === 0) { pos = tagRe.lastIndex; break; }
+      } else if (!/\/\s*>$/.test(t[0])) {
+        depth += 1;
+      }
+    }
+    if (depth > 0) { pos = src.length; break; }
+    openRe.lastIndex = pos;
+  }
+  return out + src.slice(pos);
 }
 
 function scrubInertHtml(html) {
@@ -232,8 +331,15 @@ function stripTags(html) {
 }
 
 function extractSignificantNumbers(text) {
-  const matches = String(text || '').match(/(?:\$\d[\d,]*(?:\.\d+)?|\b\d{4}\b|\b\d{1,3}(?:,\d{3})+\b|\b\d+\.\d+%?)/g) || [];
+  const normalized = String(text || '').replace(/\u2212/g, '-');
+  const matches = normalized.match(/(?:-\$\d[\d,]*(?:\.\d+)?|\$-?\d[\d,]*(?:\.\d+)?|-\d[\d,]*(?:\.\d+)?%?|(?<!\d)\d{1,3}(?:,\d{3})+(?:\.\d+)?%?|(?<!\d)\d{4}\b|(?<!\d)\d+\.\d+%?|(?<!\d)\d+%)/g) || [];
   return Array.from(new Set(matches.map((m) => m.replace(/,/g, ''))));
+}
+
+function hasExactNumericToken(haystackNormalized, token) {
+  const esc = String(token || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re = new RegExp(`(?<![\\d.,-])${esc}(?![\\d.])`);
+  return re.test(haystackNormalized);
 }
 
 function auditAltTextPillar(html) {
@@ -257,13 +363,73 @@ function auditAltTextPillar(html) {
       continue;
     }
     if (ImageReview.isDraftDescription(alt)) continue;
-    if (GENERIC_ALT_RE.test(alt) || /^(?:figure|image|photo|graphic|visual)\s*#?\s*\d+[.:]?$/i.test(alt) || /\.(?:png|jpe?g|gif|webp|svg|bmp)$/i.test(alt)) {
+    if (GENERIC_ALT_RE.test(alt) || /^(?:figure|image|photo|graphic|visual|chart|table|diagram|graph|map)\s*#?\s*\d+[.:]?$/i.test(alt) || /\.(?:png|jpe?g|gif|webp|svg|bmp)$/i.test(alt)) {
       findings.push({ severity: 'fail', code: 'generic-or-filename-alt', detail: `Non-descriptive alt text: "${alt.slice(0, 80)}"` });
     } else if (/^(?:image|picture|photo|graphic)\s+of\b/i.test(alt)) {
       findings.push({ severity: 'warn', code: 'redundant-alt-prefix', detail: `Alt text starts with a redundant prefix ("image of" / "photo of"): "${alt.slice(0, 80)}"` });
     } else if (/^(?:chart|graph|map|diagram|infographic)\b/i.test(alt) && alt.length < 45) {
       findings.push({ severity: 'warn', code: 'brief-complex-graphic-alt', detail: `Complex graphic alt text may omit key data/trends (${alt.length} chars): "${alt}"` });
     }
+  }
+  // Catch unnamed inline <svg> elements that are neither decorative nor labeled
+  const svgRe = /<svg\b([^>]*)>([\s\S]*?)<\/svg>/gi;
+  let svgM;
+  let unnamedInlineSvgs = 0;
+  while ((svgM = svgRe.exec(html)) !== null) {
+    const attrs = svgM[1] || '';
+    const inner = svgM[2] || '';
+    if (/\baria-hidden\s*=\s*(?:"true"|'true')/i.test(attrs) || /\brole\s*=\s*(?:"(?:presentation|none)"|'(?:presentation|none)')/i.test(attrs)) {
+      continue;
+    }
+    const hasLabel = /\b(?:aria-label|aria-labelledby)\s*=\s*(?:"[^"]*\S[^"]*"|'[^']*\S[^']*')/i.test(attrs)
+      || /<title\b[^>]*>[^<]*\S[^<]*<\/title>/i.test(inner);
+    if (!hasLabel) unnamedInlineSvgs += 1;
+  }
+  if (unnamedInlineSvgs > 0) {
+    findings.push({
+      severity: 'fail',
+      code: 'unnamed-inline-svg',
+      detail: `${unnamedInlineSvgs} inline <svg> graphic(s) lack aria-label, aria-labelledby, <title>, or aria-hidden="true" (WCAG 1.1.1).`,
+    });
+  }
+  // Catch double-escaped or mid-entity-truncated HTML entities & mid-word 120-char truncation inside aria-label / alt / title attributes
+  const attrEntRe = /\b(aria-label|alt|title)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
+  let aeM;
+  let corruptedAttrEntityCount = 0;
+  const corruptedAttrSamples = [];
+  let truncatedAriaLabelCount = 0;
+  const truncatedAriaSamples = [];
+  while ((aeM = attrEntRe.exec(html)) !== null) {
+    const attrName = aeM[1].toLowerCase();
+    const rawVal = aeM[2] !== undefined ? aeM[2] : (aeM[3] || '');
+    if (CORRUPTED_ATTR_ENTITY_RE.test(rawVal)) {
+      corruptedAttrEntityCount += 1;
+      if (corruptedAttrSamples.length < 3) {
+        corruptedAttrSamples.push(`${attrName}="${rawVal.slice(0, 80)}"`);
+      }
+    } else if (attrName === 'aria-label' && rawVal.length >= 118 && rawVal.length <= 122) {
+      const openParens = (rawVal.match(/\(/g) || []).length;
+      const closeParens = (rawVal.match(/\)/g) || []).length;
+      const endsCutWord = /(?:,\s*[A-Z][a-z]{0,2}|\bfrom\s+source\s+PD?|\b(?:of|for|in|to|and|the|with|from)\s+[A-Za-z]{1,2})$/.test(rawVal);
+      if (openParens > closeParens || endsCutWord) {
+        truncatedAriaLabelCount += 1;
+        if (truncatedAriaSamples.length < 3) truncatedAriaSamples.push(`"${rawVal.slice(-45)}"`);
+      }
+    }
+  }
+  if (corruptedAttrEntityCount > 0) {
+    findings.push({
+      severity: 'fail',
+      code: 'corrupted-entity-in-accessible-attr',
+      detail: `${corruptedAttrEntityCount} accessible attribute(s) contain double-escaped or mid-entity-truncated HTML entities (${corruptedAttrSamples.join('; ')}), which screen readers read aloud literally.`,
+    });
+  }
+  if (truncatedAriaLabelCount > 0) {
+    findings.push({
+      severity: 'warn',
+      code: 'truncated-aria-label',
+      detail: `${truncatedAriaLabelCount} aria-label attribute(s) appear truncated mid-word or mid-clause near the 120-character limit (${truncatedAriaSamples.join('; ')}).`,
+    });
   }
   // Catch <figure> blocks that have a meaningful <figcaption> paired with an empty alt="" image
   const figRe = /<figure\b[^>]*>([\s\S]*?)<\/figure>/gi;
@@ -295,6 +461,9 @@ function auditAltTextPillar(html) {
       informativeImages: totalImages - decorativeImages,
       draftAlternatives: counts.alternatives,
       draftCaptions: counts.captions,
+      unnamedInlineSvgs,
+      corruptedAttrEntityCount,
+      truncatedAriaLabelCount,
       emptyAltCaptionedFigures,
       lowInlineContrastCount: inlineContrast.lowCount,
     },
@@ -306,13 +475,18 @@ function auditAltTextPillar(html) {
 function auditReadingOrderPillar(html, opts) {
   const o = opts || {};
   const findings = [];
+  const docHtml = stripAlloChromeBlocks(html);
   const headingRe = /<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>/gi;
   let lastLevel = 0;
+  let lastHeadingTxt = '';
   let headingCount = 0;
   let h1Count = 0;
   let longAllCapsCount = 0;
+  let pageNumberHeadings = 0;
+  let overlongHeadings = 0;
+  let dupConsecutiveHeadings = 0;
   let m;
-  while ((m = headingRe.exec(html)) !== null) {
+  while ((m = headingRe.exec(docHtml)) !== null) {
     const lvl = Number(m[1]);
     const txt = stripTags(m[2]);
     headingCount += 1;
@@ -322,8 +496,14 @@ function auditReadingOrderPillar(html, opts) {
     }
     if (!txt) {
       findings.push({ severity: 'fail', code: 'empty-heading', detail: `Empty <h${lvl}> element found.` });
-    } else if (txt.length >= 40 && /[A-Z]{4,}/.test(txt) && txt === txt.toUpperCase() && !/[a-z]/.test(txt)) {
-      longAllCapsCount += 1;
+    } else {
+      if (lvl >= 2 && PAGE_NUM_HEADING_RE.test(txt)) pageNumberHeadings += 1;
+      if (txt.length > 180) overlongHeadings += 1;
+      if (lastHeadingTxt && txt.toLowerCase() === lastHeadingTxt.toLowerCase()) dupConsecutiveHeadings += 1;
+      if (txt.length >= 40 && /[A-Z]{4,}/.test(txt) && txt === txt.toUpperCase() && !/[a-z]/.test(txt)) {
+        longAllCapsCount += 1;
+      }
+      lastHeadingTxt = txt;
     }
     lastLevel = lvl;
   }
@@ -341,26 +521,132 @@ function auditReadingOrderPillar(html, opts) {
   } else if (h1Count > 1) {
     findings.push({ severity: 'warn', code: 'multiple-h1', detail: `Document has ${h1Count} <h1> elements; verify single main title.` });
   }
+  if (pageNumberHeadings > 0) {
+    findings.push({ severity: 'warn', code: 'page-number-heading', detail: `${pageNumberHeadings} heading(s) are bare page-number markers (e.g., "Page 1") instead of descriptive section titles (WCAG 2.4.6).` });
+  }
+  if (overlongHeadings > 0) {
+    findings.push({ severity: 'warn', code: 'overlong-heading', detail: `${overlongHeadings} heading(s) exceed 180 characters (possible body paragraph mis-tagged as a heading).` });
+  }
+  if (dupConsecutiveHeadings > 0) {
+    findings.push({ severity: 'warn', code: 'duplicate-consecutive-heading', detail: `${dupConsecutiveHeadings} consecutive duplicate heading(s) detected in document outline.` });
+  }
 
   const pRe = /<p\b[^>]*>([\s\S]*?)<\/p>/gi;
   let totalParas = 0;
   let tinyFragCount = 0;
   let leftoverPageNums = 0;
+  let bareIntPageNums = 0;
   let hyphenSplits = 0;
-  while ((m = pRe.exec(html)) !== null) {
+  let midWordKerningSplits = 0;
+  const midWordKerningSamples = [];
+  let stubbedFigureProseCount = 0;
+  const boilerplateCounts = new Map();
+  const stripNonProseForFlow = (s) => String(s || '')
+    .replace(/<(?:math|code|pre|svg)\b[\s\S]*?<\/(?:math|code|pre|svg)\s*>/gi, ' ')
+    .replace(/<span\b[^>]*\brole\s*=\s*(?:"math"|'math')[^>]*>[\s\S]*?<\/span>/gi, ' ');
+  while ((m = pRe.exec(docHtml)) !== null) {
     const txt = stripTags(m[1]);
     if (!txt) continue;
     totalParas += 1;
     if (LEFTOVER_PAGE_NUM_RE.test(txt)) leftoverPageNums += 1;
+    else if (/^\d{1,4}$/.test(txt)) bareIntPageNums += 1;
     if (HYPHEN_SPLIT_RE.test(txt)) hyphenSplits += 1;
+    const proseOnlyTxt = stripTags(stripNonProseForFlow(m[1]));
+    MID_WORD_KERNING_SPLIT_RE.lastIndex = 0;
+    const kernHits = proseOnlyTxt.match(MID_WORD_KERNING_SPLIT_RE) || [];
+    if (kernHits.length > 0) {
+      midWordKerningSplits += kernHits.length;
+      for (const kh of kernHits) {
+        if (midWordKerningSamples.length < 4 && !midWordKerningSamples.includes(kh)) midWordKerningSamples.push(kh);
+      }
+    }
+    if (STUBBED_FIGURE_RE.test(txt)) stubbedFigureProseCount += 1;
     if (txt.length > 0 && txt.length < 28 && !/[.!?:"']$/.test(txt)) tinyFragCount += 1;
     if (txt.length >= 45 && /[A-Z]{6,}/.test(txt) && txt === txt.toUpperCase() && !/[a-z]/.test(txt)) longAllCapsCount += 1;
+    if (txt.length >= 20 && txt.length <= 160) {
+      boilerplateCounts.set(txt, (boilerplateCounts.get(txt) || 0) + 1);
+    }
   }
+  // Consecutive pseudo-bullet <p> runs (>=4 adjacent <p> elements starting with bullet/dash markers)
+  let pseudoBulletRuns = 0;
+  let maxPseudoBulletRun = 0;
+  let curPseudoRun = 0;
+  const seqTagRe = /<(p|h[1-6]|ul|ol|table|section|div|blockquote|figure)\b[^>]*>([\s\S]*?)<\/\1>/gi;
+  let seqM;
+  while ((seqM = seqTagRe.exec(docHtml)) !== null) {
+    const tName = seqM[1].toLowerCase();
+    if (tName === 'p') {
+      const pTxt = stripTags(seqM[2]);
+      if (PSEUDO_BULLET_P_RE.test(pTxt)) {
+        curPseudoRun += 1;
+        if (curPseudoRun > maxPseudoBulletRun) maxPseudoBulletRun = curPseudoRun;
+      } else {
+        if (curPseudoRun >= 4) pseudoBulletRuns += 1;
+        curPseudoRun = 0;
+      }
+    } else if (tName !== 'div' && tName !== 'section') {
+      if (curPseudoRun >= 4) pseudoBulletRuns += 1;
+      curPseudoRun = 0;
+    }
+  }
+  if (curPseudoRun >= 4) pseudoBulletRuns += 1;
+
+  // Pipe-interleaved multi-column spam (e.g. cutler_web_12: <li>Left Col | Right Col</li>)
+  // Strip <math>, <code>, <pre>, <svg> and role="math" spans so conditional probability formulas
+  // like P(q | M_d) inside <math><mo>|</mo></math> do not false-positive.
+  const listItems = docHtml.match(/<(?:li|p)\b[^>]*>[\s\S]*?<\/(?:li|p)>/gi) || [];
+  let pipeInterleavedItems = 0;
+  for (const rawItem of listItems) {
+    const itTxt = stripTags(stripNonProseForFlow(rawItem));
+    if (itTxt.length >= 16 && /\S\s+\|\s+\S/.test(itTxt) && !/^\s*\|/.test(itTxt)) {
+      pipeInterleavedItems += 1;
+    }
+  }
+  const pipeInterleavedRatio = listItems.length >= 10 ? pipeInterleavedItems / listItems.length : 0;
+
+  if (bareIntPageNums >= 3) leftoverPageNums += bareIntPageNums;
+  const repeatedBoilerplate = Array.from(boilerplateCounts.entries()).filter(([, c]) => c >= 4);
   if (leftoverPageNums > 0) {
-    findings.push({ severity: 'warn', code: 'leftover-page-numbers', detail: `${leftoverPageNums} paragraph(s) look like leftover running page numbers ("Page X of Y").` });
+    findings.push({ severity: 'warn', code: 'leftover-page-numbers', detail: `${leftoverPageNums} paragraph(s) look like leftover running page numbers ("Page X of Y" or standalone page digits).` });
+  }
+  if (pseudoBulletRuns > 0) {
+    findings.push({
+      severity: 'warn',
+      code: 'pseudo-bullet-paragraphs',
+      detail: `${pseudoBulletRuns} run(s) of >=4 consecutive bulleted <p> paragraphs (longest: ${maxPseudoBulletRun}); convert to semantic <ul>/<ol> lists (WCAG 1.3.1).`,
+    });
+  }
+  if (repeatedBoilerplate.length > 0) {
+    const top = repeatedBoilerplate.sort((a, b) => b[1] - a[1])[0];
+    findings.push({
+      severity: 'warn',
+      code: 'repeated-boilerplate-paragraph',
+      detail: `${repeatedBoilerplate.length} identical boilerplate paragraph(s) repeat >=4 times (top: "${top[0].slice(0, 65)}" x${top[1]}); verify whether running headers/footers leaked into body text.`,
+    });
   }
   if (hyphenSplits >= 3) {
     findings.push({ severity: 'warn', code: 'hyphenated-line-breaks', detail: `${hyphenSplits} paragraph(s) contain mid-word hyphenation breaks ("word- split") that disrupt screen-reader pronunciation.` });
+  }
+  if (midWordKerningSplits >= 3) {
+    findings.push({
+      severity: 'warn',
+      code: 'mid-word-kerning-splits',
+      detail: `${midWordKerningSplits} mid-word PDF kerning split(s) detected in body prose (sample: "${midWordKerningSamples.join('", "')}"); rejoin broken words before narration or publication.`,
+    });
+  }
+  if (stubbedFigureProseCount > 0) {
+    findings.push({
+      severity: 'warn',
+      code: 'stubbed-figure-description',
+      detail: `${stubbedFigureProseCount} paragraph(s) contain placeholder/stubbed figure descriptions (e.g., "[Diagram: - see original PDF...]"); replace with source-grounded visual descriptions.`,
+    });
+  }
+  if (pipeInterleavedItems >= 8 && pipeInterleavedRatio >= 0.2) {
+    findings.push({
+      severity: 'fail',
+      code: 'pipe-interleaved-multicolumn',
+      detail: `${pipeInterleavedItems} of ${listItems.length} list/paragraph items (${Math.round(pipeInterleavedRatio * 100)}%) contain pipe-separated multi-column joins ("Left | Right"), corrupting reading order (WCAG 1.3.2).`,
+    });
   }
   if (longAllCapsCount > 0) {
     findings.push({ severity: 'warn', code: 'long-all-caps-block', detail: `${longAllCapsCount} long ALL-CAPS heading/paragraph block(s) may be read letter-by-letter by some screen readers.` });
@@ -370,18 +656,161 @@ function auditReadingOrderPillar(html, opts) {
     findings.push({ severity: 'warn', code: 'possible-multicolumn-fragmentation', detail: `${Math.round(tinyRatio * 100)}% of paragraphs (${tinyFragCount}/${totalParas}) are short unpunctuated fragments — verify multi-column reading order.` });
   }
 
-  // Source-to-output number retention parity (when sourceText is supplied)
+  // Visible-prose encoding, PUA symbol, OCR gibberish, raw Markdown & leaked HTML-attribute hygiene
+  const proseCleanHtml = docHtml
+    .replace(/<(?:code|pre|math|svg|script|style|noscript|template)\b[\s\S]*?<\/(?:code|pre|math|svg|script|style|noscript|template)\s*>/gi, ' ');
+  const visibleProse = stripTags(proseCleanHtml);
+  const puaMatches = visibleProse.match(PUA_GLYPH_RE) || [];
+  if (puaMatches.length > 0) {
+    const hexSamples = Array.from(new Set(puaMatches.map((ch) => 'U+' + ch.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0')))).slice(0, 5);
+    findings.push({
+      severity: 'fail',
+      code: 'pua-symbol-glyph-leak',
+      detail: `${puaMatches.length} Private Use Area (Wingdings/Symbol) glyph(s) leaked into visible prose (${hexSamples.join(', ')}); screen readers skip or misread PUA characters.`,
+    });
+  }
+  const replacementCharCount = (visibleProse.match(/\uFFFD/g) || []).length;
+  const mojibakeSeqCount = (visibleProse.match(MOJIBAKE_SEQ_RE) || []).length;
+  if (replacementCharCount > 0 || mojibakeSeqCount > 0) {
+    findings.push({
+      severity: (replacementCharCount > 0 || mojibakeSeqCount >= 2) ? 'fail' : 'warn',
+      code: 'mojibake-or-replacement-char',
+      detail: `Encoding corruption detected in visible prose (${replacementCharCount} U+FFFD replacement char(s), ${mojibakeSeqCount} UTF-8 mojibake sequence(s)).`,
+    });
+  }
+  const gibberishTokens = [];
+  for (const tok of visibleProse.split(/\s+/)) {
+    if (!tok || /^(?:https?:\/\/|www\.)/i.test(tok) || /[\/@_\\]/.test(tok)) continue;
+    const alpha = tok.replace(/[^A-Za-z]/g, '');
+    if (alpha.length < 7) continue;
+    if (/([A-Za-z])\1{6,}/.test(alpha)) {
+      gibberishTokens.push(tok.slice(0, 40));
+    } else if (alpha.length >= 26) {
+      const uniq = new Set(alpha.toLowerCase().split('')).size;
+      if (uniq / alpha.length <= 0.25) gibberishTokens.push(tok.slice(0, 40));
+    }
+    if (gibberishTokens.length >= 5) break;
+  }
+  if (gibberishTokens.length > 0) {
+    findings.push({
+      severity: 'fail',
+      code: 'ocr-gibberish-token',
+      detail: `${gibberishTokens.length} OCR dot-leader or repeated-character gibberish token(s) detected (sample: "${gibberishTokens[0]}").`,
+    });
+  }
+  if (LEAKED_HTML_ATTR_RE.test(visibleProse)) {
+    const leakM = LEAKED_HTML_ATTR_RE.exec(visibleProse);
+    findings.push({
+      severity: 'fail',
+      code: 'leaked-html-attribute-in-prose',
+      detail: `Raw HTML attribute markup leaked into visible prose ("${(leakM ? leakM[0] : '').slice(0, 70)}").`,
+    });
+  }
+  // Catch MathML converter firing inside <code> or unescaped empty Content MathML tags (<apply></apply>) inside <code>
+  const corruptedCodeMathMatches = docHtml.match(ESCAPED_MATH_SPAN_IN_CODE_RE) || [];
+  if (corruptedCodeMathMatches.length > 0) {
+    findings.push({
+      severity: 'fail',
+      code: 'corrupted-math-inside-code',
+      detail: `${corruptedCodeMathMatches.length} <code> element(s) contain escaped math-span markup (&lt;span class="eq-inline") or empty unescaped Content MathML tags (<apply>/<ci>/<cn>/<log>) that render broken or blank.`,
+    });
+  }
+  // Catch injected veraPDF / remediation pipeline meta-commentary leaked inside <main> on non-accessibility documents
+  const mainBlockM = /<main\b[^>]*>([\s\S]*?)<\/main>/i.exec(docHtml);
+  const titleAndH1 = ((/<title\b[^>]*>([\s\S]*?)<\/title>/i.exec(html) || [])[1] || '')
+    + ' ' + ((/<h1\b[^>]*>([\s\S]*?)<\/h1>/i.exec(docHtml) || [])[1] || '');
+  const isAccessibilityTopicDoc = /\b(?:accessibility|wcag|pdf\/ua|verapdf|screen\s+reader|remediation|ict\s+accessibility|section\s+508|ada\s+title\s+ii)\b/i.test(stripTags(titleAndH1));
+  if (mainBlockM && !isAccessibilityTopicDoc) {
+    const mainPlain = stripTags(mainBlockM[1]);
+    if (PIPELINE_META_IN_MAIN_RE.test(mainPlain)) {
+      const metaM = PIPELINE_META_IN_MAIN_RE.exec(mainPlain);
+      findings.push({
+        severity: 'warn',
+        code: 'pipeline-meta-commentary-in-main',
+        detail: `Remediation/validator meta-commentary ("${(metaM ? metaM[0] : '').slice(0, 70)}") appears inside <main> body prose; keep pipeline notes out of source document content.`,
+      });
+    }
+  }
+  // Per-block raw Markdown check (never spans across </p><p>, preventing cross-paragraph footnote ** false positives)
+  const blockRe = /<(?:p|li|td|th|dd|blockquote)\b[^>]*>([\s\S]*?)<\/(?:p|li|td|th|dd|blockquote)>/gi;
+  let bm;
+  let rawMarkdownBlocks = 0;
+  let rawMarkdownSample = '';
+  while ((bm = blockRe.exec(proseCleanHtml)) !== null) {
+    const bTxt = stripTags(bm[1]);
+    if (!bTxt) continue;
+    const hasMdLine = RAW_MD_LINE_RE.test(bTxt);
+    const hasMdLink = RAW_MD_LINK_RE.test(bTxt);
+    // Exclude footnote markers like "**Note:..." at start of paragraph
+    const hasMdBold = !/^\*{2,4}\s*[^*]/.test(bTxt) && RAW_MD_BOLD_RE.test(bTxt);
+    if (hasMdLine || hasMdLink || hasMdBold) {
+      rawMarkdownBlocks += 1;
+      if (!rawMarkdownSample) rawMarkdownSample = bTxt.slice(0, 80);
+    }
+  }
+  if (rawMarkdownBlocks > 0) {
+    findings.push({
+      severity: 'warn',
+      code: 'raw-markdown-in-prose',
+      detail: `${rawMarkdownBlocks} prose block(s) contain unrendered raw Markdown syntax (sample: "${rawMarkdownSample}").`,
+    });
+  }
+  // Empty <section> elements (heading only, zero sibling content)
+  const secRe = /<section\b[^>]*>([\s\S]*?)<\/section>/gi;
+  let sm;
+  let emptySections = 0;
+  while ((sm = secRe.exec(docHtml)) !== null) {
+    const inner = sm[1] || '';
+    if (/<section\b/i.test(inner)) continue;
+    const withoutHeading = inner.replace(/<h[1-6]\b[^>]*>[\s\S]*?<\/h[1-6]>/gi, ' ');
+    if (/<h[1-6]\b/i.test(inner) && !stripTags(withoutHeading) && !/<(?:img|svg|table|math|input|select|textarea|iframe|video|audio)\b/i.test(withoutHeading)) {
+      emptySections += 1;
+    }
+  }
+  if (emptySections > 0) {
+    findings.push({
+      severity: 'warn',
+      code: 'empty-section',
+      detail: `${emptySections} <section> element(s) contain a heading with no body content.`,
+    });
+  }
+
+  // Source-to-output number retention parity, severe truncation & condensed scope-disclosure check (when sourceText is supplied)
   let missingSourceNumbers = [];
+  let possibleTruncation = false;
+  let missingScopeDisclosure = false;
   if (typeof o.sourceText === 'string' && o.sourceText.trim().length >= 80) {
-    const srcNums = extractSignificantNumbers(o.sourceText);
-    const outPlain = stripTags(html).replace(/,/g, '');
-    missingSourceNumbers = srcNums.filter((n) => !outPlain.includes(n));
+    const srcTrimmed = o.sourceText.trim();
+    const srcNums = extractSignificantNumbers(srcTrimmed);
+    const outPlainNorm = stripTags(docHtml).replace(/\u2212/g, '-').replace(/,/g, '');
+    missingSourceNumbers = srcNums.filter((n) => !hasExactNumericToken(outPlainNorm, n));
     if (missingSourceNumbers.length > 0) {
       findings.push({
         severity: missingSourceNumbers.length >= 3 ? 'fail' : 'warn',
         code: 'source-number-retention-loss',
-        detail: `${missingSourceNumbers.length} significant number/year/dollar token(s) from source text were not found in remediated HTML (sample: ${missingSourceNumbers.slice(0, 5).join(', ')}).`,
+        detail: `${missingSourceNumbers.length} significant number/year/dollar/percent token(s) from source text were not found in remediated HTML (sample: ${missingSourceNumbers.slice(0, 5).join(', ')}).`,
       });
+    }
+    if (srcTrimmed.length >= 400 && outPlainNorm.length < Math.floor(srcTrimmed.length * 0.25)) {
+      possibleTruncation = true;
+      findings.push({
+        severity: 'fail',
+        code: 'possible-content-truncation',
+        detail: `Remediated visible text (${outPlainNorm.length} chars) is less than 25% of source text (${srcTrimmed.length} chars) — verify no pages or sections were truncated.`,
+      });
+    }
+    if (srcTrimmed.length >= 600 && outPlainNorm.length < Math.floor(srcTrimmed.length * 0.45)) {
+      const hasExplicitDisclosure = /\bdata-allo-scope-disclosure\b/i.test(html)
+        || SCOPE_DISCLOSURE_PROSE_RE.test(outPlainNorm);
+      if (!hasExplicitDisclosure) {
+        missingScopeDisclosure = true;
+        const pct = Math.round((outPlainNorm.length / srcTrimmed.length) * 100);
+        findings.push({
+          severity: 'warn',
+          code: 'condensed-output-missing-scope-disclosure',
+          detail: `Remediated visible text (${pct}% of source length, <45%) lacks an explicit scope/abridgment disclosure (data-allo-scope-disclosure or Reference Edition notice).`,
+        });
+      }
     }
   }
 
@@ -391,12 +820,27 @@ function auditReadingOrderPillar(html, opts) {
     metrics: {
       headingCount,
       h1Count,
+      pageNumberHeadings,
+      overlongHeadings,
+      dupConsecutiveHeadings,
       totalParas,
       leftoverPageNums,
+      pseudoBulletRuns,
+      repeatedBoilerplateCount: repeatedBoilerplate.length,
       hyphenSplits,
+      midWordKerningSplits,
+      stubbedFigureProseCount,
+      pipeInterleavedItems,
       longAllCapsCount,
+      puaGlyphCount: puaMatches.length,
+      mojibakeCount: replacementCharCount + mojibakeSeqCount,
+      ocrGibberishCount: gibberishTokens.length,
+      rawMarkdownBlocks,
+      emptySections,
       tinyFragPct: Math.round(tinyRatio * 100),
       missingSourceNumberCount: missingSourceNumbers.length,
+      possibleTruncation,
+      missingScopeDisclosure,
     },
     findings,
   };
@@ -439,48 +883,116 @@ function computeTableRowEffectiveColumnCounts(rows) {
 }
 
 function extractTopLevelTables(html) {
-  const bodies = [];
+  const tables = [];
   const src = String(html || '');
-  const tagRe = /<(\/?)table\b[^>]*>/gi;
+  const tagRe = /<(\/?)table\b([^>]*)>/gi;
   let depth = 0;
   let bodyStart = -1;
+  let openAttrs = '';
   let m;
   while ((m = tagRe.exec(src)) !== null) {
     const isClose = m[1] === '/';
     if (!isClose) {
-      if (depth === 0) bodyStart = m.index + m[0].length;
+      if (depth === 0) {
+        bodyStart = m.index + m[0].length;
+        openAttrs = m[2] || '';
+      }
       depth += 1;
     } else if (depth > 0) {
       depth -= 1;
       if (depth === 0 && bodyStart >= 0) {
-        bodies.push(src.slice(bodyStart, m.index));
+        tables.push({ attrs: openAttrs, body: src.slice(bodyStart, m.index) });
         bodyStart = -1;
+        openAttrs = '';
       }
     }
   }
-  return bodies;
+  return tables;
 }
 
-function auditScreenReaderAndTablesPillar(html) {
+function isTrivialPlainNumberMathMl(mathInner) {
+  const cleaned = String(mathInner || '')
+    .replace(/<annotation(?:-xml)?\b[^>]*>[\s\S]*?<\/annotation(?:-xml)?>/gi, '')
+    .trim();
+  if (!cleaned) return false;
+  // Any structural MathML construct means it's real math
+  if (/<(?:mfrac|msqrt|mroot|msup|msub|msubsup|munder|mover|munderover|mtable|mtr|mtd|mmultiscripts|mfenced|merror)\b/i.test(cleaned)) {
+    return false;
+  }
+  if (!/<mn\b/i.test(cleaned)) return false;
+  // Treat <mi>%</mi> or currency symbol <mi>$</mi> as trivial formatting (catches <mn>100</mn><mi>%</mi>), while real variable <mi>x</mi> is real math
+  const miRe = /<mi\b[^>]*>([\s\S]*?)<\/mi>/gi;
+  let mim;
+  while ((mim = miRe.exec(cleaned)) !== null) {
+    const miTxt = stripTags(mim[1]);
+    if (!/^(?:%|\$|€|£|¥)$/.test(miTxt)) return false;
+  }
+  const ops = [];
+  const moRe = /<mo\b[^>]*>([\s\S]*?)<\/mo>/gi;
+  let om;
+  while ((om = moRe.exec(cleaned)) !== null) {
+    ops.push(stripTags(om[1]));
+  }
+  // Only allow trivial formatting tokens (%, $, €, £, leading +/-/comma/period); real operators (=, <, >, +, ×, ÷, etc.) are real math
+  if (ops.some((op) => !/^(?:%|\$|€|£|¥|,|\.|[+\-\u2212])$/.test(op))) return false;
+  const mnCount = (cleaned.match(/<mn\b/gi) || []).length;
+  // Multiple numbers with +/- (e.g. "2 + 3") is an arithmetic expression, not a single plain number
+  if (mnCount > 1 && ops.some((op) => /^[+\-\u2212]$/.test(op))) return false;
+  return mnCount === 1;
+}
+
+function auditScreenReaderAndTablesPillar(html, opts) {
+  const o = opts || {};
   const findings = [];
   for (const issue of ImageReview.inspectLayout(html)) {
     findings.push({ severity: issue.caution ? 'warn' : 'fail', code: issue.kind, detail: issue.msg });
   }
-  const tableBodies = extractTopLevelTables(html);
+  const tables = extractTopLevelTables(html);
   let tableCount = 0;
   let wideTables = 0;
   let missingCaption = 0;
   let missingHeaders = 0;
   let unscopedHeaders = 0;
   let unevenTables = 0;
+  let emptyThCount = 0;
+  let mostlyEmptyTables = 0;
+  let suspectedLayoutTables = 0;
+  let genericColHeaderTables = 0;
+  let complexHeaderTablesMissingIds = 0;
   let m;
-  for (const body of tableBodies) {
+  for (const { attrs: tblAttrs, body } of tables) {
+    if (/\brole\s*=\s*(?:"(?:presentation|none)"|'(?:presentation|none)')/i.test(tblAttrs)) continue;
     tableCount += 1;
     if (!/<caption\b/i.test(body)) missingCaption += 1;
-    if (!/<th\b/i.test(body)) missingHeaders += 1;
+    const hasTh = /<th\b/i.test(body);
+    if (!hasTh) missingHeaders += 1;
+    const referencedHeaderIds = new Set();
+    const hdrAttrRe = /\bheaders\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
+    let hdrM;
+    while ((hdrM = hdrAttrRe.exec(body)) !== null) {
+      const vals = (hdrM[1] !== undefined ? hdrM[1] : hdrM[2] || '').trim();
+      if (vals) {
+        for (const tok of vals.split(/\s+/)) {
+          if (tok) referencedHeaderIds.add(tok);
+        }
+      }
+    }
     const thOpens = body.match(/<th\b[^>]*>/gi) || [];
     for (const thTag of thOpens) {
-      if (!/\b(?:scope|headers)\s*=/i.test(thTag)) unscopedHeaders += 1;
+      if (/\b(?:scope|headers)\s*=/i.test(thTag)) continue;
+      const thIdM = /\bid\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(thTag);
+      const thId = thIdM ? (thIdM[1] !== undefined ? thIdM[1] : thIdM[2] || '').trim() : '';
+      if (thId && referencedHeaderIds.has(thId)) continue;
+      unscopedHeaders += 1;
+    }
+    // Complex multi-row spanned-header tables (e.g. <thead> with >=2 <tr> and colspan/rowspan > 1) need headers/id bindings
+    const theadM = /<thead\b[^>]*>([\s\S]*?)<\/thead>/i.exec(body);
+    const theadRows = theadM ? (theadM[1].match(/<tr\b[^>]*>[\s\S]*?<\/tr>/gi) || []) : [];
+    const hasMultiRowSpannedThead = theadRows.length >= 2 && /\b(?:colspan|rowspan)\s*=\s*(?:"[2-9]\d*"|'[2-9]\d*'|[2-9]\d*)/i.test(theadM[1]);
+    if (hasMultiRowSpannedThead) {
+      const hasThIds = /<th\b[^>]*\bid\s*=\s*(?:"[^"]*\S[^"]*"|'[^']*\S[^']*')/i.test(theadM[1]);
+      const hasCellHeaders = /<(?:td|th)\b[^>]*\bheaders\s*=\s*(?:"[^"]*\S[^"]*"|'[^']*\S[^']*')/i.test(body);
+      if (!hasThIds || !hasCellHeaders) complexHeaderTablesMissingIds += 1;
     }
     const rows = body.match(/<tr\b[^>]*>[\s\S]*?<\/tr>/gi) || [];
     if (rows.length > 0) {
@@ -496,13 +1008,59 @@ function auditScreenReaderAndTablesPillar(html) {
         }
       }
       if (hasUneven) unevenTables += 1;
+
+      // Empty non-corner <th> cells, synthetic "Column N" ghost headers, and sparse/mostly-empty <td> grids
+      let totalTd = 0;
+      let emptyTd = 0;
+      let syntheticColTh = 0;
+      for (let rIdx = 0; rIdx < rows.length; rIdx += 1) {
+        const cellRe = /<(th|td)\b([^>]*)>([\s\S]*?)<\/\1>/gi;
+        let cm;
+        let cIdx = 0;
+        while ((cm = cellRe.exec(rows[rIdx])) !== null) {
+          const cTag = cm[1].toLowerCase();
+          const cAttrs = cm[2] || '';
+          const cInner = cm[3] || '';
+          const cText = stripTags(cInner);
+          const hasVisualOrAria = /\b(?:aria-label|aria-labelledby)\s*=\s*(?:"[^"]*\S[^"]*"|'[^']*\S[^']*')/i.test(cAttrs)
+            || /<(?:img\b[^>]*\balt\s*=\s*(?:"[^"]*\S[^"]*"|'[^']*\S[^']*')|input\b|select\b|textarea\b|button\b|math\b)/i.test(cInner);
+          if (cTag === 'th') {
+            if (!cText && !hasVisualOrAria && !(rIdx === 0 && cIdx === 0)) emptyThCount += 1;
+            else if (/^column\s*\d+$/i.test(cText)) syntheticColTh += 1;
+          } else {
+            totalTd += 1;
+            if (!cText && !hasVisualOrAria) emptyTd += 1;
+          }
+          cIdx += 1;
+        }
+      }
+      if (syntheticColTh >= 2) genericColHeaderTables += 1;
+      if (totalTd >= 10 && (emptyTd / totalTd) > 0.55) mostlyEmptyTables += 1;
+      if (!hasTh && (rows.length <= 1 || firstCols <= 1 || /<h[1-6]\b/i.test(body))) {
+        suspectedLayoutTables += 1;
+      }
     }
   }
   if (missingHeaders > 0) {
     findings.push({ severity: 'fail', code: 'table-missing-th', detail: `${missingHeaders} of ${tableCount} table(s) have no <th> header cells (screen readers cannot announce column/row context).` });
   }
+  if (genericColHeaderTables > 0) {
+    findings.push({ severity: 'warn', code: 'table-generic-column-headers', detail: `${genericColHeaderTables} table(s) use synthetic placeholder headers ("Column 2", "Column 3", ...); check for ghost spacer columns or shifted headers.` });
+  }
+  if (suspectedLayoutTables > 0) {
+    findings.push({ severity: 'warn', code: 'suspected-layout-table', detail: `${suspectedLayoutTables} headerless table(s) look like layout tables (1 row/column or containing headings); replace with semantic CSS layout or mark role="presentation".` });
+  }
+  if (emptyThCount > 0) {
+    findings.push({ severity: 'warn', code: 'table-empty-th', detail: `${emptyThCount} non-corner <th> header cell(s) are empty; provide header text or convert non-header cells to <td>.` });
+  }
+  if (mostlyEmptyTables > 0) {
+    findings.push({ severity: 'warn', code: 'table-mostly-empty-cells', detail: `${mostlyEmptyTables} table(s) have >55% empty <td> cells; verify against source for fragmented layout/chart extraction.` });
+  }
   if (unscopedHeaders > 0) {
     findings.push({ severity: 'warn', code: 'table-th-missing-scope', detail: `${unscopedHeaders} <th> cell(s) lack explicit scope or headers attributes (recommended for PAC 2024 Matterhorn 15-003 and complex NVDA/JAWS navigation).` });
+  }
+  if (complexHeaderTablesMissingIds > 0) {
+    findings.push({ severity: 'warn', code: 'table-complex-headers-missing-id-bindings', detail: `${complexHeaderTablesMissingIds} multi-row spanned-header table(s) lack explicit <th id="..."> and cell headers="..." associations (WCAG 1.3.1 / PDF/UA Matterhorn 15-003).` });
   }
   if (unevenTables > 0) {
     findings.push({ severity: 'warn', code: 'table-uneven-column-count', detail: `${unevenTables} table(s) have rows whose column count differs from the header row — verify NVDA/JAWS column announcements.` });
@@ -514,13 +1072,18 @@ function auditScreenReaderAndTablesPillar(html) {
     findings.push({ severity: 'warn', code: 'wide-table-cognitive-load', detail: `${wideTables} table(s) have 7+ columns; verify NVDA/JAWS/VoiceOver cell-header announcements.` });
   }
 
-  // Link audit: bare URLs, generic labels, duplicate text -> different destinations, broken #anchors, duplicate IDs
+  // Link audit: bare URLs, generic labels, duplicate text -> different destinations, broken #anchors & skip links, duplicate IDs
+  // Strip inner text of <script>/<style>/<code>/<pre> before scanning element id="..." so escaped XML/HTML samples never false-positive
+  const htmlForIdScan = String(html || '').replace(/(<(?:script|style|code|pre)\b[^>]*>)[\s\S]*?(<\/(?:script|style|code|pre)\s*>)/gi, '$1$2');
   const idCounts = new Map();
-  const idRe = /\bid\s*=\s*(?:"([^"]+)"|'([^']+)')/gi;
-  let idM;
-  while ((idM = idRe.exec(html)) !== null) {
-    const val = (idM[1] || idM[2] || '').trim();
-    if (val) idCounts.set(val, (idCounts.get(val) || 0) + 1);
+  const tagOpenRe = /<[a-z][a-z0-9:-]*\b([^>]*)>/gi;
+  let tagM;
+  while ((tagM = tagOpenRe.exec(htmlForIdScan)) !== null) {
+    const idAttrM = /\bid\s*=\s*(?:"([^"]+)"|'([^']+)')/i.exec(tagM[1] || '');
+    if (idAttrM) {
+      const val = (idAttrM[1] || idAttrM[2] || '').trim();
+      if (val) idCounts.set(val, (idCounts.get(val) || 0) + 1);
+    }
   }
   const duplicateIds = Array.from(idCounts.entries()).filter(([, c]) => c > 1).map(([id]) => id);
   if (duplicateIds.length > 0) {
@@ -532,6 +1095,8 @@ function auditScreenReaderAndTablesPillar(html) {
   let emptyLinks = 0;
   let bareUrlLinks = 0;
   let genericLinks = 0;
+  let hasValidSkipLink = false;
+  const brokenSkipTargets = [];
   const brokenAnchors = [];
   const linkTargetsByText = new Map();
   while ((m = aRe.exec(html)) !== null) {
@@ -541,6 +1106,7 @@ function auditScreenReaderAndTablesPillar(html) {
     const hrefM = /\bhref\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(attrs);
     const href = (hrefM ? (hrefM[1] !== undefined ? hrefM[1] : hrefM[2]) : '').trim();
     const txt = stripTags(inner);
+    const isSkipLink = /\bclass\s*=\s*(?:"[^"]*\bskip-link\b[^"]*"|'[^']*\bskip-link\b[^']*')/i.test(attrs) || /^skip\s+to\b/i.test(txt);
     if (href && !txt) {
       const hasAccName = /\b(?:aria-label|aria-labelledby|title)\s*=\s*(?:"[^"]*\S[^"]*"|'[^']*\S[^']*')/i.test(attrs)
         || /<img\b[^>]*\balt\s*=\s*(?:"[^"]*\S[^"]*"|'[^']*\S[^']*')/i.test(inner)
@@ -553,8 +1119,11 @@ function auditScreenReaderAndTablesPillar(html) {
     if (href.startsWith('#') && href.length > 1) {
       let targetId = href.slice(1);
       try { targetId = decodeURIComponent(targetId); } catch (_) {}
-      if (!idCounts.has(targetId) && !brokenAnchors.includes(targetId)) {
-        brokenAnchors.push(targetId);
+      if (!idCounts.has(targetId)) {
+        if (!brokenAnchors.includes(targetId)) brokenAnchors.push(targetId);
+        if (isSkipLink && !brokenSkipTargets.includes(targetId)) brokenSkipTargets.push(targetId);
+      } else if (isSkipLink) {
+        hasValidSkipLink = true;
       }
     } else if (txt && href) {
       const key = txt.toLowerCase();
@@ -565,8 +1134,24 @@ function auditScreenReaderAndTablesPillar(html) {
   if (emptyLinks > 0) {
     findings.push({ severity: 'fail', code: 'empty-link', detail: `${emptyLinks} link(s) have no visible text, aria-label, title, or nested image alt text (WCAG 2.4.4 / 4.1.2).` });
   }
+  if (brokenSkipTargets.length > 0) {
+    findings.push({ severity: 'fail', code: 'broken-skip-link', detail: `Skip link points to missing id target: #${brokenSkipTargets.join(', #')} (WCAG 2.4.1).` });
+  }
   if (brokenAnchors.length > 0) {
     findings.push({ severity: 'fail', code: 'broken-internal-anchor', detail: `${brokenAnchors.length} internal anchor link(s) point to missing id target(s): #${brokenAnchors.slice(0, 5).join(', #')}.` });
+  }
+  // WCAG 2.4.1 Bypass Blocks: warn when a full document has <header> or <nav> preceding <main> without a skip link
+  const mainOpenIdx = html.search(/<main\b/i);
+  const bodyOpenIdx = html.search(/<body\b/i);
+  if (bodyOpenIdx >= 0 && mainOpenIdx > bodyOpenIdx && !hasValidSkipLink && brokenSkipTargets.length === 0) {
+    const beforeMain = stripAlloChromeBlocks(html.slice(bodyOpenIdx, mainOpenIdx));
+    if (/<(?:header|nav)\b/i.test(beforeMain)) {
+      findings.push({
+        severity: 'warn',
+        code: 'missing-skip-link',
+        detail: 'Document has <header>/<nav> content preceding <main> without a skip-to-main-content link (WCAG 2.4.1).',
+      });
+    }
   }
   let duplicateAmbiguousLinks = 0;
   for (const [, hrefs] of linkTargetsByText.entries()) {
@@ -603,11 +1188,20 @@ function auditScreenReaderAndTablesPillar(html) {
       detail: `${danglingLabelForIds.length} <label for="..."> attribute(s) point to missing id target(s): ${danglingLabelForIds.slice(0, 5).join(', ')} (WCAG 1.3.1 / 4.1.2).`,
     });
   }
-  const htmlWithoutNestedLabelControls = String(html || '').replace(/<label\b[^>]*>[\s\S]*?<\/label>/gi, ' ');
+  // Only exempt controls inside a wrapping <label> when that <label> actually has non-empty accessible text!
+  const htmlWithoutNamedWrappingLabels = String(html || '').replace(/<label\b([^>]*)>([\s\S]*?)<\/label>/gi, (whole, lAttrs, lInner) => {
+    const labelOnly = String(lInner || '')
+      .replace(/<(?:select|textarea)\b[\s\S]*?<\/(?:select|textarea)>/gi, ' ')
+      .replace(/<input\b[^>]*>/gi, ' ');
+    const labelText = stripTags(labelOnly);
+    const hasInnerAlt = /<img\b[^>]*\balt\s*=\s*(?:"[^"]*\S[^"]*"|'[^']*\S[^']*')/i.test(labelOnly)
+      || /\baria-label\s*=\s*(?:"[^"]*\S[^"]*"|'[^']*\S[^']*')/i.test(lAttrs || '');
+    return (labelText || hasInnerAlt) ? ' ' : lInner;
+  });
   const controlRe = /<(input|select|textarea)\b([^>]*)>/gi;
   let unlabeledFormControls = 0;
   let fcM;
-  while ((fcM = controlRe.exec(htmlWithoutNestedLabelControls)) !== null) {
+  while ((fcM = controlRe.exec(htmlWithoutNamedWrappingLabels)) !== null) {
     const tagName = fcM[1].toLowerCase();
     const attrs = fcM[2] || '';
     if (tagName === 'input') {
@@ -624,16 +1218,35 @@ function auditScreenReaderAndTablesPillar(html) {
       unlabeledFormControls += 1;
     }
   }
+  const totalInteractiveControls = (stripAlloChromeBlocks(html).match(/<(?:input\b(?![^>]*\btype\s*=\s*(?:"(?:hidden|submit|button|reset|image)"|'(?:hidden|submit|button|reset|image)'|(?:hidden|submit|button|reset|image)\b))|select\b|textarea\b)/gi) || []).length;
+  const origAcroFields = Number.isSafeInteger(o.origAcroFormFields) ? o.origAcroFormFields : (Number.isSafeInteger(o.sourceAcroFormFieldCount) ? o.sourceAcroFormFieldCount : 0);
+  const remPdfWidgets = Number.isSafeInteger(o.remPdfWidgets) ? o.remPdfWidgets : 0;
+  const asciiCheckboxCount = (stripTags(stripAlloChromeBlocks(html)).match(/\[\s\]/g) || []).length;
+  const staticUncheckedCells = (stripAlloChromeBlocks(html).match(/<td\b[^>]*>\s*unchecked\s*<\/td>/gi) || []).length;
+  if (origAcroFields > 0 && totalInteractiveControls === 0 && remPdfWidgets === 0) {
+    findings.push({
+      severity: 'fail',
+      code: 'flattened-fillable-form',
+      detail: `Original PDF contained ${origAcroFields} fillable AcroForm field(s), but remediated HTML has 0 interactive form controls and remediated PDF has 0 widgets (fillable form was flattened).`,
+    });
+  } else if (totalInteractiveControls === 0 && (asciiCheckboxCount >= 4 || staticUncheckedCells >= 6)) {
+    findings.push({
+      severity: 'warn',
+      code: 'flattened-fillable-form',
+      detail: `Document has 0 interactive form controls alongside ${asciiCheckboxCount} literal "[ ]" checkbox(es) and ${staticUncheckedCells} static "Unchecked" cell(s); verify whether a fillable form was flattened.`,
+    });
+  }
+
   if (unlabeledFormControls > 0) {
     findings.push({
       severity: 'fail',
       code: 'form-control-missing-label',
-      detail: `${unlabeledFormControls} interactive form control(s) lack an associated <label>, aria-label, aria-labelledby, or title (WCAG 1.3.1 / 4.1.2).`,
+      detail: `${unlabeledFormControls} interactive form control(s) lack an associated non-empty <label>, aria-label, aria-labelledby, or title (WCAG 1.3.1 / 4.1.2).`,
     });
   }
 
   // Unlinked plain-text phone numbers outside <a> tags
-  const htmlNoLinks = String(html || '').replace(/<a\b[^>]*>[\s\S]*?<\/a>/gi, ' ');
+  const htmlNoLinks = stripAlloChromeBlocks(html).replace(/<a\b[^>]*>[\s\S]*?<\/a>/gi, ' ');
   const plainNoLinks = stripTags(htmlNoLinks);
   const unlinkedPhones = Array.from(new Set(plainNoLinks.match(PHONE_RE) || []));
   if (unlinkedPhones.length > 0) {
@@ -641,7 +1254,7 @@ function auditScreenReaderAndTablesPillar(html) {
   }
 
   // Unexplained K-12 acronyms on family-facing English docs
-  const fullPlain = stripTags(html);
+  const fullPlain = stripTags(stripAlloChromeBlocks(html));
   const unexplainedAcronyms = [];
   for (const acr of DISTRICT_ACRONYMS) {
     const usedRe = new RegExp(`\\b${acr}\\b`);
@@ -719,11 +1332,47 @@ function auditScreenReaderAndTablesPillar(html) {
     });
   }
 
-  // MathML accessibility & raw unrendered LaTeX leak check
+  // MathML accessibility, Temml/KaTeX/MathJax render errors, spoken ParseError leaks, trivial math & raw LaTeX
+  const mathRenderErrorMatches = html.match(/<(?:merror\b|span\b[^>]*\bclass\s*=\s*(?:"[^"]*\b(?:temml-error|katex-error|mjx-merror)\b[^"]*"|'[^']*\b(?:temml-error|katex-error|mjx-merror)\b[^']*'))/gi) || [];
+  const mathRenderErrors = mathRenderErrorMatches.length;
+  if (mathRenderErrors > 0) {
+    findings.push({
+      severity: 'fail',
+      code: 'math-render-error',
+      detail: `${mathRenderErrors} broken math rendering error element(s) (.temml-error / .katex-error / <merror>) found; broken LaTeX equations must be fixed before distribution.`,
+    });
+  }
+  // Inspect [role="math"] wrappers for spoken parse errors or raw LaTeX leaks (even when <math> was replaced by .temml-error)
+  const roleMathRe = /<([a-z][a-z0-9-]*)\b([^>]*\brole\s*=\s*(?:"math"|'math')[^>]*)>/gi;
+  let rm;
+  let mathSpeechErrorCount = 0;
+  const mathSpeechErrorSamples = [];
+  const roleMathSpans = [];
+  while ((rm = roleMathRe.exec(html)) !== null) {
+    const attrs = rm[2] || '';
+    const ariaM = /\baria-label\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(attrs);
+    const spokenM = /\bdata-allo-spoken\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(attrs);
+    const latexM = /\bdata-allo-latex\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(attrs);
+    const ariaVal = ariaM ? (ariaM[1] !== undefined ? ariaM[1] : ariaM[2] || '') : '';
+    const spokenVal = spokenM ? (spokenM[1] !== undefined ? spokenM[1] : spokenM[2] || '') : '';
+    const latexVal = latexM ? (latexM[1] !== undefined ? latexM[1] : latexM[2] || '') : '';
+    roleMathSpans.push({ index: rm.index, hasLabel: Boolean(ariaVal.trim() || spokenVal.trim()) });
+    for (const candidate of [ariaVal, spokenVal]) {
+      if (!candidate.trim()) continue;
+      const probs = SpeechDryRun.auditSpokenMathLabel(candidate, latexVal);
+      for (const pr of probs) {
+        if (pr.severity === 'fail') {
+          mathSpeechErrorCount += 1;
+          if (mathSpeechErrorSamples.length < 3) mathSpeechErrorSamples.push(pr.detail);
+        }
+      }
+    }
+  }
   const mathRe = /<math\b([^>]*)>([\s\S]*?)<\/math>/gi;
   let mathElements = 0;
   let emptyMathCount = 0;
   let missingMathAltCount = 0;
+  let trivialMathCount = 0;
   let mm;
   while ((mm = mathRe.exec(html)) !== null) {
     mathElements += 1;
@@ -734,9 +1383,31 @@ function auditScreenReaderAndTablesPillar(html) {
       emptyMathCount += 1;
       continue;
     }
+    if (isTrivialPlainNumberMathMl(mInner)) trivialMathCount += 1;
+    const altAttrM = /\b(?:alttext|aria-label)\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(mAttrs);
+    const altTextVal = altAttrM ? (altAttrM[1] !== undefined ? altAttrM[1] : altAttrM[2] || '') : '';
+    if (altTextVal.trim()) {
+      const probs = SpeechDryRun.auditSpokenMathLabel(altTextVal);
+      for (const pr of probs) {
+        if (pr.severity === 'fail') {
+          mathSpeechErrorCount += 1;
+          if (mathSpeechErrorSamples.length < 3) mathSpeechErrorSamples.push(pr.detail);
+        }
+      }
+    }
+    const preceding = html.slice(Math.max(0, mm.index - 400), mm.index);
+    const enclosedInNamedRoleMath = /<span\b[^>]*\brole\s*=\s*(?:"math"|'math')[^>]*\baria-label\s*=\s*(?:"[^"]*\S[^"]*"|'[^']*\S[^']*')[^>]*>\s*$/i.test(preceding);
     const hasAccessibleAttr = /\b(?:alttext|aria-label|aria-labelledby)\s*=\s*(?:"[^"]*\S[^"]*"|'[^']*\S[^']*')/i.test(mAttrs)
-      || /<annotation\b/i.test(mInner);
+      || /<annotation\b/i.test(mInner)
+      || enclosedInNamedRoleMath;
     if (!hasAccessibleAttr) missingMathAltCount += 1;
+  }
+  if (mathSpeechErrorCount > 0) {
+    findings.push({
+      severity: 'fail',
+      code: 'math-parse-error-speech',
+      detail: `${mathSpeechErrorCount} math spoken label(s) contain ParseError text or raw LaTeX leaks (${mathSpeechErrorSamples.join(' | ')}).`,
+    });
   }
   if (emptyMathCount > 0 || missingMathAltCount > 0) {
     findings.push({
@@ -747,10 +1418,43 @@ function auditScreenReaderAndTablesPillar(html) {
         : `${missingMathAltCount} of ${mathElements} <math> element(s) lack alttext, aria-label, or <annotation> spoken fallback.`,
     });
   }
-  const proseWithoutCodeOrMath = String(html || '')
-    .replace(/<(?:math|code|pre|script|style)\b[\s\S]*?<\/(?:math|code|pre|script|style)\s*>/gi, ' ');
-  const plainForLatex = stripTags(proseWithoutCodeOrMath);
-  const hasRawLatexInProse = RAW_LATEX_PROSE_RE.test(plainForLatex);
+  if (trivialMathCount > 0) {
+    findings.push({
+      severity: 'warn',
+      code: 'trivial-plain-number-mathml',
+      detail: `${trivialMathCount} of ${mathElements} <math> element(s) wrap a plain number or percentage without mathematical operators or variables; render plain prose numbers as normal text so STEM metrics and screen-reader phrasing stay clean.`,
+    });
+  }
+  const proseWithoutCodeOrMath = stripAlloChromeBlocks(html)
+    .replace(/<(?:math|code|pre|script|style|noscript|template)\b[\s\S]*?<\/(?:math|code|pre|script|style|noscript|template)\s*>/gi, ' ');
+  // Check raw LaTeX per block so currency signs in separate table cells never merge into $$...$$
+  const latexBlockRe = /<(?:p|li|td|th|dd|blockquote|figcaption|h[1-6]|div)\b[^>]*>([\s\S]*?)<\/(?:p|li|td|th|dd|blockquote|figcaption|h[1-6]|div)>/gi;
+  let hasRawLatexInProse = false;
+  let lbM;
+  while ((lbM = latexBlockRe.exec(proseWithoutCodeOrMath)) !== null) {
+    if (/<(?:p|li|td|th|tr|table)\b/i.test(lbM[1])) continue;
+    const bPlain = stripTags(lbM[1]);
+    if (!bPlain) continue;
+    if (RAW_LATEX_CMD_RE.test(bPlain)) {
+      hasRawLatexInProse = true;
+      break;
+    }
+    const dolM = RAW_LATEX_DOLLAR_RE.exec(bPlain);
+    if (dolM) {
+      const inside = dolM[0].slice(2, -2).trim();
+      // Require mathematical structure inside $$...$$ (not adjacent currency table cells)
+      if (/[\\^_=+\-*/<>]|^[a-zA-Z]\s*\(/.test(inside) && !/\$\s*$/.test(inside)) {
+        hasRawLatexInProse = true;
+        break;
+      }
+    }
+  }
+  if (!hasRawLatexInProse && !/<(?:p|li|td|th|h[1-6]|div)\b/i.test(proseWithoutCodeOrMath)) {
+    const plainFallback = stripTags(proseWithoutCodeOrMath);
+    if (RAW_LATEX_CMD_RE.test(plainFallback) || RAW_LATEX_DOLLAR_RE.test(plainFallback)) {
+      hasRawLatexInProse = true;
+    }
+  }
   if (hasRawLatexInProse) {
     findings.push({
       severity: 'warn',
@@ -769,13 +1473,20 @@ function auditScreenReaderAndTablesPillar(html) {
       missingCaption,
       missingHeaders,
       unscopedHeaders,
+      emptyThCount,
+      mostlyEmptyTables,
+      suspectedLayoutTables,
+      genericColHeaderTables,
+      complexHeaderTablesMissingIds,
       totalLinks,
       emptyLinks,
       bareUrlLinks,
       genericLinks,
       duplicateAmbiguousLinks,
       brokenAnchorCount: brokenAnchors.length,
+      brokenSkipLinkCount: brokenSkipTargets.length,
       duplicateIdCount: duplicateIds.length,
+      totalInteractiveControls,
       unlabeledFormControls,
       unlinkedPhoneCount: unlinkedPhones.length,
       unexplainedAcronymCount: unexplainedAcronyms.length,
@@ -784,6 +1495,9 @@ function auditScreenReaderAndTablesPillar(html) {
       danglingAriaIdCount: danglingAriaIds.length,
       nestedInteractiveControls,
       mathElements,
+      mathRenderErrors,
+      mathSpeechErrorCount,
+      trivialMathCount,
       hasRawLatexInProse,
     },
     findings,
@@ -796,8 +1510,9 @@ function auditMultilingualPillar(html, opts) {
   const langMatch = /<html\b[^>]*\blang\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(html);
   const declaredLang = langMatch ? String(langMatch[1] !== undefined ? langMatch[1] : langMatch[2] || '').trim() : '';
   const missingHtmlLang = hasHtmlTag && !o.lang && !/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(declaredLang);
-  const lang = (o.lang || declaredLang || 'en').toLowerCase().split('-')[0];
-  const plainBody = stripTags(html);
+  const lang = (o.lang || declaredLang || 'en').toLowerCase().split(/[-_]/)[0];
+  const docOnlyHtml = stripAlloChromeBlocks(html);
+  const plainBody = stripTags(docOnlyHtml);
   const langMismatch = !missingHtmlLang ? detectDeclaredLangMismatch(plainBody, lang) : null;
   if (lang === 'en') {
     const baseFindings = missingHtmlLang
@@ -807,8 +1522,8 @@ function auditMultilingualPillar(html, opts) {
     // Even in English-root multilingual flyers (e.g., 8-language K-12 notices), catch substantial
     // inline Arabic/Hebrew blocks that lack dir="rtl" so RTL reading order is not silently corrupted.
     const plain = plainBody;
-    const rtlMatches = plain.match(/[\u0600-\u06FF\u0590-\u05FF]/g) || [];
-    const hasRtlDir = /\bdir\s*=\s*(?:"rtl"|'rtl')/i.test(String(html || ''));
+    const rtlMatches = plain.match(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\u0590-\u05FF]/g) || [];
+    const hasRtlDir = /\bdir\s*=\s*(?:"rtl"|'rtl')/i.test(docOnlyHtml);
     if (rtlMatches.length >= 12 && !hasRtlDir) {
       baseFindings.push({
         severity: 'warn',
@@ -855,7 +1570,7 @@ function runComprehensiveQaPass(html, opts) {
   const cleanHtml = scrubInertHtml(html);
   const p1 = auditAltTextPillar(cleanHtml);
   const p2 = auditReadingOrderPillar(cleanHtml, o);
-  const p3 = auditScreenReaderAndTablesPillar(cleanHtml);
+  const p3 = auditScreenReaderAndTablesPillar(cleanHtml, o);
   const p4 = auditMultilingualPillar(cleanHtml, o);
 
   const pillars = [p1, p2, p3, p4];
@@ -894,6 +1609,9 @@ async function runFullThreeStageQa(opts) {
     lang: o.lang,
     sourceEnglishHtml: o.sourceEnglishHtml,
     sourceText: o.sourceText,
+    origAcroFormFields: o.origAcroFormFields,
+    sourceAcroFormFieldCount: o.sourceAcroFormFieldCount,
+    remPdfWidgets: o.remPdfWidgets,
   });
 
   // Stage 2: Live Chromium AXTree & Speech Dry-Run
@@ -908,34 +1626,38 @@ async function runFullThreeStageQa(opts) {
         signal: o.signal || null,
         browser: o.browser || null,
       });
-      const rawStage2Issues = dry && Array.isArray(dry.findings)
-        ? dry.findings
-        : (dry && Array.isArray(dry.issues) ? dry.issues : []);
-      const stage2FailCount = Number.isFinite(Number(dry && dry.failCount))
-        ? Number(dry.failCount)
-        : rawStage2Issues.filter((i) => i && (i.severity === 'error' || i.severity === 'fail')).length;
-      const stage2WarnCount = Number.isFinite(Number(dry && dry.warnCount))
-        ? Number(dry.warnCount)
-        : rawStage2Issues.filter((i) => i && i.severity === 'warn').length;
-      stage2 = {
-        ran: true,
-        status: dry && dry.status ? dry.status : 'completed',
-        failCount: stage2FailCount,
-        warnCount: stage2WarnCount,
-        issueCount: rawStage2Issues.length,
-        findingsTruncated: rawStage2Issues.length > 20,
-        issues: rawStage2Issues.slice(0, 20),
-        findings: rawStage2Issues.slice(0, 20),
-        summary: dry && dry.summary
-          ? dry.summary
-          : (dry ? {
-              axSummary: dry.axSummary,
-              formSummary: dry.formSummary,
-              mathSummary: dry.mathSummary,
-              ...(dry.layoutSummary ? { layoutSummary: dry.layoutSummary } : {}),
-              ...(dry.pdfStructSummary ? { pdfStructSummary: dry.pdfStructSummary } : {}),
-            } : undefined),
-      };
+      if (!dry || typeof dry !== 'object' || Array.isArray(dry)) {
+        stage2 = { ran: false, reason: 'speech_dry_run_unavailable: malformed_result' };
+      } else {
+        const rawStage2Issues = Array.isArray(dry.findings)
+          ? dry.findings
+          : (Array.isArray(dry.issues) ? dry.issues : []);
+        const stage2FailCount = (typeof dry.failCount === 'number' && Number.isFinite(dry.failCount) && dry.failCount >= 0)
+          ? dry.failCount
+          : rawStage2Issues.filter((i) => i && (i.severity === 'error' || i.severity === 'fail')).length;
+        const stage2WarnCount = (typeof dry.warnCount === 'number' && Number.isFinite(dry.warnCount) && dry.warnCount >= 0)
+          ? dry.warnCount
+          : rawStage2Issues.filter((i) => i && i.severity === 'warn').length;
+        stage2 = {
+          ran: true,
+          status: dry.status ? dry.status : 'completed',
+          failCount: stage2FailCount,
+          warnCount: stage2WarnCount,
+          issueCount: rawStage2Issues.length,
+          findingsTruncated: rawStage2Issues.length > 20,
+          issues: rawStage2Issues.slice(0, 20),
+          findings: rawStage2Issues.slice(0, 20),
+          summary: dry.summary
+            ? dry.summary
+            : {
+                axSummary: dry.axSummary,
+                formSummary: dry.formSummary,
+                mathSummary: dry.mathSummary,
+                ...(dry.layoutSummary ? { layoutSummary: dry.layoutSummary } : {}),
+                ...(dry.pdfStructSummary ? { pdfStructSummary: dry.pdfStructSummary } : {}),
+              },
+        };
+      }
     } catch (err) {
       stage2 = { ran: false, reason: `speech_dry_run_unavailable: ${String((err && err.message) || err).slice(0, 120)}` };
     }
@@ -1001,13 +1723,26 @@ async function runFullThreeStageQa(opts) {
     ...(matterhornErrored ? ['stage_1b_pdf_matterhorn_tag_tree'] : []),
   ];
 
+  const stage3Findings = stage3.ran && Array.isArray(stage3.findings) ? stage3.findings : [];
+  const stage3ExplicitFails = stage3Findings.filter((f) => {
+    const sev = String((f && f.severity) || '').toLowerCase();
+    return sev === 'error' || sev === 'fail' || sev === 'high' || sev === 'serious' || sev === 'critical';
+  }).length;
+  const stage3Fails = stage3ExplicitFails > 0
+    ? stage3ExplicitFails
+    : (stage3.ran && String(stage3.status || '').toLowerCase() === 'issues-found' ? 1 : 0);
+  const stage3Warns = stage3Findings.filter((f) => {
+    const sev = String((f && f.severity) || '').toLowerCase();
+    return sev === 'warn' || sev === 'warning' || sev === 'medium' || sev === 'moderate' || sev === 'minor' || sev === 'low';
+  }).length;
+
   const totalFails = stage1.failCount
     + (pdfMatterhornAudit ? Number(pdfMatterhornAudit.failedChecks || 0) : 0)
     + (stage2.ran ? Number(stage2.failCount || 0) : 0)
-    + (stage3.ran && Array.isArray(stage3.findings) ? stage3.findings.filter((f) => f.severity === 'error' || f.severity === 'fail' || f.severity === 'high').length : 0);
+    + stage3Fails;
   const totalWarns = stage1.warnCount
     + (stage2.ran ? Number(stage2.warnCount || 0) : 0)
-    + (stage3.ran && Array.isArray(stage3.findings) ? stage3.findings.filter((f) => f.severity === 'warn' || f.severity === 'medium').length : 0)
+    + stage3Warns
     + incompleteStages.length;
 
   const overallStatus = totalFails > 0

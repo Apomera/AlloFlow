@@ -1619,8 +1619,95 @@ html[class~="theme-contrast"] .meter-fill {
   color: #065f46;
 }
 
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]):not(.theme-contrast)) .growth-wins-strip,
+  :root:where(:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]):not(.theme-contrast)) .math-skill-pill.is-mastered {
+    border-color: #34d399;
+    background: #0b2919;
+    color: #dcfce7;
+  }
+  :root:where(:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]):not(.theme-contrast)) .growth-wins-label {
+    color: #6ee7b7;
+  }
+}
+
+:root[data-theme="dark"] .growth-wins-strip,
+:root[data-reading-theme="dark"] .growth-wins-strip,
+html.dark .growth-wins-strip,
+html.theme-dark .growth-wins-strip,
+:root[data-theme="dark"] .math-skill-pill.is-mastered,
+:root[data-reading-theme="dark"] .math-skill-pill.is-mastered,
+html.dark .math-skill-pill.is-mastered,
+html.theme-dark .math-skill-pill.is-mastered {
+  border-color: #34d399;
+  background: #0b2919;
+  color: #dcfce7;
+}
+
+:root[data-theme="dark"] .growth-wins-label,
+:root[data-reading-theme="dark"] .growth-wins-label,
+html.dark .growth-wins-label,
+html.theme-dark .growth-wins-label {
+  color: #6ee7b7;
+}
+
+:root[data-theme="contrast"] .growth-wins-strip,
+:root[data-reading-theme="highContrast"] .growth-wins-strip,
+html.theme-contrast .growth-wins-strip,
+:root[data-theme="contrast"] .math-skill-pill.is-mastered,
+:root[data-reading-theme="highContrast"] .math-skill-pill.is-mastered,
+html.theme-contrast .math-skill-pill.is-mastered {
+  border-color: #00ff66;
+  background: #000000;
+  color: #ffffff;
+}
+
+:root[data-theme="contrast"] .growth-wins-label,
+:root[data-reading-theme="highContrast"] .growth-wins-label,
+html.theme-contrast .growth-wins-label {
+  color: #00ff66;
+}
+
+@media (prefers-contrast: more) {
+  :root:where(:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="dark"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="dark"]):not(.theme-dark)) .growth-wins-strip,
+  :root:where(:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="dark"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="dark"]):not(.theme-dark)) .math-skill-pill.is-mastered {
+    border-color: #00ff66;
+    background: #000000;
+    color: #ffffff;
+  }
+  :root:where(:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="dark"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="dark"]):not(.theme-dark)) .growth-wins-label {
+    color: #00ff66;
+  }
+}
+
 @media (forced-colors: active) {
-  .math-skill-pill {
+  .math-skill-pill,
+  .math-skill-pill.is-mastered,
+  .growth-wins-strip,
+  .growth-wins-label {
     border-color: CanvasText;
+    background: Canvas;
+    color: CanvasText;
+  }
+}
+
+@media print {
+  .growth-wins-strip {
+    border-color: #047857 !important;
+    background: #ecfdf5 !important;
+    color: #064e3b !important;
+    break-inside: avoid;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .growth-wins-label {
+    color: #065f46 !important;
+  }
+  .math-skill-pill.is-mastered {
+    border-color: #065f46 !important;
+    background: #ecfdf5 !important;
+    color: #065f46 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
 }

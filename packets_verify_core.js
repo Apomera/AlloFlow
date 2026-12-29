@@ -133,6 +133,11 @@
     vocab_blank: true,
     vocab_picture: true,
     vocab_picture_word: true,
+    vocab_example_sort: true,
+    vocab_context_clue: true,
+    vocab_word_parts: true,
+    vocab_own_it: true,
+    cognate_match: true,
   };
   var WS_EXAMPLE_ACTS = {
     isolation: true,
@@ -155,6 +160,11 @@
     syllable_counting: true,
     word_families: true,
     word_scramble: true,
+    heart_words: true,
+    word_chain: true,
+    sound_box_dictation: true,
+    contrast_warmup: true,
+    decodable_transfer: true,
   };
   function isAllCheckPlaylist(lesson) {
     if (!isObject(lesson) || !isObject(lesson.playlist) || !Array.isArray(lesson.playlist.stages) || !lesson.playlist.stages.length) return false;
@@ -805,6 +815,56 @@
   function isResultsJson(head, text) {
     return /^\s*[{[]/.test(head) && (text.indexOf('alloflow-take-home-result') >= 0 || text.indexOf('alloflow-packet-results-bundle') >= 0);
   }
+  function detectPathwayBackpackJson(head, text) {
+    if (!/^\s*\{/.test(head)) return null;
+    var hasMarker = head.indexOf('alloflow-reading-pathway-backpack') >= 0
+      || head.indexOf('alloflow-pathway-backpack') >= 0
+      || head.indexOf('alloflow-math-pathway-backpack') >= 0
+      || head.indexOf('alloflow-kiosk-station-backpacks') >= 0
+      || head.indexOf('alloflow-kiosk-station-bundle') >= 0
+      || text.indexOf('alloflow-reading-pathway-backpack') >= 0
+      || text.indexOf('alloflow-pathway-backpack') >= 0
+      || text.indexOf('alloflow-math-pathway-backpack') >= 0
+      || text.indexOf('alloflow-kiosk-station-backpacks') >= 0
+      || text.indexOf('alloflow-kiosk-station-bundle') >= 0;
+    if (!hasMarker || text.length > 20 * 1024 * 1024) return null;
+    var parsed = null;
+    try {
+      parsed = JSON.parse(text, function (k, v) {
+        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+      });
+    } catch (_) {
+      return null;
+    }
+    if (!isObject(parsed) || typeof parsed.kind !== 'string') return null;
+    var kind = parsed.kind;
+    var domain = '';
+    if (kind === 'alloflow-reading-pathway-backpack' || kind === 'alloflow-pathway-backpack') domain = 'reading';
+    else if (kind === 'alloflow-math-pathway-backpack') domain = 'math';
+    else if (kind === 'alloflow-kiosk-station-backpacks' || kind === 'alloflow-kiosk-station-bundle') domain = 'bundle';
+    else return null;
+    var learnerCode = domain === 'bundle'
+      ? ''
+      : show(parsed.learnerCode || parsed.learner || parsed.learnerName || '', 60);
+    var maxStep = domain === 'math' ? 17 : 16;
+    var rawStep = Math.round(Number(parsed.currentStep) || 0);
+    var currentStep = (domain !== 'bundle' && rawStep >= 1 && rawStep <= maxStep) ? rawStep : 0;
+    var count = 0;
+    if (domain === 'bundle') {
+      if (kind === 'alloflow-kiosk-station-bundle' && Array.isArray(parsed.sessions)) count = parsed.sessions.length;
+      else if (Array.isArray(parsed.backpacks)) count = parsed.backpacks.length;
+      else if (Array.isArray(parsed.sessions)) count = parsed.sessions.length;
+      else if (Array.isArray(parsed.students)) count = parsed.students.length;
+      else if (Array.isArray(parsed.results)) count = parsed.results.length;
+    }
+    return {
+      backpackKind: kind,
+      backpackDomain: domain,
+      learnerCode: learnerCode,
+      currentStep: currentStep,
+      count: count,
+    };
+  }
   function readParts(input) {
     var out = { ok: false, refused: '', kind: 'not_packet', manifest: null, manifestError: false, lesson: null, generator: '', about: emptyAbout() };
     if (!Encoder || !Decoder) { out.refused = 'no_decoder'; return out; }
@@ -820,6 +880,16 @@
     if (text === null) text = textOf(bytes);
     if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
     var head = text.slice(0, 4000);
+    var bpMeta = detectPathwayBackpackJson(head, text);
+    if (bpMeta) {
+      out.kind = 'pathway_backpack';
+      out.backpackDomain = bpMeta.backpackDomain;
+      out.backpackKind = bpMeta.backpackKind;
+      out.learnerCode = bpMeta.learnerCode;
+      out.currentStep = bpMeta.currentStep;
+      if (bpMeta.count) out.backpackCount = bpMeta.count;
+      return out;
+    }
     if (isResultsJson(head, text) || (head.indexOf('alloflow-packet-result/1') >= 0 && head.indexOf('<') < 0)) { out.kind = 'results'; return out; }
     if (text.indexOf('<') < 0) { out.kind = 'not_html'; return out; }
     var starts = readMarkup(text).tags.filter(function (tag) { return !tag.closing; });
@@ -877,6 +947,12 @@
 
     // What kind of file is it?
     var head = text.slice(0, 4000);
+    var bpVerify = detectPathwayBackpackJson(head, text);
+    if (bpVerify) {
+      if (bpVerify.backpackDomain === 'bundle') return notPacket('This looks like a shared station bundle file, not a practice file. Open it in Classroom Console.');
+      if (bpVerify.backpackDomain === 'math') return notPacket('This looks like a Guided Math Pathway backpack file, not a single practice file. Open it in Guided Math Pathway.');
+      return notPacket('This looks like a Guided Reading Pathway backpack file, not a single practice file. Open it in Guided Reading Pathway.');
+    }
     if (isResultsJson(head, text)) return notPacket('This looks like a results file, not a packet. The page named Add up results reads results files.');
     if (head.indexOf('alloflow-packet-result/1') >= 0 && head.indexOf('<') < 0) return notPacket('This looks like a results file, not a packet. The page named Add up results reads results files.');
     if (text.indexOf('<') < 0) return notPacket('This is not an AlloFlow packet: it is not a web page file.');

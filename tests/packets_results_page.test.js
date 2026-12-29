@@ -25,7 +25,7 @@ const PAGE = 'packets-results.html';
 const SCRIPTS = ['packets_results_reader.js', 'packets_followup.js', 'packets-results.js'];
 const NEW_FILES = [PAGE, ...SCRIPTS, 'packets-results.css'];
 const NAME = 'AlloFlow Packets';
-const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'";
+const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'";
 const PROOF_LINE = 'This page runs without AI. No account. Your files are read in this browser and are not uploaded.';
 // 2026-11-12: "student" on a teacher's page, and the line no longer names a benchmark, even to say there is none.
 const HONEST = 'This compares students in these files with each other. It does not compare them with any published scores. Compare only results gathered the same way.';

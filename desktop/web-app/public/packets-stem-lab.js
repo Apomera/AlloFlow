@@ -13,6 +13,7 @@
   var loader = null;
   var bilingualMod = null;
   var verifyCore = null;
+  var explorationSheets = null;
   var step = 1;
   var built = null;
   var builtLearner = '';
@@ -3337,6 +3338,70 @@
     node.addEventListener('change', fn);
   }
 
+  function renderExplorationSheetMeta() {
+    var metaBox = $('ex-sheet-meta');
+    var sel = $('ex-sheet-select');
+    if (!metaBox || !sel || !explorationSheets) return;
+    var sheet = explorationSheets.getSheetById(sel.value);
+    if (!sheet) {
+      metaBox.hidden = true;
+      metaBox.replaceChildren();
+      return;
+    }
+    metaBox.hidden = false;
+    metaBox.replaceChildren();
+    var pHead = el('p', 'reopen-line', 'NGSS ' + sheet.ngss + ' · Grades ' + sheet.gradeBand + ' · ' + sheet.domain + ' · Lab: ' + sheet.simName);
+    var pSub = el('p', 'hint', sheet.ngssTitle + ' — Key vocabulary: ' + sheet.vocabulary.join(', ') + '. Includes Prior Knowledge, ' + sheet.activityA.title + ', ' + sheet.activityB.title + ', CER prompt, and 5 auto-graded NGSS assessment items.');
+    metaBox.appendChild(pHead);
+    metaBox.appendChild(pSub);
+  }
+
+  function renderExplorationSheetList() {
+    var sel = $('ex-sheet-select');
+    if (!sel || !explorationSheets) return;
+    var grade = $('ex-grade-filter') ? $('ex-grade-filter').value : 'all';
+    var domain = $('ex-domain-filter') ? $('ex-domain-filter').value : 'all';
+    var list = explorationSheets.listSheets({ gradeBand: grade, domain: domain });
+    var prev = sel.value;
+    sel.replaceChildren();
+    list.forEach(function (s) {
+      var opt = document.createElement('option');
+      opt.value = s.id;
+      opt.textContent = '[' + s.ngss + '] ' + s.title + ' (Grades ' + s.gradeBand + ')';
+      sel.appendChild(opt);
+    });
+    if (prev && list.some(function (s) { return s.id === prev; })) sel.value = prev;
+    setText('ex-count-now', list.length + (list.length === 1 ? ' lab' : ' labs'));
+    var hasAny = list.length > 0;
+    if ($('ex-download-interactive')) $('ex-download-interactive').disabled = !hasAny;
+    if ($('ex-download-paper')) $('ex-download-paper').disabled = !hasAny;
+    renderExplorationSheetMeta();
+  }
+
+  function downloadExplorationSheet(kind) {
+    var sel = $('ex-sheet-select');
+    if (!sel || !explorationSheets) return;
+    var sheet = explorationSheets.getSheetById(sel.value);
+    if (!sheet) return;
+    try {
+      var html = kind === 'paper'
+        ? explorationSheets.buildPrintableExplorationSheetHtml(sheet.id, { includeKey: true, pageSize: state ? state.wsPageSize : 'letter' })
+        : explorationSheets.buildInteractiveExplorationSheetHtml(sheet.id, { verifyCore: verifyCore });
+      var suffix = kind === 'paper' ? '-printable-key.html' : '-interactive.html';
+      var fname = 'ngss-exploration-' + sheet.id + suffix;
+      downloadBlob(new Blob([html], { type: 'text/html;charset=utf-8' }), fname);
+      var msg = kind === 'paper'
+        ? 'Saved printable NGSS Exploration Sheet + Teacher Key (' + fname + ').'
+        : 'Saved offline interactive NGSS Exploration Sheet (' + fname + ').';
+      setText('ex-status', msg);
+      announce(msg);
+    } catch (err) {
+      var failMsg = 'Could not build exploration sheet: ' + (err && err.message ? err.message : 'unknown error');
+      setText('ex-status', failMsg);
+      announce(failMsg);
+    }
+  }
+
   function wireEvents() {
     var filters = document.querySelectorAll('#lab-filters button[data-lab-filter]');
     for (var fi = 0; fi < filters.length; fi++) {
@@ -3551,6 +3616,12 @@
       if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) handleReopenFile(e.dataTransfer.files[0]);
     });
 
+    if ($('ex-grade-filter')) $('ex-grade-filter').addEventListener('change', renderExplorationSheetList);
+    if ($('ex-domain-filter')) $('ex-domain-filter').addEventListener('change', renderExplorationSheetList);
+    if ($('ex-sheet-select')) $('ex-sheet-select').addEventListener('change', renderExplorationSheetMeta);
+    if ($('ex-download-interactive')) $('ex-download-interactive').addEventListener('click', function () { downloadExplorationSheet('interactive'); });
+    if ($('ex-download-paper')) $('ex-download-paper').addEventListener('click', function () { downloadExplorationSheet('paper'); });
+
     $('forget').addEventListener('click', function () {
       try { localStorage.removeItem(STORE_KEY); } catch (_) {}
       if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.clearSavedQrPublicKey === 'function') window.AlloPacketHandoff.clearSavedQrPublicKey();
@@ -3570,6 +3641,7 @@
     loader = window.AlloWordSoundsTakeHome || null;
     bilingualMod = window.AlloPacketStationBilingual || null;
     verifyCore = window.AlloPacketVerify || null;
+    explorationSheets = window.AlloStemExplorationSheets || null;
 
     $('loading').hidden = true;
     if (!stem || !loader) {
@@ -3583,6 +3655,7 @@
     if ($('f-ws-page-size')) $('f-ws-page-size').value = wsNormalizePageSize(state.wsPageSize);
     if ($('f-ws-reflection')) $('f-ws-reflection').checked = !!state.wsReflection;
     drawBilingualPills();
+    renderExplorationSheetList();
     wireEvents();
     window.addEventListener('pagehide', resetPreview);
     gotoStep(1, false);

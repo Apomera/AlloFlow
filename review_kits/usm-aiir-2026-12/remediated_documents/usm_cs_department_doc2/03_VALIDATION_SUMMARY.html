@@ -12,16 +12,21 @@
   th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
   thead th { background: #eef2ff; color: #0b2545; }
   a { color: #1e3a8a; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #ffffff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; outline: 3px solid #ffd166; outline-offset: 2px; }
+  caption { text-align: left; font-weight: 700; color: #0b2545; margin-bottom: 0.4rem; }
 </style>
 </head>
 <body>
-  <main>
+  <nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
+  <main id="main-content">
     <h1>Accessibility Validation Summary (Unsigned Working Draft)</h1>
     <p><strong>Document:</strong> USM Department of Computer Science: COS 285 Data Structures Lecture 1 Introduction (Dr. Behrooz Mansouri, Fall 2023)</p>
     <p><strong>Public Source URL:</strong> <a href="https://cs.usm.maine.edu/~behrooz.mansouri/courses/Slides_COS285_23/Slides/L1%20Introduction.pdf">https://cs.usm.maine.edu/~behrooz.mansouri/courses/Slides_COS285_23/Slides/L1%20Introduction.pdf</a></p>
     <div class="card">
       <h2>Before vs. After Verification</h2>
       <table>
+        <caption>Before-and-after accessibility verification metrics</caption>
         <thead>
           <tr>
             <th scope="col">Check</th>

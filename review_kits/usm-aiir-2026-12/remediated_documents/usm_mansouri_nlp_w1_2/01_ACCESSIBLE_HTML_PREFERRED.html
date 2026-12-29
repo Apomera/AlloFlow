@@ -1,6 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
+<html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Natural Language Processing: Session 2, Python Refresher</title>
@@ -32,14 +31,18 @@
   code { font-family: ui-monospace, Consolas, monospace; font-size: 0.86em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
   pre code { background: transparent; padding: 0; }
   .callout { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0f766e; border-radius: 6px; padding: 0.85rem 1rem; margin: 1rem 0; font-size: 0.92rem; }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+
+  @media (forced-colors: active) { a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px; } table, th, td, aside, nav { border-color: CanvasText; } }
 </style>
-</head>
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; connect-src 'none'; form-action 'none'; object-src 'none';"></head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 <header class="paper-header">
-  <p class="kicker">University of Southern Maine &middot; Department of Computer Science &middot; Natural Language Processing (Spring 2023) &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
+  <p class="kicker">University of Southern Maine · Department of Computer Science · Natural Language Processing (Spring 2023) · AlloFlow Accessible Rebuild (Unsigned Draft)</p>
   <h1>Natural Language Processing: Session 2, Python Refresher</h1>
-  <p class="meta"><strong>Instructor:</strong> Behrooz Mansouri &middot; Department of Computer Science, University of Southern Maine</p>
+  <p class="meta"><strong>Instructor:</strong> Behrooz Mansouri · Department of Computer Science, University of Southern Maine</p>
   <p class="meta"><strong>Public Source:</strong> <a href="https://cs.usm.maine.edu/~behrooz.mansouri/courses/Slides_NLP_23/Natural%20Language%20Processing%20--%20Session%202%20-%20Python%20Refresher.pdf">USM NLP Session 2 Slides PDF</a> (USM Natural Language Processing (Spring 2023, Session 2, 13 slides))</p>
 </header>
 <nav class="toc" aria-label="Table of contents">
@@ -53,7 +56,7 @@
 <main id="main-content">
 
   <section id="sec-1" aria-labelledby="sec-1-h">
-    <h2 id="sec-1-h">1. Session Recap and Google Colaboratory (Slides 1&ndash;4)</h2>
+    <h2 id="sec-1-h">1. Session Recap and Google Colaboratory (Slides 1–4)</h2>
     <p>Session 1 introduced what NLP is, why natural language ambiguity makes NLP challenging, and core NLP tasks. Session 2 refreshes Python programming in <strong>Google Colaboratory (Colab)</strong>:</p>
     <ul>
       <li>Executable notebook documents stored in Google Drive or GitHub, composed of code, text, and image cells.</li>
@@ -62,7 +65,7 @@
   </section>
 
   <section id="sec-2" aria-labelledby="sec-2-h">
-    <h2 id="sec-2-h">2. Hands-On Python and Data Processing Exercises (Slides 5&ndash;8)</h2>
+    <h2 id="sec-2-h">2. Hands-On Python and Data Processing Exercises (Slides 5–8)</h2>
     <h3>Exercise 1: Core Python Control Flow, Lists, and Dictionaries</h3>
     <ol>
       <li>Print all odd integers in the range <span class="eq-inline" role="math" aria-label="open bracket 0 comma 100 close bracket" data-allo-latex="[0, 100]" data-allo-spoken="open bracket 0 comma 100 close bracket"><math aria-label="open bracket 0 comma 100 close bracket" alttext="open bracket 0 comma 100 close bracket"><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mn>0</mn><mo separator="true">,</mo><mn>100</mn><mo fence="true" form="postfix" stretchy="false">]</mo></mrow></math></span>.</li>
@@ -79,7 +82,7 @@
   </section>
 
   <section id="sec-3" aria-labelledby="sec-3-h">
-    <h2 id="sec-3-h">3. Web Crawling, Internet Archive, and Stack Exchange (Slides 9&ndash;13)</h2>
+    <h2 id="sec-3-h">3. Web Crawling, Internet Archive, and Stack Exchange (Slides 9–13)</h2>
     <p><strong>Web Crawling (Web Scraping):</strong> Automated collection of web data for research, price comparison, news aggregation, or search engine indexing. Command-line tools include <code>wget</code>, <code>curl</code>, and <code>scrapy</code> on Linux and Windows; Python libraries include <code>BeautifulSoup</code>, <code>Scrapy</code>, and <code>Selenium</code>.</p>
     <ul>
       <li><strong>The Internet Archive (founded 1996):</strong> Offers the Wayback Machine, Digital Library, Audio Archive (over 4 million recordings), Video Archive, and Software Collection.</li>
@@ -89,5 +92,5 @@
   </section>
 
 </main>
-</body>
-</html>
+
+</body></html>

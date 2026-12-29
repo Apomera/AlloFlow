@@ -5,8 +5,8 @@
   "unsignedReviewDraft": true,
   "originalPages": 1,
   "originalPdfBytes": 149217,
-  "remediatedPdfBytes": 116649,
-  "accessibleHtmlBytes": 6469,
+  "remediatedPdfBytes": 106116,
+  "accessibleHtmlBytes": 7034,
   "verapdfPdfUa2": {
     "before": {
       "isCompliant": false,
@@ -17,10 +17,11 @@
     },
     "after": {
       "isCompliant": true,
-      "passedChecks": 9881,
+      "passedChecks": 9504,
       "failedChecks": 0,
       "passedRules": 1727,
-      "failedRules": 0
+      "failedRules": 0,
+      "compliant": true
     }
   },
   "axeCoreWcag22AA": {
@@ -41,7 +42,12 @@
   },
   "mathml": {
     "engine": "Local Temml 0.14.1 + Speech Rule Engine 4.1.5 (ClearSpeak)",
-    "renderedFormulas": 1,
-    "attachedPdfAfCount": 1
-  }
+    "renderedFormulas": 0,
+    "attachedPdfAfCount": 0,
+    "parseErrors": 0
+  },
+  "humanReviewRequired": true,
+  "humanReviewed": false,
+  "lastPdfUa2VerifiedAt": "2026-12-26T16:32:28.141Z",
+  "verapdfVersion": "1.30.2"
 }

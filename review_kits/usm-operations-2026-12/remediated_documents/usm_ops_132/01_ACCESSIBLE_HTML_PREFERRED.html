@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';">
   <title>Transfer Map: KVCC AAS in Health Information Management to USM BS in Health Sciences</title>
   <style>
   :root {
@@ -15,7 +17,7 @@
     --row-alt: #f8fafc;
   }
   *, *::before, *::after { box-sizing: border-box; }
-  html { font-size: 16px; max-width: 100%; overflow-x: clip; }
+  html { font-size: 16px; max-width: 100%;  }
   body {
     font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
     color: var(--ink);
@@ -135,10 +137,13 @@
     tr, .callout, figure { break-inside: avoid; }
     h2, h3 { break-after: avoid; }
   }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) { a:focus-visible { outline: 3px solid Highlight; } th, td { border: 1px solid CanvasText; } }
 </style>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
   <header class="doc-header">
     <p class="eyebrow">Kennebec Valley Community College & University of Southern Maine</p>
     <h1>Transfer Map: KVCC AAS in Health Information Management to USM BS in Health Sciences</h1>
@@ -153,7 +158,7 @@
     <section aria-labelledby="gened-usm_ops_132">
 <h2 id="gened-usm_ops_132">KVCC General Education Equivalencies (26 Credits)</h2>
 <p>Subjects shown as required in the source map must be taken at the sending college so that the remaining USM degree sequence can be followed. A grade of C- or better is required for coursework to transfer. See the <a href="https://docs.google.com/spreadsheets/d/1uvIhRXUyeMTpYwjxhyvlnZIS7XiGNI6pBezbZB6lU6s/edit#gid=1198152623">KVCC-USM Core Course List spreadsheet</a> for approved core electives.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="KVCC General Education Requirements and USM Equivalencies">
+<div class="table-wrap" tabindex="0">
 <table>
 <caption>KVCC General Education Requirements and USM Equivalencies</caption>
 <thead><tr><th scope="col">KVCC Course</th><th scope="col">KVCC Title</th><th scope="col">KVCC Credits</th><th scope="col">USM Course</th><th scope="col">USM Equivalency</th><th scope="col">USM Credits</th></tr></thead>
@@ -173,7 +178,7 @@
 </section>
 <section aria-labelledby="major-usm_ops_132">
 <h2 id="major-usm_ops_132">KVCC Major Requirements and Equivalencies (39 Credits; 65 Total KVCC Credits)</h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label="KVCC Major Courses and USM Equivalencies">
+<div class="table-wrap" tabindex="0">
 <table>
 <caption>KVCC Major Courses and USM Equivalencies</caption>
 <thead><tr><th scope="col">KVCC Course</th><th scope="col">KVCC Title</th><th scope="col">KVCC Credits</th><th scope="col">USM Course</th><th scope="col">USM Equivalency</th><th scope="col">USM Credits</th></tr></thead>
@@ -198,7 +203,7 @@
 <section aria-labelledby="remaining-usm_ops_132">
 <h2 id="remaining-usm_ops_132">Remaining USM Degree Requirements (56 to 57 Credits)</h2>
 <h3>Year Three at USM</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Year Three Fall and Year Three Spring Courses at USM">
+<div class="table-wrap" tabindex="0">
 <table>
 <caption>Year Three Fall and Year Three Spring Courses at USM</caption>
 <thead><tr><th scope="col">Year Three Fall</th><th scope="col">Credits</th><th scope="col">Year Three Spring</th><th scope="col">Credits</th></tr></thead>
@@ -213,7 +218,7 @@
 </table>
 </div>
 <h3>Year Four at USM</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Year Four Fall and Year Four Spring Courses at USM">
+<div class="table-wrap" tabindex="0">
 <table>
 <caption>Year Four Fall and Year Four Spring Courses at USM</caption>
 <thead><tr><th scope="col">Year Four Fall</th><th scope="col">Credits</th><th scope="col">Year Four Spring</th><th scope="col">Credits</th></tr></thead>

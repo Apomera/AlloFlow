@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';">
   <title>Therapeutic Recreation Pathway | USM Early College</title>
   <style>
     :root {
@@ -18,7 +20,7 @@
       margin: 0;
       padding: 0;
       max-width: 100%;
-      overflow-x: hidden;
+      
       font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
       font-size: 16px;
       line-height: 1.6;
@@ -158,10 +160,13 @@
       .table-wrap { overflow: visible; border: none; }
       .skip-link { display: none; }
     }
-  </style>
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) { a:focus-visible { outline: 3px solid Highlight; } th, td { border: 1px solid CanvasText; } }
+</style>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
   <header>
     <div class="header-inner">
       <p class="eyebrow">University of Southern Maine | Early College Academic Pathway Guide</p>
@@ -184,7 +189,7 @@
       <h2 id="core-heading">Suggested Core Courses (Choose 2 Courses)</h2>
       
       
-      <div class="table-wrap" role="region" tabindex="0" aria-label="Suggested core courses table for Therapeutic Recreation Pathway">
+      <div class="table-wrap" tabindex="0">
         <table>
           <caption>Therapeutic Recreation Pathway suggested core courses with credit hours</caption>
           <thead><tr><th scope="col">Course Code</th><th scope="col">Course Title</th><th scope="col">Credits</th></tr></thead>
@@ -203,7 +208,7 @@
       <h2 id="electives-heading">Elective Possibilities (or Classes Towards a Minor of Your Choice)</h2>
       
       
-      <div class="table-wrap" role="region" tabindex="0" aria-label="Elective course possibilities table for Therapeutic Recreation Pathway">
+      <div class="table-wrap" tabindex="0">
         <table>
           <caption>Therapeutic Recreation Pathway elective course possibilities</caption>
           <thead><tr><th scope="col">Course Code</th><th scope="col">Course Title</th><th scope="col">Credits</th></tr></thead>

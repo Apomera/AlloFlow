@@ -603,6 +603,32 @@
       fill: revealAnswer ? '#065f46' : (showScaffold ? '#0c4a6e' : '#78350f')
     }, bannerText));
 
+    // Interactive direct-manipulation clock & elapsed-time hill controls on board
+    var tmDelta = Number(o.deltaMin) || 0;
+    var tmHills = Number(o.steppedHills) || 0;
+    var ctrlG = svgEl(doc, 'g', { 'data-tm-controls': '1' });
+    var btns = [
+      { act: 'sub-5', x: 18, w: 68, lbl: '−5 min' },
+      { act: 'add-5', x: 92, w: 68, lbl: '+5 min' },
+      { act: 'add-60', x: 166, w: 74, lbl: '+1 hr' },
+      { act: 'step-hill', x: 246, w: 122, lbl: 'Step hill (' + tmHills + ')' }
+    ];
+    btns.forEach(function (b) {
+      var bg = svgEl(doc, 'g', {
+        'data-tm-action': b.act,
+        role: 'button',
+        tabindex: '0',
+        'aria-label': 'Clock control: ' + b.lbl
+      });
+      bg.appendChild(svgEl(doc, 'rect', { x: b.x, y: 8, width: b.w, height: 22, rx: 11, fill: '#f1f5f9', stroke: '#124e45', 'stroke-width': 1.3 }));
+      bg.appendChild(svgEl(doc, 'text', { x: b.x + b.w / 2, y: 23, 'text-anchor': 'middle', 'font-size': 10.5, 'font-weight': 800, fill: '#0f172a' }, b.lbl));
+      ctrlG.appendChild(bg);
+    });
+    if (tmDelta !== 0) {
+      ctrlG.appendChild(svgEl(doc, 'text', { x: 520, y: 23, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 800, fill: '#1d4ed8', 'data-tm-delta-badge': '1' }, 'Stepped: ' + (tmDelta > 0 ? ('+' + tmDelta) : String(tmDelta)) + ' min'));
+    }
+    svg.appendChild(ctrlG);
+
     return svg;
   }
 
@@ -748,6 +774,7 @@
     var transferId = o.transferId || (o.markLastTransfer && list.length >= 2 ? list[list.length - 1].id : '');
     return mathDI.createModelSession(list, o, {
       model: 'inspect', guided: 'model', control: 'scaffold', showGuided: true,
+      twoStateCheck: true,
       parseLearners: parseLearnerCodes, gap: RECHECK_GAP,
       transferId: transferId || undefined,
       startAtCheck: !!o.startAtCheck
@@ -1041,7 +1068,18 @@
         problemsInput: $('tm-problems'),
         problemJoin: '\n',
         langSelect: langSel,
-        quickCheckbox: $('tm-quick-check')
+        quickCheckbox: $('tm-quick-check'),
+        statusEl: $('tm-setup-status'),
+        setupHost: $('tm-setup'),
+        doneHost: $('tm-done'),
+        validateProblems: function (txt) {
+          var list = parseTimeLines(txt);
+          return { ok: list.length > 0, count: list.length };
+        },
+        onApplied: function (parsed) {
+          if (parsed && parsed.problemsApplied) activeTitle = 'Carried Clock & Time Problems';
+          updateProblemsHint();
+        }
       });
     }
     if (CORE && typeof CORE.applyOfflineOnlyStudioGuards === 'function') CORE.applyOfflineOnlyStudioGuards(doc);
@@ -1210,6 +1248,35 @@
       }
     }
 
+    var SHELL = (win && win.AlloPacketTeachStudioShell) || (typeof AlloPacketTeachStudioShell !== 'undefined' ? AlloPacketTeachStudioShell : null);
+    var shellRecovery = null;
+    var visualShield = null;
+    var tmDeltaMin = 0;
+    var tmSteppedHills = 0;
+    var tmLastProbId = '';
+    if ($('tm-visual')) {
+      var handleTmAction = function (act) {
+        if (!session || session.done()) return;
+        if (act === 'add-5') tmDeltaMin += 5;
+        else if (act === 'sub-5') tmDeltaMin -= 5;
+        else if (act === 'add-60') tmDeltaMin += 60;
+        else if (act === 'step-hill') {
+          tmSteppedHills += 1;
+          if (!session.scaffoldShown() && typeof session.toggleScaffold === 'function') session.toggleScaffold();
+        }
+        if (session.phase() === 'check' && !session.revealed() && typeof session.noteHint === 'function') session.noteHint();
+        renderLive();
+      };
+      $('tm-visual').addEventListener('click', function (ev) {
+        var btn = ev.target && typeof ev.target.closest === 'function' ? ev.target.closest('[data-tm-action]') : null;
+        if (btn) handleTmAction(btn.getAttribute('data-tm-action'));
+      });
+      $('tm-visual').addEventListener('keydown', function (ev) {
+        if (ev.key !== 'Enter' && ev.key !== ' ') return;
+        var btn = ev.target && typeof ev.target.closest === 'function' ? ev.target.closest('[data-tm-action]') : null;
+        if (btn) { ev.preventDefault(); handleTmAction(btn.getAttribute('data-tm-action')); }
+      });
+    }
     function renderLive() {
       if (!session) return;
       if (session.done()) { finishSession(); return; }
@@ -1217,6 +1284,8 @@
       var prob = item.entry;
       var ph = session.phase();
       var rev = session.revealed();
+      if (shellRecovery) shellRecovery.save({ prefix: 'tm', title: activeTitle, preset: $('tm-preset') ? $('tm-preset').value : '', itemsText: $('tm-problems') ? $('tm-problems').value : '', index: typeof session.index === 'function' ? session.index() : 0, total: typeof session.total === 'function' ? session.total() : (typeof session.queue === 'function' ? session.queue().length : 0), phase: ph });
+      if (visualShield) visualShield.sync({ inCheckPhase: ph === 'check', revealed: rev, hintShown: typeof session.hintShown === 'function' ? session.hintShown() : false });
       var independent = ph === 'check' && !rev && !session.hintShown() && tmCheckScaf === 0;
       var showScaf = (ph === 'check' && !rev) ? (tmCheckScaf === 2) : session.scaffoldShown();
       var isMulti = session.learners().length > 1;
@@ -1233,9 +1302,19 @@
       $('tm-cue-box').hidden = independent;
       $('tm-cue-box').textContent = independent ? '' : rev ? prob.proof : prob.cue;
 
+      if (tmLastProbId !== prob.id) {
+        tmLastProbId = prob.id;
+        tmDeltaMin = 0;
+        tmSteppedHills = 0;
+      }
       var visWrap = $('tm-visual');
       visWrap.replaceChildren();
-      visWrap.appendChild(buildClockElapsedSvg(doc, prob, showScaf ? 'scaffold' : 'setup', { revealAnswer: rev, independent: independent }));
+      visWrap.appendChild(buildClockElapsedSvg(doc, prob, showScaf ? 'scaffold' : 'setup', {
+        revealAnswer: rev,
+        independent: independent,
+        deltaMin: tmDeltaMin,
+        steppedHills: tmSteppedHills
+      }));
 
       renderBilingualBar(ph);
       $('tm-correction').hidden = ph !== 'fix';
@@ -1302,6 +1381,7 @@
 
     function finishSession() {
       stopWaitTimer();
+      if (shellRecovery) shellRecovery.clear();
       doc.body.classList.remove('tm-board-mode');
       if ($('tm-board-toggle')) $('tm-board-toggle').setAttribute('aria-pressed', 'false');
       lastSummary = session.summary();
@@ -1612,44 +1692,20 @@
       });
     }
 
-    doc.addEventListener('keydown', function (ev) {
-      if ($('tm-live').hidden || !session) return;
-      if (ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
-      if (doc.querySelector && doc.querySelector('dialog[open],[role="dialog"][aria-modal="true"]:not([hidden])')) return;
-      var tgt = ev.target;
-      var tag = tgt && tgt.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
-      if (tgt && typeof tgt.closest === 'function' && tgt.closest('[contenteditable]:not([contenteditable="false"]),dialog,[role="dialog"],[aria-modal="true"]')) return;
-      var k = String(ev.key || '').toLowerCase();
-      var ph = session.phase();
-      if (k === 'escape' && doc.body.classList.contains('tm-board-mode')) { ev.preventDefault(); CORE.wireBoardEscapeFocus(doc, { toggleId: 'tm-board-toggle' }); return; }
-      if (CORE.isSingleKeyDisabled(doc)) return;
-      if (k === 'a' && $('tm-text-size')) { ev.preventDefault(); $('tm-text-size').click(); return; }
-      if (k === 'b') { ev.preventDefault(); $('tm-board-toggle').click(); return; }
-      if (k === 'z' && session.canUndo()) { ev.preventDefault(); if (session.undo()) { resetGroupMarks(); renderLive(); } return; }
-      if (k === 'v' && (ph === 'inspect' || ph === 'model' || ph === 'check')) { ev.preventDefault(); cycleTimeScaffold(); return; }
-      if (k === ' ' || k === 'enter') {
-        if (tgt && typeof tgt.closest === 'function' && tgt.closest('button,a[href],summary,[role="button"],[role="tab"],[role="link"]')) return;
-        if (ph === 'inspect' || ph === 'model' || ph === 'fix') { ev.preventDefault(); session.advancePhase(); resetGroupMarks(); renderLive(); }
-      } else if (k === 'r' && ph === 'check' && !session.revealed()) {
-        ev.preventDefault(); session.reveal(); renderLive();
-      } else if ((k === 'g' || k === 'n') && ph === 'check') {
-        ev.preventDefault();
-        if (CORE && typeof CORE.handleGroupMarkShortcut === 'function') {
-          if (CORE.handleGroupMarkShortcut(session, pendingGroupMarks, k)) {
-            resetGroupMarks(); renderLive();
-          } else if (k === 'n' && $('tm-save-group-turn')) {
-            $('tm-save-group-turn').focus();
-          }
-        } else if (k === 'g') {
-          if (hasCustomGroupMarks()) session.markGroup(pendingGroupMarks);
-          else session.mark(true);
-          resetGroupMarks(); renderLive();
-        } else if (hasCustomGroupMarks()) {
-          if ($('tm-save-group-turn')) $('tm-save-group-turn').focus();
-        } else {
-          session.mark(false); resetGroupMarks(); renderLive();
-        }
+    CORE.wireStudioShortcuts(doc, {
+      prefix: 'tm',
+      checkPhase: 'check',
+      advancePhases: ['inspect', 'model', 'fix'],
+      getSession: function () { return session; },
+      getPendingMarks: function () { return pendingGroupMarks; },
+      renderLive: renderLive,
+      onAfterUndo: function () { resetGroupMarks(); renderLive(); },
+      onAdvance: function () { session.advancePhase(); resetGroupMarks(); renderLive(); },
+      onMarked: function () { resetGroupMarks(); renderLive(); },
+      onKey: function (k, ph, ev) {
+        if (k === 'v' && ph === 'check' && session && !session.revealed() && visualShield && visualShield.isHidden()) { ev.preventDefault(); visualShield.toggle(); return true; }
+        if (k === 'v' && (ph === 'inspect' || ph === 'model' || ph === 'check')) { ev.preventDefault(); cycleTimeScaffold(); return true; }
+        return false;
       }
     });
 
@@ -1687,6 +1743,20 @@
       downloadBlob(doc, win, name, JSON.stringify(firmUpStore, null, 2) + '\n', 'application/json;charset=utf-8');
       $('tm-done-status').textContent = 'Saved ' + name + ' (' + activeFirmUpEntries(firmUpStore).length + ' active firm-up problems).';
     });
+    if (SHELL) {
+      shellRecovery = SHELL.createSessionRecovery('alloflow-teach-recovery/tm', {
+        doc: doc,
+        hostEl: $('tm-setup'),
+        restore: function (snap) {
+          if (snap.preset && $('tm-preset')) $('tm-preset').value = snap.preset;
+          if (snap.itemsText && $('tm-problems')) $('tm-problems').value = snap.itemsText;
+          if ($('tm-start')) $('tm-start').click();
+        }
+      });
+      shellRecovery.mountPrompt($('tm-setup'), doc);
+      SHELL.wireCopyRecapButton(doc, 'tm-copy-summary', function () { return lastSummary ? SHELL.buildDefaultRecapText(lastSummary, { title: activeTitle + ' — Recap', date: todayIso() }) : ''; }, 'tm-done-status');
+      visualShield = SHELL.wireAntiSpoilerVisualShield(doc, { prefix: 'tm', visualElId: 'tm-visual', isCheckPhase: function () { return !!(session && session.phase() === 'check'); }, isRevealed: function () { return !!(session && session.revealed()); }, onToggle: function () { if (session && !(typeof session.isDone === 'function' ? session.isDone() : session.done())) renderLive(); } });
+    }
   }
 
   function buildLessonBlockHandoffHref(learners) { return CORE.buildLessonBlockHandoffHref("time_elapsed_20", learners); }

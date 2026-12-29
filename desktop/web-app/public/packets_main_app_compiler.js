@@ -2234,13 +2234,46 @@
 
   function scoreCompiledQuiz(item, answer, response) {
     var norm = function (v) { return String(v == null ? '' : v).trim().toLowerCase().replace(/\s+/g, ' '); };
-    var got = norm(response);
+    var rawResp = String(response == null ? '' : response).trim();
+    var got = norm(rawResp);
     if (!got) return { correct: false, digitsCorrect: null, digitsPossible: null };
+    var mr = (typeof window !== 'undefined' && window.AlloPacketMathRender && typeof window.AlloPacketMathRender.areEquivalent === 'function')
+      ? window.AlloPacketMathRender
+      : ((typeof globalThis !== 'undefined' && globalThis.AlloPacketMathRender && typeof globalThis.AlloPacketMathRender.areEquivalent === 'function') ? globalThis.AlloPacketMathRender : null);
+    var quizMathEq = function (actual, expected) {
+      var eStr = String(expected == null ? '' : expected).trim();
+      if (!eStr) return false;
+      if (norm(actual) === norm(eStr)) return true;
+      var looksMath = /[0-9]/.test(eStr) || /[+\-\u2212*/=<>^|:]/.test(eStr);
+      if (mr && looksMath) {
+        try { if (mr.areEquivalent(actual, eStr, (item && item.mathKind) || 'auto')) return true; } catch (_) {}
+      }
+      if (!looksMath) return false;
+      var cleanM = function (s) {
+        return String(s == null ? '' : s)
+          .replace(/[\u2212\u2013\u2014]/g, '-').replace(/\u2044/g, '/')
+          .replace(/\u00b2/g, '^2').replace(/\u00b3/g, '^3')
+          .replace(/[\u00d7\u00b7]/g, '*').replace(/\u00f7/g, '/')
+          .replace(/\s+/g, '').toLowerCase();
+      };
+      var ca = cleanM(actual), ce = cleanM(eStr);
+      if (ca === ce) return true;
+      var toNum = function (s) {
+        var c = s.replace(/^[a-z]=/, '').replace(/^\$/, '').replace(/,/g, '');
+        var fm = /^([+-]?\d+(?:\.\d+)?)\/([+-]?\d+(?:\.\d+)?)$/.exec(c);
+        if (fm) { var d = Number(fm[2]); return d ? Number(fm[1]) / d : null; }
+        return (/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(c) && isFinite(Number(c))) ? Number(c) : null;
+      };
+      var aPct = /%\s*$/.test(actual), ePct = /%\s*$/.test(eStr);
+      if (aPct !== ePct) return false;
+      var na = toNum(ca.replace(/%$/, '')), ne = toNum(ce.replace(/%$/, ''));
+      return na !== null && ne !== null && Math.abs(na - ne) < 1e-6;
+    };
     if (item && item.questionKind === 'mc') {
-      return { correct: got === norm(answer), digitsCorrect: null, digitsPossible: null };
+      return { correct: quizMathEq(rawResp, answer), digitsCorrect: null, digitsPossible: null };
     }
-    var list = String(answer == null ? '' : answer).split('||').map(norm).filter(Boolean);
-    return { correct: list.indexOf(got) >= 0, digitsCorrect: null, digitsPossible: null };
+    var list = String(answer == null ? '' : answer).split('||').map(function (v) { return v.trim(); }).filter(Boolean);
+    return { correct: list.some(function (cand) { return quizMathEq(rawResp, cand); }), digitsCorrect: null, digitsPossible: null };
   }
 
   function renderCompiledMath(item, ctx) {

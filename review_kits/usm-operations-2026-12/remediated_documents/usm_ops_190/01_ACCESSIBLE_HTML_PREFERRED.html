@@ -3,10 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';">
 <title>University of Southern Maine 2011 NEASC Accreditation Self-Study Report: Structured Reference Edition</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
-  html, body { max-width: 100%; overflow-x: hidden; }
+  html, body { max-width: 100%;  }
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 58rem; padding: 1.5rem 1rem 3rem; line-height: 1.6; overflow-wrap: break-word; word-wrap: break-word; }
   a { color: #1e3a8a; text-underline-offset: 2px; }
   .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #ffffff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
@@ -37,10 +39,13 @@
     table { font-size: 8pt; }
     tr { page-break-inside: avoid; }
   }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) { a:focus-visible { outline: 3px solid Highlight; } th, td { border: 1px solid CanvasText; } }
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 <header class="doc-header">
   <p class="kicker">University of Southern Maine &middot; Institutional Accreditation (NECHE/NEASC) &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
   <h1>University of Southern Maine 2011 NEASC Accreditation Self-Study Report: Structured Reference Edition</h1>
@@ -59,7 +64,7 @@
   <section id="sec-scope" aria-labelledby="h-sec-scope">
     <h2 id="h-sec-scope">1. Scope Disclosure and Institutional Characteristics (February 2011)</h2>
 <div class="callout"><p><strong>Structured Reference Edition Disclosure:</strong> The complete 235-page 2011 NEASC Accreditation Self-Study Report (narrative across Standards 1 to 11, all Data First forms, E1a/E1b inventories, S1/S2/S3 student achievement forms, and reference lists) is preserved intact as <code>00_ORIGINAL_SOURCE.pdf</code>. This accessible HTML and PDF/UA-2 edition provides the verified Institutional Characteristics profile, Title IV Compliance framework, and complete structural index.</p></div>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="USM institutional characteristics profile from the 2011 self-study">
+    <div class="table-wrap" tabindex="0">
       <table>
         <caption>Table 1. USM Institutional Characteristics Profile (February 2011)</caption>
         <thead><tr><th scope="col">Characteristic</th><th scope="col">Reported Value</th></tr></thead>
@@ -82,7 +87,7 @@
   </section>
   <section id="sec-toc" aria-labelledby="h-sec-toc">
     <h2 id="h-sec-toc">3. Complete Index of Self-Study Standards (1 to 11) and Appendices</h2>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="Index of 2011 self-study standards and data first forms">
+    <div class="table-wrap" tabindex="0">
       <table>
         <caption>Table 2. Self-Study Narrative Chapters (Standards 1 to 11)</caption>
         <thead><tr><th scope="col">Standard</th><th scope="col">Narrative Page</th><th scope="col">Appendix Data First Form Page</th></tr></thead>
@@ -101,7 +106,7 @@
         </tbody>
       </table>
     </div>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="Index of E-series, S-series, and reference appendices in the 2011 self-study">
+    <div class="table-wrap" tabindex="0">
       <table>
         <caption>Table 3. Educational Effectiveness, Student Achievement, and Reference Appendices</caption>
         <thead><tr><th scope="col">Appendix Series</th><th scope="col">Appendix Pages</th><th scope="col">Contents</th></tr></thead>

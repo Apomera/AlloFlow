@@ -40,7 +40,7 @@ module.exports = {
       var signs = display.replace(/(^|[\s(])[-\u2013\u2014](?=\s|\d|\()/g, '$1\u2212')
         .replace(/([\d)])\s*[-\u2013\u2014]\s*(?=[\d(])/g, '$1 \u2212 ')
         .replace(/([\d)])\s*[xX*\u00B7\u22C5]\s*(?=[\d(])/g, '$1 \u00D7 ')
-        .replace(/([\d)])\s*\/\s*(?=[\d(])/g, '$1 \u00F7 ');
+        .replace(/([\d)])\s*\/\s*(?=[\d(](?!\d*\s+of\b))/gi, '$1 \u00F7 ');
       // said: the label's text (the signs, the plain numbers).
       if (signs !== display) own.said = signs;
       if (grouped(signs) !== display) own.shown = grouped(signs);

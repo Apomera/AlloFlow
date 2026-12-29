@@ -71,7 +71,11 @@ describe('Guided reading evidence', () => {
     expect(p.returnSequence).toBe(1);
     const exported = engine.buildTakeHomeResult(p);
     expect(exported.items).toHaveLength(1);
-    expect(JSON.stringify(exported)).not.toContain('teacherChecks');
+    // 2026-12-27 reconciliation: Wave C exports a compact teacher-recheck log. Observing earns no credit.
+    expect(exported.teacherChecks).toHaveLength(1);
+    expect(exported.teacherChecks[0]).toMatchObject({ key, step: 14, observation: 'independent', followUp: 'pending' });
+    expect(exported.score).toMatchObject({ right: 0, firstTry: 0, total: 1 });
+    expect(exported.items.some(row => row.correct)).toBe(false);
     expect(check.followUp).toBe('pending');
     expect(check.dueAt).toBe(new Date(2026, 10, 3).getTime());
     engine.recordOutcome(p, it, guided, { now });
@@ -189,7 +193,7 @@ describe('Guided reading evidence', () => {
     expect(restored.milestones[14].firstTryRight).toBe(1);
   });
 
-  it('does not award mastery for placement or accept impossible story scores', () => {
+  it('does not award mastery for placement or accept impossible story scores', async () => {
     const p = profile(1);
     engine.applyPlacement(p, { recommendedStep: 11 });
     expect(p.milestones[7].unlocked).toBe(true);
@@ -199,7 +203,14 @@ describe('Guided reading evidence', () => {
     }
     expect(engine.recordCapstoneComplete(p, 11, 2, 2, [{ correct: false }, { correct: true }])).toBe(false);
     expect(p.capstoneCompletedSteps).toEqual([]);
-    expect(engine.buildTakeHomeResult(p).items).toEqual([]);
+    // 2026-12-27 reconciliation: placement now leaves one unscored summary row; it must never count as evidence.
+    const placed = engine.buildTakeHomeResult(p);
+    expect(placed.items).toHaveLength(1);
+    expect(placed.items[0]).toMatchObject({ activity: 'pathway_placement', scored: false, practice: false });
+    expect(placed.items.filter(row => row.scored)).toEqual([]);
+    expect(placed.score).toMatchObject({ right: 0, total: 0, firstTry: 0 });
+    const [placedSession] = (await reader.read(JSON.stringify(placed), { name: 'placed.json' })).sessions;
+    expect(placedSession.summary).toMatchObject({ attempted: 0, correct: 0, firstTry: 0 });
   });
 
   it('preserves the miss, guided response and transfer answer without inventing legacy responses', async () => {
@@ -340,6 +351,10 @@ describe('Guided reading evidence', () => {
     const fresh = new Set(['grammar_bank', 'comp_passages', 'deep_vocab', 'deep_audio_first',
       'dictation_orthographic', 'expanded_phrase_fluency', 'powerup_clause_assemble']);
     const seen = new Set(), units = new Set(), positions = new Set();
+    // 2026-12-27 reconciliation: elementary grammar units now feed Steps 6-8, bridge + builder Step 9 and
+    // advanced + stretch Step 10 (so all 31 units stay reachable). Steps 11-16 keep their exact zone per grade.
+    const unitZone = Object.fromEntries(opts.grammarBank.UNITS.map(u => [u.id, u.zone]));
+    const lowerZones = { 6: ['elem'], 7: ['elem'], 8: ['elem'], 9: ['bridge', 'builder'], 10: ['advanced', 'stretch'] };
     for (let step = 1; step <= 16; step++) {
       const grade = step <= 10 ? Math.max(1, step - 7) : Math.ceil((step - 10) / 2);
       const pool = generators.getTactileItemsForStep(step).concat(
@@ -353,7 +368,8 @@ describe('Guided reading evidence', () => {
         if (q.source === 'grammar_bank') {
           const unit = q.skillCode.replace(/^syntax_(?:edit_)?/, '');
           units.add(unit);
-          expect(unit).toContain('_z' + grade + '_');
+          if (step <= 10) expect(lowerZones[step], q.id).toContain(unitZone[unit]);
+          else expect(unit).toContain('_z' + grade + '_');
           if (grade === 3) expect(engine.buildSkillBuilderSheet(q).lessonId).not.toBe('clause');
         }
         if (q.source === 'morphology_bank') {
@@ -658,9 +674,11 @@ describe('Math messages and problem evidence', () => {
       }
       expect(p.milestones[ms.step].independentIds).toHaveLength(4);
       expect(p.milestones[ms.step].mastered).toBe(true);
-      expect(p.currentStep).toBe(Math.min(13, ms.step + 1));
+      expect(p.currentStep).toBe(Math.min(17, ms.step + 1));
     }
-    expect(math.buildTakeHomeResult(p).summary).toMatchObject({ total: 52, firstTryCorrect: 52 });
+    // 2026-12-27 reconciliation: Math Pathway now has 17 steps (Step 17 = Data & Statistics).
+    expect(bank.MILESTONES).toHaveLength(17);
+    expect(math.buildTakeHomeResult(p).summary).toMatchObject({ total: 68, firstTryCorrect: 68 });
   });
 
   it('counts a solved correction once before a receipt, and as practice after one', async () => {

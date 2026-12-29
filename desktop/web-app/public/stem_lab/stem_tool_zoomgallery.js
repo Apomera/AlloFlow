@@ -690,9 +690,14 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       function W(key, vars) { var s = t('stem.zoomGallery.' + key, WIN[key]); return vars ? fmt(s, vars) : s; }
       function I(key, vars) { var s = t('stem.zoomGallery.' + key, INL[key]); return vars ? fmt(s, vars) : s; }
       function imgText(item, field) { return item.id === 'custom' ? item[field] : t('stem.zoomGallery.' + imgKey(item, field), item[field]); }
-      function say(text) { if (announceToSR && text) announceToSR(text); }
+      function say(text) {
+        if (!text) return;
+        setLiveText(String(text));
+        if (announceToSR) announceToSR(text);
+      }
 
       // ── State ──
+      var _live = React.useState(''); var liveText = _live[0], setLiveText = _live[1];
       var _win = React.useRef(null);
       var _st = React.useState('idle'); var popupState = _st[0], setPopupState = _st[1];
       var _cur = React.useState(null); var currentId = _cur[0], setCurrentId = _cur[1];
@@ -1970,6 +1975,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             h('p', { style: { margin: '2px 0 0', fontSize: '0.75rem', color: P.dim, lineHeight: 1.45 } }, I('inline_hint'))
           )
         ),
+        h('div', { id: 'zg-live-region', className: 'sr-only', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', style: { position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', whiteSpace: 'nowrap', border: 0 } }, liveText),
+        h('style', { key: 'zg-print-css' }, '@media print{[data-allo-fs-stage]{background:#fff!important;color:#000!important}[data-allo-fs-stage] button,[data-allo-fs-stage] select{display:none!important}}'),
         h('p', { style: { margin: 0, fontSize: '0.75rem', color: P.dim, lineHeight: 1.5 } }, I('credit'))
       );
     }

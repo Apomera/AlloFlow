@@ -957,6 +957,61 @@
     return num + '/' + d;
   }
 
+  function computeNumberLineStops(minV, maxV, denom) {
+    var d = Math.max(1, Math.floor(Number(denom) || 1));
+    var lo = Number(minV);
+    var hi = Number(maxV);
+    if (!isFinite(lo)) lo = 0;
+    if (!isFinite(hi) || hi <= lo) hi = lo + 10;
+    var span = hi - lo;
+    var vals = [];
+    if (d === 1) {
+      var cands = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000];
+      var step = null;
+      var i;
+      for (i = 0; i < cands.length; i++) {
+        var c = cands[i];
+        var cnt = span / c;
+        if (cnt <= 12 && Math.abs(cnt - Math.round(cnt)) < 1e-9 && Math.round(cnt) >= 2) {
+          step = c;
+          break;
+        }
+      }
+      if (step == null) {
+        for (i = 0; i < cands.length; i++) {
+          if (span / cands[i] <= 12) { step = cands[i]; break; }
+        }
+      }
+      if (step == null) step = Math.ceil(span / 10);
+      var first = Math.ceil((lo - 1e-9) / step) * step;
+      if (Math.abs(first - lo) > 1e-9) vals.push(lo === 0 ? 0 : lo);
+      for (var v = first; v <= hi + 1e-9 && vals.length < 20; v += step) {
+        var rv = Math.round(v);
+        vals.push(rv === 0 ? 0 : rv);
+      }
+      if (!vals.length || Math.abs(vals[vals.length - 1] - hi) > 1e-9) vals.push(hi === 0 ? 0 : hi);
+      return vals;
+    }
+    var totalUnits = Math.max(1, Math.round(span * d));
+    var unitStep = 1;
+    if (totalUnits > 12) {
+      var uCands = [2, 3, 4, 5, 6, 8, 10, 12];
+      unitStep = Math.ceil(totalUnits / 12);
+      for (var ui = 0; ui < uCands.length; ui++) {
+        var uc = uCands[ui];
+        if (totalUnits / uc <= 12 && totalUnits % uc === 0) {
+          unitStep = uc;
+          break;
+        }
+      }
+    }
+    for (var u = 0; u <= totalUnits; u += unitStep) {
+      vals.push(lo + u / d);
+    }
+    if (!vals.length || Math.abs(vals[vals.length - 1] - hi) > 1e-9) vals.push(hi);
+    return vals;
+  }
+
   function formatClockTime(minVal, useAmPm) {
     var n = ((Math.round(Number(minVal) || 0) % 1440) + 1440) % 1440;
     var h24 = Math.floor(n / 60);
@@ -1014,7 +1069,7 @@
   }
 
   function buildPaperClockSvgHtml(handsMin) {
-    var parts = ['<svg viewBox="0 0 120 120" class="ws-clk-svg" aria-hidden="true">'];
+    var parts = ['<svg viewBox="0 0 120 120" width="120" height="120" class="ws-clk-svg" aria-hidden="true">'];
     parts.push('<circle cx="60" cy="60" r="54" fill="#ffffff" stroke="#000000" stroke-width="2.5"></circle>');
     for (var i = 0; i < 60; i++) {
       var isHr = i % 5 === 0;
@@ -1160,13 +1215,11 @@
         var maxV = Number(it.max != null ? it.max : 20);
         var denom = Math.max(1, Math.floor(Number(it.denom) || 1));
         var startV = Number(it.start != null ? it.start : minV);
-        var span = Math.max(1, maxV - minV);
-        var stopCount = Math.min(12, Math.max(4, Math.round(span * denom)));
-        var stepV = span / stopCount;
+        var stopVals = computeNumberLineStops(minV, maxV, denom);
         var nl = el('div', 'paper-manip-nl');
         var track = el('div', 'paper-manip-nl-track');
-        for (var ti = 0; ti <= stopCount; ti++) {
-          var val = minV + ti * stepV;
+        for (var ti = 0; ti < stopVals.length; ti++) {
+          var val = stopVals[ti];
           var stopNode = el('div', 'paper-manip-nl-stop');
           stopNode.appendChild(el('span', 'paper-manip-nl-mark'));
           stopNode.appendChild(el('span', '', formatStopVal(val, denom)));
@@ -1579,12 +1632,10 @@
         var maxV = Number(it.max != null ? it.max : 20);
         var denom = Math.max(1, Math.floor(Number(it.denom) || 1));
         var startV = Number(it.start != null ? it.start : minV);
-        var span = Math.max(1, maxV - minV);
-        var stopCount = Math.min(12, Math.max(4, Math.round(span * denom)));
-        var stepV = span / stopCount;
+        var stopValsH = computeNumberLineStops(minV, maxV, denom);
         body.push('<div class="ws-nl"><div class="ws-nl-track">');
-        for (var ti = 0; ti <= stopCount; ti++) {
-          body.push('<div class="ws-nl-stop"><span class="ws-nl-mark"></span><span>' + wsEsc(formatStopVal(minV + ti * stepV, denom)) + '</span></div>');
+        for (var ti = 0; ti < stopValsH.length; ti++) {
+          body.push('<div class="ws-nl-stop"><span class="ws-nl-mark"></span><span>' + wsEsc(formatStopVal(stopValsH[ti], denom)) + '</span></div>');
         }
         body.push('</div></div>');
         body.push('<p class="ws-ans">Start at: ' + wsEsc(formatStopVal(startV, denom)) + ' &nbsp; Draw hops above the line. &nbsp; Landing point = ________</p>');
@@ -1851,12 +1902,10 @@
         var maxV = Number(it.max != null ? it.max : 20);
         var denom = Math.max(1, Math.floor(Number(it.denom) || 1));
         var startV = Number(it.start != null ? it.start : minV);
-        var span = Math.max(1, maxV - minV);
-        var stopCount = Math.min(12, Math.max(4, Math.round(span * denom)));
-        var stepV = span / stopCount;
+        var stopValsD = computeNumberLineStops(minV, maxV, denom);
         var stops = [];
-        for (var ti = 0; ti <= stopCount; ti++) {
-          stops.push(formatStopVal(minV + ti * stepV, denom));
+        for (var ti = 0; ti < stopValsD.length; ti++) {
+          stops.push(formatStopVal(stopValsD[ti], denom));
         }
         sections.push({
           heading: pTitle,
@@ -1875,18 +1924,57 @@
         var isRdD = it.task === 'read';
         var useApD = it.useAmPm === true || (isElD && it.useAmPm !== false);
         var startMD = Number(it.startMin != null ? it.startMin : 720);
+        var targetMD = Number(it.targetMin != null ? it.targetMin : startMD);
         var startLblD = formatClockTime(startMD, useApD);
         var tgtLblD = it.targetMin != null ? formatClockTime(it.targetMin, useApD) : String(it.target || '');
+        var clkItemsD = isElD
+          ? [
+              {
+                title: 'Start Time: ' + startLblD,
+                detail: 'Show your hops (+60m, +15m, +5m, +1m)',
+                svgMarkup: buildPaperClockSvgHtml(startMD),
+                writeLines: 1,
+              },
+              {
+                title: 'End Time (draw hands)',
+                detail: 'Digital Time: ____ : ____' + (useApD ? ' AM / PM' : ''),
+                svgMarkup: buildPaperClockSvgHtml(null),
+                writeLines: 1,
+              },
+            ]
+          : isRdD
+            ? [
+                {
+                  title: 'Analog Clock Face (12-Hour)',
+                  detail: 'Read the hour hand (short) and minute hand (long).',
+                  svgMarkup: buildPaperClockSvgHtml(targetMD),
+                  writeLines: 0,
+                },
+                {
+                  title: 'Digital Time',
+                  detail: '____ : ____' + (useApD ? ' AM / PM' : ''),
+                  writeLines: 1,
+                },
+              ]
+            : [
+                {
+                  title: 'Analog Clock Face (12-Hour)',
+                  detail: 'Draw hour hand (short) and minute hand (long).',
+                  svgMarkup: buildPaperClockSvgHtml(null),
+                  writeLines: 0,
+                },
+                {
+                  title: 'Digital Time',
+                  detail: '____ : ____' + (useApD ? ' AM / PM' : ''),
+                  writeLines: 1,
+                },
+              ];
         sections.push({
           heading: pTitle,
           directions: promptTxt,
-          type: 'table',
-          columns: isElD ? ['Start Time', 'Elapsed Steps', 'End Time'] : ['Analog Clock Face (12-Hour)', 'Digital Time'],
-          rows: isElD
-            ? [[startLblD, 'Show your hops (+60m, +15m, +5m, +1m)', '____ : ____' + (useApD ? ' AM / PM' : '')]]
-            : isRdD
-              ? [['Read the analog clock shown in the printable or digital packet', '____ : ____' + (useApD ? ' AM / PM' : '')]]
-              : [['Draw hour hand (short) and minute hand (long)', '____ : ____' + (useApD ? ' AM / PM' : '')]],
+          type: 'boxes',
+          columns: 2,
+          items: clkItemsD,
         });
         keyEntries.push(pTitle + ': ' + (isElD ? (startLblD + ' \u2192 ' + tgtLblD) : tgtLblD));
       } else if (prep.activity === 'manip_area_model') {
@@ -2027,13 +2115,18 @@
         announce('Could not load the Word math mat builder. Load the page again.');
         return false;
       }
-      var res = docxLib.buildGeneralHandoutDocx(payload, buildManipDocxOptions(builtCfg));
-      if (docxLib.downloadDocx(res, window, document)) {
-        announce('Downloaded ' + res.filename + '.');
-        return true;
-      }
-      announce('This browser could not save the Word file.');
-      return false;
+      var docxOpts = buildManipDocxOptions(builtCfg);
+      var buildP = typeof docxLib.buildGeneralHandoutDocxAsync === 'function'
+        ? docxLib.buildGeneralHandoutDocxAsync(payload, docxOpts)
+        : Promise.resolve(docxLib.buildGeneralHandoutDocx(payload, docxOpts));
+      return buildP.then(function (res) {
+        if (res && docxLib.downloadDocx(res, window, document)) {
+          announce('Downloaded ' + res.filename + '.');
+          return true;
+        }
+        announce('This browser could not save the Word file.');
+        return false;
+      });
     }).catch(function () {
       announce('Could not create the Word math mat.');
       return false;
@@ -2133,9 +2226,14 @@
     return ensureDocxTools().then(function (docxLib) {
       if (!docxLib) return finishBundle(null);
       var payload = buildManipDocxPayload(builtCfg);
+      if (!payload) return finishBundle(null);
       var docxOpts = Object.assign(buildManipDocxOptions(builtCfg), { filename: '04-Worksheet-Editable.docx' });
-      var docxRes = payload ? docxLib.buildGeneralHandoutDocx(payload, docxOpts) : null;
-      return finishBundle(docxRes ? { name: '04-Worksheet-Editable.docx', bytes: docxRes.bytes } : null);
+      var buildP = typeof docxLib.buildGeneralHandoutDocxAsync === 'function'
+        ? docxLib.buildGeneralHandoutDocxAsync(payload, docxOpts)
+        : Promise.resolve(docxLib.buildGeneralHandoutDocx(payload, docxOpts));
+      return buildP.then(function (docxRes) {
+        return finishBundle(docxRes ? { name: '04-Worksheet-Editable.docx', bytes: docxRes.bytes } : null);
+      });
     }).catch(function () {
       return finishBundle(null);
     }).then(function (ok) {

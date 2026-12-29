@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';">
   <title>Philippi Hall Residence Floor Plans (Accessible Directory Edition) | University of Southern Maine</title>
   <style>
     :root {
@@ -18,7 +20,7 @@
       margin: 0;
       padding: 0;
       max-width: 100%;
-      overflow-x: hidden;
+      
       font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
       font-size: 15.5px;
       line-height: 1.55;
@@ -127,10 +129,13 @@
       .table-wrap { overflow: visible; border: none; }
       .skip-link { display: none; }
     }
-  </style>
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) { a:focus-visible { outline: 3px solid Highlight; } th, td { border: 1px solid CanvasText; } }
+</style>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
   <header>
     <div class="header-inner">
       <p class="eyebrow">University of Southern Maine | Residential Life (Gorham Campus)</p>
@@ -153,7 +158,7 @@
     <section aria-labelledby="ph-inventory">
       <h2 id="ph-inventory">Floor-by-Floor Room Directory and Single Room Designations (Pages 1-5)</h2>
       
-      <div class="table-wrap" role="region" tabindex="0" aria-label="Philippi Hall floor-by-floor room and accessibility directory">
+      <div class="table-wrap" tabindex="0">
         <table>
           <caption>Philippi Hall Floor-by-Floor Room Inventory, Orange-Outlined Singles, and Accessible Facilities</caption>
           <thead><tr><th scope="col">Floor &amp; Wing (Source Page)</th><th scope="col">Mapped Room and Suite Numbers</th><th scope="col">Designated Single Rooms (Orange-Outlined on Source Plan)</th><th scope="col">ADA Restrooms, Elevators, Lounges, and Egress</th></tr></thead>

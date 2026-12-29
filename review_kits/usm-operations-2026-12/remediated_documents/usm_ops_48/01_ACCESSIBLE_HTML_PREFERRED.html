@@ -3,46 +3,78 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; object-src 'none';">
 <title>USM Enrollment Verification Form</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 56rem; padding: 2rem 1.25rem 3rem; line-height: 1.6; overflow-wrap: break-word; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 56rem; padding: 1.75rem 1.25rem 3rem; line-height: 1.6; overflow-wrap: break-word; }
   a { color: #1e3a8a; text-underline-offset: 2px; }
+  a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid #1e3a8a; outline-offset: 2px; border-radius: 3px; }
+  nav.skip-nav { position: relative; }
   .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #ffffff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
-  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
-  .doc-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.4rem; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; outline: 3px solid #ffd166; outline-offset: 2px; }
+  header.doc-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.4rem; }
   .kicker { font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
-  h1 { font-size: 1.66rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.45rem; }
-  h2 { font-size: 1.22rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.2rem; margin-top: 1.8rem; }
-  h3 { font-size: 1.03rem; color: #1e293b; margin-top: 1.15rem; }
+  h1 { font-size: 1.64rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.45rem; }
+  h2 { font-size: 1.22rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin-top: 1.75rem; }
+  h3 { font-size: 1.04rem; color: #1e3a8a; margin-top: 1.15rem; margin-bottom: 0.4rem; }
   .meta { font-size: 0.9rem; color: #334155; margin: 0.25rem 0; }
-  .toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 0.9rem 1.2rem; margin-bottom: 1.4rem; font-size: 0.9rem; }
-  .toc h2 { margin: 0 0 0.45rem; border: 0; font-size: 1rem; }
-  .toc li { margin-bottom: 0.36rem; }
-  .contact-box { background: #eff6ff; border: 1px solid #93c5fd; border-left: 4px solid #1e3a8a; border-radius: 6px; padding: 0.85rem 1rem; margin: 1rem 0; font-size: 0.92rem; }
-  .form-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.9rem 1.1rem; margin: 1rem 0; }
-  .form-box h3 { margin-top: 0; }
-  .table-wrap { overflow-x: auto; margin: 1rem 0; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  nav.toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 0.9rem 1.2rem; margin-bottom: 1.4rem; font-size: 0.9rem; }
+  nav.toc h2 { margin: 0 0 0.45rem; border: 0; padding: 0; font-size: 1rem; }
+  nav.toc ol { margin: 0; padding-left: 1.25rem; }
+  nav.toc li { margin-bottom: 0.3rem; }
+  .callout, .contact-box { background: #eff6ff; border: 1px solid #93c5fd; border-left: 4px solid #1e3a8a; border-radius: 6px; padding: 0.85rem 1rem; margin: 1rem 0; font-size: 0.91rem; }
+  .callout.info { background: #f8fafc; border-color: #cbd5e1; border-left-color: #0f766e; }
+  .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 0.65rem; background: #f8fafc; border: 1px solid #cbd5e1; padding: 0.85rem 1rem; border-radius: 6px; margin: 0.9rem 0; }
+  .meta-grid p { margin: 0; font-size: 0.9rem; }
+  fieldset { border: 1px solid #cbd5e1; border-radius: 8px; padding: 1rem 1.15rem; margin: 1.1rem 0; background: #f8fafc; }
+  legend { font-weight: 700; color: #0b2545; padding: 0 0.4rem; font-size: 0.98rem; }
+  .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 0.85rem 1.1rem; }
+  .field { display: flex; flex-direction: column; gap: 0.25rem; margin-bottom: 0.65rem; }
+  .field-grid .field { margin-bottom: 0; }
+  .field label { font-weight: 600; color: #1e293b; font-size: 0.9rem; }
+  .field .hint { font-size: 0.81rem; color: #475569; margin: 0; }
+  input[type="text"], input[type="email"], input[type="tel"], input[type="date"], input[type="number"], textarea, select {
+    width: 100%; max-width: 100%; padding: 0.48rem 0.6rem; border: 1px solid #64748b; border-radius: 5px;
+    font-family: inherit; font-size: 0.93rem; color: #111827; background: #ffffff;
+  }
+  textarea { min-height: 4.5rem; resize: vertical; }
+  .check-list { list-style: none; padding: 0; margin: 0.4rem 0; }
+  .check-list li { display: flex; align-items: flex-start; gap: 0.55rem; margin-bottom: 0.55rem; }
+  .check-list input[type="checkbox"], .check-list input[type="radio"] { width: 1.15rem; height: 1.15rem; margin-top: 0.2rem; flex-shrink: 0; accent-color: #0b2545; }
+  .check-list label { font-weight: 500; cursor: pointer; }
+  .inline-group { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; margin: 0.4rem 0; }
+  .inline-opt { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .inline-opt input { width: 1.1rem; height: 1.1rem; accent-color: #0b2545; }
+  .table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; background: #ffffff; }
   caption { text-align: left; font-size: 0.9rem; color: #0b2545; font-weight: 700; margin-bottom: 0.4rem; }
-  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th, td { border: 1px solid #cbd5e1; padding: 7px 9px; text-align: left; vertical-align: top; }
   thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
   tbody tr:nth-child(even) { background: #f8fafc; }
-  ul.content-list { margin: 0.5rem 0 0.9rem; padding-left: 1.35rem; }
-  ul.content-list li { margin-bottom: 0.3rem; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 0.86em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
   footer { margin-top: 2rem; padding-top: 0.85rem; border-top: 1px solid #cbd5e1; font-size: 0.84rem; color: #475569; }
   @media print {
     body { padding: 0; margin: 0; max-width: none; font-size: 9.5pt; }
-    .skip-link { display: none; }
-    table { font-size: 8.5pt; }
-    tr, .contact-box, .form-box { page-break-inside: avoid; }
+    nav.skip-nav, .skip-link { display: none !important; }
+    fieldset, tr, .contact-box { page-break-inside: avoid; }
+    input, textarea { border: 1px solid #334155; }
   }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+  @media (forced-colors: active) {
+    a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid Highlight; }
+    th, td, fieldset { border: 1px solid CanvasText; }
+  }
+
+  fieldset { min-width: 0; max-width: 100%; }
+  .table-wrap { max-width: 100%; min-width: 0; }
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 <header class="doc-header">
-  <p class="kicker">University of Southern Maine · Office of Registration and Scheduling Services &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
+  <p class="kicker">University of Southern Maine &middot; Office of Registration and Scheduling Services &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
   <h1>USM Enrollment Verification Form</h1>
   <p class="meta">Self-Service MaineStreet Instructions and Verification Request Form (Revised 8/21/2026; Page 1 of 1)</p>
   <p class="meta"><strong>Original Source:</strong> <a href="https://usm.maine.edu/registration-scheduling-services/wp-content/uploads/sites/358/2022/07/10.28.26-Enrollment-Verification-Form.pdf">USM Enrollment Verification Form (10.28.26-Enrollment-Verification-Form.pdf)</a></p>
@@ -51,12 +83,15 @@
   <h2>Contents</h2>
   <ol>
     <li><a href="#sec-office">1. Office Contact &amp; Online Self-Service Option</a></li>
-    <li><a href="#sec-student">2. Student Information Fields</a></li>
+    <li><a href="#sec-student">2. Student Information</a></li>
     <li><a href="#sec-request">3. Semesters to Verify, Delivery Method &amp; Signature</a></li>
   </ol>
 </nav>
 <main id="main-content">
-
+  <div class="callout info" role="note" aria-label="Interactive offline form guidance">
+    <p><strong>Accessible Interactive HTML5 Form (Offline / Print-to-Submit):</strong> Every field from the original fillable PDF is available below using native WCAG 2.2 AA form controls (<code>&lt;fieldset&gt;</code>, <code>&lt;legend&gt;</code>, and explicit <code>&lt;label for&gt;</code> bindings). This static HTML page does not transmit data over the network (<code>form-action 'none'</code>). Complete the fields in your browser, print or save as PDF, and return to the designated USM office, or open the original source PDF (<a href="00_ORIGINAL_SOURCE.pdf">00_ORIGINAL_SOURCE.pdf</a>).</p>
+  </div>
+  <form aria-label="USM Enrollment Verification Form">
   <section id="sec-office" aria-labelledby="h-office">
     <h2 id="h-office">1. Office Contact &amp; Online Self-Service Option</h2>
     <aside class="contact-box" aria-label="Office of Registration and Scheduling Services contact information">
@@ -66,49 +101,53 @@
   </section>
 
   <section id="sec-student" aria-labelledby="h-student">
-    <h2 id="h-student">2. Student Information Fields</h2>
-    <div class="table-wrap" role="region" tabindex="0" aria-label="Table 1. Student Identification Fields">
-      <table>
-        <caption>Table 1. Student Identification Fields</caption>
-        <thead><tr><th scope="col">Field</th><th scope="col">Format / Instructions</th><th scope="col">Entry Space</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Name</th><td>Full legal name</td><td>[Enter student name]</td></tr>
-          <tr><th scope="row">Student ID</th><td>7 Digits</td><td>[Enter 7-digit Student ID]</td></tr>
-          <tr><th scope="row">Date of Birth</th><td>MM/DD/YYYY</td><td>[Enter MM/DD/YYYY]</td></tr>
-        </tbody>
-      </table>
-    </div>
+    <h2 id="h-student">2. Student Information</h2>
+    <fieldset>
+      <legend>Student Identification</legend>
+      <div class="field-grid">
+        <div class="field"><label for="f48-name">Name</label><input id="f48-name" name="student_name" type="text" autocomplete="name" aria-describedby="f48-name-h"><p class="hint" id="f48-name-h">Full legal name</p></div>
+        <div class="field"><label for="f48-id">Student ID</label><input id="f48-id" name="student_id" type="text" inputmode="numeric" maxlength="7" aria-describedby="f48-id-h"><p class="hint" id="f48-id-h">7 Digits</p></div>
+        <div class="field"><label for="f48-dob">Date of Birth</label><input id="f48-dob" name="dob" type="date" aria-describedby="f48-dob-h"><p class="hint" id="f48-dob-h">MM/DD/YYYY</p></div>
+      </div>
+    </fieldset>
   </section>
 
   <section id="sec-request" aria-labelledby="h-request">
     <h2 id="h-request">3. Semesters to Verify, Delivery Method &amp; Signature</h2>
-    <div class="form-box">
-      <h3>Semester(s) to Be Verified (Select Option)</h3>
-      <ul>
-        <li>[ ] <strong>Single semester:</strong> [Enter semester, e.g., "Fall 2022"]</li>
-        <li>[ ] <strong>Range of dates:</strong> [Start term, e.g., "Fall 2023"] to [End term, e.g., "Fall 2025"]</li>
-        <li>[ ] <strong>Verification of non-attendance:</strong> Used in instances where you may have matriculated or applied for a program but did not end up enrolling.</li>
+    <fieldset>
+      <legend>Semester(s) to Be Verified (Select Option)</legend>
+      <ul class="check-list">
+        <li><input id="f48-opt-single" name="verify_scope" type="radio" value="single"><label for="f48-opt-single"><strong>Single semester</strong></label></li>
+        <li><input id="f48-opt-range" name="verify_scope" type="radio" value="range"><label for="f48-opt-range"><strong>Range of dates</strong></label></li>
+        <li><input id="f48-opt-nonatt" name="verify_scope" type="radio" value="non_attendance"><label for="f48-opt-nonatt"><strong>Verification of non-attendance:</strong> Used in instances where you may have matriculated or applied for a program but did not end up enrolling.</label></li>
       </ul>
-    </div>
-    <div class="form-box">
-      <h3>Delivery Method (Choose One)</h3>
-      <ul>
-        <li>[ ] Emailed to my <code>maine.edu</code> email address</li>
-        <li>[ ] Mailed to the following address: [Enter Street, City/Town, ZIP Code]</li>
+      <div class="field-grid" style="margin-top:0.75rem">
+        <div class="field"><label for="f48-single-term">Single Semester (e.g., Fall 2022)</label><input id="f48-single-term" name="single_semester" type="text"></div>
+        <div class="field"><label for="f48-start-term">Range Start Term (e.g., Fall 2023)</label><input id="f48-start-term" name="range_start" type="text"></div>
+        <div class="field"><label for="f48-end-term">Range End Term (e.g., Fall 2025)</label><input id="f48-end-term" name="range_end" type="text"></div>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Delivery Method (Choose One)</legend>
+      <ul class="check-list">
+        <li><input id="f48-del-email" name="delivery_method" type="radio" value="email"><label for="f48-del-email">Emailed to my <code>maine.edu</code> email address</label></li>
+        <li><input id="f48-del-mail" name="delivery_method" type="radio" value="mail"><label for="f48-del-mail">Mailed to the address entered below</label></li>
       </ul>
-    </div>
-    <div class="table-wrap" role="region" tabindex="0" aria-label="Table 2. Student Signature &amp;amp; Submission">
-      <table>
-        <caption>Table 2. Student Signature &amp; Submission</caption>
-        <thead><tr><th scope="col">Field</th><th scope="col">Entry Space</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Student Signature</th><td>[Student signature]</td></tr>
-          <tr><th scope="row">Date</th><td>[Enter date signed]</td></tr>
-        </tbody>
-      </table>
-    </div>
+      <div class="field-grid" style="margin-top:0.75rem">
+        <div class="field"><label for="f48-email">Maine.edu Email Address</label><input id="f48-email" name="maine_email" type="email" autocomplete="email"></div>
+        <div class="field"><label for="f48-addr">Mailing Address (Street, City/Town, ZIP Code)</label><input id="f48-addr" name="mailing_address" type="text" autocomplete="street-address"></div>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Student Signature &amp; Date</legend>
+      <div class="field-grid">
+        <div class="field"><label for="f48-sig">Student Signature</label><input id="f48-sig" name="student_signature" type="text"></div>
+        <div class="field"><label for="f48-date">Date</label><input id="f48-date" name="signature_date" type="date"></div>
+      </div>
+    </fieldset>
     <p><strong>Submission:</strong> Return completed form to the Office of Registration and Scheduling Services. (Revised 8/21/2026.)</p>
   </section>
+  </form>
 </main>
 <footer>
   <p>Accessible HTML and PDF/UA-2 rebuild generated by AlloFlow from University of Maine System and University of Southern Maine public operational documents. Unsigned working draft held for human review.</p>

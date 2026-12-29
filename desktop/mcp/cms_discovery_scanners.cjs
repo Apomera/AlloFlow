@@ -137,7 +137,11 @@ async function readBoundedResponseText(res, maxBytes = MAX_JSON_RESPONSE_BYTES) 
   return text;
 }
 
-async function fetchJsonSafe(fetchImpl, url, accessToken, timeoutMs) {
+async function fetchJsonSafe(fetchImpl, url, accessToken, timeoutMs, netOpts = {}) {
+  const cms = require('./cms_adapters.cjs');
+  if (typeof cms.shouldVerifyDns === 'function' && cms.shouldVerifyDns(fetchImpl, netOpts)) {
+    await cms.resolveAndVerifyPublicHost(url, netOpts);
+  }
   const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
   const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
   const headers = {
@@ -153,6 +157,15 @@ async function fetchJsonSafe(fetchImpl, url, accessToken, timeoutMs) {
       headers,
       signal: ctrl ? ctrl.signal : undefined,
     });
+    if (res && res.status >= 300 && res.status < 400) {
+      if (res.body && typeof res.body.cancel === 'function') {
+        try { await res.body.cancel(); } catch (_) {}
+      }
+      const err = new Error(`Refusing unexpected HTTP ${res.status} redirect fetching ${redactSecretString(url, accessToken)}`);
+      err.code = 'UNEXPECTED_REDIRECT';
+      err.status = res.status;
+      throw err;
+    }
     if (!res || !res.ok) {
       const err = new Error(`HTTP ${(res && res.status) || 0} fetching ${redactSecretString(url, accessToken)}`);
       err.code = 'UPSTREAM_HTTP_ERROR';
@@ -200,7 +213,7 @@ async function discoverSharePointDocuments(opts = {}) {
   try {
     while (nextUrl && pagesFetched < maxPages) {
       const safeNext = validateSafeUrl(nextUrl, allowedHosts, o.validateUrl);
-      const { json } = await fetchJsonSafe(fetchImpl, safeNext, o.accessToken, timeoutMs);
+      const { json } = await fetchJsonSafe(fetchImpl, safeNext, o.accessToken, timeoutMs, { dnsLookup: o.dnsLookup, verifyDns: o.verifyDns });
       pagesFetched += 1;
       const items = json && Array.isArray(json.value) ? json.value : [];
       for (const item of items) {
@@ -259,7 +272,7 @@ async function discoverGoogleDriveDocuments(opts = {}) {
       let reqUrl = `https://www.googleapis.com/drive/v3/files?q=${q}&pageSize=100&fields=${fields}`;
       if (pageToken) reqUrl += `&pageToken=${encodeURIComponent(pageToken)}`;
       validateSafeUrl(reqUrl, allowedHosts, o.validateUrl);
-      const { json } = await fetchJsonSafe(fetchImpl, reqUrl, o.accessToken, timeoutMs);
+      const { json } = await fetchJsonSafe(fetchImpl, reqUrl, o.accessToken, timeoutMs, { dnsLookup: o.dnsLookup, verifyDns: o.verifyDns });
       pagesFetched += 1;
       const files = json && Array.isArray(json.files) ? json.files : [];
       for (const f of files) {
@@ -324,7 +337,7 @@ async function discoverLmsCourseDocuments(opts = {}) {
   try {
     while (nextUrl && pagesFetched < maxPages) {
       const safeNext = validateSafeUrl(nextUrl, effectiveHosts, o.validateUrl);
-      const { json, linkHeader } = await fetchJsonSafe(fetchImpl, safeNext, o.accessToken, timeoutMs);
+      const { json, linkHeader } = await fetchJsonSafe(fetchImpl, safeNext, o.accessToken, timeoutMs, { dnsLookup: o.dnsLookup, verifyDns: o.verifyDns });
       pagesFetched += 1;
       const list = Array.isArray(json)
         ? json

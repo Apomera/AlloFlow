@@ -86,7 +86,7 @@ describe('Sprint 29: Weekly Small-Group Rotation Planner, Lesson Block #preset= 
   it('mounts packets-week-planner.html with firm-up badges, day filter, Larger text (A+), Board mode, and strict CSP', () => {
     const html = read('packets-week-planner.html');
     const css = read('packets-week-planner.css');
-    expect(html).toContain("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'");
+    expect(html).toContain("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'");
     expect(html).toContain('<meta name="referrer" content="no-referrer">');
     expect(html).toContain('<span id="product-name">AlloFlow Packets</span>');
     expect(html).toContain('<script src="packets-page.js" defer></script>');

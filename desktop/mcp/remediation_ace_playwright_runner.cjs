@@ -13,7 +13,7 @@ const path = require('node:path');
 const { fileURLToPath } = require('node:url');
 const { containedFile, DOCUMENT_CSP } = require('./remediation_ace_browser.cjs');
 
-const BLOCKED_FILE_TYPES = new Set(['script', 'xhr', 'fetch', 'websocket', 'eventsource', 'media', 'ping']);
+const ALLOWED_FILE_TYPES = new Set(['document', 'stylesheet', 'image', 'font']);
 const MAX_DOC_BYTES = 32 * 1024 * 1024;
 const MAX_SCRIPT_BYTES = 16 * 1024 * 1024;
 const UNSAFE_ARG_RE = /^(?:--no-sandbox|--disable-.*sandbox|--single-process|--no-zygote|--disable-web-security|--allow-file-access-from-files|--allow-running-insecure-content|--disable-site-isolation-trials|--disable-features|--proxy-server|--proxy-pac-url|--host-resolver-rules|--remote-debugging-port|--remote-debugging-pipe|--load-extension|--disable-extensions-except|--user-data-dir|--js-flags)(?:=|$)/i;
@@ -47,7 +47,7 @@ function makeAllowedChecker(epubRoot) {
     try {
       const url = new URL(value);
       if (url.protocol === 'file:') {
-        if (BLOCKED_FILE_TYPES.has(String(type || '').toLowerCase())) return false;
+        if (!ALLOWED_FILE_TYPES.has(String(type || '').toLowerCase())) return false;
         return !url.hostname && !!containedFile(realRoot, fileURLToPath(url));
       }
       if (value === 'about:blank') return true;
@@ -146,6 +146,9 @@ function createRunner(initialConfig = {}) {
       const realEpubRoot = fs.realpathSync(config.epubRoot);
       const realScriptRoot = fs.realpathSync(config.trustedScriptRoot);
       const allowed = makeAllowedChecker(realEpubRoot);
+      if (!allowed(url, 'document')) {
+        throw new Error('Ace target URL denied by containment policy.');
+      }
       const execTimeout = cliTimeoutExtension || defaultExtensionTimeout;
       const navTimeout = defaultInitialTimeout;
 
@@ -153,6 +156,7 @@ function createRunner(initialConfig = {}) {
         offline: true,
         serviceWorkers: 'block',
         javaScriptEnabled: true,
+        bypassCSP: false,
         acceptDownloads: false,
       });
       await context.route('**/*', async (route) => {
@@ -167,7 +171,7 @@ function createRunner(initialConfig = {}) {
           try {
             const { file, buffer } = readContainedFileBounded(realEpubRoot, fileURLToPath(reqUrl), MAX_DOC_BYTES, 'Ace resource');
             const headers = { 'X-Content-Type-Options': 'nosniff' };
-            if (resourceType === 'document') {
+            if (resourceType === 'document' || resourceType === 'subdocument' || /\.svg$/i.test(file)) {
               headers['Content-Security-Policy'] = DOCUMENT_CSP;
             }
             await route.fulfill({

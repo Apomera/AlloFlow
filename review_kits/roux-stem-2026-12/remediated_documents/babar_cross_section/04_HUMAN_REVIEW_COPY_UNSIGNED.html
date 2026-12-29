@@ -260,7 +260,7 @@ body.allo-editing [contenteditable]:focus{outline:3px solid #1d4ed8;background:r
 }
 </style></head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 <div id="allo-review-bar" data-allo-review-chrome="1" role="region" aria-label="Document review tools" lang="en"><div class="allo-rv-top"><div><p class="allo-rv-title">REVIEW COPY — DO NOT SHARE WITH STUDENTS</p><p class="allo-rv-sub">Read the document, fix any wording if needed, confirm below, and click Save reviewed copy to export a clean student copy without this bar.</p></div></div><div class="allo-rv-controls"><button type="button" id="allo-rv-edit-btn" aria-pressed="false">Edit text</button><label class="allo-rv-check"><input type="checkbox" id="allo-rv-confirm"> I have read this document and checked it against the original.</label><label for="allo-rv-name" class="sr-only" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0">Your name (optional)</label><input type="text" id="allo-rv-name" maxlength="80" value="" placeholder="Your name (optional)" aria-label="Your name (optional, shown in reviewed footer)"><button type="button" id="allo-rv-save-btn" class="allo-rv-save" disabled>Save reviewed copy</button></div><div id="allo-review-status" role="status" aria-live="polite"></div><div id="allo-review-flags-panel" hidden></div></div>
 
 
@@ -321,7 +321,7 @@ body.allo-editing [contenteditable]:focus{outline:3px solid #1d4ed8;background:r
             <li><strong>Panel (b):</strong> X-axis <span class="eq-inline" data-allo-latex="a_\mu - a_\mu^{\mathrm{exp}}" data-allo-display="inline" data-allo-mathml-enriched="temml" data-allo-spoken-triangulation="sre"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" aria-label="a sub mu minus a sub mu raised to the exp power" alttext="a sub mu minus a sub mu raised to the exp power"><semantics><mrow><msub><mi>a</mi><mi>μ</mi></msub><mo>−</mo><msubsup><mi>a</mi><mi>μ</mi><mrow><mtext></mtext><mi>exp</mi></mrow></msubsup></mrow><annotation encoding="application/x-tex">a_\mu - a_\mu^{\mathrm{exp}}</annotation></semantics></math></span> in units of 10<sup>−10</sup> (linear, −40 to +5, ticks −35 to +5 by 5). Vertical cyan reference band prints exact value <code>Exp = 0 ± 1.45</code>. Left labels print exact measured 2π percentage or lattice method for 12 series; preliminary <code>Combined</code> and <code>BABAR 25</code> entries are highlighted in red. Points show inner ticks and outer total error bars (exact inner vs. outer tick decomposition is not stated in this paper’s caption).</li>
           </ul>
 
-          <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table for Figure 1(a) experimental two-pion determinations">
+          <div class="table-wrap" data-scroll-label="Scrollable data table for Figure 1(a) experimental two-pion determinations">
             <table>
               <caption>Figure 1(a) Experimental Determinations of <i>a</i><sub>μ</sub><sup>π<sup>+</sup>π<sup>−</sup></sup> (0.6 &lt; √<i>s</i> &lt; 0.88 GeV, 10<sup>−10</sup>; AI-estimated from rendered plot pixels)</caption>
               <colgroup>
@@ -353,7 +353,7 @@ body.allo-editing [contenteditable]:focus{outline:3px solid #1d4ed8;background:r
             </table>
           </div>
 
-          <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table for Figure 1(b) dispersive and lattice comparisons">
+          <div class="table-wrap" data-scroll-label="Scrollable data table for Figure 1(b) dispersive and lattice comparisons">
             <table>
               <caption>Figure 1(b) Comparison of Dispersive &amp; Lattice Predictions Against Direct Measurement (<i>a</i><sub>μ</sub> − <i>a</i><sub>μ</sub><sup>exp</sup>, 10<sup>−10</sup>; printed 2π labels exact, numerical positions AI-estimated from rendered plot pixels)</caption>
               <colgroup>
@@ -445,7 +445,7 @@ body.allo-editing [contenteditable]:focus{outline:3px solid #1d4ed8;background:r
             <li><strong>Lower Y-axis (both panels):</strong> Data / Fit ratio, <strong>linear scale</strong> from 0.9 to 1.1 with horizontal dashed reference line at 1.0 and vertical error bars per bin. Exact error-bar definition (e.g., Poisson / combined statistical) is not explicitly printed in the Figure 2 caption.</li>
           </ul>
 
-          <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table for Figure 2 printed angular fit statistics">
+          <div class="table-wrap" data-scroll-label="Scrollable data table for Figure 2 printed angular fit statistics">
             <table>
               <caption>Figure 2 Printed Angular Fit Statistics &amp; Channel Fractions (Exact Printed Values from Plot Annotations)</caption>
               <colgroup>
@@ -506,7 +506,7 @@ body.allo-editing [contenteditable]:focus{outline:3px solid #1d4ed8;background:r
             </table>
           </div>
 
-          <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table for Figure 2 representative angular-bin counts and Data/Fit ratios">
+          <div class="table-wrap" data-scroll-label="Scrollable data table for Figure 2 representative angular-bin counts and Data/Fit ratios">
             <table>
               <caption>Figure 2(a) &amp; 2(b) Representative Angular-Bin Counts (log10 Y) &amp; Data/Fit Ratios (linear Y) (AI-estimated from rendered plot pixels)</caption>
               <colgroup>
@@ -639,7 +639,7 @@ body.allo-editing [contenteditable]:focus{outline:3px solid #1d4ed8;background:r
             <li><strong>Panel (b) Y-axis:</strong> BaBar cross sections ratio (2025/2009), <strong>linear scale</strong> from 0.00 to 2.00 (major ticks every 0.25) with horizontal dotted unity line at 1.00. Labeled <i>BABAR Preliminary</i>. Vertical error bars are smallest (~±0.01–0.05) across 0.5–1.0 GeV and larger near threshold (0.3–0.45 GeV) and above 1.15 GeV.</li>
           </ul>
 
-          <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table for Figure 3 cross section and 2025/2009 ratio">
+          <div class="table-wrap" data-scroll-label="Scrollable data table for Figure 3 cross section and 2025/2009 ratio">
             <table>
               <caption>Figure 3(a) &amp; 3(b) Preliminary Cross Section (log10 nb) &amp; 2025/2009 Ratio (linear) Across √<i>s</i>′ (AI-estimated from rendered plot pixels)</caption>
               <colgroup>

@@ -737,6 +737,13 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
         fb_way_to_go: makeUri('cue:fb_way_to_go')
       }
     };
+    const spoken = [];
+    window.SpeechSynthesisUtterance = function (text) { this.text = text; this.lang = ''; this.rate = 1; };
+    window.speechSynthesis = {
+      getVoices: () => [{ name: 'Local English', lang: 'en-US', localService: true }],
+      cancel: () => {},
+      speak: (utt) => { spoken.push(utt.text); if (typeof utt.onend === 'function') utt.onend(); }
+    };
     window.Audio = function (src) { this.src = src; this.pause = () => {}; this.addEventListener = () => {}; this.play = () => { played.push(src); return Promise.resolve(); }; };
     mount.querySelector('[data-st-udl="readAloud"]').click();
     mount.querySelector('[data-st-companion-greet="1"]').click();
@@ -744,7 +751,17 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     mount.querySelector('[data-st-companion-greet="1"]').click();
     const q2 = mount.querySelector('[data-st-companion-quip="1"]').textContent;
     expect(q1).not.toBe(q2);
-    expect(played.length).toBe(3);
+    expect(played.length).toBe(1);
+    expect(spoken.length).toBe(2);
+    expect(q1).toContain(spoken[0]);
+    expect(q2).toContain(spoken[1]);
+    expect(spoken[0]).not.toBe(spoken[1]);
+    mount.querySelector('[data-st-visitor-greet="1"]').click();
+    const vTipEl = mount.querySelector('[data-st-visitor-tip="1"]');
+    expect(vTipEl).toBeTruthy();
+    expect(spoken.length).toBe(3);
+    expect(vTipEl.textContent).toContain(spoken[2]);
+    expect(played.length).toBe(1);
 
     // End-of-errand summary + 1-click campfire firm-up next run
     const sHost = window.document.createElement('div');

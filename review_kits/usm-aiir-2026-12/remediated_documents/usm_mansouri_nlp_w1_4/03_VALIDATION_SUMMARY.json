@@ -73,7 +73,7 @@
     "after": {
       "isCompliant": true,
       "compliant": true,
-      "passedChecks": 37912,
+      "passedChecks": 38555,
       "failedChecks": 0,
       "passedRules": 1727,
       "failedRules": 0,
@@ -95,5 +95,9 @@
     "stage2Findings": [
       "warn:math-speech-artifacts"
     ]
-  }
+  },
+  "humanReviewRequired": true,
+  "humanReviewed": false,
+  "lastPdfUa2VerifiedAt": "2026-12-26T16:32:28.134Z",
+  "verapdfVersion": "1.30.2"
 }

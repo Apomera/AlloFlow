@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' http://localhost:* http://127.0.0.1:* https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
+<title>Accessible Typing Practice</title>
+<meta name="description" content="Disability-first, self-paced K–12 keyboarding practice with adaptive lessons, motor timing supports, one-hand and international layouts, offline curated passages, and IEP progress monitoring. Runs without AI. No accounts.">
+<link rel="icon" type="image/svg+xml" href="packets-mark.svg">
+<link rel="stylesheet" href="packets.css">
+<link rel="stylesheet" href="packets-typing.css">
+<script src="packets-page.js" defer></script>
+<script src="vendor/react.production.min.js" defer></script>
+<script src="vendor/react-dom.production.min.js" defer></script>
+<script src="stem_lab/stem_tool_typingpractice.js" defer></script>
+<script src="packets-typing.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the main part</a>
+
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="packets.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
+      <span id="product-name">AlloFlow Packets</span>
+    </a>
+    <details class="top-menu">
+      <summary>All tools</summary>
+      <nav aria-label="Other Packets tools">
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g1">
+          <span class="top-menu-label" id="top-menu-g1">Reading &amp; sounds</span>
+          <a href="packets-pathway.html">Guided Reading Pathway</a>
+          <a href="packets-make.html">Phonics &amp; Sounds</a>
+          <a href="packets-sound-check.html">Sound Skills Check</a>
+          <a href="packets-cat.html">Word Reading Check</a>
+          <a href="packets-literacy-cbm.html">Reading Fluency Checks</a>
+          <a href="packets-symbol-runner.html">Quick Naming</a>
+          <a href="packets-maze.html">Maze Reading</a>
+          <a href="packets-comprehension.html">Guided Comprehension</a>
+          <a href="packets-read-along.html">Read-Along</a>
+          <a href="packets-story-trail.html">Wordwright&#39;s Cottage (Story Trail)</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g2">
+          <span class="top-menu-label" id="top-menu-g2">Vocabulary &amp; writing</span>
+          <a href="packets-vocab.html">Vocabulary</a>
+          <a href="packets-morphology.html">Multisyllabic Words &amp; Morphology</a>
+          <a href="packets-grammar.html">Grammar &amp; Academic Syntax</a>
+          <a href="packets-choice.html">Choice, Sort &amp; Write</a>
+          <a href="packets-typing.html" aria-current="page">Accessible Typing Practice</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g3">
+          <span class="top-menu-label" id="top-menu-g3">Math &amp; STEM</span>
+          <a href="packets-math-pathway.html">Guided Math Pathway</a>
+          <a href="packets-math-practice.html">Math Fact Practice</a>
+          <a href="packets-check.html">Math Check</a>
+          <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
+          <a href="packets-stem-lab.html">STEM Quick Checks</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g4">
+          <span class="top-menu-label" id="top-menu-g4">Life skills, communication &amp; focus</span>
+          <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
+          <a href="packets-aac.html">AAC Boards</a>
+          <a href="packets-sel.html">Focus &amp; Calm-Down Tools</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g5">
+          <span class="top-menu-label" id="top-menu-g5">Packs &amp; playlists</span>
+          <a href="packets-class.html">Make for my class</a>
+          <a href="packets-packs.html">Starter Pack Library</a>
+          <a href="packets-playlist.html">Unit Playlists</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g6">
+          <span class="top-menu-label" id="top-menu-g6">Results</span>
+          <a href="packets-results.html">Add up results</a>
+          <a href="packets-my-progress.html">My Reading &amp; Math Progress (Students)</a>
+          <a href="packets-district-console.html">District Progress Console</a>
+          <a href="packets-rti.html">RTI studies and local norms</a>
+        </div>
+      </nav>
+    </details>
+    <a class="top-link" href="packets-results.html">Add up results</a>
+  </div>
+  <details class="proof">
+    <summary class="wrap">
+      <span class="proof-line">This page runs without AI. No account. Progress stays on this device unless your school connects a Mailbox Lite room or District Progress Hub.</span>
+      <span class="proof-open proof-open-closed">See the details</span>
+      <span class="proof-open proof-open-opened">Hide the details</span>
+    </summary>
+    <div class="wrap proof-body">
+      <ul>
+        <li>No AI models, API keys, or AI backend scripts are loaded on this page. AI passage generation and AI image features are completely disabled.</li>
+        <li>This page loads only local files from this site: <code>packets.css</code>, <code>packets-typing.css</code>, <code>packets-page.js</code>, local <code>vendor/react.production.min.js</code> and <code>vendor/react-dom.production.min.js</code>, <code>stem_lab/stem_tool_typingpractice.js</code>, and <code>packets-typing.js</code> (plus <code>packets_qr_crypto.js</code> on demand when QR tools are opened).</li>
+        <li>Student progress, accommodations, custom drills, and IEP benchmarks save only in this browser&#39;s local storage. Export CSV/JSON backups or print an IEP progress report at any time.</li>
+        <li>Network connections stay strictly dormant (zero requests) unless a teacher launches this page with an encrypted Mailbox Lite room link (<code>#lite-turnin=</code>) or school-owned District Progress Hub link (<code>localhost</code> or Google Apps Script).</li>
+        <li>Optional device voice read-aloud is off by default; if turned on, it uses your browser&#39;s built-in speech synthesis.</li>
+      </ul>
+      <p>The rule this page gives your browser. The browser refuses anything the rule does not allow:
+        <code class="rule-text" data-show-rule>It is the Content-Security-Policy line near the top of this page&#39;s source.</code>
+      </p>
+      <p><a href="packets-typing-vpat.html"><strong>View WCAG 2.1 AA VPAT 2.5 Accessibility Report &amp; District IT Brief →</strong></a></p>
+    </div>
+  </details>
+</header>
+
+<main id="main" tabindex="-1" class="tp-standalone-main">
+  <div class="wrap">
+    <section class="tp-host-bar" id="typing-host-bar" aria-label="Standalone Typing Practice session controls">
+      <div class="tp-host-identity">
+        <span class="tp-host-pill" id="tp-host-learner-pill">Local practice · No account</span>
+        <span class="tp-host-pill tp-host-pill-sync" id="tp-host-hub-pill" hidden>District Hub connected</span>
+      </div>
+      <div class="tp-host-controls">
+        <button type="button" class="tp-host-btn" id="tp-host-zen-btn" aria-pressed="false">Focus view</button>
+        <button type="button" class="tp-host-btn" id="tp-host-tts-btn" aria-pressed="false">Device voice: Off</button>
+        <button type="button" class="tp-host-btn" id="tp-host-turnin-btn" hidden>Turn in (.json)</button>
+        <button type="button" class="tp-host-btn" id="tp-host-turnin-qr-btn" aria-pressed="false" hidden>Turn-in QR</button>
+        <button type="button" class="tp-host-btn tp-host-btn-primary" id="tp-host-lite-turnin-btn" hidden>Send to teacher</button>
+        <details class="tp-host-more" id="tp-host-more-menu">
+          <summary class="tp-host-btn">More</summary>
+          <div class="tp-host-more-panel" role="group" aria-label="Additional session tools">
+            <button type="button" class="tp-host-btn" id="tp-host-switch-btn">Switch student</button>
+            <button type="button" class="tp-host-btn" id="tp-host-backup-btn">Save backup</button>
+            <button type="button" class="tp-host-btn" id="tp-host-restore-btn">Load backup</button>
+            <input type="file" id="tp-host-restore-file" accept=".json,application/json" hidden aria-label="Load saved Typing Practice backup file">
+            <button type="button" class="tp-host-btn" id="tp-host-demo-btn">Sample demo</button>
+            <button type="button" class="tp-host-btn" id="tp-host-offline-btn" hidden>Save offline</button>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="tp-turnin-qr-panel" id="tp-turnin-qr-panel" role="dialog" aria-labelledby="tp-turnin-qr-title" hidden>
+      <div class="tp-turnin-qr-inner">
+        <div id="tp-turnin-qr-host" class="tp-builder-qr-host tp-turnin-qr-host-lg" aria-label="Student Typing Practice result QR code"></div>
+        <div class="tp-turnin-qr-copy">
+          <div id="tp-turnin-qr-student-code" class="tp-turnin-qr-code-banner" aria-label="Student code name"></div>
+          <h3 id="tp-turnin-qr-title">Show this QR code to your teacher · Muestra este código QR a tu maestro</h3>
+          <p id="tp-turnin-qr-summary" class="tp-turnin-qr-summary"></p>
+          <p class="tp-turnin-qr-note">Generated 100% locally in your browser — no upload or account needed. Hold screen steady for scanning on Chromebooks or iPads.</p>
+          <div class="tp-turnin-qr-actions">
+            <button type="button" class="tp-host-btn tp-host-btn-primary" id="tp-turnin-qr-copy">Copy code</button>
+            <button type="button" class="tp-host-btn" id="tp-turnin-qr-close">Close QR</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tp-switch-dialog" id="tp-switch-dialog" role="dialog" aria-labelledby="tp-switch-dialog-title" aria-describedby="tp-switch-dialog-desc" hidden>
+      <form id="tp-switch-form" class="tp-switch-dialog-card">
+        <h3 id="tp-switch-dialog-title">Switch student on this device</h3>
+        <p id="tp-switch-dialog-desc" class="tp-builder-qr-note">Enter a learner code name for this device (leave blank for default local practice). No account or password is created.</p>
+        <div class="tp-builder-field">
+          <label for="tp-switch-input">Learner code name</label>
+          <input id="tp-switch-input" type="text" maxlength="48" autocomplete="off" spellcheck="false" placeholder="e.g., BlueFox">
+        </div>
+        <div class="tp-switch-dialog-actions">
+          <button type="submit" class="tp-host-btn tp-host-btn-primary" id="tp-switch-confirm">Switch learner</button>
+          <button type="button" class="tp-host-btn" id="tp-switch-cancel">Cancel</button>
+        </div>
+      </form>
+    </section>
+
+    <p class="tp-host-voice-note" id="tp-host-voice-note" hidden>
+      Device voice read-aloud uses your browser or operating system&#39;s built-in voices. Some operating systems route certain voices through a cloud speech service; turn this off if your school policy requires offline-only voices.
+    </p>
+    <p class="tp-host-lite-status" id="tp-host-lite-status" role="status" aria-live="polite" hidden></p>
+
+    <details class="tp-teacher-builder" id="tp-teacher-link-builder">
+      <summary>For teachers: Create a zero-AI student link, QR slip, or class QR sheet</summary>
+      <div class="tp-builder-grid">
+        <div class="tp-builder-field">
+          <label for="tp-b-student">Student code (optional)</label>
+          <input id="tp-b-student" type="text" maxlength="48" placeholder="e.g., BlueFox">
+        </div>
+        <div class="tp-builder-field">
+          <label for="tp-b-band">Benchmark grade band</label>
+          <select id="tp-b-band">
+            <option value="">Student default</option>
+            <option value="K">Kindergarten</option>
+            <option value="1">Grade 1</option>
+            <option value="2-3">Grades 2–3</option>
+            <option value="4-5">Grades 4–5</option>
+            <option value="6-8">Grades 6–8</option>
+            <option value="9-12">Grades 9–12</option>
+          </select>
+        </div>
+        <div class="tp-builder-field">
+          <label for="tp-b-autostart">Launch directly into (optional)</label>
+          <select id="tp-b-autostart">
+            <option value="">Main menu (student chooses)</option>
+            <option value="next-lesson">Next Curriculum Lesson</option>
+            <option value="benchmark">Connected-Prose Benchmark Check</option>
+            <option value="timed-1">1-Minute Timed Typing Test</option>
+            <option value="timed-3">3-Minute Timed Typing Test</option>
+            <option value="timed-5">5-Minute Timed Typing Test</option>
+            <option value="picture-words">K–2 Picture Words</option>
+            <option value="numpad">10-Key Number Pad</option>
+            <option value="state-test">State Test Writing (OSAS / SBAC)</option>
+            <option value="es-accents">Spanish Accents (DLI Chromebook)</option>
+            <option value="custom">Custom Word List / Passage</option>
+          </select>
+        </div>
+        <div class="tp-builder-field">
+          <label for="tp-b-preset">Support preset</label>
+          <select id="tp-b-preset">
+            <option value="">Default supports</option>
+            <option value="dyslexia">Dyslexia-friendly (Lexend + high contrast)</option>
+            <option value="low-vision">Low vision (Atkinson + large keys + high contrast)</option>
+            <option value="motor-planning">Motor planning (predictive + error-tolerant)</option>
+            <option value="focus">Focus / ADHD (pace ref + break nudge)</option>
+            <option value="screen-reader">Eyes-free / Screen-reader (ChromeVox &amp; NVDA)</option>
+          </select>
+        </div>
+      </div>
+      <div class="tp-builder-field tp-builder-custom-field">
+        <label for="tp-b-lite-link">Mailbox Lite room link (optional)</label>
+        <input id="tp-b-lite-link" type="url" maxlength="2400" autocomplete="off" spellcheck="false" placeholder="Paste teacher #lite-turnin=… link to add 1-click encrypted turn-in">
+      </div>
+      <div class="tp-builder-output">
+        <input id="tp-b-url" class="tp-builder-url" type="text" readonly aria-label="Generated zero-AI student link">
+        <button type="button" class="tp-host-btn" id="tp-b-copy">Copy student link</button>
+        <button type="button" class="tp-host-btn" id="tp-b-qr-btn" aria-pressed="false">Show scannable QR</button>
+        <button type="button" class="tp-host-btn" id="tp-b-print-slip">Print student slip</button>
+        <a class="tp-host-btn" id="tp-b-project-btn" href="packets-projector.html">Project on SmartBoard →</a>
+      </div>
+      <div id="tp-b-qr-box" class="tp-builder-qr" hidden>
+        <div id="tp-b-qr-host" class="tp-builder-qr-host" aria-label="Scannable QR code for student Typing Practice link"></div>
+        <p class="tp-builder-qr-note">Scan with a Chromebook, iPad, or phone camera to open this exact zero-AI setup immediately. Generated 100% locally in your browser.</p>
+      </div>
+      <details class="tp-builder-batch" id="tp-b-advanced-details">
+        <summary>Advanced &amp; SPED / OT options (layouts, IEP goals, custom words, desk mat, offline file)</summary>
+        <div class="tp-builder-grid">
+          <div class="tp-builder-field">
+            <label for="tp-b-layout">Keyboard layout</label>
+            <select id="tp-b-layout">
+              <option value="">US QWERTY (default)</option>
+              <option value="dvorak">Dvorak</option>
+              <option value="colemak">Colemak</option>
+              <option value="dvorak-left">Dvorak, left hand</option>
+              <option value="dvorak-right">Dvorak, right hand</option>
+              <option value="azerty-fr">French AZERTY</option>
+              <option value="qwertz-de">German QWERTZ</option>
+            </select>
+          </div>
+          <div class="tp-builder-field">
+            <label for="tp-b-drill-lang">Drill word bank</label>
+            <select id="tp-b-drill-lang">
+              <option value="">Auto (match layout)</option>
+              <option value="en">English</option>
+              <option value="es">Español</option>
+              <option value="fr">Français</option>
+              <option value="de">Deutsch</option>
+            </select>
+          </div>
+          <div class="tp-builder-field">
+            <label for="tp-b-wpm-goal">IEP WPM goal (optional)</label>
+            <input id="tp-b-wpm-goal" type="number" min="5" max="120" step="1" placeholder="e.g., 25">
+          </div>
+          <div class="tp-builder-field">
+            <label for="tp-b-acc-goal">IEP Accuracy % goal (optional)</label>
+            <input id="tp-b-acc-goal" type="number" min="50" max="100" step="1" placeholder="e.g., 92">
+          </div>
+          <div class="tp-builder-field">
+            <label for="tp-b-errormode">Error-handling mode</label>
+            <select id="tp-b-errormode">
+              <option value="">Default (match preset)</option>
+              <option value="stop">Accuracy-first (stop on error)</option>
+              <option value="flow">Flow-through (keep going with Backspace)</option>
+            </select>
+          </div>
+        </div>
+        <div class="tp-builder-field tp-builder-custom-field">
+          <label for="tp-b-custom">Optional custom word list or passage (5–500 chars)</label>
+          <textarea id="tp-b-custom" rows="2" maxlength="500" placeholder="Paste this week&#39;s spelling list, vocabulary sentences, or IEP words…"></textarea>
+        </div>
+        <div class="tp-builder-checks">
+          <label><input type="checkbox" id="tp-b-zen" checked> Open in Focus view (<code>#zen=1</code>)</label>
+          <label><input type="checkbox" id="tp-b-ruler"> 3-line Reading ruler</label>
+          <label><input type="checkbox" id="tp-b-prose" checked> Connected-prose benchmarks</label>
+          <label><input type="checkbox" id="tp-b-dictation"> Dictation mode (listen &amp; type)</label>
+          <label><input type="checkbox" id="tp-b-readahead"> Read-ahead voice (see + hear words)</label>
+          <label><input type="checkbox" id="tp-b-ghost"> Calm Ghost Pacer caret (<code>#ghost=1</code>)</label>
+          <label><input type="checkbox" id="tp-b-switchscan"> Row-column switch scanning (<code>#switchScan=1</code>)</label>
+        </div>
+        <div class="tp-builder-output">
+          <button type="button" class="tp-host-btn" id="tp-b-print-deskmat">Print desk mat / poster</button>
+          <button type="button" class="tp-host-btn" id="tp-b-download-packet">Download offline packet (.html)</button>
+        </div>
+      </details>
+      <details class="tp-builder-batch" id="tp-b-batch-details">
+        <summary>Print class QR launch sheet (2–40 student code names, zero-storage)</summary>
+        <div class="tp-builder-batch-body">
+          <label for="tp-b-roster">Student code names (one per line — never saved to this device)</label>
+          <textarea id="tp-b-roster" rows="3" maxlength="2400" spellcheck="false" placeholder="BlueFox&#10;CedarJay&#10;MapleOwl"></textarea>
+          <div class="tp-builder-batch-actions">
+            <span id="tp-b-roster-count" class="tp-builder-qr-note" role="status">Paste 2–40 code names (or import a .txt / .csv class list) to print scannable desk cards using the supports selected above.</span>
+            <div class="tp-builder-batch-btns">
+              <button type="button" class="tp-host-btn" id="tp-b-roster-import-btn">Import .txt / .csv roster</button>
+              <input type="file" id="tp-b-roster-file" accept=".txt,.csv,text/plain,text/csv" hidden aria-label="Import class list of student code names">
+              <button type="button" class="tp-host-btn" id="tp-b-print-class" disabled>Print class QR sheet</button>
+            </div>
+          </div>
+        </div>
+      </details>
+    </details>
+
+    <div class="tp-standalone-stage" data-stem-tool-shell="typingPractice">
+      <noscript>
+        <div class="tp-standalone-loading">Accessible Typing Practice needs JavaScript enabled in your browser. It runs completely locally without AI or accounts.</div>
+      </noscript>
+      <div id="typing-app-root" class="tp-standalone-loading">Loading Accessible Typing Practice…</div>
+    </div>
+
+    <p class="tp-standalone-footer-note">
+      Use <strong>Turn in</strong> above (or <strong>Teacher Results (.json)</strong> / <strong>Download CSV</strong> inside <strong>Progress &amp; IEP</strong>) to combine Typing results in <a href="packets-results.html">Add up results</a> or review class trends in <a href="packets-district-console.html">District Progress Console</a>. District IT &amp; ADA Title II reviewers: <a href="packets-typing-vpat.html">WCAG 2.1 AA VPAT 2.5 &amp; Procurement Brief</a>.
+    </p>
+  </div>
+</main>
+
+<div id="tp-toast-region" class="tp-toast-region" role="status" aria-live="polite" aria-atomic="false"></div>
+</body>
+</html>

@@ -557,6 +557,209 @@
     return lines.join('\n');
   }
 
+  function seededInt(seed, salt, min, max) {
+    var s = ((Number(seed) || 1) * 1664525 + (Number(salt) || 1) * 1013904223) >>> 0;
+    s = ((s ^ (s >>> 13)) * 1274126177) >>> 0;
+    s = (s ^ (s >>> 16)) >>> 0;
+    var span = Math.max(1, max - min + 1);
+    return min + (s % span);
+  }
+
+  function generatePracticeProblem(difficulty, seed) {
+    var diff = (difficulty === 'foundation' || difficulty === 'practice' || difficulty === 'stretch')
+      ? difficulty
+      : (['foundation', 'practice', 'stretch'][seededInt(seed, 1, 0, 2)]);
+    var idx = Math.max(1, Math.floor(Math.abs(Number(seed) || 1)));
+    var kinds = diff === 'foundation'
+      ? ['elapsed', 'convert24', 'interval']
+      : diff === 'practice'
+        ? ['elapsed', 'backward', 'interval', 'convert12']
+        : ['overnight', 'interval', 'backward', 'convert24'];
+    var kind = kinds[seededInt(idx, 3, 0, kinds.length - 1)];
+    var id = 'gen-' + diff + '-' + kind + '-' + idx;
+
+    if (kind === 'convert24') {
+      var h = diff === 'stretch' ? (seededInt(idx, 7, 0, 1) ? 0 : 12) : seededInt(idx, 7, 13, 22);
+      var m = diff === 'foundation' ? seededInt(idx, 11, 0, 11) * 5 : seededInt(idx, 11, 1, 58);
+      var target = h * 60 + m;
+      return {
+        id: id, difficulty: diff, kind: 'convert', type: 'time', answerFormat: '24', answer: target,
+        title: 'Convert to 24-hour time',
+        prompt: 'Write ' + time12(target) + ' in 24-hour time.',
+        explanation: time12(target) + ' is ' + time24(target) + ' in 24-hour time.'
+      };
+    }
+
+    if (kind === 'convert12') {
+      var h12 = seededInt(idx, 13, 0, 23);
+      var m12 = seededInt(idx, 17, 1, 58);
+      var t12 = h12 * 60 + m12;
+      return {
+        id: id, difficulty: diff, kind: 'convert', type: 'time', answerFormat: '12', answer: t12,
+        title: 'Convert to 12-hour time',
+        prompt: 'Write ' + time24(t12) + ' in 12-hour time.',
+        explanation: time24(t12) + ' is ' + time12(t12) + ' in 12-hour time.'
+      };
+    }
+
+    if (kind === 'overnight') {
+      var startO = 22 * 60 + seededInt(idx, 19, 15, 55);
+      var durO = seededInt(idx, 23, 75, 195);
+      var endO = norm(startO + durO);
+      var jumpsO = makeJumps(startO, durO, 1);
+      return {
+        id: id, difficulty: diff, kind: 'overnight', type: 'time', answerFormat: null, answer: endO,
+        start: startO, end: endO, duration: durO, jumps: jumpsO,
+        title: 'Cross midnight',
+        prompt: 'An observation starts at ' + time12(startO) + ' and lasts ' + durationText(durO) + '. When does it end?',
+        explanation: jumpsO.map(function (j) { return time12(j.from) + ' → ' + time12(j.to) + ' (+' + j.amount + ' min)'; }).join('; ') + '. Ends at ' + time12(endO) + ' next day.'
+      };
+    }
+
+    if (kind === 'backward') {
+      var endB = diff === 'stretch' ? (13 * 60 + seededInt(idx, 29, 5, 45)) : (15 * 60 + seededInt(idx, 29, 10, 55));
+      var durB = diff === 'stretch' ? seededInt(idx, 31, 85, 165) : seededInt(idx, 31, 35, 95);
+      var startB = norm(endB - durB);
+      var jumpsB = makeJumps(endB, durB, -1);
+      return {
+        id: id, difficulty: diff, kind: 'elapsed', type: 'time', answerFormat: null, answer: startB,
+        start: startB, end: endB, duration: durB, jumps: jumpsB,
+        title: 'Work backward',
+        prompt: 'An activity ends at ' + time12(endB) + ' and lasts ' + durationText(durB) + '. When did it start?',
+        explanation: jumpsB.map(function (j) { return time12(j.from) + ' → ' + time12(j.to) + ' (−' + j.amount + ' min)'; }).join('; ') + '. Started at ' + time12(startB) + '.'
+      };
+    }
+
+    if (kind === 'interval') {
+      var startI = diff === 'foundation'
+        ? (8 * 60 + seededInt(idx, 37, 0, 11) * 5)
+        : diff === 'stretch'
+          ? (10 * 60 + seededInt(idx, 37, 25, 55))
+          : (9 * 60 + seededInt(idx, 37, 5, 55));
+      var durI = diff === 'foundation'
+        ? seededInt(idx, 41, 4, 18) * 5
+        : diff === 'stretch'
+          ? seededInt(idx, 41, 105, 220)
+          : seededInt(idx, 41, 35, 130);
+      var endI = norm(startI + durI);
+      var jumpsI = makeJumps(startI, durI, 1);
+      return {
+        id: id, difficulty: diff, kind: 'interval', type: 'duration', answerFormat: null, answer: durI,
+        start: startI, end: endI, duration: durI, jumps: jumpsI,
+        title: 'Find the interval',
+        prompt: 'How many minutes pass from ' + time12(startI) + ' to ' + time12(endI) + '?',
+        explanation: jumpsI.map(function (j) { return time12(j.from) + ' → ' + time12(j.to) + ' (+' + j.amount + ' min)'; }).join('; ') + '. Total: ' + durationText(durI) + ' (' + durI + ' min).'
+      };
+    }
+
+    // Default: forward elapsed time
+    var startF = diff === 'foundation'
+      ? (8 * 60 + seededInt(idx, 43, 0, 11) * 5)
+      : (9 * 60 + seededInt(idx, 43, 5, 55));
+    var durF = diff === 'foundation'
+      ? seededInt(idx, 47, 3, 15) * 5
+      : seededInt(idx, 47, 40, 145);
+    var endF = norm(startF + durF);
+    var jumpsF = makeJumps(startF, durF, 1);
+    return {
+      id: id, difficulty: diff, kind: 'elapsed', type: 'time', answerFormat: null, answer: endF,
+      start: startF, end: endF, duration: durF, jumps: jumpsF,
+      title: 'Count forward',
+      prompt: 'A lab session starts at ' + time12(startF) + ' and lasts ' + durationText(durF) + '. When does it end?',
+      explanation: jumpsF.map(function (j) { return time12(j.from) + ' → ' + time12(j.to) + ' (+' + j.amount + ' min)'; }).join('; ') + '. Ends at ' + time12(endF) + '.'
+    };
+  }
+
+  function analyzeRoutineTransitions(events) {
+    var plan = schedulePlan(sanitizeCustomEvents(events), true);
+    var timeline = plan.timeline || [];
+    var backToBack = [];
+    var tight = [];
+    var overlaps = [];
+    var positiveGaps = [];
+    var longestBlock = null;
+    for (var i = 0; i < timeline.length; i++) {
+      var item = timeline[i];
+      if (!longestBlock || item.duration > longestBlock.duration) {
+        longestBlock = { name: item.event[0], duration: item.duration };
+      }
+      if (item.overlaps) overlaps.push(item.event[0] + ' & ' + item.overlaps);
+      if (i > 0) {
+        var prev = timeline[i - 1];
+        var gap = item.start - prev.end;
+        if (gap === 0 && !item.overlaps) backToBack.push(prev.event[0] + ' → ' + item.event[0]);
+        else if (gap > 0 && gap < 10) tight.push(prev.event[0] + ' → ' + item.event[0] + ' (' + gap + ' min)');
+        if (gap > 0) positiveGaps.push(gap);
+      }
+    }
+    var avgGap = positiveGaps.length
+      ? Math.round(positiveGaps.reduce(function (a, b) { return a + b; }, 0) / positiveGaps.length)
+      : 0;
+    var notes = [];
+    if (overlaps.length) notes.push('Overlapping blocks detected (' + overlaps.length + ') — adjust start/end times to avoid double-booking.');
+    if (backToBack.length) notes.push('Back-to-back transitions with 0 min buffer: ' + backToBack.join(', ') + '. Consider a 5–10 min reset break.');
+    if (tight.length) notes.push('Short transitions (<10 min): ' + tight.join(', ') + '. Check if travel or pack-up takes longer.');
+    if (!notes.length) notes.push('Balanced pacing — every transition has breathing room and zero overlaps.');
+    return {
+      blockCount: timeline.length,
+      overlapCount: overlaps.length,
+      backToBackCount: backToBack.length,
+      tightCount: tight.length,
+      backToBack: backToBack,
+      tight: tight,
+      overlaps: overlaps,
+      longestBlock: longestBlock,
+      averageBufferMin: avgGap,
+      totalFreeMin: plan.free,
+      notes: notes
+    };
+  }
+
+  function csvCellSafe(value) {
+    var s = String(value == null ? '' : value);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function practiceLogToCsv(entries) {
+    var rows = [['problem_id', 'difficulty', 'kind', 'prompt', 'student_answer', 'expected', 'correct']];
+    (Array.isArray(entries) ? entries : []).forEach(function (e) {
+      if (!e || typeof e !== 'object') return;
+      rows.push([
+        e.id || '', e.difficulty || '', e.kind || '', e.prompt || '',
+        e.studentAnswer || '', e.expected || '', e.ok ? 'true' : 'false'
+      ]);
+    });
+    return rows.map(function (r) { return r.map(csvCellSafe).join(','); }).join('\n');
+  }
+
+  function playTimeChime(ok) {
+    try {
+      if (typeof window === 'undefined' || window.__alloGlobalMuted || window._alloGlobalMute) return;
+      var AC = window.AudioContext || window.webkitAudioContext;
+      var ac = (window.StemLab && typeof window.StemLab.audioContext === 'function')
+        ? window.StemLab.audioContext()
+        : (AC ? new AC() : null);
+      if (!ac || typeof ac.createOscillator !== 'function') return;
+      if (ac.state === 'suspended' && typeof ac.resume === 'function') ac.resume();
+      var notes = ok ? [523.25, 659.25] : [311.13];
+      notes.forEach(function (freq, idx) {
+        var osc = ac.createOscillator();
+        var gain = ac.createGain();
+        var t0 = (ac.currentTime || 0) + idx * 0.09;
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.05, t0);
+        gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.14);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(t0);
+        osc.stop(t0 + 0.15);
+      });
+    } catch (_) {}
+  }
+
   window.TimeSchedulePure = Object.freeze({
     norm: norm,
     time12: time12,
@@ -574,6 +777,9 @@
     sanitizeCustomEvents: sanitizeCustomEvents,
     defaultCustomEvents: DEFAULT_CUSTOM_EVENTS,
     buildStudySummary: buildStudySummary,
+    generatePracticeProblem: generatePracticeProblem,
+    analyzeRoutineTransitions: analyzeRoutineTransitions,
+    practiceLogToCsv: practiceLogToCsv,
     parseInputTime: parseInputTime,
     parseTime: parseTime,
     parseDuration: parseDuration,
@@ -1272,7 +1478,8 @@
         '.time-schedule-lab--contrast [role="progressbar"]{border:1px solid #ffff00!important;background:#000!important}',
         '.time-schedule-lab--contrast [role="progressbar"]>div{background:#00ff00!important}',
         '.time-schedule-lab--contrast :focus-visible{outline:3px solid #ff0!important;outline-offset:3px!important}',
-        '.time-schedule-lab--contrast svg[role="img"]{background:#000!important;border:2px solid #ffff00;border-radius:12px}'
+        '.time-schedule-lab--contrast svg[role="img"]{background:#000!important;border:2px solid #ffff00;border-radius:12px}',
+        '@media print{.time-schedule-lab{background:#fff!important;color:#000!important;padding:0!important;border:none!important}.time-schedule-lab [role="tablist"],.time-schedule-lab .ts-no-print,.time-schedule-lab footer button{display:none!important}.time-schedule-lab header{background:#fff!important;color:#000!important;border:2px solid #000!important;box-shadow:none!important}.time-schedule-lab header *{color:#000!important}.time-schedule-lab section,.time-schedule-lab aside{break-inside:avoid;box-shadow:none!important}}'
       ].join('');
       var announce = typeof ctx.announceToSR === 'function' ? ctx.announceToSR : function () {};
       var award = typeof ctx.awardXP === 'function' ? ctx.awardXP : function () {};
@@ -1433,6 +1640,12 @@
             var res = ctx.handleSpeak(text, key);
             if (res && typeof res.then === 'function') res.then(clearKey, clearKey);
             return;
+          }
+          if (typeof window !== 'undefined' && window.StemListen && typeof window.StemListen.speak === 'function') {
+            if (window.StemListen.speak(text)) {
+              clearKey();
+              return;
+            }
           }
           if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
             var playerRes = window.AlloSpeechPlayer.speak(text, { onEnd: clearKey });
@@ -2364,7 +2577,33 @@
                 d.customUndoEvents && h('button', { type: 'button', className: secondary, onClick: function () { replacePlan(true); } },
                   t('stem.timeschedule.undo', 'Undo'))),
               d.customScheduleNotice && h('p', { role: 'status', className: 'bg-violet-50 text-sm font-bold text-violet-900 px-4 py-3 rounded-b-2xl' }, d.customScheduleNotice)),
-            editor()));
+            editor()),
+          (function () {
+            var health = analyzeRoutineTransitions(events);
+            return h('section', {
+              'data-ts-routine-health': 'true',
+              'aria-labelledby': 'ts-routine-health-heading',
+              className: 'rounded-2xl border border-violet-200 bg-white p-4 space-y-2'
+            },
+              h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+                h('h4', { id: 'ts-routine-health-heading', className: 'text-sm font-black text-violet-950' },
+                  'Executive-Function Transition & Buffer Check'),
+                h('span', { className: 'text-xs font-bold text-slate-700' },
+                  'Longest focus block: ' + (health.longestBlock ? (health.longestBlock.name + ' (' + durationText(health.longestBlock.duration) + ')') : '—') +
+                  ' · Avg buffer: ' + durationText(health.averageBufferMin))
+              ),
+              h('div', { className: 'grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs' },
+                h('div', { className: 'rounded-lg border border-slate-200 bg-slate-50 px-3 py-2' },
+                  h('strong', null, 'Back-to-back (0 min): '), String(health.backToBackCount)),
+                h('div', { className: 'rounded-lg border border-slate-200 bg-slate-50 px-3 py-2' },
+                  h('strong', null, 'Tight transitions (<10 min): '), String(health.tightCount)),
+                h('div', { className: 'rounded-lg border border-slate-200 bg-slate-50 px-3 py-2' },
+                  h('strong', null, 'Overlaps: '), String(health.overlapCount))
+              ),
+              h('ul', { className: 'list-disc pl-5 text-xs text-slate-700 space-y-1' },
+                health.notes.map(function (note, idx) { return h('li', { key: idx }, note); }))
+            );
+          })());
       }
 
       function studySummary() {
@@ -2886,7 +3125,139 @@
                   h('li', null, t('stem.timeschedule.draw_jumps_to_a_friendly_hour', "Draw jumps to a friendly hour.")),
                   h('li', null, t('stem.timeschedule.convert_each_time_to_minutes_after_mid', "Convert each time to minutes after midnight.")),
                   h('li', null, t('stem.timeschedule.for_a_missing_start_count_backward_fro', "For a missing start, count backward from the end.")),
-                  h('li', null, t('stem.timeschedule.crossing_midnight_begins_a_new_24_hour', "Crossing midnight begins a new 24-hour cycle.")))))));
+                  h('li', null, t('stem.timeschedule.crossing_midnight_begins_a_new_24_hour', "Crossing midnight begins a new 24-hour cycle.")))))),
+          (function () {
+            var genSeed = Math.max(1, Math.floor(Number(d.infiniteSeed) || 1));
+            var genProblem = generatePracticeProblem(challengeDifficulty, genSeed);
+            var genFeedback = d.infiniteFeedback && d.infiniteFeedback.id === genProblem.id ? d.infiniteFeedback : null;
+            var genLog = Array.isArray(d.infiniteLog) ? d.infiniteLog : [];
+            var genSolved = genLog.filter(function (row) { return row && row.ok; }).length;
+            var expectedText = genProblem.type === 'duration'
+              ? durationText(genProblem.answer)
+              : (genProblem.answerFormat === '24' ? time24(genProblem.answer) : time12(genProblem.answer));
+            function checkGenerated() {
+              var raw = String(d.infiniteAnswer || '').trim();
+              var res = checkAnswer(raw, genProblem.type, genProblem.answer, genProblem.answerFormat, false);
+              if (!res.valid) {
+                upd({
+                  infiniteFeedback: {
+                    id: genProblem.id, ok: false,
+                    message: genProblem.answerFormat === '24'
+                      ? 'Use 24-hour form such as 18:40.'
+                      : genProblem.answerFormat === '12'
+                        ? 'Use 12-hour form with AM or PM.'
+                        : genProblem.type === 'time'
+                          ? 'Enter a time such as 2:15 PM or 14:15.'
+                          : 'Enter minutes or a duration such as 1 h 15 m.'
+                  }
+                });
+                return;
+              }
+              playTimeChime(res.ok);
+              upd(function (current) {
+                var prevLog = Array.isArray(current.infiniteLog) ? current.infiniteLog.slice(-49) : [];
+                prevLog.push({
+                  id: genProblem.id,
+                  difficulty: genProblem.difficulty,
+                  kind: genProblem.kind,
+                  prompt: genProblem.prompt,
+                  studentAnswer: raw,
+                  expected: expectedText,
+                  ok: !!res.ok
+                });
+                return {
+                  infiniteLog: prevLog,
+                  infiniteFeedback: {
+                    id: genProblem.id,
+                    ok: !!res.ok,
+                    message: res.ok ? ('Correct! ' + genProblem.explanation) : ('Not yet. ' + genProblem.explanation)
+                  }
+                };
+              });
+              announce(res.ok ? ('Correct. ' + genProblem.explanation) : ('Not yet. Try another strategy or review the explanation.'));
+            }
+            function exportPracticeCsv() {
+              try {
+                if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined') {
+                  var csv = practiceLogToCsv(genLog);
+                  var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+                  var url = URL.createObjectURL(blob);
+                  var a = document.createElement('a');
+                  a.href = url;
+                  a.download = 'time-schedule-practice-log.csv';
+                  document.body.appendChild(a);
+                  a.click();
+                  document.body.removeChild(a);
+                  setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+                  upd({ exportNotice: 'Practice log downloaded (.csv).' });
+                  announce('Practice log downloaded (.csv).');
+                }
+              } catch (_) {}
+            }
+            return h('section', {
+              'data-ts-infinite-practice': 'true',
+              'aria-labelledby': 'ts-infinite-heading',
+              className: 'rounded-2xl border border-indigo-200 bg-white p-4 sm:p-5 space-y-3 shadow-sm'
+            },
+              h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+                h('div', null,
+                  h('h4', { id: 'ts-infinite-heading', className: 'text-base font-black text-indigo-950' },
+                    'Bonus Infinite Practice Generator'),
+                  h('p', { className: 'text-xs text-slate-600' },
+                    'Unlimited freshly generated problems matched to your selected difficulty (' + genProblem.difficulty + ').')),
+                h('div', { className: 'flex flex-wrap items-center gap-2 text-xs font-bold' },
+                  h('span', { className: 'rounded-lg bg-indigo-50 px-2.5 py-1.5 text-indigo-900' },
+                    'Solved: ' + genSolved + '/' + genLog.length),
+                  h('button', {
+                    type: 'button',
+                    'data-ts-infinite-new': 'true',
+                    style: { minHeight: 40 },
+                    onClick: function () {
+                      upd({ infiniteSeed: genSeed + 1, infiniteAnswer: '', infiniteFeedback: null });
+                      announce('New practice problem generated.');
+                    },
+                    className: 'rounded-lg border border-indigo-300 bg-indigo-50 px-3 py-1.5 text-xs font-black text-indigo-900 hover:bg-indigo-100'
+                  }, 'New problem'),
+                  genLog.length > 0 && h('button', {
+                    type: 'button',
+                    'data-ts-infinite-csv': 'true',
+                    style: { minHeight: 40 },
+                    onClick: exportPracticeCsv,
+                    className: 'rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-black text-slate-800 hover:bg-slate-50'
+                  }, 'Download CSV'))
+              ),
+              h('p', { id: 'ts-infinite-prompt', className: 'text-base sm:text-lg font-black text-slate-900' }, genProblem.prompt),
+              h('div', { className: 'flex flex-col sm:flex-row gap-2' },
+                h('label', { htmlFor: 'ts-infinite-answer', className: 'sr-only' }, 'Bonus practice answer'),
+                h('input', {
+                  id: 'ts-infinite-answer',
+                  type: 'text',
+                  value: d.infiniteAnswer || '',
+                  onChange: function (e) { upd({ infiniteAnswer: e.target.value, infiniteFeedback: null }); },
+                  onKeyDown: function (e) {
+                    if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return;
+                    if (e.key === 'Enter') checkGenerated();
+                  },
+                  'aria-describedby': 'ts-infinite-prompt' + (genFeedback ? ' ts-infinite-feedback' : ''),
+                  placeholder: genProblem.answerFormat === '24' ? 'Example: 18:40' : genProblem.answerFormat === '12' ? 'Example: 6:40 PM' : genProblem.type === 'time' ? 'Example: 2:15 PM or 14:15' : 'Example: 75 min or 1 h 15 m',
+                  className: 'flex-1 rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold'
+                }),
+                h('button', {
+                  type: 'button',
+                  'data-ts-infinite-check': 'true',
+                  style: { minHeight: 44 },
+                  onClick: checkGenerated,
+                  className: 'rounded-xl bg-indigo-700 px-4 py-2.5 text-sm font-black text-white hover:bg-indigo-800'
+                }, t('stem.timeschedule.check_answer', 'Check answer'))
+              ),
+              genFeedback && h('div', {
+                id: 'ts-infinite-feedback',
+                role: 'status',
+                'aria-live': 'polite',
+                className: 'rounded-xl border p-3 text-sm font-bold ' + (genFeedback.ok ? 'border-emerald-300 bg-emerald-50 text-emerald-900' : 'border-rose-300 bg-rose-50 text-rose-900')
+              }, (genFeedback.ok ? '✓ ' : '') + genFeedback.message)
+            );
+          })());
       }
 
       var view = tab === 'elapsed' ? elapsedView() :
@@ -3034,7 +3405,14 @@
                   announce(fallbackMsg);
                 },
                 className: 'rounded-lg border border-sky-300 bg-white px-3 py-1.5 text-xs font-black text-sky-900 hover:bg-sky-100'
-              }, '\u2B07 ' + t('stem.timeschedule.download_summary', 'Download .txt'))),
+              }, '\u2B07 ' + t('stem.timeschedule.download_summary', 'Download .txt')),
+              h('button', {
+                type: 'button', 'data-ts-export': 'print', style: { minHeight: 44 },
+                onClick: function () {
+                  try { if (typeof window !== 'undefined' && typeof window.print === 'function') window.print(); } catch (_) {}
+                },
+                className: 'rounded-lg border border-sky-300 bg-white px-3 py-1.5 text-xs font-black text-sky-900 hover:bg-sky-100'
+              }, '🖨️ Print')),
             d.exportNotice && h('span', { role: 'status', 'aria-live': 'polite', className: 'font-bold text-sky-800' }, d.exportNotice))));
     }
   });

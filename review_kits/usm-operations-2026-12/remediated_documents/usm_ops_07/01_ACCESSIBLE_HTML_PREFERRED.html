@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';">
 <title>USM Gorham Campus Accessibility Map (2024)</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
@@ -37,10 +39,13 @@
     table { font-size: 8.5pt; }
     tr, figure.map-fig, .form-box { page-break-inside: avoid; }
   }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) { a:focus-visible { outline: 3px solid Highlight; } th, td { border: 1px solid CanvasText; } }
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 <header class="doc-header">
   <p class="kicker">University of Southern Maine · Disability Services Center &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
   <h1>USM Gorham Campus Accessibility Map (2024)</h1>
@@ -70,7 +75,7 @@
 
   <section id="sec-legend" aria-labelledby="h-legend">
     <h2 id="h-legend">2. Campus Map Legend &amp; Accessibility Symbols</h2>
-    <div class="table-wrap" role="region" tabindex="0" aria-label="Table 1. USM Gorham Campus Accessibility Map Legend">
+    <div class="table-wrap" tabindex="0">
       <table>
         <caption>Table 1. USM Gorham Campus Accessibility Map Legend</caption>
         <thead>
@@ -100,7 +105,7 @@
 
   <section id="sec-buildings" aria-labelledby="h-buildings">
     <h2 id="h-buildings">3. Gorham Campus Building &amp; Street Directory</h2>
-    <div class="table-wrap" role="region" tabindex="0" aria-label="Table 2. Complete USM Gorham Campus Directory by Street and Address">
+    <div class="table-wrap" tabindex="0">
       <table>
         <caption>Table 2. Complete USM Gorham Campus Directory by Street and Address</caption>
         <thead>

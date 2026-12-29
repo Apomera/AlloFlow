@@ -67,10 +67,13 @@ footer { margin-top: 2.25rem; padding-top: 1rem; border-top: 1px solid var(--bor
   .skip-link { display: none; }
   .table-wrap { overflow: visible; border: none; }
 }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) { a:focus-visible { outline: 3px solid Highlight; } th, td { border: 1px solid CanvasText; } }
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 <header>
   <p class="doc-kicker">USM Institutional Accreditation | Self-Study Guidance</p>
   <h1>USM Accreditation Self-Study Writing Guidelines (January 2009)</h1>
@@ -113,7 +116,7 @@ footer { margin-top: 2.25rem; padding-top: 1rem; border-top: 1px solid var(--bor
 </section>
 <section aria-labelledby="recommended-lengths">
   <h2 id="recommended-lengths">Recommended Draft Length by Standard</h2>
-  <div class="table-wrap" role="region" tabindex="0" aria-label="Recommended Draft Length by Accreditation Standard">
+  <div class="table-wrap" tabindex="0">
     <table>
       <caption>Guiding Page Length Parameters for Self-Study Standards (Maximum 100 Pages Combined)</caption>
       <thead><tr><th scope="col">Accreditation Standard</th><th scope="col">Recommended Draft Length</th></tr></thead>

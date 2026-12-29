@@ -290,10 +290,11 @@
 
   function inferStoryTrailSubject(doc, studioId) {
     var path = String((doc && doc.location && doc.location.pathname) || '').toLowerCase();
-    var target = String(studioId || '').toLowerCase() + ' ' + path;
-    if (/(?:chain|spelling|morph)/.test(target) || /^(?:wc|sp|mo)$/.test(String(studioId || '').toLowerCase())) return 'phonics';
-    if (/vocab/.test(target) || String(studioId || '').toLowerCase() === 'vt') return 'vocab';
-    if (/math-teach/.test(target) || String(studioId || '').toLowerCase() === 'mf') return 'math';
+    var id = String(studioId || '').toLowerCase();
+    var target = id + ' ' + path;
+    if (/(?:chain|spelling|morph)/.test(target) || /^(?:wc|sp|mo)$/.test(id)) return 'phonics';
+    if (/vocab/.test(target) || id === 'vt') return 'vocab';
+    if (/(?:math-teach|area-model-teach|balance-teach|fraction-teach|number-line-teach|place-value-teach|time-teach|word-problem-teach|coord-teach|ratio-teach|geom-teach|data-teach)/.test(target) || /^(?:mf|mft|mt|am|bs|fr|nl|pv|tm|wp|co|ra|ge|dt)$/.test(id)) return 'math';
     return '';
   }
 
@@ -791,10 +792,128 @@
     return normalized;
   }
 
+  var FROM_SOURCES = {
+    console: { key: 'console', label: 'District Console', href: 'packets-district-console.html' },
+    'district-console': { key: 'console', label: 'District Console', href: 'packets-district-console.html' },
+    'week-planner': { key: 'week-planner', label: 'Weekly Rotation Planner', href: 'packets-week-planner.html' },
+    week: { key: 'week-planner', label: 'Weekly Rotation Planner', href: 'packets-week-planner.html' },
+    'lesson-block': { key: 'lesson-block', label: 'Small-Group Lesson Block', href: 'packets-lesson-block.html' },
+    block: { key: 'lesson-block', label: 'Small-Group Lesson Block', href: 'packets-lesson-block.html' },
+    results: { key: 'results', label: 'Add up results', href: 'packets-results.html' }
+  };
+
+  function resolveFromContext(fromKey) {
+    var k = cleanStr(fromKey || '', 40).toLowerCase();
+    if (!k || !Object.prototype.hasOwnProperty.call(FROM_SOURCES, k)) return null;
+    return FROM_SOURCES[k];
+  }
+
+  function hasBothSidesEq(rawText) {
+    var parts = String(rawText || '').split(';').map(function (s) { return s.trim(); }).filter(Boolean);
+    return parts.length >= 2 && parts.every(function (p) { return p.indexOf('=') >= 0; });
+  }
+
+  function ensureCustomPresetOption(doc, presetSelect) {
+    if (!presetSelect || !presetSelect.options) return;
+    var found = null;
+    for (var i = 0; i < presetSelect.options.length; i++) {
+      if (presetSelect.options[i].value === '__custom__') {
+        found = presetSelect.options[i];
+        break;
+      }
+    }
+    if (!found && doc && typeof doc.createElement === 'function') {
+      found = doc.createElement('option');
+      found.value = '__custom__';
+      found.textContent = 'Carried from handoff';
+      presetSelect.appendChild(found);
+    }
+    presetSelect.value = '__custom__';
+  }
+
+  function mountReturnContextBanner(doc, win, opts) {
+    if (!doc || typeof doc.createElement !== 'function') return null;
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var shared = win && win.__alloSharedStudioHash && typeof win.__alloSharedStudioHash === 'object'
+      ? win.__alloSharedStudioHash : null;
+    var ctx = resolveFromContext(o.from || (shared && shared.from) || '');
+    if (!ctx) return null;
+
+    var rawLearners = o.learners != null ? o.learners : (shared && shared.learners);
+    var learnerList = Array.isArray(rawLearners)
+      ? rawLearners
+      : (rawLearners ? parseLearnerCodes(rawLearners) : []);
+    var names = learnerList.map(function (c) { return cleanCodeName(c, 40); })
+      .filter(function (c) { return c && c !== 'SmallGroup'; })
+      .slice(0, 6);
+
+    var hosts = [];
+    if (Array.isArray(o.hosts) && o.hosts.length) {
+      hosts = o.hosts.slice();
+    } else {
+      if (o.setupHost) hosts.push(o.setupHost);
+      if (o.doneHost) hosts.push(o.doneHost);
+      if (o.hostEl) hosts.push(o.hostEl);
+      if (!hosts.length && typeof doc.querySelector === 'function') {
+        var autoSetup = doc.querySelector('section[id$="-setup"]');
+        var autoDone = doc.querySelector('section[id$="-done"]');
+        if (autoSetup) hosts.push(autoSetup);
+        if (autoDone) hosts.push(autoDone);
+      }
+    }
+
+    var uniqueHosts = [];
+    hosts.forEach(function (h) {
+      if (h && uniqueHosts.indexOf(h) < 0) uniqueHosts.push(h);
+    });
+    if (!uniqueHosts.length) return null;
+
+    var msg = 'Launched from ' + ctx.label + (names.length ? (' for ' + names.join(', ')) : '');
+    var mounted = [];
+    uniqueHosts.forEach(function (host) {
+      if (typeof host.querySelectorAll === 'function') {
+        Array.prototype.forEach.call(host.querySelectorAll('[data-return-context-banner="1"]'), function (old) {
+          if (old && old.parentNode) old.parentNode.removeChild(old);
+        });
+      }
+      var box = doc.createElement('div');
+      box.className = 'ts-firmup-box ts-return-banner';
+      box.setAttribute('data-return-context-banner', '1');
+      box.setAttribute('data-return-from', ctx.key);
+      box.setAttribute('role', 'region');
+      box.setAttribute('aria-label', 'Launch context');
+
+      var p = doc.createElement('p');
+      var strong = doc.createElement('strong');
+      strong.textContent = msg;
+      p.appendChild(strong);
+      box.appendChild(p);
+
+      var actions = doc.createElement('div');
+      actions.className = 'actions';
+      var link = doc.createElement('a');
+      link.className = 'btn btn-small';
+      link.setAttribute('href', ctx.href);
+      link.setAttribute('data-return-context-link', ctx.key);
+      link.textContent = 'Return to ' + ctx.label;
+      actions.appendChild(link);
+      box.appendChild(actions);
+
+      var heading = typeof host.querySelector === 'function' ? host.querySelector('h2') : null;
+      if (heading && heading.parentNode === host) {
+        host.insertBefore(box, heading.nextSibling);
+      } else {
+        host.insertBefore(box, host.firstChild || null);
+      }
+      mounted.push(box);
+    });
+    return mounted[0] || null;
+  }
+
   function applySharedStudioHash(doc, win, opts) {
     var o = opts || {};
     var parsed = parseSharedStudioHash(win, { hash: o.hash, clear: o.clear !== false });
-    if (!parsed || (!parsed.learners && !parsed.preset && !parsed.problems && !parsed.lang && !parsed.wait && !parsed.quick)) {
+    if (!parsed || (!parsed.learners && !parsed.preset && !parsed.problems && !parsed.lang && !parsed.wait && !parsed.quick && !parsed.from)) {
       return parsed;
     }
     var EventCtor = (win && typeof win.Event === 'function') ? win.Event : (typeof Event === 'function' ? Event : null);
@@ -809,16 +928,50 @@
         if (EventCtor) o.presetSelect.dispatchEvent(new EventCtor('change', { bubbles: true }));
       }
     }
+    var fromCtx = resolveFromContext(parsed.from || '');
     if (parsed.problems) {
       if (typeof o.onProblems === 'function') {
         o.onProblems(parsed.problems, parsed);
       } else if (o.problemsInput) {
-        var text = String(parsed.problems).trim();
-        if (o.problemJoin === '\n' && text.indexOf('\n') < 0 && text.indexOf(';') >= 0 && text.indexOf('|') < 0) {
+        var text = String(parsed.problems).replace(/\r\n?/g, '\n').trim();
+        if (o.problemJoin === '\n' && o.preserveSemicolon !== true && text.indexOf('\n') < 0 && text.indexOf(';') >= 0 && text.indexOf('|') < 0 && !hasBothSidesEq(text)) {
           text = text.split(';').map(function (s) { return s.trim(); }).filter(Boolean).join('\n');
         }
-        o.problemsInput.value = text;
-        if (EventCtor) o.problemsInput.dispatchEvent(new EventCtor('input', { bubbles: true }));
+        var shouldApply = true;
+        var finalText = text;
+        var fallbackReason = '';
+        if (typeof o.validateProblems === 'function') {
+          var vRes = o.validateProblems(text, parsed);
+          if (typeof vRes === 'boolean') {
+            shouldApply = vRes;
+          } else if (typeof vRes === 'number') {
+            shouldApply = vRes > 0;
+            parsed.problemsCount = vRes;
+          } else if (vRes && typeof vRes === 'object') {
+            shouldApply = vRes.ok !== undefined ? !!vRes.ok : (Number(vRes.count) > 0);
+            if (typeof vRes.text === 'string' && vRes.text.trim()) finalText = vRes.text;
+            if (vRes.count != null) parsed.problemsCount = Number(vRes.count) || 0;
+            if (typeof vRes.fallbackReason === 'string') fallbackReason = vRes.fallbackReason;
+          } else {
+            shouldApply = false;
+          }
+        }
+        if (shouldApply) {
+          o.problemsInput.value = finalText;
+          ensureCustomPresetOption(doc, o.presetSelect);
+          if (EventCtor) o.problemsInput.dispatchEvent(new EventCtor('input', { bubbles: true }));
+          ensureCustomPresetOption(doc, o.presetSelect);
+          parsed.problemsApplied = true;
+        } else {
+          parsed.problemsApplied = false;
+          parsed.problemsFallback = true;
+          var statusTarget = o.statusEl || (doc && typeof doc.querySelector === 'function' ? doc.querySelector('[id$="-setup-status"]') : null);
+          if (statusTarget) {
+            statusTarget.textContent = fallbackReason || (
+              'Carried reference problems' + (fromCtx ? (' from ' + fromCtx.label) : '') + ' — select a preset or edit the lines below.'
+            );
+          }
+        }
       }
     }
     if (parsed.lang && o.langSelect) {
@@ -837,6 +990,15 @@
     }
     if (parsed.quick && o.quickCheckbox) {
       o.quickCheckbox.checked = true;
+    }
+    if (fromCtx) {
+      mountReturnContextBanner(doc, win, {
+        from: fromCtx.key,
+        learners: parsed.learners,
+        setupHost: o.setupHost,
+        doneHost: o.doneHost,
+        hosts: o.returnHosts
+      });
     }
     if (typeof o.onApplied === 'function') o.onApplied(parsed);
     return parsed;
@@ -863,7 +1025,7 @@
     var win = o.win || (doc && doc.defaultView) || (typeof window !== 'undefined' ? window : null);
     var storageKey = String(o.storageKey || '');
     var kind = String(o.kind || storageKey);
-    var bucket = o.bucket === 'facts' ? 'facts' : 'items';
+    var bucket = o.bucket === 'facts' ? 'facts' : (o.bucket === 'words' ? 'words' : 'items');
     var normalizeStore = typeof o.normalizeStore === 'function' ? o.normalizeStore : function (x) { return x || { kind: kind, moveOnDays: 2 }; };
     var mergeStores = typeof o.mergeStores === 'function' ? o.mergeStores : function (_a, b) { return normalizeStore(b); };
     var activeEntries = typeof o.activeEntries === 'function' ? o.activeEntries : function () { return []; };
@@ -905,8 +1067,10 @@
           partitions[gk] = normalizeStore(env.byGroup[gk]);
         });
       } else {
-        // v1 backwards-compatible migration: preserve legacy global store under 'default'
-        partitions['default'] = normalizeStore(env);
+        // v1 backwards-compatible migration: preserve legacy global store under 'default' and initial partition
+        var legacyNorm = normalizeStore(env);
+        partitions['default'] = legacyNorm;
+        if (currentPartKey !== 'default') partitions[currentPartKey] = normalizeStore(env);
       }
       if (!partitions[currentPartKey]) partitions[currentPartKey] = normalizeStore(null);
       if (rememberBox) rememberBox.checked = true;
@@ -1618,6 +1782,123 @@
     return !!(el && el.checked);
   }
 
+  function isEditableOrDialogTarget(doc, tgt) {
+    if (doc && typeof doc.querySelector === 'function' && doc.querySelector('dialog[open],[role="dialog"][aria-modal="true"]:not([hidden])')) {
+      return true;
+    }
+    var tag = tgt && tgt.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return true;
+    if (tgt && typeof tgt.closest === 'function' && tgt.closest('[contenteditable]:not([contenteditable="false"]),dialog,[role="dialog"],[aria-modal="true"]')) {
+      return true;
+    }
+    return false;
+  }
+
+  function findVisibleSpeakButton(doc, liveEl) {
+    var scopes = [];
+    if (liveEl && typeof liveEl.querySelectorAll === 'function') scopes.push(liveEl);
+    if (doc && typeof doc.querySelectorAll === 'function') scopes.push(doc);
+    for (var s = 0; s < scopes.length; s++) {
+      var btns = scopes[s].querySelectorAll('[data-speak-prompt="1"]');
+      for (var i = 0; i < btns.length; i++) {
+        var b = btns[i];
+        if (!b || b.hidden || b.disabled) continue;
+        if (b.closest && b.closest('[hidden]')) continue;
+        return b;
+      }
+    }
+    return null;
+  }
+
+  function wireStudioShortcuts(doc, opts) {
+    if (!doc || typeof doc.addEventListener !== 'function') return null;
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var prefix = String(o.prefix || '').trim();
+    var getEl = function (id) { return id && doc.getElementById ? doc.getElementById(id) : null; };
+    var liveId = o.liveId || (prefix ? (prefix + '-live') : '');
+    var boardClass = o.boardClass || (prefix ? (prefix + '-board-mode') : '');
+    var boardToggleId = o.boardToggleId || (prefix ? (prefix + '-board-toggle') : '');
+    var textSizeId = o.textSizeId || (prefix ? (prefix + '-text-size') : '');
+    var saveGroupId = o.saveGroupId || (prefix ? (prefix + '-save-group-turn') : '');
+    var checkPhase = o.checkPhase || 'check';
+    var advancePhases = Array.isArray(o.advancePhases) ? o.advancePhases : [];
+
+    var handler = function (ev) {
+      var liveEl = liveId ? getEl(liveId) : null;
+      if (liveEl && liveEl.hidden) return;
+      var session = typeof o.getSession === 'function' ? o.getSession() : null;
+      if (!session) return;
+      if (ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      var tgt = ev.target;
+      if (isEditableOrDialogTarget(doc, tgt)) return;
+      var k = String(ev.key || '').toLowerCase();
+      var ph = typeof session.phase === 'function' ? session.phase() : '';
+      if (k === 'escape' && boardClass && doc.body && doc.body.classList && doc.body.classList.contains(boardClass)) {
+        ev.preventDefault();
+        wireBoardEscapeFocus(doc, { toggleId: boardToggleId });
+        return;
+      }
+      if (isSingleKeyDisabled(doc)) return;
+      if (k === 'a') {
+        var textBtn = getEl(textSizeId);
+        if (textBtn) { ev.preventDefault(); textBtn.click(); return; }
+      }
+      if (k === 'b') {
+        var boardBtn = getEl(boardToggleId);
+        if (boardBtn) { ev.preventDefault(); boardBtn.click(); return; }
+      }
+      if (k === 's') {
+        if (typeof o.onSpeak === 'function') {
+          if (o.onSpeak(ev) !== false) { ev.preventDefault(); return; }
+        } else {
+          var speakBtn = findVisibleSpeakButton(doc, liveEl);
+          if (speakBtn) { ev.preventDefault(); speakBtn.click(); return; }
+        }
+      }
+      if (k === 'z' && typeof session.canUndo === 'function' && session.canUndo()) {
+        ev.preventDefault();
+        if (session.undo()) {
+          if (typeof o.onAfterUndo === 'function') o.onAfterUndo();
+          else if (typeof o.renderLive === 'function') o.renderLive();
+        }
+        return;
+      }
+      if (typeof o.onKey === 'function' && o.onKey(k, ph, ev, tgt) === true) return;
+      if (k === ' ' || k === 'enter') {
+        if (tgt && typeof tgt.closest === 'function' && tgt.closest('button,a[href],summary,[role="button"],[role="tab"],[role="link"]')) return;
+        if (advancePhases.indexOf(ph) >= 0) {
+          ev.preventDefault();
+          if (typeof o.onAdvance === 'function') o.onAdvance(ph);
+          else {
+            session.advancePhase();
+            if (typeof o.renderLive === 'function') o.renderLive();
+          }
+        }
+      } else if (k === 'r' && ph === checkPhase && typeof session.revealed === 'function' && !session.revealed()) {
+        ev.preventDefault();
+        if (typeof o.onReveal === 'function') o.onReveal();
+        else {
+          session.reveal();
+          if (typeof o.renderLive === 'function') o.renderLive();
+        }
+      } else if ((k === 'g' || k === 'n') && ph === checkPhase) {
+        ev.preventDefault();
+        var pending = typeof o.getPendingMarks === 'function' ? o.getPendingMarks() : null;
+        if (handleGroupMarkShortcut(session, pending, k)) {
+          if (typeof o.onMarked === 'function') o.onMarked(k);
+          else if (typeof o.renderLive === 'function') o.renderLive();
+        } else if (k === 'n') {
+          var saveBtn = getEl(saveGroupId);
+          if (saveBtn && typeof saveBtn.focus === 'function') {
+            try { saveBtn.focus(); } catch (_) {}
+          }
+        }
+      }
+    };
+    doc.addEventListener('keydown', handler);
+    return handler;
+  }
+
   var api = {
     escHtml: escHtml,
     cleanStr: cleanStr,
@@ -1633,6 +1914,8 @@
     readFragmentParams: readFragmentParams,
     parseSharedStudioHash: parseSharedStudioHash,
     applySharedStudioHash: applySharedStudioHash,
+    resolveFromContext: resolveFromContext,
+    mountReturnContextBanner: mountReturnContextBanner,
     firmUpPartitionKey: firmUpPartitionKey,
     wireFirmUpControls: wireFirmUpControls,
     applyOfflineOnlyStudioGuards: applyOfflineOnlyStudioGuards,
@@ -1650,12 +1933,15 @@
     buildOfflineQuizHandoffHref: buildOfflineQuizHandoffHref,
     buildLessonBlockHandoffHref: buildLessonBlockHandoffHref,
     buildStoryTrailHandoffHref: buildStoryTrailHandoffHref,
+    inferStoryTrailSubject: inferStoryTrailSubject,
     createFirmUpQueueHelpers: createFirmUpQueueHelpers,
     focusHeading: focusHeading,
     wireBoardEscapeFocus: wireBoardEscapeFocus,
     enhanceCustomBuilderFolds: enhanceCustomBuilderFolds,
     mountShortcutToggle: mountShortcutToggle,
-    isSingleKeyDisabled: isSingleKeyDisabled
+    isSingleKeyDisabled: isSingleKeyDisabled,
+    isEditableOrDialogTarget: isEditableOrDialogTarget,
+    wireStudioShortcuts: wireStudioShortcuts
   };
 
   if (typeof module === 'object' && module.exports) module.exports = api;

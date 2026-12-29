@@ -3,63 +3,76 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Transfer Map: CMCC A.S. in Exercise Science to USM B.S. in Exercise Science (May 2024) (Accessible Rebuild)</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; object-src 'none';">
+<title>Transfer Map: CMCC A.S. in Exercise Science to USM B.S. in Exercise Science (May 2024) | USM Transfer Affairs</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
-  html, body { max-width: 100%; overflow-x: hidden; }
-  body { font-family: Georgia, "Times New Roman", serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 54rem; padding: 1.5rem 1rem 3rem; line-height: 1.62; overflow-wrap: break-word; word-wrap: break-word; }
-  @media print { body { padding: 0; margin: 0; max-width: none; } }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 60rem; padding: 1.75rem 1.25rem 3rem; line-height: 1.6; overflow-wrap: break-word; }
   a { color: #1e3a8a; text-underline-offset: 2px; }
-  a:focus-visible { outline: 3px solid #1e3a8a; outline-offset: 2px; }
-  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #fff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
-  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
-  .doc-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.5rem; }
-  .kicker { font-family: system-ui, -apple-system, sans-serif; font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
-  h1 { font-size: 1.55rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.75rem; }
-  h2 { font-size: 1.24rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin-top: 1.8rem; }
-  h3 { font-size: 1.04rem; color: #1e293b; margin-top: 1.2rem; }
-  .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 6px 16px; font-family: system-ui, -apple-system, sans-serif; font-size: 0.9rem; color: #1e293b; margin: 0.5rem 0; }
-  .meta-grid p { margin: 0; }
-  .toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-family: system-ui, -apple-system, sans-serif; font-size: 0.92rem; }
-  .toc h2 { margin: 0 0 0.5rem; border: 0; font-size: 1rem; }
-  .toc ol { margin: 0; padding-left: 1.25rem; }
-  .table-wrap { overflow-x: auto; max-width: 100%; margin: 1.25rem 0; }
-  .table-wrap:focus-visible { outline: 3px solid #1e3a8a; outline-offset: 2px; }
-  table { width: 100%; border-collapse: collapse; font-family: system-ui, -apple-system, sans-serif; font-size: 0.85rem; }
-  caption { text-align: left; font-size: 0.9rem; color: #0b2545; margin-bottom: 0.5rem; }
-  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+  a:focus-visible { outline: 3px solid #1e3a8a; outline-offset: 2px; border-radius: 2px; }
+  nav.skip-nav { position: relative; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #ffffff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; outline: 3px solid #ffd166; outline-offset: 2px; }
+  header.doc-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+  .kicker { font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+  h1 { font-size: 1.64rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.5rem; }
+  h2 { font-size: 1.26rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin-top: 1.85rem; }
+  h3 { font-size: 1.05rem; color: #1e3a8a; margin-top: 1.25rem; margin-bottom: 0.45rem; }
+  .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 6px 16px; font-size: 0.9rem; color: #1e293b; margin: 0.5rem 0; }
+  .meta-grid p, .meta { margin: 0.25rem 0; font-size: 0.91rem; color: #334155; }
+  nav.toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 0.95rem 1.2rem; margin-bottom: 1.5rem; font-size: 0.91rem; }
+  nav.toc h2 { margin: 0 0 0.45rem; border: 0; padding: 0; font-size: 1rem; }
+  nav.toc ol { margin: 0; padding-left: 1.3rem; }
+  nav.toc li { margin-bottom: 0.3rem; }
+  .table-wrap { overflow-x: auto; max-width: 100%; margin: 1.1rem 0 1.4rem; border: 1px solid #cbd5e1; border-radius: 6px; -webkit-overflow-scrolling: touch; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  caption { text-align: left; font-size: 0.91rem; color: #0b2545; background: #f1f5f9; padding: 8px 10px; border-bottom: 1px solid #cbd5e1; }
+  th, td { border-bottom: 1px solid #cbd5e1; border-right: 1px solid #e2e8f0; padding: 7px 9px; text-align: left; vertical-align: top; }
+  th:last-child, td:last-child { border-right: 0; }
   thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
-  .eq-inline { white-space: normal; }
+  tbody tr:nth-child(even) { background: #f8fafc; }
+  tbody tr.summary-row th, tbody tr.summary-row td { background: #eef6fa; font-weight: 700; color: #0b2545; border-top: 2px solid #94a3b8; }
+  .total-note { background: #f0fdf4; border-left: 4px solid #166534; padding: 0.65rem 0.95rem; border-radius: 0 4px 4px 0; color: #14532d; margin: 0.75rem 0 1.25rem; }
+  .notes-box { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0f766e; border-radius: 6px; padding: 0.85rem 1rem; margin: 1rem 0; font-size: 0.91rem; }
+  ul, ol { padding-left: 1.4rem; }
+  li { margin-bottom: 0.35rem; }
+  footer { margin-top: 2.25rem; padding-top: 0.9rem; border-top: 1px solid #cbd5e1; font-size: 0.85rem; color: #475569; }
+  @media print {
+    body { padding: 0; margin: 0; max-width: none; font-size: 9.5pt; }
+    nav.skip-nav, .skip-link { display: none !important; }
+    .table-wrap { overflow: visible; border: none; }
+    table { font-size: 8.5pt; }
+    tr { page-break-inside: avoid; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+  @media (forced-colors: active) {
+    a:focus-visible { outline: 3px solid Highlight; }
+    th, td { border: 1px solid CanvasText; }
+  }
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
-
+<nav class="skip-nav" aria-label="Skip link">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+</nav>
 <header class="doc-header">
-  <p class="kicker">University of Southern Maine &middot; Office of Transfer Affairs &middot; AlloFlow Accessible Rebuild (Unsigned Draft for Practitioner Review)</p>
+  <p class="kicker">University of Southern Maine &middot; Office of Transfer Affairs &middot; Maine Community College System</p>
   <h1>Transfer Map: CMCC A.S. in Exercise Science to USM B.S. in Exercise Science (May 2024)</h1>
-  <div class="meta-grid">
-    <p><strong>Partner Institution:</strong> Central Maine Community College (CMCC)</p>
-    <p><strong>Sending Degree:</strong> Associate in Science (A.S.) in Exercise Science</p>
-    <p><strong>USM Receiving Degree:</strong> Bachelor of Science (B.S.) in Exercise Science</p>
-    <p><strong>Map Date &amp; Pages:</strong> May 2024 (3 pages)</p>
-    <p><strong>Source PDF:</strong> <a href="https://usm.maine.edu/transfer/wp-content/uploads/sites/591/2024/11/11.1.24-Transfer-Map-CMCC-AS-Exercise-Science-to-USM-BS-Exercise-Science.pdf">Original USM Transfer Map PDF</a></p>
-  </div>
+  <p class="meta"><strong>Original Source PDF (3 pages):</strong> <a href="https://usm.maine.edu/transfer/wp-content/uploads/sites/591/2024/11/11.1.24-Transfer-Map-CMCC-AS-Exercise-Science-to-USM-BS-Exercise-Science.pdf">Original USM Transfer Map PDF</a> &middot; <a href="00_ORIGINAL_SOURCE.pdf">Open local source PDF</a></p>
 </header>
-
 <nav class="toc" aria-label="Table of contents">
   <h2>Contents</h2>
   <ol>
-    <li><a href="#summary">1. Transfer Agreement Summary &amp; Credit Requirements</a></li>
-    <li><a href="#details">2. Complete Course Equivalencies &amp; Semester Pathway (Pages 1 to 3)</a></li>
+    <li><a href="#sec-summary">1. Transfer Agreement Summary &amp; Credit Requirements</a></li>
+    <li><a href="#sec-equivalencies">2. CMCC to USM Course Equivalencies</a></li>
+    <li><a href="#sec-remaining">3. Remaining University of Southern Maine Degree Requirements</a></li>
   </ol>
 </nav>
-
 <main id="main-content">
-<section id="summary" aria-labelledby="summary-h">
-  <h2 id="summary-h">1. Transfer Agreement Summary &amp; Credit Requirements</h2>
-  <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table 1">
-  <table id="tab-summary">
+  <section id="sec-summary" aria-labelledby="h-sec-summary">
+    <h2 id="h-sec-summary">Transfer Agreement Summary &amp; Credit Requirements</h2>
+    <div class="table-wrap" tabindex="0">
+      <table id="tab-summary">
     <caption><strong>Table 1.</strong> Key Credit, GPA, and Residency Requirements for This Transfer Pathway.</caption>
     <thead>
       <tr>
@@ -75,131 +88,96 @@
       <tr><th scope="row">Minimum Graduation GPA</th><td>2.5 cumulative GPA</td></tr>
     </tbody>
   </table>
+    </div>
+  </section>
+
+  <section id="sec-equivalencies" aria-labelledby="h-sec-equivalencies">
+    <h2 id="h-sec-equivalencies">CMCC to USM Course Equivalencies</h2>
+    <div class="notes-box"><p>Subjects represented in italics are required. If subjects in italics are not taken at CMCC, the sequence represented in the Remaining USM Degree Requirements cannot be observed. For coursework to transfer, a grade of C- or better is required.</p></div>
+  <div class="table-wrap" tabindex="0">
+    <table id="tab-2">
+      <caption><strong>Table 2.</strong> CMCC AS in Exercise General Education Requirements and University of Southern Maine Equivalencies (Page 1)</caption>
+      <thead>
+        <tr><th scope="col">CMCC Course</th><th scope="col">CMCC Course Title</th><th scope="col">CMCC Credits</th><th scope="col">USM Equivalent Course</th><th scope="col">USM Course Title</th><th scope="col">USM Credits</th></tr>
+      </thead>
+      <tbody>
+      <tr><th scope="row">ENG 101 OR ENG 105</th><td>College Writing OR College Writing Seminar</td><td>4</td><td>ENG 100</td><td>College Writing (WRI 1 Core Requirement)</td><td>4</td></tr>
+      <tr><th scope="row">&mdash;</th><td>ENG Elective: ENG 221 Advanced Composition and Research</td><td>3</td><td>ENG 102</td><td>Academic Writing (WRI 2 Core Requirement)</td><td>3</td></tr>
+      <tr><th scope="row">MAT 122</th><td>College Algebra</td><td>3</td><td>MAT 108</td><td>College Algebra</td><td>3</td></tr>
+      <tr><th scope="row">MAT 135</th><td>Statistics</td><td>3</td><td>MAT 120</td><td>Introduction to Statistics (Quantitative Reasoning Core Requirement)</td><td>3</td></tr>
+      <tr><th scope="row">BIO 121</th><td>Nutrition</td><td>3</td><td>CON 252</td><td>Nutrition</td><td>3</td></tr>
+      <tr><th scope="row">&mdash;</th><td>Lecture/Lab in BIO/CHY/PHY: CHY 121/122 General Chemistry I/Lab</td><td>4</td><td>CHY 113/114^</td><td>Chemistry for Health Sciences (Science Exploration Core Requirement)</td><td>4</td></tr>
+      <tr><th scope="row">&mdash;</th><td>Lecture/Lab in BIO/CHY/PHY</td><td>4</td><td>&mdash;</td><td>Direct equivalent or elective credit</td><td>4</td></tr>
+      <tr><th scope="row">PSY 101</th><td>Introduction to Psychology</td><td>3</td><td>PSY 100</td><td>Introduction to Psychology</td><td>3</td></tr>
+      <tr><th scope="row">COM 100</th><td>Public Speaking</td><td>3</td><td>THE 170</td><td>Public Speaking (Creative Expression Core Requirement)</td><td>3</td></tr>
+      <tr><th scope="row">PHI 111</th><td>Introduction to Ethics</td><td>3</td><td>PHI 1XX</td><td>Philosophy Elective (Cultural Interpretation Core Requirement)</td><td>3</td></tr>
+      <tr><th scope="row">&mdash;</th><td>Humanities Elective: any course that fulfills the USM International Core Requirement; see list</td><td>3</td><td>&mdash;</td><td>Direct equivalent or elective credit</td><td>3</td></tr>
+      <tr><th scope="row">&mdash;</th><td>General Education: any course that fulfills both USM Socio-Cultural Analysis and Culture, Power, and Equity Core Requirements; see list</td><td>3</td><td>&mdash;</td><td>Direct equivalent or elective credit</td><td>3</td></tr>
+      <tr class="summary-row"><th scope="row">Total General Education Credits</th><td>&mdash;</td><td>39</td><td>Total General Education Credits accepted</td><td>&mdash;</td><td>39</td></tr>
+      </tbody>
+    </table>
   </div>
-</section>
+  <div class="table-wrap" tabindex="0">
+    <table id="tab-3">
+      <caption><strong>Table 3.</strong> CMCC AS in Exercise Science Major Requirements and USM Equivalencies (Page 2)</caption>
+      <thead>
+        <tr><th scope="col">CMCC Course</th><th scope="col">CMCC Course Title</th><th scope="col">CMCC Credits</th><th scope="col">USM Equivalent Course</th><th scope="col">USM Course Title</th><th scope="col">USM Credits</th></tr>
+      </thead>
+      <tbody>
+      <tr><th scope="row">PHF 110</th><td>Exercise Science, Athletic Training &amp; Physical Fitness Seminar</td><td>1</td><td>GEL 1XX</td><td>General Elective</td><td>1</td></tr>
+      <tr><th scope="row">PHF 155</th><td>Introduction to Exercise Science</td><td>4</td><td>SPM 260</td><td>Introduction to Personal Training</td><td>4</td></tr>
+      <tr><th scope="row">PHF 122</th><td>Kinesiology</td><td>3</td><td>PHE 1XX</td><td>Physical Education Elective</td><td>3</td></tr>
+      <tr><th scope="row">PHF 204</th><td>Nutrition for Human Performance</td><td>3</td><td>SPM 352</td><td>Nutrition for Physical Performance</td><td>3</td></tr>
+      <tr><th scope="row">PHF 208</th><td>Exercise Test and Prescription</td><td>4</td><td>SPM 219</td><td>Lifetime Physical Fitness and Wellness</td><td>4</td></tr>
+      <tr><th scope="row">PHF 207</th><td>Introduction to Injury Prevention &amp; Management</td><td>3</td><td>PHE 2XX</td><td>Physical Education Elective</td><td>3</td></tr>
+      <tr><th scope="row">BIO 115/116</th><td>Anatomy &amp; Physiology I/Lab</td><td>4</td><td>BIO 111/BIO 112</td><td>Human Anatomy &amp; Physiology I/Lab</td><td>4</td></tr>
+      <tr><th scope="row">BIO 117/118</th><td>Anatomy &amp; Physiology II/Lab</td><td>4</td><td>BIO 113/114</td><td>Human Anatomy &amp; Physiology II/Lab</td><td>4</td></tr>
+      <tr class="summary-row"><th scope="row">Total Major Credits</th><td>&mdash;</td><td>26</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td></tr>
+      <tr class="summary-row"><th scope="row">Total CMCC credits</th><td>&mdash;</td><td>65</td><td>&mdash;</td><td>&mdash;</td><td>65</td></tr>
+      </tbody>
+    </table>
+  </div>
+  </section>
 
-<section id="details" aria-labelledby="details-h">
-  <h2 id="details-h">2. Complete Course Equivalencies &amp; Semester Pathway (Pages 1 to 3)</h2>
-  <section id="page-1" aria-labelledby="page-1-h"><h3 id="page-1-h">Transfer Map Page 1</h3>
-<p>May 2024    1</p>
-<p>TRANSFER MAP</p>
-<p>for Central Maine Community College students completing the Associate in Science in</p>
-<p>Exercise Science and transferring to the University of Southern Maine’s Bachelor of</p>
-<p>Science in Exercise Science</p>
-<p>CMCC AS in Exercise Science</p>
-<p>Subjects represented in italics are required. If subjects in italics are not taken at CMCC, the sequence represented in the Remaining</p>
-<p>USM Degree Requirements cannot be observed. For coursework to transfer, a grade of C- or better is required.</p>
-<p>CMCC AS in Exercise</p>
-<p>General Education Requirements University of Southern Maine Equivalencies</p>
-<p>Course Title Credits Course Title Credits</p>
-<p>ENG 101 OR</p>
-<p>ENG 105</p>
-<p>College Writing OR College Writing</p>
-<p>Seminar 4 ENG 100 College Writing (WRI 1 Core</p>
-<p>Requirement) 4</p>
-<p>ENG Elective: ENG 221 Advanced</p>
-<p>Composition and Research 3 ENG 102 Academic Writing (WRI 2 Core</p>
-<p>Requirement) 3</p>
-<p>MAT 122 College Algebra 3 MAT 108 College Algebra 3</p>
-<p>MAT 135 Statistics 3 MAT 120</p>
-<p>Introduction to Statistics</p>
-<p>(Quantitative Reasoning Core</p>
-<p>Requirement)</p>
-<p>3</p>
-<p>BIO 121 Nutrition 3 CON 252 Nutrition 3</p>
-<p>Lecture/Lab in BIO/CHY/PHY:</p>
-<p>CHY 121/122 General Chemistry</p>
-<p>I/Lab</p>
-<p>4 CHY</p>
-<p>113/114^</p>
-<p>Chemistry for Health Sciences</p>
-<p>(Science Exploration Core</p>
-<p>Requirement)</p>
-<p>4</p>
-<p>Lecture/Lab in BIO/CHY/PHY 4  Direct equivalent or elective credit 4</p>
-<p>PSY 101 Introduction to Psychology 3 PSY 100 Introduction to Psychology 3</p>
-<p>COM 100 Public Speaking 3 THE 170 Public Speaking (Creative</p>
-<p>Expression Core Requirement) 3</p>
-<p>PHI 111 Introduction to Ethics 3 PHI 1XX Philosophy Elective (Cultural</p>
-<p>Interpretation Core Requirement) 3</p>
-<p>Humanities Elective: any course</p>
-<p>that fulfills the USM International</p>
-<p>Core Requirement; see list</p>
-<p>3  Direct equivalent or elective credit 3</p>
-<p>General Education: any course</p>
-<p>that fulfills both USM Socio-</p>
-<p>Cultural Analysis and Culture,</p>
-<p>Power, and Equity Core</p>
-<p>Requirements; see list</p>
-<p>3  Direct equivalent or elective credit 3</p>
-<p>Total General Education Credits 39 Total General Education Credits accepted 39</p>
-</section>
-
-<section id="page-2" aria-labelledby="page-2-h"><h3 id="page-2-h">Transfer Map Page 2</h3>
-<p>May 2024    2</p>
-<p>CMCC AS in Exercise Science Major Requirements USM Equivalencies</p>
-<p>Course Title Credits Course Title Credits</p>
-<p>PHF 110 Exercise Science, Athletic Training</p>
-<p>&amp; Physical Fitness Seminar 1 GEL 1XX General Elective 1</p>
-<p>PHF 155 Introduction to Exercise Science 4 SPM 260 Introduction to Personal Training 4</p>
-<p>PHF 122 Kinesiology 3 PHE 1XX Physical Education Elective 3</p>
-<p>PHF 204 Nutrition for Human</p>
-<p>Performance  3 SPM 352 Nutrition for Physical Performance 3</p>
-<p>PHF 208 Exercise Test and Prescription 4 SPM 219 Lifetime Physical Fitness and</p>
-<p>Wellness 4</p>
-<p>PHF 207 Introduction to Injury Prevention</p>
-<p>&amp; Management 3 PHE 2XX Physical Education Elective 3</p>
-<p>BIO 115/116 Anatomy &amp; Physiology I/Lab 4</p>
-<p>BIO</p>
-<p>111/BIO</p>
-<p>112</p>
-<p>Human Anatomy &amp; Physiology</p>
-<p>I/Lab 4</p>
-<p>BIO 117/118 Anatomy &amp; Physiology II/Lab 4 BIO</p>
-<p>113/114</p>
-<p>Human Anatomy &amp; Physiology</p>
-<p>II/Lab 4</p>
-<p>Total Major</p>
-<p>Credits  26</p>
-<p>Total CMCC</p>
-<p>credits  65  65</p>
-<p>^USM CHY 113 fulfills the USM Health Sciences major CHY 107 requirement.</p>
-</section>
-
-<section id="page-3" aria-labelledby="page-3-h"><h3 id="page-3-h">Transfer Map Page 3</h3>
-<p>May 2024    3</p>
-<p>Remaining University of Southern Maine Degree Requirements</p>
-<p>For students who have completed the CMCC Associate in Science in Exercise Science transferring to University of Southern Maine</p>
-<p>Bachelor of Science in Exercise Science</p>
-<p>Year Three Fall Year Three Spring</p>
-<p>Course  Credits  Course  Credits</p>
-<p>SCI 140 Medical Terminology 3 SPM 325 Methods of Resistance Training and</p>
-<p>Conditioning 3</p>
-<p>SPM 101 Basic Life Support and First Aid I  .5 SPM 390/391 Biomechanics/Lab 3</p>
-<p>SPM 230 Psychology of Physical Activity and Sport 3 SPM 430 Exercise Testing, Assessment and</p>
-<p>Prescription 4</p>
-<p>SPM 330/331 Physiology of Exercise and Lab 4 SPM 431 Advanced Exercise Physiology 3</p>
-<p>SPM 381/382 Kinesiology/Lab 4</p>
-<p>Semester Credits 14.5 Semester Credits 13</p>
-<p>Year Four Fall Year Four Spring</p>
-<p>Course  Credits  Course  Credits</p>
-<p>PHY 101/102 Introduction to Physics/Lab 4 Ethical Inquiry, Social Responsibility, and</p>
-<p>Citizenship Core Requirement 3</p>
-<p>SPM 450 Exercise for Special Populations (WRI 3 Core</p>
-<p>Requirement) 3 SPM 495 Clinical Internship (Engaged Learning</p>
-<p>Core Requirement) 9-12</p>
-<p>SPM 485 Senior Thesis I 3</p>
-<p>SPM 350 Health Promotion Programs 3</p>
-<p>Semester Credits 13 Semester Credits 12-15</p>
-<p>Total USM credits: 55.5 - 58.5</p>
-<p>Total CMCC credits: 64 -- 65</p>
-<p>Total CMCC and USM credits: 119.5* - 123.5</p>
-<p>The University of Southern Maine Exercise Science major demands that a student maintain a 2.5 GPA in order to</p>
-<p>graduate.</p>
-<p>*Baccalaureate degree eligibility requires the completion of 120 total credits.</p>
-</section>
-</section>
+  <section id="sec-remaining" aria-labelledby="h-sec-remaining">
+    <h2 id="h-sec-remaining">Remaining University of Southern Maine Degree Requirements</h2>
+  <div class="table-wrap" tabindex="0">
+    <table id="tab-4">
+      <caption><strong>Table 4.</strong> Remaining USM Coursework: Year Three Fall and Year Three Spring (Page 3)</caption>
+      <thead>
+        <tr><th scope="col">Year Three Fall Course</th><th scope="col">Year Three Fall Credits</th><th scope="col">Year Three Spring Course</th><th scope="col">Year Three Spring Credits</th></tr>
+      </thead>
+      <tbody>
+      <tr><th scope="row">SCI 140 Medical Terminology</th><td>3</td><td>SPM 325 Methods of Resistance Training and Conditioning</td><td>3</td></tr>
+      <tr><th scope="row">SPM 101 Basic Life Support and First Aid I</th><td>.5</td><td>SPM 390/391 Biomechanics/Lab</td><td>3</td></tr>
+      <tr><th scope="row">SPM 230 Psychology of Physical Activity and Sport</th><td>3</td><td>SPM 430 Exercise Testing, Assessment and Prescription</td><td>4</td></tr>
+      <tr><th scope="row">SPM 330/331 Physiology of Exercise and Lab</th><td>4</td><td>SPM 431 Advanced Exercise Physiology</td><td>3</td></tr>
+      <tr><th scope="row">SPM 381/382 Kinesiology/Lab</th><td>4</td><td>&mdash;</td><td>&mdash;</td></tr>
+      <tr class="summary-row"><th scope="row">Semester Credits</th><td>14.5</td><td>Semester Credits</td><td>13</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="table-wrap" tabindex="0">
+    <table id="tab-5">
+      <caption><strong>Table 5.</strong> Remaining USM Coursework: Year Four Fall and Year Four Spring (Page 3)</caption>
+      <thead>
+        <tr><th scope="col">Year Four Fall Course</th><th scope="col">Year Four Fall Credits</th><th scope="col">Year Four Spring Course</th><th scope="col">Year Four Spring Credits</th></tr>
+      </thead>
+      <tbody>
+      <tr><th scope="row">PHY 101/102 Introduction to Physics/Lab</th><td>4</td><td>Ethical Inquiry, Social Responsibility, and Citizenship Core Requirement</td><td>3</td></tr>
+      <tr><th scope="row">SPM 450 Exercise for Special Populations (WRI 3 Core Requirement)</th><td>3</td><td>SPM 495 Clinical Internship (Engaged Learning Core Requirement)</td><td>9-12</td></tr>
+      <tr><th scope="row">SPM 485 Senior Thesis I</th><td>3</td><td>&mdash;</td><td>&mdash;</td></tr>
+      <tr><th scope="row">SPM 350 Health Promotion Programs</th><td>3</td><td>&mdash;</td><td>&mdash;</td></tr>
+      <tr class="summary-row"><th scope="row">Semester Credits</th><td>13</td><td>Semester Credits</td><td>12-15</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="total-note"><strong>Total USM credits: 55.5 – 58.5 Total CMCC credits: 64 -- 65 Total CMCC and USM credits: 119.5* – 123.5</strong></p>
+    <div class="notes-box"><h3>Pathway Notes &amp; Graduation Requirements</h3><ul><li>^USM CHY 113 fulfills the USM Health Sciences major CHY 107 requirement.</li><li>The University of Southern Maine Exercise Science major demands that a student maintain a 2.5 GPA in order to graduate.</li><li>*Baccalaureate degree eligibility requires the completion of 120 total credits.</li></ul></div>
+  </section>
 </main>
-
+<footer>
+  <p><strong>Unsigned Accessibility Working Draft:</strong> Rebuilt from the public University of Southern Maine Transfer Affairs PDF (<code>00_ORIGINAL_SOURCE.pdf</code>, 3 pages) with semantic tables and headings for human assistive-technology review.</p>
+</footer>
 </body>
 </html>

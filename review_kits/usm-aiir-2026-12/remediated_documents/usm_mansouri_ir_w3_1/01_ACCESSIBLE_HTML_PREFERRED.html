@@ -1,6 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
+<html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Introduction to Information Retrieval: Session 13 - PyTerrier Tutorial (Fall 2022) (Accessible Rebuild)</title>
@@ -35,15 +34,19 @@
     th, td { padding: 4px 6px; }
     pre { font-size: 7.8pt; }
   }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+
+  @media (forced-colors: active) { a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px; } table, th, td, aside, nav { border-color: CanvasText; } }
 </style>
-</head>
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; connect-src 'none'; form-action 'none'; object-src 'none';"></head>
 <body>
 
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 <header class="doc-header">
-  <p class="kicker">University of Southern Maine &middot; Introduction to Information Retrieval (Fall 2022) &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
+  <p class="kicker">University of Southern Maine · Introduction to Information Retrieval (Fall 2022) · AlloFlow Accessible Rebuild (Unsigned Draft)</p>
   <h1>Session 13: PyTerrier Tutorial</h1>
-  <p class="meta"><strong>Instructor:</strong> Dr. Behrooz Mansouri &middot; Department of Computer Science, University of Southern Maine &middot; 21 Slides</p>
+  <p class="meta"><strong>Instructor:</strong> Dr. Behrooz Mansouri · Department of Computer Science, University of Southern Maine · 21 Slides</p>
 </header>
 
 <nav class="toc" aria-label="Table of contents">
@@ -125,9 +128,7 @@ for kv in index.getLexicon():
 index.getLexicon()["monei"].toString()</code></pre>
   <ul>
     <li><span class="eq-inline" role="math" aria-label="N sub t" data-allo-latex="N_t" data-allo-spoken="N sub t"><math aria-label="N sub t" alttext="N sub t"><msub><mi>N</mi><mi>t</mi></msub></math></span> is the number of unique documents in which term <span class="eq-inline" role="math" aria-label="t" data-allo-latex="t" data-allo-spoken="t"><math aria-label="t" alttext="t"><mi>t</mi></math></span> occurs (used for calculating Inverse Document Frequency, IDF).</li>
-    <li><span class="eq-inline" role="math" aria-label="backslash text open brace TF ParseError colon Unexpected end of input in a macro argument comma expected prime close brace prime at end of input colon backslash text open brace TF" data-allo-latex="\text{TF" data-allo-spoken="backslash text open brace TF ParseError colon Unexpected end of input in a macro argument comma expected prime close brace prime at end of input colon backslash text open brace TF"><span class="temml-error" style="color:#b22222;white-space:pre-line;">\text{TF
-
-ParseError:  Unexpected end of input in a macro argument, expected &#x27;}&#x27; at end of input: \text{TF</span></span>} is the total number of occurrences across the collection (used by some weighting models instead of <span class="eq-inline" role="math" aria-label="N sub t" data-allo-latex="N_t" data-allo-spoken="N sub t"><math aria-label="N sub t" alttext="N sub t"><msub><mi>N</mi><mi>t</mi></msub></math></span>).</li>
+    <li><span class="eq-inline" role="math" aria-label="TF" data-allo-latex="\text{TF}" data-allo-spoken="TF"><math aria-label="TF" alttext="TF"><mtext>TF</mtext></math></span> is the total number of occurrences across the collection (used by some weighting models instead of <span class="eq-inline" role="math" aria-label="N sub t" data-allo-latex="N_t" data-allo-spoken="N sub t"><math aria-label="N sub t" alttext="N sub t"><msub><mi>N</mi><mi>t</mi></msub></math></span>).</li>
     <li>The numbers inside <code>@{}</code> are byte-offset pointers telling Terrier where the postings list for that term resides in the inverted index.</li>
   </ul>
 
@@ -183,7 +184,7 @@ pt.io.write_results(result, "res_reranked.txt", format='trec')</code></pre>
 
 <section id="sec-5" aria-labelledby="sec-5-h">
   <h2 id="sec-5-h">5. Project Part II &amp; Next Session Preview</h2>
-  <div class="table-wrap" role="region" tabindex="0" aria-label="Table 1. Project Part II Requirements Summary (Deadline: November 10).">
+  <div class="table-wrap">
     <table id="tab-proj">
       <caption><strong>Table 1.</strong> Project Part II Requirements Summary (Deadline: November 10).</caption>
       <thead>
@@ -201,5 +202,5 @@ pt.io.write_results(result, "res_reranked.txt", format='trec')</code></pre>
 </section>
 </main>
 
-</body>
-</html>
+
+</body></html>

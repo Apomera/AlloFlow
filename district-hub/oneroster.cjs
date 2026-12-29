@@ -90,6 +90,11 @@ function deriveFriendlyCode(sourcedId, salt) {
   return adj + noun + String(num);
 }
 
+function isInactiveOneRosterRow(row) {
+  const st = String((row && row.status) || '').trim().toLowerCase();
+  return st === 'tobedeleted' || st === 'inactive';
+}
+
 function parseOneRosterBundle(files = {}, options = {}) {
   const pseudonymousOnly = options.pseudonymousOnly !== false;
   const salt = String(options.salt || 'district-salt');
@@ -102,7 +107,7 @@ function parseOneRosterBundle(files = {}, options = {}) {
   const schools = [];
   const schoolById = new Map();
   for (const r of orgRows) {
-    if (!r.sourcedId) continue;
+    if (!r.sourcedId || isInactiveOneRosterRow(r)) continue;
     const rec = { id: r.sourcedId, name: r.name || r.sourcedId };
     schools.push(rec);
     schoolById.set(r.sourcedId, rec);
@@ -112,7 +117,7 @@ function parseOneRosterBundle(files = {}, options = {}) {
   const teacherByClass = new Map();
   const studentEnrollments = new Map();
   for (const e of enrollRows) {
-    if (!e.classSourcedId || !e.userSourcedId) continue;
+    if (!e.classSourcedId || !e.userSourcedId || isInactiveOneRosterRow(e)) continue;
     const role = String(e.role || '').toLowerCase();
     if (role === 'teacher' && !teacherByClass.has(e.classSourcedId)) {
       teacherByClass.set(e.classSourcedId, e.userSourcedId);
@@ -127,7 +132,7 @@ function parseOneRosterBundle(files = {}, options = {}) {
   const classes = [];
   const classById = new Map();
   for (const c of classRows) {
-    if (!c.sourcedId) continue;
+    if (!c.sourcedId || isInactiveOneRosterRow(c)) continue;
     const schoolId = c.schoolSourcedId || (schools[0] ? schools[0].id : 'default_school');
     const rec = {
       id: c.sourcedId,
@@ -145,7 +150,7 @@ function parseOneRosterBundle(files = {}, options = {}) {
   const usedCodes = new Set();
 
   for (const u of userRows) {
-    if (!u.sourcedId) continue;
+    if (!u.sourcedId || isInactiveOneRosterRow(u)) continue;
     const role = String(u.role || '').toLowerCase();
     if (role && role !== 'student') continue;
     const enr = studentEnrollments.get(u.sourcedId) || {};
@@ -153,12 +158,13 @@ function parseOneRosterBundle(files = {}, options = {}) {
     const classId = enr.classId || (classes[0] ? classes[0].id : 'default_class');
     const schoolId = enr.schoolId || (cls && cls.schoolId) || (schools[0] ? schools[0].id : 'default_school');
 
-    let code = pseudonymousOnly
+    const baseCode = pseudonymousOnly
       ? deriveFriendlyCode(u.sourcedId, salt)
       : (u.username || u.sourcedId);
-    let suffix = 1;
+    let code = baseCode;
+    let suffix = 2;
     while (usedCodes.has(code)) {
-      code = code + String(suffix);
+      code = baseCode + String(suffix);
       suffix += 1;
     }
     usedCodes.add(code);

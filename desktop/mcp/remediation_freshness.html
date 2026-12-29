@@ -16,13 +16,18 @@ label{font-weight:650;display:block;max-width:100%}label input,label select{disp
 :focus-visible{outline:3px solid #c65a00;outline-offset:4px}header :focus-visible{outline-color:#ffda72}
 code{font-size:.92rem;overflow-wrap:anywhere}strong.flag{padding:.2rem .5rem;color:#713014;background:#ffeed9;border-radius:.35rem}
 #feedback{font-weight:bold}#request{font-family:ui-monospace,monospace;font-size:.94rem}.buttons{margin-top:.9rem}
-[hidden]{display:none!important}@media print{.filters,.buttons,.actions,header a{display:none}article{break-inside:avoid}}
+[hidden]{display:none!important}
+nav.skip-nav{position:relative}.skip-link{position:absolute;left:-9999px;top:0;background:#123849;color:#fff;padding:.6rem 1rem;font-weight:700;z-index:20}.skip-link:focus{left:.5rem;top:.5rem;outline:3px solid #ffda72;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+@media (forced-colors:active){section,article,.actions,button,input,select,textarea{border:1px solid CanvasText}:focus-visible,.skip-link:focus{outline:3px solid Highlight}}
+@media print{.skip-nav,.filters,.buttons,.actions,header a{display:none}article{break-inside:avoid}}
 </style></head><body>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to review changes</a></nav>
 <header><div><a href="00_START_HERE.html">← Review hub</a>
 <p class="meta">AlloFlow · Private review</p><h1>Review changes</h1>
 <p>Check the source first, then each translation and its audio. A match only compares file versions. It does not certify accessibility or approve publication.</p>
 <div id="stats"></div></div></header>
-<main><section aria-labelledby="actions"><h2 id="actions">Choose the next step</h2>
+<main id="main-content"><section aria-labelledby="actions"><h2 id="actions">Choose the next step</h2>
 <p>Download the filtered list for reviewers or copy a request to the MCPB. Rebuilds create separate drafts. Check the new copy before replacing anything. Rerun the hub in the same output folder after editing.</p>
 <p>Use “Record comparison” only after checking that exact copy against its current source. Older files can lack evidence. Repeating a scan never clears a pending check.</p>
 <div class="filters"><label>Find a document, file or language<input id="query" type="search"></label>
@@ -36,7 +41,7 @@ code{font-size:.92rem;overflow-wrap:anywhere}strong.flag{padding:.2rem .5rem;col
 <script id="queue" type="application/json">@@REVIEW_QUEUE@@</script>
 <script>
 'use strict';
-const el = id => document.getElementById(id), {queue: all, counts} = JSON.parse(el('queue').textContent);
+const el = id => document.getElementById(id), {queue: all, counts} = JSON.parse(el('queue').textContent, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);
 let shown = [], limit = 60, documentFilter = '';
 const node = (tag, value) => { const n = document.createElement(tag); n.textContent = value; return n; };
 el('stats').append(node('strong', all.length+' to check'));

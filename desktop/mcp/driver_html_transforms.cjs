@@ -448,6 +448,10 @@ function repairAccessibleHtmlStructure(rawHtml, opts = {}) {
     brokenSkipLinkFixed: false,
     danglingAriaCleaned: 0,
     tablesWrappedForReflow: 0,
+    pipeInterleavedRescued: 0,
+    pseudoBulletListsNormalized: 0,
+    pageHeadingChromeStripped: 0,
+    ghostSpacerColumnsRemoved: 0,
   };
   if (!src.trim()) return { html: src, changed: false, fixes };
 
@@ -614,19 +618,52 @@ function repairAccessibleHtmlStructure(rawHtml, opts = {}) {
     html = segs.map((s) => s.text).join('');
   }
 
+  // 4b. Repair double-escaped HTML entities (e.g. &amp;ndash;, &amp;ldquo;) and trailing
+  // mid-entity truncations (e.g. "pp. 71&amp;nd" or "pp. 71&nd") in aria-label / alt / title.
+  if (o.fixDoubleEscapedAttrEntities !== false) {
+    fixes.doubleEscapedAttrEntitiesFixed = 0;
+    const segs = splitProtected(html);
+    for (const seg of segs) {
+      if (seg.raw) continue;
+      seg.text = seg.text.replace(
+        /\b(aria-label|alt|title)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi,
+        (whole, attrName, dq, sq) => {
+          const quote = dq !== undefined ? '"' : "'";
+          const rawVal = dq !== undefined ? dq : sq;
+          if (!rawVal || !rawVal.includes('&')) return whole;
+          let nextVal = rawVal.replace(
+            /&amp;(ndash|mdash|lsquo|rsquo|ldquo|rdquo|hellip|nbsp|bull|middot|times|deg|plusmn|copy|reg|trade|sect|para|laquo|raquo|apos|quot|lt|gt|#\d+|#x[0-9a-f]+);/gi,
+            '&$1;',
+          );
+          // Strip broken trailing mid-entity cutoffs (e.g. "Source pp. 71&amp;nd", "pp. 71&nd", "pp. 71&#821")
+          // while preserving normal abbreviations like "AT&T", "Texas A&M", "FAQ Q&A", "R&D".
+          nextVal = nextVal.replace(/&amp;(?:[a-z]{1,10}|#x?[0-9a-f]{1,6})$/i, '');
+          nextVal = nextVal.replace(/&(?:#\d{1,6}|#x[0-9a-f]{1,6}|(?:nd|md|ld|rd|ls|rs|nb|hel|qu|ap|am)[a-z]{0,7})$/, '').trimEnd();
+          if (nextVal === rawVal) return whole;
+          fixes.doubleEscapedAttrEntitiesFixed += 1;
+          return `${attrName}=${quote}${nextVal}${quote}`;
+        },
+      );
+    }
+    html = segs.map((s) => s.text).join('');
+  }
+
   // 5. Wrap unwrapped top-level <table> blocks in <div class="table-wrap"> for 320px Reflow
+  // Track divStack & tableDepth across non-raw segments so HTML comments between <div class="table-wrap">
+  // and <table> (or inside <table>) never reset nesting state or double-wrap tables.
   if (o.wrapTablesForReflow !== false && /<table\b/i.test(html)) {
     const segs = splitProtected(html);
     const hasTableWrapCss = /\.table-wrap\s*\{[^}]*overflow-x\s*:\s*(?:auto|scroll)/i.test(html);
+    let tableDepth = 0;
+    let openWrapPending = false;
+    const divStack = [];
     for (const seg of segs) {
-      if (seg.raw || !/<table\b/i.test(seg.text)) continue;
+      if (seg.raw) continue;
+      if (!/<(?:\/?(?:table|div))\b/i.test(seg.text)) continue;
       const text = seg.text;
       const tagRe = /<(\/?)(table|div)\b([^>]*)>/gi;
       let out = '';
       let pos = 0;
-      let tableDepth = 0;
-      let tableStart = -1;
-      const divStack = [];
       let m;
       while ((m = tagRe.exec(text)) !== null) {
         const isClose = m[1] === '/';
@@ -646,16 +683,22 @@ function repairAccessibleHtmlStructure(rawHtml, opts = {}) {
         if (!isClose && !selfClose) {
           if (tableDepth === 0) {
             const alreadyWrapped = divStack.length > 0 && divStack[divStack.length - 1] === true;
-            tableStart = alreadyWrapped ? -1 : m.index;
+            if (!alreadyWrapped) {
+              out += text.slice(pos, m.index) + '<div class="table-wrap">';
+              pos = m.index;
+              openWrapPending = true;
+            } else {
+              openWrapPending = false;
+            }
           }
           tableDepth += 1;
         } else if (isClose && tableDepth > 0) {
           tableDepth -= 1;
-          if (tableDepth === 0 && tableStart !== -1) {
+          if (tableDepth === 0 && openWrapPending) {
             const tableEnd = tagRe.lastIndex;
-            out += text.slice(pos, tableStart) + '<div class="table-wrap">' + text.slice(tableStart, tableEnd) + '</div>';
+            out += text.slice(pos, tableEnd) + '</div>';
             pos = tableEnd;
-            tableStart = -1;
+            openWrapPending = false;
             fixes.tablesWrappedForReflow += 1;
           }
         }
@@ -678,6 +721,170 @@ function repairAccessibleHtmlStructure(rawHtml, opts = {}) {
       }
       html = injected ? headSegs.map((s) => s.text).join('') : `${cssTag}\n${html}`;
     }
+  }
+
+  // 5b. Rescue pipe-interleaved 2-column extraction artifacts (e.g. `cutler_web_12`: `<p>Col A | Col B</p>` or
+  // `<li>Col A | Col B</li>` repeated >= 3 times) by de-interleaving left column followed by right column cleanly.
+  if (o.rescuePipeInterleavedColumns === true) {
+    const segs = splitProtected(html);
+    for (const seg of segs) {
+      if (seg.raw) continue;
+      // Handle consecutive <p>...</p> runs or <ul>/<li> runs with >= 3 pipe-split lines
+      seg.text = seg.text.replace(/(?:<p\b[^>]*>[^<\n]*\|[^<\n]*<\/p>\s*){3,}/gi, (block) => {
+        const items = [];
+        const pRe = /<p\b[^>]*>([\s\S]*?)<\/p>/gi;
+        let pm;
+        while ((pm = pRe.exec(block)) !== null) {
+          const raw = pm[1].trim();
+          const parts = raw.split(/\s*\|\s*/);
+          if (parts.length !== 2 || !parts[0].trim() || !parts[1].trim()) return block;
+          items.push([parts[0].trim(), parts[1].trim()]);
+        }
+        if (items.length < 3) return block;
+        fixes.pipeInterleavedRescued += items.length;
+        const leftCol = items.map((p) => `<p>${p[0]}</p>`).join('\n');
+        const rightCol = items.map((p) => `<p>${p[1]}</p>`).join('\n');
+        return `${leftCol}\n${rightCol}\n`;
+      });
+      seg.text = seg.text.replace(/<ul\b([^>]*)>([\s\S]*?)<\/ul>/gi, (whole, ulAttrs, inner) => {
+        const liMatches = Array.from(inner.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi));
+        if (liMatches.length < 3) return whole;
+        const pairs = [];
+        for (const lm of liMatches) {
+          const text = lm[1].trim();
+          if (/<(?:table|ul|ol|div|p)\b/i.test(text)) return whole;
+          const parts = text.split(/\s*\|\s*/);
+          if (parts.length !== 2 || !parts[0].trim() || !parts[1].trim()) return whole;
+          pairs.push([parts[0].trim(), parts[1].trim()]);
+        }
+        fixes.pipeInterleavedRescued += pairs.length;
+        const ordered = pairs.map((p) => p[0]).concat(pairs.map((p) => p[1]));
+        return `<ul${ulAttrs}>\n${ordered.map((x) => `<li>${x}</li>`).join('\n')}\n</ul>`;
+      });
+    }
+    html = segs.map((s) => s.text).join('');
+  }
+
+  // 5c. Normalize runs of >= 2 consecutive pseudo-bullet `<p>• ...</p>` / `<p>▪ ...</p>` / `<p>- ...</p>`
+  // paragraphs into a real semantic `<ul><li>...</li></ul>` list (WCAG 1.3.1).
+  if (o.normalizePseudoBullets === true) {
+    const PSEUDO_BULLET_RE = /^\s*(?:[\u2022\u2023\u25AA\u25AB\u25CF\u25CB\u25A0\u25A1\u25E6\u2219\u00B7\u27A2\u2713\u2714]|&bull;|&#8226;|&#x2022;|-)\s+/i;
+    const segs = splitProtected(html);
+    for (const seg of segs) {
+      if (seg.raw) continue;
+      seg.text = seg.text.replace(/(?:<p\b[^>]*>\s*(?:[\u2022\u2023\u25AA\u25AB\u25CF\u25CB\u25A0\u25A1\u25E6\u2219\u00B7\u27A2\u2713\u2714]|&bull;|&#8226;|&#x2022;|-(?=\s+[A-Za-z0-9]))\s+[\s\S]*?<\/p>\s*){2,}/gi, (block) => {
+        const lis = [];
+        const pRe = /<p\b[^>]*>([\s\S]*?)<\/p>/gi;
+        let pm;
+        while ((pm = pRe.exec(block)) !== null) {
+          const cleaned = pm[1].replace(PSEUDO_BULLET_RE, '').trim();
+          if (cleaned) lis.push(`<li>${cleaned}</li>`);
+        }
+        if (lis.length < 2) return block;
+        fixes.pseudoBulletListsNormalized += 1;
+        return `<ul>\n${lis.join('\n')}\n</ul>\n`;
+      });
+    }
+    html = segs.map((s) => s.text).join('');
+  }
+
+  // 5d. Strip bare pagination headings (`<h2>Page 3</h2>`, `<h3>Page 12 of 40</h3>`) and repeated
+  // leaked running header/footer `<p>` chrome (exact short line repeated >= 3 times).
+  if (o.stripPageChrome === true) {
+    const segs = splitProtected(html);
+    // Count short plain <p> candidates across non-raw segments
+    const pFreq = new Map();
+    for (const seg of segs) {
+      if (seg.raw) continue;
+      for (const m of seg.text.matchAll(/<p\b[^>]*>([^<]{1,90})<\/p>/gi)) {
+        const norm = m[1].replace(/\s+/g, ' ').trim();
+        if (!norm) continue;
+        pFreq.set(norm, (pFreq.get(norm) || 0) + 1);
+      }
+    }
+    const repeatedChrome = new Set();
+    for (const [txt, cnt] of pFreq.entries()) {
+      if (cnt >= 3 && (/^(?:page\s+\d+(?:\s*(?:of|\/)\s*\d+)?|\d{1,4})$/i.test(txt) || (txt.length <= 70 && /\b(?:confidential|draft|rev\.?\s*\d|page\s+\d|\d{1,2}\/\d{1,2}\/\d{2,4}|copyright|©)\b/i.test(txt)))) {
+        repeatedChrome.add(txt);
+      }
+    }
+    for (const seg of segs) {
+      if (seg.raw) continue;
+      seg.text = seg.text.replace(/<h([2-6])\b[^>]*>\s*Page\s+\d+(?:\s*(?:of|\/)\s*\d+)?\s*<\/h\1>\s*/gi, () => {
+        fixes.pageHeadingChromeStripped += 1;
+        return '';
+      });
+      seg.text = seg.text.replace(/<p\b[^>]*>([^<]{1,90})<\/p>\s*/gi, (whole, inner) => {
+        const norm = inner.replace(/\s+/g, ' ').trim();
+        if (!norm) return whole;
+        if (/^Page\s+\d+\s*(?:of|\/)\s*\d+$/i.test(norm) || repeatedChrome.has(norm)) {
+          fixes.pageHeadingChromeStripped += 1;
+          return '';
+        }
+        return whole;
+      });
+    }
+    html = segs.map((s) => s.text).join('');
+  }
+
+  // 5e. Clean ghost alternating spacer columns in simple (non-colspan/rowspan) tables:
+  // columns whose header is empty or `Column N` / `-` AND whose body cells are 100% empty/`&#160;`/`-`/`—`.
+  if (o.cleanGhostSpacerColumns === true && /<table\b/i.test(html)) {
+    const segs = splitProtected(html);
+    const isEmptyOrDash = (cellInner) => {
+      const plain = String(cellInner || '')
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/&nbsp;|&#160;|&#xA0;/gi, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      return plain === '' || /^[-–—\u2013\u2014]+$/.test(plain);
+    };
+    const isGhostHeader = (cellInner) => {
+      const plain = String(cellInner || '')
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/&nbsp;|&#160;|&#xA0;/gi, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      return plain === '' || /^[-–—\u2013\u2014]+$/.test(plain) || /^Column\s+\d+$/i.test(plain);
+    };
+    for (const seg of segs) {
+      if (seg.raw || !/<table\b/i.test(seg.text)) continue;
+      seg.text = seg.text.replace(/<table\b([^>]*)>([\s\S]*?)<\/table>/gi, (whole, tAttrs, tInner) => {
+        if (/<table\b/i.test(tInner) || /\b(?:colspan|rowspan)\s*=/i.test(tInner)) return whole;
+        const rows = [];
+        const trRe = /<tr\b[^>]*>([\s\S]*?)<\/tr>/gi;
+        let trm;
+        while ((trm = trRe.exec(tInner)) !== null) {
+          const cells = Array.from(trm[1].matchAll(/<(th|td)\b([^>]*)>([\s\S]*?)<\/\1>/gi)).map((cm) => ({
+            tag: cm[1].toLowerCase(),
+            raw: cm[0],
+            inner: cm[3],
+          }));
+          if (cells.length) rows.push(cells);
+        }
+        if (rows.length < 2) return whole;
+        const colCount = rows[0].length;
+        if (colCount < 3 || !rows.every((r) => r.length === colCount)) return whole;
+        const ghostCols = new Set();
+        for (let ci = 0; ci < colCount; ci++) {
+          const hdrGhost = isGhostHeader(rows[0][ci].inner);
+          const bodyAllBlank = rows.slice(1).every((r) => isEmptyOrDash(r[ci].inner));
+          if (hdrGhost && bodyAllBlank) ghostCols.add(ci);
+        }
+        if (ghostCols.size === 0 || ghostCols.size >= colCount) return whole;
+        fixes.ghostSpacerColumnsRemoved += ghostCols.size;
+        let rIdx = 0;
+        const rebuiltInner = tInner.replace(/<tr\b([^>]*)>([\s\S]*?)<\/tr>/gi, (trWhole, trAttrs, trBody) => {
+          const cells = rows[rIdx];
+          if (!cells) return trWhole;
+          rIdx += 1;
+          const kept = cells.filter((_c, ci) => !ghostCols.has(ci)).map((c) => c.raw).join('');
+          return `<tr${trAttrs}>${kept}</tr>`;
+        });
+        return `<table${tAttrs}>${rebuiltInner}</table>`;
+      });
+    }
+    html = segs.map((s) => s.text).join('');
   }
 
   return {

@@ -1419,6 +1419,7 @@
 
     var idx = 0;
     var askOnly = !!options.askOnly;
+    var twoStateCheck = options.twoStateCheck !== false;
     function openingPhase() {
       var it = current();
       return askOnly || (it && (it.isFirmUp || it.isRecheck || it.isTransfer)) ? 'ask' : 'show';
@@ -2322,8 +2323,11 @@
       win.addEventListener('beforeunload', cancelMtSpeech);
     }
     var canSpeakLocal = !!(win.speechSynthesis && typeof win.speechSynthesis.speak === 'function' && typeof win.SpeechSynthesisUtterance === 'function');
+    var hasDiAudio = !!(win.AlloPacketDiAudioRefresher || win.AlloPacketDiAudioBank ||
+      ($('mt-speak') && $('mt-speak').dataset && $('mt-speak').dataset.diBankWired === '1') ||
+      (doc.querySelector && doc.querySelector('script[src*="packets_di_audio_refresher"]')));
     if ($('mt-speak')) {
-      $('mt-speak').hidden = !canSpeakLocal;
+      $('mt-speak').hidden = !(canSpeakLocal || hasDiAudio);
       $('mt-speak')._alloGetSpeakTexts = function () {
         if (!session || session.isDone()) return [];
         var t = spokenMathText(session.current(), session.phase(), session.revealed());
@@ -2626,9 +2630,53 @@
       svg.setAttribute('aria-label', ariaLabel);
       host.setAttribute('data-mt-visual-op', fact.op);
       host.appendChild(svg);
+      // Interactive direct-manipulation visual model step controls (click or keyboard)
+      var ctrlBar = doc.createElement('div');
+      ctrlBar.className = 'actions';
+      ctrlBar.setAttribute('data-mt-visual-controls', '1');
+      var grpBtn = doc.createElement('button');
+      grpBtn.type = 'button';
+      grpBtn.className = 'btn btn-small';
+      grpBtn.setAttribute('data-mt-action', 'toggle-group');
+      grpBtn.setAttribute('aria-pressed', String(mtHighlightGroup));
+      grpBtn.textContent = mtHighlightGroup ? 'Clear group highlight' : 'Highlight equal groups';
+      var stepBtn = doc.createElement('button');
+      stepBtn.type = 'button';
+      stepBtn.className = 'btn btn-small';
+      stepBtn.setAttribute('data-mt-action', 'reveal-step');
+      stepBtn.setAttribute('aria-pressed', String(mtRevealVisualStep));
+      stepBtn.textContent = mtRevealVisualStep ? 'Hide visual step count' : 'Step count visual';
+      ctrlBar.appendChild(grpBtn);
+      ctrlBar.appendChild(stepBtn);
+      host.appendChild(ctrlBar);
+      if (mtHighlightGroup) svg.setAttribute('data-mt-group-highlighted', '1');
+      if (mtRevealVisualStep) svg.setAttribute('data-mt-step-revealed', '1');
       host.hidden = false;
     }
 
+    var SHELL = (win && win.AlloPacketTeachStudioShell) || (typeof AlloPacketTeachStudioShell !== 'undefined' ? AlloPacketTeachStudioShell : null);
+    var shellRecovery = null;
+    var visualShield = null;
+    var mtHighlightGroup = false;
+    var mtRevealVisualStep = false;
+    if ($('mt-visual')) {
+      var handleMtAction = function (act) {
+        if (!session || session.isDone()) return;
+        if (act === 'toggle-group') mtHighlightGroup = !mtHighlightGroup;
+        else if (act === 'reveal-step') mtRevealVisualStep = !mtRevealVisualStep;
+        if (session.phase() === 'ask' && !session.revealed() && typeof session.noteHint === 'function') session.noteHint();
+        renderLive();
+      };
+      $('mt-visual').addEventListener('click', function (ev) {
+        var btn = ev.target && typeof ev.target.closest === 'function' ? ev.target.closest('[data-mt-action]') : null;
+        if (btn) handleMtAction(btn.getAttribute('data-mt-action'));
+      });
+      $('mt-visual').addEventListener('keydown', function (ev) {
+        if (ev.key !== 'Enter' && ev.key !== ' ') return;
+        var btn = ev.target && typeof ev.target.closest === 'function' ? ev.target.closest('[data-mt-action]') : null;
+        if (btn) { ev.preventDefault(); handleMtAction(btn.getAttribute('data-mt-action')); }
+      });
+    }
     function renderLive() {
       if (!session) return;
       if (session.isDone()) {
@@ -2639,6 +2687,7 @@
       var q = session.queue();
       var ph = session.phase();
       var rev = session.revealed();
+      if (shellRecovery) shellRecovery.save({ prefix: 'mt', title: activeTitle, preset: $('mt-family') ? $('mt-family').value : '', itemsText: $('mt-facts') ? $('mt-facts').value : '', index: typeof session.index === 'function' ? session.index() : 0, total: typeof session.total === 'function' ? session.total() : (typeof session.queue === 'function' ? session.queue().length : 0), phase: ph });
       $('mt-progress').textContent = (session.index() + 1) + ' of ' + q.length;
       if ($('mt-progress-bar')) {
         var pct = q.length ? Math.max(0, Math.min(100, Math.round((session.index() / q.length) * 100))) : 0;
@@ -2814,6 +2863,7 @@
 
     function finishSession() {
       stopWaitTimer();
+      if (shellRecovery) shellRecovery.clear();
       stopMtTimer();
       doc.body.classList.remove('mt-board-mode');
       if ($('mt-board-toggle')) $('mt-board-toggle').setAttribute('aria-pressed', 'false');
@@ -3688,51 +3738,42 @@
       });
     }
 
-    doc.addEventListener('keydown', function (ev) {
-      if ($('mt-live').hidden || !session) return;
-      if (ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
-      var tgt = ev.target;
-      if (isEditableOrDialogTarget(tgt)) return;
-      var k = String(ev.key || '').toLowerCase();
-      var ph = session.phase();
-      if (k === 'escape' && doc.body.classList.contains('mt-board-mode')) { ev.preventDefault(); CORE.wireBoardEscapeFocus(doc, { toggleId: 'mt-board-toggle' }); return; }
-      if (CORE.isSingleKeyDisabled(doc)) return;
-      if (k === 'b') { ev.preventDefault(); $('mt-board-toggle').click(); return; }
-      if (k === 'a' && $('mt-text-size')) { ev.preventDefault(); $('mt-text-size').click(); return; }
-      if (k === 'm' && $('mt-visual-style')) { ev.preventDefault(); $('mt-visual-style').click(); return; }
-      if ((k === 'p' || k === 't') && $('mt-timer-toggle')) { ev.preventDefault(); toggleMtTimer(); return; }
-      if (k === 'v') {
-        if (ph === 'ask' && !session.revealed() && $('mt-hide-visual-pre')) {
-          ev.preventDefault();
-          $('mt-hide-visual-pre').click();
-          return;
+    CORE.wireStudioShortcuts(doc, {
+      prefix: 'mt',
+      checkPhase: 'ask',
+      advancePhases: ['show', 'together', 'fix'],
+      getSession: function () { return session; },
+      getPendingMarks: function () { return pendingGroupMarks; },
+      renderLive: renderLive,
+      onAfterUndo: function () { resetGroupMarks(); renderLive(); },
+      onAdvance: function () { session.advancePhase(); resetGroupMarks(); renderLive(); },
+      onMarked: function () { resetGroupMarks(); renderLive(); },
+      onSpeak: function () {
+        var btn = $('mt-speak');
+        var diReady = !!(hasDiAudio || (btn && btn.dataset && btn.dataset.diBankWired === '1'));
+        if (!canSpeakLocal && !diReady) return false;
+        if (btn && btn.dataset && btn.dataset.diBankWired === '1') btn.click();
+        else if (canSpeakLocal) speakCurrentCard();
+        else if (btn && !btn.hidden) btn.click();
+        return true;
+      },
+      onKey: function (k, ph, ev) {
+        if (k === 'm' && $('mt-visual-style')) { ev.preventDefault(); $('mt-visual-style').click(); return true; }
+        if ((k === 'p' || k === 't') && $('mt-timer-toggle')) { ev.preventDefault(); toggleMtTimer(); return true; }
+        if (k === 'v') {
+          if (ph === 'ask' && !session.revealed() && $('mt-hide-visual-pre')) {
+            ev.preventDefault();
+            $('mt-hide-visual-pre').click();
+            return true;
+          }
+          if ($('mt-visual-toggle')) {
+            ev.preventDefault();
+            $('mt-visual-toggle').click();
+            return true;
+          }
         }
-        if ($('mt-visual-toggle')) {
-          ev.preventDefault();
-          $('mt-visual-toggle').click();
-          return;
-        }
-      }
-      if (k === 'h' && $('mt-cue-toggle')) { ev.preventDefault(); $('mt-cue-toggle').click(); return; }
-      if (k === 's' && canSpeakLocal) {
-        ev.preventDefault();
-        if ($('mt-speak') && $('mt-speak').dataset && $('mt-speak').dataset.diBankWired === '1') $('mt-speak').click();
-        else speakCurrentCard();
-        return;
-      }
-      if (k === 'z' && typeof session.canUndo === 'function' && session.canUndo()) {
-        ev.preventDefault();
-        if (session.undo()) { resetGroupMarks(); renderLive(); }
-        return;
-      }
-      if (k === ' ' || k === 'enter') {
-        if (tgt && typeof tgt.closest === 'function' && tgt.closest('button,a[href],summary,[role="button"],[role="tab"],[role="link"]')) return;
-        if (ph === 'show' || ph === 'together' || ph === 'fix') { ev.preventDefault(); session.advancePhase(); resetGroupMarks(); renderLive(); }
-      } else if (k === 'r' && ph === 'ask' && !session.revealed()) {
-        ev.preventDefault(); session.reveal(); renderLive();
-      } else if ((k === 'g' || k === 'n') && ph === 'ask') {
-        ev.preventDefault();
-        if (CORE.handleGroupMarkShortcut(session, pendingGroupMarks, k)) { resetGroupMarks(); renderLive(); }
+        if (k === 'h' && $('mt-cue-toggle')) { ev.preventDefault(); $('mt-cue-toggle').click(); return true; }
+        return false;
       }
     });
 
@@ -3790,6 +3831,20 @@
       downloadBlob(doc, win, name, JSON.stringify(firmUpStore, null, 2) + '\n', 'application/json;charset=utf-8');
       $('mt-done-status').textContent = 'Saved ' + name + ' (' + activeFirmUpFacts(firmUpStore).length + ' active firm-up facts).';
     });
+    if (SHELL) {
+      shellRecovery = SHELL.createSessionRecovery('alloflow-teach-recovery/mt', {
+        doc: doc,
+        hostEl: $('mt-setup'),
+        restore: function (snap) {
+          if (snap.preset && $('mt-family')) $('mt-family').value = snap.preset;
+          if (snap.itemsText && $('mt-facts')) $('mt-facts').value = snap.itemsText;
+          if ($('mt-start')) $('mt-start').click();
+        }
+      });
+      shellRecovery.mountPrompt($('mt-setup'), doc);
+      SHELL.wireCopyRecapButton(doc, 'mt-copy-summary', function () { return lastSummary ? buildMathTeachSummaryText(lastSummary, { title: activeTitle + ' — Summary', date: todayIso(), graduated: lastGraduated }) : ''; }, 'mt-done-status');
+      visualShield = SHELL.wireAntiSpoilerVisualShield(doc, { prefix: 'mt', visualElId: '', shieldId: 'mt-visual-shield', toggleBtnId: 'mt-hide-visual-pre', bindToggleBtn: false, isCheckPhase: function () { return !!(session && session.phase() === 'ask'); }, isRevealed: function () { return !!(session && session.revealed()); } });
+    }
 
     if ($('mt-clear-mastered')) {
       $('mt-clear-mastered').addEventListener('click', function () {
@@ -3816,7 +3871,7 @@
       });
     }
 
-    if ($('mt-copy-summary')) {
+    if ($('mt-copy-summary') && $('mt-copy-summary').getAttribute('data-ts-recap-wired') !== '1') {
       $('mt-copy-summary').addEventListener('click', function () {
         if (!lastSummary) return;
         var txt = buildMathTeachSummaryText(lastSummary, { title: activeTitle + ' — Summary', date: todayIso(), graduated: lastGraduated });

@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';">
 <title>Private Education Loan Applicant Self-Certification (USM Student Financial Services)</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
@@ -30,10 +32,13 @@
     table { page-break-inside: auto; }
     tr { page-break-inside: avoid; }
   }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) { a:focus-visible { outline: 3px solid Highlight; } th, td { border: 1px solid CanvasText; } }
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 <header class="paper-header">
   <p class="kicker">University of Southern Maine · Student Financial Services (Alternative Loans) · AlloFlow Accessible Rebuild (Unsigned Draft)</p>
   <h1>Private Education Loan Applicant Self-Certification (USM Student Financial Services)</h1>
@@ -72,7 +77,7 @@
     <h2 id="h-2">Section 2: Cost of Attendance and Estimated Financial Assistance</h2>
     <p>If information is not already entered below, obtain the needed information from the school's financial aid office and enter it on the appropriate line. Sign and date where indicated.</p>
     <div class="eq-block"><span class="eq-display" role="math" aria-label="C equals A minus B" data-allo-latex="C = A - B" data-allo-spoken="C equals A minus B"><math display="block" class="tml-display" style="display:block math;" aria-label="C equals A minus B" alttext="C equals A minus B"><mrow><mi>C</mi><mo>=</mo><mi>A</mi><mo>−</mo><mi>B</mi></mrow></math></span></div>
-    <div class="table-wrap" role="region" tabindex="0" aria-label="Table 1. Section 2 Cost of Attendance and Estimated Financial Assistance worksheet.">
+    <div class="table-wrap" tabindex="0">
       <table id="tab-coa">
         <caption><strong>Table 1.</strong> Section 2 Cost of Attendance and Estimated Financial Assistance worksheet.</caption>
         <thead>
@@ -90,7 +95,7 @@
 
   <section id="sec-3" aria-labelledby="h-3">
     <h2 id="h-3">Section 3: Applicant Information &amp; Section 4: Applicant Signature</h2>
-    <div class="table-wrap" role="region" tabindex="0" aria-label="Table 2. Applicant, school, enrollment period, and signature fields (Sections 3 and 4).">
+    <div class="table-wrap" tabindex="0">
       <table id="tab-applicant">
         <caption><strong>Table 2.</strong> Applicant, school, enrollment period, and signature fields (Sections 3 and 4).</caption>
         <thead>

@@ -52,6 +52,7 @@ const NarrationPlanner = require('./remediation_narration_plan.cjs');
 const Verification = require('./remediation_verification.cjs');
 const AccessibleHtmlEdit = require('./accessible_html_edit.cjs');
 const ScanCorrections = require('./scan_reading_corrections.cjs');
+const PdfCore = require('./remediation_pdf_core.cjs');
 const ChromiumPdf = require('./remediation_chromium_pdf.cjs');
 const SourceMasthead = require('./source_masthead_extractor.cjs');
 const MessyPdfHeuristics = require('./messy_pdf_heuristics.cjs');
@@ -422,6 +423,25 @@ function resolveChromium() {
   return { pkg: null, chromium: null, executablePath: null, installed: false, cliPath: null };
 }
 
+function killChildProcessTree(child) {
+  if (!child) return;
+  if (process.platform === 'win32' && Number.isInteger(child.pid) && child.pid > 0) {
+    try {
+      const { spawn } = require('child_process');
+      const killer = spawn('taskkill', ['/PID', String(child.pid), '/T', '/F'], {
+        stdio: 'ignore',
+        windowsHide: true,
+      });
+      killer.on('error', () => {
+        try { child.kill('SIGKILL'); } catch (_) { try { child.kill(); } catch (__) {} }
+      });
+      if (typeof killer.unref === 'function') killer.unref();
+      return;
+    } catch (_) {}
+  }
+  try { child.kill('SIGKILL'); } catch (_) { try { child.kill(); } catch (__) {} }
+}
+
 // Download the Chromium binary via the bundled Playwright CLI (the supported installer).
 // ~150-250MB, 1-5 minutes on school wifi. Resolves {installed, log} — never throws for a
 // failed install; the caller reports honestly.
@@ -446,7 +466,7 @@ function installChromium(onLog, options) {
     let tail = '';
     let settled = false;
     const onAbort = () => {
-      try { child.kill(); } catch (_) {}
+      killChildProcessTree(child);
       done({ installed: false, error: 'Chromium install cancelled.' });
     };
     const done = (val) => {
@@ -462,7 +482,7 @@ function installChromium(onLog, options) {
       signal.addEventListener('abort', onAbort, { once: true });
     }
     const timer = setTimeout(() => {
-      try { child.kill(); } catch (_) {}
+      killChildProcessTree(child);
       done({ installed: false, error: 'Chromium installer timed out after 10 minutes.' });
     }, 10 * 60 * 1000);
     if (typeof timer.unref === 'function') timer.unref();
@@ -642,6 +662,68 @@ function _writeFileAtomicCliSync(filePath, data) {
     try { fs.unlinkSync(tmpPath); } catch (_) {}
     throw err;
   }
+}
+
+function applyZeroFpHtmlPostRescues(html, opts) {
+  const src = String(html || '');
+  const o = opts && typeof opts === 'object' ? opts : {};
+  const disabled = o.autoZeroFpHtmlRescues === false || process.env.ALLOFLOW_DISABLE_ZERO_FP_RESCUES === '1';
+  if (disabled || !src.trim()) {
+    return {
+      html: src,
+      changed: false,
+      summary: { enabled: !disabled, deKernReplacements: 0, ghostSpacerColumnsRemoved: 0, doubleEscapedAttrEntitiesFixed: 0 },
+    };
+  }
+  let working = src;
+  let deKernReplacements = 0;
+  let ghostSpacerColumnsRemoved = 0;
+  let doubleEscapedAttrEntitiesFixed = 0;
+
+  // 1. Mid-word kerning splits, line-wrap hyphenation, spaced years/times, and faux-bold repeats
+  //    (strictly visible text nodes only — skips <code>, <pre>, <math>, <script>, <style>, <svg>).
+  if (o.repairKerningAndHyphens !== false && MessyPdfAutoRescue && typeof MessyPdfAutoRescue.deKernHtmlText === 'function') {
+    const dk = MessyPdfAutoRescue.deKernHtmlText(working, {
+      preserveEyeChart: o.preserveEyeChart !== false,
+      inEyeChart: Boolean(o.inEyeChart),
+      repairMidWordSplits: o.repairMidWordSplits !== false,
+      repairLineWrapHyphens: o.repairLineWrapHyphens !== false,
+    });
+    if (dk && typeof dk.html === 'string' && dk.html.trim() && dk.replacements > 0) {
+      working = dk.html;
+      deKernReplacements = dk.replacements;
+    }
+  }
+
+  // 2. Double-escaped/truncated attr entities (aria-label/alt/title) + ghost alternating spacer columns
+  //    in simple tables (`Column N`/`-`/blank header + 100% blank/dash body cells).
+  if (HtmlTransforms && typeof HtmlTransforms.repairAccessibleHtmlStructure === 'function') {
+    const rep = HtmlTransforms.repairAccessibleHtmlStructure(working, {
+      fixRtlDir: false,
+      fixDuplicateIds: false,
+      fixBrokenSkipLinks: false,
+      fixDanglingAria: false,
+      wrapTablesForReflow: false,
+      fixDoubleEscapedAttrEntities: o.fixDoubleEscapedAttrEntities !== false,
+      cleanGhostSpacerColumns: o.cleanGhostSpacerColumns !== false,
+    });
+    if (rep && typeof rep.html === 'string' && rep.html.trim() && rep.changed) {
+      working = rep.html;
+      doubleEscapedAttrEntitiesFixed = Number(rep.fixes && rep.fixes.doubleEscapedAttrEntitiesFixed) || 0;
+      ghostSpacerColumnsRemoved = Number(rep.fixes && rep.fixes.ghostSpacerColumnsRemoved) || 0;
+    }
+  }
+
+  return {
+    html: working,
+    changed: working !== src,
+    summary: {
+      enabled: true,
+      deKernReplacements,
+      ghostSpacerColumnsRemoved,
+      doubleEscapedAttrEntitiesFixed,
+    },
+  };
 }
 
 function createDriver(options) {
@@ -2110,6 +2192,7 @@ function createDriver(options) {
             sliced: !!(audit && audit._slicedAudit),
           },
           accessibleHtml: (cur && cur.accessibleHtml) || null,
+          documentLanguage: (cur && cur.documentLanguage) || (audit && audit.documentLanguage) || null,
           // (2026-11-08) A scanned PDF's machine reading per page (text and word boxes), saved beside the outputs so a
           // person's edit can be tagged later without the model (pdf_finalize_edited_html). Nothing for a born-digital file.
           scanReading: (0, eval)('(' + scanReadingFn + ')')(cur, fileName, window.__lastGroundTruthPageMap || null),
@@ -2145,6 +2228,21 @@ function createDriver(options) {
         auditorCount: HEADLESS_AUDITOR_COUNT,
       })
     );
+    // Automatic zero-FP deterministic HTML post-rescues (mid-word kerning splits, line-wrap hyphenation,
+    // double-escaped/truncated attr entities, and ghost alternating spacer columns in simple tables).
+    // Opt-out via opts.autoZeroFpHtmlRescues === false or ALLOFLOW_DISABLE_ZERO_FP_RESCUES=1.
+    if (runOut && typeof runOut === 'object' && typeof runOut.accessibleHtml === 'string' && runOut.accessibleHtml.trim()) {
+      try {
+        const postRes = applyZeroFpHtmlPostRescues(runOut.accessibleHtml, opts);
+        if (postRes.changed) {
+          runOut.accessibleHtml = postRes.html;
+          if (typeof runOut.html === 'string' && runOut.html.trim()) runOut.html = postRes.html;
+        }
+        if (postRes.changed || postRes.summary.enabled === false) {
+          runOut.zeroFpHtmlRescues = postRes.summary;
+        }
+      } catch (_) { /* fail-soft: preserve remediated HTML */ }
+    }
     // Opt-in clean rebuild (e.g. non-PDF inputs or explicit clean_rebuild mode):
     // runs on the Node side AFTER withRunPage closes so Chromium's print-to-PDF
     // engine never nests inside an active page.evaluate. PDF original_layout runs
@@ -2198,6 +2296,8 @@ function createDriver(options) {
             const delivery = { ok: true, code: ts.delivery.code || 'verified' };
             runOut.taggedPdfEngine = ts.engine;
             if (ts.layoutPreset) runOut.taggedPdfLayoutPreset = ts.layoutPreset;
+            if (ts.acroFormOverlay) runOut.acroFormOverlay = ts.acroFormOverlay;
+            if (ts.pdfUaFinalization) runOut.pdfUaFinalization = ts.pdfUaFinalization;
             if (coverageHold || reviewHold) {
               const holdReason = coverageHold ? 'content_coverage_requires_review' : 'distribution_review_required';
               runOut.taggedPdfHeld = { b64: ts.b64, exportMode: 'clean_rebuild', delivery, readingNotes: [] };
@@ -2241,7 +2341,12 @@ function createDriver(options) {
     // Original-layout Matterhorn post-pass: safely patch any missing /Tabs /S, /TH /Scope,
     // /Link /F 4, /Lang, or /DisplayDocTitle on original-layout tagged PDFs without touching streams/XMP.
     if (runOut && typeof runOut === 'object' && runOut.taggedPdfExportMode === 'original_layout') {
-      const patchLang = (runOut.documentLanguage || (opts && opts.ocrLanguage) || 'en');
+      const patchLang = (
+        runOut.documentLanguage
+        || PdfCore.extractHtmlLang(runOut.accessibleHtml || runOut.html || '')
+        || (opts && opts.ocrLanguage)
+        || 'en'
+      );
       const applyOriginalMatterhornPatch = (b64Str) => {
         if (typeof b64Str !== 'string' || !b64Str) return b64Str;
         try {
@@ -2287,8 +2392,9 @@ function createDriver(options) {
           const heuristics = MessyPdfHeuristics && typeof MessyPdfHeuristics.detectGarbledOrScannedPdf === 'function'
             ? MessyPdfHeuristics.detectGarbledOrScannedPdf(plainForAudit, 0, 1)
             : null;
+          const auditLang = PdfCore.extractHtmlLang(qaHtmlForAudit) || runOut.documentLanguage || undefined;
           const ocrRoute = OcrRoutingPolicy && typeof OcrRoutingPolicy.planOcrEscalation === 'function'
-            ? OcrRoutingPolicy.planOcrEscalation(heuristics || {}, {
+            ? OcrRoutingPolicy.planOcrEscalation(Object.assign({}, heuristics || {}, auditLang ? { language: auditLang } : {}), {
                 allowExternalVision: false,
                 containsStudentRecords: Boolean(opts.containsStudentRecords),
               })
@@ -2552,7 +2658,7 @@ function createDriver(options) {
         const terminate = (error) => {
           if (settled || terminationError) return;
           terminationError = error;
-          try { child.kill('SIGKILL'); } catch (_) {}
+          killChildProcessTree(child);
           // `close` normally follows immediately. Bound the wait so a platform-specific failed
           // kill cannot leave the RPC pending forever; the child handle is already unreferenced.
           forcedFinish = setTimeout(() => finish(reject, terminationError), 5000);
@@ -2738,7 +2844,7 @@ function createDriver(options) {
         fn(value);
       };
       const terminate = (err) => {
-        try { child.kill('SIGKILL'); } catch (_) { try { child.kill(); } catch (_) {} }
+        killChildProcessTree(child);
         finish(reject, err);
       };
       const onAbort = () => terminate(validationCancelledError(signal));
@@ -2996,31 +3102,32 @@ function createDriver(options) {
     const startedAt = Date.now();
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'alloflow-selftest-'));
     const pdfPath = path.join(tmpDir, 'self-test.pdf');
-    const fixtureBytes = buildSelfTestPdf();
-    fs.writeFileSync(pdfPath, fixtureBytes);
-
+    let server = null;
     let calls = 0;
-    const server = http.createServer((req, res) => {
-      let raw = '';
-      req.on('data', (c) => { raw += c; });
-      req.on('end', () => {
-        calls++;
-        let prompt = '';
-        try {
-          const j = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
-          prompt = (((j.contents || [])[0] || {}).parts || []).map((p) => p.text || '').join('\n');
-        } catch (_) {}
-        res.writeHead(200, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ candidates: [{ content: { parts: [{ text: selfTestReply(String(prompt)) }] }, finishReason: 'STOP' }] }));
-      });
-    });
-    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-
-    const loopbackBase = 'http://127.0.0.1:' + server.address().port + '/v1beta/models';
-    const loopbackKey = 'self-test-loopback-key';
-
-    rlog('self-test: running the real pipeline against a scripted loopback model (no key, no quota)');
     try {
+      const fixtureBytes = buildSelfTestPdf();
+      fs.writeFileSync(pdfPath, fixtureBytes);
+
+      server = http.createServer((req, res) => {
+        let raw = '';
+        req.on('data', (c) => { raw += c; });
+        req.on('end', () => {
+          calls++;
+          let prompt = '';
+          try {
+            const j = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+            prompt = (((j.contents || [])[0] || {}).parts || []).map((p) => p.text || '').join('\n');
+          } catch (_) {}
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ candidates: [{ content: { parts: [{ text: selfTestReply(String(prompt)) }] }, finishReason: 'STOP' }] }));
+        });
+      });
+      await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+
+      const loopbackBase = 'http://127.0.0.1:' + server.address().port + '/v1beta/models';
+      const loopbackKey = 'self-test-loopback-key';
+
+      rlog('self-test: running the real pipeline against a scripted loopback model (no key, no quota)');
       selfTestInputs.set(pdfPath, Buffer.from(fixtureBytes));
       const out = await remediate({
         filePath: pdfPath, onLog: o.onLog,
@@ -3093,8 +3200,8 @@ function createDriver(options) {
       };
     } finally {
       selfTestInputs.delete(pdfPath);
-      try { server.close(); } catch (_) {}
-      try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch (_) {}
+      if (server) { try { server.close(); } catch (_) {} }
+      try { fs.rmSync(tmpDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); } catch (_) {}
     }
   }
 
@@ -3628,7 +3735,9 @@ function createDriver(options) {
 
       let textParity = null;
       if (typeof accessibleHtml === 'string' && accessibleHtml.trim()) {
-        const tokenize = (s) => (String(s || '').toLowerCase().match(/[a-z0-9\u00c0-\u024f\u0600-\u06ff\u0590-\u05ff\u1780-\u17ff]{2,}/g) || []);
+        // Unicode-aware tokenizer covering Latin (incl. Vietnamese \u1E00-\u1EFF), Cyrillic, Greek,
+        // Arabic, Hebrew, Khmer, Devanagari/Indic, Thai, Ethiopic, plus individual CJK/Kana/Hangul chars.
+        const tokenize = (s) => (String(s || '').normalize('NFC').toLowerCase().match(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]|[\p{L}\p{N}][\p{L}\p{M}\p{N}]+/gu) || []);
         let webPlain = '';
         try {
           const spacedHtml = accessibleHtml.replace(/<(?:br\b[^>]*|\/(?:p|div|h[1-6]|li|td|th|tr|dt|dd|caption|section|article|header|footer|blockquote|label|option)\b[^>]*)>/gi, ' $& ');
@@ -4299,6 +4408,18 @@ function createDriver(options) {
         autoMessyRescueMeta = null;
       }
     }
+    // Apply Wave 5 zero-FP HTML rescues (double-escaped/truncated attr entities + ghost spacer table columns;
+    // kerning/hyphen rescue also covered when autoMessyPdfAudit === false unless autoZeroFpHtmlRescues === false).
+    let zeroFpHtmlRescues = null;
+    try {
+      const zeroFpRes = applyZeroFpHtmlPostRescues(html, Object.assign({}, o, {
+        repairKerningAndHyphens: !wantAutoMessyPdfAudit && o.repairKerningAndHyphens !== false,
+      }));
+      if (zeroFpRes.changed) html = zeroFpRes.html;
+      if (zeroFpRes.changed || zeroFpRes.summary.enabled === false) zeroFpHtmlRescues = zeroFpRes.summary;
+    } catch (_) {
+      zeroFpHtmlRescues = null;
+    }
     const b64 = readDocBase64(o.filePath);
     const hasModelBridge = typeof o.modelBridge === 'function';
     (o.onLog || log)('finalize: ' + fileName + ' from a person-edited accessible version (' + Math.round(html.length / 1024) + ' KB)' + (hasModelBridge ? '; running host-agent AI semantic audit + deterministic checks' : '; no AI model is used'));
@@ -4796,6 +4917,8 @@ function createDriver(options) {
           out.taggedPdfDelivery = { ok: true, code: ts.delivery.code || 'verified' };
           out.taggedPdfEngine = ts.engine;
           if (ts.layoutPreset) out.taggedPdfLayoutPreset = ts.layoutPreset;
+          if (ts.acroFormOverlay) out.acroFormOverlay = ts.acroFormOverlay;
+          if (ts.pdfUaFinalization) out.pdfUaFinalization = ts.pdfUaFinalization;
           if (coverageHold) {
             out.taggedPdfHeld = { b64: ts.b64, exportMode: 'clean_rebuild', delivery: out.taggedPdfDelivery, readingNotes: [] };
             out.taggedPdfB64 = null;
@@ -4855,7 +4978,8 @@ function createDriver(options) {
           return null;
         }
       };
-      const maskedHtml = html
+      const enrichedHtml = (out && typeof out.accessibleHtml === 'string' && out.accessibleHtml.trim()) ? out.accessibleHtml : html;
+      const maskedHtml = enrichedHtml
         .replace(/data:image\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+/gi, '__DATA_IMAGE__')
         .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '<style>/* omitted */</style>');
 
@@ -5047,7 +5171,7 @@ function createDriver(options) {
       const applyFinPatch = (b64Str) => {
         if (typeof b64Str !== 'string' || !b64Str) return b64Str;
         try {
-          const finLang = PdfCore.extractHtmlLang(out.html || html) || 'en';
+          const finLang = PdfCore.extractHtmlLang(out.accessibleHtml || out.html || html) || 'en';
           const patched = ChromiumPdf.patchPdfMatterhornAttributes(Buffer.from(b64Str, 'base64'), { lang: finLang });
           if (patched && patched.modified && patched.bytes) {
             (o.onLog || log)('finalize: applied original-layout Matterhorn patches ' + JSON.stringify(patched.summary));
@@ -5087,8 +5211,9 @@ function createDriver(options) {
         const heuristics = MessyPdfHeuristics && typeof MessyPdfHeuristics.detectGarbledOrScannedPdf === 'function'
           ? MessyPdfHeuristics.detectGarbledOrScannedPdf(plainForAudit, 0, 1)
           : null;
+        const finAuditLang = PdfCore.extractHtmlLang(qaHtmlForAudit) || undefined;
         const ocrRoute = OcrRoutingPolicy && typeof OcrRoutingPolicy.planOcrEscalation === 'function'
-          ? OcrRoutingPolicy.planOcrEscalation(heuristics || {}, {
+          ? OcrRoutingPolicy.planOcrEscalation(Object.assign({}, heuristics || {}, finAuditLang ? { language: finAuditLang } : {}), {
               allowExternalVision: false,
               containsStudentRecords: Boolean(o.containsStudentRecords),
             })
@@ -5108,7 +5233,10 @@ function createDriver(options) {
         // fail-soft advisory metadata
       }
     }
-    return applyImageHold(out, html);
+    if (out && typeof out === 'object' && zeroFpHtmlRescues) {
+      out.zeroFpHtmlRescues = zeroFpHtmlRescues;
+    }
+    return applyImageHold(out, (out && typeof out.accessibleHtml === 'string' && out.accessibleHtml.trim()) ? out.accessibleHtml : html);
   }
 
   // ── The comments a person left on the original PDF (2026-11-09; tool pdf_read_annotations) ───────────────
@@ -5512,6 +5640,7 @@ module.exports = {
   ASSETS_ROOT,
   MODULE_FILES,
   extractXlsxWorkbookToSemanticHtml,
+  applyZeroFpHtmlPostRescues,
   repairAccessibleHtmlStructure: HtmlTransforms.repairAccessibleHtmlStructure,
   buildDualOutputPlan: VisualFidelity.buildDualOutputPlan,
   evaluateDualOutputFidelity: VisualFidelity.evaluateDualOutputFidelity,

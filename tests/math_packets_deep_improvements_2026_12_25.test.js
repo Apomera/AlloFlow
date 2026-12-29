@@ -1252,7 +1252,7 @@ describe('7. Results, Follow-Up, Make for My Class, Lesson Block & DI Triage (@r
     // DI Triage: math_visual_routine does NOT blindly route to word-problems-schemas
     const triageSrc = read('packets_di_triage.js');
     expect(triageSrc).toContain('math_visual_routine');
-    expect(diTriage.SIGNALS).toHaveLength(16);
+    expect(diTriage.SIGNALS).toHaveLength(17);
 
     // packets-results.js fixed fallback keys
     const resPageSrc = read('packets-results.js');
@@ -1317,11 +1317,11 @@ describe('8. Facts, Checks, Quick Naming, RTI & Take-Home Engine (@facts-checks)
     const F = rtiCtx.AlloRTIForms;
     const T = rtiCtx.AlloRTI;
 
-    // 1. Secondary arithmetic bank upgraded to real G6-8 (30 items, 90 digits, '333243'.repeat(5))
+    // 1. Secondary arithmetic bank upgraded to real G6-8 (30 items, 90 CBM digits, '333243'.repeat(5) on magnitude; slots 0-1 include 40% negative answers)
     const secA = F.get('arithmetic', '6', 'A');
     const secRows = secA.items.filter((i) => !i.practice);
     expect(secRows).toHaveLength(30);
-    expect(secRows.map((i) => String(i.answer).length).join('')).toBe('333243'.repeat(5));
+    expect(secRows.map((i) => String(i.answer).replace('-', '').length).join('')).toBe('333243'.repeat(5));
     const secDigits = secRows.reduce((s, i) => s + String(i.answer).replace('-', '').length, 0);
     expect(secDigits).toBe(90);
 

@@ -8972,6 +8972,9 @@ function createWordSoundsTeachingFocus() {
   }
 
   function buildMathRoutineDiScriptModel(given) {
+    if (root && root.AlloPacketMathDiScripts && typeof root.AlloPacketMathDiScripts.buildMathRoutineDiScriptModel === 'function') {
+      return root.AlloPacketMathDiScripts.buildMathRoutineDiScriptModel(given);
+    }
     var s = given || {};
     var facts = Array.isArray(s.facts) ? s.facts : [];
     var isRehearsal = s.mode === 'rehearsal';
@@ -9006,6 +9009,9 @@ function createWordSoundsTeachingFocus() {
   }
 
   function buildManipulativeDiScriptModel(given) {
+    if (root && root.AlloPacketMathDiScripts && typeof root.AlloPacketMathDiScripts.buildManipulativeDiScriptModel === 'function') {
+      return root.AlloPacketMathDiScripts.buildManipulativeDiScriptModel(given);
+    }
     var s = given || {};
     var hoGuides = (root && root.AlloPacketHandoff && typeof root.AlloPacketHandoff.getDiGuides === 'function') ? root.AlloPacketHandoff.getDiGuides() : null;
     var act = String(s.activity || 'manip_base_ten');

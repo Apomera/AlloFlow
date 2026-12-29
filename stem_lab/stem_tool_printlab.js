@@ -459,7 +459,7 @@
         if (disposed) return;
         if (typeof document !== 'undefined' && document.hidden) {
           lastTs = 0;
-          rafId = requestAnimationFrame(tick);
+          rafId = 0;
           return;
         }
         if (!lastTs) lastTs = ts;
@@ -475,7 +475,13 @@
       }
 
       function onVis() {
-        if (typeof document !== 'undefined' && document.hidden) lastTs = 0;
+        if (typeof document !== 'undefined' && document.hidden) {
+          lastTs = 0;
+          if (rafId && typeof cancelAnimationFrame === 'function') { cancelAnimationFrame(rafId); rafId = 0; }
+        } else if (!disposed && playing && !reduced && !rafId && typeof requestAnimationFrame === 'function') {
+          lastTs = 0;
+          rafId = requestAnimationFrame(tick);
+        }
       }
       var visTarget = typeof document !== 'undefined' ? document : null;
       if (visTarget && typeof visTarget.addEventListener === 'function') {
@@ -598,9 +604,100 @@
     );
   }
 
+  // Advisory classroom batch & build-plate nesting estimator (not a slicer or quote authorization).
+  function planClassroomPrintBatch(opts) {
+    opts = opts || {};
+    var pW = Math.max(1, Math.min(1000, Number(opts.partWidthMm) || 40));
+    var pD = Math.max(1, Math.min(1000, Number(opts.partDepthMm) || 40));
+    var pH = Math.max(1, Math.min(1000, Number(opts.partHeightMm) || 25));
+    var bedW = Math.max(50, Math.min(1000, Number(opts.bedWidthMm) || 220));
+    var bedD = Math.max(50, Math.min(1000, Number(opts.bedDepthMm) || 220));
+    var bedH = Math.max(50, Math.min(1000, Number(opts.bedHeightMm) || 250));
+    var clearance = Math.max(2, Math.min(30, Number(opts.clearanceMm) || 8));
+    var copyCount = Math.max(1, Math.min(120, Math.round(Number(opts.copyCount) || 1)));
+    var gramsEach = Math.max(0, Number(opts.singlePartGrams) || 0);
+    var minsEach = Math.max(1, Number(opts.singlePartMinutes) || 35);
+    var spoolUsdPerKg = Math.max(5, Math.min(200, Number(opts.spoolCostUsdPerKg) || 22));
+    var heightOk = pH <= bedH;
+    var colsA = Math.floor((bedW + clearance) / (pW + clearance));
+    var rowsA = Math.floor((bedD + clearance) / (pD + clearance));
+    var capA = heightOk && colsA > 0 && rowsA > 0 ? colsA * rowsA : 0;
+    var colsB = Math.floor((bedW + clearance) / (pD + clearance));
+    var rowsB = Math.floor((bedD + clearance) / (pW + clearance));
+    var capB = heightOk && colsB > 0 && rowsB > 0 ? colsB * rowsB : 0;
+    var rotated = capB > capA;
+    var cols = rotated ? colsB : colsA;
+    var rows = rotated ? rowsB : rowsA;
+    var perPlateMax = rotated ? capB : capA;
+    var fitsSinglePart = perPlateMax >= 1;
+    var platesNeeded = fitsSinglePart ? Math.ceil(copyCount / perPlateMax) : 0;
+    var firstPlateCount = fitsSinglePart ? Math.min(copyCount, perPlateMax) : 0;
+    var bedUtilizationPct = fitsSinglePart ? Math.min(100, Math.round(((firstPlateCount * pW * pD) / (bedW * bedD)) * 1000) / 10) : 0;
+    var totalGrams = Math.round(gramsEach * copyCount * 10) / 10;
+    // Advisory batch setup/heatup overhead ~8 min per build plate.
+    var totalMinutes = fitsSinglePart ? Math.round(copyCount * minsEach + platesNeeded * 8) : 0;
+    var estimatedFilamentUsd = Math.round((totalGrams / 1000) * spoolUsdPerKg * 100) / 100;
+    return {
+      advisoryOnly: true,
+      fitsSinglePart: fitsSinglePart,
+      heightOk: heightOk,
+      rotated90: rotated,
+      orientationLabel: rotated ? '90° rotated' : '0° standard',
+      cols: cols,
+      rows: rows,
+      perPlateMax: perPlateMax,
+      firstPlateCount: firstPlateCount,
+      copyCount: copyCount,
+      platesNeeded: platesNeeded,
+      bedUtilizationPct: bedUtilizationPct,
+      totalGrams: totalGrams,
+      totalMinutes: totalMinutes,
+      estimatedFilamentUsd: estimatedFilamentUsd,
+      bedWidthMm: bedW,
+      bedDepthMm: bedD,
+      partWidthMm: rotated ? pD : pW,
+      partDepthMm: rotated ? pW : pD,
+      clearanceMm: clearance
+    };
+  }
+
+  function buildPrintHandoffChecklist(opts) {
+    opts = opts || {};
+    var titleOk = !!String(opts.title || '').trim();
+    var preflightOk = opts.reportStatus === 'PASS' || opts.reportStatus === 'WARN';
+    var aiOk = opts.aiUse === 'NONE' || !!String(opts.aiDisclosure || '').trim();
+    var items = [
+      { id: 'title', label: 'Descriptive object title entered (no student PII)', ready: titleOk },
+      { id: 'preflight', label: 'Local preflight check completed without FAIL blockers', ready: preflightOk },
+      { id: 'bed', label: 'Physical dimensions fit receiving printer build volume', ready: opts.fitsBed !== false },
+      { id: 'ai', label: 'AI assistance disclosure completed', ready: aiOk },
+      { id: 'staff_material', label: 'Staff reviewer confirmed filament & ventilation profile', ready: !!opts.materialReviewed },
+      { id: 'staff_profile', label: 'Staff reviewer confirmed receiving printer profile', ready: !!opts.profileReviewed }
+    ];
+    var readyCount = items.filter(function (i) { return i.ready; }).length;
+    var lines = [
+      '# Print Lab Staff-Review Checklist (Advisory)',
+      '- Model: ' + (String(opts.title || '').trim() || 'Untitled model'),
+      '- Material study: ' + (opts.materialName || 'PLA'),
+      '- Preflight status: ' + (opts.reportStatus || 'Not run'),
+      '- Checklist complete: ' + readyCount + '/' + items.length,
+      ''
+    ];
+    items.forEach(function (i) { lines.push('- [' + (i.ready ? 'x' : ' ') + '] ' + i.label); });
+    return {
+      advisoryOnly: true,
+      items: items,
+      readyCount: readyCount,
+      totalCount: items.length,
+      markdownSummary: lines.join('\n')
+    };
+  }
+
   var __alloPrintLabPure = Object.freeze({
     analyzeFdmPrintPhysics: analyzeFdmPrintPhysics,
     PrintLabFdmPhysicsCanvas: PrintLabFdmPhysicsCanvas,
+    planClassroomPrintBatch: planClassroomPrintBatch,
+    buildPrintHandoffChecklist: buildPrintHandoffChecklist,
     clampedDpr: _plClampedDpr
   });
   if (typeof window !== 'undefined') {
@@ -1758,8 +1855,17 @@
             if (controls) controls.update();
             renderer.render(scene, camera);
           }
+          function resumeDraw() {
+            if (!alive || !renderer || (typeof document !== 'undefined' && document.hidden)) return;
+            if (!prefersReducedMotion && !frame) frame = requestAnimationFrame(draw);
+          }
           function draw() {
             if (!alive || !renderer) return;
+            if (typeof document !== 'undefined' && document.hidden) {
+              frame = 0;
+              document.addEventListener('visibilitychange', resumeDraw, { once: true });
+              return;
+            }
             renderOnce();
             if (!prefersReducedMotion) frame = requestAnimationFrame(draw);
           }
@@ -2372,6 +2478,12 @@
           try { ctx.handleSpeak(clean); return; } catch (e) {}
         }
         try {
+          if (typeof window !== 'undefined' && window.StemListen && typeof window.StemListen.speak === 'function') {
+            window.StemListen.speak(clean);
+            return;
+          }
+        } catch (e) {}
+        try {
           if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
             window.AlloSpeechPlayer.speak(clean);
             return;
@@ -2399,6 +2511,8 @@
       var _plPlainObj = function (v) { return !!v && typeof v === 'object' && !Array.isArray(v); };
       var _plStr = function (v, fb) { return typeof v === 'string' ? v : (fb || ''); };
       var stored = (ctx.toolData && _plPlainObj(ctx.toolData.printLab)) ? ctx.toolData.printLab : {};
+      var _plBatchState = React.useState({ copies: 6, clearanceMm: 8, spoolCostUsd: 22 });
+      var batchCfg = _plBatchState[0], setBatchCfg = _plBatchState[1];
       var pendingSlotRef = React.useRef(undefined);
       if (pendingSlotRef.current === undefined) pendingSlotRef.current = window.__alloPrintLabPendingHandoff || null;
       // A Geometry World build stays open for the rest of this page session (still
@@ -4339,6 +4453,84 @@
             h('div', { className: 'mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3' }, MATERIALS.map(function (item) { return h('button', { key: item.id, type: 'button', onClick: function () { if (item.id !== materialId) invalidateManufacturingEvidence({ clearReport: false, clearRepair: false }); setMaterialId(item.id); persist({ materialId: item.id }); }, 'aria-pressed': materialId === item.id ? 'true' : 'false', className: 'min-h-[150px] rounded-2xl border p-4 text-left ' + (materialId === item.id ? 'border-cyan-300 bg-cyan-950/50' : 'border-slate-700 bg-slate-950') }, h('span', { className: 'block text-base font-black text-white' }, item.name), h('span', { className: 'mt-2 block text-xs leading-5 text-slate-200' }, item.summary), h('span', { className: 'mt-2 block text-[0.6875rem] leading-5 text-amber-100' }, item.lifecycle)); }))
           ),
           strengthAndWastePanel(),
+          (function () {
+            var pw = dimW != null ? dimW : 45;
+            var pd = dimD != null ? dimD : 45;
+            var ph = dimH != null ? dimH : 25;
+            var gramsOne = materialEstimate && materialEstimate.estimatedGrams ? materialEstimate.estimatedGrams : 18;
+            var batch = planClassroomPrintBatch({
+              partWidthMm: pw,
+              partDepthMm: pd,
+              partHeightMm: ph,
+              bedWidthMm: bedW,
+              bedDepthMm: bedD,
+              bedHeightMm: bedH,
+              clearanceMm: batchCfg.clearanceMm,
+              copyCount: batchCfg.copies,
+              singlePartGrams: gramsOne,
+              singlePartMinutes: Math.max(15, Math.round(gramsOne * 2.1)),
+              spoolCostUsdPerKg: batchCfg.spoolCostUsd
+            });
+            var svgW = 190, svgH = 190;
+            var scale = Math.min((svgW - 20) / batch.bedWidthMm, (svgH - 20) / batch.bedDepthMm);
+            var platePxW = batch.bedWidthMm * scale;
+            var platePxH = batch.bedDepthMm * scale;
+            var ox = (svgW - platePxW) / 2, oy = (svgH - platePxH) / 2;
+            var rects = [];
+            if (batch.fitsSinglePart) {
+              var drawn = 0;
+              for (var r = 0; r < batch.rows && drawn < batch.firstPlateCount; r++) {
+                for (var c = 0; c < batch.cols && drawn < batch.firstPlateCount; c++) {
+                  rects.push(h('rect', {
+                    key: r + '-' + c,
+                    x: ox + (c * (batch.partWidthMm + batch.clearanceMm) + batch.clearanceMm * 0.25) * scale,
+                    y: oy + (r * (batch.partDepthMm + batch.clearanceMm) + batch.clearanceMm * 0.25) * scale,
+                    width: Math.max(4, batch.partWidthMm * scale),
+                    height: Math.max(4, batch.partDepthMm * scale),
+                    rx: 2,
+                    fill: isContrast ? '#ffff00' : '#22d3ee',
+                    fillOpacity: isContrast ? 1 : 0.72,
+                    stroke: isContrast ? '#000000' : '#083344',
+                    strokeWidth: 1
+                  }));
+                  drawn += 1;
+                }
+              }
+            }
+            return h('section', { className: 'rounded-2xl border border-slate-700 bg-slate-900 p-4', 'aria-labelledby': 'pl-batch-planner-title', 'data-printlab-batch-planner': 'true' },
+              h('div', { className: 'flex flex-wrap items-start justify-between gap-4' },
+                h('div', { className: 'min-w-0 flex-1' },
+                  h('h2', { id: 'pl-batch-planner-title', className: 'text-base font-black text-white' }, 'Classroom Batch & Build-Plate Nesting Planner'),
+                  h('p', { className: 'mt-1 text-xs leading-5 text-slate-300' }, 'Advisory classroom planning estimate using current part footprint (' + Math.round(pw) + ' × ' + Math.round(pd) + ' × ' + Math.round(ph) + ' mm) on the ' + Math.round(bedW) + ' × ' + Math.round(bedD) + ' mm build plate. Not a slicer guarantee or cost quote.'),
+                  h('div', { className: 'mt-3 grid gap-3 sm:grid-cols-3' },
+                    field('Class copies', batchCfg.copies, function (v) { setBatchCfg(function (prev) { return Object.assign({}, prev, { copies: clamp(v, 1, 60, 6) }); }); }, { type: 'number', min: 1, max: 60, step: 1 }),
+                    field('Part spacing (mm)', batchCfg.clearanceMm, function (v) { setBatchCfg(function (prev) { return Object.assign({}, prev, { clearanceMm: clamp(v, 2, 25, 8) }); }); }, { type: 'number', min: 2, max: 25, step: 1 }),
+                    field('Spool cost ($/kg)', batchCfg.spoolCostUsd, function (v) { setBatchCfg(function (prev) { return Object.assign({}, prev, { spoolCostUsd: clamp(v, 5, 150, 22) }); }); }, { type: 'number', min: 5, max: 150, step: 1 })
+                  ),
+                  h('dl', { className: 'mt-3 grid gap-2 text-xs sm:grid-cols-4' },
+                    [
+                      ['Max / build plate', batch.fitsSinglePart ? (batch.perPlateMax + ' (' + batch.orientationLabel + ')') : 'Exceeds bed'],
+                      ['Plates needed', batch.fitsSinglePart ? String(batch.platesNeeded) : '—'],
+                      ['Est. filament', batch.totalGrams.toFixed(1) + ' g (~$' + batch.estimatedFilamentUsd.toFixed(2) + ')'],
+                      ['Advisory print time', batch.fitsSinglePart ? (Math.floor(batch.totalMinutes / 60) + 'h ' + (batch.totalMinutes % 60) + 'm') : '—']
+                    ].map(function (kv) {
+                      return h('div', { key: kv[0], className: 'rounded-lg bg-slate-950 p-2.5' },
+                        h('dt', { className: 'text-[0.6875rem] text-slate-400' }, kv[0]),
+                        h('dd', { className: 'mt-0.5 font-black text-cyan-200' }, kv[1])
+                      );
+                    })
+                  )
+                ),
+                h('div', { className: 'flex flex-col items-center rounded-xl bg-slate-950 p-3' },
+                  h('svg', { width: svgW, height: svgH, viewBox: '0 0 ' + svgW + ' ' + svgH, role: 'img', 'aria-labelledby': 'pl-batch-planner-title' },
+                    h('rect', { x: ox, y: oy, width: platePxW, height: platePxH, rx: 4, fill: isContrast ? '#000000' : '#0f172a', stroke: isContrast ? '#ffff00' : '#475569', strokeWidth: 1.5 }),
+                    rects
+                  ),
+                  h('span', { className: 'mt-1.5 text-[0.6875rem] font-bold text-slate-300' }, 'Plate 1: ' + batch.firstPlateCount + ' part' + (batch.firstPlateCount === 1 ? '' : 's') + ' · ' + batch.bedUtilizationPct + '% bed area')
+                )
+              )
+            );
+          })(),
           h(PrintLabFdmPhysicsCanvas, {
             React: React,
             isDark: !isContrast,
@@ -4392,13 +4584,24 @@
             h('button', { type: 'button', disabled: !title.trim() || needsPreflight, 'aria-disabled':downloadBusy?'true':undefined, 'aria-describedby':needsPreflight?'print-lab-download-prerequisite':!title.trim()?'print-lab-title-prerequisite':undefined,'data-print-download':'handoff', onClick: downloadHandoff, className: 'min-h-[44px] w-full rounded-xl bg-cyan-700 px-4 text-sm font-black text-white disabled:opacity-50'+(downloadBusy?' opacity-60':'') }, downloadBusy && downloadFeedback.kind==='handoff'?'Preparing review handoff…':'Download review handoff'),
             h('button', { type: 'button', disabled: needsPreflight, 'aria-disabled':downloadBusy?'true':undefined,'aria-describedby':needsPreflight?'print-lab-download-prerequisite':undefined,'data-print-download':'stl', onClick: exportStl, className: 'min-h-[44px] w-full rounded-xl border border-cyan-400 px-4 text-sm font-black text-cyan-100 disabled:opacity-50'+(downloadBusy?' opacity-60':'') }, downloadBusy && downloadFeedback.kind==='stl'?'Preparing STL…':'Optional STL export'),
             h('button', { type: 'button', onClick: function () {
+              var checklist = buildPrintHandoffChecklist({
+                title: title,
+                reportStatus: report ? report.status : 'Not run',
+                fitsBed: fitsBed,
+                materialName: chosenMaterial.name,
+                aiUse: aiUse,
+                aiDisclosure: aiDisclosure,
+                materialReviewed: materialReviewed,
+                profileReviewed: profileReviewed
+              });
               var summaryLines = [
                 'Print Lab — Handoff Summary',
                 'Model title: ' + (title.trim() || 'Untitled model'),
                 'Format: ' + format + ' | Scale: ' + unitMm + ' mm per unit',
                 'Material study: ' + chosenMaterial.name + ' | Nozzle: ' + profile.nozzleMm + ' mm',
                 'Preflight: ' + (report ? report.status : 'Not run'),
-                'AI participation: ' + aiUse + (aiUse !== 'NONE' && aiDisclosure.trim() ? (' — ' + aiDisclosure.trim()) : '')
+                'AI participation: ' + aiUse + (aiUse !== 'NONE' && aiDisclosure.trim() ? (' — ' + aiDisclosure.trim()) : ''),
+                'Readiness checklist: ' + checklist.readyCount + '/' + checklist.totalCount
               ];
               if (description.trim()) summaryLines.push('Purpose: ' + description.trim());
               if (studentNote.trim()) summaryLines.push('Design note: ' + studentNote.trim());
@@ -4406,6 +4609,7 @@
                 if (typeof announce === 'function') announce(ok ? 'Print handoff summary copied to clipboard.' : 'Could not copy handoff summary.');
               });
             }, className: 'min-h-[44px] w-full rounded-xl border border-slate-500 px-4 text-sm font-bold text-slate-100' }, __alloT('stem.printlab.copy_handoff_summary', '📋 Copy handoff summary')),
+            h('button', { type: 'button', 'data-printlab-print-sheet': 'true', onClick: function () { if (typeof window !== 'undefined' && typeof window.print === 'function') window.print(); }, className: 'min-h-[44px] w-full rounded-xl border border-slate-500 px-4 text-sm font-bold text-slate-100' }, '🖨️ Print staff-review sheet'),
             h('div', { 'data-print-download-feedback': true, 'data-print-download-state': downloadFeedback ? downloadFeedback.status : 'idle', className: downloadFeedback ? 'rounded-xl border border-slate-500 bg-slate-950 p-3' : undefined },
               h('p', { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', className: 'text-sm leading-6 text-white' }, downloadFeedback ? downloadFeedback.message : ''),
               downloadBusy && h('button', { type: 'button', onClick: cancelDownload, className: 'mt-2 min-h-[44px] rounded-lg border border-slate-400 px-3 text-sm font-bold text-white' }, 'Cancel preparation')),
@@ -4483,7 +4687,8 @@
           '@keyframes plDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes plGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}' +
           '[data-print-lab] [data-pl-run] .pl-shell{stroke-dasharray:1;animation:plDraw 1.2s linear both}[data-print-lab] [data-pl-run] .pl-fill{transform-box:fill-box;transform-origin:50% 0;animation:plGrow .3s ease-out both}' +
           '@media (prefers-reduced-motion:reduce){[data-print-lab] [data-pl-run] .pl-shell,[data-print-lab] [data-pl-run] .pl-fill{animation:none!important;stroke-dasharray:none!important;transform:none!important}}' +
-          '@media(forced-colors:active){[data-print-lab] button{border:1px solid ButtonText!important}[data-print-lab] button:disabled{border-color:GrayText!important;color:GrayText!important}[data-print-lab] [role=tab][aria-selected=true]{border:2px solid Highlight!important;text-decoration:underline;text-underline-offset:4px}[data-print-lab] :focus-visible{outline:3px solid Highlight!important;outline-offset:3px}}'),
+          '@media(forced-colors:active){[data-print-lab] button{border:1px solid ButtonText!important}[data-print-lab] button:disabled{border-color:GrayText!important;color:GrayText!important}[data-print-lab] [role=tab][aria-selected=true]{border:2px solid Highlight!important;text-decoration:underline;text-underline-offset:4px}[data-print-lab] :focus-visible{outline:3px solid Highlight!important;outline-offset:3px}}' +
+          '@media print{[data-print-lab]{background:#fff!important;color:#000!important;border:0!important;padding:0!important}[data-print-lab] :is(header,section,aside,details,dl,div){background:#fff!important;background-image:none!important;color:#000!important;border-color:#94a3b8!important}[data-print-lab] :is(h1,h2,h3,dt,dd,p,span,strong,summary){color:#000!important}[data-print-lab] :is(nav,button,[data-print-simulator-details]){display:none!important}}'),
         h('header', {
           className: 'rounded-2xl border border-cyan-800 p-4 sm:p-5',
           style: {

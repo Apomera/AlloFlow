@@ -11,16 +11,21 @@
   table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; }
   th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
   thead th { background: #eef2ff; color: #0b2545; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #ffffff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; outline: 3px solid #ffd166; outline-offset: 2px; }
+  caption { text-align: left; font-weight: 700; color: #0b2545; margin-bottom: 0.4rem; }
 </style>
 </head>
 <body>
-  <main>
+  <nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
+  <main id="main-content">
     <h1>Accessibility Validation Summary (Unsigned Working Draft)</h1>
     <p><strong>Document:</strong> <em>Introduction to Information Retrieval: Session 8 - Term Weighting and Vector Space</em> (Behrooz Mansouri, Department of Computer Science, University of Southern Maine)</p>
     <p><strong>Public Source:</strong> <a href="https://cs.usm.maine.edu/~behrooz.mansouri/courses/Slides_IR_22/Introduction%20to%20Information%20Retrieval%20--%20Session%208%20-%20Term%20Weighting%20and%20Vector%20Space.pdf">Original USM Course Lecture Slides PDF</a></p>
     <div class="card">
       <h2>Before vs. After Verification</h2>
       <table>
+        <caption>Before-and-after accessibility verification metrics</caption>
         <thead>
           <tr>
             <th scope="col">Check</th>

@@ -10,8 +10,8 @@
     "sections": 4,
     "tables": 3,
     "pages": 7,
-    "mathExpressionsHtml": 2,
-    "mathMlAfAttached": 2
+    "mathExpressionsHtml": 0,
+    "mathMlAfAttached": 0
   },
   "verapdfUa2": {
     "before": {
@@ -63,7 +63,7 @@
     "after": {
       "isCompliant": true,
       "compliant": true,
-      "passedChecks": 35926,
+      "passedChecks": 47011,
       "failedChecks": 0,
       "passedRules": 1727,
       "failedRules": 0,
@@ -72,7 +72,7 @@
   },
   "axeCoreWcag22Aa": {
     "violations": 0,
-    "passes": 39,
+    "passes": 28,
     "incomplete": 0,
     "details": []
   },
@@ -83,5 +83,10 @@
     "stage2FailCount": 0,
     "stage2WarnCount": 0,
     "stage2Findings": []
-  }
+  },
+  "generatedAt": "2026-12-26T16:36:05.200Z",
+  "humanReviewed": false,
+  "unsignedReviewDraft": true,
+  "interactivePdfAcroFormFields": 36,
+  "interactivePdfAcroFormWidgets": 37
 }

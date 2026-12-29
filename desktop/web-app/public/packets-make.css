@@ -633,3 +633,92 @@ main.make-simple-view #station-bilingual-fold {
 @media (forced-colors: active) {
   .di-builder-extras { border-top-color: CanvasText; }
 }
+
+/* Math placement. Keep setup details out of the way during a check. */
+body:has(#mp-run:not([hidden])) { display: flex; flex-direction: column; min-height: 100svh; }
+.maker:has(#mp-run:not([hidden])) { flex: 1; padding-block: clamp(1rem, min(7vh, 5vw), 5rem) 2rem; }
+.wrap:has(> #mp-run:not([hidden])) > :is(.kicker, .lead, .scope) { display: none; }
+.wrap:has(> #mp-run:not([hidden])) > h1 {
+  font-size: clamp(1.125rem, 1rem + .8vw, 1.5rem);
+  letter-spacing: -.015em;
+  text-wrap: balance;
+}
+#mp-run { margin-top: 1rem; padding-block: clamp(1rem, 2.5vw, 1.5rem) .75rem; }
+#mp-run .field-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem 1rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+#mp-run-kicker { color: var(--accent); font-size: .875rem; }
+#mp-run-heading {
+  margin-top: .15rem;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: normal;
+  color: var(--muted);
+}
+#mp-run-speak { color: var(--accent); background: var(--accent-soft); border-color: var(--accent); }
+#mp-run-speak:hover { background: var(--accent); color: var(--on-accent); }
+#mp-run-prompt {
+  margin: clamp(1.25rem, 4vw, 2.5rem) auto 0;
+  width: fit-content;
+  max-width: 38ch;
+  text-align: center;
+  text-wrap: balance;
+  font-size: clamp(1.5rem, 1.15rem + 1.6vw, 2.25rem);
+  font-weight: 700;
+  letter-spacing: -.02em;
+  line-height: 1.35;
+}
+#mp-run .am-frac { vertical-align: middle; }
+#mp-run-visual svg { display: block; margin: 1.25rem auto 0; width: min(100%, 24rem); height: auto; }
+#mp-run-choices {
+  --answer-size: 1.125rem;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  gap: .75rem;
+  margin: clamp(1.25rem, 3vw, 2rem) auto 0;
+  padding: 0;
+  border: 0;
+}
+#mp-run-choices .btn {
+  min-height: 4.25rem;
+  padding: .75rem .5rem;
+  font-size: var(--answer-size);
+  line-height: 1.4;
+}
+#mp-run-choices .btn:has(.am-math) { font-size: 1rem; color: var(--muted); }
+#mp-run-choices .am-math { font-size: var(--answer-size); color: var(--ink); }
+#mp-run-choices .btn:is(:hover, :focus-visible) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+#mp-run-status:not(:empty) { margin-top: 1rem; }
+#mp-run > p.actions { margin-top: 1.75rem; padding-top: .75rem; }
+#mp-run-back { color: var(--accent); border-color: transparent; padding-inline: 0; text-decoration: underline; text-underline-offset: .18em; }
+@media (min-width: 72rem) {
+  #mp-run-choices { --answer-size: 1.375rem; gap: 1rem; }
+}
+@media (max-width: 53.99rem) {
+  /* Pair short choices and let longer equations take a whole row. */
+  #mp-run-choices { display: flex; }
+  #mp-run-choices .btn {
+    flex: 1 0 max-content;
+    min-width: calc(50% - .375rem);
+    max-width: 100%;
+    min-height: 3.75rem;
+  }
+}
+@media (max-width: 43.99rem) {
+  #mp-run .field-row { justify-content: center; text-align: center; padding-bottom: 1rem; }
+  #mp-run-heading { font-size: 1rem; text-wrap: balance; }
+  #mp-run-prompt { text-align: start; text-wrap: pretty; }
+  #mp-run > p.actions { margin-top: 1.25rem; padding-top: .5rem; }
+}

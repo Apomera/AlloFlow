@@ -40,11 +40,23 @@
   var SAVE_TYPES = { csv: 'text/csv;charset=utf-8', json: 'application/json' };
   var MAKERS = {
     words: { href: 'packets-make.html', name: 'Make phonics and sound practice', reopens: true },
+    sor_phonics: { href: 'packets-make.html#sor-tools-fold', name: 'Science-of-Reading Phonics Studio', reopens: false },
+    decodable_minibook: { href: 'packets-make.html#sor-tools-fold', name: 'Decodable Mini-Book Studio', reopens: false },
+    cognate_bridge: { href: 'packets-vocab.html', name: 'Bilingual Cognate Detective', reopens: false },
+    morphology: { href: 'packets-morphology.html', name: 'Multisyllabic Words & Morphology', reopens: true },
+    comprehension: { href: 'packets-comprehension.html', name: 'Guided Reading Comprehension', reopens: true },
+    grammar: { href: 'packets-grammar.html', name: 'Grammar & Academic Syntax', reopens: true },
+    hs_placement: { href: 'packets-packs.html#path=path_912_reading', name: 'Grades 6\u201312 Reading Placement Check', reopens: false },
     sound_check: { href: 'packets-sound-check.html', name: 'Sound Skills Check', reopens: true },
     word_reading_cat: { href: 'packets-cat.html', name: 'Word Reading Check', reopens: true },
     vocab: { href: 'packets-vocab.html', name: 'Make vocabulary practice', reopens: true },
     symbol: { href: 'packets-symbol-runner.html', name: 'Make quick-naming practice', reopens: true },
     math: { href: 'packets-math-practice.html', name: 'Make math fact practice', reopens: true },
+    math_secondary: { href: 'packets-math-secondary.html', name: 'Grades 6\u201312 Interactive Math Studio', reopens: true },
+    math_placement: { href: 'packets-math-placement.html', name: 'Grades 6\u201312 Math Placement Check', reopens: true },
+    math_routines: { href: 'packets-math-routines.html', name: 'Visual Math Lessons', reopens: false },
+    math_visual_practice: { href: 'packets-math-pathway.html', name: 'Visual Math Practice', reopens: false },
+    math_studio_check: { href: 'packets-math-studio.html', name: 'Math Intervention Studio', reopens: false },
     check: { href: 'packets-check.html', name: 'Make a math check', reopens: true },
     read: { href: 'packets-read-along.html', name: 'Make a read-along', reopens: true },
     choice: { href: 'packets-choice.html', name: 'Choice, Sort & Write', reopens: true },
@@ -676,6 +688,61 @@
     return out;
   }
 
+  function zipHasStationBackpacks(fileName, rawBytes) {
+    if (/station-backpacks/i.test(String(fileName || ''))) return true;
+    var bytes = rawBytes instanceof Uint8Array
+      ? rawBytes
+      : (ArrayBuffer.isView(rawBytes)
+        ? new Uint8Array(rawBytes.buffer, rawBytes.byteOffset, rawBytes.byteLength)
+        : (rawBytes && typeof rawBytes.byteLength === 'number' ? new Uint8Array(rawBytes) : null));
+    if (!bytes || bytes.length < 30) return false;
+    var view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    var decoder = new TextDecoder('utf-8');
+    // Scan local file headers first (handles standard STORE and DEFLATED archives without trailing data descriptors).
+    var off = 0;
+    var seen = 0;
+    while (off + 30 <= bytes.length && seen < 120 && view.getUint32(off, true) === 0x04034b50) {
+      seen++;
+      var lfFlags = view.getUint16(off + 6, true);
+      var lfComp = view.getUint32(off + 18, true);
+      var lfNameLen = view.getUint16(off + 26, true);
+      var lfExtraLen = view.getUint16(off + 28, true);
+      if (off + 30 + lfNameLen > bytes.length) break;
+      var lfName = decoder.decode(bytes.subarray(off + 30, off + 30 + lfNameLen)).replace(/\\/g, '/');
+      if (/(?:^|\/)[^/]+-backpack\.json$/i.test(lfName)) return true;
+      if (lfFlags & 8) break;
+      var nextOff = off + 30 + lfNameLen + lfExtraLen + lfComp;
+      if (nextOff <= off) break;
+      off = nextOff;
+    }
+    // Fallback to EOCD central directory entries (covers archives with data descriptors).
+    var minEocd = Math.max(0, bytes.length - 65557);
+    var eocd = -1;
+    for (var pos = bytes.length - 22; pos >= minEocd; pos--) {
+      if (view.getUint32(pos, true) === 0x06054b50) { eocd = pos; break; }
+    }
+    if (eocd < 0) return false;
+    var cdSize = view.getUint32(eocd + 12, true);
+    var cdOff = view.getUint32(eocd + 16, true);
+    var cdEnd = cdOff + cdSize;
+    if (cdOff >= bytes.length || cdEnd > bytes.length || cdEnd < cdOff) return false;
+    var p = cdOff;
+    var cdCount = 0;
+    while (p + 46 <= cdEnd && cdCount < 120) {
+      if (view.getUint32(p, true) !== 0x02014b50) break;
+      cdCount++;
+      var cNameLen = view.getUint16(p + 28, true);
+      var cExtraLen = view.getUint16(p + 30, true);
+      var cCommentLen = view.getUint16(p + 32, true);
+      var nextP = p + 46 + cNameLen + cExtraLen + cCommentLen;
+      if (nextP > cdEnd) break;
+      var cdName = decoder.decode(bytes.subarray(p + 46, p + 46 + cNameLen)).replace(/\\/g, '/');
+      if (/(?:^|\/)[^/]+-backpack\.json$/i.test(cdName)) return true;
+      p = nextP;
+    }
+    return false;
+  }
+
   function showZipPicker(zipName, entries) {
     current = null;
     pendingProblemFile = null;
@@ -810,12 +877,37 @@
     var isSoundCheck = isObject(lesson.soundCheck) || checkMeasure === 'sound_skills_check' || /sound_check/i.test(builderName) || every(/^sound_skills_check$/);
     var isCat = isObject(lesson.cat) || checkMeasure === 'word_reading_cat' || /word_reading_cat|cat_builder/i.test(builderName) || every(/^word_reading_cat$/);
     var isPlaylist = some(/^playlist_roadmap$/) || (isObject(m.builder) && /playlist/i.test(String(m.builder.name || '')));
-    var isCompiled = (isObject(m.compiled) && !!m.compiled.sourceKind) || some(/^(?:compiled_quiz|compiled_cloze|branching_adventure|anchor_study)$/);
+    var isCompiled = (isObject(m.compiled) && !!m.compiled.sourceKind) || some(/^(?:compiled_quiz|compiled_math|compiled_cloze|branching_adventure|anchor_study)$/);
+    var isMathPlacement = checkMeasure === 'hs_math_placement' || /math_placement/i.test(builderName) || some(/^math_placement_(?:item|summary)$/);
+    var isMathSecondary = /math_secondary/i.test(builderName) || some(/^math_sec_(?:rational|algebra|geometry)$/);
+    var isMathRoutines = every(/^math_visual_routine$/);
+    var isMathVisualPractice = every(/^math_visual_practice$/);
+    var isMathStudioCheck = every(/^math_studio_check$/);
+    var isHsPlacement = checkMeasure === 'hs_reading_placement' || /hs_placement/i.test(builderName) || some(/^hs_placement_/);
+    var isMorphology = checkMeasure === 'morphology_items' || /morphology/i.test(builderName) || some(/^morph_/);
+    var isComprehension = checkMeasure === 'comprehension_items' || /comprehension/i.test(builderName) || some(/^comp_/);
+    var isGrammar = checkMeasure === 'grammar_items' || /grammar/i.test(builderName) || some(/^gram_/);
+    var hasSorBlock = some(/^(?:heart_words|word_chain|sound_box_dictation|contrast_warmup|decodable_transfer)$/);
+    var isDecodableMiniBook = /^decodable-book-step-/i.test(String(lesson.lessonId || '')) || (some(/^read_along$/) && hasSorBlock);
+    var isCognateBridge = every(/^cognate_match$/) || checkMeasure === 'cognate_match_items';
+    var isSorPhonics = !isDecodableMiniBook && (hasSorBlock || checkMeasure === 'heart_words_items' || checkMeasure === 'word_chain_items' || checkMeasure === 'sound_box_dictation_items');
     var kind = isSoundCheck ? 'sound_check'
       : isCat ? 'word_reading_cat'
+      : isMathPlacement ? 'math_placement'
+      : isMathSecondary ? 'math_secondary'
+      : isMathRoutines ? 'math_routines'
+      : isMathVisualPractice ? 'math_visual_practice'
+      : isMathStudioCheck ? 'math_studio_check'
       : isPlaylist ? 'playlist'
       : isCompiled ? 'compile'
-      : every(/^vocab_/) ? 'vocab'
+      : isHsPlacement ? 'hs_placement'
+      : isMorphology ? 'morphology'
+      : isComprehension ? 'comprehension'
+      : isGrammar ? 'grammar'
+      : isDecodableMiniBook ? 'decodable_minibook'
+      : isCognateBridge ? 'cognate_bridge'
+      : isSorPhonics ? 'sor_phonics'
+      : every(/^(?:vocab_|cognate_match$)/) ? 'vocab'
       : every(/^symbol_runner$/) ? 'symbol'
       : every(/^read_along$/) ? 'read'
       : every(/^maze_reading$/) ? 'maze'
@@ -831,6 +923,23 @@
       : 'words';
     var label = kind === 'sound_check' ? 'Sound Skills Check'
       : kind === 'word_reading_cat' ? 'Word Reading Check'
+      : kind === 'math_placement' ? 'Grades 6\u201312 Math Placement Check'
+      : kind === 'math_secondary' ? (check ? 'Grades 6\u201312 Interactive Math check' : 'Grades 6\u201312 Interactive Math practice')
+      : kind === 'math_routines' ? 'Visual Math Lesson'
+      : kind === 'math_visual_practice' ? 'Visual Math Practice'
+      : kind === 'math_studio_check' ? 'Math Studio Exit Check'
+      : kind === 'hs_placement' ? 'Grades 6\u201312 Reading Placement Check'
+      : kind === 'morphology' ? (check ? 'Multisyllabic Words & Morphology check' : 'Multisyllabic Words & Morphology')
+      : kind === 'comprehension' ? (check ? 'Guided Reading Comprehension check' : 'Guided Reading Comprehension')
+      : kind === 'grammar' ? (check ? 'Grammar & Academic Syntax check' : 'Grammar & Academic Syntax')
+      : kind === 'decodable_minibook' ? 'Decodable Mini-Book packet'
+      : kind === 'cognate_bridge' ? (check ? 'Bilingual Cognate check' : 'Bilingual Cognate practice')
+      : kind === 'sor_phonics' ? (
+        checkMeasure === 'heart_words_items' || every(/^heart_words$/) ? (check ? 'Heart Words check' : 'Heart Words practice')
+        : checkMeasure === 'word_chain_items' || every(/^word_chain$/) ? (check ? 'Word Chaining check' : 'Word Chaining practice')
+        : checkMeasure === 'sound_box_dictation_items' || every(/^sound_box_dictation$/) ? (check ? 'Sound-Box Dictation check' : 'Sound-Box Dictation practice')
+        : (check ? 'Science-of-Reading phonics check' : 'Science-of-Reading phonics practice')
+      )
       : kind === 'vocab' ? (check ? 'Vocabulary check' : 'Vocabulary practice')
       : kind === 'symbol' ? (check ? 'Symbol naming check' : 'Quick-naming practice')
       : kind === 'maze' ? (check ? 'CBM-Maze reading check' : 'CBM-Maze reading practice')
@@ -955,7 +1064,7 @@
     // 2026-12-13 (Wave 22): Extract practice words for Practice Phonics/Vocab files so the teacher bar can launch
     // a 1-click Word-Card DI drill or live blending session without reopening the maker (never on Check files).
     var practiceWords = [];
-    if (!check && (kind === 'words' || kind === 'vocab')) {
+    if (!check && (kind === 'words' || kind === 'vocab' || kind === 'sor_phonics' || kind === 'decodable_minibook' || kind === 'cognate_bridge')) {
       var seenPw = Object.create(null);
       var addPw = function (raw) {
         var clean = String(raw || '').replace(/\s+/g, ' ').trim();
@@ -976,15 +1085,85 @@
     return { kind: kind, label: label, check: check, isCheckMode: check, items: items, title: title, learner: learner, base: base, homeLanguages: homeLanguages, bilingualGlossaryCount: bilingualGlossaryCount, bilingualGlossaryLanguages: bilingualGlossaryLanguages, workedExampleCount: workedExampleCount, hintCount: hintCount, checkIntegrityClean: checkIntegrityClean, stationMode: stationMode, readAloudAccommodation: readAloudAccommodation, discontinueAfter3Errors: discontinueAfter3Errors, sealedQr: sealedQr, stageCount: stageCount, nonScored: nonScored, practiceWords: practiceWords };
   }
 
+  function ensureProblemActions() {
+    var box = $('problem');
+    if (!box) return null;
+    var wrap = $('problem-actions');
+    if (wrap) return wrap;
+    wrap = doc.createElement('p');
+    wrap.id = 'problem-actions';
+    wrap.className = 'actions';
+    wrap.hidden = true;
+    var btn = doc.createElement('button');
+    btn.type = 'button';
+    btn.id = 'problem-handoff-btn';
+    btn.className = 'btn btn-primary';
+    btn.addEventListener('click', function () {
+      if (!pendingProblemFile) return;
+      var target = pendingProblemFile;
+      var fallbackUrl = target.href + (target.hash || '');
+      if (handoff && typeof handoff.redirect === 'function') {
+        handoff.redirect(target.file, target.href, target.hash).catch(function () { window.location.href = fallbackUrl; });
+      } else {
+        window.location.href = fallbackUrl;
+      }
+    });
+    var sep = doc.createTextNode(' ');
+    var alt = doc.createElement('a');
+    alt.id = 'problem-fallback-link';
+    alt.className = 'btn';
+    alt.href = 'packets-my-progress.html';
+    alt.textContent = 'Open My Progress';
+    alt.hidden = true;
+    alt.addEventListener('click', function (ev) {
+      if (!pendingProblemFile || !pendingProblemFile.fallbackHref || !pendingProblemFile.fallbackHash) return;
+      if (!handoff || typeof handoff.redirect !== 'function') return;
+      ev.preventDefault();
+      var target = pendingProblemFile;
+      var fbUrl = target.fallbackHref + (target.fallbackHash || '');
+      handoff.redirect(target.file, target.fallbackHref, target.fallbackHash).catch(function () { window.location.href = fbUrl; });
+    });
+    wrap.appendChild(btn);
+    wrap.appendChild(sep);
+    wrap.appendChild(alt);
+    box.appendChild(wrap);
+    return wrap;
+  }
+
   function problem(line, link) {
     current = null;
     hideZipPicker();
-    pendingProblemFile = link && link.file ? { file: link.file, href: link.href, hash: link.hash } : null;
+    pendingProblemFile = link && link.file ? {
+      file: link.file,
+      href: link.href,
+      hash: link.hash,
+      fallbackHref: link.fallbackHref || '',
+      fallbackHash: link.fallbackHash || ''
+    } : null;
     show('found', false);
     show('drop', true);
     setText('problem-line', line);
-    show('problem-more', !!link);
-    if (link) { $('problem-link').setAttribute('href', link.href); $('problem-link').textContent = link.name; }
+    var hasButton = !!(link && link.buttonLabel);
+    var actionsWrap = $('problem-actions') || (hasButton ? ensureProblemActions() : null);
+    if (actionsWrap) {
+      actionsWrap.hidden = !hasButton;
+      if (hasButton) {
+        var btn = $('problem-handoff-btn');
+        if (btn) btn.textContent = link.buttonLabel;
+        var alt = $('problem-fallback-link');
+        if (alt) {
+          if (link.fallbackHref) {
+            alt.setAttribute('href', link.fallbackHref);
+            alt.textContent = link.fallbackName || 'Open My Progress';
+            alt.hidden = false;
+          } else {
+            alt.hidden = true;
+          }
+        }
+      }
+    }
+    show('problem-more', !!(link && !hasButton));
+    if (link && !hasButton) { $('problem-link').setAttribute('href', link.href); $('problem-link').textContent = link.name; }
     show('problem', true);
     $('problem').focus();
     say(line);
@@ -1033,6 +1212,39 @@
       if (parts.refused === 'too_big') { problem('This file is larger than 60 MB, so it is not a practice file.'); return null; }
       if (parts.refused === 'empty') { problem('This file is empty. Ask your teacher to send it again.'); return null; }
       if (parts.refused) { problem('This browser could not read the file.'); return null; }
+      if (parts.kind === 'pathway_backpack') {
+        var bpDomain = parts.backpackDomain || 'reading';
+        var bpWho = parts.learnerCode ? (' for ' + parts.learnerCode) : '';
+        var bpStep = parts.currentStep ? (' (Step ' + parts.currentStep + ')') : '';
+        var bpHref = 'packets-pathway.html';
+        var bpHash = '#import-backpack';
+        var bpBtn = 'Open in Guided Reading Pathway';
+        var bpDefaultName = 'reading-pathway-backpack.json';
+        var bpMsg = 'This is a Guided Reading Pathway backpack' + bpWho + bpStep + ', not a single practice file. Open it in Guided Reading Pathway to resume where you left off.';
+        if (bpDomain === 'math') {
+          bpHref = 'packets-math-pathway.html';
+          bpHash = '#import-backpack';
+          bpBtn = 'Open in Guided Math Pathway';
+          bpDefaultName = 'math-pathway-backpack.json';
+          bpMsg = 'This is a Guided Math Pathway backpack' + bpWho + bpStep + ', not a single practice file. Open it in Guided Math Pathway to resume where you left off.';
+        } else if (bpDomain === 'bundle') {
+          bpHref = 'packets-district-console.html';
+          bpHash = handoff && handoff.RESULTS_HASH ? handoff.RESULTS_HASH : '#import-results';
+          bpBtn = 'Open in Classroom Console';
+          bpDefaultName = 'kiosk-station-bundle.json';
+          var bpCountTxt = parts.backpackCount ? (' (' + count(parts.backpackCount, 'student', 'students') + ')') : '';
+          bpMsg = 'This is a shared station bundle' + bpCountTxt + ', not a single practice file. Open it in Classroom Console to review student progress.';
+        }
+        problem(bpMsg, {
+          href: bpHref,
+          hash: bpHash,
+          buttonLabel: bpBtn,
+          fallbackHref: 'packets-my-progress.html',
+          fallbackName: 'Open My Progress',
+          file: { name: String(file.name || bpDefaultName).slice(0, 160), bytes: bytes },
+        });
+        return null;
+      }
       if (parts.kind === 'results') {
         problem('This is a results file, not a practice file. A teacher adds it up on Add up results.', {
           href: 'packets-results.html',
@@ -1048,10 +1260,23 @@
           showZipPicker(file.name, zipEntries);
           return null;
         }
+        var resHash = handoff && handoff.RESULTS_HASH ? handoff.RESULTS_HASH : '#import-results';
+        if (zipHasStationBackpacks(file.name, bytes)) {
+          problem('This .zip holds student station backpacks, not a single practice file. Open it in Classroom Console to import student progress, or open it on Add up results.', {
+            href: 'packets-district-console.html',
+            hash: resHash,
+            buttonLabel: 'Open in Classroom Console',
+            fallbackHref: 'packets-results.html',
+            fallbackHash: resHash,
+            fallbackName: 'Add up results',
+            file: { name: String(file.name || 'station-backpacks.zip').slice(0, 160), bytes: bytes },
+          });
+          return null;
+        }
         problem('This is a .zip folder, not a single practice file. Unzip it first and choose one .html file inside. If it holds student results, open it on Add up results.', {
           href: 'packets-results.html',
           name: 'Add up results',
-          hash: handoff && handoff.RESULTS_HASH ? handoff.RESULTS_HASH : '#import-results',
+          hash: resHash,
           file: { name: String(file.name || 'results.zip').slice(0, 160), bytes: bytes },
         });
         return null;
@@ -1124,7 +1349,7 @@
     if ($('mic-note')) show('mic-note', !!(about && about.studentMic));
     var maker = MAKERS[current.kind];
     show('found-teacher', !!(maker && maker.reopens));
-    var SCRIPT_KINDS = { words: true, vocab: true, read: true, maze: true, symbol: true, choice: true, playlist: true, compile: true };
+    var SCRIPT_KINDS = { words: true, vocab: true, read: true, maze: true, symbol: true, choice: true, playlist: true, compile: true, morphology: true, comprehension: true, grammar: true };
     var canTeacherScript = !!(maker && maker.reopens && SCRIPT_KINDS[current.kind] && !about.check && !about.isCheckMode);
     if ($('open-teacher-script')) {
       $('open-teacher-script').hidden = !canTeacherScript;
@@ -1298,7 +1523,18 @@
       btn.classList.add('is-confirming');
     }
     note(CLOSE_ASK);
-    session.confirmTimer = window.setTimeout(resetCloseConfirm, 4000);
+    session.confirmTimer = window.setTimeout(resetCloseConfirm, 12000);
+  }
+
+  function focusAfterStop() {
+    var candidates = [$('start'), $('choose'), doc.getElementById('main')];
+    for (var i = 0; i < candidates.length; i++) {
+      var el = candidates[i];
+      if (!el || typeof el.focus !== 'function' || !el.isConnected) continue;
+      if (el.hidden) continue;
+      if (typeof el.closest === 'function' && el.closest('[hidden]')) continue;
+      try { el.focus(); return; } catch (_) {}
+    }
   }
 
   function start() {
@@ -1322,7 +1558,15 @@
     show('run', true);
     doc.body.classList.add('is-running');
     try { window.history.pushState({ packetOpen: true }, ''); pushed = true; } catch (_) { pushed = false; }
-    frame.addEventListener('load', function () { try { frame.focus(); } catch (_) {} });
+    var closeBtn = $('run-close');
+    if (closeBtn && typeof closeBtn.focus === 'function') {
+      try { closeBtn.focus(); } catch (_) {}
+    }
+    frame.addEventListener('load', function () {
+      if (session && session.frame === frame) {
+        try { frame.focus(); } catch (_) {}
+      }
+    });
   }
 
   function stop(fromHistory) {
@@ -1341,7 +1585,7 @@
     }
     pushed = false;
     drawPlace();
-    $('start').focus();
+    focusAfterStop();
   }
 
   function note(text) { setText('run-said', text); }
@@ -1556,12 +1800,33 @@
       tell(maker.name + ' cannot open a saved file yet. To change this one, make it again there.');
       return;
     }
-    if (!handoff) { tell('Open ' + maker.name + ', then press Open a file I made there and choose this file.'); return; }
+    var reopenHref = '';
+    if ((current.kind === 'math_secondary' || current.kind === 'math_placement') && window.AlloPacketReopen) {
+      try {
+        var rFn = current.kind === 'math_secondary' ? window.AlloPacketReopen.readMathSecondary : window.AlloPacketReopen.readMathPlacement;
+        if (typeof rFn === 'function') {
+          var rRes = rFn(current.bytes, { verify: verify });
+          if (rRes && rRes.ok && rRes.makerHref) reopenHref = rRes.makerHref;
+        }
+      } catch (_) {}
+    }
+    if (!handoff) {
+      if (reopenHref) {
+        window.location.href = reopenHref;
+        return;
+      }
+      tell('Open ' + maker.name + ', then press Open a file I made there and choose this file.');
+      return;
+    }
     var payload = { name: current.name, bytes: current.bytes };
     if (wantScript) payload.openScript = true;
     handoff.put(payload).then(function () {
-      window.location.href = maker.href + handoff.HASH;
+      window.location.href = reopenHref || (maker.href + handoff.HASH);
     }, function () {
+      if (reopenHref) {
+        window.location.href = reopenHref;
+        return;
+      }
       tell('This browser could not hand the file over. Open ' + maker.name + ', then press Open a file I made there and choose this file.');
     });
   }
@@ -1793,21 +2058,54 @@
     syncOfflineNetBanner();
     window.addEventListener('offline', syncOfflineNetBanner);
     window.addEventListener('online', syncOfflineNetBanner);
-    // 2026-12-12: Opt-in offline launcher Service Worker (packets-open-sw.js) strictly for packets-open.html shell files.
+    // 2026-12-28: Opt-in offline launcher Service Worker (unified packets-offline-sw.js; recognizes legacy packets-open-sw.js).
     // Never registered automatically; user chooses Save / Remove explicitly.
     var offlineRow = $('offline-launcher-row');
     var offlineBtn = $('offline-launcher-btn');
     var swApi = typeof navigator !== 'undefined' && navigator.serviceWorker ? navigator.serviceWorker : null;
     var swSupported = !!(swApi && typeof swApi.register === 'function' && typeof swApi.getRegistration === 'function'
       && window.location && /^https?:$/.test(window.location.protocol));
+    var OPEN_SHELL_NAMES = ['packets-open.html', 'packets-open.css', 'packets-open.js', 'packets-page.js', 'packets.css', 'packets-mark.svg', 'packets_studio_helpers.js', 'packets_verify_core.js', 'packets_handoff.js'];
+    function swScriptMatches(worker) {
+      var u = String((worker && worker.scriptURL) || '');
+      return u.indexOf('packets-offline-sw.js') >= 0 || u.indexOf('packets-open-sw.js') >= 0;
+    }
+    function countCachedOpenShell() {
+      if (!window.caches || typeof window.caches.open !== 'function') return Promise.resolve(0);
+      var names = ['alloflow-packets-offline-v1', 'alloflow-packets-open-shell-v4', 'alloflow-packets-open-shell-v1'];
+      return Promise.all(names.map(function (cname) {
+        return window.caches.open(cname).then(function (cache) { return cache.keys(); }).then(function (keys) {
+          if (!Array.isArray(keys)) return 0;
+          var hits = 0;
+          for (var i = 0; i < keys.length; i++) {
+            var u = String((keys[i] && keys[i].url) || '');
+            for (var j = 0; j < OPEN_SHELL_NAMES.length; j++) {
+              if (u.slice(-OPEN_SHELL_NAMES[j].length) === OPEN_SHELL_NAMES[j]) { hits++; break; }
+            }
+          }
+          return hits;
+        }).catch(function () { return 0; });
+      })).then(function (counts) {
+        return Math.max.apply(null, counts);
+      }, function () { return 0; });
+    }
+    function requestOpenPackCache(reg) {
+      var target = (reg && (reg.active || reg.waiting || reg.installing)) || (swApi && swApi.controller);
+      if (target && typeof target.postMessage === 'function') {
+        try { target.postMessage({ type: 'CACHE_PACK', pack: 'open' }); } catch (_) {}
+      }
+      if (swApi && swApi.ready && typeof swApi.ready.then === 'function') {
+        swApi.ready.then(function (readyReg) {
+          if (readyReg && readyReg.active && typeof readyReg.active.postMessage === 'function') {
+            try { readyReg.active.postMessage({ type: 'CACHE_PACK', pack: 'open' }); } catch (_) {}
+          }
+        }).catch(function () {});
+      }
+    }
     function refreshOfflineCacheReadout() {
       if (!offlineBtn || offlineBtn.getAttribute('data-offline-ready') !== '1') return;
-      if (!window.caches || typeof window.caches.open !== 'function') return;
-      window.caches.open('alloflow-packets-open-shell-v1').then(function (cache) {
-        return cache.keys();
-      }).then(function (keys) {
+      countCachedOpenShell().then(function (n) {
         if (!offlineBtn || offlineBtn.getAttribute('data-offline-ready') !== '1') return;
-        var n = Array.isArray(keys) ? keys.length : 0;
         if (n > 0) {
           setText('offline-launcher-said', 'Ready offline on this browser (' + count(n, 'launcher file', 'launcher files') + ' cached \u2014 works without Wi-Fi; never caches student files).');
         }
@@ -1815,9 +2113,7 @@
     }
     function syncOfflineLauncher(reg) {
       if (!offlineRow || !offlineBtn) return;
-      var active = !!(reg && ((reg.active && String(reg.active.scriptURL || '').indexOf('packets-open-sw.js') >= 0)
-        || (reg.installing && String(reg.installing.scriptURL || '').indexOf('packets-open-sw.js') >= 0)
-        || (reg.waiting && String(reg.waiting.scriptURL || '').indexOf('packets-open-sw.js') >= 0)));
+      var active = !!(reg && (swScriptMatches(reg.active) || swScriptMatches(reg.installing) || swScriptMatches(reg.waiting)));
       offlineBtn.setAttribute('data-offline-ready', active ? '1' : '0');
       offlineBtn.textContent = active ? 'Remove offline launcher' : 'Save this launcher for offline use';
       setText('offline-launcher-said', active
@@ -1828,24 +2124,37 @@
         var pending = reg && (reg.installing || reg.waiting);
         if (pending && typeof pending.addEventListener === 'function') {
           pending.addEventListener('statechange', function () {
-            if (pending.state === 'installed' || pending.state === 'activated') refreshOfflineCacheReadout();
+            if (pending.state === 'installed' || pending.state === 'activated') {
+              requestOpenPackCache(reg);
+              refreshOfflineCacheReadout();
+            }
           });
         }
       }
     }
     if (swSupported && offlineRow && offlineBtn) {
       offlineRow.hidden = false;
-      swApi.getRegistration('./').then(syncOfflineLauncher, function () { syncOfflineLauncher(null); });
+      swApi.getRegistration('./').then(function (reg) {
+        if (reg && String(((reg.active || reg.waiting || reg.installing) && (reg.active || reg.waiting || reg.installing).scriptURL) || '').indexOf('packets-offline-sw.js') >= 0) {
+          return countCachedOpenShell().then(function (n) { syncOfflineLauncher(n > 0 ? reg : null); });
+        }
+        syncOfflineLauncher(reg);
+      }, function () { syncOfflineLauncher(null); });
       offlineBtn.addEventListener('click', function () {
         offlineBtn.disabled = true;
         var isReady = offlineBtn.getAttribute('data-offline-ready') === '1';
         if (isReady) {
           swApi.getRegistration('./').then(function (reg) {
             if (reg && reg.active) { try { reg.active.postMessage({ type: 'CLEAR_OPEN_CACHE' }); } catch (_) {} }
-            return reg ? reg.unregister() : false;
+            var url = String(((reg && reg.active && reg.active.scriptURL) || ''));
+            if (reg && url.indexOf('packets-open-sw.js') >= 0) return reg.unregister();
+            return false;
           }).then(function () {
             if (window.caches && typeof window.caches.delete === 'function') {
-              return window.caches.delete('alloflow-packets-open-shell-v1').catch(function () {});
+              return Promise.all([
+                window.caches.delete('alloflow-packets-open-shell-v4').catch(function () {}),
+                window.caches.delete('alloflow-packets-open-shell-v1').catch(function () {})
+              ]);
             }
           }).then(function () {
             offlineBtn.disabled = false;
@@ -1857,7 +2166,8 @@
           });
         } else {
           setText('offline-launcher-said', 'Saving this launcher for offline use\u2026');
-          swApi.register('packets-open-sw.js', { scope: './' }).then(function (reg) {
+          swApi.register('packets-offline-sw.js', { scope: './' }).then(function (reg) {
+            requestOpenPackCache(reg);
             offlineBtn.disabled = false;
             syncOfflineLauncher(reg);
           }, function () {

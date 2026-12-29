@@ -5,7 +5,7 @@
   "office": "USM Office of Registration & Scheduling Services",
   "pages": 2,
   "sourceUrl": "https://usm.maine.edu/registration-scheduling-services/wp-content/uploads/sites/358/2022/07/GPACU-Cross-Registration-Application-Form-1.pdf",
-  "generatedAt": "2026-12-18T23:07:23.581Z",
+  "generatedAt": "2026-12-26T16:36:05.200Z",
   "baseline": {
     "bytes": 99903,
     "compliant": false,
@@ -15,28 +15,28 @@
     "passedChecks": 21978
   },
   "remediated": {
-    "htmlBytes": 13237,
-    "pdfBytes": 143814,
+    "htmlBytes": 23723,
+    "pdfBytes": 409785,
     "mathMlAfCount": 0,
     "verapdf": {
       "compliant": true,
       "failedRules": 0,
       "failedChecks": 0,
       "passedRules": 1727,
-      "passedChecks": 29958,
+      "passedChecks": 37005,
       "ruleSummaries": []
     },
     "axe": {
       "violations": 0,
-      "passes": 39,
+      "passes": 26,
       "incomplete": 0,
       "violationIds": []
     },
     "axe320": {
       "violations": 0,
-      "passes": 40,
-      "overflowPx": 0,
-      "violationIds": []
+      "passes": 26,
+      "violationIds": [],
+      "overflowPx": 0
     },
     "stage1Qa": {
       "failCount": 0,
@@ -48,5 +48,9 @@
       "warnCount": 0,
       "findings": []
     }
-  }
+  },
+  "humanReviewed": false,
+  "unsignedReviewDraft": true,
+  "interactivePdfAcroFormFields": 45,
+  "interactivePdfAcroFormWidgets": 54
 }

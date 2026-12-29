@@ -3,10 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';">
 <title>2026 Commencement Complete Robing Area Map and Directory</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
-  html, body { max-width: 100%; overflow-x: clip; }
+  html, body { max-width: 100%;  }
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 54rem; padding: 2rem 1.25rem 3rem; line-height: 1.62; overflow-wrap: break-word; }
   a { color: #1e3a8a; text-underline-offset: 2px; }
   .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #fff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
@@ -32,10 +34,13 @@
     table { page-break-inside: auto; }
     tr { page-break-inside: avoid; }
   }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) { a:focus-visible { outline: 3px solid Highlight; } th, td { border: 1px solid CanvasText; } }
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 <header class="paper-header">
   <p class="kicker">University of Southern Maine · Commencement 2026 · AlloFlow Accessible Rebuild (Unsigned Draft)</p>
   <h1>2026 Commencement Complete Robing Area Map and Directory</h1>
@@ -64,7 +69,7 @@
 
   <section id="sec-grad" aria-labelledby="h-grad">
     <h2 id="h-grad">2. Graduate Programs Robing Zone (Green L1)</h2>
-    <div class="table-wrap" role="region" tabindex="0" aria-label="Graduate Programs Robing Zone Green L1">
+    <div class="table-wrap" tabindex="0">
       <table>
         <caption><strong>Table 1.</strong> Graduate degree and Certificate of Advanced Study (CAS) programs assigned to Zone Green L1.</caption>
         <thead>
@@ -83,7 +88,7 @@
 
   <section id="sec-bacc" aria-labelledby="h-bacc">
     <h2 id="h-bacc">3. Baccalaureate Robing Zones (L2, L3, and R1 through R10)</h2>
-    <div class="table-wrap" role="region" tabindex="0" aria-label="Baccalaureate Robing Zone Assignments">
+    <div class="table-wrap" tabindex="0">
       <table>
         <caption><strong>Table 2.</strong> Complete Baccalaureate robing zone directory by color code, zone number, college, and major.</caption>
         <thead>

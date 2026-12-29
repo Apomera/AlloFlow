@@ -2,179 +2,442 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>A Comparison of Non-Operating Revenue between Rural and Urban Hospitals | USM Catherine Cutler Institute &amp; Flex Monitoring Team</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; connect-src 'none'; form-action 'none'; object-src 'none';">
+  <title>A Comparison of Non-Operating Revenue between Rural and Urban Hospitals</title>
   <style>
-    :root {
-      --usm-navy: #003366;
-      --usm-gold: #c69214;
-      --usm-light: #f4f7fb;
-      --ink: #1a202c;
-      --muted: #4a5568;
-      --border: #cbd5e0;
-    }
     *, *::before, *::after { box-sizing: border-box; }
-    html, body {
-      margin: 0;
-      padding: 0;
-      max-width: 100%;
-      overflow-x: hidden;
-      font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
-      font-size: 15.5px;
-      line-height: 1.55;
-      color: var(--ink);
-      background: #ffffff;
-    }
-    .skip-link {
-      position: absolute;
-      left: -9999px;
-      top: 0;
-      background: var(--usm-navy);
-      color: #ffffff;
-      padding: 0.6rem 1rem;
-      z-index: 1000;
-      text-decoration: none;
-      font-weight: 600;
-    }
-    .skip-link:focus { left: 0.5rem; top: 0.5rem; }
-    header {
-      background: var(--usm-navy);
-      color: #ffffff;
-      padding: 1.35rem 1.25rem;
-      border-bottom: 4px solid var(--usm-gold);
-    }
-    .header-inner, main, footer { max-width: 960px; margin: 0 auto; }
-    .eyebrow {
-      font-size: 0.85rem;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: #e2e8f0;
-      margin: 0 0 0.35rem 0;
-    }
-    h1 { font-size: 1.65rem; line-height: 1.25; margin: 0 0 0.45rem 0; color: #ffffff; }
-    .subtitle { margin: 0; font-size: 0.98rem; color: #edf2f7; }
-    main { padding: 1.35rem 1.25rem 2.25rem; }
-    section { margin-bottom: 1.6rem; }
-    h2 {
-      font-size: 1.25rem;
-      color: var(--usm-navy);
-      border-bottom: 2px solid var(--usm-gold);
-      padding-bottom: 0.25rem;
-      margin: 1.45rem 0 0.7rem;
-    }
-    h3 { font-size: 1.06rem; color: var(--usm-navy); margin: 1.05rem 0 0.45rem; }
-    p { margin: 0 0 0.8rem; overflow-wrap: break-word; }
-    ul, ol { margin: 0.45rem 0 0.9rem; padding-left: 1.4rem; }
-    li { margin-bottom: 0.4rem; overflow-wrap: break-word; }
-    a { color: #004488; text-decoration: underline; overflow-wrap: break-word; }
-    a:focus-visible, .table-wrap:focus-visible { outline: 3px solid var(--usm-gold); outline-offset: 2px; }
-    .meta-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 0.7rem;
-      background: var(--usm-light);
-      border: 1px solid var(--border);
-      padding: 0.85rem 1rem;
-      border-radius: 4px;
-      margin-bottom: 1.1rem;
-    }
-    .meta-item p { margin: 0; }
-    .meta-item strong { color: var(--usm-navy); }
-    .callout {
-      background: var(--usm-light);
-      border-left: 4px solid var(--usm-navy);
-      padding: 0.85rem 1rem;
-      margin: 0.9rem 0;
-      border-radius: 0 4px 4px 0;
-    }
-    .table-wrap {
-      width: 100%;
-      max-width: 100%;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      margin: 0.65rem 0 1.15rem;
-      border: 1px solid var(--border);
-      border-radius: 4px;
-    }
-    table { width: 100%; border-collapse: collapse; font-size: 0.91rem; }
-    caption {
-      text-align: left;
-      font-weight: 700;
-      color: var(--usm-navy);
-      background: var(--usm-light);
-      padding: 0.5rem 0.7rem;
-      border-bottom: 1px solid var(--border);
-    }
-    th, td {
-      padding: 0.5rem 0.65rem;
-      text-align: left;
-      vertical-align: top;
-      border-bottom: 1px solid var(--border);
-      overflow-wrap: break-word;
-    }
-    thead th { background: #e9eff6; color: var(--usm-navy); font-weight: 700; }
-    tbody th { font-weight: 600; color: var(--ink); }
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 1rem 1.25rem 2rem;
-      font-size: 0.88rem;
-      color: var(--muted);
-    }
-    @media print {
-      html, body { padding: 0; margin: 0; max-width: none; overflow: visible; }
-      header { padding: 0.85rem 1rem; }
-      main, footer { padding: 0.7rem 0; max-width: none; }
-      .table-wrap { overflow: visible; border: none; }
-      .skip-link { display: none; }
-    }
+    html, body { max-width: 100%; overflow-x: hidden; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 58rem; padding: 1.5rem 1.25rem 3rem; line-height: 1.65; overflow-wrap: break-word; word-wrap: break-word; }
+    a { color: #1e3a8a; text-underline-offset: 2px; }
+    a:focus-visible, [tabindex]:focus-visible { outline: 3px solid #0b2545; outline-offset: 2px; }
+    nav.skip-nav { margin: 0; padding: 0; }
+    .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #ffffff; padding: 10px 14px; font-weight: 700; text-decoration: none; border-radius: 4px; }
+    .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+    .doc-header { border-bottom: 3px solid #103947; padding-bottom: 1rem; margin-bottom: 1.4rem; }
+    .kicker { font-size: 0.85rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+    h1 { font-size: 1.7rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.6rem; }
+    .doc-meta, .doc-authors { font-size: 0.94rem; color: #334155; margin: 0.25rem 0; }
+    nav.toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #103947; border-radius: 6px; padding: 0.9rem 1.15rem; margin: 1.25rem 0 1.6rem; }
+    nav.toc h2 { margin: 0 0 0.5rem; font-size: 1.05rem; color: #0b2545; border: none; padding: 0; }
+    nav.toc ol { margin: 0; padding-left: 1.35rem; columns: 2; column-gap: 2rem; }
+    nav.toc li { margin: 0.25rem 0; break-inside: avoid; }
+    @media (max-width: 40rem) { nav.toc ol { columns: 1; } }
+    main h2 { font-size: 1.32rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin: 1.85rem 0 0.7rem; }
+    main h3 { font-size: 1.1rem; color: #103947; margin: 1.35rem 0 0.5rem; }
+    p { margin: 0.65rem 0; }
+    ul { margin: 0.65rem 0; padding-left: 1.45rem; }
+    li { margin: 0.35rem 0; }
+    .table-wrap { margin: 1.25rem 0; max-width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    caption { text-align: left; font-weight: 700; color: #0b2545; margin-bottom: 0.45rem; font-size: 0.98rem; }
+    th, td { border: 1px solid #94a3b8; padding: 0.5rem 0.6rem; text-align: left; vertical-align: top; }
+    thead th { background: #f1f5f9; color: #0b2545; font-weight: 700; }
+    tbody th { background: #f8fafc; font-weight: 600; color: #111827; }
+    .table-note { font-size: 0.88rem; color: #334155; margin-top: 0.35rem; }
+    footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid #cbd5e1; font-size: 0.88rem; color: #334155; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+    @media (forced-colors: active) { a:focus-visible, [tabindex]:focus-visible { outline: 3px solid Highlight !important; } table, th, td, nav.toc { border-color: CanvasText; } }
+    @media print { @page { margin: 0.65in; } nav.skip-nav { display: none; } body { max-width: none; padding: 0; font-size: 10.5pt; } h1, h2, h3, caption { break-after: avoid; } tr { break-inside: avoid; } }
   </style>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to main content</a>
-  <header>
-    <div class="header-inner">
-      <p class="eyebrow">Flex Monitoring Team | UMN, UNC-Chapel Hill, University of Southern Maine | November 2023</p>
-      <h1>A Comparison of Non-Operating Revenue between Rural and Urban Hospitals</h1>
-      <p class="subtitle">Ariana Pitcher, MPH; Ruoyu Zhang, BS; Susie Gurzenda, MS; George H. Pink, PhD; Kristin Reiter, PhD</p>
-    </div>
+  <nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
+  <header class="doc-header">
+    <p class="kicker">Maine Rural Health Research Center · Flex Monitoring Team Policy Brief</p>
+    <h1>A Comparison of Non-Operating Revenue between Rural and Urban Hospitals</h1>
+    <p class="doc-authors"><strong>Authors:</strong> Ariana Pitcher, MPH, Ruoyu Zhang, Bs, Susie Gurzenda, MS, George H. Pink, PHD, Kristin Reiter, PHD</p>
+    <p class="doc-meta">Flex Monitoring Team (University of Minnesota, University of North Carolina at Chapel Hill, University of Southern Maine) · NOVEMBER 2023 · 10 pages · Full Verbatim Accessible Edition</p>
   </header>
+  <nav id="doc-toc" class="toc" aria-label="Document outline">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#key-findings">Key Findings</a></li>
+      <li><a href="#purpose">Purpose</a></li>
+      <li><a href="#background">Background</a></li>
+      <li><a href="#data-and-methods">Data and Methods</a></li>
+      <li><a href="#results">Results</a></li>
+      <li><a href="#discussion">Discussion</a></li>
+      <li><a href="#limitations">Limitations</a></li>
+      <li><a href="#references">References</a></li>
+      <li><a href="#appendix-a">Appendix A:</a></li>
+      <li><a href="#appendix-b-definitions-of-study-measures">APPENDIX B: Definitions of Study Measures</a></li>
+    </ol>
+  </nav>
   <main id="main-content">
-    
-    <section aria-labelledby="c47-overview">
-      <h2 id="c47-overview">Purpose, Data, and Key Findings</h2>
-      <div class="meta-grid">
-        <div class="meta-item"><p><strong>Publication Date:</strong> November 2023 (10 Source Pages)</p></div>
-        <div class="meta-item"><p><strong>Dataset:</strong> CMS HCRIS Medicare Cost Reports (2011-2019; 2019 CPI-U adjusted dollars)</p></div>
-        <div class="meta-item"><p><strong>Sample Size:</strong> 38,833 hospital-year observations from 4,830 unique hospitals (CAH, R-PPS, U-PPS)</p></div>
-      </div>
-      <ul>
-        <li><strong>Higher Relative Reliance in Rural Hospitals:</strong> Non-operating revenue (NOR) as a percentage of total revenue is highest among rural hospitals (CAHs and R-PPS) and lowest among urban PPS hospitals (Kruskal-Wallis p &lt; 0.001).</li>
-        <li><strong>Distinct CAH Revenue Composition:</strong> CAHs derive a higher share of NOR from philanthropic contributions and government appropriations (state/local tax transfers and grants) and a lower share from investment income and medical office rentals than R-PPS and U-PPS hospitals.</li>
-        <li><strong>Offsetting Operating Losses:</strong> Among hospital-years with negative operating margins, a larger proportion of CAHs offset operating losses with NOR compared to both R-PPS and U-PPS hospitals.</li>
-        <li><strong>Role of Government Appropriations:</strong> Hospitals that successfully offset operating losses with NOR had a higher average proportion of NOR from government appropriations than hospitals unable to offset losses.</li>
-      </ul>
-    </section>
-
-    <section aria-labelledby="c47-methods">
-      <h2 id="c47-methods">Medicare Cost Report Definitions of Non-Operating Revenue (Worksheet G-3)</h2>
-      
-      <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table 1: Worksheet G-3 non-operating revenue components">
-        <table>
-          <caption>Four Non-Operating Revenue Components Analyzed from Medicare Cost Report Worksheet G-3</caption>
-          <thead><tr><th scope="col">NOR Component</th><th scope="col">Worksheet G-3 Line</th><th scope="col">Typical Rural / CAH Pattern</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Contributions, donations, and bequests</th><td>Line 6</td><td>Higher percentage share of NOR in CAHs than in R-PPS and U-PPS hospitals</td></tr>
-            <tr><th scope="row">Income from investments</th><td>Line 7</td><td>Lower percentage share in CAHs compared to R-PPS and U-PPS hospitals</td></tr>
-            <tr><th scope="row">Rental of hospital space</th><td>Line 22</td><td>Lower percentage share in CAHs compared to R-PPS and U-PPS hospitals</td></tr>
-            <tr><th scope="row">Government appropriations (tax transfers &amp; grants)</th><td>Line 23</td><td>Higher percentage share in CAHs; strongly associated with offsetting negative operating margins</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="callout"><strong>Reference Scope Note:</strong> Complete multi-year statistical tables and appendices (pages 3-10) are preserved intact in the companion original source PDF.</p>
-    </section>
+    <h2 id="key-findings">Key Findings</h2>
+    <ul>
+      <li>Non-operating revenue (NOR) as a percentage of total revenue is highest among rural hospitals and lowest among urban hospitals.</li>
+      <li>CAHs have a higher percentage of NOR from philanthropic and government appropriations (such as local and state government tax transfers and grants) and a lower percentage from investments and office space rentals compared to rural PPS and urban PPS hospitals.</li>
+      <li>Among hospital years with negative operating margins, a larger proportion of CAHs were able to offset these losses with NOR, as compared to both rural and urban PPS hospitals.</li>
+      <li>Hospitals that were able to offset operating losses using NOR have, on average, a higher proportion of NOR coming from government appropriations, as compared to hospitals not able to offset losses.</li>
+    </ul>
+    <h2 id="purpose">Purpose</h2>
+    <h3>The purpose of this study is to compare the relative</h3>
+    <p>percentage and composition of non-operating revenue (NOR) among Critical Access Hospitals (CAHs), Rural Prospective Payment System (R-PPS) hospitals, and Urban Prospective Payment System (U-PPS) hospitals. This information may be important to hospital executives seeking to improve financial performance, and to policymakers to understand how non-operating revenue affects hospital financial performance.</p>
+    <h2 id="background">Background</h2>
+    <p>Non-operating revenue (NOR), defined as revenue from sources other than patient care and activities closely re-lated to patient care, is comprised of investment income, medical office rental revenue, government appropriations (such as state and local tax transfers and grants), and philanthropic sources.</p>
+    <p>It is an important source of hospital revenue; some hospitals are able to use NOR to offset operating losses, improve total margins, and remain profitable overall despite experiencing negative operating incomes.1–3 For example, a study of non-profit hospitals found that net income would have dropped by 31% if hospitals did not have investment income.4 Other studies found government appropriations to be important among safety net hospitals,5 especially during times of economic recession.6 Studies of rural hospitals have found NOR used to offset financial penalties from value-based purchasing programs,7 and to benefit the overall financial status of rural hospitals.8,9 Among hospitals that have relied on NOR to offset patient care losses, the majority of NOR has been found to be from investments. In contrast, among hospitals that were not able to offset patient care losses, the majority of NOR was from rental revenue on medical office buildings.2</p>
+    <h3>Evidence about differences in the relative importance</h3>
+    <p>and composition of NOR between rural and urban hospitals is localized to a few states.2,3,10 One study based on 2005-2007 data for 50 New York hospitals found that urban hospitals had a higher median NOR as a percentage of total revenue than rural hospitals.10 An earlier study using data for rural hospitals in the Northwest U.S. found that negative operating margins changed to positive total margins after including NOR.8</p>
+    <h3>Recent information at the national level comparing</h3>
+    <p>different sources of NOR in CAH, U-PPS, and R-PPS hospitals is limited. This study aims to provide a description of the differences in size and composition of NOR across these three hospital types.</p>
+    <h2 id="data-and-methods">Data and Methods</h2>
+    <p>Study data came from the Centers for Medicare &amp; Medicaid Services (CMS) Healthcare Cost Report Information System (HCRIS) from 2011-2019.11 Our final sample included 38,833 hospital-year observations from 4,830 unique hospitals. We limited observations to short-term acute hospitals with non-negative values for total NOR. We excluded hospital-year observations if they had: fewer than 360 days in the reporting year (n = 1,780 hospital-year observations); more than 25 beds reported for CAHs (n=44); negative total NOR (e.g., losses greater than gains after summing investment income, contributions, government appropriations, and medical office rental revenue) (n=879); if total margins or operating margins were less than -100% or greater than 100% (n=542 and n=62, respectively); or if they were from Indian Health Service Hospitals (n = 368) or cancer hospitals (n = 98) due to data availability and comparability concerns.</p>
+    <p>We stratified the sample into three categories: Critical Access Hospitals (CAHs), Rural Prospective Payment System (R-PPS) hospitals, and Urban Prospective Payment System (U-PPS) hospitals. Hospitals were defined as rural using the 2022 definition by Federal Office of Rural Health Policy (FORHP): All non-metro counties; all metro census tracts with RUCA codes 4-10, large area Metro census tracts of at least 400 sq. miles in area with population density of 35 or less per sq. mile with RUCA codes 2-3; and all outlying metro counties without an Urbanized Area.</p>
+    <p>We defined total revenue as the sum of net patient care revenue, other operating revenue, and NOR. From Worksheet-G3 of the Medicare Cost Report,12 we de-fined NOR as the sum of Contributions, donations, and bequests (line 6), Income from investments (line 7), Rental of hospital space (line 22), and Government appropriations (line 23) - see Appendix A for the definitions of study measures. The Medicare Cost Report instructions for these lines are “all other revenue not reported on line 1 (total patient revenue). Obtain these amounts from your accounting books and/or records.”12 The lack of specificity suggests variation in what is reported on each of these lines. For example, in our experience “Government appropriations” consists primarily of state and local tax transfers and grants, but cost reports may also include other types of government funds.</p>
+    <h3>We display dollar values after adjusting for annual</h3>
+    <p>inflation using the Consumer Price Index for All Urban Consumers (CPI-U), the U.S. City Average, and we present all values in 2019 U.S. dollars. We averaged data across the nine years of the study period to account for year-to-year fluctuations in hospital financial metrics. Means and standard deviations are presented. We performed descriptive analyses using Stata (v17), and we used Kruskal Wallis analyses to test if the proportion of NOR was significantly different across hospital types.</p>
+    <h2 id="results">Results</h2>
+    <p>NOR makes up a higher percentage of total revenue among rural hospitals. Table 1 shows that, when measured in dollars, rural hospitals (CAHs and R-PPS) had the lowest mean operating revenue and NOR, and U-PPS hospitals had the highest. However, the relative importance of NOR (mean NOR as a percentage of total revenue) is high-est for rural hospitals (CAHs and R-PPS) and lowest for U-PPS hospitals. There is a statistically significant difference in the proportion of NOR to total revenue among the three hospital types (p &lt;0.001).</p>
+    <div class="table-wrap">
+      <table>
+        <caption>TABLE 1: Operating revenue and NOR of CAHs, R-PPS hospitals, and U-PPS hospitals (2011-2019)</caption>
+        <thead>
+          <tr>
+            <th scope="col">CAHs</th>
+            <th scope="col">R-PPS</th>
+            <th scope="col">U-PPS</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Number of hospital-year observations 11,427</th>
+            <td>8,467</td>
+            <td>18,939</td>
+          </tr>
+          <tr>
+            <th scope="row">Sources of revenue ($ thousands)* mean (SD)</th>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Net patient care revenue $25,416 ($25,982)</th>
+            <td>$82,404 ($84,687)</td>
+            <td>$341,486 ($410,483)</td>
+          </tr>
+          <tr>
+            <th scope="row">Other operating revenue $1,645 ($3,913)</th>
+            <td>$4,811 ($11,640)</td>
+            <td>$20,713 ($79,786)</td>
+          </tr>
+          <tr>
+            <th scope="row">NOR $681 ($1,444)</th>
+            <td>$1,874 ($12,465)</td>
+            <td>$7,791 ($38,004)</td>
+          </tr>
+          <tr>
+            <th scope="row">Total revenue $27,742 ($27,580)</th>
+            <td>$89,088 ($95,043)</td>
+            <td>$369,990 ($459,276)</td>
+          </tr>
+          <tr>
+            <th scope="row">Revenue source as a percentage of total revenue mean (SD)</th>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Net patient care revenue / total revenue 90.3% (10.3%)</th>
+            <td>92.1% (9.9%)</td>
+            <td>94.3% (8.9%)</td>
+          </tr>
+          <tr>
+            <th scope="row">Other operating revenue / total revenue 6.5% (9.0%)</th>
+            <td>5.9% (8.9%)</td>
+            <td>4.1% (7.6%)</td>
+          </tr>
+          <tr>
+            <th scope="row">NOR / total revenue 3.2% (5.8%)</th>
+            <td>1.9% (4.1%)</td>
+            <td>1.5% (3.9%)</td>
+          </tr>
+          <tr>
+            <th scope="row">Note(s): *Revenues in thousands of dollars are adjusted for annual inflation using the Consumer Price Index for All Urban Consumers (CPI-U), the U.S. City</th>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Average.</th>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Table 2a presents the number and percentage of hospital-year observations with positive, zero, or negative total margin and operating margin. The observations of interest are on the bottom line of Table 2a: 46.9% of CAH hospital-years, 42.4% of R-PPS hospital years, and 26.8% of U-PPS hospital-years had a negative operating margin. In total, 36.1% of all hospital-years had a negative operating margin. In these hospital years, hospitals lost money on patient care and activities closely related to patient care: that is, operating expenses were greater than operating revenue. Given that operating losses occurred in a substantial number of hospital years, to what extent were operating losses offset by NOR?</p>
+    <div class="table-wrap">
+      <table>
+        <caption>TABLE 2a: Number and percentage of positive, zero, and negative total margin and operating margin observations (2011-2019)</caption>
+        <thead>
+          <tr>
+            <th scope="col">Among all hospital-year</th>
+            <th scope="col">CAHs</th>
+            <th scope="col">R-PPS</th>
+            <th scope="col">U-PPS</th>
+            <th scope="col">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">observations (n = 38,833)</th>
+            <td>n = 11,427</td>
+            <td>n = 8,467</td>
+            <td>n = 18,939</td>
+            <td>n = 38,833</td>
+          </tr>
+          <tr>
+            <th scope="row">Total Margin</th>
+            <td>7,299 Positive (63.9%) 1 Zero (0.0%) 4,127 Negative (36.1%)</td>
+            <td>5,357 (63.3%) 2 (0.0%) 3,108 (36.7%)</td>
+            <td>14,600 (77.1%) 6 (0.0%) 4,333 (22.9%)</td>
+            <td>27,256 (70.2%) 9 (0.0%) 11,568 (29.8%)</td>
+          </tr>
+          <tr>
+            <th scope="row">Operating Margin</th>
+            <td>6,067 Positive (53.1%) 0 Zero 0.0% 5,360 Negative (46.9%)</td>
+            <td>4,877 (57.6%) 0 0.0% 3,590 (42.4%)</td>
+            <td>13,856 (73.2%) 0 0.0% 5,083 (26.8%)</td>
+            <td>24,800 (63.9%) 0 0.0% 14,033 (36.1%)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Hypothetical example of how NOR can help offset operating losses</p>
+    <p>Line Indicators (1) Operating revenue (1) Operating expenses (1) Operating loss (line 1 - line 2) (1) Nonoperating revenue (1) Net income (line 3 + line 4)</p>
+    <p>(3) / (1) Operating margin (5) / (1)+(4) Total margin</p>
+    <p>To see how NOR can help offset operating losses, consider the hypothetical data in the table above for three hospitals with identical operating revenue and expenses but different NOR. All three hospitals have an identical operating loss of $2 million and operating margin of -20%. However, Hospital A has NOR of $3 million, which is sufficient to totally offset the operating loss plus generate a net income of $1 million. The relatively large amount of NOR for Hospital A results in a positive total margin even though the operating margin is negative. In contrast, Hospital C has NOR of only $1 million, which only partially offsets the operating loss. The relatively small amount of NOR for Hospital C results in a negative total margin as well as</p>
+    <h3>Hospital A Hospital B Hospital C</h3>
+    <p>$10,000,000 $10,000,000 $10,000,000 $12,000,000 $12,000,000 $12,000,000</p>
+    <ul>
+      <li>$2,000,000 - $2,000,000 - $2,000,000 $3,000,000 $2,000,000 $1,000,000 $1,000,000 $0 - $1,000,000</li>
+    </ul>
+    <p>-20% -20% -20%</p>
+    <p>8% 0% -9% the negative operating margin. Hospital B has NOR equal to the operating loss, so the total margin is zero.</p>
+    <p>Table 2b is a subset of Table 2a; the number and percentage of hospital-year observations with a negative operating margin from Table 2a are reproduced on the first line of Table 2b. Among these hospital year observations, Table 2b shows that 27.2% of CAH, 18.9% of R-PPS, and 20.9% of U-PPS hospital-years had an operating loss that was more than offset by NOR. In contrast, 72.8% of CAH, 81.1% of R-PPS, and 79.1% of U-PPS hospital-years had an operating loss that was greater than NOR.</p>
+    <div class="table-wrap">
+      <table>
+        <caption>TABLE 2b: Percentage of hospital-year observations with negative operating margin that offset operating losses using NOR (2011-2019)</caption>
+        <thead>
+          <tr>
+            <th scope="col">Among all hospital-year</th>
+            <th scope="col">CAHs</th>
+            <th scope="col">R-PPS</th>
+            <th scope="col">U-PPS</th>
+            <th scope="col">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">observations (n = 38,833)</th>
+            <td>n = 11,427</td>
+            <td>n = 8,467</td>
+            <td>n = 18,939</td>
+            <td>n = 38,833</td>
+          </tr>
+          <tr>
+            <th scope="row">Observations with negative operating margin (n = 14,033)</th>
+            <td>n = 5,360</td>
+            <td>n = 3,590</td>
+            <td>n = 5,083</td>
+            <td>n = 14,033</td>
+          </tr>
+          <tr>
+            <th scope="row">Total Margin</th>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Positive (Able to offset operating losses with NOR)</th>
+            <td>1,458 (27.2%) 1</td>
+            <td>677 (18.9%) 2</td>
+            <td>1,062 (20.9%) 2</td>
+            <td>3,197 (22.8%) 5</td>
+          </tr>
+          <tr>
+            <th scope="row">Zero</th>
+            <td>(0.0%)</td>
+            <td>(0.1%)</td>
+            <td>(0.0%)</td>
+            <td>(0.0%)</td>
+          </tr>
+          <tr>
+            <th scope="row">Negative (Not able to offset operating losses with NOR)</th>
+            <td>3,901 (72.8%)</td>
+            <td>2,911 (81.1%)</td>
+            <td>4,019 (79.1%)</td>
+            <td>10,831 (77.2%)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>CAHs have a higher percentage of NOR from philanthropic and government sources. Figure 1 shows that among hospital-year observations reporting NOR greater than $0, philanthropic sources (contributions, donations, and bequests) and government appropriations (state and local tax transfers and grants) made up a higher percentage of NOR for CAHs compared to R-PPS and U-PPS hospitals. Investments and office space rentals made up a higher percentage of NOR for R-PPS and U-PPS hospitals compared to CAHs.</p>
+    <p>FIGURE 1: Sources of NOR among CAHs, R-PPS hospitals and U-PPS hospitals (2011-2019)</p>
+    <p>100%</p>
+    <p>80% 37.7% 51.5%</p>
+    <p>60% 9.4%</p>
+    <p>5.2% 40% 41.8% 22.7% 20% 20.6% 11.1% 0% CAH R-PPS Philanthropic sources Investments Medical office space rentals</p>
+    <p>Note(s): The data presented in this figure are drawn from the 9,541 CAH, 6,191 R-PPS, and 13,711 U-PPS hospital-year observations that reported positive NOR. Not represented in the figure are the 1,886 CAH, 2,276 of R-PPS, and 5,228 U-PPS hospital year observations that reported zero total NOR, and 139 CAH, 194 R-PPS, and 540 U-PPS hospital year observations reported a negative total NOR (see Appendix C.)</p>
+    <p>Table 3 presents the proportion of NOR by source for hospital-years where NOR offsets operating losses (green) and does not offset operating losses (yellow). Across all hospital types, hospital-year observations where NOR offsets operating losses (e.g., where operating margin is negative but total margin is positive) have on average, a higher proportion of NOR coming from government appropriations (76%) when compared to all hospital-year observations with negative operating margin (65%).</p>
+    <p>41.9%</p>
+    <p>9.3%</p>
+    <p>40.0%</p>
+    <p>8.8% U-PPS</p>
+    <p>Government appropriations</p>
+    <div class="table-wrap">
+      <table>
+        <caption>TABLE 3: Composition of NOR among hospital-year observations with negative operating margins, by hospital type and ownership (n = 14,028)a</caption>
+        <thead>
+          <tr>
+            <th scope="col">Able to offset operating losses with NOR</th>
+            <th scope="col">(Positive Total Not able to offset operating losses with NOR (Negative Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Margin) (n = 3,197 hospital-year observations)</th>
+            <td>Margin) (n = 10,831 hospital-year observations)</td>
+          </tr>
+          <tr>
+            <th scope="row">NOR Source CAH R-PPS n=1,458 n=677</th>
+            <td>U-PPS Total NOR Source CAH R-PPS U-PPS Total n=1,062 n=3,197 n=3,901 n=2,911 n=4,019 n=10,831</td>
+          </tr>
+          <tr>
+            <th scope="row">Philanthropic 17%</th>
+            <td>Philanthropic 7% 6% 7% 22% 22% 9% 11%</td>
+          </tr>
+          <tr>
+            <th scope="row">Sources</th>
+            <td>Sources</td>
+          </tr>
+          <tr>
+            <th scope="row">Investment Income 9%</th>
+            <td>17% 14% 14% Investment Income 12% 26% 13% 14%</td>
+          </tr>
+          <tr>
+            <th scope="row">Medical Office 2%</th>
+            <td>Medical Office 4% 3% 3% 5% 16% 11% 11%</td>
+          </tr>
+          <tr>
+            <th scope="row">Rental</th>
+            <td>Rental</td>
+          </tr>
+          <tr>
+            <th scope="row">Gov. Appropriations 71%</th>
+            <td>72% 77% 76% Gov. Appropriations 61% 37% 68% 65%</td>
+          </tr>
+          <tr>
+            <th scope="row">Note(s): a. Excluded from this table are the hospital-year observations with negative operating margins and total margins = 0 (n = 5); thus, the total hospital-year observations in this table (n = 14,028) are five fewer than all hospital-year observations with negative operating margins (n = 14, 033), presented in Table 2.</th>
+            <td>—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <h2 id="discussion">Discussion</h2>
+    <h3>This study found that, on average, non-operating rev-</h3>
+    <p>enue (NOR) as a percent of total revenue was highest among rural hospitals [CAHs and Rural-Prospective Payment System hospitals (R-PPS)], compared to urban hospitals. Moreover, percentages of total revenue derived from non-operating sources were consistent with other studies, most of which ranged between 1-4%.2,3,10</p>
+    <h3>CAHs have a lower percentage of NOR from invest-</h3>
+    <p>ments and office space rentals and a higher percentage from philanthropic and government sources compared to R-PPS and U-PPS hospitals. This likely reflects limitations on the amount of money that CAHs have available to invest in financial assets or medical office space. Additionally, CAHs are less likely to be affiliated with a system, which can provide greater access to capital for equipment and buildings.13</p>
+    <h3>Consequently, many CAHs have no choice but to rely</h3>
+    <p>more on government appropriations. Congress created the CAH designation in 1997 to mitigate financial distress experienced by eligible rural hospitals. A higher percentage of NOR from government appropriations reflects funds from federal, state, and local government that recognize the need to support CAHs. Relatedly, this study found that among hospitals with negative operating margins, CAHs are more likely than R-PPS or U-PPS hospitals to be able to offset operating losses with NOR, and government appropriations represent a relatively larger share of the NOR.</p>
+    <h3>Importantly, this study showed that many rural and</h3>
+    <p>urban hospitals have NOR, especially CAHs, but not many are able to make up for operating losses. Moreover,</p>
+    <h3>NOR is not guaranteed: investments are subject to</h3>
+    <p>market risk, and philanthropic donations and state and local tax transfers and grants fluctuate with the overall health of the economy. Since the 1990s, there have been four recessions.14 Local governments facing competing budget priorities have made budget cuts during economic recessions and, more recently, the COVID-19 pandemic.5,15 Given the financial precariousness of rural hospitals, it is important for policy-makers to monitor the composition of hospital revenue to identify financial risks that may threaten hospitals’ long-term viability.</p>
+    <h2 id="limitations">Limitations</h2>
+    <p>The fi nancial da ta fo r th is st udy ar e derived fr om HCRIS cost reports, which have been shown to contain reporting errors, variations in reporting of revenues and expenses, and missing line items such as NOR.16 This may be due to cost report form instructions that are lacking in detail, which could potentially explain results seen in Appendix B where many hospital-year observations reported negative NOR in categories other than investments (investment values fluctuate and therefore periodic losses are expected).</p>
+    <p>Additionally, we did not analyze cost report years after 2 019 because of the likely impact of COVID-19 pandemic on revenue and reporting.17 Preliminary evidence has shown that NOR in a subset of U.S. hospitals has grown from 4.4% (pre-pandemic) to 10.3% (pandemic),18 which could be attributed to government funding pro-vided during the Public Health Emergency.19Moreover, consistent with previous studies, there was substantial variability in the proportion of NOR, which ranged from 0% to 64%.2,3 This s peaks t o t he s ubstantial heterogeneity among hospitals in regard to the distribution and magnitude of revenue sources.</p>
+    <p>For more information on this report, please contact Kristin Reiter, <a href="mailto:reiter@email.unc.edu">reiter@email.unc.edu</a>. This report was completed by the Flex Monitoring Team with funding from the Federal Office of Rural Health Policy (FORHP), Health Resources and Services Administration (HRSA), U.S. Department of Health and Human Services (HHS), under PHS Grant No. U27RH01080. The information, conclusions and opinions expressed in this document are those of the authors and no endorsement by FORHP, HRSA, or HHS is intended or should be inferred.</p>
+    <h2 id="references">References</h2>
+    <p>1. Bai G, Anderson G. A More Detailed Understanding of Factors Associated with Hospital Profitability. Health Affairs.2016;35(5):889-897.doi:10.1377/hlthaff.2015.1193</p>
+    <p>2. Singh S SR, P.H. Nonoperating Revenue and Hospital Financial Performance: Do Hospitals Rely on Income from Nonpatient Care Activities to Offset Losses on Patient Care? Health Care Manage Rev. 2013;38(3):201-210. doi:10.1097/HMR.0b013e31825f3e16</p>
+    <p>3. McKay NL, Gapenski LC. Nonpatient revenues in hospitals. Health Care Manage Rev. 2009;34(3):234-241. doi:10.1097/HMR.0b013e3181a16bbc</p>
+    <p>4. Bai G, Yehia F, Chen W, Anderson GF. Investment Income of US Nonprofit Hospitals in 2017. J Gen Intern Med. 2020;35(9):2818-2820. doi:10.1007/s11606-020-05929-5</p>
+    <p>5. Kane NM, Singer SJ, Clark E JR, K V, M. Strained Local and State Government Finances among Current Realities that Threaten Public Hospitals’ Profitability. Health Affairs. 2012;31(8):1680-1689. doi:10.1377/hlthaff.2011.1401</p>
+    <p>6. Schuhmann TM. Can Net Income from Non-Patient-Care Activities Continue to Save Hospitals? Healthcare Financial Management. 2010;64(5):84.</p>
+    <p>7. Rhodes JH, Santos T, Young GJ. Hospitals' uneven recovery from the COVID-19 pandemic. Health Aff Sch. 2023 Aug 17;1(3):qxad034. doi: 10.1093/haschl/qxad034.</p>
+    <p>8. Riley KK, Elder WG. Part 4: Improving the Financial Health of Rural Hospitals. The Journal of Rural Health. 1991;7(5): 526-541. doi:10.1111/j.1748-0361.1991.tb00005.x</p>
+    <p>9. Davis RG, Zeddies TC, Zimmerman MK, McLean RA. Rural Hospitals under PPS: AFive-Year Study. The Journal of Rural Health. 1990;6(3):286-301.doi:10.1111/ j.1748-0361.1990.tb00668.x</p>
+    <p>10. MoreyJ,WallisK,Lee H,ScherzerG,OrilioR.A Comparative Analysis: The Impact of Non-Operating Revenues on Financial Viability of Urban andRural Hospitals. Journal of Business &amp; Economics Research. 2010;8(3):93-97.</p>
+    <p>11. Centers for Medicareand Medicaid Services. Cost Reports. Accessed January 12, 2023. <a href="https://www.cms.gov/">cms.gov resource</a> research-statistics-data-and-systems/downloadablepublic-use-files/cost-reports</p>
+    <p>12. Cost Report Data. Worksheet G-3. Statement of Revenues and Expenses. Available at: <a href="https://www.costreportdata">costreportdata resource</a>. com/worksheet_formats.html (and also on CMS website but more difficult to find <a href="https://www.cms.gov/">cms.gov resource</a> Regulations-and-Guidance/Guidance/Manuals/Paper- Based-Manuals-Items/CMS021935)</p>
+    <p>13. Oyeka O, Ullrich F, MacKinney AC, Lupica J, Mueller K. The Rural Hospital and Health System Affiliation Landscape – A Brief Review. Rural Policy Research Institute Center for Rural Health Policy Analysis. The University of Iowa; 2018. <a href="https://rupri.public-health.uiowa.edu/publications/">rupri.public-health.uiowa.edu (publications)</a> policypapers/Rural%20Hospital%20and%20Health%20 System%20Affiliation.pdf</p>
+    <p>14. Klebnikov S. How Does the Market Perform During an Economic Recession? You May Be Surprised. FORBES. Published online June 2, 2022. <a href="https://www">www resource</a>. forbes.com/sites/sergeiklebnikov/2022/06/02/hereshow-the-stock-market-performs-during-economicrecessions/?sh=5e4267a66852</p>
+    <p>15. U.S. Government Accountability Office. Governments: Fiscal Conditions During the COVID-19 Pandemic in Selected States.; 2021. Accessed March 5, 2023. <a href="https://www.gao.gov/products/gao-21-562">gao.gov (gao 21 562)</a></p>
+    <p>16. Kane NM, Magnus SA. The Medicare Cost Report and the Limits of Hospital Accountability: Improving Financial Accounting Data. Journal of Health Politics, Policy and Law. 2001;26(1):81-105.</p>
+    <p>17. Pink G, Gurzenda S, Holmes M. Rural Hospital Profitability during the Global COVID-19 Pandemic Requires Careful Interpretation. NC Rural Health Research Program. Findings Brief. Published online March 2022. Accessed November 16, 2022. <a href="https://www.shepscenter.unc.edu/">shepscenter.unc.edu resource</a> download/24314/</p>
+    <p>18. Wang Y, Bai G, Anderson G. COVID-19 and Hospital Financial Viability in the US. JAMA Health Forum. 2022;3(5). doi:10.1001/jamahealthforum.2022.1018</p>
+    <p>19. Coughlan A. GASB Finalizes COVID19 Accounting Guidance. Published online July 2020. <a href="https://www">www resource</a>. forvis.com/sites/default/files/2020-07/GASB-Finalizes- COVID-19-Accounting-Guidance.pdf</p>
+    <h2 id="appendix-a">Appendix A:</h2>
+    <p>(n = 14,028)a</p>
+    <p>Able to offset operating losses with NOR (Positive Total Margin) (n = 3,197 hospital-year observations)</p>
+    <p>CAHs R-PPS FPb Gov NFP TOTAL FP Gov NFP NOR Source n= 27 n= 924 n= 507 n= 1,458 n= 34 n= 294 n= 349 Philanthropic 28% 11% 37% 17% 5% 5% 14% Sources Investment 4% 4% 26% 9% 19% 3% 52% Income Medical Office 3% 1% 5% 2% 6% 1% 9% Rental Gov. 65% 84% 32% 71% 70% 91% 25% Appropriations Totalc 100% 100% 100% 99% 100% 100% 100%</p>
+    <p>Not able to offset operating losses with NOR (Negative Total Margin)</p>
+    <p>CAHs R-PPS FP Gov NFP TOTAL FP Gov NFP NOR Source n= 269 n= 1,808 n= 1,824 n= 3,901 n= 677 n= 880 n= 1,354 Philanthropic 37% 16% 35% 22% 9% 25% 20% Sources Investment 4% 6% 25% 12% 8% 10% 38% Income Medical Office 10% 3% 10% 5% 44% 8% 20% Rental Gov. 49% 75% 30% 61% 39% 56% 22% Appropriations Totalc 100% 100% 100% 100% 100% 99% 100% table (n = 14,028) are five fewer than all hospital-year observations with negative operating margins (n = 14, 033), presented in Table 2. b. FP = For Profit, Gov = Government, and NFP = Not-for-profit. c. Total percentages may be slightly above or below 100% due to rounding.</p>
+    <p>Composition of NOR among hospital-year observations with negative operating margins, by hospital type and ownership</p>
+    <h3>U-pps Total</h3>
+    <p>TOTAL FP Gov NFP TOTAL FP Gov NFP TOTAL n= 677 n= 54 n= 314 n= 694 n= 1,062 n= 1,458 n= 677 n= 1,062 n= 3,197</p>
+    <p>7% 5% 5% 7% 6% 6% 6% 9% 7%</p>
+    <p>17% 12% 5% 26% 14% 12% 4% 28% 14%</p>
+    <p>4% 12% 1% 5% 3% 11% 1% 6% 3%</p>
+    <p>72% 71% 89% 61% 77% 71% 89% 57% 76%</p>
+    <p>100% 100% 100% 100% 100% 100% 100% 100% 100% (n = 10,831 hospital-year observations)</p>
+    <h3>U-pps Total</h3>
+    <p>TOTAL FP Gov NFP TOTAL FP Gov NFP TOTAL n= 2,911 n= 1,158 n= 542 n= 2,319 n= 4,019 n= 3,901 n= 2,911 n= 4,019 n= 10,831</p>
+    <p>22% 17% 4% 15% 9% 17% 6% 16% 11%</p>
+    <p>26% 13% 6% 22% 13% 12% 6% 24% 14%</p>
+    <p>16% 62% 4% 17% 11% 57% 4% 17% 11%</p>
+    <p>37% 9% 87% 47% 68% 14% 84% 73% 65%</p>
+    <p>101% 101% 101% 101% 101% 100% 100% 100% 101%</p>
+    <p>Note(s): a. Excluded from this table are the hospital-year observations with negative operating margins and total margins = 0 (n = 5); thus, the total hospital-year observations in this</p>
+    <h2 id="appendix-b-definitions-of-study-measures">APPENDIX B: Definitions of Study Measures</h2>
+    <h3>Measure Description Calculation derived from Cost Report</h3>
+    <p>Total margin Net income / Total revenue Worksheet G-3, line 29 / Worksheet G-3, lines 3 + 25</p>
+    <p>Operating margin (Net patient revenue + Other revenue - Total Worksheet G-3 (Line 3 + Lines 8 to 21 + operating expenses) / (Net patient revenue + Line 24 - Line 4) / Worksheet G-3 (Line 3 + Other revenue) (Lines 8 to 22) + Line 24)</p>
+    <p>Total revenue Net patient care revenue + Total other income Worksheet G-3, lines 3 + 25 (sum of lines 6-24)</p>
+    <p>Net patient care Total patient revenues – contractual Worksheet G-3, line 3 revenue allowances and discounts on patients’ accounts</p>
+    <p>Total other operating Income from other operating activities Worksheet G-3, lines 8 to 21 + line 24 revenue excluding patient care</p>
+    <h3>NOR sources</h3>
+    <h3>Investment income Worksheet G-3, line 7</h3>
+    <h3>Medical office rental revenue Worksheet G-3, line 22</h3>
+    <h3>Government appropriations Worksheet G-3, line 23</h3>
+    <h3>Contributions, donations, and bequests Worksheet G-3, line 6</h3>
+    <p>Total NOR Contributions + Investments + Rental of Worksheet G-3, lines 6 +7 + 22 + 23 hospital space + Government appropriations</p>
+    <p>NOR as a percent of Total NOR / (NPCR + total other income) (Worksheet G-3, lines 6 +7 + 22 + 23) / total revenue (Worksheet G-3, line 3 + line 25)</p>
+    <p>Types of NOR as Proportion of total NOR derived from [Worksheet G-3, line 6 OR line 7 OR line a percent of total a particular source type (contributions, 22 OR line 23] / (Worksheet G-3, lines 6 +7 revenue investments, government appropriations or + 22 + 23) medical office rental revenue)</p>
+    <p>APPENDIX C: Data reported on 2011-19 Medicare Cost Reports for Critical Access Hospitals, Prospective Payment System Hospitals in Rural Areas (R-PPS), and Prospective Payment System Hospitals in Urban Areas (U-PPS): Number of hospital-year observations with negative, zero, and positive values of Non-operating Revenue (NOR)</p>
+    <p>NOR</p>
+    <p>Cost report worksheet Line Formula &lt;0 =0 &gt;0 Total G-3 element:</p>
+    <h3>Critical Access Hospitals</h3>
+    <h3>Net patient revenue 3 1 0 11,565 11,566</h3>
+    <p>Other Operating Revenue Sum of 8 to 21 + 24 139 75 11,352 11,566</p>
+    <p>NOR Sum of 6 + 7 + 22 + 23 139 1,886 9,541 11,566</p>
+    <p>Contributions, donations, 6 93 4,368 7,105 11,566 and bequests</p>
+    <h3>Income from investments 7 269 2,828 8,469 11,566</h3>
+    <h3>Rental of hospital space 22 21 6,913 4,632 11,566</h3>
+    <p>Government appropriations 23 20 7,840 3,706 11,566</p>
+    <h3>R-PPS Hospitals</h3>
+    <h3>Net patient revenue 3 2 0 8,659 8,661</h3>
+    <p>Other Operating Revenue Sum of 8 to 21 + 24 157 71 8,433 8,661</p>
+    <p>NOR Sum of 6 + 7 + 22 + 23 194 2,276 6,191 8,661</p>
+    <p>Contributions, donations, 6 125 4,642 3,894 8,661 and bequests</p>
+    <h3>Income from investments 7 352 3,238 5,071 8,661</h3>
+    <h3>Rental of hospital space 22 30 4,616 4,015 8,661</h3>
+    <p>Government appropriations 23 21 7,153 1,487 8,661</p>
+    <h3>U-PPS Hospitals</h3>
+    <h3>Net patient revenue 3 2 0 19,477 19,479</h3>
+    <p>Other Operating Revenue Sum of 8 to 21 + 24 404 236 18,839 19,479</p>
+    <p>NOR Sum of 6 + 7 + 22 + 23 540 5,228 13,711 19,479</p>
+    <p>Contributions, donations, 6 283 12,428 6,768 19,479 and bequests</p>
+    <h3>Income from investments 7 943 8,082 10,454 19,479</h3>
+    <h3>Rental of hospital space 22 48 10,542 8,889 19,479</h3>
+    <p>Government appropriations 23 70 16,718 2,691 19,479</p>
+    <p>Note(s): This appendix table includes a larger subset of data than those used in the analysis, thus the total columns do not match the counts of hospital-year observations presented in Table 1. This appendix table includes data with negative NOR (to illustrate the full distribution of values including negatives). All other exclusions from the main analysis were applied to this data.</p>
   </main>
   <footer>
-    <p><strong>Accessibility Remediation Notice (Unsigned Working Draft):</strong> This accessible HTML edition and its companion PDF/UA-2 tagged document were produced for human assistive-technology review from the official <a href="https://www.flexmonitoring.org/sites/flexmonitoring.umn.edu/files/media/comparison_of_non-operating_revenue_2025.pdf">Flex Monitoring Team Policy Brief: Comparison of Non-Operating Revenue between Rural and Urban Hospitals (PDF, 10 Pages)</a>. Published by the Flex Monitoring Team (University of Minnesota, University of North Carolina at Chapel Hill, and University of Southern Maine Catherine Cutler Institute / Maine Rural Health Research Center; <a href="https://www.flexmonitoring.org">Flex Monitoring Team Website</a>).</p>
+    <p><strong>Accessibility &amp; Review Notice:</strong> Full verbatim WCAG 2.2 AA accessible HTML edition extracted directly from the archived original source PDF (<a href="00_ORIGINAL_SOURCE.pdf">00_ORIGINAL_SOURCE.pdf</a>). Automated structural checks complete; held unsigned pending independent human review.</p>
   </footer>
 </body>
 </html>

@@ -1,86 +1,574 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Identifying a Consensus Set of EMS Agency Licensure Elements and Definitions to Support Rural EMS Data Collection</title>
-<style>
-  *, *::before, *::after { box-sizing: border-box; }
-  html, body { max-width: 100%; overflow-x: hidden; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 58rem; padding: 1.5rem 1rem 3rem; line-height: 1.6; overflow-wrap: break-word; word-wrap: break-word; }
-  a { color: #1e3a8a; text-underline-offset: 2px; }
-  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #ffffff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
-  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
-  .doc-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.4rem; }
-  .kicker { font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
-  h1 { font-size: 1.58rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.45rem; }
-  h2 { font-size: 1.2rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.2rem; margin-top: 1.8rem; }
-  h3 { font-size: 1.02rem; color: #1e3a8a; margin-top: 1.2rem; margin-bottom: 0.4rem; }
-  .meta { font-size: 0.9rem; color: #334155; margin: 0.25rem 0; }
-  .toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 0.9rem 1.15rem; margin-bottom: 1.4rem; font-size: 0.9rem; }
-  .toc h2 { margin: 0 0 0.45rem; border: 0; font-size: 1rem; }
-  .toc li { margin-bottom: 0.36rem; }
-  .callout { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0f766e; border-radius: 6px; padding: 0.85rem 1rem; margin: 1rem 0; }
-  .table-wrap { width: 100%; max-width: 100%; overflow-x: auto; margin: 1rem 0; -webkit-overflow-scrolling: touch; }
-  .table-wrap:focus { outline: 2px solid #1e3a8a; outline-offset: 2px; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-  caption { text-align: left; font-size: 0.88rem; color: #0b2545; font-weight: 700; margin-bottom: 0.4rem; }
-  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
-  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
-  tbody tr:nth-child(even) { background: #f8fafc; }
-  footer { margin-top: 2rem; padding-top: 0.85rem; border-top: 1px solid #cbd5e1; font-size: 0.84rem; color: #475569; }
-  @media print {
-    html, body { overflow: visible; }
-    body { padding: 0; margin: 0; max-width: none; font-size: 9pt; }
-    .skip-link { display: none; }
-    .table-wrap { overflow: visible; }
-    table { font-size: 8pt; }
-    tr { page-break-inside: avoid; }
-  }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; connect-src 'none'; form-action 'none'; object-src 'none';">
+  <title>Identifying a Consensus Set of EMS Agency Licensure Elements and Definitions to Support Rural EMS Data Collection</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { max-width: 100%; overflow-x: hidden; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 58rem; padding: 1.5rem 1.25rem 3rem; line-height: 1.65; overflow-wrap: break-word; word-wrap: break-word; }
+    a { color: #1e3a8a; text-underline-offset: 2px; }
+    a:focus-visible, [tabindex]:focus-visible { outline: 3px solid #0b2545; outline-offset: 2px; }
+    nav.skip-nav { margin: 0; padding: 0; }
+    .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #ffffff; padding: 10px 14px; font-weight: 700; text-decoration: none; border-radius: 4px; }
+    .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+    .doc-header { border-bottom: 3px solid #103947; padding-bottom: 1rem; margin-bottom: 1.4rem; }
+    .kicker { font-size: 0.85rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+    h1 { font-size: 1.7rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.6rem; }
+    .doc-meta, .doc-authors { font-size: 0.94rem; color: #334155; margin: 0.25rem 0; }
+    nav.toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #103947; border-radius: 6px; padding: 0.9rem 1.15rem; margin: 1.25rem 0 1.6rem; }
+    nav.toc h2 { margin: 0 0 0.5rem; font-size: 1.05rem; color: #0b2545; border: none; padding: 0; }
+    nav.toc ol { margin: 0; padding-left: 1.35rem; columns: 2; column-gap: 2rem; }
+    nav.toc li { margin: 0.25rem 0; break-inside: avoid; }
+    @media (max-width: 40rem) { nav.toc ol { columns: 1; } }
+    main h2 { font-size: 1.32rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin: 1.85rem 0 0.7rem; }
+    main h3 { font-size: 1.1rem; color: #103947; margin: 1.35rem 0 0.5rem; }
+    p { margin: 0.65rem 0; }
+    ul { margin: 0.65rem 0; padding-left: 1.45rem; }
+    li { margin: 0.35rem 0; }
+    .table-wrap { margin: 1.25rem 0; max-width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    caption { text-align: left; font-weight: 700; color: #0b2545; margin-bottom: 0.45rem; font-size: 0.98rem; }
+    th, td { border: 1px solid #94a3b8; padding: 0.5rem 0.6rem; text-align: left; vertical-align: top; }
+    thead th { background: #f1f5f9; color: #0b2545; font-weight: 700; }
+    tbody th { background: #f8fafc; font-weight: 600; color: #111827; }
+    .table-note { font-size: 0.88rem; color: #334155; margin-top: 0.35rem; }
+    footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid #cbd5e1; font-size: 0.88rem; color: #334155; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+    @media (forced-colors: active) { a:focus-visible, [tabindex]:focus-visible { outline: 3px solid Highlight !important; } table, th, td, nav.toc { border-color: CanvasText; } }
+    @media print { @page { margin: 0.65in; } nav.skip-nav { display: none; } body { max-width: none; padding: 0; font-size: 10.5pt; } h1, h2, h3, caption { break-after: avoid; } tr { break-inside: avoid; } }
+  </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
-<header class="doc-header">
-  <p class="kicker">University of Southern Maine &middot; Catherine Cutler Institute / MRHRC &amp; Flex Monitoring Team &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
-  <h1>Identifying a Consensus Set of EMS Agency Licensure Elements and Definitions to Support Rural EMS Data Collection</h1>
-  <p class="meta">By John Gale, MS, Celia Jewell, RN, MPH, and Karen Pearson, MLIS, MA (USM Maine Rural Health Research Center / Flex Monitoring Team; November 2023; 17 Pages)</p>
-  <p class="meta"><strong>Original Source:</strong> <a href="https://www.flexmonitoring.org/sites/flexmonitoring.umn.edu/files/media/Identifying_consensus_set_of_EMS_agency_licensure_elements_2025.pdf">Flex Monitoring Team Brief: Consensus Set of EMS Agency Licensure Elements and Definitions (PDF)</a></p>
-</header>
-<nav class="toc" aria-label="Table of contents">
-  <h2>Contents</h2>
-  <ol>
-    <li><a href="#sec-key">1. Purpose, Information Gaps, and Key Findings</a></li>
-    <li><a href="#sec-domains">2. Core State EMS Licensure Data Domains Inventoried (48 States)</a></li>
-  </ol>
-</nav>
-<main id="main-content">
-  <section id="sec-key" aria-labelledby="h-sec-key">
-    <h2 id="h-sec-key">1. Purpose, Information Gaps, and Key Findings</h2>
-    <p>National rural EMS policy and workforce planning are hampered by three recurring data gaps: (1) inability to quantify rural EMS agency dependence on volunteer staffing; (2) lack of consistent data on agency staffing and service levels; and (3) limited visibility into individual agency service areas and ambulance deserts. The USM-led FMT team reviewed ground ambulance licensure applications across 48 states (excluding Nevada's portal-only system and California's county LEMSA structure), mapped elements against the NEMSIS v3.5.0 Data Dictionary, NHTSA EMS Workforce Data Definitions, and NASEMSO MIECE, and convened a national rural EMS expert panel.</p>
+  <nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
+  <header class="doc-header">
+    <p class="kicker">Maine Rural Health Research Center · Flex Monitoring Team Policy Brief</p>
+    <h1>Identifying a Consensus Set of EMS Agency Licensure Elements and Definitions to Support Rural EMS Data Collection</h1>
+    <p class="doc-authors"><strong>Authors:</strong> John Gale, MS, Celia Jewell, RN, MPH, Karen Pearson, MLIS, MA</p>
+    <p class="doc-meta">Flex Monitoring Team (University of Minnesota, University of North Carolina at Chapel Hill, University of Southern Maine) · NOVEMBER 2023 · 17 pages · Full Verbatim Accessible Edition</p>
+  </header>
+  <nav id="doc-toc" class="toc" aria-label="Document outline">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#key-findings">Key Findings</a></li>
+      <li><a href="#introduction">Introduction</a></li>
+      <li><a href="#approach">Approach</a></li>
+      <li><a href="#summary-of-expert-panel">Summary of Expert Panel</a></li>
+      <li><a href="#discussions">Discussions</a></li>
+      <li><a href="#findings-and-recommendations">Findings and Recommendations</a></li>
+      <li><a href="#limitations">Limitations</a></li>
+      <li><a href="#conclusion">Conclusion</a></li>
+      <li><a href="#references">References</a></li>
+      <li><a href="#appendix-a-ems-agency-personnel-data-elements">Appendix A: EMS Agency Personnel Data Elements</a></li>
+      <li><a href="#appendix-b-example-personnel-roster">Appendix B: Example Personnel Roster</a></li>
+      <li><a href="#appendix-d-ems-agency-service-level-data-element">Appendix D: EMS Agency Service Level Data Elements</a></li>
+      <li><a href="#appendix-e-ems-agency-service-area-data-elements">Appendix E: EMS Agency Service Area Data Elements</a></li>
+      <li><a href="#appendix-f-additional-ems-agency-data-elements-i">Appendix F: Additional EMS Agency Data Elements: Identification and Contact</a></li>
+      <li><a href="#appendix-g-ems-expert-panel-members">Appendix G: EMS Expert Panel Members</a></li>
+    </ol>
+  </nav>
+  <main id="main-content">
+    <h2 id="key-findings">Key Findings</h2>
     <ul>
-      <li>States vary widely in the depth and nomenclature of licensure applications, especially regarding personnel status and staffing levels.</li>
-      <li>Adopting a standardized consensus set of licensure elements across personnel, response capacity, service types, service areas, and contact information would enable state and national gap analyses.</li>
-      <li>To accurately measure volunteer reliance, agencies should distinguish paid vs. unpaid ("volunteer") staff, define nominal compensation thresholds, and track scheduled vs. on-call shifts using full-time hourly equivalent calculations.</li>
+      <li>This study identifies opportunities to address critical rural emergency medical services (EMS) information gaps: (1) an inability to quantify dependency on volunteer staffing; (2) a lack of data on agency staffing and service levels; and (3) a limited understanding of agency service areas.</li>
+      <li>Adoption of a standardized set of agency licensure data elements and definitions for personnel, response capacity, service types, service areas, and contact information would support efforts to understand and improve rural EMS capacity and gaps at both state and national levels.</li>
+      <li>States vary widely in the depth and detail of information collected through their agency licensure applications, particularly related to personnel status and staffing levels.</li>
+      <li>To quantify the dependence of rural EMS agencies on “volunteers,” we recommend changes to distinguish between paid and unpaid (“volunteer”) staff, define nominal compensation for purposes of identifying unpaid staff, and capture the reliance on unpaid staff for regularly scheduled versus on-call/on-demand shifts using full time hourly equivalent calculations.</li>
+      <li>To take advantage of state EMS agency licensure data will require a process to encourage state EMS authorities to adopt these consistent data elements and definitions as well as to collect and aggregate state data into a national data set.</li>
     </ul>
-  </section>
-  <section id="sec-domains" aria-labelledby="h-sec-domains">
-    <h2 id="h-sec-domains">2. Core State EMS Licensure Data Domains Inventoried (48 States)</h2>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table 1: Consensus priority domains for standardized rural EMS licensure data">
+    <h2 id="introduction">Introduction</h2>
+    <p>Prior Flex Monitoring Team (FMT) studies on the development of rural-relevant emergency medical services (EMS) performance measures and the availability of state data systems to monitor rural EMS systems of care identified significant gaps in data on the state of rural EMS in the United States.1,2 The National Rural Health Association also highlighted similar issues in its January 2022 position paper calling for the implementation of an EMS data reporting and monitoring system.3 Anecdotal evidence describes the dependence of rural EMS agencies on volunteers to provide services. However, it is difficult to quantify the extent to which rural EMS is dependent on volunteers due to a lack of data on EMS staffing patterns nationally and an inconsistent definition of volunteers across the 50 states.</p>
+    <h3>Members of the expert panels assembled for past FMT</h3>
+    <p>projects also described the lack of national data to quantify the scope and provision of EMS services in rural communities. During our 2016 study on developing rural relevant EMS performance measures, our expert panel identified three information gaps that challenged efforts to improve rural EMS systems of care: (1) an in-ability to quantify the dependence of rural EMS agencies on volunteer staffing; (2) a lack of data on EMS agency staffing and service levels; and (3) a limited understanding of the service areas of individual EMS agencies. The National Association of State EMS Officials (NASEMSO) raised similar workforce concerns in its 2014 report, EMS Workforce Planning and Development.4</p>
+    <p>The expert panel for our 2020 study on the use of state data sources to monitor rural EMS performance improvement reaffirmed these gaps in our knowledge. That study concluded that a consistent set of core licensure elements and definitions would provide an opportunity to address these rural EMS data gaps.2 Other studies on rural EMS assessment strategies and on identifying ambulance deserts further reinforced the challenges created by the lack of easily accessible agency contact information and limited data on EMS agency services areas.5,6</p>
+    <h3>This study builds on these recommendations by iden-</h3>
+    <p>tifying a consensus set of core EMS licensure elements and definitions for consideration by state EMS authorities. If adopted consistently across states, these changes would provide standardized data to state and national policymakers to identify and address gaps in ground ambulance and EMS coverage in rural areas. Through a review of the EMS ground ambulance licensure applications from 48 states, our FMT study team prepared an inventory of data elements collected by state EMS authorities and their related definitions. Our expert panel reviewed this inventory and re-affirmed the three core areas of state licensure data that would benefit from consistent definitions to aid in our understanding of rural EMS systems of care – personnel, service levels and types of services, and agency service areas. This brief summarizes the recommendations of the expert panel and provides suggested definitions for these three categories of state EMS licensure data.</p>
+    <p>The intent is to pro-vide a review of rural data needs and requirements that should be addressed in efforts to collect EMS agency level data. It was noted by a member of the expert panel that this insight into rural EMS data needs is often lacking among some national stakeholder EMS groups.</p>
+    <p>* we were unable to obtain a list of Nevada’s licensure data elements. †</p>
+    <p>EMS agencies within their services areas.</p>
+    <h2 id="approach">Approach</h2>
+    <h3>Data Analysis</h3>
+    <h3>The FMT study team collected and reviewed available</h3>
+    <p>state EMS agency licensing applications (both initial and renewal) and supporting documents to create an inventory of the data elements collected from ground ambulance services by state EMS authorities in all states except Nevada* and California.† Supporting documents included agency and vehicle inspection checklists; vehicle applications or rosters; personnel rosters; and as needed, supporting regulatory statutes. We then categorized the data elements found in the agency licensing applications and documents into the following areas:</p>
+    <ul>
+      <li>Licensing</li>
+      <li>Contact information</li>
+      <li>Organizational and/or ownership type</li>
+      <li>Service elements</li>
+      <li>Administrative elements</li>
+      <li>Policy, Protocol, and Procedures</li>
+      <li>Personnel</li>
+      <li>Vehicles</li>
+      <li>Dispatch</li>
+      <li>Service Areas</li>
+    </ul>
+    <p>Since state applications vary in their nomenclature for many of the elements in the agency licensure applications, we reviewed the National EMS Information System (NEMSIS) Data Dictionary (version 3.5.0 Critical Patch 4, 2023) to provide a consistent framework for categorizing and comparing the specific agency licensure elements.7</p>
+    <p>Nevada does not make a copy of its EMS licensure application available, except through its online licensing portal. Despite numerous requests,</p>
+    <p>California does not have a traditional EMS licensure system. California’s Emergency Medical Services Authority (EMSA) provides statewide coordination and leadership for the planning, development, implementation, and evaluation of local emergency medical services agencies (LEMSAs). LEMSAs are required to annually submit a plan to EMSA for the assessment of their EMS system and to determine whether the EMS plan meets the following EMS system components: (1) manpower and training; (2) communications; (3) transportation; (4) assessment of hospitals and critical care centers; (5) system organization and management; (6) data collection and evaluation; (7) public information and education; and (8) disaster response. LEMSAs, which are county or multi-county-based entities, are responsible for approving/designating</p>
+    <h3>We recruited a panel of rural EMS experts to assist</h3>
+    <p>us in our selection of a core set of licensure elements and definitions (Appendix A). The panel consisted of individuals from national organizations (the National Association of State EMS Officials, the National EMS Information System Technical Advisory Committee, the Paramedic Foundation, and the American Paramedic Association), State Offices of Rural Health (Kentucky), and state EMS authorities (Florida, Georgia, and North Dakota). Members included individuals who had served on expert panels from previous FMT studies and new members. Panel members were provided with a description of the study, a copy of the licensure inventory, and background literature, and were asked to identify additional resource materials to support our project.</p>
+    <h3>Members of the expert panel were convened twice</h3>
+    <p>with a defined agenda for each meeting. For the initial meeting on August 15, 2022, panel members were asked to review the inventory of EMS agency licensure elements and identify the core areas that would benefit from a consensus set of definitions. Discussion focused on agency staffing and personnel, service levels and types, and agency service areas as these data categories were deemed to be most relevant to understanding the rural EMS landscape and to support efforts to improve EMS capacity building and performance. These categories of data elements align with the knowledge gaps identified in our past studies as described above. At the second meeting on August 29, 2022, we asked panel members to reflect on the overall goals for this project in the light of other EMS data initiatives and to provide input on the development of definitions for data elements in the three core areas described above.</p>
+    <h2 id="summary-of-expert-panel">Summary of Expert Panel</h2>
+    <h2 id="discussions">Discussions</h2>
+    <p>In general, members of the expert panel supported the focus on the three core areas of EMS licensure data discussed earlier – personnel, service types and levels, and service areas. They also strongly suggested that we rely on two key resources to support our efforts to develop definitions for the core data elements: the National Highway Traffic Safety Administration’s (NHTSA’s) National Emergency Medical Services Workforce Data Definitions8 and the NEMSIS Data Dictionary.7 Panel members explained that EMS has relied historically on these sources to define the field of EMS and advised that deviating from these nationally recognized data elements would be problematic.</p>
+    <p>Additionally, we examined the National Association of State EMS Officials’ (NASEMSO’s) Proof of Concept for a Nationwide Highway Mass Casualty Readiness Measurement Project: Model Inventory of Emergency Care Elements (MIECE) to support discussions related to response capacity of rural EMS agencies.9 We further relied on information obtained through our internal inventory of state EMS licensure applications to shape our recommendations.</p>
+    <p>One of the challenges of using the definitions from the NEMSIS Data Dictionary is that it provides data elements (i.e., labels and descriptors) but not specific definitions for some data elements. This is complicated by the fact that states often have their own definitions for different data elements. If their definitions do not align with the NEMSIS data elements, the ability to in-terpret and compare data across states is compromised.</p>
+    <h3>Members of the panel raised additional key points</h3>
+    <p>regarding these three categories of licensure data:</p>
+    <ul>
+      <li>Volunteers are treated differently across EMS agencies. In some agencies, volunteers receive compensation for their work (often on a run or on-call basis). Others are true volunteers, as the term is commonly used, and receive no direct compensation.</li>
+      <li>State definitions for the term volunteer mirror these differences which makes it difficult to un-derstand the actual capacity of individual EMS agencies. Given the variations in state language regarding volunteers, panel members recommended using the terms “paid” or “unpaid” and include contract personnel on agency rosters.</li>
+    </ul>
+    <ul>
+      <li>States collect personnel data both through their individual licensure and credentialling portals as well as their agency licensure portals/systems.</li>
+      <li>The EMS workforce is in constant flux as staff move from one agency to another, work for multiple agencies, or work across state lines. Given this, agency employment rosters are best understood as a snapshot at the time of application or renewal.‡</li>
+      <li>Overall staffing levels may not provide an accurate reflection of the number of staff that can respond immediately to calls. Response capacity will vary depending on the mix of staff paid to cover specific shifts on site at the agency and volunteer on-demand/on-call staff.</li>
+      <li>The ability to assess EMS capacity could be enhanced by asking agencies to report the annual hours of ambulance coverage needed and the number of full and part-time staff by full-time equivalent (FTE) hours as well as the number and availability of unpaid staff by FTE hours.</li>
+    </ul>
+    <p>Concerns were raised about whether our study might overlap with NASEMSO’s efforts to develop the National EMS Coordinated Database (NEMSCD)10,§ and NEMSIS’s efforts to strengthen the consistency and frequency with which EMS agencies submit demographic files to the NEMSIS data system. One panel member noted that the FMT’s efforts could support both the NASEMSO and NEMSIS efforts by bringing some consistency to their discussions of key data elements as well as providing a rural focus that is lacking in some national stakeholder groups.</p>
+    <h2 id="findings-and-recommendations">Findings and Recommendations</h2>
+    <h3>Personnel</h3>
+    <p>A sizable portion of our first expert panel meeting was spent discussing the variability in data collection on the EMS workforce, specifically the inability to quantify</p>
+    <p>‡ eleven required biennial renewals, and eight required triennial renewals. §NEMSCD is a web-based system designed to centralize EMS personnel license data across the member states.</p>
+    <p>the extent to which rural EMS agencies depend on a volunteer workforce. Based on our inventory, we identified three important personnel data elements among the 23 state EMS authorities that collect personnel data as part of their licensure application processes that would benefit from a consistent definition. These included the definition of volunteer versus non-volunteer, non-compensated versus compensated, and part-time versus full-time personnel. Table 1 provides state examples of the types of information requested for personnel types and highlights the variation in the terms used and the definition of the terms by different states. These definitions are important as they speak to the capacity of an EMS agency to respond rapidly to a call. The discussion of the dependence on volunteer (unpaid) and on-demand/on-call staffing assumes that volunteers and on-demand/on-call staff will not be able to deploy as rapidly as paid staff, either full or part-time, working regularly scheduled shifts.</p>
+    <h3>Before discussing the diverse ways that states classify</h3>
+    <p>EMS personnel as part of their licensure process, it is important to understand what information would be helpful to state EMS authorities in overseeing EMS services in rural areas as well as to state and national policymakers. This will help provide a better under-standing of the gaps in rural EMS capacity and services. As part of the agency licensure process, key data elements include the number of staff by skill or certification level, employment status (i.e., full or part-time, paid or unpaid/volunteers), the number of FTE hours for each individual, whether staff employed on a set coverage schedule or on-call as needed, the level of response capacity, and the total number of FTE hours by licensure/certification level. A key concern is how quickly available staff can respond to a call as well as the availability of existing staff compared to the hours of ambulance coverage needed. We will address these issues in our recommendations.</p>
+    <p>Thirty-six states provided data in their licensure applications on the frequency for required renewals. Seventeen required annual renewals,</p>
+    <div class="table-wrap">
       <table>
-        <caption>Table 1. Consensus Priority Domains for Standardized Rural EMS Licensure Data</caption>
-        <thead><tr><th scope="col">Priority Domain</th><th scope="col">Key Standardization Recommendations</th></tr></thead>
+        <caption>TABLE 1: Employment and Volunteer Status Collected Through State EMS Licensing Processes</caption>
+        <thead>
+          <tr>
+            <th scope="col">State</th>
+            <th scope="col">Full-Time</th>
+            <th scope="col">Part-Time</th>
+            <th scope="col">Volunteer</th>
+            <th scope="col">Notes</th>
+          </tr>
+        </thead>
         <tbody>
-        <tr><th scope="row">Personnel &amp; Volunteer Staffing</th><td>Distinguish paid vs. unpaid/volunteer staff, define nominal compensation, and calculate full-time hourly equivalents across scheduled vs. on-call/on-demand shifts.</td></tr>
-        <tr><th scope="row">Service Levels &amp; Response Capacity</th><td>Align licensure levels (BLS, ALS, specialty transport) and vehicle/dispatch readiness with NEMSIS v3.5.0 and NASEMSO MIECE frameworks.</td></tr>
-        <tr><th scope="row">Agency Service Areas &amp; Contact Info</th><td>Collect standardized geographic service boundaries and current agency contact details to map ambulance deserts and support state/national aggregation.</td></tr>
+          <tr>
+            <th scope="row">Alabama</th>
+            <td>x</td>
+            <td>x</td>
+            <td>x Full or part-time paid, Volunteer</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Delaware</th>
+            <td>x</td>
+            <td>x</td>
+            <td>Employee (full or part-time)</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Georgia</th>
+            <td>x</td>
+            <td>x</td>
+            <td>x Full or part-time paid, Volunteer Career (full or part-time), Volunteer (compensated or</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Idaho</th>
+            <td>x</td>
+            <td>x</td>
+            <td>x uncompensated)</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Illinois</th>
+            <td>x</td>
+            <td>x</td>
+            <td>x Full or part-time paid, paid volunteer, unpaid volunteer</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Indiana</th>
+            <td>x</td>
+            <td>x</td>
+            <td>x Paid (does not distinguish full or part-time), Volunteer Full or part-time paid, Volunteer (no compensation,</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Kansas</th>
+            <td>x</td>
+            <td>x</td>
+            <td>x reimbursed for expenses)</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Kentucky</th>
+            <td>x</td>
+            <td>x</td>
+            <td>x Requires list of personnel by FTE hours</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Massachusetts</th>
+            <td>x</td>
+            <td>x</td>
+            <td>x Full/part time paid, paid per diem, on call, or volunteer Non-volunteer (does not distinguish full or part-time),</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Michigan</th>
+            <td>x</td>
+            <td>x</td>
+            <td>x Volunteer (not paid, reimbursed for expenses) Paid (does not distinguish full or part-time), Volunteer</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Minnesota</th>
+            <td>x</td>
+            <td>x</td>
+            <td>x (&lt; $6000/year and whose livelihood does not depend on volunteer pay)</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Mississippi</th>
+            <td>x</td>
+            <td>x</td>
+            <td>x Full or part-time, Volunteer Paid-any pay no matter the amount (FT&gt;30hrs, PT&lt;30</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">North Dakota</th>
+            <td>x</td>
+            <td>x</td>
+            <td>x hrs.), Non-compensated (receives no pay), Combination Employee (does not distinguish full or part-time),</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">New Mexico</th>
+            <td>x</td>
+            <td>x</td>
+            <td>x Volunteer Paid (does not distinguish between full or part-time),</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">New York</th>
+            <td>x</td>
+            <td>x</td>
+            <td>x Volunteer Full or part-time, Volunteer (no compensation or less</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Oklahoma</th>
+            <td>x</td>
+            <td>x</td>
+            <td>x than minimum wage)</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Oregon</th>
+            <td>x</td>
+            <td>x</td>
+            <td>x Full or part-time paid, Volunteer</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Pennsylvania</th>
+            <td>x</td>
+            <td>x</td>
+            <td>x Paid (does not distinguish full and part-time), Volunteer</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Rhode Island</th>
+            <td>x</td>
+            <td>x</td>
+            <td>Full or part-time paid, Volunteer Paid/non-volunteer (does not distinguish full and part-</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Texas</th>
+            <td>x</td>
+            <td>x</td>
+            <td>x time), Volunteer Paid (full time), Volunteer (receives no stipend or</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Vermont</th>
+            <td>x</td>
+            <td>x</td>
+            <td>x reimbursement for calls or mileage). Must describe the model of pay, reimbursement, or stipend utilized Paid (does not differentiate between full and part-time),</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Washington</th>
+            <td>x</td>
+            <td>x</td>
+            <td>x Volunteer (nominal/no compensation)</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">West Virginia</th>
+            <td>x</td>
+            <td>x</td>
+            <td>x Full or part-time, Volunteer, Paid per call</td>
+            <td>—</td>
+          </tr>
         </tbody>
       </table>
     </div>
-  </section>
-</main>
-<footer>
-  <p>Accessible HTML and PDF/UA-2 rebuild generated by AlloFlow from Flex Monitoring Team (UMN, UNC, USM Catherine Cutler Institute / MRHRC) public research briefs. Unsigned working draft held for human review.</p>
-</footer>
+    <p>Recommendations:</p>
+    <ul>
+      <li>Unpaid staff will be further defined as receiving either nominal or no compensation with “nominal” defined as 20 percent or less than what an agency would pay to hire a full-time person for the same services (equivalent to one day per week or less).</li>
+      <li>For paid staff, full-time is defined as 35 hours or more per week, and part-time is defined as less than 35 hours per week.</li>
+      <li>The number of hours that each paid full-time, part-time, or unpaid (volunteer) staff person provides should be reported individually by FTE hours.</li>
+    </ul>
+    <p>Defining Volunteer Status: Of the 23 states that collect personnel employment status, 22 requested information on volunteer status. Twelve of these 22 states did not de-fine the term. In some ways, the issue of volunteer versus paid status confuses the real issue of concern which is the extent to which agency staff are available to fill the ambulance coverage hours needed and how quickly EMS personnel can respond to a call.</p>
+    <p>Recommendations:</p>
+    <ul>
+      <li>Since the term volunteer is used inconsistently by states, the study team recommends using the terminology “paid” and “unpaid” as a standard nomenclature for personnel in state EMS agency licensure applications.</li>
+      <li>To address the issues of coverage and timeliness of response capacity, the study team recommends that state EMS authorities collect additional information to understand the extent to which staff: (1) are working regularly scheduled shifts and available to respond immediately to calls or (2) are “on-call” and available to respond as needed depending on their availability.</li>
+      <li>The level of paid and unpaid staff, full-time or part-time employment status, and coverage status (scheduled or on-demand/on-call) should be re-ported by FTE hours for each category of licensed staff (using the list of personnel licensure levels identified by NEMSIS as described in Appendix A).</li>
+    </ul>
+    <p>To support the collection of data on the extent to which staff are regularly scheduled for set hours of coverage or provide coverage on an on call or as needed basis, we have developed a sample reporting schedules for consideration by state EMS authorities to support their agency licensure process. The attached personnel roster (Appendix B) provides an example of how individual personnel information might be collected. Appendix C provides a sample summary of available hours by skill set to compare against the personnel hours necessary to fulfill hourly ambulance coverage requirements.</p>
+    <h3>Service Levels and Types</h3>
+    <h3>Types of Service refers to the primary service provided</h3>
+    <p>by the agency and is useful for categorizing rural EMS agencies. Our definition is based on the NEMSIS Data Dictionary (Version 3.5).7 (Appendix D). Adoption of this standardized list across states would allow for a comparison and categorization of rural EMS agencies by primary service type.</p>
+    <h3>Level of Service refers to the minimum service level</h3>
+    <p>provided by an EMS agency which typically reflects the license granted by the state EMS authority. We relied on the NEMSIS definition for level of service as described in Appendix D. We found that states varied in the extent to which they require agencies to report hours of services (with the assumption that EMS, by definition, is a 24 hours per day/7 days per week service). Table 2 provides examples of the diverse ways in which states request information on types and levels of service as part of their licensure process and their expectations for 24-hour coverage. Mississippi, for example, requests a detailed explanation of the availability of staffed units during the week and on weekends. This request pro-vides valuable information on available ambulance response capacity. As with the types of service category, we recommend that states adopt the standardized language and categories from NEMSIS to allow for categorization and comparison of rural services.</p>
+    <h3>Members of the expert panel all agreed that a consis-</h3>
+    <p>tent definition of service level elements would provide important data to help state and national policymakers</p>
+    <div class="table-wrap">
+      <table>
+        <caption>TABLE 2: Examples of Licensure Elements For Agency Services</caption>
+        <thead>
+          <tr>
+            <th scope="col">State</th>
+            <th scope="col">Hours of Operation</th>
+            <th scope="col">Types of Service</th>
+            <th scope="col">Level of Service</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Mississippi</th>
+            <td>Provide proof of 24-hour continuous coverage with copy of work schedule and level of certification of all employees on work schedule.</td>
+            <td>a. Ground b. Invalid</td>
+            <td>Unit utilization explanation: provide written explanation of vehicle usage; including weekdays and weekends. Example: 4 permitted vehicles. Daily usage: 2 ALS staffed units with an on-call crew, 1 vehicle is unstaffed and out of service. Weekends: 1 ALS crew and 1 call in crew.</td>
+          </tr>
+          <tr>
+            <th scope="row">Tennessee</th>
+            <td>TN Rule 1200-12-1-.16 (2) (c) directs first responder services to “provide services 24 hours a day, 7 days a week, and notify the primary service and dispatching agent of any time period in which the service is not available or staffed for emergency medical response”.</td>
+            <td>a. Standard ground b. Invalid (stretcher transportation, no medical care) c. Volunteer services</td>
+            <td>Designate Level: a. ALS b. BLS c. Special d. Conditional Class: a. Primary Emergency Provider b. Licensed Ambulance Transport c. Volunteer Not-for- Profit</td>
+          </tr>
+          <tr>
+            <th scope="row">West Virginia</th>
+            <td>Agencies must attest that services for which they are licensed be available to population within service area on a 24-hour continuous basis either by themselves or by written agreement with another licensed EMS agency.</td>
+            <td>a. 911 Response with transport b. 911 Response without transport c. Medical transport (Convalescent)</td>
+            <td>Licensure level: 1. Non-transporting a. Fire Dept. Rapid Response (BLS) b. Fire Dept. Rapid Response (ALS) c. EMS Rapid Response (BLS) d. EMS Rapid Response (ALS) 2. Transporting a. Ground Ambulance (BLS) b. Ground Ambulance (ALS) c. Ground Ambulance (Critical Care Transport) d. Specialized Multi-patient Medical Transport</td>
+          </tr>
+          <tr>
+            <th scope="row">Wyoming</th>
+            <td>WY W.S. 33-36-101, Chapter 2, Section 11 (b) states: “An ambulance service business license holder, other than a non-emergency ambulance service or an air ambulance, shall provide ambulance service 24 hours per day, 7 days per week”.</td>
+            <td>a. Transport b. Non-transport c. Emergency Response d. Non-911 Response e. Medical Transport f. Rescue g. Critical Care h. Paramedicine</td>
+            <td>Licensure Level: a. BLS b. ALS c. Paramedic Intercept d. Specialty Care Transport/ Critical Care Transport</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>understand the capacity and gaps in rural EMS care across the country. Adoption of the NEMSIS data elements for levels of service would provide a consistent framework to categorize and compare rural EMS agencies.</p>
+    <p>Consistent with the discussion among members of the expert panel, we recognized that simple lists of staff and/ or ambulances do not provide a true understanding of EMS agency response capacity. As discussed in the Mississippi example in Table 2, an agency may have four ambulances but only two are available at the ALS level during the week and one is available on weekends at the ALS level with one unit out of service. We explored different options to collect data on this capacity issue in our recommendations.</p>
+    <p>Recommendations:</p>
+    <ul>
+      <li>State EMS authorities should use the NEMSIS data definitions for hours of operation, types of service, level of service, available ambulances, certification/ licensure level of ambulances. These data elements would provide consistency in data across the states and allow for a high-level overview of rural EMS services and capacity.</li>
+      <li>Location information should be collected for the primary and any satellite/substation locations.</li>
+      <li>Data on the number of ambulances available at the primary site and any satellite/substation location by service level should be collected from all agencies.</li>
+      <li>Data on response capacity of available ambulances by service level should be consistently collected by state EMS authorities. These data should be collectedfortheprimarysiteandanysatellite/sublocations. One option is to request an explanation of the total number of ambulances and total ambulance usage by days of the week (as is done in the Mississippi agency licensure application). Another option is to list all ambulances available for immediate response at the primary site and any satellite/substation locations by level of service as well as those that are available within 30-60 minutes as on-demand/ on-call staff are assembled.</li>
+    </ul>
+    <h3>Service Area</h3>
+    <h3>The expert panel members were also in agreement</h3>
+    <p>that the availability of clearly defined service area in-formation is useful information, but it is not always easily available at the agency level. In our review of agency licensure applications, 39 of the 48 states re-quested service area information using different geographic indicators. Fourteen states requested service area information by county, four by zip codes, two by fire districts, and one by census tract. Additionally, 24 states required either a written description or a map of the service area, with 13 required both. Primary service area data is collected by 14 states. Seven states also collect secondary service area data. Unlike our findings for personnel type, there were fewer conflicting definitions for the key service area elements.</p>
+    <h3>One panel member commented that from a rural</h3>
+    <p>perspective, the state EMS offices often have more detailed information than individual agencies. Global information system (GIS) mapping technology would enhance the ability to identify and understand rural EMS agency service areas and gaps. It would also enable the determination of total primary service area size and population using the GIS layers. Not all panel members thought that having a map of the service area was essential, but all agreed that being able to define the service area for local, regional, and state legislators is important. One panel member provided an example of the value of understanding how service areas may (or may not) overlap with rural ambulance taxing districts for funding purposes.</p>
+    <h3>Recommendations: All EMS agency licensure appli-</h3>
+    <p>cations should require service area information to align with NEMSIS reporting elements including:</p>
+    <ul>
+      <li>Primary and secondary service areas defined by counties, zip codes, and/or, census tracts depending on the level of specificity required (Appendix E). Few states use census tracts or fire districts to define service areas suggesting that counties and zip codes may be a more useful way of defining service areas.</li>
+    </ul>
+    <ul>
+      <li>Data on population size and geographic area of agency service areas which can provide insight into potential coverage and response challenges.</li>
+      <li>Maps and/or service areas descriptions identifying major travel routes, geographic barriers (e.g., canyons, mountains, islands, and lakes), or other environmental conditions that may present barriers to the provision of EMS services and negatively impact response time.</li>
+      <li>The location of any hospitals, trauma centers, and other emergency response services that may overlap with an individual agency’s service area.</li>
+      <li>The location of the EMS agency’s primary site and any satellite/substations.</li>
+    </ul>
+    <p>Contact Information</p>
+    <h3>As discussed earlier, a previous FMT study on State</h3>
+    <p>Flex Program EMS assessment activities5 found that states struggled to obtain contact information to conduct statewide and/or rural-specific assessments. One state, for example, struggled to assemble the contact information to conduct a statewide survey of all EMS agencies. Another study on identifying of ambulance deserts6 also struggled to find contact information, data on the location of ambulance services and related sub-stations, and service areas.</p>
+    <p>Recommendations:</p>
+    <ul>
+      <li>To address this concern, the study team recommends that agency licensure application request agency contact information (including name, position, phone number, and email address) for all key administrative and clinical personnel (see Appendix F).</li>
+    </ul>
+    <h2 id="limitations">Limitations</h2>
+    <p>Our study was limited to the extent to which we were able to review EMS agency licensure application information available on state EMS websites. As many states are moving to online portals for agency and individual licensure (which are not available to the public), we contacted states to obtain copies of the requested data elements and/or screen shots from their licensure portals. Given the parameters of this study, we were unable to interview state EMS officials and, therefore, relied on the available resources and application forms available online or provided to us by the licensure staff. As such, we cannot comment on the willingness of state EMS officials to explore changes to their licensure applications (which may require legislative or regulatory approval) or their willingness to share these data. At the same time, we recognize that licensure applications and renewals represent snapshots in time and the time-liness of the information depends on the frequency of the renewal process.</p>
+    <h2 id="conclusion">Conclusion</h2>
+    <p>This policy brief describes three key categories of agency-level data (personnel, service level and types, and service areas) identified by previous studies and our expert panel as essential information to understand rural EMS capacity and gaps at a national level. Considering studies documenting the challenges of identifying contact information in rural EMS agencies, we explored a fourth category of essential agency information – agency and personnel contacts. Given the differences in the way EMS agency information is captured through state licensure processes, these data cannot currently be used to identify and address gaps in rural EMS capacity and services. If states were to adopt these consensus data elements and definitions, state-level EMS licensure data could be aggregated at a national level to provide a valuable resource to support efforts to improve rural EMS capacity across the country.</p>
+    <h3>Based on efforts by NHTSA and NEMSIS to develop</h3>
+    <p>workforce and EMS agency data collection process, we offer suggested standardized definitions for consideration by state EMS authorities to enhance their agency licensure application processes and to align their licensure data collection efforts with other states. In addition to providing a national data resource, adoption of these data elements and definitions will enhance state oversight and management of rural EMS services.</p>
+    <h2 id="references">References</h2>
+    <p>1. Gale J, Coburn AF, Pearson K, Croll Z, Shaler G. Developing programperformancemeasuresforruralemergencymedical services. Prehosp Emerg Care. Mar-Apr 2017;21(2):157- 165. doi: 10.1080/10903127.2016.1218978</p>
+    <p>2. Gale J, Pearson K, Jonk Y. Exploring state data sources to monitor rural emergency medical services performance Improvement. University of Southern Maine, Flex Monitoring Team, Maine Rural Health Research Center;2020 March. Briefing Paper #43. Accessed March 7, 2023. <a href="https://www.flexmonitoring.org/sites/">flexmonitoring.org (sites)</a> flexmonitoring.umn.edu/files/media/fmt-bp-43-2020.pdf</p>
+    <p>3. National Rural Health Association. Emergency medical services in rural America. NRHA;2022 January. Position Paper. Accessed June 30, 2022. <a href="https://www.ruralhealth.us/">ruralhealth.us resource</a> NRHA/media/Emerge_NRHA/Advocacy/Government%20 affairs/2022/2022-NRHA-Rural-EMS-Position-Paper.pdf</p>
+    <p>4. National Association of State EMS Officials. EMS workforce planning &amp;development. Guidelines for state adoption. NASEMSO;2014 October. Accessed October 5, 2023. <a href="https://nasemso.org/wp-content/uploads/EMS-">nasemso.org (EMS )</a> Workforce-Guidelines-11Oct2013.pdf</p>
+    <p>5. Pearson KB, Gale J, Kahn-Troster S, Coburn A. State Flex program rural emergency medical services assessment strategies. University of Southern Maine, Flex Monitoring Team;2017 November. Policy Brief #46. Accessed August 23, 2023. <a href="https://www.flexmonitoring.org/sites/">flexmonitoring.org (sites)</a> flexmonitoring.umn.edu/files/media/pb46.pdf</p>
+    <p>6. Rural Health Information Hub. Rural Emergency Medical Services (EMS) and Trauma. RHIhub. Accessed August 21, 2023. <a href="https://www.ruralhealthinfo.org/topics/">ruralhealthinfo.org (topics)</a> emergency-medical-services</p>
+    <p>7. NEMSIS. NEMSIS data dictionary, NHTSA v3.5.0, EMS data standard. NEMSIS;2023 March 17. Build 230317 Critical Patch 4. Accessed August 23, 2023. <a href="https://nemsis">nemsis resource</a>. org/media/nemsis_v3/release-3.5.0/DataDictionary/ PDFHTML/EMSDEMSTATE/NEMSISDataDictionary.pdf</p>
+    <p>8. National Highway Traffic Safety Administration. National emergency medical services workforce data definitions. NHTSA;2013. Accessed August 29, 2022. <a href="https://www">www resource</a>. ems.gov/assets/National_EMS_Workforce_Data_ Definitions_2013.pdf</p>
+    <p>9. National Association of State EMS Officials. Proof of concept for a nationwide highway mass casualty readiness measurement project: Model inventory of emergency care elements &quot;miece&quot;. NASEMSO;2011 March. Accessed August 24, 2023. <a href="https://www.ems.gov/">ems.gov resource</a> assets/NASEMSO_Proof_of_Concept_Model_Inventory_ Emergency_Care_Elements_Mar_2011-1663479172.pdf</p>
+    <p>10. EMS Compact. National EMS coordinated database (nemscd). Interstate Commission for EMS Personnel Practice,. 2023. Accessed August 23, 2023. https:// <a href="https://www.emscompact.gov/the-commission/national-emscoordinated-database-(nemscd">emscompact.gov (national emscoordinated database (nemscd)</a>)</p>
+    <p>For more information on this report, please contact John Gale, <a href="mailto:john.gale@maine.edu">john.gale@maine.edu</a>. This report was completed by the Flex Monitoring Team with funding from the Federal Office of Rural Health Policy (FORHP), Health Resources and Services Administration (HRSA), U.S. Department of Health and Human Services (HHS), under PHS Grant No. U27RH01080. The information, conclusions and opinions expressed in this document are those of the authors and no endorsement by FORHP, HRSA, or HHS is intended or should be inferred.</p>
+    <h2 id="appendix-a-ems-agency-personnel-data-elements">Appendix A: EMS Agency Personnel Data Elements</h2>
+    <h3>Element Definition</h3>
+    <h3>EMS Personnel’s State The state certification/licensure ID number assigned to</h3>
+    <p>Licensure ID Number the personnel member</p>
+    <h3>EMS Personnel EMS Personnel’s State EMS Certification Licensure Level:</h3>
+    <p>Licensure • Advanced Emergency Medical Technician (AEMT)</p>
+    <ul>
+      <li>Emergency Medical Technician (EMT) and EMT- Intermediate</li>
+      <li>Emergency Medical Responder (EMR)</li>
+      <li>Paramedic</li>
+      <li>Other Healthcare Professional, and</li>
+      <li>Other non-Healthcare Professional</li>
+      <li>Physician</li>
+      <li>Respiratory Therapist</li>
+      <li>Student</li>
+      <li>Critical Care Paramedic</li>
+      <li>Community Paramedicine</li>
+      <li>Nurse Practitioner</li>
+      <li>Physician Assistant</li>
+      <li>Licensed Practical Nurse</li>
+      <li>Registered Nurse</li>
+    </ul>
+    <p>EMS Personnel EMS personnel’s primary employment status for this Employment Status agency</p>
+    <ul>
+      <li>Full-time paid (specify hours)</li>
+      <li>Part-time paid (specify hours)</li>
+      <li>Unpaid (Volunteer) (specify hours)</li>
+      <li>Neither an Employee nor a Volunteer (explain)</li>
+    </ul>
+    <p>EMS Coverage or EMS personnel’s work schedule Scheduling Status • Regularly scheduled hours (available on-site to respond to calls)</p>
+    <ul>
+      <li>Scheduled on an on-demand or on-call basis</li>
+    </ul>
+    <p>Source: NEMSIS Data Dictionary, v. 3.5.0; March 17, 2023.</p>
+    <h3>Defined by Recommendations</h3>
+    <h3>NEMSIS Agency licensure applications should</h3>
+    <p>include this element for personnel rosters</p>
+    <p>NEMSIS All EMS Agency licensure applications should include this element</p>
+    <p>NEMSIS As recommended, change volunteer to unpaid</p>
+    <p>Provides insight into the extent to which individual personnel are part of the regular rotation needed to maintain ambulance coverage</p>
+    <h2 id="appendix-b-example-personnel-roster">Appendix B: Example Personnel Roster</h2>
+    <p>Paid Unpaid (Volunteer) Qualification Name ID Expiration Full-time Part-Time (Last/First/MI) (EMT, EMT-I, number1 Date2 Regularly On-demand FTE level of Regularly On-demand EMT-P, 1st R) (Specify (Specify 5 6 7 5 6 Schedule or On-Call Commitment Schedule or On-Call Hours)3 Hours)4</p>
+    <p>1. State issued licensure or certification number</p>
+    <p>2. Expiration date of current licensure or certification</p>
+    <p>3. Full time is defined as 35 hours or more per week. Enter average number of hours worked per week</p>
+    <p>4. Part time is defined as less than 35 hours per week. Enter average number of hours worked per week</p>
+    <p>5. Check this box if the individual works a regularly scheduled shift. For example, the individual works Monday through Thursday from 10 PM to 8 AM each day</p>
+    <p>6. Check this box if the individual does not work a regularly scheduled shift but works on an as needed or on-call basis to provide services</p>
+    <p>7. Enter the number of hours that the volunteer commits to the agency to provide services</p>
+    <p>Appendix C: Summary of Staff Capacity/Availability for Paid and Unpaid (Volunteer) Staff</p>
+    <p>Paid</p>
+    <h3>Combined</h3>
+    <p>License/Certification Level # of Full FTE Hours # of Part Time Staff11 of Full Time Time Staff3 Staff2</p>
+    <p>AEMT</p>
+    <p>EMT and EMT-Intermediate</p>
+    <p>EMR</p>
+    <p>Paramedic</p>
+    <h3>Other Healthcare Professional</h3>
+    <p>Other non-Healthcare Professional</p>
+    <p>Physician</p>
+    <p>Respiratory Therapist</p>
+    <p>Student</p>
+    <p>Critical Care Paramedic</p>
+    <p>Community Paramedic</p>
+    <p>Nurse Practitioner</p>
+    <p>Physician Assistant</p>
+    <p>Licensed Practical Nurse</p>
+    <p>Registered Nurse</p>
+    <p>1. Enter the total number of full-time staff by license/certification level</p>
+    <p>2. Enter combined FTE Hours for all full-time staff</p>
+    <p>3. Enter the total number of part-time staff by license/certification level</p>
+    <p>4. Enter combined FTE Hours for all part-time staff</p>
+    <p>5. Enter the total number of unpaid (Volunteer) staff by license/certification level</p>
+    <p>6. Enter combined FTE Hours for all unpaid (volunteer) staff</p>
+    <p>7. Enter the total number of paid and unpaid (volunteer) staff</p>
+    <p>8. Enter the combined FTE hours for all paid and unpaid staff</p>
+    <p>Unpaid (Volunteer) All Staff</p>
+    <p>Combined FTE Combined FTE Combined # of Paid and Hours for Paid # of Unpaid Hours of FTE Hours Unpaid Hours for Paid (Volunteer) Unpaid of Part Time (Volunteer) and Unpaid Staff5 (Volunteer) Staff4 Staff7 (Volunteers) Staff6 Staff8</p>
+    <h2 id="appendix-d-ems-agency-service-level-data-element">Appendix D: EMS Agency Service Level Data Elements</h2>
+    <h3>Element Definition Defined by Recommendations</h3>
+    <p>Hours of Operation Agency hours of operation - some states require 24/7 coverage and State Offices of Consider inclusion of a checkbox for non others require proof of backup if 24/7 not provided. EMS 24/7 coverage as a measure of capacity Primary Site Identify primary site of services by name and address Satellites/Substations Identify name and address all satellite or substation locations Type of Service Primary type of service provided by agency NEMSIS No refinement or modification</p>
+    <ul>
+      <li>911 Response (Scene) with Transport Capability recommended. As the focus is on ground</li>
+      <li>911 Response (Scene) without Transport Capability ambulance agencies eliminated the</li>
+      <li>ALS Intercept category of air ambulance. Identify by</li>
+      <li>Hazmat primary and satellite/substation location.</li>
+      <li>Medical Transport (Interfacility Transfers)</li>
+      <li>Rescue</li>
+      <li>Community Paramedicine</li>
+      <li>Critical Care (Ground) Level of Service The level of service which the agency provides EMS care for every NEMSIS No refinement or modification request for service (the minimum certification level). This may be the recommended. Identify by primary and license level granted by the state EMS office. satellite/substation location.</li>
+      <li>Advanced Emergency Medical Technician (AEMT)</li>
+      <li>Emergency Medical Technician - Intermediate</li>
+      <li>Emergency Medical Responder (EMR)</li>
+      <li>Emergency Medical Technician (EMT)</li>
+      <li>Includes: Paramedic, Physician, Critical Care Paramedic, Community Paramedicine, Nurse Practitioner, Physician Assistant, Licensed Practical Nurse, Registered Nurse Available Ambulances Number of available ambulances at primary location and each NEMSIS satellite or substation location Certification/Licensure Certification/licensure level for each ambulance by primary location NEMSIS No refinement or modifications required Level of Ambulances and each satellite or substation:</li>
+      <li>Advanced Emergency Medical Technician (AEMT)</li>
+      <li>Emergency Medical Technician - Intermediate</li>
+      <li>Emergency Medical Responder (EMR)</li>
+      <li>Emergency Medical Technician (EMT)</li>
+      <li>Includes: Paramedic, Physician, Critical Care Paramedic, Community Paramedicine, Nurse Practitioner, Physician Assistant, Licensed Practical Nurse, Registered Nurse Response Capacity Number of ground ambulance units (capable of transporting one or Influenced by Report by primary site and all satellite more litter patients and staffed by one or more EMTs) at the primary NASEMSO - or substation locations. Request a site and each satellite or substation by level of service: MIECE description of the service level of each</li>
+      <li>Available for immediate response upon notification ambulance.</li>
+      <li>Available for response within 30-60 minutes (or longer) after notification Source: NEMSIS Data Dictionary, v. 3.5.0; March 17, 2023.</li>
+    </ul>
+    <h2 id="appendix-e-ems-agency-service-area-data-elements">Appendix E: EMS Agency Service Area Data Elements</h2>
+    <h3>Element Definition Defined by Recommendations</h3>
+    <p>Service Area Town(s) The town(s) in which the agency formally provides services. State Offices of EMS All EMS Agency licensure applications should include this element</p>
+    <p>Service Area Primary List the primary location and each substation in the service State Offices of EMS All EMS Agency licensure applications Location and All Sub- area. should include this element stations</p>
+    <p>EMS Agency Census The US census tracts in which the EMS agency formally NEMSIS No refinement or modification Tracts provides service. This data element was added to better recommended document the service area of the EMS Agency, particularly in urban areas.</p>
+    <p>Service Area Zip Codes The ZIP codes for the EMS Agency's service area. NEMSIS No refinement or modification recommended</p>
+    <p>Service Area County The county (or counties) within each state for which the NEMSIS No refinement or modification (or Counties) agency formally provides service using American National recommended Standards Institute (ANSI), or Federal Information Processing System (FIPS) Codes for States and Counties. ANSI and FIPS codes are numbers which uniquely identify geographic areas with the first two digits identifying the state and the last three identifying the county within the state.</p>
+    <p>Total Primary Service The total square miles in the agency's service area. Some NEMSIS All EMS Agency licensure applications Area Size states require EMS agencies to identify both their primary should include this element and secondary service area.</p>
+    <p>Total Service Area The total population in the agency's service area based, if NEMSIS All EMS Agency licensure applications Population possible, on year 2020 census data. should include this element</p>
+    <p>Written Description or Provide a map of the service (with substations using the State Offices of EMS All EMS Agency licensure applications Map of Service Area geographic identifiers described above. should include this data element</p>
+    <p>Source: NEMSIS Data Dictionary, v. 3.5.0; March 17, 2023.</p>
+    <h2 id="appendix-f-additional-ems-agency-data-elements-i">Appendix F: Additional EMS Agency Data Elements: Identification and Contact</h2>
+    <h3>Element Definition Defined by Recommendations</h3>
+    <p>Agency Unique State ID The unique ID assigned to the EMS Agency which is associated NEMSIS No modifications needed with all state licensure numbers and information. This may be the EMS Agency name, or a unique number assigned by the state EMS office.</p>
+    <p>Agency Number The state-assigned provider number of the responding agency. NEMSIS No modifications needed An EMS Agency can have more than one Agency Number within a state. This reflects the ability of an EMS Agency to have a different number for each service type or location (based on state implementation).</p>
+    <p>Agency Formal Name The formal name of the agency. NEMSIS No modifications needed</p>
+    <p>National Provider ID The National Provider Identifier issued by CMS. NEMSIS No modifications needed Only EMS Agencies billing for service will have an NPI number.</p>
+    <p>Agency Contact Contact type within the EMS Agency NEMSIS Provide telephone numbers and contact</p>
+    <ul>
+      <li>EMS Agency Director/Chief/Lead Administrator/ CEO emails.</li>
+      <li>EMS Assistant Agency Director/Chief/Administrator/CEO</li>
+      <li>EMS Medical Director</li>
+      <li>EMS Quality/Performance Improvement Specialist</li>
+      <li>EMS Training/Education Specialist</li>
+    </ul>
+    <p>Agency Contact Name First, middle, last name, mailing address, county, phone NEMSIS No modifications needed number, email address, and website address of the agency/</p>
+    <p>Sub-station Location(s) EMS location type: Agency HQ, pre-determined staging area, NEMSIS All EMS Agency licensure applications or other EMS station, GPS coordinates. State Offices of EMS should include this element also request the following: Physical and mailing address, phone, fax, name of primary contact and email</p>
+    <p>Source: NEMSIS Data Dictionary, v. 3.5.0; March 17, 2023.</p>
+    <h2 id="appendix-g-ems-expert-panel-members">Appendix G: EMS Expert Panel Members</h2>
+    <h3>Name Title/Position Organization</h3>
+    <h3>Gainor, Dia Executive Director NASEMSO</h3>
+    <h3>Helle, Scott Rural Project Manager KY Office of Rural Health</h3>
+    <h3>Joiner, Kelly Deputy Director GA Office of EMS and Trauma</h3>
+    <h3>Mann, N. Clay NEMSIS TAC P.I. NEMSIS Technical Advisory Committee</h3>
+    <h3>McCoy, Steve EMS Director FL State EMS</h3>
+    <h3>Narloch, Lindsey Project Manager ND EMS Association</h3>
+    <p>Nudell, Nick Paramedic Scientist; Paramedic Foundation and American President Paramedic Association</p>
+    <p>Wingrove, Gary President Paramedic Foundation</p>
+  </main>
+  <footer>
+    <p><strong>Accessibility &amp; Review Notice:</strong> Full verbatim WCAG 2.2 AA accessible HTML edition extracted directly from the archived original source PDF (<a href="00_ORIGINAL_SOURCE.pdf">00_ORIGINAL_SOURCE.pdf</a>). Automated structural checks complete; held unsigned pending independent human review.</p>
+  </footer>
 </body>
 </html>

@@ -81,7 +81,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
     if (!document.getElementById('allo-universe-a11y-css')) {
       var ast = document.createElement('style');
       ast.id = 'allo-universe-a11y-css';
-      ast.textContent = '[data-stem-tool-shell="universe"] :is(button,input,select,summary){touch-action:manipulation}@media (forced-colors:active){[data-stem-tool-shell="universe"] :is(button,input,select,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}';
+      ast.textContent = '[data-stem-tool-shell="universe"] :is(button,input,select,summary){touch-action:manipulation}@media (forced-colors:active){[data-stem-tool-shell="universe"] :is(button,input,select,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}@media print{[data-stem-tool-shell="universe"] :is(button,[role="tablist"],input[type="range"]){display:none!important}[data-stem-tool-shell="universe"],[data-stem-tool-shell="universe"] *{background:#fff!important;background-image:none!important;color:#000!important;box-shadow:none!important}[data-stem-tool-shell="universe"] :is(canvas,svg,table){break-inside:avoid;max-width:100%}}';
       document.head.appendChild(ast);
     }
   })();
@@ -4456,11 +4456,48 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
     };
   }
 
+  function _uniCsvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function compareCosmologyPresets() {
+    return COSMOLOGY_PRESETS.map(function (pr) {
+      var s = simulateFriedmannCosmology(pr);
+      return {
+        id: pr.id,
+        label: pr.label,
+        omegaM: s.params.omegaM,
+        omegaL: s.params.omegaL,
+        omegaK: s.params.omegaK,
+        H0: s.params.H0,
+        ageGyr: s.ageGyr,
+        q0: s.q0,
+        fate: s.fate,
+        fateLabel: s.fateLabel,
+        collapsed: s.collapsed,
+        crunchTimeGyr: s.crunchTimeGyr
+      };
+    });
+  }
+  function friedmannSeriesToCsv(simOrInput, label) {
+    var sim = (simOrInput && Array.isArray(simOrInput.samples)) ? simOrInput : simulateFriedmannCosmology(simOrInput || {});
+    var title = String(label || sim.fateLabel || 'Friedmann Cosmology');
+    var lines = [['Model', 'Time t (Gyr)', 'Relative t - t0 (Gyr)', 'Scale Factor a(t)', 'Redshift z', 'Omega_m', 'Omega_L', 'H0 (km/s/Mpc)', 'Fate'].map(_uniCsvCell).join(',')];
+    (sim.samples || []).forEach(function (pt) {
+      var z = pt.a > 1e-4 ? Math.round(((1 / pt.a) - 1) * 1000) / 1000 : '';
+      lines.push([title, pt.tGyr, pt.tRelGyr, pt.a, z, sim.params.omegaM, sim.params.omegaL, sim.params.H0, sim.fate].map(_uniCsvCell).join(','));
+    });
+    return lines.join('\r\n') + '\r\n';
+  }
+
   try {
     window.__alloUniverseCosmology = Object.freeze({
       H0_TO_GYR_INV: FRIEDMANN_H0_TO_GYR_INV,
       COSMOLOGY_PRESETS: COSMOLOGY_PRESETS,
-      simulateFriedmannCosmology: simulateFriedmannCosmology
+      simulateFriedmannCosmology: simulateFriedmannCosmology,
+      compareCosmologyPresets: compareCosmologyPresets,
+      friedmannSeriesToCsv: friedmannSeriesToCsv
     });
   } catch (_ce) {}
 
@@ -4736,7 +4773,22 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
       h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 } },
         h('button', { type: 'button', 'data-univ-ga-describe': 'true', style: btnStyle, onClick: handleDescribe }, 'Describe a(t) Curve'),
         h('button', { type: 'button', 'data-univ-ga-sonify': 'true', style: btnStyle, onClick: handleSonify }, gaPlaying ? 'Stop Sonification' : 'Sonify Expansion Curve'),
-        h('button', { type: 'button', 'data-univ-ga-step': 'true', style: btnStyle, onKeyDown: handleStepKey, onClick: function () { setStepIdx(function (idx) { return (idx + 1) % Math.max(1, gaPoints.length); }); } }, 'Step Curve Points (Arrows)')
+        h('button', { type: 'button', 'data-univ-ga-step': 'true', style: btnStyle, onKeyDown: handleStepKey, onClick: function () { setStepIdx(function (idx) { return (idx + 1) % Math.max(1, gaPoints.length); }); } }, 'Step Curve Points (Arrows)'),
+        h('button', { type: 'button', 'data-univ-friedmann-csv': 'true', style: btnStyle, onClick: function () {
+          try {
+            var csv = friedmannSeriesToCsv(sim);
+            var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'universe-friedmann-' + sim.fate + '.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          } catch (_) {}
+        } }, '📊 Export a(t) CSV'),
+        h('button', { type: 'button', 'data-univ-print': 'true', style: btnStyle, onClick: function () { if (typeof window !== 'undefined' && typeof window.print === 'function') window.print(); } }, '🖨️ Print')
       ),
       gaSummary && h('p', { 'data-univ-ga-summary': 'true', role: 'status', style: { margin: '8px 0 0', fontSize: 12, fontWeight: 700 } }, gaSummary),
       h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(130px,1fr))', gap: 8, marginTop: 10 } },
@@ -5008,6 +5060,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
           // device voice, unless stopSpeech ran meanwhile (gen).
           function speakText(text, onDevice) {
             if (!text || _isUniMuted()) return;
+            if (!callTTS && !onDevice && typeof window !== 'undefined' && window.StemListen && typeof window.StemListen.speak === 'function') {
+              try { window.StemListen.speak(String(text)); return; } catch (_) {}
+            }
             if (callTTS && !onDevice) {
               var req = null, gen = universeSpeech.gen;
               try { req = callTTS(text, undefined, undefined, { force: true }); } catch (e) {}

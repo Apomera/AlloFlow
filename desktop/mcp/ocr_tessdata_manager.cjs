@@ -17,6 +17,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const zlib = require('node:zlib');
 
 const ALLOWED_TESSDATA_LANGS = Object.freeze([
   'eng',
@@ -104,7 +105,14 @@ function validateTraineddataBuffer(buf, options = {}) {
   if (isGzip) {
     if (buf.length < MIN_GZIP_BYTES) return { valid: false, reason: 'PACK_TOO_SMALL' };
     if (buf[0] !== 0x1f || buf[1] !== 0x8b) return { valid: false, reason: 'INVALID_GZIP_MAGIC' };
-    return { valid: true, reason: null };
+    let inflated;
+    try {
+      inflated = zlib.gunzipSync(buf, { maxOutputLength: MAX_PACK_BYTES });
+    } catch (err) {
+      if (err && err.code === 'ERR_BUFFER_TOO_LARGE') return { valid: false, reason: 'PACK_EXCEEDS_MAX_BYTES' };
+      return { valid: false, reason: 'INVALID_GZIP_STREAM' };
+    }
+    return validateTraineddataBuffer(inflated, { isGzip: false });
   }
   if (buf.length < MIN_TRAINEDDATA_BYTES) {
     return { valid: false, reason: 'PACK_TOO_SMALL' };

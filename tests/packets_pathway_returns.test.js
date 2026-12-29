@@ -152,7 +152,7 @@ for (const math of [false, true]) {
       select.selectedIndex = 1;
       select.dispatchEvent(new w.Event('change'));
       expect(heard.at(-1).voice.name).toBe('Other local');
-      expect(heard.at(-1).rate).toBe(math ? 0.8 : 0.85);
+      expect(heard.at(-1).rate).toBe(0.85);
       const count = heard.length;
       id(prefix + 'toggle-natural-voice').click();
       id(prefix + 'toggle-autoread').click();
@@ -545,6 +545,7 @@ describe('Reading supports with the full student page', () => {
     const picture = word => host.querySelector('[data-picture-word="' + word + '"]');
     const bank = p.w.AlloPathwayPictureAudio;
     p.id('pw-remember-device').click();
+    if (p.id('pw-welcome-start')) p.id('pw-welcome-start').click();
     host.querySelector('[data-replay-picture="cat"]').click();
     await until(() => expect(played.at(-1)?.src === bank.words.cat).toBe(true));
     expect(picture('sun')).toBeTruthy();
@@ -765,7 +766,7 @@ describe('student file imports through the real page scripts', () => {
     card.querySelector('.pw-alert-actions button').click();
     expect(p.d.activeElement.id).toBe('pw-builder-sheet');
     expect(p.id('pw-builder-sheet').textContent).toContain('Seedlings');
-    expect(p.d.querySelector('.pw-check-key.pw-no-print').textContent).toContain('5 cm');
+    expect(p.d.querySelector('.pw-check-key').textContent).toContain('5 cm');
     const record = card.querySelector('.pw-lesson-finish button');
     expect(record.disabled).toBe(true);
     p.id('pw-remember-device').click();

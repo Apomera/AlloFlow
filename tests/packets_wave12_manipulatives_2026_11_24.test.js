@@ -481,7 +481,7 @@ describe('Wave 3A — Maker page (packets-manipulatives.html), Reopen, Batch .zi
     const builderJs = fs.readFileSync(path.join(ROOT, 'packet_manipulative_builder.js'), 'utf8');
 
     // CSP & zero inline script/style/handlers/form
-    expect(html).toContain("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'");
+    expect(html).toContain("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'");
     expect(html).not.toMatch(/<script(?![^>]*\bsrc=)/i);
     expect(html).not.toMatch(/<style\b/i);
     expect(html).not.toMatch(/\son[a-z]+\s*=/i);

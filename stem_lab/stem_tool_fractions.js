@@ -3425,8 +3425,13 @@ window.StemLab = window.StemLab || {
       function efReducedMotion() {
         try { return !!(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
       }
+      function resumeEf() {
+        if (!cvEl.isConnected || (typeof document !== 'undefined' && document.hidden)) return;
+        if (efRaf == null) drawEf();
+      }
       function cleanupEf() {
         if (efRaf != null) { try { cancelAnimationFrame(efRaf); } catch (e) {} efRaf = null; }
+        if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', resumeEf);
         if (ro) { try { ro.disconnect(); } catch (e) {} ro = null; }
         if (typeof unsubTheme === 'function') { try { unsubTheme(); } catch (e) {} unsubTheme = null; }
         cvEl._efRO = null;
@@ -3435,6 +3440,11 @@ window.StemLab = window.StemLab || {
       }
       function drawEf(nowMs) {
         if (!cvEl.isConnected) { cleanupEf(); return; }
+        if (typeof document !== 'undefined' && document.hidden) {
+          efRaf = null;
+          document.addEventListener('visibilitychange', resumeEf, { once: true });
+          return;
+        }
         var hc = efIsHc();
         var rm = efReducedMotion();
         var tSec = rm ? 0 : (((typeof nowMs === 'number' ? nowMs : (typeof performance !== 'undefined' ? performance.now() : Date.now())) - efStart) / 1000);
@@ -9759,8 +9769,17 @@ window.StemLab = window.StemLab || {
               prRo.observe(cv);
             }
             cv._prActive = null; cv._prStart = performance.now(); cv._prMissed = null; cv._prWarned = null;
+            function resumePr() {
+              if (!cv.isConnected || (typeof document !== 'undefined' && document.hidden)) return;
+              if (!cv._prAnim) cv._prAnim = requestAnimationFrame(frame);
+            }
             function frame(now) {
-              if (!cv.isConnected) { cancelAnimationFrame(cv._prAnim); cv._prAnim = 0; if (cv._prRO) { try { cv._prRO.disconnect(); } catch (e) {} cv._prRO = null; } return; }
+              if (!cv.isConnected) { cancelAnimationFrame(cv._prAnim); cv._prAnim = 0; if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', resumePr); if (cv._prRO) { try { cv._prRO.disconnect(); } catch (e) {} cv._prRO = null; } return; }
+              if (typeof document !== 'undefined' && document.hidden) {
+                cv._prAnim = 0;
+                document.addEventListener('visibilitychange', resumePr, { once: true });
+                return;
+              }
               var L = window._prLive || {};
               W = cv.offsetWidth || W; H = cv.offsetHeight || H;
               var hc = !!(typeof document !== 'undefined' && document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('theme-contrast'));

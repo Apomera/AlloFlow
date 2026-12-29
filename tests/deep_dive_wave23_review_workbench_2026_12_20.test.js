@@ -8,7 +8,7 @@ const require = createRequire(import.meta.url);
 const Workbench = require('../desktop/mcp/review_workbench_builder.cjs');
 
 const SOURCE_PATH = path.resolve(__dirname, '../desktop/mcp/review_workbench_builder.cjs');
-const EXPECTED_CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; frame-src 'self'";
+const EXPECTED_CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; frame-src 'self'; base-uri 'none'; form-action 'none'";
 
 function extractEmbeddedJson(html) {
   const m = html.match(/<script\s+id="workbench-data"\s+type="application\/json">([\s\S]*?)<\/script>/i);

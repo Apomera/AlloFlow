@@ -4,8 +4,8 @@
   "generatedAt": "2026-12-18T07:40:03.538Z",
   "unsignedReviewDraft": true,
   "originalPdfBytes": 728481,
-  "remediatedPdfBytes": 434742,
-  "accessibleHtmlBytes": 37122,
+  "remediatedPdfBytes": 442300,
+  "accessibleHtmlBytes": 38393,
   "verapdfPdfUa2": {
     "before": {
       "isCompliant": false,
@@ -16,7 +16,7 @@
     },
     "after": {
       "isCompliant": true,
-      "passedChecks": 80281,
+      "passedChecks": 81760,
       "failedChecks": 0,
       "passedRules": 1727,
       "failedRules": 0
@@ -42,8 +42,13 @@
     "engine": "Local Temml 0.14.1 + Speech Rule Engine 4.1.5 (ClearSpeak)",
     "renderedFormulas": 2,
     "uniqueExpressions": 2,
-    "attachedPdfAfCount": 2
+    "attachedPdfAfCount": 0,
+    "parseErrors": 0
   },
   "tableSummary": "4 HTML/PDF tables (Table 1 Opportunity Passport Adult Support, Table 2 Maine Statewide High School Graduation Rates, Table 3 Personnel & Administration Costs, Table 4 Operations & Outreach Costs) with explicit scope=\"col\" and scope=\"row\"",
-  "humanReviewNotes": "Reviewer spot-checks recommended: confirm all 4 tables (including Maine DOE graduation rates and budget cost ranges), verify descriptive link labels across all 25 references, and verify blockquote attribution."
+  "humanReviewNotes": "Reviewer spot-checks recommended: confirm all 4 tables (including Maine DOE graduation rates and budget cost ranges), verify descriptive link labels across all 25 references, and verify blockquote attribution.",
+  "humanReviewRequired": true,
+  "humanReviewed": false,
+  "lastPdfUa2VerifiedAt": "2026-12-26T15:51:13.810Z",
+  "verapdfVersion": "1.30.2"
 }

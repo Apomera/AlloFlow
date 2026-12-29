@@ -1,0 +1,90 @@
+{
+  "schema": "alloflow.doc_validation.v1",
+  "id": "mainedoe_esea_b6_family_feedback",
+  "title": "Maine DOE — ESEA Monitoring Fact Sheet (B6): Title I, Part A Parent/Guardian and Family Feedback (June 2026)",
+  "profile": "PDF/UA-2",
+  "reportDate": "December 13, 2026",
+  "provenance": "backfilled_from_05_ACCESSIBILITY_CHECK_REPORT.html",
+  "rawSourceReport": "05_ACCESSIBILITY_CHECK_REPORT.html",
+  "before": {
+    "failedChecks": 4,
+    "failedRules": 4,
+    "passedChecks": null,
+    "passedRules": null,
+    "compliant": null
+  },
+  "after": {
+    "failedChecks": 0,
+    "passedChecks": 8530,
+    "failedRules": 0,
+    "passedRules": null,
+    "compliant": null,
+    "axeViolations": 0
+  },
+  "axeCoreWcag22Aa": {
+    "violations": 0,
+    "passes": null,
+    "incomplete": null
+  },
+  "equalAccess": {
+    "failures": 0,
+    "reviewRules": 5,
+    "potential": 5,
+    "manual": 0,
+    "score": 90
+  },
+  "wordCoverage": {
+    "matched": 320,
+    "total": 320
+  },
+  "aiReviewStatus": "unknown",
+  "humanReviewed": false,
+  "humanReviewRequired": true,
+  "disclaimer": "Automated pre-screen generated on-device by AlloFlow MCP. Advisory only — does not certify legal WCAG, Section 508, EN 301 549, PDF/UA, or ADA Title II conformance. Human assistive-technology review is required.",
+  "altFormats": {
+    "largePrint": {
+      "file": "06_LARGE_PRINT_18PT.html",
+      "bytes": 124551,
+      "sha256": "7ccd4f50f97129cb1ac2f82c7c2c079f1e12de93d25887c3c51e384fc2724c75",
+      "fontSizePt": 18,
+      "standard": "APH/ACB-Large-Print-18pt",
+      "lowVisionToolbar": true
+    },
+    "beforeAfter": {
+      "file": "07_BEFORE_AFTER_TRANSCRIPT.html",
+      "bytes": 13211,
+      "sha256": "b2fbab5c42a95d71f108233aa20bce3e888abe2e8b7721e915fcf80f1d916380"
+    },
+    "brf": {
+      "file": "08_BRAILLE_GRADE1.brf",
+      "bytes": 2623,
+      "sha256": "99a101f765c2edc3c6e9ad53707b3c6ba2c0ba1a2cff370c73d20c8af94f2778",
+      "standard": "UEB-Grade-1",
+      "engine": "fallback-nabcc",
+      "reviewRequired": true
+    },
+    "markdown": {
+      "file": "09_MARKDOWN.md",
+      "bytes": 2195,
+      "sha256": "67d9eeb81f919deadf8b91d4ad2102d26de93e905c7f6c397a53caad2bf7e1d7",
+      "generator": "jsdom-semantic-html-to-gfm"
+    },
+    "epub": {
+      "file": "10_EBOOK_EPUB3.epub",
+      "bytes": 90488,
+      "sha256": "5448e1d6bd7dec46f4df396008b1991647de5869993eb836bf801b6b40cba4b5",
+      "standard": "EPUB-3.3-Reflowable",
+      "engine": "alloflow-node-exporters",
+      "selfCheckedValid": true,
+      "reviewRequired": true
+    },
+    "docx": {
+      "file": "11_WORD_EDITION.docx",
+      "bytes": 90044,
+      "sha256": "9a2ebe13dc34909c3333f230cefa571c5e0dd39b3000c315ac3ad5e05faffb7c",
+      "standard": "OOXML-Accessible-DOCX",
+      "engine": "alloflow-node-exporters",
+      "reviewRequired": true
+    }
+  }
+}

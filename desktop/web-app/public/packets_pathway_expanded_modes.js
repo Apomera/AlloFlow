@@ -127,6 +127,7 @@
         step: r[1],
         strand: r[1] === 1 ? 'phonological' : 'phonics',
         skillCode: 'pic_match_' + r[2] + '_' + r[3],
+        skillGroup: 'pic_match_s' + r[1] + '_' + (rhyme ? 'rhyme' : (r[1] === 1 ? 'first' : 'middle')),
         skillName: name + ' (' + r[3] + ')',
         targetWord: r[3],
         prompt: lead + r[5] + '?',
@@ -137,8 +138,8 @@
         answer: answer,
         guidedChoices: gCards,
         guidedAnswer: gCards.indexOf(r[3]),
-        visualCue: r[6],
-        guidedHint: r[6],
+        visualCue: 'Anchor word: ' + r[5] + ' — match the ' + (rhyme ? 'ending rhyme.' : (r[1] === 1 ? 'very first sound.' : 'middle vowel sound.')),
+        guidedHint: 'Say ' + r[5] + ' slowly and listen for the ' + (rhyme ? 'same ending sound in each picture.' : (r[1] === 1 ? 'very first sound in each picture.' : 'same middle vowel sound in each picture.')),
         microLesson: {
           ruleTitle: name,
           ruleBody: r[6],
@@ -154,25 +155,25 @@
 
 
   // ==================== 3. TACTILE MODE #7: FLUENCY PHRASE-SCOOP PROSODY (16 ITEMS, STEPS 3-10) ====================
-  // Tuple: [id, step, words[], correctBreakAfterIndices[], promptCue, hint]
+  // Tuple: [id, step, words[], correctBreakAfterIndices[], promptCue, workedModelNote, acceptableBreaks[][], strategyHint]
   // Break index k means insert a phrase pause AFTER words[k] (0-indexed).
   var PHRASE_SCOOP_ROWS = [
-    ['scoop_s3_1', 3, ['The', 'red', 'fox', 'sat', 'on', 'a', 'mat.'], [2, 3], 'Tap between words to scoop this sentence into 3 smooth reading phrases (Who / Action / Where).', 'Group "The red fox" | "sat" | "on a mat."'],
-    ['scoop_s3_2', 3, ['My', 'big', 'pup', 'ran', 'in', 'the', 'sun.'], [2, 3], 'Scoop this sentence into 3 natural phrases.', 'Read "My big pup" | "ran" | "in the sun."'],
-    ['scoop_s4_1', 4, ['The', 'thin', 'ship', 'sailed', 'past', 'the', 'dock.'], [2, 3], 'Scoop this digraph sentence into 3 smooth phrases.', 'Pause gently after "The thin ship" and "sailed".'],
-    ['scoop_s4_2', 4, ['Beth', 'and', 'Chad', 'ate', 'fresh', 'fish', 'chips.'], [2, 3], 'Scoop Who / Action / What into smooth chunks.', 'Read "Beth and Chad" | "ate" | "fresh fish chips."'],
-    ['scoop_s5_1', 5, ['A', 'swift', 'frog', 'jumped', 'onto', 'the', 'plant.'], [2, 3], 'Scoop this blend sentence so it sounds like smooth speech.', 'Group "A swift frog" | "jumped" | "onto the plant."'],
-    ['scoop_s5_2', 5, ['Grant', 'packed', 'crisp', 'snacks', 'for', 'the', 'trip.'], [0, 3], 'Scoop into smooth phrases: Who / Did What / Why.', 'Read "Grant" | "packed crisp snacks" | "for the trip."'],
-    ['scoop_s6_1', 6, ['June', 'rode', 'her', 'bike', 'beside', 'the', 'lake.'], [0, 3], 'Scoop Who / Action+What / Where for fluent reading.', 'Group "June" | "rode her bike" | "beside the lake."'],
-    ['scoop_s6_2', 6, ['A', 'bright', 'kite', 'rose', 'above', 'the', 'pines.'], [2, 3], 'Mark the two natural breath pauses in this sentence.', 'Read "A bright kite" | "rose" | "above the pines."'],
-    ['scoop_s7_1', 7, ['The', 'wooden', 'boat', 'steered', 'along', 'the', 'coast.'], [2, 3], 'Scoop Subject / Verb / Prepositional Phrase smoothly.', 'Group "The wooden boat" | "steered" | "along the coast."'],
-    ['scoop_s7_2', 7, ['Warm', 'spring', 'rain', 'soaked', 'the', 'garden', 'soil.'], [2, 3], 'Tap where a fluent reader pauses naturally.', 'Read "Warm spring rain" | "soaked" | "the garden soil."'],
-    ['scoop_s8_1', 8, ['The', 'gentle', 'osprey', 'glided', 'over', 'the', 'bridge.'], [2, 3], 'Scoop this sentence into three expressive chunks.', 'Group "The gentle osprey" | "glided" | "over the bridge."'],
-    ['scoop_s8_2', 8, ['Our', 'science', 'club', 'sketched', 'shells', 'at', 'dawn.'], [2, 4], 'Mark the natural phrasing breaks (Who / What / When).', 'Read "Our science club" | "sketched shells" | "at dawn."'],
-    ['scoop_s9_1', 9, ['Local', 'volunteers', 'planted', 'native', 'maple', 'trees', 'yesterday.'], [1, 5], 'Scoop this multisyllabic sentence for calm academic prosody.', 'Group "Local volunteers" | "planted native maple trees" | "yesterday."'],
-    ['scoop_s9_2', 9, ['The', 'rain', 'garden', 'captures', 'storm', 'water', 'efficiently.'], [2, 5], 'Scoop Subject / Predicate / How cleanly.', 'Read "The rain garden" | "captures storm water" | "efficiently."'],
-    ['scoop_s10_1', 10, ['Coastal', 'researchers', 'analyzed', 'daily', 'tide', 'records', 'carefully.'], [1, 5], 'Mark the 2 phrasing pauses in this academic sentence.', 'Group "Coastal researchers" | "analyzed daily tide records" | "carefully."'],
-    ['scoop_s10_2', 10, ['Portable', 'harbor', 'sensors', 'provide', 'reliable', 'water', 'data.'], [2, 3], 'Scoop Subject / Action / Object smoothly.', 'Read "Portable harbor sensors" | "provide" | "reliable water data."'],
+    ['scoop_s3_1', 3, ['The', 'red', 'fox', 'sat', 'on', 'a', 'mat.'], [2, 3], 'Tap between words to scoop this sentence into smooth reading phrases (Who / Action / Where).', 'Group "The red fox" | "sat" | "on a mat."', [[2, 3], [2], [3]], 'Keep the naming words together, then pause naturally before or after the action word.'],
+    ['scoop_s3_2', 3, ['My', 'big', 'pup', 'ran', 'in', 'the', 'sun.'], [2, 3], 'Scoop this sentence into natural reading phrases.', 'Read "My big pup" | "ran" | "in the sun."', [[2, 3], [2], [3]], 'Keep "My big pup" in one smooth scoop, then group the action and where phrase.'],
+    ['scoop_s4_1', 4, ['The', 'thin', 'ship', 'sailed', 'past', 'the', 'dock.'], [2, 3], 'Scoop this digraph sentence into smooth phrases.', 'Pause gently after "The thin ship" and "sailed".', [[2, 3], [2], [3]], 'Keep the describing words attached to their noun before pausing at the verb or place phrase.'],
+    ['scoop_s4_2', 4, ['Beth', 'and', 'Chad', 'ate', 'fresh', 'fish', 'chips.'], [2, 3], 'Scoop Who / Action / What into smooth chunks.', 'Read "Beth and Chad" | "ate" | "fresh fish chips."', [[2, 3], [2]], 'Keep both names joined together, then pause naturally before the action or food phrase.'],
+    ['scoop_s5_1', 5, ['A', 'swift', 'frog', 'jumped', 'onto', 'the', 'plant.'], [2, 3], 'Scoop this blend sentence so it sounds like smooth speech.', 'Group "A swift frog" | "jumped" | "onto the plant."', [[2, 3], [2], [3]], 'Read the animal phrase smoothly in one breath, then pause around the verb and landing spot.'],
+    ['scoop_s5_2', 5, ['Grant', 'packed', 'crisp', 'snacks', 'for', 'the', 'trip.'], [0, 3], 'Scoop into smooth phrases: Who / Did What / Why.', 'Read "Grant" | "packed crisp snacks" | "for the trip."', [[0, 3], [3], [0]], 'Keep the action and what was packed together, and pause naturally before the "for..." phrase.'],
+    ['scoop_s6_1', 6, ['June', 'rode', 'her', 'bike', 'beside', 'the', 'lake.'], [0, 3], 'Scoop Who / Action+What / Where for fluent reading.', 'Group "June" | "rode her bike" | "beside the lake."', [[0, 3], [3], [0]], 'Avoid splitting "her" from "bike" — pause naturally before the location phrase.'],
+    ['scoop_s6_2', 6, ['A', 'bright', 'kite', 'rose', 'above', 'the', 'pines.'], [2, 3], 'Mark the natural breath pauses in this sentence.', 'Read "A bright kite" | "rose" | "above the pines."', [[2, 3], [2], [3]], 'Keep the subject words together and keep the "above..." place phrase intact.'],
+    ['scoop_s7_1', 7, ['The', 'wooden', 'boat', 'steered', 'along', 'the', 'coast.'], [2, 3], 'Scoop Subject / Verb / Prepositional Phrase smoothly.', 'Group "The wooden boat" | "steered" | "along the coast."', [[2, 3], [2], [3]], 'Keep the describing word with its noun and keep the "along..." phrase together.'],
+    ['scoop_s7_2', 7, ['Warm', 'spring', 'rain', 'soaked', 'the', 'garden', 'soil.'], [2, 3], 'Tap where a fluent reader pauses naturally.', 'Read "Warm spring rain" | "soaked" | "the garden soil."', [[2, 3], [2]], 'Read the three-word weather subject in one breath before pausing at the action.'],
+    ['scoop_s8_1', 8, ['The', 'gentle', 'osprey', 'glided', 'over', 'the', 'bridge.'], [2, 3], 'Scoop this sentence into expressive meaning chunks.', 'Group "The gentle osprey" | "glided" | "over the bridge."', [[2, 3], [2], [3]], 'Keep the bird subject intact and keep the "over..." phrase unbroken.'],
+    ['scoop_s8_2', 8, ['Our', 'science', 'club', 'sketched', 'shells', 'at', 'dawn.'], [2, 4], 'Mark the natural phrasing breaks (Who / What / When).', 'Read "Our science club" | "sketched shells" | "at dawn."', [[2, 4], [2], [4]], 'Keep the group name together, keep verb + object together, and keep the time phrase together.'],
+    ['scoop_s9_1', 9, ['Local', 'volunteers', 'planted', 'native', 'maple', 'trees', 'yesterday.'], [1, 5], 'Scoop this multisyllabic sentence for calm academic prosody.', 'Group "Local volunteers" | "planted native maple trees" | "yesterday."', [[1, 5], [1], [5]], 'Pause cleanly after the subject and/or before the final time word without splitting the noun phrase.'],
+    ['scoop_s9_2', 9, ['The', 'rain', 'garden', 'captures', 'storm', 'water', 'efficiently.'], [2, 5], 'Scoop Subject / Predicate / How cleanly.', 'Read "The rain garden" | "captures storm water" | "efficiently."', [[2, 5], [2], [5]], 'Keep the three-word subject together and pause naturally before the closing adverb or verb.'],
+    ['scoop_s10_1', 10, ['Coastal', 'researchers', 'analyzed', 'daily', 'tide', 'records', 'carefully.'], [1, 5], 'Mark the natural phrasing pauses in this academic sentence.', 'Group "Coastal researchers" | "analyzed daily tide records" | "carefully."', [[1, 5], [1], [5]], 'Keep the subject pair intact and avoid breaking inside the four-word predicate phrase.'],
+    ['scoop_s10_2', 10, ['Portable', 'harbor', 'sensors', 'provide', 'reliable', 'water', 'data.'], [2, 3], 'Scoop Subject / Action / Object smoothly.', 'Read "Portable harbor sensors" | "provide" | "reliable water data."', [[2, 3], [2]], 'Keep all three words of the subject together and keep all three words of the object together.'],
   ];
 
   function formatScooped(words, breaks) {
@@ -193,6 +194,10 @@
     return PHRASE_SCOOP_ROWS.map(function (r) {
       var scooped = formatScooped(r[2], r[3]);
       var choppy = r[2].slice(0, 1).join(' ') + ' / ' + r[2].slice(1).join(' ');
+      var sortedExpected = r[3].slice().sort(function (a, b) { return a - b; });
+      var accepted = Array.isArray(r[6])
+        ? r[6].map(function (br) { return br.slice().sort(function (a, b) { return a - b; }); })
+        : [sortedExpected];
       return {
         id: r[0],
         source: 'expanded_phrase_fluency',
@@ -200,18 +205,20 @@
         step: r[1],
         strand: 'fluency',
         skillCode: 'prosody_scoop_s' + r[1],
+        skillGroup: 'prosody_scoop_s' + r[1],
         skillName: 'Phrased Reading & Prosody',
         targetWord: r[2][0],
         prompt: r[4],
         stimulus: r[2].join(' '),
         phraseWords: r[2],
-        expectedBreaks: r[3].slice().sort(function (a, b) { return a - b; }),
+        expectedBreaks: sortedExpected,
+        acceptableBreaks: accepted,
         choices: [scooped, choppy],
         answer: 0,
         guidedChoices: [scooped, choppy],
         guidedAnswer: 0,
-        visualCue: scooped,
-        guidedHint: r[5],
+        visualCue: 'Group Who + Action + Where/When into smooth breath chunks (2 or 3 natural phrases).',
+        guidedHint: r[7] || 'Keep naming words together and pause only between full meaning chunks.',
         microLesson: {
           ruleTitle: 'Scoop Meaning Chunks Together',
           ruleBody: 'Fluent readers do not read word-by-word like a robot. Group Who/What, Action, and Where/When into smooth scoops.',
@@ -355,7 +362,7 @@
 
   // ==================== 5. WORD_SOUNDS_WORDLIST_EN.JS GENERATOR (~3,000+ RECORDED WORDS!) ====================
 
-  var IRREGULAR_VCE_SKIP = { have: 1, come: 1, some: 1, done: 1, love: 1, move: 1, give: 1, live: 1, gone: 1, none: 1, one: 1, were: 1, sure: 1, lose: 1, whose: 1 };
+  var IRREGULAR_VCE_SKIP = { have: 1, come: 1, some: 1, done: 1, love: 1, dove: 1, glove: 1, shove: 1, above: 1, move: 1, give: 1, live: 1, gone: 1, none: 1, one: 1, were: 1, sure: 1, lose: 1, whose: 1 };
 
   function classifyWordlistByStep(wordlistApi) {
     var buckets = { 3: [], 4: [], 5: [], 6: [], 7: [], 8: [] };
@@ -374,11 +381,11 @@
         buckets[4].push(r);
       } else if (r.syllables === 1 && w.length >= 4 && w.length <= 5 && r.sounds === w.length && r.shape && /CC/.test(r.shape) && !/(sh|ch|th|wh|ck|qu|[aeiou]r)/.test(w)) {
         buckets[5].push(r);
-      } else if (r.syllables === 1 && /^[bcdfghjklmnpqrstvwxyz]{1,2}[aeiou][bcdfgklmnpstvz]e$/.test(w) && !IRREGULAR_VCE_SKIP[w] && !/[aeiou]re$/.test(w)) {
+      } else if (r.syllables === 1 && /^[bcdfghjklmnpqrstvwxyz]{1,2}[aeiou][bdfklmnpstvz]e$/.test(w) && !IRREGULAR_VCE_SKIP[w] && !/[aeiou]re$/.test(w)) {
         buckets[6].push(r);
-      } else if (r.syllables === 1 && w.length >= 4 && w.length <= 6 && /(ai|ay|ee|ea|oa|ar|or|ir|ur)/.test(w) && !/^(are|ear|air|our)$/.test(w)) {
+      } else if (r.syllables === 1 && w.length >= 4 && w.length <= 6 && /(ai|ay|ee|ea|oa|ar|or|ir|ur)/.test(w) && !/^(?:are|ear|air|our|aisl)|are[ds]?$|air|[cg]e[ds]?$|dge/.test(w)) {
         buckets[7].push(r);
-      } else if (r.syllables <= 2 && w.length >= 4 && w.length <= 7 && /(oi|oy|ou|ow|au|aw|dge|tch|^kn|^wr)/.test(w)) {
+      } else if (r.syllables <= 2 && w.length >= 4 && w.length <= 7 && /(oi|oy|ou|ow|au|aw|dge|tch|^kn|^wr)/.test(w) && !/^aw[ao]|ous$|^aunt/.test(w) && !(r.syllables === 2 && /ows?$/.test(w) && !/(oi|oy|ou|au|aw|dge|tch|^kn|^wr|allow|avow|endow|eyebrow)/.test(w))) {
         buckets[8].push(r);
       }
     }
@@ -432,6 +439,7 @@
         step: s,
         strand: 'phonics',
         skillCode: 'wl_step' + s + '_' + (row.shape || 'pattern').toLowerCase(),
+        skillGroup: 'wl_step' + s,
         skillName: info[0],
         targetWord: w,
         prompt: 'Listen to the word and select the matching spelling.',
@@ -440,7 +448,7 @@
         answer: choices.indexOf(w),
         guidedChoices: gPair,
         guidedAnswer: gPair.indexOf(w),
-        visualCue: w.toUpperCase() + ' (' + row.sounds + ' sounds)',
+        visualCue: 'Listen for the Step ' + s + ' pattern (' + row.sounds + ' sounds) and check each vowel.',
         guidedHint: info[1],
         microLesson: {
           ruleTitle: info[0],
@@ -448,7 +456,7 @@
           workedExamples: [{ word: w, breakdown: w.split('').join(' · '), cue: row.sounds + ' sounds in ' + w + '.' }],
           checkPrompt: 'Listen for a new word. Which spelling matches?',
           checkAudioWord: dists[1],
-          checkStimulus: dists[1].charAt(0) + '___' + dists[1].slice(-1),
+          checkStimulus: 'Listen to the word and pick its spelling.',
           checkChoices: [dists[1], dists[2]],
           checkAnswer: 0,
         },
@@ -463,22 +471,55 @@
     var s = Math.round(Number(step) || 5);
     if (!vocabEntries || typeof vocabEntries !== 'object') return [];
     var keys = Object.keys(vocabEntries);
-    var raw = [];
+    var validEntries = [];
     for (var i = 0; i < keys.length; i += 1) {
       var word = keys[i];
       var rec = vocabEntries[word];
       if (!rec || typeof rec.def !== 'string' || !Array.isArray(rec.wrong) || rec.wrong.length < 3) continue;
       if (s <= 5 && word.length > 7) continue;
       if (s >= 8 && word.length < 6) continue;
+      validEntries.push({ word: word, rec: rec });
+    }
+    var raw = validEntries.map(function (entry, idx) {
+      var word = entry.word;
+      var rec = entry.rec;
       var choices = shuffle([rec.def].concat(rec.wrong.slice(0, 3)), 'vb:' + word);
       var gPair = shuffle([rec.def, rec.wrong[0]], 'vbg:' + word);
-      raw.push({
+      var transfer = validEntries.length > 1 ? validEntries[(idx + 1) % validEntries.length] : null;
+      var checkPrompt;
+      var checkStimulus;
+      var checkCorrect;
+      var checkFoil;
+      if (transfer && transfer.word !== word) {
+        checkPrompt = 'Apply context clues to a new word: what does ' + transfer.word.toUpperCase() + ' mean?';
+        checkStimulus = transfer.rec.example || ('Transfer word: ' + transfer.word);
+        checkCorrect = transfer.rec.def;
+        checkFoil = transfer.rec.wrong.find(function (w) { return typeof w === 'string' && w.trim() && w !== checkCorrect; }) || rec.wrong[1] || rec.wrong[0];
+      } else {
+        checkPrompt = 'Apply the meaning in a quick transfer check.';
+        checkStimulus = 'Which description fits the word "' + word + '"?';
+        checkCorrect = rec.def;
+        checkFoil = rec.wrong[2] || rec.wrong[1] || rec.wrong[0];
+      }
+      var checkChoices = shuffle([checkCorrect, checkFoil], 'vbc:' + word + ':' + (transfer ? transfer.word : 'self'));
+      var ml = {
+        ruleTitle: 'Match Meaning in Context',
+        ruleBody: word + ' means: ' + rec.def,
+        workedExamples: [{ word: word, breakdown: rec.def, cue: rec.example || '' }],
+        checkPrompt: checkPrompt,
+        checkStimulus: checkStimulus,
+        checkChoices: checkChoices,
+        checkAnswer: checkChoices.indexOf(checkCorrect),
+      };
+      if (transfer && transfer.word !== word) ml.fresh = true;
+      return {
         id: 'vb_s' + s + '_' + word.toLowerCase(),
         source: 'vocab_bank',
         itemType: 'mc',
         step: s,
         strand: 'vocabulary',
         skillCode: 'vocab_bank_' + word.toLowerCase(),
+        skillGroup: 'vocab_bank_s' + s,
         skillName: 'Word Meaning (' + word + ')',
         targetWord: word,
         prompt: 'What does ' + word.toUpperCase() + ' mean?',
@@ -489,17 +530,9 @@
         guidedAnswer: gPair.indexOf(rec.def),
         visualCue: rec.example ? ('Context: ' + rec.example) : word.toUpperCase(),
         guidedHint: 'Test each definition inside the sentence to see which one fits.',
-        microLesson: {
-          ruleTitle: 'Match Meaning in Context',
-          ruleBody: word + ' means: ' + rec.def,
-          workedExamples: [{ word: word, breakdown: rec.def, cue: rec.example || '' }],
-          checkPrompt: 'Which meaning fits ' + word.toUpperCase() + '?',
-          checkStimulus: rec.example || word,
-          checkChoices: [rec.def, rec.wrong[1] || rec.wrong[0]],
-          checkAnswer: 0,
-        },
-      });
-    }
+        microLesson: ml,
+      };
+    });
     var limit = Math.max(1, Math.min(60, Number(opts.limit) || 15));
     return shuffle(raw, String(opts.seed || 'vb') + ':s' + s).slice(0, limit);
   }

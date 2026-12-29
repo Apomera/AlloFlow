@@ -240,6 +240,22 @@
 
   function downloadBlob(doc, win, fileName, text, mime) { return CORE.downloadBlob(doc, win, fileName, text, mime); }
 
+  function mergeFirmUpStores(cur, inc) {
+    var base = normalizeFirmUpStore(cur);
+    var other = normalizeFirmUpStore(inc);
+    Object.keys(other.items).forEach(function (k) {
+      if (!base.items[k]) base.items[k] = other.items[k];
+      else {
+        var days = Array.from(new Set((base.items[k].firstTryDays || []).concat(other.items[k].firstTryDays || []))).sort();
+        base.items[k] = Object.assign({}, base.items[k], {
+          firstTryDays: days,
+          active: days.length >= base.moveOnDays ? false : (base.items[k].active || other.items[k].active)
+        });
+      }
+    });
+    return base;
+  }
+
   function mount(doc, win) {
     if (!doc || !doc.getElementById('wc-start')) return;
     var $ = function (id) { return doc.getElementById(id); };
@@ -247,6 +263,7 @@
     var storage = null;
     try { storage = win && win.localStorage ? win.localStorage : null; } catch (_) { storage = null; }
     var firmUpStore = loadFirmUpStore(storage);
+    var firmUpCtrl = null;
 
     function renderFirmUpBanner() {
       var banner = $('wc-firmup-banner');
@@ -258,15 +275,6 @@
         ' waiting for a 1-minute firm-up: ' + entries.slice(0, 6).map(function (e) { return e.word; }).join(', ') + '.';
       banner.hidden = false;
     }
-    if ($('wc-clear-firmup')) {
-      $('wc-clear-firmup').addEventListener('click', function () {
-        firmUpStore = chainFirmUp.emptyFirmUpStore();
-        saveFirmUpStore(storage, firmUpStore);
-        renderFirmUpBanner();
-        if ($('wc-setup-status')) $('wc-setup-status').textContent = 'Cleared saved word-chain firm-up list.';
-      });
-    }
-    renderFirmUpBanner();
 
     PRESETS.forEach(function (p) {
       var opt = doc.createElement('option');
@@ -341,12 +349,14 @@
       $('wc-gen-next').addEventListener('click', function () { runChainGen(true); });
     }
 
-    // Pre-fill from #learners= & #words= handoffs, scrubbing hash immediately
+    // Pre-fill from #learners=, #words= & #from= handoffs, scrubbing hash immediately
     var rawHash = win.location && win.location.hash;
     var hLearners = parseHashParam(rawHash, 'learners');
     var hWords = parseHashParam(rawHash, 'words');
+    var hFrom = cleanStr(parseHashParam(rawHash, 'from'), 40).toLowerCase();
+    var cleanedL = [];
     if (hLearners && $('wc-learner')) {
-      var cleanedL = parseLearnerCodes(hLearners);
+      cleanedL = parseLearnerCodes(hLearners);
       if (cleanedL.length) $('wc-learner').value = cleanedL.join(', ');
     }
     if (hWords) {
@@ -354,6 +364,34 @@
       if (hwList.length >= 2) {
         presetSel.value = '__custom__';
         $('wc-words').value = hwList.join(', ');
+      } else if (hwList.length === 1) {
+        var seedWord = hwList[0];
+        var expanded = null;
+        if (diBuilder && typeof diBuilder.buildWordChain === 'function') {
+          var built = diBuilder.buildWordChain({ startWord: seedWord, focus: 'any', mode: 'chain', length: 5, seed: 20261218 });
+          if (built && Array.isArray(built.words) && built.words.length >= 2) {
+            expanded = built.words.slice(0, 5);
+            if (expanded[0].toLowerCase() !== seedWord.toLowerCase()) {
+              expanded = [seedWord].concat(expanded.filter(function (w) { return w.toLowerCase() !== seedWord.toLowerCase(); })).slice(0, 5);
+            }
+          }
+        }
+        if (!expanded || expanded.length < 2) {
+          var seedLower = seedWord.toLowerCase();
+          var fallbackPreset = PRESETS.find(function (p) { return p.words.indexOf(seedLower) >= 0; });
+          if (fallbackPreset) {
+            var pos = fallbackPreset.words.indexOf(seedLower);
+            expanded = fallbackPreset.words.slice(pos, pos + 5);
+            if (expanded.length < 2) expanded = fallbackPreset.words.slice(Math.max(0, pos - 4), pos + 1);
+          } else {
+            expanded = [seedWord, 'cat', 'sat', 'sit', 'sip'].slice(0, 5);
+          }
+        }
+        presetSel.value = '__custom__';
+        $('wc-words').value = expanded.join(', ');
+        if ($('wc-setup-status')) {
+          $('wc-setup-status').textContent = 'Expanded a 5-word chain from "' + seedWord + '".';
+        }
       } else {
         presetSel.value = PRESETS[0].id;
         $('wc-words').value = PRESETS[0].words.join(', ');
@@ -362,9 +400,43 @@
       presetSel.value = PRESETS[0].id;
       $('wc-words').value = PRESETS[0].words.join(', ');
     }
-    if (hLearners || hWords) {
+    if (hLearners || hWords || hFrom) {
       try { if (win.history && win.history.replaceState) win.history.replaceState(null, '', String(win.location.href || '').split('#')[0]); } catch (_) {}
     }
+    if (hFrom && CORE && typeof CORE.mountReturnContextBanner === 'function') {
+      CORE.mountReturnContextBanner(doc, win, {
+        from: hFrom,
+        learners: cleanedL,
+        setupHost: $('wc-setup'),
+        doneHost: $('wc-done')
+      });
+    }
+    if (CORE && typeof CORE.wireFirmUpControls === 'function') {
+      firmUpCtrl = CORE.wireFirmUpControls({
+        doc: doc,
+        win: win,
+        storageKey: STORE_KEY,
+        kind: FIRMUP_KIND,
+        bucket: 'items',
+        rememberCheckbox: $('wc-remember-firmup'),
+        bannerEl: $('wc-firmup-banner'),
+        clearBtn: $('wc-clear-firmup'),
+        learnerInput: $('wc-learner'),
+        statusEl: $('wc-setup-status'),
+        normalizeStore: normalizeFirmUpStore,
+        mergeStores: mergeFirmUpStores,
+        activeEntries: activeFirmUpEntries,
+        onStoreChange: function (st) { firmUpStore = st; renderFirmUpBanner(); }
+      });
+    } else if ($('wc-clear-firmup')) {
+      $('wc-clear-firmup').addEventListener('click', function () {
+        firmUpStore = chainFirmUp.emptyFirmUpStore();
+        saveFirmUpStore(storage, firmUpStore);
+        renderFirmUpBanner();
+        if ($('wc-setup-status')) $('wc-setup-status').textContent = 'Cleared saved word-chain firm-up list.';
+      });
+    }
+    renderFirmUpBanner();
     updateHint();
 
     var state = null;
@@ -542,7 +614,8 @@
           return { entry: { word: s.diff.nextWord, prevWord: s.diff.prevWord || '' }, firstTryGotIt: !!s.allRight };
         });
         firmUpStore = applyOutcomesToFirmUp(firmUpStore, fOutcomes);
-        saveFirmUpStore(storage, firmUpStore);
+        if (firmUpCtrl) firmUpCtrl.setStore(firmUpStore, true);
+        else saveFirmUpStore(storage, firmUpStore);
         renderFirmUpBanner();
       }
       var total = lastSummary.steps.length;
@@ -820,6 +893,53 @@
     if ($('wc-open-offline-quiz')) {
       $('wc-open-offline-quiz').addEventListener('click', function () { openOfflineQuiz(null, 'Word Chain', $('wc-setup-status')); });
     }
+    if ($('wc-save-student-chain')) {
+      $('wc-save-student-chain').addEventListener('click', function () {
+        var statusEl = $('wc-setup-status');
+        var btn = $('wc-save-student-chain');
+        var words = parseChainWords($('wc-words') ? $('wc-words').value : '');
+        if (words.length < 3) {
+          if (statusEl) statusEl.textContent = 'Enter at least 3 words in your chain first.';
+          return;
+        }
+        var loadOnce = function (src) {
+          return new Promise(function (resolve, reject) {
+            var ex = doc.querySelector('script[src="' + src + '"]');
+            if (ex && ex.getAttribute('data-loaded') === '1') { resolve(); return; }
+            var s = doc.createElement('script');
+            s.src = src; s.async = false;
+            s.onload = function () { s.setAttribute('data-loaded', '1'); resolve(); };
+            s.onerror = function () { reject(new Error('Could not load ' + src)); };
+            doc.head.appendChild(s);
+          });
+        };
+        btn.disabled = true;
+        if (statusEl) statusEl.textContent = 'Building offline student Word Chain packet (.html)...';
+        Promise.all([loadOnce('word_sounds_take_home_loader.js'), loadOnce('packets_heart_words_en.js')]).then(function () {
+          var hwApi = win.AlloPacketHeartWords;
+          var loaderApi = win.AlloWordSoundsTakeHome;
+          if (!hwApi || !loaderApi) throw new Error('Word Chain builder could not load.');
+          var res = hwApi.buildWordChainPacket({
+            loader: loaderApi,
+            steps: words,
+            title: 'Word Chain Practice: ' + words[0] + ' to ' + words[words.length - 1],
+          });
+          var fname = 'word-chain-' + words[0].toLowerCase().replace(/[^a-z0-9]+/g, '') + '.html';
+          var blob = new Blob([res.html], { type: 'text/html;charset=utf-8' });
+          var u = URL.createObjectURL(blob);
+          var a = doc.createElement('a');
+          a.href = u; a.download = fname; a.hidden = true;
+          doc.body.appendChild(a);
+          try { a.click(); } finally {
+            if (a.parentNode) a.parentNode.removeChild(a);
+            setTimeout(function () { try { URL.revokeObjectURL(u); } catch (_) {} }, 15000);
+          }
+          if (statusEl) statusEl.textContent = 'Downloaded ' + fname + ' (' + res.stepCount + ' interactive 1-sound swaps, 100% offline).';
+        }).catch(function (err) {
+          if (statusEl) statusEl.textContent = 'Could not build student Word Chain packet: ' + String((err && err.message) || err);
+        }).finally(function () { btn.disabled = false; });
+      });
+    }
     if ($('wc-done-offline-quiz')) {
       $('wc-done-offline-quiz').addEventListener('click', function () {
         openOfflineQuiz(lastSummary && lastSummary.words, (lastSummary && lastSummary.title) || 'Word Chain', $('wc-done-status'));
@@ -838,6 +958,7 @@
           title: (lastSummary && lastSummary.title) || 'Word Chaining',
           studioLabel: 'Word Chaining & Sound Swaps',
           items: items,
+          literacySkill: 'word_chain',
           homeTip: 'Say one word in the chain and ask your child which single sound changed to make the next word!',
           homeLang: langSelect ? String(langSelect.value || '') : '',
           stationBilingual: win.AlloPacketStationBilingual

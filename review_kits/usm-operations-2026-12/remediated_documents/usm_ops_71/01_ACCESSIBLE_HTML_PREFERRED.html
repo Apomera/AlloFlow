@@ -3,10 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';">
 <title>Transfer Map: NMCC AS in Nursing to USM BS in Nursing (Accessible Rebuild)</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
-  html, body { max-width: 100%; overflow-x: hidden; }
+  html, body { max-width: 100%;  }
   body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 60rem; padding: 1.5rem 1rem 2.5rem; line-height: 1.58; overflow-wrap: break-word; }
   a { color: #1e3a8a; text-underline-offset: 2px; }
   .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #fff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
@@ -33,11 +35,14 @@
     table { font-size: 8pt; }
     th, td { padding: 4px 5px; }
   }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) { a:focus-visible { outline: 3px solid Highlight; } th, td { border: 1px solid CanvasText; } }
 </style>
 </head>
 <body>
 
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 <header class="doc-header">
   <p class="kicker">University of Southern Maine &middot; Transfer Map &middot; November 2023 &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
   <h1>Transfer Map: NMCC AS in Nursing to USM BS in Nursing</h1>
@@ -58,7 +63,7 @@
 <section id="sec-gened" aria-labelledby="sec-gened-h">
   <h2 id="sec-gened-h">1. NMCC General Education Equivalencies (20 Credits)</h2>
   <p>Recommended courses must be taken at NMCC with a grade of C- or better to follow the remaining USM sequence below.</p>
-  <div class="table-wrap" tabindex="0" role="region" aria-label="NMCC General Education to USM BSN Equivalencies">
+  <div class="table-wrap" tabindex="0">
   <table id="tab-gened">
     <caption><strong>Table 1.</strong> NMCC AS in Nursing General Education Requirements and USM BS in Nursing Equivalencies (20 Credits).</caption>
     <thead>
@@ -88,7 +93,7 @@
 
 <section id="sec-major" aria-labelledby="sec-major-h">
   <h2 id="sec-major-h">2. NMCC Major Nursing Equivalencies (51 Credits)</h2>
-  <div class="table-wrap" tabindex="0" role="region" aria-label="NMCC Major Nursing Requirements to USM Equivalencies">
+  <div class="table-wrap" tabindex="0">
   <table id="tab-major">
     <caption><strong>Table 2.</strong> NMCC Major Requirements and USM Equivalencies (51 Major Credits; 71 Total NMCC Credits Accepted).</caption>
     <thead>
@@ -125,7 +130,7 @@
 <section id="sec-remaining" aria-labelledby="sec-remaining-h">
   <h2 id="sec-remaining-h">3. Remaining USM Degree Requirements (50 Credits)</h2>
   <h3>Year Three: Fall Semester</h3>
-  <div class="table-wrap" tabindex="0" role="region" aria-label="Year Three Fall Semester">
+  <div class="table-wrap" tabindex="0">
   <table id="tab-y3f">
     <caption><strong>Table 3.</strong> Year Three Fall Semester at USM.</caption>
     <thead>
@@ -142,7 +147,7 @@
 </div>
 
   <h3>Year Three: Spring Semester</h3>
-  <div class="table-wrap" tabindex="0" role="region" aria-label="Year Three Spring Semester">
+  <div class="table-wrap" tabindex="0">
   <table id="tab-y3s">
     <caption><strong>Table 4.</strong> Year Three Spring Semester at USM.</caption>
     <thead>
@@ -161,7 +166,7 @@
   <div class="callout"><p><strong>Summer Session:</strong> NUR 370 Theory for Clinical Practice (3 credits).</p></div>
 
   <h3>Year Four: Fall Semester</h3>
-  <div class="table-wrap" tabindex="0" role="region" aria-label="Year Four Fall Semester">
+  <div class="table-wrap" tabindex="0">
   <table id="tab-y4f">
     <caption><strong>Table 5.</strong> Year Four Fall Semester at USM.</caption>
     <thead>
@@ -178,7 +183,7 @@
 </div>
 
   <h3>Year Four: Spring Semester</h3>
-  <div class="table-wrap" tabindex="0" role="region" aria-label="Year Four Spring Semester">
+  <div class="table-wrap" tabindex="0">
   <table id="tab-y4s">
     <caption><strong>Table 6.</strong> Year Four Spring Semester at USM (*less than 12 credits is part-time for financial aid).</caption>
     <thead>

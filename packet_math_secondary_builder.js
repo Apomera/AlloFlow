@@ -185,13 +185,13 @@
       if (strippedActual && strippedActual === eNorm) return true;
       var aNum = parseNumericValue(actual);
       var eNum = parseNumericValue(exp);
+      var aPct = /%\s*$/.test(String(actual || ''));
+      var ePct = /%\s*$/.test(exp);
       if (aNum !== null && eNum !== null) {
-        var aPct = /%\s*$/.test(String(actual || ''));
-        var ePct = /%\s*$/.test(exp);
         if (aPct === ePct && Math.abs(aNum - eNum) < 1e-6) return true;
       }
       var aStripNum = parseNumericValue(strippedActual);
-      if (aStripNum !== null && eNum !== null && Math.abs(aStripNum - eNum) < 1e-6) return true;
+      if (aStripNum !== null && eNum !== null && aPct === ePct && Math.abs(aStripNum - eNum) < 1e-6) return true;
       // Simple commutative linear expression check: ax+b == b+ax
       if (kind === 'expression' || kind === 'equation') {
         var canonExpr = function (expr) {
@@ -384,6 +384,87 @@
       var gItem = pick(ge);
       if (gItem[1] === avoid) gItem = ge[(ge.indexOf(gItem) + 1) % ge.length];
       return mk(gItem[0], gItem[1], gItem[2], 'number');
+    }
+    if (key === 'exp_sci') {
+      var exs = [
+        ['Transfer check: What exponent n makes 3^4 \u00d7 3^2 = 3^n true?', '6', ['When multiplying matching bases, add exponents: 4 + 2 = 6.']],
+        ['Transfer check: Write 5.4 \u00d7 10^3 in standard form.', '5400', ['Move the decimal point 3 places right: 5400.']],
+      ];
+      var exIt = pick(exs);
+      if (exIt[1] === avoid) exIt = exs[(exs.indexOf(exIt) + 1) % exs.length];
+      return mk(exIt[0], exIt[1], exIt[2], 'number');
+    }
+    if (key === 'radicals_exp') {
+      var rds = [
+        ['Transfer check: Simplify \u221a(32) in simplest radical form.', '4\u221a2', ['Factor out largest perfect square: \u221a(16 \u00d7 2) = 4\u221a2.']],
+        ['Transfer check: Evaluate 64^(1/3).', '4', ['Cube root of 64 is 4 because 4 \u00d7 4 \u00d7 4 = 64.']],
+      ];
+      var rdIt = pick(rds);
+      if (rdIt[1] === avoid) rdIt = rds[(rds.indexOf(rdIt) + 1) % rds.length];
+      return mk(rdIt[0], rdIt[1], rdIt[2], rdIt[1].indexOf('\u221a') >= 0 ? 'expression' : 'number');
+    }
+    if (key === 'systems_linear') {
+      var sys = [
+        ['Transfer check: Solve x + y = 16 and x - y = 2. Enter (x, y).', '(9, 7)', ['Add equations: 2x = 18 -> x = 9.', 'Substitute: 9 + y = 16 -> y = 7.']],
+        ['Transfer check: Given y = 2x and 3x + y = 25, find x.', '5', ['Substitute 2x for y: 5x = 25 -> x = 5.']],
+      ];
+      var syIt = pick(sys);
+      if (syIt[1] === avoid) syIt = sys[(sys.indexOf(syIt) + 1) % sys.length];
+      return mk(syIt[0], syIt[1], syIt[2], syIt[1].indexOf(',') >= 0 ? 'ordered_pair' : 'number');
+    }
+    if (key === 'quadratics_fn') {
+      var qds = [
+        ['Transfer check: Given f(x) = x\u00b2 + 4x - 2, evaluate f(3).', '19', ['Substitute x = 3: 3\u00b2 + 4(3) - 2 = 9 + 12 - 2 = 19.']],
+        ['Transfer check: Factor completely: x\u00b2 + 6x + 8.', '(x + 2)(x + 4)', ['Find two numbers multiplying to 8 and adding to 6: 2 and 4 -> (x + 2)(x + 4).']],
+      ];
+      var qdIt = pick(qds);
+      if (qdIt[1] === avoid) qdIt = qds[(qds.indexOf(qdIt) + 1) % qds.length];
+      return mk(qdIt[0], qdIt[1], qdIt[2], qdIt[1].indexOf('(') >= 0 ? 'binomial' : 'number');
+    }
+    if (key === 'similarity_trig') {
+      var trg = [
+        ['Transfer check: Two similar figures have scale factor 2:5. If the shorter side is 6 cm, find the matching side (cm).', '15', ['Multiply by 5/2: 6 \u00d7 5 / 2 = 15 cm.']],
+        ['Transfer check: In a right triangle with opposite = 9, adjacent = 12, hypotenuse = 15, find sin(\u03b8) as a reduced fraction.', '3/5', ['sin(\u03b8) = opposite / hypotenuse = 9/15 = 3/5.']],
+      ];
+      var trIt = pick(trg);
+      if (trIt[1] === avoid) trIt = trg[(trg.indexOf(trIt) + 1) % trg.length];
+      return mk(trIt[0], trIt[1], trIt[2], trIt[1].indexOf('/') >= 0 ? 'fraction' : 'number');
+    }
+    if (key === 'circles_vol_twoway') {
+      var cv = [
+        ['Transfer check: A circle has radius r = 4 cm. Using \u03c0 \u2248 3.14, find its area (sq cm).', '50.24', ['Area = \u03c0r\u00b2 = 3.14 \u00d7 16 = 50.24 sq cm.']],
+        ['Transfer check: In a survey, 15 of 50 students chose music. What percent chose music (%)?', '30', ['15 \u00f7 50 = 0.30 = 30%.']],
+      ];
+      var cvIt = pick(cv);
+      if (cvIt[1] === avoid) cvIt = cv[(cv.indexOf(cvIt) + 1) % cv.length];
+      return mk(cvIt[0], cvIt[1], cvIt[2], 'number');
+    }
+    if (key === 'exp_log_growth') {
+      var elg = [
+        ['Transfer check: Evaluate log\u2082(32).', '5', ['Ask: 2 to what power equals 32?', 'Since 2^5 = 32, log\u2082(32) = 5.']],
+        ['Transfer check: A savings account of $200 doubles each year: f(t) = 200 \u00d7 2^t. Find f(3).', '1600', ['2^3 = 8.', '200 \u00d7 8 = 1600.']],
+      ];
+      var elgIt = pick(elg);
+      if (elgIt[1] === avoid) elgIt = elg[(elg.indexOf(elgIt) + 1) % elg.length];
+      return mk(elgIt[0], elgIt[1], elgIt[2], 'number');
+    }
+    if (key === 'poly_rational_domain') {
+      var prd = [
+        ['Transfer check: For f(x) = (x + 2) / (x \u2212 6), what value of x is excluded from the domain?', '6', ['Set denominator equal to 0: x \u2212 6 = 0.', 'x = 6 is excluded.']],
+        ['Transfer check: Multiply (x + 2)(x \u2212 5) and enter the constant term.', '-10', ['Multiply the constants: 2 \u00d7 (-5) = -10.']],
+      ];
+      var prdIt = pick(prd);
+      if (prdIt[1] === avoid) prdIt = prd[(prd.indexOf(prdIt) + 1) % prd.length];
+      return mk(prdIt[0], prdIt[1], prdIt[2], 'number');
+    }
+    if (key === 'normal_zscore_prob') {
+      var nzp = [
+        ['Transfer check: A normal distribution has mean \u03bc = 50 and SD \u03c3 = 10. Find the z-score for x = 70.', '2', ['z = (x \u2212 \u03bc) / \u03c3 = (70 \u2212 50) / 10.', 'z = 20 / 10 = 2.']],
+        ['Transfer check: By the 68\u201395\u201399.7% rule, about what percent of normal data lies within \u00b12 standard deviations of the mean (%)?', '95', ['Empirical Rule: \u00b11\u03c3 = 68%, \u00b12\u03c3 = 95%, \u00b13\u03c3 = 99.7%.']],
+      ];
+      var nzpIt = pick(nzp);
+      if (nzpIt[1] === avoid) nzpIt = nzp[(nzp.indexOf(nzpIt) + 1) % nzp.length];
+      return mk(nzpIt[0], nzpIt[1], nzpIt[2], 'number');
     }
     // data_plot fallback
     var dp = [
@@ -803,9 +884,165 @@
         },
       ],
     },
+    {
+      id: 'ms_rat_u9', strand: 'rational', activity: 'math_sec_rational', zone: 3, zoneKey: 'stretch', hsLevel: true,
+      title: 'Exponents & Scientific Notation (HS 9\u201312)',
+      standards: 'CCSS 8.EE.A.1 \u00b7 8.EE.A.3 \u00b7 HSN-RN.A',
+      focus: 'Apply product/quotient exponent laws and convert between standard form and scientific notation.',
+      workedModel: {
+        heading: 'Worked Model: Exponent Laws & Scientific Notation',
+        problem: 'Simplify 2^3 \u00d7 2^5 and write 0.0036 in scientific notation.',
+        steps: [
+          'Product rule (same base): keep base 2 and add exponents -> 2^(3+5) = 2^8.',
+          'Move decimal in 0.0036 right 3 places to get 3.6 (between 1 and 10) -> 3.6 \u00d7 10^-3.',
+        ],
+        tip: 'Small numbers (< 1) get negative powers of 10; large numbers (\u2265 10) get positive powers of 10.',
+      },
+      microCheck: {
+        prompt: 'Quick step check: When multiplying 5^4 \u00d7 5^3, what do you do with the exponents?',
+        choices: ['Add them (4 + 3 = 7)', 'Multiply them (4 \u00d7 3 = 12)', 'Multiply the bases (25^7)'],
+        answer: 'Add them (4 + 3 = 7)',
+        feedback: 'Same-base multiplication adds exponents: 5^4 \u00d7 5^3 = 5^7.',
+      },
+      transferTemplate: 'exp_sci',
+      hsVisual: { kind: 'exp_scale', minExp: -4, maxExp: 4, fromExp: 0, toExp: 3, shiftLabel: '\u00d7 10^3', caption: 'Powers of 10 \u00b7 Place-Value Shift' },
+      items: [
+        {
+          id: 'ms_rat_u9_1', kind: 'constructed', word: 'ms_rat_u9_prod',
+          prompt: 'What exponent n makes the equation 2^3 \u00d7 2^4 = 2^n true?',
+          target: '7', answerKind: 'number',
+          hsVisual: { kind: 'exp_scale', minExp: 0, maxExp: 8, fromExp: 3, toExp: 7, shiftLabel: '+4 factors of 2', caption: 'Same-Base Exponent Scale (Base 2)', subLabel: '2^3 \u00d7 2^4 = 2^?' },
+          diagChecks: [{ value: '12', code: 'diag_add_not_mul', feedback: 'When multiplying powers with the same base, ADD exponents (3 + 4 = 7), do not multiply them.' }],
+          hint: 'Keep the base 2 and add the exponents 3 and 4.',
+          solutionSteps: ['2^3 \u00d7 2^4 = 2^(3 + 4) = 2^7.', 'So n = 7.'],
+        },
+        {
+          id: 'ms_rat_u9_2', kind: 'constructed', word: 'ms_rat_u9_std',
+          prompt: 'Write 4.8 \u00d7 10^3 in standard decimal form.',
+          target: '4800', acceptedAnswers: ['4,800'], answerKind: 'number',
+          hsVisual: { kind: 'exp_scale', minExp: -2, maxExp: 4, fromExp: 0, toExp: 3, shiftLabel: 'Shift decimal right 3 places', caption: 'Powers of 10 \u00b7 4.8 \u00d7 10^3' },
+          diagChecks: [{ value: '480', code: 'diag_decimal_place', feedback: 'Shift the decimal 3 places to the right (4.8 -> 48 -> 480 -> 4800).' }],
+          hint: 'Multiply 4.8 by 1,000 by moving the decimal point 3 places right.',
+          solutionSteps: ['10^3 = 1,000.', '4.8 \u00d7 1,000 = 4800.'],
+        },
+        {
+          id: 'ms_rat_u9_3', kind: 'constructed', word: 'ms_rat_u9_sci',
+          prompt: 'Write 0.00045 in scientific notation (e.g., 4.5 \u00d7 10^-4 or 4.5e-4).',
+          target: '4.5 \u00d7 10^-4', acceptedAnswers: ['4.5*10^-4', '4.5e-4', '4.5x10^-4'], answerKind: 'scientific',
+          hsVisual: { kind: 'exp_scale', minExp: -5, maxExp: 2, fromExp: 0, toExp: -4, shiftLabel: 'Small (< 1) \u2192 negative exponent', caption: 'Powers of 10 \u00b7 0.00045' },
+          diagChecks: [{ value: '4.5e4', code: 'diag_sign_error', feedback: '0.00045 is less than 1, so the power of 10 must be negative (-4).' }],
+          hint: 'Move the decimal 4 places right to get 4.5, so use exponent -4.',
+          solutionSteps: ['Move decimal 4 places right: 0.00045 -> 4.5.', 'Because 0.00045 < 1, exponent is -4: 4.5 \u00d7 10^-4.'],
+        },
+      ],
+    },
+    {
+      id: 'ms_rat_u10', strand: 'rational', activity: 'math_sec_rational', zone: 3, zoneKey: 'stretch', hsLevel: true,
+      title: 'Radicals & Rational Exponents (HS 9\u201312)',
+      standards: 'CCSS HSN-RN.A.1 \u00b7 HSN-RN.A.2',
+      focus: 'Simplify square roots by factoring perfect squares, combine like radicals, and evaluate rational exponents.',
+      workedModel: {
+        heading: 'Worked Model: Simplifying Radicals & Rational Exponents',
+        problem: 'Simplify \u221a(48) and evaluate 8^(1/3).',
+        steps: [
+          'Factor out the largest perfect square from 48: 48 = 16 \u00d7 3 -> \u221a16 \u00d7 \u221a3 = 4\u221a3.',
+          'An exponent of 1/3 means cube root: 8^(1/3) = \u221b8 = 2 because 2^3 = 8.',
+        ],
+        tip: 'Only add coefficients of LIKE radicals (same number inside the root), just like combining like terms.',
+      },
+      microCheck: {
+        prompt: 'Quick step check: What is the largest perfect-square factor of 50?',
+        choices: ['25', '10', '5'],
+        answer: '25',
+        feedback: '50 = 25 \u00d7 2, and \u221a25 = 5, so \u221a50 = 5\u221a2.',
+      },
+      transferTemplate: 'radicals_exp',
+      hsVisual: { kind: 'radical_square', topLabel: '\u221a(50)', squareLabel: 'Perfect Square', rootLabel: 'a \u00d7 a', leftoverLabel: 'Leftover', leftoverVal: '\u221ab', caption: 'Factor out largest perfect square' },
+      items: [
+        {
+          id: 'ms_rat_u10_1', kind: 'constructed', word: 'ms_rat_u10_simp',
+          prompt: 'Simplify \u221a(50) in simplest radical form (e.g., 5\u221a2 or 5sqrt(2)).',
+          target: '5\u221a2', acceptedAnswers: ['5sqrt(2)', '5\u221a(2)'], answerKind: 'expression',
+          hsVisual: { kind: 'radical_square', topLabel: '\u221a(50)', squareLabel: 'Largest Square ?', rootLabel: 'a \u00d7 a', leftoverLabel: 'Leftover', leftoverVal: '\u221ab', caption: 'Split 50 into (perfect square) \u00d7 (leftover)' },
+          diagChecks: [{ value: '25\u221a2', code: 'diag_forgot_divide', feedback: 'Take the square root of 25 (\u221a25 = 5), leaving 5\u221a2.' }],
+          hint: 'Rewrite 50 as 25 \u00d7 2, then take \u221a25 = 5 outside the radical.',
+          solutionSteps: ['\u221a50 = \u221a(25 \u00d7 2) = \u221a25 \u00d7 \u221a2.', '= 5\u221a2.'],
+        },
+        {
+          id: 'ms_rat_u10_2', kind: 'constructed', word: 'ms_rat_u10_ratexp',
+          prompt: 'Evaluate the rational exponent: 27^(1/3).',
+          target: '3', answerKind: 'number',
+          hsVisual: { kind: 'radical_square', topLabel: '27^(1/3) = \u221b27', squareLabel: 'Equal Factors', rootLabel: '? \u00d7 ? \u00d7 ? = 27', leftoverLabel: 'Cube Root', leftoverVal: '?', caption: 'Denominator 3 means cube root' },
+          diagChecks: [{ value: '9', code: 'diag_wrong_operation', feedback: '27^(1/3) is the cube root of 27 (what number cubed is 27?), not 27 \u00f7 3.' }],
+          hint: 'Exponent 1/3 means cube root: which number multiplied by itself 3 times equals 27?',
+          solutionSteps: ['27^(1/3) = \u221b27.', 'Since 3 \u00d7 3 \u00d7 3 = 27, the value is 3.'],
+        },
+        {
+          id: 'ms_rat_u10_3', kind: 'constructed', word: 'ms_rat_u10_add',
+          prompt: 'Combine like radicals: 2\u221a3 + 5\u221a3.',
+          target: '7\u221a3', acceptedAnswers: ['7sqrt(3)', '7\u221a(3)'], answerKind: 'expression',
+          hsVisual: { kind: 'radical_square', topLabel: '2\u221a3 + 5\u221a3', squareLabel: 'Coefficients', rootLabel: '2 + 5', leftoverLabel: 'Shared Radical', leftoverVal: '\u221a3', caption: 'Combine outer coefficients of like radicals' },
+          diagChecks: [{ value: '7\u221a6', code: 'diag_like_terms', feedback: 'Keep the radical \u221a3 unchanged and add only the outer coefficients: (2 + 5)\u221a3 = 7\u221a3.' }],
+          hint: 'Add the coefficients 2 + 5 and keep \u221a3 unchanged.',
+          solutionSteps: ['(2 + 5)\u221a3 = 7\u221a3.'],
+        },
+      ],
+    },
+    {
+      id: 'ms_rat_u11', strand: 'rational', activity: 'math_sec_rational', zone: 3, zoneKey: 'stretch', hsLevel: true, capstone: true,
+      title: 'Exponentials, Logarithms & Growth/Decay (Alg 2 / PreCalc Capstone)',
+      standards: 'CCSS HSF-LE.A.2 \u00b7 HSF-LE.A.4 \u00b7 HSF-BF.B.5',
+      focus: 'Model exponential growth and decay y = a \u00b7 b^x and convert between exponential equations and logarithms log_b(x).',
+      workedModel: {
+        heading: 'Worked Model: Exponential Growth & Logarithm Inverse',
+        problem: 'Evaluate log\u2082(16) and find f(3) for f(t) = 100 \u00d7 2^t.',
+        steps: [
+          'Rewrite log\u2082(16) = y as 2^y = 16 -> since 2^4 = 16, log\u2082(16) = 4.',
+          'For f(3) = 100 \u00d7 2^3, compute 2^3 = 8 first, then multiply: 100 \u00d7 8 = 800.',
+        ],
+        tip: 'A logarithm answers "what exponent?" — b^y = x is equivalent to log_b(x) = y.',
+      },
+      microCheck: {
+        prompt: 'Quick step check: Which exponential equation matches log\u2083(81) = x?',
+        choices: ['3^x = 81', 'x^3 = 81', '3 \u00d7 x = 81'],
+        answer: '3^x = 81',
+        feedback: 'Base 3 raised to exponent x equals 81: 3^4 = 81, so x = 4.',
+      },
+      transferTemplate: 'exp_log_growth',
+      hsVisual: { kind: 'exp_growth_curve', caption: 'Exponential Growth / Decay \u00b7 y = a \u00b7 b^x', yIntLabel: '(0, a)', subLabel: 'b^y = x \u21d4 log_b(x) = y' },
+      items: [
+        {
+          id: 'ms_rat_u11_1', kind: 'constructed', word: 'ms_rat_u11_log',
+          prompt: 'Evaluate the logarithm: log\u2083(81).',
+          target: '4', answerKind: 'number',
+          hsVisual: { kind: 'exp_growth_curve', caption: 'Logarithm as Inverse Exponent', yIntLabel: '(0, 1)', subLabel: '3^? = 81  \u21d4  log\u2083(81) = ?' },
+          diagChecks: [{ value: '27', code: 'diag_wrong_operation', feedback: 'log\u2083(81) asks what exponent on base 3 gives 81 (3^4 = 81), not 81 \u00f7 3.' }],
+          hint: 'Rewrite as 3^x = 81 and count how many factors of 3 multiply to 81.',
+          solutionSteps: ['3^1 = 3, 3^2 = 9, 3^3 = 27, 3^4 = 81.', 'So log\u2083(81) = 4.'],
+        },
+        {
+          id: 'ms_rat_u11_2', kind: 'constructed', word: 'ms_rat_u11_grow',
+          prompt: 'A lab culture starts at 50 cells and triples every hour: N(t) = 50 \u00d7 3^t. How many cells are present after t = 3 hours?',
+          target: '1350', acceptedAnswers: ['1,350'], answerKind: 'number',
+          hsVisual: { kind: 'exp_growth_curve', caption: 'Exponential Growth \u00b7 N(t) = 50 \u00b7 3^t', yIntLabel: '(0, 50)', subLabel: 'Growth factor b = 3 (> 1)' },
+          diagChecks: [{ value: '450', code: 'diag_add_not_mul', feedback: 'Compute 3^3 = 27 (not 3 \u00d7 3 = 9): 50 \u00d7 27 = 1350.' }],
+          hint: 'Evaluate 3^3 = 27 first, then multiply by the initial value 50.',
+          solutionSteps: ['3^3 = 27.', 'N(3) = 50 \u00d7 27 = 1350 cells.'],
+        },
+        {
+          id: 'ms_rat_u11_3', kind: 'constructed', word: 'ms_rat_u11_decay',
+          prompt: 'A substance decays by half every day: M(t) = 160 \u00d7 (1/2)^t. How many grams remain after t = 4 days?',
+          target: '10', answerKind: 'number',
+          hsVisual: { kind: 'exp_growth_curve', decay: true, caption: 'Exponential Decay \u00b7 M(t) = 160 \u00b7 (1/2)^t', yIntLabel: '(0, 160)', subLabel: 'Decay factor b = 1/2 (0 < b < 1)' },
+          diagChecks: [{ value: '20', code: 'diag_wrong_quantity', feedback: 'Halve 4 times: 160 -> 80 -> 40 -> 20 -> 10.' }],
+          hint: 'Multiply by 1/2 four times: (1/2)^4 = 1/16, then 160 \u00f7 16.',
+          solutionSteps: ['(1/2)^4 = 1/16.', '160 \u00d7 (1/16) = 10 grams.'],
+        },
+      ],
+    },
 
     // =========================================================================
-    // STRAND 2: PROPORTIONAL REASONING, EXPRESSIONS & EQUATIONS (ms_alg_u1..u8)
+    // STRAND 2: PROPORTIONAL REASONING, EXPRESSIONS & EQUATIONS (ms_alg_u1..u10)
     // =========================================================================
     {
       id: 'ms_alg_u1', strand: 'algebra', activity: 'math_sec_algebra', zone: 1, zoneKey: 'bridge',
@@ -1262,9 +1499,168 @@
         },
       ],
     },
+    {
+      id: 'ms_alg_u9', strand: 'algebra', activity: 'math_sec_algebra', zone: 3, zoneKey: 'stretch', hsLevel: true,
+      title: 'Systems of Linear Equations (HS 9\u201312)',
+      standards: 'CCSS HSA-REI.C.6',
+      focus: 'Solve 2-variable linear systems by elimination, substitution, and real-world modeling.',
+      workedModel: {
+        heading: 'Worked Model: Solving a System by Elimination',
+        problem: 'Solve x + y = 10 and x - y = 2.',
+        steps: [
+          'Add the two equations so +y and -y cancel: (x + x) + (y - y) = 12 -> 2x = 12 -> x = 6.',
+          'Substitute x = 6 into x + y = 10 -> 6 + y = 10 -> y = 4.',
+          'Check in both equations: 6 + 4 = 10 and 6 - 4 = 2. Solution: (6, 4).',
+        ],
+        tip: 'Always check your (x, y) ordered pair in BOTH original equations.',
+      },
+      microCheck: {
+        prompt: 'Quick step check: Adding (x + y = 12) and (x - y = 4) eliminates which variable?',
+        choices: ['y (because +y + (-y) = 0)', 'x (because x + x = 0)', 'Neither variable'],
+        answer: 'y (because +y + (-y) = 0)',
+        feedback: 'Opposite coefficients (+y and -y) sum to 0, leaving 2x = 16.',
+      },
+      transferTemplate: 'systems_linear',
+      hsVisual: { kind: 'systems_graph', minX: -2, maxX: 12, minY: -2, maxY: 12, line1: [0, 12, 12, 0], line2: [4, 0, 12, 8], ix: 8, iy: 4, label1: 'x + y = 12', label2: 'x \u2212 y = 4', intersectionLabel: '(x, y) = ?' },
+      items: [
+        {
+          id: 'ms_alg_u9_1', kind: 'constructed', word: 'ms_alg_u9_elim',
+          prompt: 'Solve the system: x + y = 12 and x \u2212 y = 4. Write the solution as an ordered pair (x, y).',
+          target: '(8, 4)', answerKind: 'point',
+          hsVisual: { kind: 'systems_graph', minX: -2, maxX: 12, minY: -2, maxY: 12, line1: [0, 12, 12, 0], line2: [4, 0, 12, 8], ix: 8, iy: 4, label1: 'x + y = 12', label2: 'x \u2212 y = 4', intersectionLabel: '(x, y) = ?' },
+          diagChecks: [{ value: '(4, 8)', code: 'diag_digit_swap', feedback: 'Write x first and y second: x = 8 and y = 4 -> (8, 4).' }],
+          hint: 'Add both equations to get 2x = 16, solve for x, then find y.',
+          solutionSteps: ['Add equations: 2x = 16 -> x = 8.', 'Substitute into x + y = 12: 8 + y = 12 -> y = 4.', 'Solution: (8, 4).'],
+        },
+        {
+          id: 'ms_alg_u9_2', kind: 'constructed', word: 'ms_alg_u9_sub',
+          prompt: 'Solve by substitution: y = 2x + 1 and 3x + y = 16. What is the value of x?',
+          target: '3', answerKind: 'number',
+          hsVisual: { kind: 'systems_graph', minX: -2, maxX: 8, minY: -2, maxY: 16, line1: [0, 1, 7, 15], line2: [0, 16, 6, -2], ix: 3, iy: 7, label1: 'y = 2x + 1', label2: '3x + y = 16', intersectionLabel: 'x = ?' },
+          diagChecks: [{ value: '5', code: 'diag_wrong_inverse', feedback: 'After 5x + 1 = 16, subtract 1 to get 5x = 15, then divide by 5 -> x = 3.' }],
+          hint: 'Replace y with (2x + 1): 3x + (2x + 1) = 16.',
+          solutionSteps: ['3x + 2x + 1 = 16 -> 5x + 1 = 16.', '5x = 15 -> x = 3.'],
+        },
+        {
+          id: 'ms_alg_u9_3', kind: 'constructed', word: 'ms_alg_u9_word',
+          prompt: 'Two movie tickets and 1 popcorn cost $26. One ticket and 1 popcorn cost $16. What is the price of 1 ticket ($)?',
+          target: '10', acceptedAnswers: ['$10'], answerKind: 'number',
+          hsVisual: { kind: 'systems_graph', minX: 0, maxX: 16, minY: 0, maxY: 20, line1: [3, 20, 13, 0], line2: [0, 16, 16, 0], ix: 10, iy: 6, label1: '2t + p = 26', label2: 't + p = 16', intersectionLabel: '(t, p) = ?' },
+          diagChecks: [{ value: '6', code: 'diag_wrong_quantity', feedback: '$6 is the popcorn price; subtracting the two totals gives 1 ticket = $26 - $16 = $10.' }],
+          hint: 'Subtract the second equation (t + p = 16) from the first (2t + p = 26).',
+          solutionSteps: ['(2t + p) - (t + p) = 26 - 16.', 't = 10 ($10 per ticket).'],
+        },
+      ],
+    },
+    {
+      id: 'ms_alg_u10', strand: 'algebra', activity: 'math_sec_algebra', zone: 3, zoneKey: 'stretch', hsLevel: true,
+      title: 'Quadratics, Factoring & Function Notation f(x) (HS 9\u201312)',
+      standards: 'CCSS HSF-IF.A.2 \u00b7 HSA-SSE.B.3a \u00b7 HSA-REI.B.4',
+      focus: 'Evaluate function notation f(x), factor quadratic trinomials, and solve quadratics using the Zero-Product Property.',
+      workedModel: {
+        heading: 'Worked Model: Factoring & Zero-Product Property',
+        problem: 'Factor x\u00b2 + 5x + 6 and solve x\u00b2 + 5x + 6 = 0.',
+        steps: [
+          'Find two integers whose product is 6 and sum is 5: 2 and 3.',
+          'Write factored form: (x + 2)(x + 3).',
+          'Set each factor equal to 0: x + 2 = 0 -> x = -2; x + 3 = 0 -> x = -3.',
+        ],
+        tip: 'Check factoring by expanding with an area model box: (x + 2)(x + 3) = x\u00b2 + 5x + 6.',
+      },
+      microCheck: {
+        prompt: 'Quick step check: To factor x\u00b2 + 7x + 12, which two numbers multiply to 12 and add to 7?',
+        choices: ['3 and 4', '2 and 6', '1 and 12'],
+        answer: '3 and 4',
+        feedback: '3 \u00d7 4 = 12 and 3 + 4 = 7, so x\u00b2 + 7x + 12 = (x + 3)(x + 4).',
+      },
+      transferTemplate: 'quadratics_fn',
+      hsVisual: { kind: 'quadratic_box', mode: 'box', caption: 'Factoring Area Box \u00b7 x\u00b2 + bx + c', top1: 'x', top2: '?', left1: 'x', left2: '?', tl: 'x\u00b2', tr: '?x', bl: '?x', br: '+12', subLabel: 'Product = 12 \u00b7 Sum = 7' },
+      items: [
+        {
+          id: 'ms_alg_u10_1', kind: 'constructed', word: 'ms_alg_u10_fn',
+          prompt: 'Given f(x) = 2x\u00b2 \u2212 3x + 4, evaluate f(3).',
+          target: '13', answerKind: 'number',
+          hsVisual: { kind: 'quadratic_box', mode: 'parabola', caption: 'f(x) = 2x\u00b2 \u2212 3x + 4', root1Label: 'x = 0', root2Label: 'x = 3', subLabel: 'Substitute x = 3 into f(x)' },
+          diagChecks: [{ value: '31', code: 'diag_order_ops_ltr', feedback: 'Square 3 FIRST (3\u00b2 = 9), then multiply by 2 (18), before subtracting 9 and adding 4.' }],
+          hint: 'Substitute x = 3: compute 2(3\u00b2) - 3(3) + 4 using order of operations.',
+          solutionSteps: ['f(3) = 2(9) - 9 + 4 = 18 - 9 + 4.', '= 13.'],
+        },
+        {
+          id: 'ms_alg_u10_2', kind: 'constructed', word: 'ms_alg_u10_fact',
+          prompt: 'Factor completely: x\u00b2 + 7x + 12.',
+          target: '(x + 3)(x + 4)', answerKind: 'binomial',
+          hsVisual: { kind: 'quadratic_box', mode: 'box', caption: 'Factoring Box \u00b7 x\u00b2 + 7x + 12', top1: 'x', top2: '+?', left1: 'x', left2: '+?', tl: 'x\u00b2', tr: '?x', bl: '?x', br: '+12', subLabel: 'Find p \u00d7 q = 12 and p + q = 7' },
+          diagChecks: [{ value: '(x + 2)(x + 6)', code: 'diag_like_terms', feedback: '2 + 6 = 8 (not 7). Use 3 and 4 because 3 \u00d7 4 = 12 and 3 + 4 = 7.' }],
+          hint: 'Find two numbers that multiply to 12 and add to 7.',
+          solutionSteps: ['3 \u00d7 4 = 12 and 3 + 4 = 7.', 'Factored form: (x + 3)(x + 4).'],
+        },
+        {
+          id: 'ms_alg_u10_3', kind: 'constructed', word: 'ms_alg_u10_root',
+          prompt: 'Solve x\u00b2 \u2212 5x \u2212 14 = 0. Enter the POSITIVE solution for x.',
+          target: '7', answerKind: 'number',
+          hsVisual: { kind: 'quadratic_box', mode: 'parabola', caption: 'y = x\u00b2 \u2212 5x \u2212 14 (x-intercepts)', root1Label: 'r\u2081 < 0', root2Label: 'r\u2082 > 0', subLabel: 'Zero-Product Property: y = 0' },
+          diagChecks: [{ value: '-7', code: 'diag_sign_error', feedback: 'Factor as (x - 7)(x + 2) = 0 -> x - 7 = 0 gives positive x = 7.' }],
+          hint: 'Factor into (x - 7)(x + 2) = 0, then set each factor equal to 0.',
+          solutionSteps: ['x\u00b2 - 5x - 14 = (x - 7)(x + 2) = 0.', 'x = 7 or x = -2. Positive root = 7.'],
+        },
+      ],
+    },
+    {
+      id: 'ms_alg_u11', strand: 'algebra', activity: 'math_sec_algebra', zone: 3, zoneKey: 'stretch', hsLevel: true, capstone: true,
+      title: 'Polynomials, Rational Expressions & Domain (Alg 2 / PreCalc Capstone)',
+      standards: 'CCSS HSA-APR.A.1 \u00b7 HSA-APR.D.6 \u00b7 HSF-IF.B.5',
+      focus: 'Identify domain restrictions (vertical asymptotes), simplify factored rational expressions, and expand/analyze polynomials.',
+      workedModel: {
+        heading: 'Worked Model: Rational Domain Restrictions & Simplification',
+        problem: 'Find the excluded value for f(x) = (x\u00b2 \u2212 9) / (x \u2212 3) and simplify for x \u2260 3.',
+        steps: [
+          'Set denominator equal to 0: x \u2212 3 = 0 -> x = 3 is excluded from the domain.',
+          'Factor numerator as difference of squares: (x \u2212 3)(x + 3) / (x \u2212 3).',
+          'Cancel (x \u2212 3) for x \u2260 3 -> simplified expression is x + 3.',
+        ],
+        tip: 'Always check where the original denominator equals zero BEFORE canceling common factors.',
+      },
+      microCheck: {
+        prompt: 'Quick step check: Which value of x makes the denominator of 5 / (x + 4) equal to 0?',
+        choices: ['x = -4', 'x = 4', 'x = 0'],
+        answer: 'x = -4',
+        feedback: 'Solve x + 4 = 0 -> x = -4, so x = -4 is excluded from the domain.',
+      },
+      transferTemplate: 'poly_rational_domain',
+      hsVisual: { kind: 'rational_asymptote', caption: 'Rational Function \u00b7 Domain & Vertical Asymptote', asymptoteLabel: 'denom = 0', subLabel: 'Exclude denominator zeros before canceling' },
+      items: [
+        {
+          id: 'ms_alg_u11_1', kind: 'constructed', word: 'ms_alg_u11_dom',
+          prompt: 'For the rational function f(x) = (x + 5) / (x \u2212 4), what value of x is excluded from the domain?',
+          target: '4', answerKind: 'number',
+          hsVisual: { kind: 'rational_asymptote', caption: 'f(x) = (x + 5) / (x \u2212 4)', asymptoteLabel: 'x \u2212 4 = 0', subLabel: 'Vertical asymptote where denominator = 0' },
+          diagChecks: [{ value: '-4', code: 'diag_sign_error', feedback: 'Solve x - 4 = 0 by adding 4 to both sides -> x = 4 (not -4).' }],
+          hint: 'Set the denominator (x - 4) equal to 0 and solve for x.',
+          solutionSteps: ['Denominator = 0: x \u2212 4 = 0.', 'x = 4 is excluded from the domain.'],
+        },
+        {
+          id: 'ms_alg_u11_2', kind: 'constructed', word: 'ms_alg_u11_simp',
+          prompt: 'Simplify the rational expression (x\u00b2 \u2212 16) / (x \u2212 4) for x \u2260 4.',
+          target: 'x + 4', answerKind: 'expression',
+          hsVisual: { kind: 'rational_asymptote', caption: 'Factor & Cancel: (x\u00b2 \u2212 16) / (x \u2212 4)', asymptoteLabel: 'x \u2260 4', subLabel: 'Difference of squares: a\u00b2 \u2212 b\u00b2 = (a \u2212 b)(a + b)' },
+          diagChecks: [{ value: 'x - 4', code: 'diag_sign_error', feedback: 'x\u00b2 - 16 factors into (x - 4)(x + 4); canceling (x - 4) leaves x + 4.' }],
+          hint: 'Factor x\u00b2 - 16 as (x - 4)(x + 4), then cancel (x - 4).',
+          solutionSteps: ['(x\u00b2 \u2212 16) / (x \u2212 4) = (x \u2212 4)(x + 4) / (x \u2212 4).', 'Cancel (x \u2212 4) -> x + 4.'],
+        },
+        {
+          id: 'ms_alg_u11_3', kind: 'constructed', word: 'ms_alg_u11_poly',
+          prompt: 'What is the degree of the polynomial P(x) = 4x\u00b3 \u2212 2x\u00b2 + 7x \u2212 9?',
+          target: '3', answerKind: 'number',
+          hsVisual: { kind: 'rational_asymptote', caption: 'Polynomial Leading Term \u00b7 P(x) = 4x\u00b3 \u2212 2x\u00b2 + 7x \u2212 9', asymptoteLabel: 'Highest power', subLabel: 'Degree = largest exponent on x' },
+          diagChecks: [{ value: '4', code: 'diag_wrong_quantity', feedback: '4 is the leading coefficient; the degree is the highest exponent on x (3).' }],
+          hint: 'The degree of a polynomial is the largest exponent on the variable x.',
+          solutionSteps: ['Inspect exponents on x: 3, 2, 1, 0.', 'Highest exponent is 3 -> degree 3.'],
+        },
+      ],
+    },
 
     // =========================================================================
-    // STRAND 3: LINEAR RELATIONSHIPS, GEOMETRY & DATA REASONING (ms_geo_u1..u8)
+    // STRAND 3: LINEAR RELATIONSHIPS, GEOMETRY & DATA REASONING (ms_geo_u1..u10)
     // =========================================================================
     {
       id: 'ms_geo_u1', strand: 'geometry', activity: 'math_sec_geometry', zone: 1, zoneKey: 'bridge',
@@ -1661,6 +2057,166 @@
         },
       ],
     },
+    {
+      id: 'ms_geo_u9', strand: 'geometry', activity: 'math_sec_geometry', zone: 3, zoneKey: 'stretch', hsLevel: true,
+      title: 'Similarity & Right-Triangle Trigonometry (sin / cos / tan) (HS 9\u201312)',
+      standards: 'CCSS HSG-SRT.A.2 \u00b7 HSG-SRT.C.6',
+      focus: 'Scale similar figures proportionally and compute sine, cosine, and tangent ratios in right triangles.',
+      workedModel: {
+        heading: 'Worked Model: SOH-CAH-TOA Right-Triangle Ratios',
+        problem: 'In a 3-4-5 right triangle, find sin(\u03b8) and tan(\u03b8) for the angle opposite side 3.',
+        steps: [
+          'Label sides relative to \u03b8: Opposite = 3, Adjacent = 4, Hypotenuse = 5.',
+          'sin(\u03b8) = Opposite / Hypotenuse = 3/5.',
+          'tan(\u03b8) = Opposite / Adjacent = 3/4.',
+        ],
+        tip: 'Always identify the hypotenuse (across from the 90\u00b0 angle) first, then label Opposite and Adjacent relative to \u03b8.',
+      },
+      microCheck: {
+        prompt: 'Quick step check: Which ratio defines sin(\u03b8) in a right triangle?',
+        choices: ['Opposite / Hypotenuse', 'Adjacent / Hypotenuse', 'Opposite / Adjacent'],
+        answer: 'Opposite / Hypotenuse',
+        feedback: 'SOH: Sine = Opposite / Hypotenuse.',
+      },
+      transferTemplate: 'similarity_trig',
+      hsVisual: { kind: 'trig_triangle', opp: 'Opp = 6', adj: 'Adj = 8', hyp: 'Hyp = 10', caption: 'Right-Triangle Trig \u00b7 SOH-CAH-TOA' },
+      items: [
+        {
+          id: 'ms_geo_u9_1', kind: 'constructed', word: 'ms_geo_u9_sim',
+          prompt: 'Two similar triangles have scale factor 3:5. If the shorter base is 9 cm, find the corresponding base (cm).',
+          target: '15', answerKind: 'number',
+          hsVisual: { kind: 'trig_triangle', opp: 'Scale 3 : 5', adj: 'Base 9 cm \u2192 ?', hyp: 'Similar \u25b3', caption: 'Similar Right Triangles (Scale Factor 3:5)' },
+          diagChecks: [{ value: '11', code: 'diag_additive_equiv', feedback: 'Scale similar figures by multiplying (9 \u00d7 5/3 = 15), not by adding 2.' }],
+          hint: 'Set up the proportion 3/5 = 9/x and multiply 9 by 5/3.',
+          solutionSteps: ['3 / 5 = 9 / x.', '3x = 45 -> x = 15 cm.'],
+        },
+        {
+          id: 'ms_geo_u9_2', kind: 'constructed', word: 'ms_geo_u9_sin',
+          prompt: 'In the right triangle (opposite = 6, adjacent = 8, hypotenuse = 10), write sin(\u03b8) as a reduced fraction.',
+          target: '3/5', answerKind: 'fraction',
+          hsVisual: { kind: 'trig_triangle', opp: 'Opp = 6', adj: 'Adj = 8', hyp: 'Hyp = 10', caption: 'Find sin(\u03b8) = Opp / Hyp' },
+          diagChecks: [{ value: '4/5', code: 'diag_wrong_quantity', feedback: '4/5 is cos(\u03b8) = adj/hyp. Use opposite/hypotenuse = 6/10 = 3/5 for sin(\u03b8).' }],
+          hint: 'sin(\u03b8) = opposite / hypotenuse = 6/10, then reduce to lowest terms.',
+          solutionSteps: ['sin(\u03b8) = 6 / 10.', 'Divide numerator and denominator by 2: 3/5.'],
+        },
+        {
+          id: 'ms_geo_u9_3', kind: 'constructed', word: 'ms_geo_u9_tan',
+          prompt: 'In the right triangle (opposite = 5, adjacent = 12, hypotenuse = 13), write tan(\u03b8) as a fraction.',
+          target: '5/12', answerKind: 'fraction',
+          hsVisual: { kind: 'trig_triangle', opp: 'Opp = 5', adj: 'Adj = 12', hyp: 'Hyp = 13', caption: 'Find tan(\u03b8) = Opp / Adj' },
+          diagChecks: [{ value: '12/5', code: 'diag_slope_inverted_run_rise', feedback: 'tan(\u03b8) = opposite / adjacent (5/12), not adjacent / opposite.' }],
+          hint: 'TOA: tan(\u03b8) = opposite / adjacent.',
+          solutionSteps: ['tan(\u03b8) = opposite / adjacent = 5/12.'],
+        },
+      ],
+    },
+    {
+      id: 'ms_geo_u10', strand: 'geometry', activity: 'math_sec_geometry', zone: 3, zoneKey: 'stretch', hsLevel: true,
+      title: 'Circles, 3D Volume & Two-Way / Spread Data (HS 9\u201312)',
+      standards: 'CCSS HSG-GMD.A.3 \u00b7 HSS-ID.B.5',
+      focus: 'Apply circle area and cylinder volume formulas and compute conditional relative frequencies from two-way tables.',
+      workedModel: {
+        heading: 'Worked Model: Cylinder Volume & Two-Way Tables',
+        problem: 'Find the volume of a cylinder (r = 2 cm, h = 5 cm, \u03c0 \u2248 3.14) and conditional percent (12 of 30).',
+        steps: [
+          'Base area = \u03c0r\u00b2 = 3.14 \u00d7 2\u00b2 = 12.56 sq cm.',
+          'Multiply base area by height: V = 12.56 \u00d7 5 = 62.8 cubic cm.',
+          'Conditional percent: 12 \u00f7 30 = 0.40 = 40%.',
+        ],
+        tip: 'Square the radius BEFORE multiplying by \u03c0; in two-way tables, divide by the row or column total named in the question.',
+      },
+      microCheck: {
+        prompt: 'Quick step check: What is the base area formula for a cylinder of radius r?',
+        choices: ['\u03c0r\u00b2', '2\u03c0r', 'r \u00d7 h'],
+        answer: '\u03c0r\u00b2',
+        feedback: 'The circular base has area \u03c0r\u00b2, and cylinder volume multiplies base area by height h (\u03c0r\u00b2h).',
+      },
+      transferTemplate: 'circles_vol_twoway',
+      hsVisual: { kind: 'solid_3d', shape: 'cylinder', r: 'r = 3 cm', h: 'h = 10 cm', caption: '3D Cylinder \u00b7 V = \u03c0r\u00b2h' },
+      items: [
+        {
+          id: 'ms_geo_u10_1', kind: 'geometry_visual', word: 'ms_geo_u10_circ',
+          prompt: 'A circle has radius r = 6 cm. Using \u03c0 \u2248 3.14, find its area (sq cm).',
+          target: '113.04', acceptedAnswers: ['36\u03c0', '36pi'], answerKind: 'decimal',
+          geo: { shape: 'circle', r: 'r = 6 cm' },
+          hsVisual: { kind: 'solid_3d', shape: 'circle', r: 'r = 6 cm', caption: 'Circle \u00b7 Area = \u03c0r\u00b2' },
+          diagChecks: [{ value: '37.68', code: 'diag_area_perimeter_swap', feedback: '37.68 is circumference (2\u03c0r). For area, use \u03c0r\u00b2 = 3.14 \u00d7 36 = 113.04.' }],
+          hint: 'Area = \u03c0 \u00d7 r\u00b2 = 3.14 \u00d7 6\u00b2 = 3.14 \u00d7 36.',
+          solutionSteps: ['r\u00b2 = 6 \u00d7 6 = 36.', 'Area = 3.14 \u00d7 36 = 113.04 sq cm.'],
+        },
+        {
+          id: 'ms_geo_u10_2', kind: 'geometry_visual', word: 'ms_geo_u10_cyl',
+          prompt: 'A cylinder has radius r = 3 cm and height h = 10 cm. Using \u03c0 \u2248 3.14, find its volume (cubic cm).',
+          target: '282.6', acceptedAnswers: ['282.60', '90\u03c0', '90pi'], answerKind: 'decimal',
+          geo: { shape: 'cylinder', r: 'r = 3 cm', h: 'h = 10 cm' },
+          hsVisual: { kind: 'solid_3d', shape: 'cylinder', r: 'r = 3 cm', h: 'h = 10 cm', caption: '3D Cylinder \u00b7 V = \u03c0r\u00b2h' },
+          diagChecks: [{ value: '188.4', code: 'diag_add_not_mul', feedback: 'Square r first (3\u00b2 = 9, not 2 \u00d7 3 = 6): V = 3.14 \u00d7 9 \u00d7 10 = 282.6.' }],
+          hint: 'Volume = \u03c0r\u00b2h = 3.14 \u00d7 3\u00b2 \u00d7 10.',
+          solutionSteps: ['Base area = 3.14 \u00d7 9 = 28.26.', 'Volume = 28.26 \u00d7 10 = 282.6 cubic cm.'],
+        },
+        {
+          id: 'ms_geo_u10_3', kind: 'ratio_table', word: 'ms_geo_u10_twoway',
+          prompt: 'In the two-way survey table, 18 of 40 ninth graders prefer morning study. What percent of ninth graders prefer morning study (%)?',
+          target: '45', acceptedAnswers: ['45%'], answerKind: 'number',
+          table: { headers: ['Group', 'Morning', 'Evening', 'Total'], rows: [['9th Grade', '18', '22', '40'], ['10th Grade', '24', '16', '40']] },
+          diagChecks: [{ value: '22.5', code: 'diag_pct_base', feedback: 'Divide by the 9th-grade row total (40), not the grand total (80): 18 \u00f7 40 = 45%.' }],
+          hint: 'Divide 18 by the 9th-grade row total (40) and convert to a percent.',
+          solutionSteps: ['18 \u00f7 40 = 0.45.', '0.45 = 45%.'],
+        },
+      ],
+    },
+    {
+      id: 'ms_geo_u11', strand: 'geometry', activity: 'math_sec_geometry', zone: 3, zoneKey: 'stretch', hsLevel: true, capstone: true,
+      title: 'Normal Distribution, Z-Scores & Conditional Probability (Statistics Capstone)',
+      standards: 'CCSS HSS-ID.A.4 \u00b7 HSS-CP.A.3 \u00b7 HSS-CP.B.6',
+      focus: 'Compute z-scores z = (x \u2212 \u03bc) / \u03c3, apply the 68\u201395\u201399.7% Empirical Rule, and calculate conditional probabilities P(A | B).',
+      workedModel: {
+        heading: 'Worked Model: Z-Scores & the 68\u201395\u201399.7% Normal Curve',
+        problem: 'Test scores are normally distributed with \u03bc = 75 and \u03c3 = 5. Find the z-score for x = 85.',
+        steps: [
+          'Subtract the mean: x \u2212 \u03bc = 85 \u2212 75 = 10.',
+          'Divide by standard deviation: z = 10 / 5 = 2 (2 standard deviations above the mean).',
+        ],
+        tip: 'Positive z-scores sit above the mean \u03bc; negative z-scores sit below \u03bc.',
+      },
+      microCheck: {
+        prompt: 'Quick step check: By the Empirical Rule, about what percent of normal data falls within \u00b11 standard deviation of the mean?',
+        choices: ['68%', '95%', '50%'],
+        answer: '68%',
+        feedback: 'The 68\u201395\u201399.7% rule gives 68% within \u00b11\u03c3, 95% within \u00b12\u03c3, and 99.7% within \u00b13\u03c3.',
+      },
+      transferTemplate: 'normal_zscore_prob',
+      hsVisual: { kind: 'normal_curve', caption: 'Normal Distribution \u00b7 68\u201395\u201399.7% Empirical Rule', subLabel: 'z = (x \u2212 \u03bc) / \u03c3' },
+      items: [
+        {
+          id: 'ms_geo_u11_1', kind: 'constructed', word: 'ms_geo_u11_zscore',
+          prompt: 'Scores follow a normal distribution with mean \u03bc = 80 and standard deviation \u03c3 = 6. What is the z-score for x = 92?',
+          target: '2', answerKind: 'number',
+          hsVisual: { kind: 'normal_curve', caption: 'Normal Curve \u00b7 \u03bc = 80, \u03c3 = 6', subLabel: 'Find z = (92 \u2212 80) / 6' },
+          diagChecks: [{ value: '-2', code: 'diag_sign_error', feedback: '92 is ABOVE the mean 80, so z = (92 - 80)/6 = +2 (positive).' }],
+          hint: 'Use z = (x - \u03bc) / \u03c3 = (92 - 80) / 6.',
+          solutionSteps: ['92 \u2212 80 = 12.', 'z = 12 / 6 = 2.'],
+        },
+        {
+          id: 'ms_geo_u11_2', kind: 'constructed', word: 'ms_geo_u11_emp',
+          prompt: 'Heights are normally distributed with \u03bc = 65 in and \u03c3 = 3 in. Using the 68\u201395\u201399.7% rule, about what percent fall between 62 in and 68 in (%)?',
+          target: '68', acceptedAnswers: ['68%'], answerKind: 'number',
+          hsVisual: { kind: 'normal_curve', caption: 'Empirical Rule \u00b7 \u03bc = 65, \u03c3 = 3', subLabel: '62 = \u03bc \u2212 1\u03c3   \u00b7   68 = \u03bc + 1\u03c3' },
+          diagChecks: [{ value: '95', code: 'diag_wrong_quantity', feedback: '62 to 68 is \u00b11 standard deviation (65 \u00b1 3), which captures 68% (95% is \u00b12\u03c3).' }],
+          hint: '62 is 1 SD below 65 and 68 is 1 SD above 65 -> \u00b11\u03c3 band.',
+          solutionSteps: ['65 \u2212 3 = 62 and 65 + 3 = 68 (\u00b11\u03c3).', 'By the Empirical Rule, about 68% of data lies within \u00b11\u03c3.'],
+        },
+        {
+          id: 'ms_geo_u11_3', kind: 'constructed', word: 'ms_geo_u11_cond',
+          prompt: 'In a class of 30 students, 12 play soccer and 8 of those soccer players also play basketball. Find P(Basketball | Soccer) as a reduced fraction.',
+          target: '2/3', answerKind: 'fraction',
+          hsVisual: { kind: 'normal_curve', caption: 'Conditional Probability \u00b7 P(A | B) = P(A \u2229 B) / P(B)', subLabel: 'Given Soccer (12 total), 8 also play Basketball' },
+          diagChecks: [{ value: '4/15', code: 'diag_pct_base', feedback: 'Divide by the GIVEN group (12 soccer players), not all 30 students: 8/12 = 2/3.' }],
+          hint: 'Restrict the denominator to the 12 soccer players: 8 / 12, then reduce.',
+          solutionSteps: ['P(Basketball | Soccer) = 8 / 12.', 'Reduce by 4: 2/3.'],
+        },
+      ],
+    },
   ];
 
   // ===========================================================================
@@ -1725,7 +2281,7 @@
     },
     ms_rat_u4: {
       items: [
-        { id: 'ms_rat_u4_1_b', kind: 'constructed', word: 'ms_rat_u4_sub_b', prompt: 'Compute 5/8 - 1/6. Give your answer as a reduced fraction.', target: '11/24', answerKind: 'fraction', diagChecks: [{ value: '2', code: 'diag_added_denoms', feedback: 'Use common denominator 24: 15/24 - 4/24 = 11/24.' }], hint: 'Use common denominator 24: 5/8 = 15/24 and 1/6 = 4/24.', solutionSteps: ['5/8 = 15/24 and 1/6 = 4/24.', '15/24 - 4/24 = 11/24.'] },
+        { id: 'ms_rat_u4_1_b', kind: 'constructed', word: 'ms_rat_u4_sub_b', prompt: 'Compute 5/8 - 1/6. Give your answer as a reduced fraction.', target: '11/24', answerKind: 'fraction', diagChecks: [{ value: '2', code: 'diag_frac_add_den', feedback: 'Use common denominator 24: 15/24 - 4/24 = 11/24.' }], hint: 'Use common denominator 24: 5/8 = 15/24 and 1/6 = 4/24.', solutionSteps: ['5/8 = 15/24 and 1/6 = 4/24.', '15/24 - 4/24 = 11/24.'] },
         { id: 'ms_rat_u4_2_b', kind: 'constructed', word: 'ms_rat_u4_signed_b', prompt: 'Compute -5/6 + 1/3. Give your answer as a reduced fraction or decimal.', target: '-1/2', acceptedAnswers: ['-0.5', '-3/6'], answerKind: 'fraction', hint: 'Rewrite 1/3 as 2/6, then compute -5/6 + 2/6 = -3/6.', solutionSteps: ['-5/6 + 2/6 = -3/6.', 'Simplify -3/6 to -1/2.'] },
         { id: 'ms_rat_u4_3_b', kind: 'constructed', word: 'ms_rat_u4_mixed_b', prompt: 'Compute 2 1/4 - 5/8. Give your answer as a mixed number or reduced fraction.', target: '13/8', acceptedAnswers: ['1 5/8', '1.625'], answerKind: 'fraction', hint: 'Rewrite 2 1/4 = 9/4 = 18/8, then subtract 5/8.', solutionSteps: ['2 1/4 = 18/8.', '18/8 - 5/8 = 13/8 = 1 5/8.'] },
       ],
@@ -1954,8 +2510,8 @@
     },
     ms_geo_u2: {
       items: [
-        { id: 'ms_geo_u2_1_b', kind: 'slope_triangle', word: 'ms_geo_u2_m1_b', prompt: 'Use the slope triangle between (1, 2) and (3, 10). What is the slope m?', target: '4', answerKind: 'number', graph: { x1: 1, y1: 2, x2: 3, y2: 10, minX: 0, maxX: 6, minY: 0, maxY: 12 }, diagChecks: [{ value: '1/4', code: 'diag_slope_run_over_rise', feedback: 'Slope is rise over run: (10 - 2) / (3 - 1) = 8 / 2 = 4.' }], hint: 'Rise = 10 - 2 = 8; Run = 3 - 1 = 2; m = 8/2 = 4.', solutionSteps: ['Rise = 10 - 2 = 8.', 'Run = 3 - 1 = 2.', 'Slope m = 8/2 = 4.'] },
-        { id: 'ms_geo_u2_2_b', kind: 'slope_triangle', word: 'ms_geo_u2_m2_b', prompt: 'Find the slope between (0, 1) and (5, 3) as a reduced fraction or decimal.', target: '2/5', acceptedAnswers: ['0.4'], answerKind: 'fraction', graph: { x1: 0, y1: 1, x2: 5, y2: 3, minX: 0, maxX: 6, minY: 0, maxY: 6 }, diagChecks: [{ value: '5/2', code: 'diag_slope_run_over_rise', feedback: 'Slope puts rise (2) on top of run (5): 2/5.' }], hint: 'Rise = 3 - 1 = 2; Run = 5 - 0 = 5; m = 2/5.', solutionSteps: ['Rise = 2, Run = 5.', 'Slope m = 2/5.'] },
+        { id: 'ms_geo_u2_1_b', kind: 'slope_triangle', word: 'ms_geo_u2_m1_b', prompt: 'Use the slope triangle between (1, 2) and (3, 10). What is the slope m?', target: '4', answerKind: 'number', graph: { x1: 1, y1: 2, x2: 3, y2: 10, minX: 0, maxX: 6, minY: 0, maxY: 12 }, diagChecks: [{ value: '1/4', code: 'diag_slope_inverted_run_rise', feedback: 'Slope is rise over run: (10 - 2) / (3 - 1) = 8 / 2 = 4.' }], hint: 'Rise = 10 - 2 = 8; Run = 3 - 1 = 2; m = 8/2 = 4.', solutionSteps: ['Rise = 10 - 2 = 8.', 'Run = 3 - 1 = 2.', 'Slope m = 8/2 = 4.'] },
+        { id: 'ms_geo_u2_2_b', kind: 'slope_triangle', word: 'ms_geo_u2_m2_b', prompt: 'Find the slope between (0, 1) and (5, 3) as a reduced fraction or decimal.', target: '2/5', acceptedAnswers: ['0.4'], answerKind: 'fraction', graph: { x1: 0, y1: 1, x2: 5, y2: 3, minX: 0, maxX: 6, minY: 0, maxY: 6 }, diagChecks: [{ value: '5/2', code: 'diag_slope_inverted_run_rise', feedback: 'Slope puts rise (2) on top of run (5): 2/5.' }], hint: 'Rise = 3 - 1 = 2; Run = 5 - 0 = 5; m = 2/5.', solutionSteps: ['Rise = 2, Run = 5.', 'Slope m = 2/5.'] },
         { id: 'ms_geo_u2_3_b', kind: 'slope_triangle', word: 'ms_geo_u2_m3_b', prompt: 'Find the slope of the downward line through (1, 9) and (4, 0).', target: '-3', answerKind: 'number', graph: { x1: 1, y1: 9, x2: 4, y2: 0, minX: 0, maxX: 6, minY: 0, maxY: 10 }, diagChecks: [{ value: '3', code: 'diag_sign_error', feedback: 'The line falls from y = 9 to y = 0, so rise is -9 and slope is -9/3 = -3.' }], hint: 'Rise = 0 - 9 = -9; Run = 4 - 1 = 3; m = -9/3.', solutionSteps: ['Rise = 0 - 9 = -9.', 'Run = 4 - 1 = 3.', 'Slope m = -3.'] },
       ],
     },
@@ -1999,6 +2555,69 @@
         { id: 'ms_geo_u8_1_b', kind: 'data_plot', word: 'ms_geo_u8_med_b', prompt: 'Find the MEDIAN of the quiz scores: 22, 14, 29, 18, 25.', target: '22', answerKind: 'number', plot: { values: [14, 18, 22, 25, 29], rawOrder: [22, 14, 29, 18, 25], showBox: false }, diagChecks: [{ value: '29', code: 'diag_median_unsorted', feedback: 'Sort least to greatest first: 14, 18, 22, 25, 29 -> median is 22.' }], hint: 'Sort least to greatest first (14, 18, 22, 25, 29), then take the middle value.', solutionSteps: ['Sort: 14, 18, 22, 25, 29.', 'Middle value = 22.'] },
         { id: 'ms_geo_u8_2_b', kind: 'data_plot', word: 'ms_geo_u8_iqr_b', prompt: 'Use the box-plot for {5, 8, 11, 14, 17, 20, 23}. What is the Interquartile Range (IQR = Q3 - Q1)?', target: '12', answerKind: 'number', plot: { values: [5, 8, 11, 14, 17, 20, 23], showBox: true, min: 5, q1: 8, med: 14, q3: 20, max: 23 }, hint: 'Read Q1 = 8 and Q3 = 20 from the box edges, then compute 20 - 8.', solutionSteps: ['Q1 = 8 and Q3 = 20.', 'IQR = 20 - 8 = 12.'] },
         { id: 'ms_geo_u8_3_b', kind: 'data_plot', word: 'ms_geo_u8_mean_b', prompt: 'Find the MEAN of the data set: 10, 12, 16, 18, 24.', target: '16', answerKind: 'number', plot: { values: [10, 12, 16, 18, 24], showBox: false }, hint: 'Add all 5 values (80) and divide by 5.', solutionSteps: ['Sum = 80.', 'Mean = 80 \u00f7 5 = 16.'] },
+      ],
+    },
+    ms_rat_u9: {
+      items: [
+        { id: 'ms_rat_u9_1_b', kind: 'constructed', word: 'ms_rat_u9_prod_b', prompt: 'What exponent n makes the equation 3^4 \u00d7 3^5 = 3^n true?', target: '9', answerKind: 'number', hsVisual: { kind: 'exp_scale', minExp: 0, maxExp: 10, fromExp: 4, toExp: 9, shiftLabel: '+5 factors of 3', caption: 'Same-Base Exponent Scale (Base 3)', subLabel: '3^4 \u00d7 3^5 = 3^?' }, diagChecks: [{ value: '20', code: 'diag_add_not_mul', feedback: 'Add exponents for matching bases: 4 + 5 = 9.' }], hint: 'Keep base 3 and add exponents 4 + 5.', solutionSteps: ['3^4 \u00d7 3^5 = 3^9 -> n = 9.'] },
+        { id: 'ms_rat_u9_2_b', kind: 'constructed', word: 'ms_rat_u9_std_b', prompt: 'Write 6.2 \u00d7 10^3 in standard decimal form.', target: '6200', acceptedAnswers: ['6,200'], answerKind: 'number', hsVisual: { kind: 'exp_scale', minExp: -2, maxExp: 4, fromExp: 0, toExp: 3, shiftLabel: 'Shift decimal right 3 places', caption: 'Powers of 10 \u00b7 6.2 \u00d7 10^3' }, hint: 'Shift decimal 3 places right.', solutionSteps: ['6.2 \u00d7 1,000 = 6200.'] },
+        { id: 'ms_rat_u9_3_b', kind: 'constructed', word: 'ms_rat_u9_sci_b', prompt: 'Write 0.00072 in scientific notation (e.g., 7.2 \u00d7 10^-4 or 7.2e-4).', target: '7.2 \u00d7 10^-4', acceptedAnswers: ['7.2*10^-4', '7.2e-4'], answerKind: 'scientific', hsVisual: { kind: 'exp_scale', minExp: -5, maxExp: 2, fromExp: 0, toExp: -4, shiftLabel: 'Small (< 1) \u2192 negative exponent', caption: 'Powers of 10 \u00b7 0.00072' }, hint: 'Move decimal 4 places right to get 7.2 -> exponent -4.', solutionSteps: ['0.00072 = 7.2 \u00d7 10^-4.'] },
+      ],
+    },
+    ms_rat_u10: {
+      items: [
+        { id: 'ms_rat_u10_1_b', kind: 'constructed', word: 'ms_rat_u10_simp_b', prompt: 'Simplify \u221a(72) in simplest radical form (e.g., 6\u221a2 or 6sqrt(2)).', target: '6\u221a2', acceptedAnswers: ['6sqrt(2)', '6\u221a(2)'], answerKind: 'expression', hsVisual: { kind: 'radical_square', topLabel: '\u221a(72)', squareLabel: 'Largest Square ?', rootLabel: 'a \u00d7 a', leftoverLabel: 'Leftover', leftoverVal: '\u221ab', caption: 'Split 72 into (perfect square) \u00d7 (leftover)' }, hint: '72 = 36 \u00d7 2 and \u221a36 = 6.', solutionSteps: ['\u221a72 = \u221a(36 \u00d7 2) = 6\u221a2.'] },
+        { id: 'ms_rat_u10_2_b', kind: 'constructed', word: 'ms_rat_u10_ratexp_b', prompt: 'Evaluate: 16^(1/2) + 8^(1/3).', target: '6', answerKind: 'number', hsVisual: { kind: 'radical_square', topLabel: '16^(1/2) + 8^(1/3)', squareLabel: 'Square Root', rootLabel: '\u221a16 = ?', leftoverLabel: 'Cube Root', leftoverVal: '\u221b8 = ?', caption: 'Evaluate each root, then add' }, hint: '16^(1/2) = 4 and 8^(1/3) = 2.', solutionSteps: ['4 + 2 = 6.'] },
+        { id: 'ms_rat_u10_3_b', kind: 'constructed', word: 'ms_rat_u10_add_b', prompt: 'Combine like radicals: 4\u221a5 + 3\u221a5.', target: '7\u221a5', acceptedAnswers: ['7sqrt(5)', '7\u221a(5)'], answerKind: 'expression', hsVisual: { kind: 'radical_square', topLabel: '4\u221a5 + 3\u221a5', squareLabel: 'Coefficients', rootLabel: '4 + 3', leftoverLabel: 'Shared Radical', leftoverVal: '\u221a5', caption: 'Combine outer coefficients of like radicals' }, hint: 'Add 4 + 3 and keep \u221a5.', solutionSteps: ['(4 + 3)\u221a5 = 7\u221a5.'] },
+      ],
+    },
+    ms_alg_u9: {
+      items: [
+        { id: 'ms_alg_u9_1_b', kind: 'constructed', word: 'ms_alg_u9_elim_b', prompt: 'Solve the system: x + y = 14 and x \u2212 y = 6. Write the solution as (x, y).', target: '(10, 4)', answerKind: 'point', hsVisual: { kind: 'systems_graph', minX: -2, maxX: 14, minY: -2, maxY: 14, line1: [0, 14, 14, 0], line2: [6, 0, 14, 8], ix: 10, iy: 4, label1: 'x + y = 14', label2: 'x \u2212 y = 6', intersectionLabel: '(x, y) = ?' }, hint: 'Add both equations: 2x = 20 -> x = 10, then find y.', solutionSteps: ['2x = 20 -> x = 10.', '10 + y = 14 -> y = 4 -> (10, 4).'] },
+        { id: 'ms_alg_u9_2_b', kind: 'constructed', word: 'ms_alg_u9_sub_b', prompt: 'Solve by substitution: y = 3x \u2212 2 and 2x + y = 23. Find x.', target: '5', answerKind: 'number', hsVisual: { kind: 'systems_graph', minX: -2, maxX: 10, minY: -2, maxY: 22, line1: [0, -2, 8, 22], line2: [1, 21, 10, 3], ix: 5, iy: 13, label1: 'y = 3x \u2212 2', label2: '2x + y = 23', intersectionLabel: 'x = ?' }, hint: '2x + (3x - 2) = 23 -> 5x - 2 = 23.', solutionSteps: ['5x = 25 -> x = 5.'] },
+        { id: 'ms_alg_u9_3_b', kind: 'constructed', word: 'ms_alg_u9_word_b', prompt: 'Three notebooks and 1 pen cost $17. One notebook and 1 pen cost $7. What is the price of 1 notebook ($)?', target: '5', acceptedAnswers: ['$5'], answerKind: 'number', hsVisual: { kind: 'systems_graph', minX: 0, maxX: 10, minY: 0, maxY: 18, line1: [0, 17, 6, -1], line2: [0, 7, 7, 0], ix: 5, iy: 2, label1: '3n + p = 17', label2: 'n + p = 7', intersectionLabel: '(n, p) = ?' }, hint: 'Subtract equations: 2n = 10 -> n = 5.', solutionSteps: ['(3n + p) - (n + p) = 17 - 7 -> 2n = 10 -> n = 5.'] },
+      ],
+    },
+    ms_alg_u10: {
+      items: [
+        { id: 'ms_alg_u10_1_b', kind: 'constructed', word: 'ms_alg_u10_fn_b', prompt: 'Given g(x) = 3x\u00b2 \u2212 2x + 1, evaluate g(4).', target: '41', answerKind: 'number', hsVisual: { kind: 'quadratic_box', mode: 'parabola', caption: 'g(x) = 3x\u00b2 \u2212 2x + 1', root1Label: 'x = 0', root2Label: 'x = 4', subLabel: 'Substitute x = 4 into g(x)' }, hint: 'g(4) = 3(16) - 8 + 1.', solutionSteps: ['48 - 8 + 1 = 41.'] },
+        { id: 'ms_alg_u10_2_b', kind: 'constructed', word: 'ms_alg_u10_fact_b', prompt: 'Factor completely: x\u00b2 + 9x + 20.', target: '(x + 4)(x + 5)', answerKind: 'binomial', hsVisual: { kind: 'quadratic_box', mode: 'box', caption: 'Factoring Box \u00b7 x\u00b2 + 9x + 20', top1: 'x', top2: '+?', left1: 'x', left2: '+?', tl: 'x\u00b2', tr: '?x', bl: '?x', br: '+20', subLabel: 'Find p \u00d7 q = 20 and p + q = 9' }, hint: '4 \u00d7 5 = 20 and 4 + 5 = 9.', solutionSteps: ['(x + 4)(x + 5).'] },
+        { id: 'ms_alg_u10_3_b', kind: 'constructed', word: 'ms_alg_u10_root_b', prompt: 'Solve x\u00b2 \u2212 3x \u2212 18 = 0. Enter the POSITIVE solution for x.', target: '6', answerKind: 'number', hsVisual: { kind: 'quadratic_box', mode: 'parabola', caption: 'y = x\u00b2 \u2212 3x \u2212 18 (x-intercepts)', root1Label: 'r\u2081 < 0', root2Label: 'r\u2082 > 0', subLabel: 'Zero-Product Property: y = 0' }, hint: 'Factor (x - 6)(x + 3) = 0.', solutionSteps: ['x = 6 or x = -3 -> positive root = 6.'] },
+      ],
+    },
+    ms_geo_u9: {
+      items: [
+        { id: 'ms_geo_u9_1_b', kind: 'constructed', word: 'ms_geo_u9_sim_b', prompt: 'Two similar triangles have scale factor 2:7. If the shorter base is 8 cm, find the matching base (cm).', target: '28', answerKind: 'number', hsVisual: { kind: 'trig_triangle', opp: 'Scale 2 : 7', adj: 'Base 8 cm \u2192 ?', hyp: 'Similar \u25b3', caption: 'Similar Right Triangles (Scale Factor 2:7)' }, hint: '2/7 = 8/x -> x = 8 \u00d7 7 / 2.', solutionSteps: ['x = 28 cm.'] },
+        { id: 'ms_geo_u9_2_b', kind: 'constructed', word: 'ms_geo_u9_cos_b', prompt: 'In the right triangle (opposite = 9, adjacent = 12, hypotenuse = 15), write cos(\u03b8) as a reduced fraction.', target: '4/5', answerKind: 'fraction', hsVisual: { kind: 'trig_triangle', opp: 'Opp = 9', adj: 'Adj = 12', hyp: 'Hyp = 15', caption: 'Find cos(\u03b8) = Adj / Hyp' }, hint: 'cos(\u03b8) = adjacent / hypotenuse = 12/15 = 4/5.', solutionSteps: ['12/15 = 4/5.'] },
+        { id: 'ms_geo_u9_3_b', kind: 'constructed', word: 'ms_geo_u9_tan_b', prompt: 'In the right triangle (opposite = 8, adjacent = 15, hypotenuse = 17), write tan(\u03b8) as a fraction.', target: '8/15', answerKind: 'fraction', hsVisual: { kind: 'trig_triangle', opp: 'Opp = 8', adj: 'Adj = 15', hyp: 'Hyp = 17', caption: 'Find tan(\u03b8) = Opp / Adj' }, hint: 'tan(\u03b8) = opposite / adjacent.', solutionSteps: ['8/15.'] },
+      ],
+    },
+    ms_geo_u10: {
+      items: [
+        { id: 'ms_geo_u10_1_b', kind: 'geometry_visual', word: 'ms_geo_u10_circ_b', prompt: 'A circle has radius r = 5 cm. Using \u03c0 \u2248 3.14, find its area (sq cm).', target: '78.5', acceptedAnswers: ['78.50', '25\u03c0', '25pi'], answerKind: 'decimal', geo: { shape: 'circle', r: 'r = 5 cm' }, hsVisual: { kind: 'solid_3d', shape: 'circle', r: 'r = 5 cm', caption: 'Circle \u00b7 Area = \u03c0r\u00b2' }, hint: 'Area = 3.14 \u00d7 5\u00b2 = 3.14 \u00d7 25.', solutionSteps: ['3.14 \u00d7 25 = 78.5 sq cm.'] },
+        { id: 'ms_geo_u10_2_b', kind: 'geometry_visual', word: 'ms_geo_u10_cyl_b', prompt: 'A cylinder has radius r = 4 cm and height h = 5 cm. Using \u03c0 \u2248 3.14, find its volume (cubic cm).', target: '251.2', acceptedAnswers: ['251.20', '80\u03c0', '80pi'], answerKind: 'decimal', geo: { shape: 'cylinder', r: 'r = 4 cm', h: 'h = 5 cm' }, hsVisual: { kind: 'solid_3d', shape: 'cylinder', r: 'r = 4 cm', h: 'h = 5 cm', caption: '3D Cylinder \u00b7 V = \u03c0r\u00b2h' }, hint: 'Volume = 3.14 \u00d7 4\u00b2 \u00d7 5 = 3.14 \u00d7 80.', solutionSteps: ['3.14 \u00d7 16 \u00d7 5 = 251.2 cubic cm.'] },
+        { id: 'ms_geo_u10_3_b', kind: 'ratio_table', word: 'ms_geo_u10_twoway_b', prompt: 'In the two-way survey table, 12 of 30 tenth graders ride the bus. What percent of tenth graders ride the bus (%)?', target: '40', acceptedAnswers: ['40%'], answerKind: 'number', table: { headers: ['Group', 'Bus', 'Walk/Car', 'Total'], rows: [['9th Grade', '15', '15', '30'], ['10th Grade', '12', '18', '30']] }, hint: 'Divide 12 by 30: 12/30 = 0.40 = 40%.', solutionSteps: ['12 \u00f7 30 = 0.40 = 40%.'] },
+      ],
+    },
+    ms_rat_u11: {
+      items: [
+        { id: 'ms_rat_u11_1_b', kind: 'constructed', word: 'ms_rat_u11_log_b', prompt: 'Evaluate the logarithm: log\u2085(125).', target: '3', answerKind: 'number', hsVisual: { kind: 'exp_growth_curve', caption: 'Logarithm as Inverse Exponent', yIntLabel: '(0, 1)', subLabel: '5^? = 125  \u21d4  log\u2085(125) = ?' }, diagChecks: [{ value: '25', code: 'diag_wrong_operation', feedback: '5^3 = 125, so log\u2085(125) = 3 (not 125 \u00f7 5).' }], hint: 'Solve 5^x = 125.', solutionSteps: ['5^3 = 125 -> log\u2085(125) = 3.'] },
+        { id: 'ms_rat_u11_2_b', kind: 'constructed', word: 'ms_rat_u11_grow_b', prompt: 'A population starts at 40 and doubles each hour: P(t) = 40 \u00d7 2^t. Find P(4).', target: '640', answerKind: 'number', hsVisual: { kind: 'exp_growth_curve', caption: 'Exponential Growth \u00b7 P(t) = 40 \u00b7 2^t', yIntLabel: '(0, 40)', subLabel: 'Growth factor b = 2' }, hint: '2^4 = 16, then multiply 40 \u00d7 16.', solutionSteps: ['40 \u00d7 16 = 640.'] },
+        { id: 'ms_rat_u11_3_b', kind: 'constructed', word: 'ms_rat_u11_decay_b', prompt: 'A sample decays by half daily: M(t) = 240 \u00d7 (1/2)^t. How many grams remain after t = 3 days?', target: '30', answerKind: 'number', hsVisual: { kind: 'exp_growth_curve', decay: true, caption: 'Exponential Decay \u00b7 M(t) = 240 \u00b7 (1/2)^t', yIntLabel: '(0, 240)', subLabel: 'Decay factor b = 1/2' }, hint: '240 \u00f7 8 = 30.', solutionSteps: ['(1/2)^3 = 1/8 -> 240 \u00f7 8 = 30 grams.'] },
+      ],
+    },
+    ms_alg_u11: {
+      items: [
+        { id: 'ms_alg_u11_1_b', kind: 'constructed', word: 'ms_alg_u11_dom_b', prompt: 'For g(x) = (x \u2212 2) / (x + 7), what value of x is excluded from the domain?', target: '-7', answerKind: 'number', hsVisual: { kind: 'rational_asymptote', caption: 'g(x) = (x \u2212 2) / (x + 7)', asymptoteLabel: 'x + 7 = 0', subLabel: 'Vertical asymptote where denominator = 0' }, diagChecks: [{ value: '7', code: 'diag_sign_error', feedback: 'Solve x + 7 = 0 -> x = -7.' }], hint: 'Set denominator x + 7 = 0.', solutionSteps: ['x + 7 = 0 -> x = -7.'] },
+        { id: 'ms_alg_u11_2_b', kind: 'constructed', word: 'ms_alg_u11_simp_b', prompt: 'Simplify (x\u00b2 \u2212 25) / (x + 5) for x \u2260 -5.', target: 'x - 5', answerKind: 'expression', hsVisual: { kind: 'rational_asymptote', caption: 'Factor & Cancel: (x\u00b2 \u2212 25) / (x + 5)', asymptoteLabel: 'x \u2260 \u22125', subLabel: 'Difference of squares' }, hint: 'Factor (x - 5)(x + 5) and cancel (x + 5).', solutionSteps: ['(x - 5)(x + 5) / (x + 5) = x - 5.'] },
+        { id: 'ms_alg_u11_3_b', kind: 'constructed', word: 'ms_alg_u11_poly_b', prompt: 'What is the degree of Q(x) = 2x\u2074 \u2212 5x\u00b2 + x \u2212 3?', target: '4', answerKind: 'number', hsVisual: { kind: 'rational_asymptote', caption: 'Polynomial Degree \u00b7 Q(x) = 2x\u2074 \u2212 5x\u00b2 + x \u2212 3', asymptoteLabel: 'Highest power', subLabel: 'Degree = largest exponent' }, hint: 'Read the largest exponent on x.', solutionSteps: ['Highest exponent is 4 -> degree 4.'] },
+      ],
+    },
+    ms_geo_u11: {
+      items: [
+        { id: 'ms_geo_u11_1_b', kind: 'constructed', word: 'ms_geo_u11_zscore_b', prompt: 'A normal distribution has mean \u03bc = 70 and SD \u03c3 = 4. Find the z-score for x = 62.', target: '-2', answerKind: 'number', hsVisual: { kind: 'normal_curve', caption: 'Normal Curve \u00b7 \u03bc = 70, \u03c3 = 4', subLabel: 'Find z = (62 \u2212 70) / 4' }, diagChecks: [{ value: '2', code: 'diag_sign_error', feedback: '62 is BELOW mean 70, so z = (62 - 70)/4 = -2.' }], hint: 'z = (62 - 70) / 4.', solutionSteps: ['-8 / 4 = -2.'] },
+        { id: 'ms_geo_u11_2_b', kind: 'constructed', word: 'ms_geo_u11_emp_b', prompt: 'Scores are normal with \u03bc = 100 and \u03c3 = 15. About what percent fall between 70 and 130 (%)?', target: '95', acceptedAnswers: ['95%'], answerKind: 'number', hsVisual: { kind: 'normal_curve', caption: 'Empirical Rule \u00b7 \u03bc = 100, \u03c3 = 15', subLabel: '70 = \u03bc \u2212 2\u03c3   \u00b7   130 = \u03bc + 2\u03c3' }, hint: '70 to 130 is \u00b12 standard deviations around 100.', solutionSteps: ['100 \u00b1 2(15) = [70, 130] -> 95%.'] },
+        { id: 'ms_geo_u11_3_b', kind: 'constructed', word: 'ms_geo_u11_cond_b', prompt: 'Of 20 club members, 15 study coding and 9 of those coders also study robotics. Find P(Robotics | Coding) as a reduced fraction.', target: '3/5', answerKind: 'fraction', hsVisual: { kind: 'normal_curve', caption: 'Conditional Probability \u00b7 P(R | C)', subLabel: '9 of 15 coders also study robotics' }, hint: 'Divide 9 by 15 and reduce.', solutionSteps: ['9 / 15 = 3/5.'] },
       ],
     },
   };
@@ -2201,42 +2820,125 @@
     return { ax: L.ax - R.ax, by: L.by - R.by, c: R.k - L.k };
   }
 
-  // Parse linear side ax + b (e.g. "3x-7", "-x+4", "2(x-3)", "14")
+  // Recursive-descent linear side parser: returns { a, b, distributed } for a*v + b
+  // Handles fractional coefficients (1/2)x + 3, (-2)(x + 3), 5 + 2(x - 3), x/2 + 3, 3x/4, etc.
   function parseLinearSide(raw, varName) {
-    var v = varName || 'x';
-    var s = String(raw || '').replace(/\u2212|\u2013/g, '-').replace(/\s+/g, '');
-    if (!s) return null;
-    // Handle single distributive form k(ax+b)+c
-    var distM = /^(-?\d*(?:\.\d+)?)\(([^()]+)\)(.*)$/.exec(s);
-    if (distM) {
-      var kStr = distM[1];
-      var k = (kStr === '' || kStr === '+') ? 1 : (kStr === '-' ? -1 : Number(kStr));
-      var inner = parseLinearSide(distM[2], v);
-      var tail = distM[3] ? parseLinearSide(distM[3], v) : { a: 0, b: 0 };
-      if (!isFinite(k) || !inner || !tail) return null;
-      return { a: k * inner.a + tail.a, b: k * inner.b + tail.b, distributed: true, k: k, inner: inner };
-    }
-    // Tokenize signed terms
-    var terms = s.replace(/(?!^)-/g, '+-').split('+').filter(Boolean);
-    var a = 0;
-    var b = 0;
-    for (var i = 0; i < terms.length; i++) {
-      var t = terms[i];
-      if (t.indexOf(v) >= 0) {
-        var reVar = new RegExp('^(-?\\d*(?:\\.\\d+)?)' + v + '(?:\\/(\\d+))?$');
-        var m = reVar.exec(t);
-        if (!m) return null;
-        var coef = (m[1] === '' || m[1] === '+') ? 1 : (m[1] === '-' ? -1 : Number(m[1]));
-        var div = m[2] ? Number(m[2]) : 1;
-        if (!isFinite(coef) || !div) return null;
-        a += coef / div;
-      } else {
-        var cVal = parseNumericValue(t);
-        if (cVal === null) return null;
-        b += cVal;
+    var v = String(varName || 'x').toLowerCase();
+    var s = String(raw || '').toLowerCase()
+      .replace(/[\u2212\u2013\u2014]/g, '-')
+      .replace(/[\u00d7\u00b7]/g, '*')
+      .replace(/\u00f7/g, '/')
+      .replace(/\s+/g, '');
+    if (!s || s.length > 160) return null;
+    var pos = 0;
+    var usedDist = false;
+    var depth = 0;
+
+    function pExpr() {
+      var lhs = pTerm();
+      if (!lhs) return null;
+      while (pos < s.length && (s.charAt(pos) === '+' || s.charAt(pos) === '-')) {
+        var op = s.charAt(pos++);
+        var rhs = pTerm();
+        if (!rhs) return null;
+        lhs = op === '+'
+          ? { a: lhs.a + rhs.a, b: lhs.b + rhs.b }
+          : { a: lhs.a - rhs.a, b: lhs.b - rhs.b };
       }
+      return lhs;
     }
-    return { a: a, b: b };
+
+    function mulLin(x, y) {
+      if (Math.abs(x.a) > 1e-12 && Math.abs(y.a) > 1e-12) return null; // degree >= 2 not linear
+      return { a: x.a * y.b + x.b * y.a, b: x.b * y.b };
+    }
+
+    function pTerm() {
+      var lhs = pUnary();
+      if (!lhs) return null;
+      while (pos < s.length) {
+        var ch = s.charAt(pos);
+        if (ch === '*' || ch === '/') {
+          pos++;
+          var rhs = pUnary();
+          if (!rhs) return null;
+          if (ch === '*') {
+            var prod = mulLin(lhs, rhs);
+            if (!prod) return null;
+            if ((lhs.paren && Math.abs(lhs.a) > 1e-12 && Math.abs(lhs.b) > 1e-12) || (rhs.paren && Math.abs(rhs.a) > 1e-12 && Math.abs(rhs.b) > 1e-12)) usedDist = true;
+            lhs = prod;
+          } else {
+            if (Math.abs(rhs.a) > 1e-12 || Math.abs(rhs.b) < 1e-12) return null;
+            lhs = { a: lhs.a / rhs.b, b: lhs.b / rhs.b };
+          }
+        } else if (ch === '(' || ch === v) {
+          var irhs = pUnary();
+          if (!irhs) return null;
+          var iprod = mulLin(lhs, irhs);
+          if (!iprod) return null;
+          if ((lhs.paren && Math.abs(lhs.a) > 1e-12 && Math.abs(lhs.b) > 1e-12) || (irhs.paren && Math.abs(irhs.a) > 1e-12 && Math.abs(irhs.b) > 1e-12)) usedDist = true;
+          lhs = iprod;
+        } else {
+          break;
+        }
+      }
+      return lhs;
+    }
+
+    function pUnary() {
+      if (pos < s.length && (s.charAt(pos) === '+' || s.charAt(pos) === '-')) {
+        var op = s.charAt(pos++);
+        var u = pUnary();
+        if (!u) return null;
+        return op === '-' ? { a: -u.a, b: -u.b, paren: u.paren } : u;
+      }
+      return pPrimary();
+    }
+
+    function pPrimary() {
+      if (pos >= s.length) return null;
+      var ch = s.charAt(pos);
+      if (ch === '(') {
+        depth++;
+        if (depth > 8) return null;
+        pos++;
+        var inn = pExpr();
+        depth--;
+        if (!inn || s.charAt(pos) !== ')') return null;
+        pos++;
+        return { a: inn.a, b: inn.b, paren: true };
+      }
+      if (ch === v) {
+        pos++;
+        return { a: 1, b: 0 };
+      }
+      if (/[0-9.]/.test(ch)) {
+        var st = pos;
+        var seenDot = false;
+        while (pos < s.length) {
+          var c = s.charAt(pos);
+          if (c === '.') {
+            if (seenDot) return null;
+            seenDot = true;
+            pos++;
+          } else if (/[0-9]/.test(c)) {
+            pos++;
+          } else {
+            break;
+          }
+        }
+        var nStr = s.slice(st, pos);
+        if (nStr === '.') return null;
+        var nVal = Number(nStr);
+        if (!isFinite(nVal)) return null;
+        return { a: 0, b: nVal };
+      }
+      return null;
+    }
+
+    var out = pExpr();
+    if (!out || pos !== s.length || !isFinite(out.a) || !isFinite(out.b)) return null;
+    return { a: out.a, b: out.b, distributed: usedDist };
   }
 
   function autoSolveMathLine(promptRaw) {
@@ -2406,6 +3108,141 @@
             strand: 'algebra',
           };
         }
+      }
+    }
+
+    // 0f. Ordered pair quadrant / axis identification: "(-3, 4)" or "plot (-3, 4)"
+    var pairClean = body.replace(/\u2212|\u2013/g, '-');
+    var ordPairM = /^(?:plot\s+)?\(\s*([+-]?\d+(?:\.\d+)?)\s*,\s*([+-]?\d+(?:\.\d+)?)\s*\)$/i.exec(pairClean);
+    if (ordPairM) {
+      var ox = Number(ordPairM[1]);
+      var oy = Number(ordPairM[2]);
+      if (isFinite(ox) && isFinite(oy)) {
+        var qTarget, qAccepted, qExplain;
+        if (ox === 0 && oy === 0) {
+          qTarget = 'Origin';
+          qAccepted = ['Origin', 'origin', '(0, 0)'];
+          qExplain = 'Both coordinates are 0, so the point lies at the Origin (0, 0).';
+        } else if (ox === 0) {
+          qTarget = 'y-axis';
+          qAccepted = ['y-axis', 'y axis'];
+          qExplain = 'Because x = 0 and y \u2260 0, the point lies on the y-axis.';
+        } else if (oy === 0) {
+          qTarget = 'x-axis';
+          qAccepted = ['x-axis', 'x axis'];
+          qExplain = 'Because y = 0 and x \u2260 0, the point lies on the x-axis.';
+        } else if (ox > 0 && oy > 0) {
+          qTarget = 'Quadrant I';
+          qAccepted = ['Quadrant I', 'Quadrant 1', 'QI', 'Q1', 'I', '1'];
+          qExplain = 'x > 0 (right) and y > 0 (up) places the point in Quadrant I (+, +).';
+        } else if (ox < 0 && oy > 0) {
+          qTarget = 'Quadrant II';
+          qAccepted = ['Quadrant II', 'Quadrant 2', 'QII', 'Q2', 'II', '2'];
+          qExplain = 'x < 0 (left) and y > 0 (up) places the point in Quadrant II (-, +).';
+        } else if (ox < 0 && oy < 0) {
+          qTarget = 'Quadrant III';
+          qAccepted = ['Quadrant III', 'Quadrant 3', 'QIII', 'Q3', 'III', '3'];
+          qExplain = 'x < 0 (left) and y < 0 (down) places the point in Quadrant III (-, -).';
+        } else {
+          qTarget = 'Quadrant IV';
+          qAccepted = ['Quadrant IV', 'Quadrant 4', 'QIV', 'Q4', 'IV', '4'];
+          qExplain = 'x > 0 (right) and y < 0 (down) places the point in Quadrant IV (+, -).';
+        }
+        return {
+          kind: 'constructed',
+          answerKind: 'expression',
+          target: qTarget,
+          acceptedAnswers: qAccepted,
+          steps: [
+            'Start at (0, 0): move horizontally to x = ' + formatCleanNum(ox) + ', then vertically to y = ' + formatCleanNum(oy) + '.',
+            qExplain,
+          ],
+          strand: 'geometry',
+        };
+      }
+    }
+
+    // 0g. Two-variable linear function: "y = 2x + 3", "f(x) = -1/2x + 4" -> slope & y-intercept
+    var linFnCompact = body.replace(/\u2212|\u2013/g, '-').replace(/\s+/g, '').replace(/^[a-z]\(x\)=/i, 'y=');
+    var linFnM = /^y=([+-]?(?:\d+\/\d+|\d+(?:\.\d+)?)?)x([+-]\d+(?:\/\d+|\.\d+)?)?$/i.exec(linFnCompact);
+    if (linFnM) {
+      var mRaw = linFnM[1];
+      var mDisp = (!mRaw || mRaw === '+') ? '1' : (mRaw === '-' ? '-1' : mRaw.replace(/^\+/, ''));
+      var bRaw = linFnM[2] ? linFnM[2].replace(/^\+/, '') : '0';
+      var bNum = parseNumericValue(bRaw);
+      var bDisp = bNum !== null && !/\//.test(bRaw) ? formatCleanNum(bNum) : bRaw;
+      var targetMB = 'm = ' + mDisp + ', b = ' + bDisp;
+      return {
+        kind: 'constructed',
+        answerKind: 'expression',
+        target: targetMB,
+        acceptedAnswers: [
+          targetMB,
+          'm=' + mDisp + ', b=' + bDisp,
+          'm=' + mDisp + ',b=' + bDisp,
+          'slope ' + mDisp + ', y-intercept ' + bDisp,
+          mDisp + ', ' + bDisp,
+          mDisp,
+        ],
+        steps: [
+          'Compare with slope-intercept form y = mx + b.',
+          'The coefficient of x is the slope: m = ' + mDisp + '.',
+          'The constant term is the y-intercept: b = ' + bDisp + ' at (0, ' + bDisp + ').',
+        ],
+        strand: 'algebra',
+      };
+    }
+
+    // 0h. Bare ratio: "2:3" or "ratio 4:6" -> equivalent ratio
+    var bareRatioM = /^(?:ratio\s+)?(\d+(?:\.\d+)?)\s*:\s*(\d+(?:\.\d+)?)$/i.exec(body);
+    if (bareRatioM) {
+      var ra = Number(bareRatioM[1]);
+      var rb = Number(bareRatioM[2]);
+      if (isFinite(ra) && isFinite(rb) && ra > 0 && rb > 0) {
+        var r2 = formatCleanNum(ra * 2) + ':' + formatCleanNum(rb * 2);
+        var r3 = formatCleanNum(ra * 3) + ':' + formatCleanNum(rb * 3);
+        var r4 = formatCleanNum(ra * 4) + ':' + formatCleanNum(rb * 4);
+        var rAccepted = [r2, r3, r4, formatCleanNum(ra * 2) + ' : ' + formatCleanNum(rb * 2), formatCleanNum(ra * 3) + ' : ' + formatCleanNum(rb * 3)];
+        if (Number.isInteger(ra) && Number.isInteger(rb)) {
+          var rg = gcd(ra, rb);
+          if (rg > 1) {
+            var rSimp = (ra / rg) + ':' + (rb / rg);
+            rAccepted.push(rSimp);
+          }
+        }
+        return {
+          kind: 'constructed',
+          answerKind: 'expression',
+          target: r2,
+          acceptedAnswers: rAccepted,
+          steps: [
+            'Multiply both terms of ' + formatCleanNum(ra) + ':' + formatCleanNum(rb) + ' by the same nonzero factor.',
+            'Scaling by \u00d72 gives ' + r2 + ' (and \u00d73 gives ' + r3 + ').',
+          ],
+          strand: 'algebra',
+        };
+      }
+    }
+
+    // 0i. Bare percent: "45%" -> decimal / fraction equivalent
+    var barePctM = /^(\d+(?:\.\d+)?)\s*%$/.exec(body);
+    if (barePctM) {
+      var bpVal = Number(barePctM[1]);
+      if (isFinite(bpVal) && bpVal >= 0) {
+        var bpDec = Math.round((bpVal / 100) * 1e6) / 1e6;
+        var bpDecStr = formatCleanNum(bpDec);
+        var bpFrac = formatFraction(Math.round(bpVal * 100), 10000);
+        return {
+          kind: 'constructed',
+          answerKind: 'decimal',
+          target: bpDecStr,
+          acceptedAnswers: [bpDecStr, bpDecStr.replace(/^0\./, '.'), bpFrac, formatCleanNum(bpVal) + '/100'],
+          steps: [
+            'Divide by 100 to convert ' + formatCleanNum(bpVal) + '% to a decimal: ' + formatCleanNum(bpVal) + ' \u00f7 100 = ' + bpDecStr + '.',
+            'As a simplified fraction: ' + formatCleanNum(bpVal) + '/100 = ' + bpFrac + '.',
+          ],
+          strand: 'algebra',
+        };
       }
     }
 
@@ -2657,8 +3494,403 @@
     },
   };
 
+  // Unit-specific IES Error Analysis cases ensuring ALL 30 units (24 core + 6 HS) have tailored cards.
+  var UNIT_ERROR_ANALYSIS = {
+    ms_rat_u1: {
+      code: 'diag_sign_error',
+      title: 'Signed Integer Addition (Direction vs. Magnitude)',
+      studentName: 'Elena',
+      problem: 'Evaluate -8 + 13',
+      sampleWork: 'Elena evaluated -8 + 13: Step 1: Add 8 + 13 = 21 -> Step 2: Keep the minus sign -> -21',
+      question: 'Which step has the mistake?',
+      choices: [
+        { label: 'Step 1: Starting at -8 and moving +13 right crosses zero toward positive numbers', correct: true, feedback: 'Correctly spotted. Opposite signs cancel on the number line: -8 + 13 = +5.' },
+        { label: 'Step 1: 8 + 13 equals 19', correct: false, feedback: '8 + 13 is 21, but -8 and +13 move in opposite directions.' },
+        { label: 'Both steps are correct', correct: false, feedback: 'Rising 13 degrees from -8 lands above zero at +5, not -21.' },
+      ],
+      correction: 'Move 8 right to reach 0, then 5 more right -> -8 + 13 = 5.',
+      units: ['ms_rat_u1'],
+    },
+    ms_rat_u2: {
+      code: 'diag_sign_error',
+      title: 'Signed Multiplication (Two Negatives Rule)',
+      studentName: 'Marcus',
+      problem: 'Evaluate (-4) \u00d7 (-7)',
+      sampleWork: 'Marcus evaluated (-4) \u00d7 (-7): Step 1: 4 \u00d7 7 = 28 -> Step 2: Both factors are negative, so answer is -28',
+      question: 'Which step has the mistake?',
+      choices: [
+        { label: 'Step 2: Multiplying two negative numbers produces a POSITIVE product (+28)', correct: true, feedback: 'Correctly spotted. Same signs in multiplication or division always give a positive result.' },
+        { label: 'Step 1: 4 \u00d7 7 equals 24', correct: false, feedback: '4 \u00d7 7 = 28 is right; check the sign rule in Step 2.' },
+        { label: 'Both steps are correct', correct: false, feedback: 'Taking the opposite of a negative product gives a positive value (+28).' },
+      ],
+      correction: 'Same signs yield positive: (-4) \u00d7 (-7) = 28.',
+      units: ['ms_rat_u2'],
+    },
+    ms_rat_u3: {
+      code: 'diag_whole_num_bias',
+      title: 'Fraction-to-Decimal Conversion (Digit Gluing)',
+      studentName: 'Nadia',
+      problem: 'Convert 3/4 to a decimal',
+      sampleWork: 'Nadia converted 3/4: Step 1: Put 3 and 4 after a decimal point -> Step 2: Write 0.34',
+      question: 'Which step has the mistake?',
+      choices: [
+        { label: 'Step 1: A fraction bar means division (3 \u00f7 4), not gluing numerator and denominator digits', correct: true, feedback: 'Correctly spotted. Divide numerator by denominator: 3 \u00f7 4 = 0.75.' },
+        { label: 'Step 2: It should be 0.43 instead of 0.34', correct: false, feedback: 'Swapping the digits still ignores division; 3/4 = 75/100 = 0.75.' },
+        { label: 'Both steps are correct', correct: false, feedback: '3/4 is greater than 1/2 (0.50), whereas 0.34 is less than 0.50.' },
+      ],
+      correction: 'Scale to hundredths or divide: 3/4 = 75/100 = 0.75.',
+      units: ['ms_rat_u3'],
+    },
+    ms_rat_u4: {
+      code: 'diag_frac_add_den',
+      title: 'Adding Unlike Fractions (Added Denominators)',
+      studentName: 'Leo',
+      problem: 'Compute 1/2 + 1/3',
+      sampleWork: 'Leo computed 1/2 + 1/3: Step 1: Add tops 1 + 1 = 2 -> Step 2: Add bottoms 2 + 3 = 5 -> Answer 2/5',
+      question: 'Which step has the mistake?',
+      choices: [
+        { label: 'Step 2: Leo added the denominators instead of rewriting both fractions with common denominator 6', correct: true, feedback: 'Correctly spotted. Convert to equal-size pieces (3/6 + 2/6) before adding numerators.' },
+        { label: 'Step 1: 1 + 1 should be 3', correct: false, feedback: 'Check how Leo combined different-sized fraction pieces without a common denominator.' },
+        { label: 'Both steps are correct', correct: false, feedback: '2/5 is smaller than 1/2 alone, so 1/2 + 1/3 cannot be 2/5.' },
+      ],
+      correction: 'Use common denominator 6: 3/6 + 2/6 = 5/6.',
+      units: ['ms_rat_u4'],
+    },
+    ms_rat_u5: {
+      code: 'diag_wrong_inverse',
+      title: 'Dividing Signed Fractions (Forgot Reciprocal)',
+      studentName: 'Sofia',
+      problem: 'Compute (-2/3) \u00f7 (4/5)',
+      sampleWork: 'Sofia computed (-2/3) \u00f7 (4/5): Step 1: Multiply straight across (-2 \u00d7 4)/(3 \u00d7 5) -> Step 2: -8/15',
+      question: 'Which step has the mistake?',
+      choices: [
+        { label: 'Step 1: Sofia multiplied by 4/5 instead of multiplying by its reciprocal (5/4)', correct: true, feedback: 'Correctly spotted. Dividing by a fraction multiplies by its reciprocal: (-2/3) \u00d7 (5/4) = -10/12 = -5/6.' },
+        { label: 'Step 2: The answer should be positive +8/15', correct: false, feedback: 'Negative divided by positive is negative; the error is not inverting the divisor.' },
+        { label: 'Both steps are correct', correct: false, feedback: 'Multiplying straight across solves multiplication, not division.' },
+      ],
+      correction: 'Multiply by the reciprocal: (-2/3) \u00d7 (5/4) = -10/12 = -5/6.',
+      units: ['ms_rat_u5'],
+    },
+    ms_rat_u6: ERROR_ANALYSIS_CASES.diag_order_ops_ltr,
+    ms_rat_u7: {
+      code: 'diag_pct_base',
+      title: 'Benchmark Percents (Misreading 15% of 80)',
+      studentName: 'Hana',
+      problem: 'Find 15% of 80',
+      sampleWork: 'Hana computed 15% of 80: Step 1: 10% of 80 = 8 -> Step 2: Add 5 to get 8 + 5 = 13',
+      question: 'Which step has the mistake?',
+      choices: [
+        { label: 'Step 2: 5% of 80 is half of 8 (4), not the raw number 5', correct: true, feedback: 'Correctly spotted. 10% of 80 = 8 and 5% of 80 = 4, so 15% of 80 = 8 + 4 = 12.' },
+        { label: 'Step 1: 10% of 80 equals 10', correct: false, feedback: '10% of 80 is 8 (80 \u00f7 10). Check how Hana found the remaining 5%.' },
+        { label: 'Both steps are correct', correct: false, feedback: '0.15 \u00d7 80 = 12, not 13.' },
+      ],
+      correction: '10% of 80 = 8; 5% of 80 = 4; total 15% = 8 + 4 = 12.',
+      units: ['ms_rat_u7'],
+    },
+    ms_rat_u8: {
+      code: 'diag_pct_base',
+      title: 'Multi-Step Discount Then Tax (Netting Percents)',
+      studentName: 'Omar',
+      problem: 'A $60 jacket is 20% off, then 10% tax is added.',
+      sampleWork: 'Omar calculated: Step 1: -20% + 10% = -10% overall -> Step 2: $60 - $6 = $54.00',
+      question: 'Which step has the mistake?',
+      choices: [
+        { label: 'Step 1: The 10% tax applies to the discounted $48 sale price, not the original $60', correct: true, feedback: 'Correctly spotted. Successive percents use the new base: 10% of $48 is $4.80 -> $52.80.' },
+        { label: 'Step 2: 10% of $60 is $10', correct: false, feedback: '10% of $60 is $6, but tax is computed on the sale price ($48), not $60.' },
+        { label: 'Both steps are correct', correct: false, feedback: '0.80 \u00d7 1.10 = 0.88 (a 12% net reduction, not 10%).' },
+      ],
+      correction: 'Discount first: $60 \u00d7 0.80 = $48. Add 10% tax: $48 + $4.80 = $52.80.',
+      units: ['ms_rat_u8'],
+    },
+    ms_rat_u9: {
+      code: 'diag_add_not_mul',
+      title: 'Exponent Product Rule (Multiplied Exponents)',
+      studentName: 'Kai',
+      problem: 'Simplify 2^3 \u00d7 2^4',
+      sampleWork: 'Kai simplified 2^3 \u00d7 2^4: Step 1: Keep base 2 -> Step 2: Multiply exponents 3 \u00d7 4 = 12 -> 2^12',
+      question: 'Which step has the mistake?',
+      choices: [
+        { label: 'Step 2: Multiplying matching bases ADDS exponents (3 + 4 = 7), not multiplies them', correct: true, feedback: 'Correctly spotted. (2\u00b72\u00b72)\u00d7(2\u00b72\u00b72\u00b72) has 7 factors of 2 -> 2^7.' },
+        { label: 'Step 1: Kai should have multiplied 2 \u00d7 2 = 4 to get 4^7', correct: false, feedback: 'Keep the shared base 2 unchanged and add exponents.' },
+        { label: 'Both steps are correct', correct: false, feedback: 'Multiply exponents only for power-of-a-power like (2^3)^4.' },
+      ],
+      correction: 'Add exponents with matching bases: 2^3 \u00d7 2^4 = 2^(3+4) = 2^7.',
+      units: ['ms_rat_u9'],
+    },
+    ms_rat_u10: {
+      code: 'diag_like_terms',
+      title: 'Combining Radicals (Added Under the Root)',
+      studentName: 'Avery',
+      problem: 'Simplify 2\u221a3 + 5\u221a3',
+      sampleWork: 'Avery simplified 2\u221a3 + 5\u221a3: Step 1: Add outer numbers 2 + 5 = 7 -> Step 2: Add radicands 3 + 3 = 6 -> 7\u221a6',
+      question: 'Which step has the mistake?',
+      choices: [
+        { label: 'Step 2: Like radicals keep the same radicand (\u221a3) unchanged when adding coefficients', correct: true, feedback: 'Correctly spotted. Just like 2x + 5x = 7x, 2\u221a3 + 5\u221a3 = 7\u221a3.' },
+        { label: 'Step 1: Outer numbers should be multiplied (2 \u00d7 5 = 10)', correct: false, feedback: 'Adding outer coefficients (2 + 5 = 7) is right; only the radicand must stay \u221a3.' },
+        { label: 'Both steps are correct', correct: false, feedback: '2\u221a3 + 5\u221a3 \u2248 12.12, whereas 7\u221a6 \u2248 17.15.' },
+      ],
+      correction: 'Keep the shared radical \u221a3: (2 + 5)\u221a3 = 7\u221a3.',
+      units: ['ms_rat_u10'],
+    },
+    ms_alg_u1: {
+      code: 'diag_additive_equiv',
+      title: 'Unit Rates & Ratio Tables (Additive Scaling)',
+      studentName: 'Chloe',
+      problem: '3 notebooks cost $12. Find the cost of 5 notebooks.',
+      sampleWork: 'Chloe reasoned: Step 1: 5 is 2 more than 3 -> Step 2: Add $2 to $12 -> $14',
+      question: 'Which step has the mistake?',
+      choices: [
+        { label: 'Step 2: Ratios scale multiplicatively by the unit rate ($4 each), not by adding 2', correct: true, feedback: 'Correctly spotted. Unit rate is $12 \u00f7 3 = $4 per notebook, so 5 notebooks cost 5 \u00d7 $4 = $20.' },
+        { label: 'Step 1: 5 is 3 more than 3', correct: false, feedback: '5 - 3 = 2 is fine, but you must multiply 2 extra notebooks by $4 each ($8), not add $2.' },
+        { label: 'Both steps are correct', correct: false, feedback: 'Each notebook costs $4, so 2 more notebooks add $8 ($20 total).' },
+      ],
+      correction: 'Find unit rate ($12 \u00f7 3 = $4/notebook), then multiply: 5 \u00d7 $4 = $20.',
+      units: ['ms_alg_u1'],
+    },
+    ms_alg_u2: {
+      code: 'diag_ratio_scale',
+      title: 'Constant of Proportionality (Inverted x/y)',
+      studentName: 'Diego',
+      problem: 'If y = kx and y = 24 when x = 6, find k.',
+      sampleWork: 'Diego computed: Step 1: k = x / y -> Step 2: k = 6 / 24 = 1/4',
+      question: 'Which step has the mistake?',
+      choices: [
+        { label: 'Step 1: Constant of proportionality is k = y / x (output divided by input), not x / y', correct: true, feedback: 'Correctly spotted. Solve 24 = k(6) by dividing 24 by 6 -> k = 4.' },
+        { label: 'Step 2: 6 / 24 simplifies to 1/3', correct: false, feedback: '6/24 = 1/4 is simplified right, but the ratio itself is inverted.' },
+        { label: 'Both steps are correct', correct: false, feedback: 'Check: if k = 1/4, then y = (1/4)(6) = 1.5, not 24.' },
+      ],
+      correction: 'Divide y by x: k = 24 / 6 = 4 (so y = 4x).',
+      units: ['ms_alg_u2'],
+    },
+    ms_alg_u3: {
+      code: 'diag_like_terms',
+      title: 'Combining Like Terms (Mixing Variable & Constant)',
+      studentName: 'Zoe',
+      problem: 'Simplify 4x + 5 + 2x',
+      sampleWork: 'Zoe simplified 4x + 5 + 2x: Step 1: Add 4x + 5 = 9x -> Step 2: 9x + 2x = 11x',
+      question: 'Which step has the mistake?',
+      choices: [
+        { label: 'Step 1: 5 is a constant without x and cannot be combined with 4x', correct: true, feedback: 'Correctly spotted. Combine only like terms: (4x + 2x) + 5 = 6x + 5.' },
+        { label: 'Step 2: 9x + 2x equals 11x\u00b2', correct: false, feedback: 'Adding x-terms keeps x (not x\u00b2); the mistake is adding 4x + 5 in Step 1.' },
+        { label: 'Both steps are correct', correct: false, feedback: 'Test x = 1: 4(1) + 5 + 2(1) = 11, but for x = 2: 4(2)+5+2(2)=17 while 11(2)=22.' },
+      ],
+      correction: 'Group like terms: (4x + 2x) + 5 = 6x + 5.',
+      units: ['ms_alg_u3'],
+    },
+    ms_alg_u4: ERROR_ANALYSIS_CASES.diag_distribute_second_term,
+    ms_alg_u5: ERROR_ANALYSIS_CASES.diag_wrong_inverse,
+    ms_alg_u6: ERROR_ANALYSIS_CASES.diag_one_side_only,
+    ms_alg_u7: ERROR_ANALYSIS_CASES.diag_inequality_flip_sign,
+    ms_alg_u8: {
+      code: 'diag_wrong_inverse',
+      title: 'Literal Equations & Substitution (Wrong Inverse)',
+      studentName: 'Liam',
+      problem: 'Solve d = r \u00d7 t for t',
+      sampleWork: 'Liam solved d = r \u00d7 t for t: Step 1: Subtract r from both sides -> Step 2: t = d - r',
+      question: 'Which step has the mistake?',
+      choices: [
+        { label: 'Step 1: Because r multiplies t, undo multiplication by DIVIDING both sides by r', correct: true, feedback: 'Correctly spotted. Dividing by r isolates t: t = d / r.' },
+        { label: 'Step 2: It should be t = r - d', correct: false, feedback: 'Neither subtraction undoes multiplication r \u00d7 t.' },
+        { label: 'Both steps are correct', correct: false, feedback: 'Test d = 120, r = 60: t = 120 / 60 = 2 hours, not 120 - 60 = 60.' },
+      ],
+      correction: 'Divide both sides by r: t = d / r.',
+      units: ['ms_alg_u8'],
+    },
+    ms_alg_u9: {
+      code: 'diag_one_side_only',
+      title: 'Systems Elimination (Dropped Right-Side Sum)',
+      studentName: 'Mia',
+      problem: 'Solve x + y = 12 and x - y = 4',
+      sampleWork: 'Mia added the equations: Step 1: 2x = 12 -> Step 2: x = 6, y = 6',
+      question: 'Which step has the mistake?',
+      choices: [
+        { label: 'Step 1: Mia added the left sides (2x) but forgot to add the right sides (12 + 4 = 16)', correct: true, feedback: 'Correctly spotted. Adding both sides gives 2x = 16 -> x = 8, y = 4.' },
+        { label: 'Step 1: Adding +y and -y leaves 2y', correct: false, feedback: '+y + (-y) = 0 cancels cleanly; the right side must also be summed.' },
+        { label: 'Both steps are correct', correct: false, feedback: 'Check x = 6, y = 6 in x - y = 4: 6 - 6 = 0 \u2260 4.' },
+      ],
+      correction: 'Add both sides: 2x = 16 -> x = 8, then 8 + y = 12 -> y = 4.',
+      units: ['ms_alg_u9'],
+    },
+    ms_alg_u10: {
+      code: 'diag_sign_error',
+      title: 'Quadratic Roots (Sign of Zero-Product Root)',
+      studentName: 'Noah',
+      problem: 'Solve (x - 7)(x + 2) = 0',
+      sampleWork: 'Noah solved (x - 7)(x + 2) = 0: Step 1: Read the constants inside parentheses -> Step 2: x = -7 or x = 2',
+      question: 'Which step has the mistake?',
+      choices: [
+        { label: 'Step 2: Setting x - 7 = 0 gives x = +7 and x + 2 = 0 gives x = -2 (opposite signs)', correct: true, feedback: 'Correctly spotted. Solve each linear factor equal to zero: x - 7 = 0 -> x = 7.' },
+        { label: 'Step 1: You must multiply (x - 7)(x + 2) before solving', correct: false, feedback: 'Factored form is already ready for the Zero-Product Property.' },
+        { label: 'Both steps are correct', correct: false, feedback: 'Check x = -7: (-7 - 7)(-7 + 2) = (-14)(-5) = 70 \u2260 0.' },
+      ],
+      correction: 'Set each factor to 0: x - 7 = 0 -> x = 7; x + 2 = 0 -> x = -2.',
+      units: ['ms_alg_u10'],
+    },
+    ms_geo_u1: {
+      code: 'diag_sign_error',
+      title: 'Coordinate Distance Across Zero (Subtracted Magnitudes)',
+      studentName: 'Aria',
+      problem: 'Find the distance between (2, -3) and (2, 5)',
+      sampleWork: 'Aria computed distance: Step 1: Ignore negative sign -> Step 2: 5 - 3 = 2 units',
+      question: 'Which step has the mistake?',
+      choices: [
+        { label: 'Step 1: Because -3 and +5 are on opposite sides of zero, total distance is |5 - (-3)| = 5 + 3 = 8', correct: true, feedback: 'Correctly spotted. Crossing the axis adds the distances to zero: 3 + 5 = 8 units.' },
+        { label: 'Step 2: You should subtract the x-coordinates 2 - 2 = 0', correct: false, feedback: 'The points share x = 2, so the segment is vertical along y.' },
+        { label: 'Both steps are correct', correct: false, feedback: 'Counting grid units from y = -3 up to y = 5 gives 8 units, not 2.' },
+      ],
+      correction: 'Count 3 units from -3 to 0 plus 5 units from 0 to 5 = 8 units.',
+      units: ['ms_geo_u1'],
+    },
+    ms_geo_u2: ERROR_ANALYSIS_CASES.diag_slope_inverted_run_rise,
+    ms_geo_u3: {
+      code: 'diag_slope_inverted_run_rise',
+      title: 'Slope-Intercept Model (Swapped Slope & y-Intercept)',
+      studentName: 'Ethan',
+      problem: 'A club charges a $25 sign-up fee plus $15 per month.',
+      sampleWork: 'Ethan wrote: Step 1: Put $25 with m -> Step 2: C = 25m + 15',
+      question: 'Which step has the mistake?',
+      choices: [
+        { label: 'Step 1: The recurring rate ($15/month) multiplies m, while the one-time $25 fee is the y-intercept b', correct: true, feedback: 'Correctly spotted. Rate of change is slope (15m) and starting value is b (+ 25): C = 15m + 25.' },
+        { label: 'Step 2: Combine 25m + 15 = 40m', correct: false, feedback: '25m and 15 are not like terms; fix which number is the monthly rate.' },
+        { label: 'Both steps are correct', correct: false, feedback: 'At m = 0 months, C = 25(0) + 15 = $15 instead of the $25 sign-up fee.' },
+      ],
+      correction: 'Slope = $15/month, y-intercept = $25 -> C = 15m + 25.',
+      units: ['ms_geo_u3'],
+    },
+    ms_geo_u4: {
+      code: 'diag_wrong_quantity',
+      title: 'Triangle Angle Sum (Stopped Before Subtracting from 180\u00b0)',
+      studentName: 'Grace',
+      problem: 'A triangle has angles 48\u00b0 and 67\u00b0. Find the third angle.',
+      sampleWork: 'Grace computed: Step 1: Add the known angles 48\u00b0 + 67\u00b0 = 115\u00b0 -> Step 2: Third angle = 115\u00b0',
+      question: 'Which step has the mistake?',
+      choices: [
+        { label: 'Step 2: 115\u00b0 is the sum of the first two angles; subtract from 180\u00b0 to find the third angle (65\u00b0)', correct: true, feedback: 'Correctly spotted. Triangle angles total 180\u00b0, so 180\u00b0 - 115\u00b0 = 65\u00b0.' },
+        { label: 'Step 1: 48 + 67 equals 105', correct: false, feedback: '48 + 67 = 115 is accurate; the missing step is subtracting from 180\u00b0.' },
+        { label: 'Both steps are correct', correct: false, feedback: 'Check sum: 48 + 67 + 115 = 230\u00b0, which exceeds 180\u00b0.' },
+      ],
+      correction: 'Subtract the sum from 180\u00b0: 180\u00b0 - (48\u00b0 + 67\u00b0) = 180\u00b0 - 115\u00b0 = 65\u00b0.',
+      units: ['ms_geo_u4'],
+    },
+    ms_geo_u5: ERROR_ANALYSIS_CASES.diag_area_perimeter_swap,
+    ms_geo_u6: {
+      code: 'diag_area_partial',
+      title: 'Prism Surface Area (Counted Only 3 Visible Faces)',
+      studentName: 'Lucas',
+      problem: 'Find total surface area of a 5 in \u00d7 4 in \u00d7 3 in rectangular prism.',
+      sampleWork: 'Lucas calculated: Step 1: Front 5\u00d73=15, Top 5\u00d74=20, Side 4\u00d73=12 -> Step 2: Total SA = 15 + 20 + 12 = 47 sq in',
+      question: 'Which step has the mistake?',
+      choices: [
+        { label: 'Step 2: A rectangular prism has 6 faces (2 of each pair), so double 47 to get 94 sq in', correct: true, feedback: 'Correctly spotted. Include top+bottom, front+back, and left+right: 2(20 + 15 + 12) = 94 sq in.' },
+        { label: 'Step 1: Multiply 5 \u00d7 4 \u00d7 3 = 60 instead', correct: false, feedback: '5 \u00d7 4 \u00d7 3 = 60 gives volume, not surface area.' },
+        { label: 'Both steps are correct', correct: false, feedback: '47 sq in only covers 3 of the 6 faces of the box.' },
+      ],
+      correction: 'Double the three face pairs: SA = 2(20 + 15 + 12) = 94 sq in.',
+      units: ['ms_geo_u6'],
+    },
+    ms_geo_u7: {
+      code: 'diag_forgot_divide',
+      title: 'Pythagorean Theorem (Forgot Final Square Root)',
+      studentName: 'Maya',
+      problem: 'A right triangle has legs a = 6 and b = 8. Find hypotenuse c.',
+      sampleWork: 'Maya solved: Step 1: 6\u00b2 + 8\u00b2 = 36 + 64 = 100 -> Step 2: Hypotenuse c = 100',
+      question: 'Which step has the mistake?',
+      choices: [
+        { label: 'Step 2: 100 equals c\u00b2, not c; take the square root \u221a100 = 10 to find c', correct: true, feedback: 'Correctly spotted. a\u00b2 + b\u00b2 gives c\u00b2, so take \u221a100 = 10.' },
+        { label: 'Step 1: Compute 6 + 8 = 14 instead of squaring', correct: false, feedback: 'Squaring the legs first (6\u00b2 + 8\u00b2 = 100) is required by a\u00b2 + b\u00b2 = c\u00b2.' },
+        { label: 'Both steps are correct', correct: false, feedback: 'A triangle with legs 6 and 8 cannot have a third side of length 100.' },
+      ],
+      correction: 'c\u00b2 = 36 + 64 = 100 -> c = \u221a100 = 10.',
+      units: ['ms_geo_u7'],
+    },
+    ms_geo_u8: ERROR_ANALYSIS_CASES.diag_median_unsorted,
+    ms_geo_u9: {
+      code: 'diag_wrong_quantity',
+      title: 'Right-Triangle Trig (Swapped Sine & Cosine)',
+      studentName: 'Owen',
+      problem: 'In a right triangle with opposite = 6, adjacent = 8, hypotenuse = 10, find sin(\u03b8).',
+      sampleWork: 'Owen wrote: Step 1: Use adjacent / hypotenuse -> Step 2: sin(\u03b8) = 8/10 = 4/5',
+      question: 'Which step has the mistake?',
+      choices: [
+        { label: 'Step 1: Adjacent/Hypotenuse is cos(\u03b8); sin(\u03b8) is Opposite/Hypotenuse = 6/10 = 3/5', correct: true, feedback: 'Correctly spotted. Remember SOH-CAH-TOA: Sine uses Opposite over Hypotenuse.' },
+        { label: 'Step 2: 8/10 reduces to 3/4', correct: false, feedback: '8/10 reduces to 4/5, which is cosine, not sine.' },
+        { label: 'Both steps are correct', correct: false, feedback: 'Opposite side is 6, so sin(\u03b8) = 6/10 = 3/5.' },
+      ],
+      correction: 'SOH: sin(\u03b8) = Opposite / Hypotenuse = 6/10 = 3/5.',
+      units: ['ms_geo_u9'],
+    },
+    ms_geo_u10: {
+      code: 'diag_area_perimeter_swap',
+      title: 'Circle Area vs. Circumference (2\u03c0r Instead of \u03c0r\u00b2)',
+      studentName: 'Zara',
+      problem: 'Find the area of a circle with radius r = 6 cm (\u03c0 \u2248 3.14).',
+      sampleWork: 'Zara computed: Step 1: Multiply 2 \u00d7 3.14 \u00d7 6 -> Step 2: Area = 37.68 sq cm',
+      question: 'Which step has the mistake?',
+      choices: [
+        { label: 'Step 1: 2\u03c0r finds circumference; circle area squares the radius (\u03c0r\u00b2 = 3.14 \u00d7 36 = 113.04)', correct: true, feedback: 'Correctly spotted. Square the radius (6\u00b2 = 36) before multiplying by \u03c0.' },
+        { label: 'Step 2: 2 \u00d7 3.14 \u00d7 6 equals 18.84', correct: false, feedback: '2 \u00d7 3.14 \u00d7 6 is 37.68, which is circumference, not area.' },
+        { label: 'Both steps are correct', correct: false, feedback: 'Area measures square units inside the circle using \u03c0r\u00b2.' },
+      ],
+      correction: 'Use A = \u03c0r\u00b2: 3.14 \u00d7 6\u00b2 = 3.14 \u00d7 36 = 113.04 sq cm.',
+      units: ['ms_geo_u10'],
+    },
+    ms_rat_u11: {
+      code: 'diag_wrong_operation',
+      title: 'Logarithm as Exponent vs. Division (log\u2083(81))',
+      studentName: 'Nadia',
+      problem: 'Evaluate log\u2083(81).',
+      sampleWork: 'Nadia divided: Step 1: Compute 81 \u00f7 3 -> Step 2: log\u2083(81) = 27',
+      question: 'Which step has the mistake?',
+      choices: [
+        { label: 'Step 1: log\u2083(81) asks what exponent on 3 equals 81 (3^4 = 81 -> 4), not 81 \u00f7 3', correct: true, feedback: 'Correctly spotted. Logarithms find the exponent: 3^4 = 81, so log\u2083(81) = 4.' },
+        { label: 'Step 2: 81 \u00f7 3 equals 29', correct: false, feedback: '81 \u00f7 3 is 27, but division is the wrong operation for a logarithm.' },
+        { label: 'Both steps are correct', correct: false, feedback: 'Check: 3^27 is huge, whereas 3^4 = 81.' },
+      ],
+      correction: 'Rewrite as 3^x = 81 -> 3^4 = 81, so log\u2083(81) = 4.',
+      units: ['ms_rat_u11'],
+    },
+    ms_alg_u11: {
+      code: 'diag_sign_error',
+      title: 'Rational Domain Restriction Sign Flip',
+      studentName: 'Tariq',
+      problem: 'Find the excluded x-value for f(x) = (x + 5) / (x \u2212 4).',
+      sampleWork: 'Tariq wrote: Step 1: Read \u22124 from denominator -> Step 2: Excluded value is x = \u22124',
+      question: 'Which step has the mistake?',
+      choices: [
+        { label: 'Step 2: Setting x \u2212 4 = 0 gives x = +4 (plugging in \u22124 gives denominator \u22128, not 0)', correct: true, feedback: 'Correctly spotted. Solve denom = 0: x \u2212 4 = 0 -> x = 4.' },
+        { label: 'Step 1: The numerator x + 5 determines the excluded value', correct: false, feedback: 'Only zeros of the denominator are excluded from the domain.' },
+        { label: 'Both steps are correct', correct: false, feedback: 'Check: (\u22124) \u2212 4 = \u22128 \u2260 0, whereas 4 \u2212 4 = 0.' },
+      ],
+      correction: 'Set denominator equal to zero: x \u2212 4 = 0 -> x = 4 is excluded.',
+      units: ['ms_alg_u11'],
+    },
+    ms_geo_u11: {
+      code: 'diag_pct_base',
+      title: 'Conditional Probability Denominator (Full Total vs. Given Group)',
+      studentName: 'Elena',
+      problem: 'Of 30 students, 12 play soccer and 8 of those also play basketball. Find P(Basketball | Soccer).',
+      sampleWork: 'Elena computed: Step 1: Divide 8 by all 30 students -> Step 2: P(B | S) = 8/30 = 4/15',
+      question: 'Which step has the mistake?',
+      choices: [
+        { label: 'Step 1: Given Soccer restricts the denominator to the 12 soccer players (8/12 = 2/3)', correct: true, feedback: 'Correctly spotted. P(A | B) divides by the size of the given condition B.' },
+        { label: 'Step 2: 8/30 reduces to 2/3', correct: false, feedback: '8/30 reduces to 4/15; the denominator should be 12, not 30.' },
+        { label: 'Both steps are correct', correct: false, feedback: 'Conditional probability P(B | S) uses only the 12 students in group S.' },
+      ],
+      correction: 'Divide by the given condition total (12): P(Basketball | Soccer) = 8/12 = 2/3.',
+      units: ['ms_geo_u11'],
+    },
+  };
+  Object.keys(UNIT_ERROR_ANALYSIS).forEach(function (uid) {
+    if (!Object.prototype.hasOwnProperty.call(ERROR_ANALYSIS_CASES, uid)) {
+      ERROR_ANALYSIS_CASES[uid] = UNIT_ERROR_ANALYSIS[uid];
+    }
+  });
+
   function errorAnalysisForUnit(unitId, strandKey) {
     var uid = String(unitId || '').trim();
+    if (uid && Object.prototype.hasOwnProperty.call(UNIT_ERROR_ANALYSIS, uid)) {
+      return clone(UNIT_ERROR_ANALYSIS[uid]);
+    }
     var keys = Object.keys(ERROR_ANALYSIS_CASES);
     if (uid) {
       for (var i = 0; i < keys.length; i++) {
@@ -2679,6 +3911,334 @@
       }
     }
     return errorAnalysisForUnit(unitId, strandKey);
+  }
+
+  // ===========================================================================
+  // Wave 18A: 3-Part Connected Performance Tasks (Model -> Equation -> Evaluate)
+  // Covers all 3 strands (rational, algebra, geometry) + HS capstones
+  // (exp_log, systems, normal_data, quadratics). Strictly opt-in (default OFF).
+  // ===========================================================================
+  var PERFORMANCE_TASKS = {
+    rational: {
+      id: 'ms_perf_rational',
+      key: 'rational',
+      strand: 'rational',
+      title: '3-Part Performance Task: High-Altitude Weather Balloon',
+      scenario: 'A weather balloon launches at sea level where the air temperature is -12\u00b0C. As the balloon rises, the temperature drops steadily by 18\u00b0C over 3 kilometers.',
+      parts: [
+        {
+          part: 'a',
+          role: 'Identify Rate',
+          prompt: 'Part A (Identify Rate): What is the constant rate of temperature change per kilometer (in \u00b0C/km, include sign)?',
+          target: '-6',
+          answerKind: 'number',
+          placeholder: 'e.g. -6',
+          hint: 'Divide the temperature change (-18\u00b0C) by the 3 km rise.',
+        },
+        {
+          part: 'b',
+          role: 'Write Equation',
+          prompt: 'Part B (Write Equation): Write a linear equation giving temperature y (\u00b0C) at altitude x km.',
+          target: 'y = -6x - 12',
+          acceptedAnswers: ['-6x - 12', 'y = -12 - 6x', '-12 - 6x'],
+          answerKind: 'equation',
+          placeholder: 'e.g. y = -6x - 12',
+          hint: 'Use y = (rate)x + (starting temperature) with starting value -12.',
+        },
+        {
+          part: 'c',
+          role: 'Evaluate & Interpret',
+          prompt: 'Part C (Evaluate in Context): Use your equation to find the temperature (\u00b0C) at altitude x = 5 km.',
+          target: '-42',
+          answerKind: 'number',
+          placeholder: 'e.g. -42',
+          hint: 'Substitute x = 5 into your equation: (-6)(5) - 12.',
+        },
+      ],
+      carryRule: { kind: 'linear_slope', b: -12, evalX: 5 },
+      solutionSteps: [
+        'Part A: Rate = -18 \u00f7 3 = -6\u00b0C per km.',
+        'Part B: Start at -12 with rate -6 -> y = -6x - 12.',
+        'Part C: At x = 5 km, y = -6(5) - 12 = -30 - 12 = -42\u00b0C.',
+      ],
+    },
+    algebra: {
+      id: 'ms_perf_algebra',
+      key: 'algebra',
+      strand: 'algebra',
+      title: '3-Part Performance Task: City Bike-Share Pricing Model',
+      scenario: 'A city bike-share charges a fixed $5 unlock fee plus a constant hourly rate. A 3-hour ride costs $14 in total.',
+      parts: [
+        {
+          part: 'a',
+          role: 'Identify Unit Rate',
+          prompt: 'Part A (Identify Rate): What is the hourly rental rate ($ per hour)?',
+          target: '3',
+          acceptedAnswers: ['$3'],
+          answerKind: 'number',
+          placeholder: 'e.g. 3',
+          hint: 'Subtract the $5 unlock fee from $14 ($9), then divide by 3 hours.',
+        },
+        {
+          part: 'b',
+          role: 'Write Equation',
+          prompt: 'Part B (Write Equation): Write an equation for total cost y ($) after x hours.',
+          target: 'y = 3x + 5',
+          acceptedAnswers: ['3x + 5', 'y = 5 + 3x', '5 + 3x'],
+          answerKind: 'equation',
+          placeholder: 'e.g. y = 3x + 5',
+          hint: 'Combine your hourly rate times x with the $5 unlock fee: y = mx + 5.',
+        },
+        {
+          part: 'c',
+          role: 'Evaluate in Context',
+          prompt: 'Part C (Evaluate in Context): What is the total cost ($) for a 6-hour ride?',
+          target: '23',
+          acceptedAnswers: ['$23'],
+          answerKind: 'number',
+          placeholder: 'e.g. 23',
+          hint: 'Substitute x = 6 into your equation: 3(6) + 5.',
+        },
+      ],
+      carryRule: { kind: 'linear_slope', b: 5, evalX: 6 },
+      solutionSteps: [
+        'Part A: (14 - 5) \u00f7 3 = 9 \u00f7 3 = $3 per hour.',
+        'Part B: Total cost equation: y = 3x + 5.',
+        'Part C: For x = 6 hours, y = 3(6) + 5 = 18 + 5 = $23.',
+      ],
+    },
+    geometry: {
+      id: 'ms_perf_geometry',
+      key: 'geometry',
+      strand: 'geometry',
+      title: '3-Part Performance Task: Community Garden & Patio Layout',
+      scenario: 'A rectangular community garden is 8 meters wide and x meters long, attached to a fixed 16 sq m stone patio.',
+      parts: [
+        {
+          part: 'a',
+          role: 'Identify Rate of Area',
+          prompt: 'Part A (Identify Rate): How many square meters of area are added for each 1-meter increase in garden length?',
+          target: '8',
+          answerKind: 'number',
+          placeholder: 'e.g. 8',
+          hint: 'Each 1-meter strip of an 8-meter-wide rectangle adds 8 sq m.',
+        },
+        {
+          part: 'b',
+          role: 'Write Area Equation',
+          prompt: 'Part B (Write Equation): Write an equation for total area y (garden + 16 sq m patio) in terms of length x.',
+          target: 'y = 8x + 16',
+          acceptedAnswers: ['8x + 16', 'y = 16 + 8x', '16 + 8x'],
+          answerKind: 'equation',
+          placeholder: 'e.g. y = 8x + 16',
+          hint: 'Total area = (width \u00d7 length) + patio area = 8x + 16.',
+        },
+        {
+          part: 'c',
+          role: 'Evaluate in Context',
+          prompt: 'Part C (Evaluate in Context): What is the total area (sq m) when the garden length is x = 10 meters?',
+          target: '96',
+          answerKind: 'number',
+          placeholder: 'e.g. 96',
+          hint: 'Substitute x = 10 into your equation: 8(10) + 16.',
+        },
+      ],
+      carryRule: { kind: 'linear_slope', b: 16, evalX: 10 },
+      solutionSteps: [
+        'Part A: Width is 8 m, so each extra meter of length adds 8 sq m.',
+        'Part B: Total area y = 8x + 16.',
+        'Part C: When x = 10 m, y = 8(10) + 16 = 80 + 16 = 96 sq m.',
+      ],
+    },
+    exp_log: {
+      id: 'ms_perf_exp_log',
+      key: 'exp_log',
+      strand: 'rational',
+      title: '3-Part Performance Task: Bioreactor Exponential Growth & Scientific Scale',
+      scenario: 'A lab bioreactor begins with 250 cells at hour 0 and reaches 500 cells after 1 hour under constant exponential growth y = a \u00b7 b^x.',
+      hsVisual: { kind: 'exp_growth_curve', caption: 'Bioreactor Growth \u00b7 y = 250 \u00b7 b^x', yIntLabel: '(0, 250)', subLabel: 'Part A: b \u00b7 Part B: y = a\u00b7b^x \u00b7 Part C: Scientific notation at x = 4' },
+      parts: [
+        {
+          part: 'a',
+          role: 'Identify Growth Factor',
+          prompt: 'Part A (Identify Growth Factor): What is the hourly growth factor b?',
+          target: '2',
+          answerKind: 'number',
+          placeholder: 'e.g. 2',
+          hint: 'Divide the hour-1 population (500) by the starting population (250).',
+        },
+        {
+          part: 'b',
+          role: 'Write Exponential Model',
+          prompt: 'Part B (Write Rule): Write the exponential model for cell count y after x hours (e.g., y = 250 * 2^x).',
+          target: 'y = 250 * 2^x',
+          acceptedAnswers: ['250 * 2^x', 'y = 250(2)^x', '250(2)^x', 'y = 250*2^x', '250*2^x'],
+          answerKind: 'expression',
+          placeholder: 'e.g. y = 250 * 2^x',
+          hint: 'Use y = initial \u00d7 (growth factor)^x with initial = 250.',
+        },
+        {
+          part: 'c',
+          role: 'Evaluate in Scientific Notation',
+          prompt: 'Part C (Evaluate in Scientific Notation): Find the cell count at x = 4 hours and write your answer in scientific notation (e.g., 4 \u00d7 10^3 or 4e3).',
+          target: '4 \u00d7 10^3',
+          acceptedAnswers: ['4.0 \u00d7 10^3', '4*10^3', '4e3'],
+          answerKind: 'scientific',
+          placeholder: 'e.g. 4 x 10^3',
+          hint: 'Compute 250 \u00d7 2^4 = 250 \u00d7 16 = 4000, then write 4000 in scientific notation.',
+        },
+      ],
+      carryRule: { kind: 'exponential', init: 250, evalT: 4 },
+      solutionSteps: [
+        'Part A: Growth factor b = 500 \u00f7 250 = 2.',
+        'Part B: Exponential model: y = 250 \u00d7 2^x.',
+        'Part C: At x = 4, y = 250 \u00d7 16 = 4,000 = 4 \u00d7 10^3 cells.',
+      ],
+    },
+    systems: {
+      id: 'ms_perf_systems',
+      key: 'systems',
+      strand: 'algebra',
+      title: '3-Part Performance Task: Robotics Club Supply System',
+      scenario: 'A robotics club buys kits (x dollars each) and sensors (y dollars each). Order 1 follows x + y = 14 and Order 2 follows x \u2212 y = 6.',
+      hsVisual: { kind: 'systems_graph', minX: -2, maxX: 14, minY: -2, maxY: 14, line1: [0, 14, 14, 0], line2: [6, 0, 14, 8], ix: 10, iy: 4, label1: 'x + y = 14', label2: 'x \u2212 y = 6', intersectionLabel: '(x, y) = ?' },
+      parts: [
+        {
+          part: 'a',
+          role: 'Solve for Kit Price',
+          prompt: 'Part A (Identify Kit Price): Add the two equations to find the cost x ($) of 1 kit.',
+          target: '10',
+          acceptedAnswers: ['$10'],
+          answerKind: 'number',
+          placeholder: 'e.g. 10',
+          hint: 'Adding (x + y = 14) and (x - y = 6) gives 2x = 20.',
+        },
+        {
+          part: 'b',
+          role: 'Write Solution Point',
+          prompt: 'Part B (Write Solution Point): Write the full system solution as an ordered pair (x, y) or x = ..., y = ....',
+          target: '(10, 4)',
+          answerKind: 'point',
+          placeholder: 'e.g. (10, 4)',
+          hint: 'Substitute x = 10 into x + y = 14 to find y = 4, then write (10, 4).',
+        },
+        {
+          part: 'c',
+          role: 'Evaluate Combined Order',
+          prompt: 'Part C (Evaluate in Context): What is the total cost ($) of 3 kits and 2 sensors (3x + 2y)?',
+          target: '38',
+          acceptedAnswers: ['$38'],
+          answerKind: 'number',
+          placeholder: 'e.g. 38',
+          hint: 'Substitute x = 10 and y = 4 into 3x + 2y: 3(10) + 2(4).',
+        },
+      ],
+      carryRule: { kind: 'system_x', sumXY: 14, cx: 3, cy: 2 },
+      solutionSteps: [
+        'Part A: Add equations: 2x = 20 -> x = $10 per kit.',
+        'Part B: 10 + y = 14 -> y = 4, so the solution point is (10, 4).',
+        'Part C: 3(10) + 2(4) = 30 + 8 = $38.',
+      ],
+    },
+    quadratics: {
+      id: 'ms_perf_quadratics',
+      key: 'quadratics',
+      strand: 'algebra',
+      title: '3-Part Performance Task: Quadratic Roots & Rocket Height Offset',
+      scenario: 'A model rocket test curve is modeled by h(x) = x\u00b2 \u2212 5x \u2212 14, where one root is x = -2.',
+      hsVisual: { kind: 'quadratic_box', mode: 'parabola', caption: 'h(x) = x\u00b2 \u2212 5x \u2212 14', root1Label: 'r\u2081 = \u22122', root2Label: 'r\u2082 = ?', subLabel: 'Part A: Positive root \u00b7 Part B: Solution set \u00b7 Part C: h(10)' },
+      parts: [
+        {
+          part: 'a',
+          role: 'Identify Positive Root',
+          prompt: 'Part A (Identify Positive Root): Factor x\u00b2 \u2212 5x \u2212 14 = 0 and enter the positive solution for x.',
+          target: '7',
+          answerKind: 'number',
+          placeholder: 'e.g. 7',
+          hint: 'Find two integers that multiply to -14 and add to -5: -7 and +2 -> (x - 7)(x + 2) = 0.',
+        },
+        {
+          part: 'b',
+          role: 'Write Full Solution Set',
+          prompt: 'Part B (Write Solution Set): Write BOTH solutions of x\u00b2 \u2212 5x \u2212 14 = 0 as a solution set (e.g., x = -2, 7 or {-2, 7}).',
+          target: '{-2, 7}',
+          acceptedAnswers: ['x = -2, 7', '-2, 7'],
+          answerKind: 'solution_set',
+          placeholder: 'e.g. {-2, 7} or x = -2, 7',
+          hint: 'Include both roots from (x + 2)(x - 7) = 0: -2 and 7.',
+        },
+        {
+          part: 'c',
+          role: 'Evaluate Function',
+          prompt: 'Part C (Evaluate in Context): Evaluate h(10) = (10 \u2212 r\u2082)(10 + 2) at x = 10.',
+          target: '36',
+          answerKind: 'number',
+          placeholder: 'e.g. 36',
+          hint: 'Compute 10\u00b2 - 5(10) - 14 = 100 - 50 - 14 (or (10 - 7)(10 + 2)).',
+        },
+      ],
+      carryRule: { kind: 'quadratic_root', otherRoot: -2, evalX: 10 },
+      solutionSteps: [
+        'Part A: (x - 7)(x + 2) = 0 -> positive root is x = 7.',
+        'Part B: Full solution set is {-2, 7} (or x = -2, 7).',
+        'Part C: h(10) = (10 - 7)(10 + 2) = 3 \u00d7 12 = 36.',
+      ],
+    },
+    normal_data: {
+      id: 'ms_perf_normal_data',
+      key: 'normal_data',
+      strand: 'geometry',
+      title: '3-Part Performance Task: Precision Bolt Quality-Control Range',
+      scenario: 'Manufactured bolt lengths follow a normal distribution with mean \u03bc = 50 mm. A bolt measuring 56 mm has z-score z = 3.',
+      hsVisual: { kind: 'normal_curve', caption: 'Quality Control \u00b7 \u03bc = 50 mm, z(56) = 3', subLabel: 'Part A: \u03c3 \u00b7 Part B: \u00b11\u03c3 interval \u00b7 Part C: \u03bc + 2\u03c3' },
+      parts: [
+        {
+          part: 'a',
+          role: 'Identify Standard Deviation',
+          prompt: 'Part A (Identify Spread): Using z = (x \u2212 \u03bc) / \u03c3, find the standard deviation \u03c3 (mm).',
+          target: '2',
+          answerKind: 'number',
+          placeholder: 'e.g. 2',
+          hint: 'Solve 3 = (56 - 50) / \u03c3 -> 3 = 6 / \u03c3.',
+        },
+        {
+          part: 'b',
+          role: 'Write Passing Interval',
+          prompt: 'Part B (Write Acceptance Interval): Bolts within \u00b11\u03c3 of the mean (inclusive) pass inspection. Write the passing compound inequality or interval for length x (e.g., 48 <= x <= 52 or [48, 52]).',
+          target: '48 <= x <= 52',
+          acceptedAnswers: ['[48, 52]', '48 \u2264 x \u2264 52'],
+          answerKind: 'compound_inequality',
+          placeholder: 'e.g. 48 <= x <= 52 or [48, 52]',
+          hint: 'Subtract \u03c3 from 50 for the lower bound and add \u03c3 to 50 for the upper bound.',
+        },
+        {
+          part: 'c',
+          role: 'Evaluate Upper Threshold',
+          prompt: 'Part C (Evaluate z = +2 Bound): What bolt length (mm) sits at z = +2 standard deviations above the mean (\u03bc + 2\u03c3)?',
+          target: '54',
+          answerKind: 'number',
+          placeholder: 'e.g. 54',
+          hint: 'Compute 50 + 2(\u03c3).',
+        },
+      ],
+      carryRule: { kind: 'normal_sd', mean: 50, zEval: 2 },
+      solutionSteps: [
+        'Part A: 3 = (56 - 50) / \u03c3 -> 6 / 3 = 2 mm.',
+        'Part B: 50 \u00b1 2 gives 48 <= x <= 52 (or [48, 52]).',
+        'Part C: \u03bc + 2\u03c3 = 50 + 2(2) = 54 mm.',
+      ],
+    },
+  };
+
+  function performanceTaskForUnit(unitId, strandKey) {
+    var uid = String(unitId || '').trim();
+    if (uid === 'ms_rat_u9' || uid === 'ms_rat_u10' || uid === 'ms_rat_u11') return clone(PERFORMANCE_TASKS.exp_log);
+    if (uid === 'ms_alg_u9' || uid === 'ms_alg_u11') return clone(PERFORMANCE_TASKS.systems);
+    if (uid === 'ms_alg_u10') return clone(PERFORMANCE_TASKS.quadratics);
+    if (uid === 'ms_geo_u9' || uid === 'ms_geo_u10' || uid === 'ms_geo_u11') return clone(PERFORMANCE_TASKS.normal_data);
+    if (strandKey === 'rational') return clone(PERFORMANCE_TASKS.rational);
+    if (strandKey === 'geometry') return clone(PERFORMANCE_TASKS.geometry);
+    return clone(PERFORMANCE_TASKS.algebra);
   }
 
   // ===========================================================================
@@ -2731,8 +4291,14 @@
     '.ms-widget-readout{margin:6px 0 0;font-size:.9rem;font-weight:700;color:var(--ink)}',
     '.ms-chips-mat{padding:10px;border:1.5px solid var(--line);border-radius:12px;background:var(--soft);display:grid;gap:8px;min-width:0;max-width:100%;box-sizing:border-box}',
     '.ms-area-svg-wrap{margin-bottom:8px;overflow-x:auto;min-width:0;max-width:100%}',
-    '.ms-scratch-fold,.ms-glossary-drawer,.ms-error-analysis{border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:8px 12px;min-width:0;max-width:100%;box-sizing:border-box}',
-    '.ms-scratch-fold summary,.ms-glossary-drawer summary,.ms-error-analysis summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}',
+    '.ms-scratch-fold,.ms-sketch-fold,.ms-glossary-drawer,.ms-error-analysis,.ms-faded-example{border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:8px 12px;min-width:0;max-width:100%;box-sizing:border-box}',
+    '.ms-faded-example{border-color:var(--accent);background:var(--soft)}',
+    '.ms-scratch-fold summary,.ms-sketch-fold summary,.ms-glossary-drawer summary,.ms-error-analysis summary,.ms-faded-example summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}',
+    '.ms-sketch-body{display:grid;gap:8px;padding-top:8px}.ms-sketch-canvas{display:block;width:100%;max-width:520px;height:auto;border:1.5px solid var(--line);border-radius:8px;background:#fff;touch-action:none;cursor:crosshair}',
+    '.ms-faded-body{display:grid;gap:8px;padding-top:8px;min-width:0}',
+    '.ms-faded-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}',
+    '.ms-hs-visual{padding:10px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);overflow-x:auto;min-width:0;max-width:100%;box-sizing:border-box}',
+    '.ms-hs-visual svg{display:block;max-width:100%;height:auto;margin:0 auto}',
     '.ms-ea-body{display:grid;gap:8px;padding-top:8px;min-width:0}',
     '.ms-ea-work{margin:0;padding:10px 12px;border-radius:8px;border:1.5px solid var(--line);background:var(--soft);font-size:.94rem;line-height:1.45;overflow-wrap:anywhere}',
     '.ms-ea-feedback{margin:0;padding:8px 12px;border-radius:8px;border:1.5px solid var(--accent);background:var(--soft);color:var(--ink);font-size:.92rem;font-weight:600;line-height:1.45}',
@@ -2746,6 +4312,14 @@
     '.ms-gloss-item{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--soft);display:grid;gap:4px}',
     '.ms-gloss-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}',
     '.ms-gloss-trans{font-size:.9rem;color:var(--ink)}',
+    '.ms-perf-task{padding:12px;border:2px solid var(--accent);border-radius:12px;background:var(--card);display:grid;gap:12px;min-width:0;max-width:100%;box-sizing:border-box}',
+    '.ms-perf-scenario{margin:0;padding:10px 12px;border-radius:8px;border:1.5px solid var(--line);background:var(--soft);font-size:.96rem;line-height:1.45}',
+    '.ms-perf-part{padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);display:grid;gap:6px}',
+    '.ms-perf-part.is-right{border-color:#065f46;background:#ecfdf5}',
+    '.ms-perf-part.is-wrong{border-color:#991b1b;background:#fef2f2}',
+    '.ms-perf-part-label{margin:0;font-weight:700;font-size:.95rem;line-height:1.4}',
+    '.ms-perf-part-status{margin:0;font-size:.88rem;font-weight:700}',
+    '.ms-perf-score{margin:0;font-size:.96rem;font-weight:800;color:var(--ink)}',
     '.ms-svg-hit{cursor:pointer}',
     '.ms-svg-hit:focus{outline:2px solid var(--accent)}',
     '@media (forced-colors:active){.ms-step-box,.ms-rescue,.ms-choice,.ms-ray-btn[aria-pressed="true"],.ms-widget-btn[aria-pressed="true"],.ms-area-cell,.ms-worked-panel,.ms-error-analysis,.ms-ea-feedback{forced-color-adjust:none;border:2px solid Highlight}}',
@@ -2814,27 +4388,30 @@
         var tok = m[0];
         if (tok.indexOf('/') > 0) {
           var parts = tok.split('/');
-          var wrapSpan = el('span', { class: 'ms-math', role: 'text', 'aria-label': parts[0] + ' over ' + parts[1] });
-          var frac = el('span', { class: 'ms-frac', 'aria-hidden': 'true' }, [
+          var wrapSpan = el('span', { class: 'am-math ms-math', dir: 'ltr' });
+          var frac = el('span', { class: 'am-math-vis am-vis ms-frac', 'aria-hidden': 'true' }, [
             el('span', { class: 'ms-frac-num', text: parts[0] }),
             el('span', { class: 'ms-frac-den', text: parts[1] }),
           ]);
           wrapSpan.appendChild(frac);
+          wrapSpan.appendChild(el('span', { class: 'sr-only', text: parts[0] + ' over ' + parts[1] }));
           parent.appendChild(wrapSpan);
         } else if (tok.indexOf('^') > 0) {
           var ep = tok.split('^');
-          var eSpan = el('span', { class: 'ms-math', role: 'text', 'aria-label': ep[0] + ' to the power of ' + ep[1] });
-          var vis = el('span', { 'aria-hidden': 'true' }, [doc.createTextNode(ep[0]), el('sup', { text: ep[1] })]);
+          var eSpan = el('span', { class: 'am-math ms-math', dir: 'ltr' });
+          var vis = el('span', { class: 'am-math-vis am-vis', 'aria-hidden': 'true' }, [doc.createTextNode(ep[0]), el('sup', { text: ep[1] })]);
           eSpan.appendChild(vis);
+          eSpan.appendChild(el('span', { class: 'sr-only', text: ep[0] + ' to the power of ' + ep[1] }));
           parent.appendChild(eSpan);
         } else if (tok.charAt(0) === '\u221a') {
           var rad = tok.slice(1);
-          var rSpan = el('span', { class: 'ms-math', role: 'text', 'aria-label': 'square root of ' + rad });
-          var rVis = el('span', { class: 'ms-sqrt', 'aria-hidden': 'true' }, [
+          var rSpan = el('span', { class: 'am-math ms-math', dir: 'ltr' });
+          var rVis = el('span', { class: 'am-math-vis am-vis ms-sqrt', 'aria-hidden': 'true' }, [
             doc.createTextNode('\u221a'),
             el('span', { class: 'ms-sqrt-rad', text: rad }),
           ]);
           rSpan.appendChild(rVis);
+          rSpan.appendChild(el('span', { class: 'sr-only', text: 'square root of ' + rad }));
           parent.appendChild(rSpan);
         }
         last = re.lastIndex;
@@ -2904,34 +4481,96 @@
     }
 
     function evalLinearSideOffline(raw, v) {
-      var s = String(raw || '').toLowerCase().replace(/\u2212|\u2013/g, '-').replace(/\s+/g, '');
-      if (!s) return null;
-      var dm = /^(-?\d*(?:\.\d+)?)\(([^()]+)\)(.*)$/.exec(s);
-      if (dm) {
-        var k = (dm[1] === '' || dm[1] === '+') ? 1 : (dm[1] === '-' ? -1 : Number(dm[1]));
-        var inn = evalLinearSideOffline(dm[2], v);
-        var tl = dm[3] ? evalLinearSideOffline(dm[3], v) : { a: 0, b: 0 };
-        if (!isFinite(k) || !inn || !tl) return null;
-        return { a: k * inn.a + tl.a, b: k * inn.b + tl.b };
+      var vr = String(v || 'x').toLowerCase();
+      var s = String(raw || '').toLowerCase()
+        .replace(/[\u2212\u2013\u2014]/g, '-')
+        .replace(/[\u00d7\u00b7]/g, '*')
+        .replace(/\u00f7/g, '/')
+        .replace(/\s+/g, '');
+      if (!s || s.length > 160) return null;
+      var pos = 0, depth = 0;
+      function mulL(x, y) {
+        if (Math.abs(x.a) > 1e-12 && Math.abs(y.a) > 1e-12) return null;
+        return { a: x.a * y.b + x.b * y.a, b: x.b * y.b };
       }
-      var terms = s.replace(/(?!^)-/g, '+-').split('+').filter(Boolean);
-      var a = 0, b = 0;
-      for (var ti = 0; ti < terms.length; ti++) {
-        var tok = terms[ti];
-        if (tok.indexOf(v) >= 0) {
-          var rm = new RegExp('^(-?\\d*(?:\\.\\d+)?)' + v + '(?:\\/(\\d+))?$').exec(tok);
-          if (!rm) return null;
-          var cf = (rm[1] === '' || rm[1] === '+') ? 1 : (rm[1] === '-' ? -1 : Number(rm[1]));
-          var dv = rm[2] ? Number(rm[2]) : 1;
-          if (!isFinite(cf) || !dv) return null;
-          a += cf / dv;
-        } else {
-          var cv = parseNum(tok);
-          if (cv === null) return null;
-          b += cv;
+      function pE() {
+        var l = pT();
+        if (!l) return null;
+        while (pos < s.length && (s.charAt(pos) === '+' || s.charAt(pos) === '-')) {
+          var op = s.charAt(pos++);
+          var r = pT();
+          if (!r) return null;
+          l = op === '+' ? { a: l.a + r.a, b: l.b + r.b } : { a: l.a - r.a, b: l.b - r.b };
         }
+        return l;
       }
-      return { a: a, b: b };
+      function pT() {
+        var l = pU();
+        if (!l) return null;
+        while (pos < s.length) {
+          var ch = s.charAt(pos);
+          if (ch === '*' || ch === '/') {
+            pos++;
+            var r = pU();
+            if (!r) return null;
+            if (ch === '*') {
+              l = mulL(l, r);
+              if (!l) return null;
+            } else {
+              if (Math.abs(r.a) > 1e-12 || Math.abs(r.b) < 1e-12) return null;
+              l = { a: l.a / r.b, b: l.b / r.b };
+            }
+          } else if (ch === '(' || ch === vr) {
+            var ir = pU();
+            if (!ir) return null;
+            l = mulL(l, ir);
+            if (!l) return null;
+          } else {
+            break;
+          }
+        }
+        return l;
+      }
+      function pU() {
+        if (pos < s.length && (s.charAt(pos) === '+' || s.charAt(pos) === '-')) {
+          var op = s.charAt(pos++);
+          var u = pU();
+          if (!u) return null;
+          return op === '-' ? { a: -u.a, b: -u.b } : u;
+        }
+        return pP();
+      }
+      function pP() {
+        if (pos >= s.length) return null;
+        var ch = s.charAt(pos);
+        if (ch === '(') {
+          depth++;
+          if (depth > 8) return null;
+          pos++;
+          var inn = pE();
+          depth--;
+          if (!inn || s.charAt(pos) !== ')') return null;
+          pos++;
+          return inn;
+        }
+        if (ch === vr) { pos++; return { a: 1, b: 0 }; }
+        if (/[0-9.]/.test(ch)) {
+          var st = pos, dot = false;
+          while (pos < s.length) {
+            var c = s.charAt(pos);
+            if (c === '.') { if (dot) return null; dot = true; pos++; }
+            else if (/[0-9]/.test(c)) pos++;
+            else break;
+          }
+          var ns = s.slice(st, pos);
+          if (ns === '.') return null;
+          var nv = Number(ns);
+          return isFinite(nv) ? { a: 0, b: nv } : null;
+        }
+        return null;
+      }
+      var res = pE();
+      return (res && pos === s.length && isFinite(res.a) && isFinite(res.b)) ? res : null;
     }
 
     function solveLinearValOffline(eqRaw) {
@@ -2998,6 +4637,7 @@
       var aN = normAlg(actual);
       if (!aN) return false;
       var aStrip = aN.replace(/^[a-z]=/, '');
+      var aPct = /%\s*$/.test(String(actual || ''));
       for (var i = 0; i < list.length; i++) {
         var exp = String(list[i] == null ? '' : list[i]);
         if (!exp) continue;
@@ -3005,12 +4645,25 @@
           try { if (winRef.AlloPacketMathRender.areEquivalent(actual, exp, kind || 'auto')) return true; } catch (_) {}
         }
         var eN = normAlg(exp);
+        if (kind === 'scientific') {
+          var sciOk = /(?:\*|x|\u00d7)\s*10\s*\^|e[+-]?\d+/i.test(String(actual || ''));
+          if (!sciOk) continue;
+        }
         if (aN === eN || (aStrip && aStrip === eN)) return true;
-        var av = parseNum(actual);
-        var ev = parseNum(exp);
-        if (av !== null && ev !== null && Math.abs(av - ev) < 1e-6) return true;
-        var asv = parseNum(aStrip);
-        if (asv !== null && ev !== null && Math.abs(asv - ev) < 1e-6) return true;
+        if (kind !== 'scientific' && kind !== 'point' && kind !== 'ordered_pair' && kind !== 'solution_set' && kind !== 'compound_inequality') {
+          var ePct = /%\s*$/.test(exp);
+          var av = parseNum(actual);
+          var ev = parseNum(exp);
+          if (av !== null && ev !== null && aPct === ePct && Math.abs(av - ev) < 1e-6) return true;
+          var asv = parseNum(aStrip);
+          if (asv !== null && ev !== null && aPct === ePct && Math.abs(asv - ev) < 1e-6) return true;
+        }
+        if (kind === 'inequality' || /[<>]/.test(aN) && /[<>]/.test(eN)) {
+          var flip = { '<': '>', '>': '<', '<=': '>=', '>=': '<=' };
+          var am = /^([a-z0-9.-]+)(<=|>=|<|>)([a-z0-9.-]+)$/.exec(aN);
+          var em = /^([a-z0-9.-]+)(<=|>=|<|>)([a-z0-9.-]+)$/.exec(eN);
+          if (am && em && am[1] === em[3] && am[3] === em[1] && flip[am[2]] === em[2]) return true;
+        }
         if (kind === 'expression' || kind === 'equation') {
           var canon = function (ex) {
             var ps = normAlg(ex).replace(/\+-/g, '-').split(/(?=[+-])/).filter(Boolean).map(function (t) { return t.charAt(0) === '+' ? t.slice(1) : t; });
@@ -3324,6 +4977,383 @@
       gBox.appendChild(el('div', { class: 'ms-widget-bar' }, [triToggleBtn, xDecBtn, xIncBtn, yDecBtn, yIncBtn, clearPtBtn]));
       gBox.appendChild(coordReadout);
       wrap.appendChild(gBox);
+    }
+
+    if (item.hsVisual && item.hsVisual.kind && !(item.kind === 'geometry_visual' && item.geo)) {
+      var hv = item.hsVisual;
+      var hk = String(hv.kind || '');
+      var hvBox = el('div', { class: 'ms-visual ms-hs-visual', 'data-ms-hs-visual': hk });
+      var hvSvg = null;
+      if (hk === 'exp_scale') {
+        hvSvg = svgNode('svg', { viewBox: '0 0 340 128', width: '340', height: '128', role: 'img', 'aria-label': hv.caption || 'Powers of 10 place-shift visual' });
+        var loE = Number.isFinite(Number(hv.minExp)) ? Number(hv.minExp) : -4;
+        var hiE = Number.isFinite(Number(hv.maxExp)) ? Number(hv.maxExp) : 4;
+        if (hiE <= loE) { loE = -4; hiE = 4; }
+        var xExp = function (ev) { return 28 + ((ev - loE) / (hiE - loE)) * 284; };
+        hvSvg.appendChild(svgNode('text', { x: '170', y: '20', 'text-anchor': 'middle', 'font-size': '12', 'font-weight': '700', fill: 'currentColor' }, hv.caption || 'Powers of 10 Place-Value Shift'));
+        hvSvg.appendChild(svgNode('line', { x1: '24', y1: '72', x2: '316', y2: '72', stroke: 'currentColor', 'stroke-width': '2' }));
+        for (var ei = loE; ei <= hiE; ei++) {
+          var ex = xExp(ei).toFixed(1);
+          hvSvg.appendChild(svgNode('line', { x1: ex, y1: ei === 0 ? '60' : '65', x2: ex, y2: ei === 0 ? '84' : '79', stroke: 'currentColor', 'stroke-width': ei === 0 ? '3' : '1.5' }));
+          hvSvg.appendChild(svgNode('text', { x: ex, y: '100', 'text-anchor': 'middle', 'font-size': '10', 'font-weight': '600', fill: 'currentColor' }, (hiE > 5 && loE >= 0) ? String(ei) : ('10^' + (ei < 0 ? ('\u2212' + Math.abs(ei)) : String(ei)))));
+        }
+        var fe = Number.isFinite(Number(hv.fromExp)) ? Math.max(loE, Math.min(hiE, Number(hv.fromExp))) : loE;
+        var te = Number.isFinite(Number(hv.toExp)) ? Math.max(loE, Math.min(hiE, Number(hv.toExp))) : hiE;
+        var fx = xExp(fe).toFixed(1), tx = xExp(te).toFixed(1);
+        hvSvg.appendChild(svgNode('circle', { cx: fx, cy: '72', r: '4.5', fill: '#ffffff', stroke: 'currentColor', 'stroke-width': '2' }));
+        hvSvg.appendChild(svgNode('circle', { cx: tx, cy: '72', r: '5', fill: '#1d4ed8', stroke: '#1d4ed8', 'stroke-width': '1.5' }));
+        if (fx !== tx) {
+          hvSvg.appendChild(svgNode('path', { d: 'M' + fx + ' 62 Q' + ((Number(fx) + Number(tx)) / 2).toFixed(1) + ' 28 ' + tx + ' 62', fill: 'none', stroke: '#1d4ed8', 'stroke-width': '2.2' }));
+          hvSvg.appendChild(svgNode('text', { x: ((Number(fx) + Number(tx)) / 2).toFixed(1), y: '40', 'text-anchor': 'middle', 'font-size': '11', 'font-weight': '700', fill: '#1d4ed8' }, hv.shiftLabel || 'Shift'));
+        }
+        if (hv.subLabel) hvSvg.appendChild(svgNode('text', { x: '170', y: '119', 'text-anchor': 'middle', 'font-size': '11', 'font-weight': '600', fill: 'currentColor' }, hv.subLabel));
+      } else if (hk === 'radical_square') {
+        hvSvg = svgNode('svg', { viewBox: '0 0 320 152', width: '320', height: '152', role: 'img', 'aria-label': hv.caption || 'Radical factor-tree and perfect-square model' });
+        hvSvg.appendChild(svgNode('rect', { x: '96', y: '10', width: '128', height: '32', rx: '6', fill: '#f8fafc', stroke: 'currentColor', 'stroke-width': '1.8' }));
+        hvSvg.appendChild(svgNode('text', { x: '160', y: '31', 'text-anchor': 'middle', 'font-size': '13.5', 'font-weight': '700', fill: 'currentColor' }, hv.topLabel || '\u221a(n)'));
+        hvSvg.appendChild(svgNode('line', { x1: '138', y1: '42', x2: '86', y2: '68', stroke: 'currentColor', 'stroke-width': '1.8' }));
+        hvSvg.appendChild(svgNode('line', { x1: '182', y1: '42', x2: '234', y2: '68', stroke: 'currentColor', 'stroke-width': '1.8' }));
+        hvSvg.appendChild(svgNode('rect', { x: '30', y: '68', width: '112', height: '62', rx: '6', fill: 'rgba(15,118,110,0.14)', stroke: '#0f766e', 'stroke-width': '2' }));
+        hvSvg.appendChild(svgNode('text', { x: '86', y: '92', 'text-anchor': 'middle', 'font-size': '11', 'font-weight': '700', fill: '#0f766e' }, hv.squareLabel || 'Perfect Square'));
+        hvSvg.appendChild(svgNode('text', { x: '86', y: '116', 'text-anchor': 'middle', 'font-size': '12.5', 'font-weight': '700', fill: 'currentColor' }, hv.rootLabel || 'a \u00d7 a'));
+        hvSvg.appendChild(svgNode('rect', { x: '178', y: '68', width: '112', height: '62', rx: '6', fill: 'rgba(29,78,216,0.1)', stroke: '#1d4ed8', 'stroke-width': '1.8' }));
+        hvSvg.appendChild(svgNode('text', { x: '234', y: '92', 'text-anchor': 'middle', 'font-size': '11', 'font-weight': '700', fill: '#1d4ed8' }, hv.leftoverLabel || 'Leftover'));
+        hvSvg.appendChild(svgNode('text', { x: '234', y: '116', 'text-anchor': 'middle', 'font-size': '12.5', 'font-weight': '700', fill: 'currentColor' }, hv.leftoverVal || '\u221ab'));
+        if (hv.caption) hvSvg.appendChild(svgNode('text', { x: '160', y: '146', 'text-anchor': 'middle', 'font-size': '10.5', 'font-weight': '600', fill: 'currentColor' }, hv.caption));
+      } else if (hk === 'systems_graph') {
+        hvSvg = svgNode('svg', { viewBox: '0 0 300 190', width: '300', height: '190', role: 'img', 'aria-label': 'Two-line systems intersection graph' });
+        var sxLo = Number.isFinite(Number(hv.minX)) ? Number(hv.minX) : -2;
+        var sxHi = Number.isFinite(Number(hv.maxX)) ? Number(hv.maxX) : 12;
+        var syLo = Number.isFinite(Number(hv.minY)) ? Number(hv.minY) : -2;
+        var syHi = Number.isFinite(Number(hv.maxY)) ? Number(hv.maxY) : 12;
+        var sgx = function (v) { return 42 + ((v - sxLo) / (sxHi - sxLo)) * 214; };
+        var sgy = function (v) { return 158 - ((v - syLo) / (syHi - syLo)) * 126; };
+        var sxSt = (sxHi - sxLo) <= 10 ? 2 : 4;
+        var sySt = (syHi - syLo) <= 10 ? 2 : 4;
+        for (var sxi = Math.ceil(sxLo / sxSt) * sxSt; sxi <= sxHi; sxi += sxSt) {
+          var spx = sgx(sxi).toFixed(1);
+          hvSvg.appendChild(svgNode('line', { x1: spx, y1: '32', x2: spx, y2: '158', stroke: sxi === 0 ? 'currentColor' : '#cbd5e1', 'stroke-width': sxi === 0 ? '2' : '1' }));
+          hvSvg.appendChild(svgNode('text', { x: spx, y: '174', 'text-anchor': 'middle', 'font-size': '10', fill: 'currentColor' }, sxi < 0 ? ('\u2212' + Math.abs(sxi)) : String(sxi)));
+        }
+        for (var syi = Math.ceil(syLo / sySt) * sySt; syi <= syHi; syi += sySt) {
+          var spy = sgy(syi).toFixed(1);
+          hvSvg.appendChild(svgNode('line', { x1: '42', y1: spy, x2: '256', y2: spy, stroke: syi === 0 ? 'currentColor' : '#cbd5e1', 'stroke-width': syi === 0 ? '2' : '1' }));
+          hvSvg.appendChild(svgNode('text', { x: '34', y: (Number(spy) + 4).toFixed(1), 'text-anchor': 'end', 'font-size': '10', fill: 'currentColor' }, syi < 0 ? ('\u2212' + Math.abs(syi)) : String(syi)));
+        }
+        var sl1 = Array.isArray(hv.line1) ? hv.line1 : [0, 10, 10, 0];
+        var sl2 = Array.isArray(hv.line2) ? hv.line2 : [4, 0, 10, 6];
+        hvSvg.appendChild(svgNode('line', { x1: sgx(sl1[0]).toFixed(1), y1: sgy(sl1[1]).toFixed(1), x2: sgx(sl1[2]).toFixed(1), y2: sgy(sl1[3]).toFixed(1), stroke: '#1d4ed8', 'stroke-width': '2.3' }));
+        hvSvg.appendChild(svgNode('line', { x1: sgx(sl2[0]).toFixed(1), y1: sgy(sl2[1]).toFixed(1), x2: sgx(sl2[2]).toFixed(1), y2: sgy(sl2[3]).toFixed(1), stroke: '#0f766e', 'stroke-width': '2.3', 'stroke-dasharray': '5 3' }));
+        if (Number.isFinite(Number(hv.ix)) && Number.isFinite(Number(hv.iy))) {
+          var ixp = sgx(Number(hv.ix)), iyp = sgy(Number(hv.iy));
+          hvSvg.appendChild(svgNode('circle', { cx: ixp.toFixed(1), cy: iyp.toFixed(1), r: '5.5', fill: '#ffffff', stroke: 'currentColor', 'stroke-width': '2.2' }));
+          hvSvg.appendChild(svgNode('text', { x: Math.min(242, ixp + 28).toFixed(1), y: Math.max(46, iyp - 8).toFixed(1), 'text-anchor': 'middle', 'font-size': '11', 'font-weight': '700', fill: '#1d4ed8' }, hv.intersectionLabel || '(x, y) = ?'));
+        }
+        if (hv.label1) hvSvg.appendChild(svgNode('text', { x: '98', y: '20', 'text-anchor': 'middle', 'font-size': '11', 'font-weight': '700', fill: '#1d4ed8' }, hv.label1));
+        if (hv.label2) hvSvg.appendChild(svgNode('text', { x: '214', y: '20', 'text-anchor': 'middle', 'font-size': '11', 'font-weight': '700', fill: '#0f766e' }, hv.label2));
+      } else if (hk === 'quadratic_box') {
+        hvSvg = svgNode('svg', { viewBox: '0 0 320 156', width: '320', height: '156', role: 'img', 'aria-label': hv.caption || 'Quadratic factoring box or parabola graph' });
+        if (hv.mode === 'parabola') {
+          hvSvg.appendChild(svgNode('text', { x: '160', y: '16', 'text-anchor': 'middle', 'font-size': '11.5', 'font-weight': '700', fill: 'currentColor' }, hv.caption || 'y = ax\u00b2 + bx + c'));
+          hvSvg.appendChild(svgNode('line', { x1: '36', y1: '108', x2: '284', y2: '108', stroke: 'currentColor', 'stroke-width': '2' }));
+          hvSvg.appendChild(svgNode('line', { x1: '160', y1: '24', x2: '160', y2: '138', stroke: 'currentColor', 'stroke-width': '2' }));
+          hvSvg.appendChild(svgNode('path', { d: 'M74 30 Q160 194 246 30', fill: 'none', stroke: '#1d4ed8', 'stroke-width': '2.5' }));
+          hvSvg.appendChild(svgNode('circle', { cx: '112', cy: '108', r: '4.5', fill: '#ffffff', stroke: '#1d4ed8', 'stroke-width': '2' }));
+          hvSvg.appendChild(svgNode('circle', { cx: '208', cy: '108', r: '4.5', fill: '#ffffff', stroke: '#1d4ed8', 'stroke-width': '2' }));
+          hvSvg.appendChild(svgNode('text', { x: '112', y: '126', 'text-anchor': 'middle', 'font-size': '11', 'font-weight': '700', fill: '#1d4ed8' }, hv.root1Label || 'r\u2081'));
+          hvSvg.appendChild(svgNode('text', { x: '208', y: '126', 'text-anchor': 'middle', 'font-size': '11', 'font-weight': '700', fill: '#1d4ed8' }, hv.root2Label || 'r\u2082'));
+          if (hv.subLabel) hvSvg.appendChild(svgNode('text', { x: '160', y: '150', 'text-anchor': 'middle', 'font-size': '10.5', 'font-weight': '600', fill: 'currentColor' }, hv.subLabel));
+        } else {
+          hvSvg.appendChild(svgNode('text', { x: '160', y: '16', 'text-anchor': 'middle', 'font-size': '12', 'font-weight': '700', fill: 'currentColor' }, hv.caption || 'Factoring Area Box'));
+          hvSvg.appendChild(svgNode('text', { x: '124', y: '34', 'text-anchor': 'middle', 'font-size': '12', 'font-weight': '700', fill: '#1d4ed8' }, hv.top1 || 'x'));
+          hvSvg.appendChild(svgNode('text', { x: '204', y: '34', 'text-anchor': 'middle', 'font-size': '12', 'font-weight': '700', fill: '#1d4ed8' }, hv.top2 || '?'));
+          hvSvg.appendChild(svgNode('text', { x: '66', y: '68', 'text-anchor': 'middle', 'font-size': '12', 'font-weight': '700', fill: '#1d4ed8' }, hv.left1 || 'x'));
+          hvSvg.appendChild(svgNode('text', { x: '66', y: '112', 'text-anchor': 'middle', 'font-size': '12', 'font-weight': '700', fill: '#1d4ed8' }, hv.left2 || '?'));
+          hvSvg.appendChild(svgNode('rect', { x: '84', y: '42', width: '80', height: '44', fill: 'rgba(15,118,110,0.14)', stroke: 'currentColor', 'stroke-width': '1.8' }));
+          hvSvg.appendChild(svgNode('text', { x: '124', y: '69', 'text-anchor': 'middle', 'font-size': '13', 'font-weight': '700', fill: 'currentColor' }, hv.tl || 'x\u00b2'));
+          hvSvg.appendChild(svgNode('rect', { x: '164', y: '42', width: '80', height: '44', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8' }));
+          hvSvg.appendChild(svgNode('text', { x: '204', y: '69', 'text-anchor': 'middle', 'font-size': '12', 'font-weight': '600', fill: 'currentColor' }, hv.tr || '?x'));
+          hvSvg.appendChild(svgNode('rect', { x: '84', y: '86', width: '80', height: '44', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8' }));
+          hvSvg.appendChild(svgNode('text', { x: '124', y: '113', 'text-anchor': 'middle', 'font-size': '12', 'font-weight': '600', fill: 'currentColor' }, hv.bl || '?x'));
+          hvSvg.appendChild(svgNode('rect', { x: '164', y: '86', width: '80', height: '44', fill: 'rgba(29,78,216,0.1)', stroke: 'currentColor', 'stroke-width': '1.8' }));
+          hvSvg.appendChild(svgNode('text', { x: '204', y: '113', 'text-anchor': 'middle', 'font-size': '13', 'font-weight': '700', fill: 'currentColor' }, hv.br || 'c'));
+          if (hv.subLabel) hvSvg.appendChild(svgNode('text', { x: '160', y: '148', 'text-anchor': 'middle', 'font-size': '10.5', 'font-weight': '600', fill: 'currentColor' }, hv.subLabel));
+        }
+      } else if (hk === 'trig_triangle') {
+        hvSvg = svgNode('svg', { viewBox: '0 0 290 156', width: '290', height: '156', role: 'img', 'aria-label': hv.caption || 'Labeled right triangle with Opp, Adj, Hyp, and angle theta' });
+        if (hv.caption) hvSvg.appendChild(svgNode('text', { x: '145', y: '16', 'text-anchor': 'middle', 'font-size': '11.5', 'font-weight': '700', fill: 'currentColor' }, hv.caption));
+        hvSvg.appendChild(svgNode('polygon', { points: '68,124 68,30 232,124', fill: 'rgba(29,78,216,0.06)', stroke: 'currentColor', 'stroke-width': '2.2' }));
+        hvSvg.appendChild(svgNode('rect', { x: '68', y: '110', width: '14', height: '14', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.6' }));
+        hvSvg.appendChild(svgNode('path', { d: 'M196 124 A36 36 0 0 1 202 106', fill: 'none', stroke: '#1d4ed8', 'stroke-width': '2' }));
+        hvSvg.appendChild(svgNode('text', { x: '185', y: '118', 'text-anchor': 'middle', 'font-size': '13', 'font-weight': '700', fill: '#1d4ed8' }, '\u03b8'));
+        hvSvg.appendChild(svgNode('text', { x: '36', y: '80', 'text-anchor': 'middle', 'font-size': '12', 'font-weight': '700', fill: '#0f766e' }, hv.opp || 'Opp'));
+        hvSvg.appendChild(svgNode('text', { x: '150', y: '144', 'text-anchor': 'middle', 'font-size': '12', 'font-weight': '700', fill: 'currentColor' }, hv.adj || 'Adj'));
+        hvSvg.appendChild(svgNode('text', { x: '168', y: '68', 'text-anchor': 'middle', 'font-size': '12', 'font-weight': '700', fill: '#1d4ed8' }, hv.hyp || 'Hyp'));
+      } else if (hk === 'solid_3d') {
+        hvSvg = svgNode('svg', { viewBox: '0 0 270 152', width: '270', height: '152', role: 'img', 'aria-label': hv.caption || 'Labeled 3D cylinder or circle diagram' });
+        if (hv.shape === 'circle') {
+          hvSvg.appendChild(svgNode('circle', { cx: '135', cy: '72', r: '48', fill: 'rgba(29,78,216,0.08)', stroke: 'currentColor', 'stroke-width': '2.2' }));
+          hvSvg.appendChild(svgNode('circle', { cx: '135', cy: '72', r: '3', fill: 'currentColor' }));
+          hvSvg.appendChild(svgNode('line', { x1: '135', y1: '72', x2: '183', y2: '72', stroke: '#1d4ed8', 'stroke-width': '2.2' }));
+          hvSvg.appendChild(svgNode('text', { x: '159', y: '64', 'text-anchor': 'middle', 'font-size': '12', 'font-weight': '700', fill: '#1d4ed8' }, hv.r || 'r'));
+          hvSvg.appendChild(svgNode('text', { x: '135', y: '140', 'text-anchor': 'middle', 'font-size': '11', 'font-weight': '700', fill: 'currentColor' }, hv.caption || 'Circle \u00b7 A = \u03c0r\u00b2'));
+        } else {
+          hvSvg.appendChild(svgNode('ellipse', { cx: '118', cy: '36', rx: '50', ry: '14', fill: 'rgba(15,118,110,0.14)', stroke: 'currentColor', 'stroke-width': '2' }));
+          hvSvg.appendChild(svgNode('line', { x1: '68', y1: '36', x2: '68', y2: '112', stroke: 'currentColor', 'stroke-width': '2' }));
+          hvSvg.appendChild(svgNode('line', { x1: '168', y1: '36', x2: '168', y2: '112', stroke: 'currentColor', 'stroke-width': '2' }));
+          hvSvg.appendChild(svgNode('ellipse', { cx: '118', cy: '112', rx: '50', ry: '14', fill: 'rgba(29,78,216,0.06)', stroke: 'currentColor', 'stroke-width': '2' }));
+          hvSvg.appendChild(svgNode('line', { x1: '118', y1: '36', x2: '168', y2: '36', stroke: '#1d4ed8', 'stroke-width': '2.2' }));
+          hvSvg.appendChild(svgNode('circle', { cx: '118', cy: '36', r: '3', fill: 'currentColor' }));
+          hvSvg.appendChild(svgNode('text', { x: '143', y: '28', 'text-anchor': 'middle', 'font-size': '11.5', 'font-weight': '700', fill: '#1d4ed8' }, hv.r || 'r'));
+          hvSvg.appendChild(svgNode('text', { x: '202', y: '78', 'text-anchor': 'middle', 'font-size': '12', 'font-weight': '700', fill: 'currentColor' }, hv.h || 'h'));
+          hvSvg.appendChild(svgNode('text', { x: '135', y: '144', 'text-anchor': 'middle', 'font-size': '11', 'font-weight': '700', fill: 'currentColor' }, hv.caption || 'Cylinder \u00b7 V = \u03c0r\u00b2h'));
+        }
+      } else if (hk === 'exp_growth_curve') {
+        hvSvg = svgNode('svg', { viewBox: '0 0 320 158', width: '320', height: '158', role: 'img', 'aria-label': hv.caption || 'Exponential growth or decay curve' });
+        hvSvg.appendChild(svgNode('text', { x: '160', y: '16', 'text-anchor': 'middle', 'font-size': '11.5', 'font-weight': '700', fill: 'currentColor' }, hv.caption || 'Exponential Growth / Decay'));
+        hvSvg.appendChild(svgNode('line', { x1: '36', y1: '124', x2: '286', y2: '124', stroke: 'currentColor', 'stroke-width': '2' }));
+        hvSvg.appendChild(svgNode('line', { x1: '86', y1: '26', x2: '86', y2: '140', stroke: 'currentColor', 'stroke-width': '2' }));
+        hvSvg.appendChild(svgNode('path', { d: hv.decay ? 'M52 34 Q130 116 276 121' : 'M46 121 Q158 118 214 78 T276 32', fill: 'none', stroke: '#1d4ed8', 'stroke-width': '2.5' }));
+        hvSvg.appendChild(svgNode('circle', { cx: '86', cy: hv.decay ? '58' : '112', r: '4.5', fill: '#0f766e' }));
+        hvSvg.appendChild(svgNode('text', { x: '122', y: hv.decay ? '54' : '106', 'text-anchor': 'middle', 'font-size': '10.5', 'font-weight': '700', fill: '#0f766e' }, hv.yIntLabel || '(0, a)'));
+        if (hv.subLabel) hvSvg.appendChild(svgNode('text', { x: '160', y: '148', 'text-anchor': 'middle', 'font-size': '10.5', 'font-weight': '600', fill: 'currentColor' }, hv.subLabel));
+      } else if (hk === 'rational_asymptote') {
+        hvSvg = svgNode('svg', { viewBox: '0 0 320 160', width: '320', height: '160', role: 'img', 'aria-label': hv.caption || 'Rational function and asymptote diagram' });
+        hvSvg.appendChild(svgNode('text', { x: '160', y: '16', 'text-anchor': 'middle', 'font-size': '11.5', 'font-weight': '700', fill: 'currentColor' }, hv.caption || 'Rational Function & Domain'));
+        hvSvg.appendChild(svgNode('line', { x1: '32', y1: '92', x2: '288', y2: '92', stroke: 'currentColor', 'stroke-width': '1.8' }));
+        hvSvg.appendChild(svgNode('line', { x1: '146', y1: '24', x2: '146', y2: '142', stroke: 'currentColor', 'stroke-width': '1.8' }));
+        hvSvg.appendChild(svgNode('line', { x1: '186', y1: '26', x2: '186', y2: '140', stroke: '#0f766e', 'stroke-width': '2', 'stroke-dasharray': '5 3' }));
+        hvSvg.appendChild(svgNode('line', { x1: '36', y1: '74', x2: '284', y2: '74', stroke: '#0f766e', 'stroke-width': '1.6', 'stroke-dasharray': '5 3' }));
+        hvSvg.appendChild(svgNode('path', { d: 'M44 82 Q150 86 176 138', fill: 'none', stroke: '#1d4ed8', 'stroke-width': '2.3' }));
+        hvSvg.appendChild(svgNode('path', { d: 'M196 30 Q212 68 278 71', fill: 'none', stroke: '#1d4ed8', 'stroke-width': '2.3' }));
+        hvSvg.appendChild(svgNode('text', { x: '234', y: '42', 'text-anchor': 'middle', 'font-size': '10.5', 'font-weight': '700', fill: '#0f766e' }, hv.asymptoteLabel || 'denom = 0'));
+        if (hv.subLabel) hvSvg.appendChild(svgNode('text', { x: '160', y: '152', 'text-anchor': 'middle', 'font-size': '10.5', 'font-weight': '600', fill: 'currentColor' }, hv.subLabel));
+      } else if (hk === 'normal_curve') {
+        hvSvg = svgNode('svg', { viewBox: '0 0 340 158', width: '340', height: '158', role: 'img', 'aria-label': hv.caption || 'Normal distribution 68-95-99.7 empirical bell curve' });
+        hvSvg.appendChild(svgNode('text', { x: '170', y: '16', 'text-anchor': 'middle', 'font-size': '11.5', 'font-weight': '700', fill: 'currentColor' }, hv.caption || 'Normal Distribution (68\u201395\u201399.7%)'));
+        hvSvg.appendChild(svgNode('line', { x1: '24', y1: '114', x2: '316', y2: '114', stroke: 'currentColor', 'stroke-width': '2' }));
+        hvSvg.appendChild(svgNode('path', { d: 'M32 113 C86 112 116 90 140 54 C152 36 161 28 170 28 C179 28 188 36 200 54 C224 90 254 112 308 113', fill: 'rgba(15,118,110,0.16)', stroke: '#1d4ed8', 'stroke-width': '2.3' }));
+        [-3, -2, -1, 0, 1, 2, 3].forEach(function (z) {
+          var zx = String(170 + z * 42);
+          hvSvg.appendChild(svgNode('line', { x1: zx, y1: '108', x2: zx, y2: '120', stroke: 'currentColor', 'stroke-width': z === 0 ? '2.8' : '1.3' }));
+          hvSvg.appendChild(svgNode('text', { x: zx, y: '134', 'text-anchor': 'middle', 'font-size': '9.5', 'font-weight': z === 0 ? '700' : '600', fill: 'currentColor' }, z === 0 ? '\u03bc' : ((z > 0 ? '+' : '\u2212') + Math.abs(z) + '\u03c3')));
+        });
+        hvSvg.appendChild(svgNode('text', { x: '170', y: '86', 'text-anchor': 'middle', 'font-size': '10.5', 'font-weight': '700', fill: '#0f766e' }, '68% (\u00b11\u03c3)'));
+        hvSvg.appendChild(svgNode('text', { x: '170', y: '104', 'text-anchor': 'middle', 'font-size': '9.5', 'font-weight': '600', fill: 'currentColor' }, '95% (\u00b12\u03c3) \u00b7 99.7% (\u00b13\u03c3)'));
+        if (hv.subLabel) hvSvg.appendChild(svgNode('text', { x: '170', y: '150', 'text-anchor': 'middle', 'font-size': '10', 'font-weight': '600', fill: 'currentColor' }, hv.subLabel));
+      }
+      if (hvSvg) {
+        hvBox.appendChild(hvSvg);
+        wrap.appendChild(hvBox);
+      }
+    }
+
+    // Wave 18A: 3-Part Connected Performance Task (Part A -> Part B -> Part C)
+    if (item.kind === 'performance_task' && item.perfTask && Array.isArray(item.perfTask.parts) && item.perfTask.parts.length === 3) {
+      var pt = item.perfTask;
+      var perfBox = el('div', { class: 'ms-perf-task', 'data-ms-perf-task': '1' });
+      if (pt.scenario) {
+        var scenP = el('p', { class: 'ms-perf-scenario', 'data-perf-scenario': '1' });
+        appendMathText(scenP, pt.scenario);
+        perfBox.appendChild(scenP);
+      }
+      var partCards = [];
+      var partInputs = [];
+      var partStatuses = [];
+      pt.parts.forEach(function (partSpec, pIdx) {
+        var pk = String(partSpec.part || (pIdx === 0 ? 'a' : (pIdx === 1 ? 'b' : 'c')));
+        var card = el('div', { class: 'ms-perf-part', 'data-perf-part': pk });
+        var lbl = el('label', { class: 'ms-perf-part-label' });
+        appendMathText(lbl, partSpec.prompt || ('Part ' + pk.toUpperCase()));
+        var inp = el('input', {
+          type: 'text',
+          class: 'ms-input',
+          'data-perf-input': pk,
+          'aria-label': partSpec.prompt || ('Part ' + pk.toUpperCase() + ' answer'),
+          placeholder: partSpec.placeholder || 'Enter your answer',
+        });
+        var stP = el('p', { class: 'ms-perf-part-status', 'data-perf-status': pk, role: 'status', hidden: '' });
+        card.appendChild(lbl);
+        card.appendChild(inp);
+        card.appendChild(stP);
+        perfBox.appendChild(card);
+        partCards.push(card);
+        partInputs.push(inp);
+        partStatuses.push(stP);
+      });
+
+      var perfScoreP = el('p', { class: 'ms-perf-score', 'data-perf-score': '', role: 'status', 'aria-live': 'polite', hidden: '' });
+      var perfCarryP = el('p', { class: 'ms-diag-note', 'data-perf-carry': '1', role: 'status', 'aria-live': 'polite', hidden: '' });
+      var perfSubmit = el('button', { type: 'button', class: 'primary', 'data-perf-submit': '1', text: isCheck ? 'Submit 3-Part Task' : 'Check 3-Part Task' });
+      var perfHintBtn = null;
+      var perfHintBox = null;
+      var perfActionKids = [perfSubmit];
+      if (!isCheck) {
+        var hintLines = pt.parts.map(function (p) { return p.hint || ''; }).filter(Boolean);
+        if (hintLines.length) {
+          perfHintBox = el('div', { class: 'ms-hint-box', hidden: '' });
+          hintLines.forEach(function (hl, hi) {
+            var hp = el('p');
+            hp.textContent = 'Part ' + (hi === 0 ? 'A' : (hi === 1 ? 'B' : 'C')) + ' hint: ' + hl;
+            perfHintBox.appendChild(hp);
+          });
+          perfHintBtn = el('button', {
+            type: 'button',
+            class: 'ms-speak-btn',
+            'data-perf-hint-btn': '1',
+            text: 'Show strategy hints',
+            on: { click: function () { ctx.support('hint'); perfHintBox.hidden = false; perfHintBtn.disabled = true; } },
+          });
+          perfActionKids.push(perfHintBtn);
+        }
+      }
+      perfBox.appendChild(el('div', { class: 'ms-actions' }, perfActionKids));
+      perfBox.appendChild(perfScoreP);
+      perfBox.appendChild(perfCarryP);
+      if (perfHintBox) perfBox.appendChild(perfHintBox);
+      wrap.appendChild(perfBox);
+
+      function checkPerfCarryThrough(sA, valB, valC, okB, okC) {
+        var cr = pt.carryRule;
+        if (!cr || sA === null || !isFinite(sA)) return { bFollows: false, cFollows: false };
+        var bFollows = false;
+        var cFollows = false;
+        var fmtN = function (n) { return Number.isInteger(n) ? String(n) : String(Math.round(n * 1e6) / 1e6); };
+        if (cr.kind === 'linear_slope') {
+          var bConst = Number(cr.b) || 0;
+          var bSign = bConst < 0 ? (' - ' + Math.abs(bConst)) : (bConst > 0 ? (' + ' + bConst) : '');
+          var expB = 'y = ' + fmtN(sA) + 'x' + bSign;
+          var expBShort = fmtN(sA) + 'x' + bSign;
+          var expC = fmtN(sA * Number(cr.evalX) + bConst);
+          if (!okB && valB) bFollows = matchVal(valB, expB, [expBShort], 'equation');
+          if (!okC && valC) cFollows = matchVal(valC, expC, [], 'number');
+        } else if (cr.kind === 'exponential') {
+          var initV = Number(cr.init) || 1;
+          var expBExp = 'y = ' + fmtN(initV) + ' * ' + fmtN(sA) + '^x';
+          var expBAlt = [fmtN(initV) + '*' + fmtN(sA) + '^x', 'y=' + fmtN(initV) + '(' + fmtN(sA) + ')^x', fmtN(initV) + '(' + fmtN(sA) + ')^x'];
+          var cNum = initV * Math.pow(sA, Number(cr.evalT) || 1);
+          if (!okB && valB) bFollows = matchVal(valB, expBExp, expBAlt, 'expression');
+          if (!okC && valC && isFinite(cNum)) {
+            var vCN = parseNum(valC);
+            cFollows = (vCN !== null && Math.abs(vCN - cNum) < Math.max(1e-4, Math.abs(cNum) * 1e-6));
+          }
+        } else if (cr.kind === 'system_x') {
+          var sY = (Number(cr.sumXY) || 0) - sA;
+          var expPt = '(' + fmtN(sA) + ', ' + fmtN(sY) + ')';
+          var expTot = fmtN((Number(cr.cx) || 0) * sA + (Number(cr.cy) || 0) * sY);
+          if (!okB && valB) bFollows = matchVal(valB, expPt, [], 'point');
+          if (!okC && valC) cFollows = matchVal(valC, expTot, [], 'number');
+        } else if (cr.kind === 'quadratic_root') {
+          var otherR = Number(cr.otherRoot);
+          var expSet = '{' + fmtN(otherR) + ', ' + fmtN(sA) + '}';
+          var evalV = (Number(cr.evalX) - sA) * (Number(cr.evalX) - otherR);
+          if (!okB && valB) bFollows = matchVal(valB, expSet, [], 'solution_set');
+          if (!okC && valC) cFollows = matchVal(valC, fmtN(evalV), [], 'number');
+        } else if (cr.kind === 'normal_sd' && sA > 0) {
+          var muV = Number(cr.mean) || 0;
+          var loV = fmtN(muV - sA);
+          var hiV = fmtN(muV + sA);
+          var expInt = loV + ' <= x <= ' + hiV;
+          var expUp = fmtN(muV + (Number(cr.zEval) || 2) * sA);
+          if (!okB && valB) bFollows = matchVal(valB, expInt, ['[' + loV + ', ' + hiV + ']'], 'compound_inequality');
+          if (!okC && valC) cFollows = matchVal(valC, expUp, [], 'number');
+        }
+        return { bFollows: bFollows, cFollows: cFollows };
+      }
+
+      function lockPerf() {
+        locked = true;
+        perfSubmit.disabled = true;
+        if (perfHintBtn) perfHintBtn.disabled = true;
+        partInputs.forEach(function (inp) { inp.disabled = true; });
+      }
+
+      function submitPerfTask() {
+        if (locked || ctx.isDone()) return;
+        var vals = partInputs.map(function (inp) { return String(inp.value || '').trim(); });
+        if (!vals[0] && !vals[1] && !vals[2]) {
+          partInputs[0].focus();
+          return;
+        }
+        var combined = 'A: ' + (vals[0] || '-') + ' | B: ' + (vals[1] || '-') + ' | C: ' + (vals[2] || '-');
+        if (isCheck) {
+          lockPerf();
+          ctx.answer(combined);
+          return;
+        }
+        var wRefP = (ctx.root && ctx.root.ownerDocument && ctx.root.ownerDocument.defaultView) || (typeof window !== 'undefined' ? window : null);
+        var mrP = (wRefP && wRefP.AlloPacketMathRender) || (typeof globalThis !== 'undefined' ? globalThis.AlloPacketMathRender : null);
+        var oks = [false, false, false];
+        var formMsgs = ['', '', ''];
+        for (var pi = 0; pi < 3; pi++) {
+          var pSpec = pt.parts[pi];
+          var rawV = vals[pi];
+          var fm = (rawV && mrP && typeof mrP.checkAnswerFormMismatch === 'function')
+            ? mrP.checkAnswerFormMismatch(rawV, pSpec.target, pSpec.prompt)
+            : null;
+          if (fm && fm.mismatch) {
+            oks[pi] = false;
+            formMsgs[pi] = fm.message || 'Equivalent value \u2014 check the requested form!';
+          } else {
+            oks[pi] = rawV ? matchVal(rawV, pSpec.target, pSpec.acceptedAnswers, pSpec.answerKind || 'number') : false;
+          }
+          partCards[pi].className = 'ms-perf-part ' + (oks[pi] ? 'is-right' : 'is-wrong');
+          partStatuses[pi].textContent = oks[pi]
+            ? ('Part ' + (pi === 0 ? 'A' : (pi === 1 ? 'B' : 'C')) + ': Correct!')
+            : (formMsgs[pi] || ('Part ' + (pi === 0 ? 'A' : (pi === 1 ? 'B' : 'C')) + ': Check this part and try again.'));
+          partStatuses[pi].hidden = false;
+        }
+        var rightCount = (oks[0] ? 1 : 0) + (oks[1] ? 1 : 0) + (oks[2] ? 1 : 0);
+        if (oks[0]) ctx.support('perf_part_a_ok');
+        if (oks[1]) ctx.support('perf_part_b_ok');
+        if (oks[2]) ctx.support('perf_part_c_ok');
+        ctx.support('perf_score_' + rightCount + '_of_3');
+
+        perfScoreP.setAttribute('data-perf-score', rightCount + '/3');
+        perfScoreP.textContent = rightCount === 3
+          ? 'Score: 3/3 \u2014 All three connected parts mastered!'
+          : ('Partial credit: ' + rightCount + '/3 parts correct.');
+        perfScoreP.hidden = false;
+
+        perfCarryP.hidden = true;
+        perfCarryP.textContent = '';
+        if (!oks[0] && vals[0]) {
+          var sA = parseNum(vals[0]);
+          var carry = checkPerfCarryThrough(sA, vals[1], vals[2], oks[1], oks[2]);
+          if (carry.bFollows || carry.cFollows) {
+            ctx.support('perf_carry_consistent');
+            perfCarryP.textContent = (carry.bFollows && carry.cFollows)
+              ? ('Your setup in Part B and calculation in Part C follow your Part A value (' + vals[0] + ') \u2014 check Part A first!')
+              : (carry.bFollows
+                ? ('Your setup in Part B follows your Part A value (' + vals[0] + ') \u2014 check Part A first!')
+                : ('Your calculation in Part C follows your Part A value (' + vals[0] + ') \u2014 check Part A first!'));
+            perfCarryP.hidden = false;
+          }
+        }
+
+        if (rightCount === 3) {
+          lockPerf();
+          ctx.answer(combined, true, { correctText: '3/3 parts mastered! Model, equation, and real-world evaluation all match.' });
+          return;
+        }
+        var outcome = ctx.answer(combined, false, {
+          retryText: rightCount + '/3 parts correct. Revise the highlighted part(s) and check again.',
+          missedText: 'Targets \u2014 Part A: ' + pt.parts[0].target + ' | Part B: ' + pt.parts[1].target + ' | Part C: ' + pt.parts[2].target + '.',
+        });
+        if (outcome === 'missed') lockPerf();
+      }
+
+      perfSubmit.addEventListener('click', submitPerfTask);
+      partInputs.forEach(function (inp) {
+        inp.addEventListener('keydown', function (ev) {
+          if (ev && ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); submitPerfTask(); }
+        });
+      });
+      ctx.root.appendChild(wrap);
+      return {
+        stop: function (lock) { if (lock !== false) lockPerf(); },
+        reveal: lockPerf,
+      };
     }
 
     if (item.kind === 'geometry_visual' && item.geo) {
@@ -3896,28 +5926,53 @@
     });
     var submitBtn = el('button', { type: 'button', class: 'primary', 'data-sec-submit': '1', text: 'Check answer' });
     var keypad = el('div', { class: 'ms-keypad', role: 'group', 'aria-label': 'Math helper keypad' });
+    var insertAtCaret = function (inpEl, token, caretBack) {
+      var v = String(inpEl.value || '');
+      var st = typeof inpEl.selectionStart === 'number' ? inpEl.selectionStart : v.length;
+      var en = typeof inpEl.selectionEnd === 'number' ? inpEl.selectionEnd : v.length;
+      if (token === '__BS__') {
+        if (en > st) {
+          inpEl.value = v.slice(0, st) + v.slice(en);
+          if (typeof inpEl.setSelectionRange === 'function') inpEl.setSelectionRange(st, st);
+        } else if (st > 0) {
+          inpEl.value = v.slice(0, st - 1) + v.slice(en);
+          if (typeof inpEl.setSelectionRange === 'function') inpEl.setSelectionRange(st - 1, st - 1);
+        }
+      } else {
+        inpEl.value = v.slice(0, st) + token + v.slice(en);
+        var pos = st + token.length - (caretBack || 0);
+        if (typeof inpEl.setSelectionRange === 'function') inpEl.setSelectionRange(pos, pos);
+      }
+      if (typeof inpEl.focus === 'function') inpEl.focus();
+    };
     [
-      ['\u2212', '-', 'Insert minus sign'],
-      ['/', '/', 'Insert fraction slash'],
-      ['.', '.', 'Insert decimal point'],
-      ['^', '^', 'Insert exponent caret'],
-      ['<', '<', 'Insert less than symbol'],
-      ['>', '>', 'Insert greater than symbol'],
-      ['\u2264', '<=', 'Insert less than or equal to symbol'],
-      ['\u2265', '>=', 'Insert greater than or equal to symbol'],
-      ['(', '(', 'Insert open parenthesis'],
-      [')', ')', 'Insert close parenthesis'],
+      ['\u25a1/\u25a1', '()/()', 'Insert fraction template', 4],
+      ['\u25a1^\u25a1', '^', 'Insert exponent caret', 0],
+      ['\u221a\u25a1', '\u221a()', 'Insert square root template', 1],
+      ['\u00b1', '\u00b1', 'Insert plus or minus symbol', 0],
+      ['\u2212', '-', 'Insert minus sign', 0],
+      ['/', '/', 'Insert fraction slash', 0],
+      ['.', '.', 'Insert decimal point', 0],
+      ['<', '<', 'Insert less than symbol', 0],
+      ['>', '>', 'Insert greater than symbol', 0],
+      ['\u2264', '<=', 'Insert less than or equal to symbol', 0],
+      ['\u2265', '>=', 'Insert greater than or equal to symbol', 0],
+      ['\u2260', '!=', 'Insert not equal symbol', 0],
+      ['\u03c0', '\u03c0', 'Insert pi symbol', 0],
+      ['(', '(', 'Insert open parenthesis', 0],
+      [')', ')', 'Insert close parenthesis', 0],
+      ['\u232b', '__BS__', 'Backspace', 0],
     ].forEach(function (spec) {
       var kb = el('button', {
         type: 'button',
         class: 'ms-pad-btn',
+        'data-ms-key': spec[0],
         'aria-label': spec[2],
         text: spec[0],
         on: {
           click: function () {
             if (locked || ansInput.disabled) return;
-            ansInput.value = String(ansInput.value || '') + spec[1];
-            if (typeof ansInput.focus === 'function') ansInput.focus();
+            insertAtCaret(ansInput, spec[1], spec[3]);
           },
         },
       });
@@ -3929,18 +5984,159 @@
     wrap.appendChild(keypad);
     wrap.appendChild(diagBox);
 
+    // Offline Interactive Scratch Canvas (strictly local, zero network, never persisted/exported as PII)
+    (function mountScratchCanvas() {
+      var skFold = el('details', { class: 'ms-sketch-fold', 'data-ms-sketch': '1' });
+      skFold.appendChild(el('summary', { text: 'Scratch Pad (Draw / Grid)' }));
+      var skBody = el('div', { class: 'ms-sketch-body' });
+      var skTool = 'pen', skGrid = true, skStrokes = [], skDrawing = false, skCur = null;
+      var penBtn = el('button', { type: 'button', class: 'ms-widget-btn', 'data-ms-sketch-tool': 'pen', 'aria-pressed': 'true', text: 'Pen' });
+      var erBtn = el('button', { type: 'button', class: 'ms-widget-btn', 'data-ms-sketch-tool': 'eraser', 'aria-pressed': 'false', text: 'Eraser' });
+      var grBtn = el('button', { type: 'button', class: 'ms-widget-btn', 'data-ms-sketch-grid': '1', 'aria-pressed': 'true', text: 'Dot Grid' });
+      var unBtn = el('button', { type: 'button', class: 'ms-widget-btn', 'data-ms-sketch-undo': '1', text: 'Undo' });
+      var clBtn = el('button', { type: 'button', class: 'ms-widget-btn', 'data-ms-sketch-clear': '1', text: 'Clear' });
+      var skBar = el('div', { class: 'ms-widget-bar', role: 'toolbar', 'aria-label': 'Scratch pad drawing tools' }, [penBtn, erBtn, grBtn, unBtn, clBtn]);
+      var skCanvas = el('canvas', { class: 'ms-sketch-canvas', width: '520', height: '220', 'data-ms-sketch-canvas': '1', 'aria-label': 'Local offline scratch drawing canvas (not saved)' });
+      var skCtx = null;
+      try { skCtx = skCanvas.getContext('2d'); } catch (_) { skCtx = null; }
+      function skRedraw() {
+        if (!skCtx) return;
+        skCtx.clearRect(0, 0, skCanvas.width, skCanvas.height);
+        skCtx.fillStyle = '#ffffff';
+        skCtx.fillRect(0, 0, skCanvas.width, skCanvas.height);
+        if (skGrid) {
+          skCtx.fillStyle = '#cbd5e1';
+          for (var gx = 20; gx < skCanvas.width; gx += 20) {
+            for (var gy = 20; gy < skCanvas.height; gy += 20) skCtx.fillRect(gx - 1, gy - 1, 2, 2);
+          }
+        }
+        skStrokes.forEach(function (st) {
+          if (!st.pts.length) return;
+          skCtx.save();
+          skCtx.lineCap = 'round';
+          skCtx.lineJoin = 'round';
+          skCtx.strokeStyle = st.eraser ? '#ffffff' : '#0f172a';
+          skCtx.lineWidth = st.eraser ? 16 : 2.6;
+          skCtx.beginPath();
+          skCtx.moveTo(st.pts[0][0], st.pts[0][1]);
+          for (var pi = 1; pi < st.pts.length; pi++) skCtx.lineTo(st.pts[pi][0], st.pts[pi][1]);
+          if (st.pts.length === 1) skCtx.lineTo(st.pts[0][0] + 0.1, st.pts[0][1] + 0.1);
+          skCtx.stroke();
+          skCtx.restore();
+        });
+      }
+      function skPt(ev) {
+        var r = skCanvas.getBoundingClientRect();
+        var sx = r.width ? skCanvas.width / r.width : 1;
+        var sy = r.height ? skCanvas.height / r.height : 1;
+        var cx = ev.touches && ev.touches[0] ? ev.touches[0].clientX : ev.clientX;
+        var cy = ev.touches && ev.touches[0] ? ev.touches[0].clientY : ev.clientY;
+        return [(cx - r.left) * sx, (cy - r.top) * sy];
+      }
+      skCanvas.addEventListener('pointerdown', function (ev) {
+        if (!skCtx) return;
+        skDrawing = true;
+        skCur = { eraser: skTool === 'eraser', pts: [skPt(ev)] };
+        skStrokes.push(skCur);
+        if (skStrokes.length > 120) skStrokes.shift();
+        skRedraw();
+      });
+      skCanvas.addEventListener('pointermove', function (ev) {
+        if (!skDrawing || !skCur) return;
+        if (ev.cancelable) ev.preventDefault();
+        skCur.pts.push(skPt(ev));
+        skRedraw();
+      });
+      var skEnd = function () { skDrawing = false; skCur = null; };
+      skCanvas.addEventListener('pointerup', skEnd);
+      skCanvas.addEventListener('pointercancel', skEnd);
+      penBtn.addEventListener('click', function () { skTool = 'pen'; penBtn.setAttribute('aria-pressed', 'true'); erBtn.setAttribute('aria-pressed', 'false'); });
+      erBtn.addEventListener('click', function () { skTool = 'eraser'; erBtn.setAttribute('aria-pressed', 'true'); penBtn.setAttribute('aria-pressed', 'false'); });
+      grBtn.addEventListener('click', function () { skGrid = !skGrid; grBtn.setAttribute('aria-pressed', String(skGrid)); skRedraw(); });
+      unBtn.addEventListener('click', function () { if (skStrokes.length) { skStrokes.pop(); skRedraw(); } });
+      clBtn.addEventListener('click', function () { skStrokes = []; skRedraw(); });
+      skRedraw();
+      skBody.appendChild(skBar);
+      skBody.appendChild(skCanvas);
+      skFold.appendChild(skBody);
+      wrap.appendChild(skFold);
+    })();
+
     // Practice-only supports: Multi-Line Equation Scratchpad, Non-Spoiling Parallel Worked Example, Strategy Hint, 14-Lang Glossary Drawer
     var hintBox = null;
     var hintBtn = null;
     if (!isCheck) {
-      // 1. Multi-Line Equation Scratchpad (step equivalence checker, Practice mode only)
+      // 1. Multi-Line Equation Scratchpad (step equivalence checker + Wave 17A diagnostic step error coach, Practice mode only)
       var scratchFold = el('details', { class: 'ms-scratch-fold', 'data-ms-scratchpad': '1' });
       scratchFold.appendChild(el('summary', { text: 'Show my steps (multi-line equation scratchpad)' }));
       var scratchBody = el('div', { class: 'ms-scratch-body' });
       var scratchRows = el('div', { class: 'ms-scratch-body' });
       var scratchLineCount = 0;
+      var scratchInputList = [];
 
-      function evaluateScratchStep(stepRaw) {
+      function diagnoseStepErrorLocal(prevRaw, currRaw) {
+        var pEq = String(prevRaw || '').trim();
+        var cEq = String(currRaw || '').trim();
+        if (!pEq || !cEq || pEq.indexOf('=') < 0 || cEq.indexOf('=') < 0) return null;
+        var pParts = pEq.split('=');
+        var cParts = cEq.split('=');
+        if (pParts.length !== 2 || cParts.length !== 2) return null;
+        var varM = /[a-z]/i.exec(pEq + ' ' + cEq);
+        var v = varM ? varM[0].toLowerCase() : 'x';
+        var pL = evalLinearSideOffline(pParts[0], v), pR = evalLinearSideOffline(pParts[1], v);
+        var cL = evalLinearSideOffline(cParts[0], v), cR = evalLinearSideOffline(cParts[1], v);
+        if (!pL || !pR || !cL || !cR) return null;
+        var eqSide = function (s1, s2) { return Math.abs(s1.a - s2.a) < 1e-6 && Math.abs(s1.b - s2.b) < 1e-6; };
+        // 1) Distributive second-term error: a(kx + b) expanded to a*k*x + b
+        var normP = pEq.replace(/[\u2212\u2013\u2014]/g, '-').replace(/\s+/g, '');
+        var distRe = new RegExp('(-?\\d+(?:\\.\\d+)?)\\((-?\\d*(?:\\.\\d+)?)' + v + '([+-]\\d+(?:\\.\\d+)?)\\)', 'i');
+        var dm = distRe.exec(normP);
+        if (dm) {
+          var outA = Number(dm[1]), inK = dm[2] === '' ? 1 : (dm[2] === '-' ? -1 : Number(dm[2])), inB = Number(dm[3]);
+          if (Math.abs(outA) > 1 && isFinite(inK) && isFinite(inB)) {
+            var badCoef = outA * inK;
+            var leftForgot = Math.abs(cL.a - badCoef) < 1e-6 && Math.abs(cL.b - inB) < 1e-6;
+            var rightForgot = Math.abs(cR.a - badCoef) < 1e-6 && Math.abs(cR.b - inB) < 1e-6;
+            if (leftForgot || rightForgot) {
+              return { diag: 'diag_distribute_second_term', msg: 'Distributive check: multiply ' + outA + ' by BOTH terms inside the parentheses (including ' + inB + ').' };
+            }
+          }
+        }
+        // 2) One-side-only error: exactly one side unchanged while the other side changed
+        var sameL = eqSide(pL, cL), sameR = eqSide(pR, cR);
+        if ((sameL && !sameR) || (!sameL && sameR)) {
+          return { diag: 'diag_one_side_only', msg: 'Balance check: only one side of the equation changed — apply the same operation to BOTH sides of =.' };
+        }
+        // 3) Wrong inverse operation: added instead of subtracted constant, or multiplied instead of divided
+        if (Math.abs(pL.a - cL.a) < 1e-6 && Math.abs(pR.a - cR.a) < 1e-6 && Math.abs(pL.a) > 1e-6) {
+          if (Math.abs(pL.b) > 1e-6 && Math.abs(cL.b) < 1e-6 && Math.abs((cR.b - pR.b) - pL.b) < 1e-6) {
+            return { diag: 'diag_wrong_inverse', msg: 'Inverse operation check: use the OPPOSITE operation on both sides (undo + with \u2212, and undo \u2212 with +).' };
+          }
+        }
+        if (Math.abs(pL.b) < 1e-6 && Math.abs(pR.a) < 1e-6 && Math.abs(pL.a) > 1 + 1e-6 && Math.abs(cL.a - 1) < 1e-6 && Math.abs(cL.b) < 1e-6 && Math.abs(cR.a) < 1e-6) {
+          if (Math.abs(cR.b - (pR.b * pL.a)) < 1e-6 || Math.abs(cR.b - (pR.b - pL.a)) < 1e-6 || Math.abs(cR.b - (pR.b + pL.a)) < 1e-6) {
+            return { diag: 'diag_wrong_inverse', msg: 'Inverse operation check: divide both sides by the coefficient ' + pL.a + ' instead of multiplying or adding/subtracting.' };
+          }
+        }
+        // 4) Sign error: solution or moved constant/coefficient has flipped sign
+        var pSol = solveLinearValOffline(pEq), cSol = solveLinearValOffline(cEq);
+        if (pSol !== null && cSol !== null && Math.abs(pSol) > 1e-6 && Math.abs(cSol + pSol) < 1e-6) {
+          return { diag: 'diag_sign_error', msg: 'Sign check: your value has the opposite +/\u2212 sign — recheck signs when moving terms or dividing by a negative.' };
+        }
+        if ((Math.abs(cR.b + pR.b) < 1e-6 && Math.abs(pR.b) > 1e-6) || (Math.abs(cL.a + pL.a) < 1e-6 && Math.abs(pL.a) > 1e-6)) {
+          return { diag: 'diag_sign_error', msg: 'Sign check: watch the +/\u2212 sign on constants and coefficients when moving across =.' };
+        }
+        return null;
+      }
+
+      function baseEquationFromItem() {
+        if (item.eqSteps && item.eqSteps.equation) return String(item.eqSteps.equation);
+        var pm = String(item.prompt || '');
+        var em = /([-\u2212]?\d*\s*(?:\([^)]+\)|[a-z])[^.?!,;]*=\s*[^.?!,;]+)/i.exec(pm);
+        return em ? em[1].trim() : '';
+      }
+
+      function evaluateScratchStep(stepRaw, prevLine) {
         var raw = String(stepRaw || '').trim();
         if (!raw) return { ok: false, msg: 'Enter an equation or expression step first.' };
         if (matchVal(raw, item.target, item.acceptedAnswers, item.answerKind || 'number')) {
@@ -3962,6 +6158,9 @@
               }
             } catch (_) {}
           }
+          var cmpBase = prevLine || baseEquationFromItem();
+          var coached = cmpBase ? diagnoseStepErrorLocal(cmpBase, raw) : null;
+          if (coached) return { ok: false, diag: coached.diag, msg: coached.msg };
           return { ok: false, msg: 'Not equivalent yet — check that you applied the same operation to both sides.' };
         }
         var arithStep = evalSimpleArithOffline(raw);
@@ -3978,12 +6177,24 @@
         var lineN = scratchLineCount;
         var sInp = el('input', { type: 'text', class: 'ms-input', 'data-ms-scratch-input': String(lineN), 'aria-label': 'Step ' + lineN + ' expression or equation', placeholder: 'e.g. 2x = 12 or 24 - 18' });
         var sStat = el('p', { class: 'ms-scratch-status', role: 'status', 'aria-live': 'polite', hidden: '' });
+        scratchInputList.push(sInp);
         var doCheck = function () {
           if (locked) return;
           ctx.support('scratchpad_step');
-          var res = evaluateScratchStep(sInp.value);
+          var prevVal = '';
+          for (var pi = lineN - 2; pi >= 0; pi--) {
+            var cand = scratchInputList[pi] && String(scratchInputList[pi].value || '').trim();
+            if (cand && cand.indexOf('=') >= 0) { prevVal = cand; break; }
+          }
+          var res = evaluateScratchStep(sInp.value, prevVal);
           sStat.textContent = res.msg;
           sStat.className = 'ms-scratch-status ' + (res.ok ? 'ms-scratch-ok' : 'ms-scratch-bad');
+          if (res.diag) {
+            sStat.setAttribute('data-ms-scratch-diag', res.diag);
+            ctx.support(res.diag);
+          } else {
+            sStat.removeAttribute('data-ms-scratch-diag');
+          }
           sStat.hidden = false;
         };
         var sBtn = el('button', { type: 'button', class: 'ms-widget-btn', 'data-ms-scratch-check': String(lineN), text: 'Check step', on: { click: doCheck } });
@@ -3994,7 +6205,7 @@
       }
       addScratchRow();
       var addLineBtn = el('button', { type: 'button', class: 'ms-widget-btn', 'data-ms-scratch-add': '1', text: '+ Add step line', on: { click: function () { if (!locked) addScratchRow(); } } });
-      var clearStepsBtn = el('button', { type: 'button', class: 'ms-widget-btn', 'data-ms-scratch-clear': '1', text: 'Clear steps', on: { click: function () { if (locked) return; scratchRows.textContent = ''; scratchLineCount = 0; addScratchRow(); } } });
+      var clearStepsBtn = el('button', { type: 'button', class: 'ms-widget-btn', 'data-ms-scratch-clear': '1', text: 'Clear steps', on: { click: function () { if (locked) return; scratchRows.textContent = ''; scratchLineCount = 0; scratchInputList = []; addScratchRow(); } } });
       stepControls.push(addLineBtn, clearStepsBtn);
       scratchBody.appendChild(scratchRows);
       scratchBody.appendChild(el('div', { class: 'ms-widget-bar' }, [addLineBtn, clearStepsBtn]));
@@ -4057,6 +6268,75 @@
       if (supportRow.length) wrap.appendChild(el('div', { class: 'ms-widget-bar' }, supportRow));
       if (hintBox) wrap.appendChild(hintBox);
       if (workedPanel) wrap.appendChild(workedPanel);
+
+      // 2a. Wave 16A: IES Worked-Example Fading (Item 1 Practice ONLY; strictly OFF in Check mode)
+      if (item.fadedExample && Array.isArray(item.fadedExample.workedSteps) && item.fadedExample.workedSteps.length) {
+        var fe = item.fadedExample;
+        var fePassed = false;
+        var feFold = el('details', { class: 'ms-faded-example', 'data-ms-faded-example': '1' });
+        feFold.appendChild(el('summary', { text: fe.heading || 'Faded Example (Finish the Last Step)' }));
+        var feBody = el('div', { class: 'ms-faded-body' });
+        if (fe.problem) {
+          var feProb = el('p', { class: 'ms-step-title' });
+          feProb.appendChild(doc.createTextNode('Warm-up example: '));
+          appendMathText(feProb, fe.problem);
+          feBody.appendChild(feProb);
+        }
+        var feOl = el('ol', { class: 'ms-rescue-steps', 'data-ms-faded-steps': '1' });
+        fe.workedSteps.forEach(function (st) {
+          var li = el('li');
+          appendMathText(li, st);
+          feOl.appendChild(li);
+        });
+        feBody.appendChild(feOl);
+        feBody.appendChild(el('p', { class: 'ms-widget-readout', text: fe.lastStepPrompt || 'Finish the final step of the warm-up example before solving your problem below.' }));
+        var feRowKids = [];
+        var feInp = null;
+        if (fe.lastStepAnswer) {
+          feInp = el('input', { type: 'text', class: 'ms-input', 'data-ms-faded-input': '1', 'aria-label': 'Finish the final step of the faded example', placeholder: 'Final step result' });
+          feRowKids.push(feInp);
+        }
+        var feFb = el('p', { class: 'ms-ea-feedback', 'data-ms-faded-feedback': '1', role: 'status', 'aria-live': 'polite', hidden: '' });
+        var checkFadedStep = function () {
+          if (locked || fePassed) return;
+          if (!fe.lastStepAnswer) {
+            fePassed = true;
+            feCheckBtn.disabled = true;
+            ctx.support('faded_example_pass');
+            feFb.textContent = 'Great warm-up! Now solve Problem 1 independently below.';
+            feFb.hidden = false;
+            return;
+          }
+          var val = String(feInp.value || '').trim();
+          if (!val) {
+            feFb.textContent = 'Enter your final-step answer first.';
+            feFb.hidden = false;
+            return;
+          }
+          if (matchVal(val, fe.lastStepAnswer, fe.acceptedAnswers || [], fe.answerKind || item.answerKind || 'number')) {
+            fePassed = true;
+            feInp.disabled = true;
+            feCheckBtn.disabled = true;
+            ctx.support('faded_example_pass');
+            feFb.textContent = 'Nice work! ' + (fe.fullLastStep ? (fe.fullLastStep + ' ') : '') + 'Now solve Problem 1 independently below.';
+            feFb.hidden = false;
+          } else {
+            feFb.textContent = fe.lastStepHint ? ('Try again: ' + fe.lastStepHint) : 'Check the worked steps above and try the final step once more.';
+            feFb.hidden = false;
+          }
+        };
+        var feCheckBtn = el('button', { type: 'button', class: 'ms-widget-btn', 'data-ms-faded-check': '1', text: fe.lastStepAnswer ? 'Check final step' : 'I finished the last step', on: { click: checkFadedStep } });
+        if (feInp) {
+          feInp.addEventListener('keydown', function (ev) { if (ev && ev.key === 'Enter') { ev.preventDefault(); checkFadedStep(); } });
+          stepControls.push(feInp);
+        }
+        stepControls.push(feCheckBtn);
+        feRowKids.push(feCheckBtn);
+        feBody.appendChild(el('div', { class: 'ms-faded-row' }, feRowKids));
+        feBody.appendChild(feFb);
+        feFold.appendChild(feBody);
+        wrap.appendChild(feFold);
+      }
 
       // 2b. Wave 9: IES Worked-Example Error Analysis ("Spot the Mistake", Practice mode ONLY)
       if (item.errorAnalysis && Array.isArray(item.errorAnalysis.choices) && item.errorAnalysis.choices.length) {
@@ -4267,20 +6547,48 @@
         return;
       }
       var isRight = matchVal(raw, item.target, item.acceptedAnswers, item.answerKind || 'number');
+      var wRefForm = (ctx.root && ctx.root.ownerDocument && ctx.root.ownerDocument.defaultView) || (typeof window !== 'undefined' ? window : null);
+      var mrForm = (wRefForm && wRefForm.AlloPacketMathRender) || (typeof globalThis !== 'undefined' ? globalThis.AlloPacketMathRender : null);
+      var formMismatch = (mrForm && typeof mrForm.checkAnswerFormMismatch === 'function')
+        ? mrForm.checkAnswerFormMismatch(raw, item.target, item.prompt)
+        : null;
+      if (formMismatch && formMismatch.mismatch) {
+        diagBox.textContent = formMismatch.message || 'Equivalent value \u2014 simplify to lowest terms!';
+        diagBox.hidden = false;
+        if (typeof ctx.announce === 'function') ctx.announce(diagBox.textContent);
+        if (typeof ansInput.select === 'function') ansInput.select();
+        if (typeof ansInput.focus === 'function') ansInput.focus();
+        return;
+      }
+      var rayNotPlotted = false;
       if (isRight && item.kind === 'inequality_ray' && item.ray && rayState) {
         if (rayState.circle !== item.ray.circle || rayState.dir !== item.ray.dir || Number(rayState.val) !== Number(item.ray.boundary)) {
           isRight = false;
+          rayNotPlotted = true;
         }
       }
       if (!isRight) {
         missCount += 1;
-        diagnoseWrong(raw);
+        if (rayNotPlotted) {
+          diagBox.textContent = 'Your inequality text is right, but plot the matching ray on the number line too (set the boundary value, open/closed circle, and left/right arrow).';
+          diagBox.hidden = false;
+          if (typeof ctx.announce === 'function') ctx.announce(diagBox.textContent);
+        } else {
+          diagnoseWrong(raw);
+          if (!stepGateComplete && diagBox.hidden && (item.kind === 'order_ops' || item.kind === 'equation_steps')) {
+            diagBox.textContent = 'Try Step 1 and Step 2 above to check your first move before entering the final value.';
+            diagBox.hidden = false;
+          }
+        }
       }
       if (isRight) {
         locked = true;
         ansInput.disabled = true;
         submitBtn.disabled = true;
         diagBox.hidden = true;
+        if ((item.kind === 'order_ops' || item.kind === 'equation_steps') && stepGateComplete && typeof ctx.support === 'function') {
+          ctx.support('step_scaffold_completed');
+        }
         var extraCheck = (item.eqSteps && item.eqSteps.checkTemplate)
           ? (' Check: ' + item.eqSteps.checkTemplate.replace(/\{x\}/g, String(item.target)) + '.')
           : '';
@@ -4293,7 +6601,9 @@
         return;
       }
       var outcome = ctx.answer(raw, false, {
-        retryText: 'Not quite yet. Check your step or use a strategy hint, then try again.',
+        retryText: rayNotPlotted
+          ? 'Plot the boundary, circle type, and ray direction on the number line above, then submit again.'
+          : 'Not quite yet. Check your step or use a strategy hint, then try again.',
         missedText: 'The answer is ' + item.target + '. Review the steps and continue.',
       });
       if (outcome === 'missed') {
@@ -4341,16 +6651,50 @@
       checkMode: true,
       answer: target,
     };
+    if (Array.isArray(raw.acceptedAnswers) && raw.acceptedAnswers.length) out.acceptedAnswers = raw.acceptedAnswers.slice();
     if (raw.spokenPrompt) out.spokenPrompt = raw.spokenPrompt;
     if (raw.nl && cleanKind === 'number_line_signed') out.nl = raw.nl;
     if (raw.table && cleanKind === 'ratio_table') out.table = raw.table;
     if (raw.graph && cleanKind === 'slope_triangle') out.graph = raw.graph;
     if (raw.geo && cleanKind === 'geometry_visual') out.geo = raw.geo;
+    if (raw.hsVisual && raw.hsVisual.kind) out.hsVisual = raw.hsVisual;
     if (raw.plot && cleanKind === 'data_plot') out.plot = raw.plot;
+    if (raw.kind === 'performance_task' && raw.perfTask && Array.isArray(raw.perfTask.parts)) {
+      out.kind = 'performance_task';
+      out.perfTask = {
+        id: raw.perfTask.id || '',
+        key: raw.perfTask.key || '',
+        title: raw.perfTask.title || '',
+        scenario: raw.perfTask.scenario || '',
+        parts: raw.perfTask.parts.map(function (p) {
+          return { part: p.part, role: p.role, prompt: p.prompt, answerKind: p.answerKind || 'number', placeholder: p.placeholder || '' };
+        }),
+      };
+      out.perfAnswerSpecs = raw.perfTask.parts.map(function (p) {
+        return { answerKind: p.answerKind || 'number', acceptedAnswers: Array.isArray(p.acceptedAnswers) ? p.acceptedAnswers.slice() : [] };
+      });
+    }
     return { item: out };
   }
 
   function scoreSecondaryMathCheck(response, answer, item) {
+    if (item && item.kind === 'performance_task') {
+      var splitParts = function (txt) {
+        var segs = String(txt == null ? '' : txt).split('|');
+        return segs.map(function (seg) { return seg.replace(/^\s*[ABC]\s*:\s*/i, '').trim(); });
+      };
+      var rParts = splitParts(response);
+      var aParts = splitParts(answer);
+      if (rParts.length !== 3 || aParts.length !== 3) return false;
+      var specs = Array.isArray(item.perfAnswerSpecs) ? item.perfAnswerSpecs : [];
+      for (var pi = 0; pi < 3; pi++) {
+        var sp = specs[pi] || {};
+        if (!scoreSecondaryMathCheck(rParts[pi], aParts[pi], { answerKind: sp.answerKind || 'number', acceptedAnswers: sp.acceptedAnswers || [] })) {
+          return false;
+        }
+      }
+      return true;
+    }
     var parseN = function (raw) {
       var s = String(raw == null ? '' : raw).trim()
         .replace(/\u2212|\u2013|\u2014/g, '-')
@@ -4379,45 +6723,64 @@
         .replace(/\u00d7|\u00b7/g, '*').replace(/\u00f7/g, '/').replace(/\s+/g, '').trim();
     };
     var aN = normA(response);
-    var eN = normA(answer);
-    if (!aN || !eN) return false;
+    if (!aN) return false;
     var aStrip = aN.replace(/^[a-z]=/, '');
-    if (aN === eN || (aStrip && aStrip === eN)) return true;
-    var aNoPar = aN.replace(/^\(|\)$/g, '');
-    var eNoPar = eN.replace(/^\(|\)$/g, '');
-    if (aNoPar && aNoPar === eNoPar) return true;
-    if (aNoPar.indexOf(',') > 0 && eNoPar.indexOf(',') > 0 && aN.charAt(0) !== '(' && eN.charAt(0) !== '(') {
-      var aNums = aNoPar.split(',').map(parseN);
-      var eNums = eNoPar.split(',').map(parseN);
-      if (aNums.length === eNums.length && aNums.every(function (v) { return v !== null; }) && eNums.every(function (v) { return v !== null; })) {
-        aNums.sort(function (x, y) { return x - y; });
-        eNums.sort(function (x, y) { return x - y; });
-        if (aNums.every(function (v, idx) { return Math.abs(v - eNums[idx]) < 1e-6; })) return true;
-      }
-    }
-    var av = parseN(response);
-    var ev = parseN(answer);
-    if (av !== null && ev !== null && Math.abs(av - ev) < 1e-6) return true;
-    var asv = parseN(aStrip);
-    if (asv !== null && ev !== null && Math.abs(asv - ev) < 1e-6) return true;
+    var aPct = /%\s*$/.test(String(response == null ? '' : response));
     var kind = item && item.answerKind ? item.answerKind : 'number';
-    if (kind === 'expression' || kind === 'equation') {
-      var canon = function (ex) {
-        var ps = normA(ex).replace(/\+-/g, '-').split(/(?=[+-])/).filter(Boolean).map(function (t) { return t.charAt(0) === '+' ? t.slice(1) : t; });
-        ps.sort();
-        return ps.join('+');
-      };
-      if (aN.indexOf('=') >= 0 && eN.indexOf('=') >= 0) {
-        var ap = aN.split('=');
-        var ep = eN.split('=');
-        if (ap.length === 2 && ep.length === 2 && ((canon(ap[0]) === canon(ep[0]) && canon(ap[1]) === canon(ep[1])) || (canon(ap[0]) === canon(ep[1]) && canon(ap[1]) === canon(ep[0])))) return true;
-      } else if (canon(aN) === canon(eN)) return true;
-    }
-    if (kind === 'inequality') {
-      var flip = { '<': '>', '>': '<', '<=': '>=', '>=': '<=' };
-      var am = /^([a-z0-9.-]+)(<=|>=|<|>)([a-z0-9.-]+)$/.exec(aN);
-      var em = /^([a-z0-9.-]+)(<=|>=|<|>)([a-z0-9.-]+)$/.exec(eN);
-      if (am && em && am[1] === em[3] && am[3] === em[1] && flip[am[2]] === em[2]) return true;
+    var mr = (typeof window !== 'undefined' && window.AlloPacketMathRender && typeof window.AlloPacketMathRender.areEquivalent === 'function')
+      ? window.AlloPacketMathRender
+      : ((typeof globalThis !== 'undefined' && globalThis.AlloPacketMathRender && typeof globalThis.AlloPacketMathRender.areEquivalent === 'function') ? globalThis.AlloPacketMathRender : null);
+    var candidates = [answer].concat(item && Array.isArray(item.acceptedAnswers) ? item.acceptedAnswers : []);
+    for (var ci = 0; ci < candidates.length; ci++) {
+      var cand = candidates[ci];
+      var eN = normA(cand);
+      if (!eN) continue;
+      if (mr) {
+        try { if (mr.areEquivalent(response, cand, kind || 'auto')) return true; } catch (_) {}
+      }
+      if (kind === 'scientific') {
+        var sciPat = /(?:\*|x|\u00d7)\s*10\s*\^|e[+-]?\d+/i;
+        if (!sciPat.test(String(response == null ? '' : response))) continue;
+      }
+      if (aN === eN || (aStrip && aStrip === eN)) return true;
+      var aNoPar = aN.replace(/^\(|\)$/g, '');
+      var eNoPar = eN.replace(/^\(|\)$/g, '');
+      if (kind !== 'scientific' && kind !== 'point' && kind !== 'ordered_pair' && kind !== 'solution_set' && kind !== 'compound_inequality') {
+        if (aNoPar && aNoPar === eNoPar) return true;
+        if (aNoPar.indexOf(',') > 0 && eNoPar.indexOf(',') > 0 && aN.charAt(0) !== '(' && eN.charAt(0) !== '(') {
+          var aNums = aNoPar.split(',').map(parseN);
+          var eNums = eNoPar.split(',').map(parseN);
+          if (aNums.length === eNums.length && aNums.every(function (v) { return v !== null; }) && eNums.every(function (v) { return v !== null; })) {
+            aNums.sort(function (x, y) { return x - y; });
+            eNums.sort(function (x, y) { return x - y; });
+            if (aNums.every(function (v, idx) { return Math.abs(v - eNums[idx]) < 1e-6; })) return true;
+          }
+        }
+        var ePct = /%\s*$/.test(String(cand == null ? '' : cand));
+        var av = parseN(response);
+        var ev = parseN(cand);
+        if (av !== null && ev !== null && aPct === ePct && Math.abs(av - ev) < 1e-6) return true;
+        var asv = parseN(aStrip);
+        if (asv !== null && ev !== null && aPct === ePct && Math.abs(asv - ev) < 1e-6) return true;
+      }
+      if (kind === 'expression' || kind === 'equation') {
+        var canon = function (ex) {
+          var ps = normA(ex).replace(/\+-/g, '-').split(/(?=[+-])/).filter(Boolean).map(function (t) { return t.charAt(0) === '+' ? t.slice(1) : t; });
+          ps.sort();
+          return ps.join('+');
+        };
+        if (aN.indexOf('=') >= 0 && eN.indexOf('=') >= 0) {
+          var ap = aN.split('=');
+          var ep = eN.split('=');
+          if (ap.length === 2 && ep.length === 2 && ((canon(ap[0]) === canon(ep[0]) && canon(ap[1]) === canon(ep[1])) || (canon(ap[0]) === canon(ep[1]) && canon(ap[1]) === canon(ep[0])))) return true;
+        } else if (canon(aN) === canon(eN)) return true;
+      }
+      if (kind === 'inequality') {
+        var flip = { '<': '>', '>': '<', '<=': '>=', '>=': '<=' };
+        var am = /^([a-z0-9.-]+)(<=|>=|<|>)([a-z0-9.-]+)$/.exec(aN);
+        var em = /^([a-z0-9.-]+)(<=|>=|<|>)([a-z0-9.-]+)$/.exec(eN);
+        if (am && em && am[1] === em[3] && am[3] === em[1] && flip[am[2]] === em[2]) return true;
+      }
     }
     return false;
   }
@@ -4544,6 +6907,7 @@
         delete clean.rescue;
         delete clean.workedExample;
         delete clean.parallelExample;
+        delete clean.fadedExample;
         delete clean.solutionSteps;
         delete clean.mathGlossary;
         delete clean.errorAnalysis;
@@ -4571,6 +6935,31 @@
           };
         }
         clean.parallelExample = parEx;
+        // Wave 16A: IES Worked-Example Fading on Item 1 ONLY (fades away automatically on Items 2-3; never in Check mode)
+        if (idx === 0) {
+          var fadeSrc = generateTransferProblem(tplKey, clean, 'faded:' + formCode + ':' + (unit ? unit.id : strandKey));
+          var fadeStepsRaw = (fadeSrc && Array.isArray(fadeSrc.steps) && fadeSrc.steps.length >= 2)
+            ? fadeSrc.steps.slice(0, fadeSrc.steps.length - 1)
+            : (Array.isArray(parEx.steps) && parEx.steps.length >= 2
+              ? parEx.steps.slice(0, parEx.steps.length - 1)
+              : (Array.isArray(parEx.steps) && parEx.steps.length ? [parEx.steps[0]] : ['Set up the equation or expression using the same strategy as the worked model.']));
+          var fadeAns = (fadeSrc && fadeSrc.target != null && String(fadeSrc.target).trim()) ? String(fadeSrc.target).trim() : '';
+          var fadeFullLast = (fadeSrc && Array.isArray(fadeSrc.steps) && fadeSrc.steps.length) ? fadeSrc.steps[fadeSrc.steps.length - 1] : '';
+          clean.fadedExample = {
+            heading: 'Faded Example (Finish the Last Step)',
+            problem: (fadeSrc && fadeSrc.prompt) ? String(fadeSrc.prompt).replace(/^Transfer check:\s*/i, '') : parEx.problem,
+            workedSteps: fadeStepsRaw,
+            lastStepPrompt: fadeAns
+              ? 'Finish the last step: enter the final result of the warm-up example above.'
+              : 'Finish the last step on your own, then check off to solve Problem 1.',
+            lastStepAnswer: fadeAns,
+            answerKind: (fadeSrc && fadeSrc.answerKind) || clean.answerKind || 'number',
+            lastStepHint: parEx.tip || '',
+            fullLastStep: fadeFullLast,
+          };
+        } else {
+          delete clean.fadedExample;
+        }
         clean.rescue = {
           modelProblem: (activeWorkedModel && activeWorkedModel.problem) || parEx.problem,
           workedSteps: (activeWorkedModel && activeWorkedModel.steps) || parEx.steps || ['Review each step carefully.'],
@@ -4585,6 +6974,29 @@
       }
       return clean;
     });
+
+    if (opts.includePerformanceTask === true) {
+      var perf = performanceTaskForUnit(unit ? unit.id : '', strandKey);
+      if (perf && Array.isArray(perf.parts) && perf.parts.length === 3) {
+        var perfItem = {
+          id: perf.id,
+          word: perf.id,
+          kind: 'performance_task',
+          unitTitle: title,
+          prompt: perf.title,
+          target: 'A: ' + perf.parts[0].target + ' | B: ' + perf.parts[1].target + ' | C: ' + perf.parts[2].target,
+          answerKind: 'performance_task',
+          checkMode: isCheck,
+          maxAttempts: isCheck ? 1 : 4,
+          perfTask: perf,
+        };
+        if (perf.hsVisual) perfItem.hsVisual = clone(perf.hsVisual);
+        if (!isCheck) {
+          perfItem.solutionSteps = Array.isArray(perf.solutionSteps) ? perf.solutionSteps.slice() : [];
+        }
+        items.push(perfItem);
+      }
+    }
 
     var lesson = {
       schema: 'alloflow-take-home-lesson/v2',
@@ -4652,6 +7064,19 @@
     var mathRenderCss = (mathRender && typeof mathRender.MATH_RENDER_CSS === 'string')
       ? ('\n' + mathRender.MATH_RENDER_CSS)
       : '';
+    if (mathRender && typeof mathRender.embedSource === 'function' && extraAdapters[actId] && typeof extraAdapters[actId].render === 'function') {
+      var embedLang = homeLangs.length === 1 ? homeLangs[0] : 'en';
+      var spokenOps = null;
+      if (embedLang && embedLang !== 'en' && sb && typeof sb.getMathSpokenOperators === 'function') {
+        try { spokenOps = sb.getMathSpokenOperators(embedLang); } catch (_) { spokenOps = null; }
+      }
+      var mrCode = mathRender.embedSource({ varName: 'AlloPacketMathRender', ops: spokenOps, compact: true, lang: embedLang });
+      var origSecRender = extraAdapters[actId].render;
+      var wrappedSecRender = function (item, ctx) { return origSecRender(item, ctx); };
+      var wrappedSecSrc = 'function(item,ctx){if(typeof window!=="undefined"&&!window.AlloPacketMathRender){' + mrCode + 'window.AlloPacketMathRender=AlloPacketMathRender;}return (' + origSecRender.toString() + ')(item,ctx);}';
+      wrappedSecRender.toString = function () { return wrappedSecSrc; };
+      extraAdapters[actId] = Object.assign({}, extraAdapters[actId], { render: wrappedSecRender });
+    }
 
     var html = withSpeechManifest(loader.buildHtml(lesson, {
       extraAdapters: isCheck ? undefined : extraAdapters,
@@ -4742,19 +7167,331 @@
       + '</div></body></html>';
   }
 
-  function buildVisualMathDocxModel(lessons, title, homeLangs, sb) {
+  function buildHsVisualSvg(spec) {
+    if (!spec || typeof spec !== 'object' || !spec.kind) return '';
+    var SVG_NS = ['http:', '', 'www.w3.org', '2000', 'svg'].join('/');
+    var escS = function (v) {
+      return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    };
+    var frame = function (w, h, body) {
+      return '<svg xmlns="' + SVG_NS + '" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '">'
+        + '<rect x="0" y="0" width="' + w + '" height="' + h + '" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>'
+        + body + '</svg>';
+    };
+    var k = String(spec.kind || '');
+    if (k === 'exp_scale') {
+      var lo = Number.isFinite(Number(spec.minExp)) ? Number(spec.minExp) : -4;
+      var hi = Number.isFinite(Number(spec.maxExp)) ? Number(spec.maxExp) : 4;
+      if (hi <= lo) { lo = -4; hi = 4; }
+      var xOf = function (e) { return 28 + ((e - lo) / (hi - lo)) * 284; };
+      var b = '<text x="170" y="20" font-family="Arial,sans-serif" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">' + escS(spec.caption || 'Powers of 10 Place-Value Shift') + '</text>'
+        + '<line x1="24" y1="72" x2="316" y2="72" stroke="#0f172a" stroke-width="2"/>';
+      for (var e = lo; e <= hi; e++) {
+        var px = xOf(e).toFixed(1);
+        b += '<line x1="' + px + '" y1="' + (e === 0 ? 60 : 65) + '" x2="' + px + '" y2="' + (e === 0 ? 84 : 79) + '" stroke="#0f172a" stroke-width="' + (e === 0 ? 3 : 1.4) + '"/>';
+        b += '<text x="' + px + '" y="99" font-family="Arial,sans-serif" font-size="10" text-anchor="middle" fill="#0f172a">' + ((hi > 5 && lo >= 0) ? String(e) : ('10^' + (e < 0 ? ('\u2212' + Math.abs(e)) : String(e)))) + '</text>';
+      }
+      var fe = Number.isFinite(Number(spec.fromExp)) ? Math.max(lo, Math.min(hi, Number(spec.fromExp))) : lo;
+      var te = Number.isFinite(Number(spec.toExp)) ? Math.max(lo, Math.min(hi, Number(spec.toExp))) : hi;
+      var fx = xOf(fe).toFixed(1), tx = xOf(te).toFixed(1);
+      b += '<circle cx="' + fx + '" cy="72" r="4.5" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>'
+        + '<circle cx="' + tx + '" cy="72" r="5" fill="#1d4ed8"/>';
+      if (fx !== tx) {
+        b += '<path d="M' + fx + ' 62 Q' + ((Number(fx) + Number(tx)) / 2).toFixed(1) + ' 28 ' + tx + ' 62" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>'
+          + '<text x="' + ((Number(fx) + Number(tx)) / 2).toFixed(1) + '" y="40" font-family="Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1d4ed8">' + escS(spec.shiftLabel || 'Shift') + '</text>';
+      }
+      if (spec.subLabel) b += '<text x="170" y="119" font-family="Arial,sans-serif" font-size="10.5" text-anchor="middle" fill="#0f172a">' + escS(spec.subLabel) + '</text>';
+      return frame(340, 128, b);
+    }
+    if (k === 'radical_square') {
+      return frame(320, 152,
+        '<rect x="96" y="10" width="128" height="32" rx="6" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8"/>'
+        + '<text x="160" y="31" font-family="Arial,sans-serif" font-size="13" font-weight="700" text-anchor="middle" fill="#0f172a">' + escS(spec.topLabel || '\u221a(n)') + '</text>'
+        + '<line x1="138" y1="42" x2="86" y2="68" stroke="#0f172a" stroke-width="1.8"/>'
+        + '<line x1="182" y1="42" x2="234" y2="68" stroke="#0f172a" stroke-width="1.8"/>'
+        + '<rect x="30" y="68" width="112" height="62" rx="6" fill="#ecfdf5" stroke="#0f766e" stroke-width="2"/>'
+        + '<text x="86" y="92" font-family="Arial,sans-serif" font-size="11" font-weight="700" text-anchor="middle" fill="#0f766e">' + escS(spec.squareLabel || 'Perfect Square') + '</text>'
+        + '<text x="86" y="116" font-family="Arial,sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="#0f172a">' + escS(spec.rootLabel || 'a \u00d7 a') + '</text>'
+        + '<rect x="178" y="68" width="112" height="62" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>'
+        + '<text x="234" y="92" font-family="Arial,sans-serif" font-size="11" font-weight="700" text-anchor="middle" fill="#1d4ed8">' + escS(spec.leftoverLabel || 'Leftover') + '</text>'
+        + '<text x="234" y="116" font-family="Arial,sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="#0f172a">' + escS(spec.leftoverVal || '\u221ab') + '</text>'
+        + (spec.caption ? '<text x="160" y="146" font-family="Arial,sans-serif" font-size="10" text-anchor="middle" fill="#0f172a">' + escS(spec.caption) + '</text>' : ''));
+    }
+    if (k === 'systems_graph') {
+      var sxLo = Number.isFinite(Number(spec.minX)) ? Number(spec.minX) : -2;
+      var sxHi = Number.isFinite(Number(spec.maxX)) ? Number(spec.maxX) : 12;
+      var syLo = Number.isFinite(Number(spec.minY)) ? Number(spec.minY) : -2;
+      var syHi = Number.isFinite(Number(spec.maxY)) ? Number(spec.maxY) : 12;
+      var gx = function (v) { return 42 + ((v - sxLo) / (sxHi - sxLo)) * 214; };
+      var gy = function (v) { return 158 - ((v - syLo) / (syHi - syLo)) * 126; };
+      var xStep = (sxHi - sxLo) <= 10 ? 2 : 4;
+      var yStep = (syHi - syLo) <= 10 ? 2 : 4;
+      var sg = '';
+      for (var xi = Math.ceil(sxLo / xStep) * xStep; xi <= sxHi; xi += xStep) {
+        var px2 = gx(xi).toFixed(1);
+        sg += '<line x1="' + px2 + '" y1="32" x2="' + px2 + '" y2="158" stroke="' + (xi === 0 ? '#0f172a' : '#cbd5e1') + '" stroke-width="' + (xi === 0 ? 2 : 1) + '"/>';
+        sg += '<text x="' + px2 + '" y="174" font-family="Arial,sans-serif" font-size="10" text-anchor="middle" fill="#0f172a">' + (xi < 0 ? ('\u2212' + Math.abs(xi)) : xi) + '</text>';
+      }
+      for (var yi = Math.ceil(syLo / yStep) * yStep; yi <= syHi; yi += yStep) {
+        var py2 = gy(yi).toFixed(1);
+        sg += '<line x1="42" y1="' + py2 + '" x2="256" y2="' + py2 + '" stroke="' + (yi === 0 ? '#0f172a' : '#cbd5e1') + '" stroke-width="' + (yi === 0 ? 2 : 1) + '"/>';
+        sg += '<text x="34" y="' + (Number(py2) + 4).toFixed(1) + '" font-family="Arial,sans-serif" font-size="10" text-anchor="end" fill="#0f172a">' + (yi < 0 ? ('\u2212' + Math.abs(yi)) : yi) + '</text>';
+      }
+      var l1 = Array.isArray(spec.line1) ? spec.line1 : [0, 10, 10, 0];
+      var l2 = Array.isArray(spec.line2) ? spec.line2 : [4, 0, 10, 6];
+      sg += '<line x1="' + gx(l1[0]).toFixed(1) + '" y1="' + gy(l1[1]).toFixed(1) + '" x2="' + gx(l1[2]).toFixed(1) + '" y2="' + gy(l1[3]).toFixed(1) + '" stroke="#1d4ed8" stroke-width="2.2"/>';
+      sg += '<line x1="' + gx(l2[0]).toFixed(1) + '" y1="' + gy(l2[1]).toFixed(1) + '" x2="' + gx(l2[2]).toFixed(1) + '" y2="' + gy(l2[3]).toFixed(1) + '" stroke="#0f766e" stroke-width="2.2" stroke-dasharray="5 3"/>';
+      if (Number.isFinite(Number(spec.ix)) && Number.isFinite(Number(spec.iy))) {
+        var ixp2 = gx(Number(spec.ix)), iyp2 = gy(Number(spec.iy));
+        sg += '<circle cx="' + ixp2.toFixed(1) + '" cy="' + iyp2.toFixed(1) + '" r="5" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>';
+        sg += '<text x="' + Math.min(244, ixp2 + 28).toFixed(1) + '" y="' + Math.max(46, iyp2 - 8).toFixed(1) + '" font-family="Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1d4ed8">' + escS(spec.intersectionLabel || '(x, y) = ?') + '</text>';
+      }
+      if (spec.label1) sg += '<text x="98" y="20" font-family="Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1d4ed8">' + escS(spec.label1) + '</text>';
+      if (spec.label2) sg += '<text x="214" y="20" font-family="Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="middle" fill="#0f766e">' + escS(spec.label2) + '</text>';
+      return frame(300, 190, sg);
+    }
+    if (k === 'quadratic_box') {
+      if (spec.mode === 'parabola') {
+        return frame(320, 156,
+          '<text x="160" y="16" font-family="Arial,sans-serif" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">' + escS(spec.caption || 'y = ax\u00b2 + bx + c') + '</text>'
+          + '<line x1="36" y1="108" x2="284" y2="108" stroke="#0f172a" stroke-width="2"/>'
+          + '<line x1="160" y1="24" x2="160" y2="138" stroke="#0f172a" stroke-width="2"/>'
+          + '<path d="M74 30 Q160 194 246 30" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>'
+          + '<circle cx="112" cy="108" r="4.5" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>'
+          + '<circle cx="208" cy="108" r="4.5" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>'
+          + '<text x="112" y="126" font-family="Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1d4ed8">' + escS(spec.root1Label || 'r\u2081') + '</text>'
+          + '<text x="208" y="126" font-family="Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1d4ed8">' + escS(spec.root2Label || 'r\u2082') + '</text>'
+          + (spec.subLabel ? '<text x="160" y="150" font-family="Arial,sans-serif" font-size="10" text-anchor="middle" fill="#0f172a">' + escS(spec.subLabel) + '</text>' : ''));
+      }
+      return frame(320, 156,
+        '<text x="160" y="16" font-family="Arial,sans-serif" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">' + escS(spec.caption || 'Factoring Area Box') + '</text>'
+        + '<text x="124" y="34" font-family="Arial,sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="#1d4ed8">' + escS(spec.top1 || 'x') + '</text>'
+        + '<text x="204" y="34" font-family="Arial,sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="#1d4ed8">' + escS(spec.top2 || '?') + '</text>'
+        + '<text x="66" y="68" font-family="Arial,sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="#1d4ed8">' + escS(spec.left1 || 'x') + '</text>'
+        + '<text x="66" y="112" font-family="Arial,sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="#1d4ed8">' + escS(spec.left2 || '?') + '</text>'
+        + '<rect x="84" y="42" width="80" height="44" fill="#ecfdf5" stroke="#0f172a" stroke-width="1.8"/>'
+        + '<text x="124" y="69" font-family="Arial,sans-serif" font-size="13" font-weight="700" text-anchor="middle" fill="#0f172a">' + escS(spec.tl || 'x\u00b2') + '</text>'
+        + '<rect x="164" y="42" width="80" height="44" fill="#ffffff" stroke="#0f172a" stroke-width="1.8"/>'
+        + '<text x="204" y="69" font-family="Arial,sans-serif" font-size="12" text-anchor="middle" fill="#0f172a">' + escS(spec.tr || '?x') + '</text>'
+        + '<rect x="84" y="86" width="80" height="44" fill="#ffffff" stroke="#0f172a" stroke-width="1.8"/>'
+        + '<text x="124" y="113" font-family="Arial,sans-serif" font-size="12" text-anchor="middle" fill="#0f172a">' + escS(spec.bl || '?x') + '</text>'
+        + '<rect x="164" y="86" width="80" height="44" fill="#eff6ff" stroke="#0f172a" stroke-width="1.8"/>'
+        + '<text x="204" y="113" font-family="Arial,sans-serif" font-size="13" font-weight="700" text-anchor="middle" fill="#0f172a">' + escS(spec.br || 'c') + '</text>'
+        + (spec.subLabel ? '<text x="160" y="148" font-family="Arial,sans-serif" font-size="10" text-anchor="middle" fill="#0f172a">' + escS(spec.subLabel) + '</text>' : ''));
+    }
+    if (k === 'trig_triangle') {
+      return frame(290, 156,
+        (spec.caption ? '<text x="145" y="16" font-family="Arial,sans-serif" font-size="11" font-weight="700" text-anchor="middle" fill="#0f172a">' + escS(spec.caption) + '</text>' : '')
+        + '<polygon points="68,124 68,30 232,124" fill="#f8fafc" stroke="#0f172a" stroke-width="2"/>'
+        + '<rect x="68" y="110" width="14" height="14" fill="none" stroke="#0f172a" stroke-width="1.5"/>'
+        + '<path d="M196 124 A36 36 0 0 1 202 106" fill="none" stroke="#1d4ed8" stroke-width="2"/>'
+        + '<text x="185" y="118" font-family="Arial,sans-serif" font-size="12.5" font-weight="700" text-anchor="middle" fill="#1d4ed8">\u03b8</text>'
+        + '<text x="36" y="80" font-family="Arial,sans-serif" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f766e">' + escS(spec.opp || 'Opp') + '</text>'
+        + '<text x="150" y="144" font-family="Arial,sans-serif" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">' + escS(spec.adj || 'Adj') + '</text>'
+        + '<text x="168" y="68" font-family="Arial,sans-serif" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1d4ed8">' + escS(spec.hyp || 'Hyp') + '</text>');
+    }
+    if (k === 'solid_3d') {
+      if (spec.shape === 'circle') {
+        return frame(270, 152,
+          '<circle cx="135" cy="72" r="48" fill="#f8fafc" stroke="#0f172a" stroke-width="2"/>'
+          + '<circle cx="135" cy="72" r="3" fill="#0f172a"/>'
+          + '<line x1="135" y1="72" x2="183" y2="72" stroke="#1d4ed8" stroke-width="2"/>'
+          + '<text x="159" y="64" font-family="Arial,sans-serif" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1d4ed8">' + escS(spec.r || 'r') + '</text>'
+          + '<text x="135" y="140" font-family="Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="middle" fill="#0f172a">' + escS(spec.caption || 'Circle \u00b7 A = \u03c0r\u00b2') + '</text>');
+      }
+      return frame(270, 152,
+        '<ellipse cx="118" cy="36" rx="50" ry="14" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/>'
+        + '<line x1="68" y1="36" x2="68" y2="112" stroke="#0f172a" stroke-width="2"/>'
+        + '<line x1="168" y1="36" x2="168" y2="112" stroke="#0f172a" stroke-width="2"/>'
+        + '<ellipse cx="118" cy="112" rx="50" ry="14" fill="#f8fafc" stroke="#0f172a" stroke-width="2"/>'
+        + '<line x1="118" y1="36" x2="168" y2="36" stroke="#1d4ed8" stroke-width="2"/>'
+        + '<circle cx="118" cy="36" r="3" fill="#0f172a"/>'
+        + '<text x="143" y="28" font-family="Arial,sans-serif" font-size="11" font-weight="700" text-anchor="middle" fill="#1d4ed8">' + escS(spec.r || 'r') + '</text>'
+        + '<text x="202" y="78" font-family="Arial,sans-serif" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">' + escS(spec.h || 'h') + '</text>'
+        + '<text x="135" y="144" font-family="Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="middle" fill="#0f172a">' + escS(spec.caption || 'Cylinder \u00b7 V = \u03c0r\u00b2h') + '</text>');
+    }
+    if (k === 'exp_growth_curve') {
+      return frame(320, 158,
+        '<text x="160" y="16" font-family="Arial,sans-serif" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">' + escS(spec.caption || 'Exponential Growth / Decay') + '</text>'
+        + '<line x1="36" y1="124" x2="286" y2="124" stroke="#0f172a" stroke-width="2"/>'
+        + '<line x1="86" y1="26" x2="86" y2="140" stroke="#0f172a" stroke-width="2"/>'
+        + '<path d="' + (spec.decay ? 'M52 34 Q130 116 276 121' : 'M46 121 Q158 118 214 78 T276 32') + '" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>'
+        + '<circle cx="86" cy="' + (spec.decay ? '58' : '112') + '" r="4.5" fill="#0f766e"/>'
+        + '<text x="122" y="' + (spec.decay ? '54' : '106') + '" font-family="Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="middle" fill="#0f766e">' + escS(spec.yIntLabel || '(0, a)') + '</text>'
+        + (spec.subLabel ? '<text x="160" y="148" font-family="Arial,sans-serif" font-size="10" text-anchor="middle" fill="#0f172a">' + escS(spec.subLabel) + '</text>' : ''));
+    }
+    if (k === 'rational_asymptote') {
+      return frame(320, 160,
+        '<text x="160" y="16" font-family="Arial,sans-serif" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">' + escS(spec.caption || 'Rational Function & Domain') + '</text>'
+        + '<line x1="32" y1="92" x2="288" y2="92" stroke="#0f172a" stroke-width="1.8"/>'
+        + '<line x1="146" y1="24" x2="146" y2="142" stroke="#0f172a" stroke-width="1.8"/>'
+        + '<line x1="186" y1="26" x2="186" y2="140" stroke="#0f766e" stroke-width="2" stroke-dasharray="5 3"/>'
+        + '<line x1="36" y1="74" x2="284" y2="74" stroke="#0f766e" stroke-width="1.6" stroke-dasharray="5 3"/>'
+        + '<path d="M44 82 Q150 86 176 138" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>'
+        + '<path d="M196 30 Q212 68 278 71" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>'
+        + '<text x="234" y="42" font-family="Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="middle" fill="#0f766e">' + escS(spec.asymptoteLabel || 'denom = 0') + '</text>'
+        + (spec.subLabel ? '<text x="160" y="152" font-family="Arial,sans-serif" font-size="10" text-anchor="middle" fill="#0f172a">' + escS(spec.subLabel) + '</text>' : ''));
+    }
+    if (k === 'normal_curve') {
+      var nb = '<text x="170" y="16" font-family="Arial,sans-serif" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">' + escS(spec.caption || 'Normal Distribution (68\u201395\u201399.7%)') + '</text>'
+        + '<line x1="24" y1="114" x2="316" y2="114" stroke="#0f172a" stroke-width="2"/>'
+        + '<path d="M32 113 C86 112 116 90 140 54 C152 36 161 28 170 28 C179 28 188 36 200 54 C224 90 254 112 308 113" fill="#ecfdf5" stroke="#1d4ed8" stroke-width="2.2"/>';
+      [-3, -2, -1, 0, 1, 2, 3].forEach(function (z) {
+        var zx = 170 + z * 42;
+        nb += '<line x1="' + zx + '" y1="108" x2="' + zx + '" y2="120" stroke="#0f172a" stroke-width="' + (z === 0 ? 2.6 : 1.3) + '"/>';
+        nb += '<text x="' + zx + '" y="134" font-family="Arial,sans-serif" font-size="9.5" text-anchor="middle" fill="#0f172a">' + (z === 0 ? '\u03bc' : ((z > 0 ? '+' : '\u2212') + Math.abs(z) + '\u03c3')) + '</text>';
+      });
+      nb += '<text x="170" y="86" font-family="Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="middle" fill="#0f766e">68% (\u00b11\u03c3)</text>'
+        + '<text x="170" y="104" font-family="Arial,sans-serif" font-size="9.5" text-anchor="middle" fill="#0f172a">95% (\u00b12\u03c3) \u00b7 99.7% (\u00b13\u03c3)</text>'
+        + (spec.subLabel ? '<text x="170" y="150" font-family="Arial,sans-serif" font-size="10" text-anchor="middle" fill="#0f172a">' + escS(spec.subLabel) + '</text>' : '');
+      return frame(340, 158, nb);
+    }
+    return '';
+  }
+
+  // Host-side exported Wave 17A Diagnostic Step-by-Step Equation Error Coach
+  function diagnoseEquationStepError(prevLine, currLine) {
+    var pEq = String(prevLine || '').trim();
+    var cEq = String(currLine || '').trim();
+    if (!pEq || !cEq || pEq.indexOf('=') < 0 || cEq.indexOf('=') < 0) return { equivalent: false, diag: null, message: '' };
+    var pParts = pEq.split('=');
+    var cParts = cEq.split('=');
+    if (pParts.length !== 2 || cParts.length !== 2) return { equivalent: false, diag: null, message: '' };
+    var varM = /[a-z]/i.exec(pEq + ' ' + cEq);
+    var v = varM ? varM[0].toLowerCase() : 'x';
+
+    function evalSide(raw) {
+      var s = String(raw || '').toLowerCase()
+        .replace(/[\u2212\u2013\u2014]/g, '-').replace(/[\u00d7\u00b7]/g, '*').replace(/\u00f7/g, '/').replace(/\s+/g, '');
+      if (!s) return null;
+      s = s.replace(new RegExp('(\\d)(' + v + '|\\()', 'g'), '$1*$2')
+        .replace(new RegExp('(' + v + '|\\))(\\d|' + v + '|\\()', 'g'), '$1*$2');
+      var pos = 0;
+      var mulL = function (x, y) {
+        if (Math.abs(x.a) > 1e-9 && Math.abs(y.a) > 1e-9) return null;
+        return { a: x.a * y.b + y.a * x.b, b: x.b * y.b };
+      };
+      function pE() {
+        var left = pT();
+        if (!left) return null;
+        while (pos < s.length && (s.charAt(pos) === '+' || s.charAt(pos) === '-')) {
+          var op = s.charAt(pos++);
+          var right = pT();
+          if (!right) return null;
+          left = op === '+' ? { a: left.a + right.a, b: left.b + right.b } : { a: left.a - right.a, b: left.b - right.b };
+        }
+        return left;
+      }
+      function pT() {
+        var left = pU();
+        if (!left) return null;
+        while (pos < s.length && (s.charAt(pos) === '*' || s.charAt(pos) === '/')) {
+          var op = s.charAt(pos++);
+          var right = pU();
+          if (!right) return null;
+          if (op === '*') { left = mulL(left, right); if (!left) return null; }
+          else { if (Math.abs(right.a) > 1e-9 || Math.abs(right.b) < 1e-9) return null; left = { a: left.a / right.b, b: left.b / right.b }; }
+        }
+        return left;
+      }
+      function pU() {
+        if (s.charAt(pos) === '+') { pos++; return pU(); }
+        if (s.charAt(pos) === '-') { pos++; var r = pU(); return r ? { a: -r.a, b: -r.b } : null; }
+        return pP();
+      }
+      function pP() {
+        if (s.charAt(pos) === '(') {
+          pos++;
+          var inner = pE();
+          if (!inner || s.charAt(pos) !== ')') return null;
+          pos++;
+          return inner;
+        }
+        if (s.charAt(pos) === v) { pos++; return { a: 1, b: 0 }; }
+        var nm = /^(?:\d+\.?\d*|\.\d+)/.exec(s.slice(pos));
+        if (!nm) return null;
+        pos += nm[0].length;
+        return { a: 0, b: Number(nm[0]) };
+      }
+      var res = pE();
+      return (res && pos === s.length && isFinite(res.a) && isFinite(res.b)) ? res : null;
+    }
+
+    var pL = evalSide(pParts[0]), pR = evalSide(pParts[1]);
+    var cL = evalSide(cParts[0]), cR = evalSide(cParts[1]);
+    if (!pL || !pR || !cL || !cR) return { equivalent: false, diag: null, message: '' };
+    var pDa = pL.a - pR.a, pDb = pR.b - pL.b;
+    var cDa = cL.a - cR.a, cDb = cR.b - cL.b;
+    var pSol = Math.abs(pDa) > 1e-9 ? (pDb / pDa) : null;
+    var cSol = Math.abs(cDa) > 1e-9 ? (cDb / cDa) : null;
+    if (pSol !== null && cSol !== null && Math.abs(pSol - cSol) < 1e-6) {
+      return { equivalent: true, diag: null, message: 'Equivalent equation step — both sides stay balanced.' };
+    }
+    var eqSide = function (s1, s2) { return Math.abs(s1.a - s2.a) < 1e-6 && Math.abs(s1.b - s2.b) < 1e-6; };
+    var normP = pEq.replace(/[\u2212\u2013\u2014]/g, '-').replace(/\s+/g, '');
+    var distRe = new RegExp('(-?\\d+(?:\\.\\d+)?)\\((-?\\d*(?:\\.\\d+)?)' + v + '([+-]\\d+(?:\\.\\d+)?)\\)', 'i');
+    var dm = distRe.exec(normP);
+    if (dm) {
+      var outA = Number(dm[1]), inK = dm[2] === '' ? 1 : (dm[2] === '-' ? -1 : Number(dm[2])), inB = Number(dm[3]);
+      if (Math.abs(outA) > 1 && isFinite(inK) && isFinite(inB)) {
+        var badCoef = outA * inK;
+        if ((Math.abs(cL.a - badCoef) < 1e-6 && Math.abs(cL.b - inB) < 1e-6) || (Math.abs(cR.a - badCoef) < 1e-6 && Math.abs(cR.b - inB) < 1e-6)) {
+          return { equivalent: false, diag: 'diag_distribute_second_term', message: 'Distributive check: multiply ' + outA + ' by BOTH terms inside the parentheses (including ' + inB + ').' };
+        }
+      }
+    }
+    var sameL = eqSide(pL, cL), sameR = eqSide(pR, cR);
+    if ((sameL && !sameR) || (!sameL && sameR)) {
+      return { equivalent: false, diag: 'diag_one_side_only', message: 'Balance check: only one side of the equation changed — apply the same operation to BOTH sides of =.' };
+    }
+    if (Math.abs(pL.a - cL.a) < 1e-6 && Math.abs(pR.a - cR.a) < 1e-6 && Math.abs(pL.a) > 1e-6) {
+      if (Math.abs(pL.b) > 1e-6 && Math.abs(cL.b) < 1e-6 && Math.abs((cR.b - pR.b) - pL.b) < 1e-6) {
+        return { equivalent: false, diag: 'diag_wrong_inverse', message: 'Inverse operation check: use the OPPOSITE operation on both sides (undo + with \u2212, and undo \u2212 with +).' };
+      }
+    }
+    if (Math.abs(pL.b) < 1e-6 && Math.abs(pR.a) < 1e-6 && Math.abs(pL.a) > 1 + 1e-6 && Math.abs(cL.a - 1) < 1e-6 && Math.abs(cL.b) < 1e-6 && Math.abs(cR.a) < 1e-6) {
+      if (Math.abs(cR.b - (pR.b * pL.a)) < 1e-6 || Math.abs(cR.b - (pR.b - pL.a)) < 1e-6 || Math.abs(cR.b - (pR.b + pL.a)) < 1e-6) {
+        return { equivalent: false, diag: 'diag_wrong_inverse', message: 'Inverse operation check: divide both sides by the coefficient ' + pL.a + ' instead of multiplying or adding/subtracting.' };
+      }
+    }
+    if (pSol !== null && cSol !== null && Math.abs(pSol) > 1e-6 && Math.abs(cSol + pSol) < 1e-6) {
+      return { equivalent: false, diag: 'diag_sign_error', message: 'Sign check: your value has the opposite +/\u2212 sign — recheck signs when moving terms or dividing by a negative.' };
+    }
+    if ((Math.abs(cR.b + pR.b) < 1e-6 && Math.abs(pR.b) > 1e-6) || (Math.abs(cL.a + pL.a) < 1e-6 && Math.abs(pL.a) > 1e-6)) {
+      return { equivalent: false, diag: 'diag_sign_error', message: 'Sign check: watch the +/\u2212 sign on constants and coefficients when moving across =.' };
+    }
+    return { equivalent: false, diag: null, message: 'Not equivalent yet — check that you applied the same operation to both sides.' };
+  }
+
+  function buildVisualMathDocxModel(lessons, title, homeLangs, sb, opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
     var list = Array.isArray(lessons) ? lessons : [lessons];
     var steps = [];
     var items = [];
+    var includeWorked = o.includeWorkedSteps !== false && o.workedSolutions !== false;
     list.forEach(function (les) {
       var blkItems = (les && les.blocks && les.blocks[0] && les.blocks[0].items) || [];
       blkItems.forEach(function (it) {
-        items.push({
-          prompt: it.prompt || '',
+        var isPerf = it.kind === 'performance_task' && it.perfTask && Array.isArray(it.perfTask.parts);
+        var promptText = it.prompt || '';
+        if (isPerf) {
+          var partLines = it.perfTask.parts.map(function (p) { return p.prompt || ''; }).filter(Boolean);
+          promptText = (it.perfTask.title || promptText) + '\n' + (it.perfTask.scenario ? (it.perfTask.scenario + '\n') : '') + partLines.join('\n');
+        }
+        var entry = {
+          prompt: promptText,
           answer: it.target || '',
-          steps: Array.isArray(it.solutionSteps) ? it.solutionSteps : [],
-          workspace: it.kind === 'area_box' ? 'area_model' : (it.kind === 'number_line_signed' || it.kind === 'inequality_ray' ? 'number_line' : 'box'),
-        });
+          steps: includeWorked && Array.isArray(it.solutionSteps) ? it.solutionSteps : [],
+          workspace: isPerf ? 'equation_steps' : (it.kind === 'area_box' ? 'area_model' : (it.kind === 'number_line_signed' || it.kind === 'inequality_ray' ? 'number_line' : 'box')),
+        };
+        if (it.hsVisual && it.hsVisual.kind) {
+          var hsSvg = buildHsVisualSvg(it.hsVisual);
+          if (hsSvg) {
+            entry.diagramSvg = hsSvg;
+            entry.essentialVisual = true;
+          }
+        }
+        items.push(entry);
         if (steps.length < 4 && Array.isArray(it.solutionSteps) && it.solutionSteps.length) {
           steps.push({ heading: it.prompt || '', text: it.solutionSteps.join(' -> ') });
         }
@@ -4764,7 +7501,7 @@
       ? sb.getMathGlossary('secondary', homeLangs)
       : undefined;
     var gloss = (rawGloss && rawGloss.glossary && typeof rawGloss.glossary === 'object') ? rawGloss.glossary : rawGloss;
-    return {
+    var model = {
       title: str(title || 'Secondary Math Worked-Steps Handout', 80),
       subtitle: 'Offline Practice & Worked Steps',
       mode: 'practice',
@@ -4772,7 +7509,11 @@
       bilingualGlossary: gloss,
       steps: steps,
       items: items,
+      includeWorkedSteps: includeWorked,
+      workedSolutions: includeWorked,
     };
+    if (o.density) model.density = String(o.density);
+    return model;
   }
 
   function buildTier1BundleZip(options, zipApi) {
@@ -5039,6 +7780,7 @@
     STRANDS: STRANDS,
     DIAG_CODES: DIAG_CODES,
     ERROR_ANALYSIS_CASES: ERROR_ANALYSIS_CASES,
+    PERFORMANCE_TASKS: PERFORMANCE_TASKS,
     UNITS: UNITS,
     FORM_B_UNITS: FORM_B_UNITS,
     SECONDARY_GLOSSARY_DEFS: SECONDARY_GLOSSARY_DEFS,
@@ -5050,6 +7792,7 @@
     unitsForStrand: unitsForStrand,
     getUnitItems: getUnitItems,
     errorAnalysisForUnit: errorAnalysisForUnit,
+    performanceTaskForUnit: performanceTaskForUnit,
     buildSecondaryGlossaryEntries: buildSecondaryGlossaryEntries,
     allBuiltInPrompts: allBuiltInPrompts,
     generateTransferProblem: generateTransferProblem,
@@ -5062,6 +7805,8 @@
     buildStudyGuideHtml: buildStudyGuideHtml,
     buildStudyGuideDocxModel: buildStudyGuideDocxModel,
     buildVisualMathDocxModel: buildVisualMathDocxModel,
+    buildHsVisualSvg: buildHsVisualSvg,
+    diagnoseEquationStepError: diagnoseEquationStepError,
     buildTier1BundleZip: buildTier1BundleZip,
   };
 

@@ -5,13 +5,13 @@
   "category": "Water Utility / Public Health",
   "status": "remediated_dual_ua2_wt1a_needs_human_at",
   "provenance": "local_visual_rebuild_wave17_dual_ua2_wt1a",
-  "auditedAt": "2026-12-20T23:33:31.651Z",
+  "auditedAt": "2026-12-26T16:28:51.779Z",
   "sourceUrl": "https://www.pwd.org/wp-content/uploads/2025/05/2025_Annual_Water_Quality_Report.pdf",
   "sourceBytes": 4756681,
   "sourceSha256": "453ae076260d42f3b96830003a1b0da74299ef273ca20f2941a3a5cf885ff1e6",
-  "remediatedPdfBytes": 1375879,
-  "remediatedPdfSha256": "24bdc431cb16c4cfe032b79f7a39925e9c9c8641738aceed44109119fb5acaee",
-  "remediatedHtmlSha256": "e248131bea3a550c1c9496f9544e3b2efa638ea1a1f5e6826c1b8c0834bc11d7",
+  "remediatedPdfBytes": 1370058,
+  "remediatedPdfSha256": "96100ed92d9d0671bed846a764e21e0f299aa2072d4731fbe192b23b2b9a697a",
+  "remediatedHtmlSha256": "18db1dd0fcd5eb5afbc69f03c8ce71ad041bae784a5e0f10893f3ee10ee63d3e",
   "wtpdfDeclarations": [
     "accessibility"
   ],
@@ -29,7 +29,7 @@
   },
   "after": {
     "failedChecks": 0,
-    "passedChecks": 83234,
+    "passedChecks": 83880,
     "failedRules": 0,
     "passedRules": 1727,
     "axeViolations": 0
@@ -163,12 +163,12 @@
     "failedRules": 0,
     "failedChecks": 0,
     "passedRules": 1727,
-    "passedChecks": 83234,
+    "passedChecks": 83880,
     "failedRuleSummaries": [],
-    "inputSha256": "24bdc431cb16c4cfe032b79f7a39925e9c9c8641738aceed44109119fb5acaee",
-    "inputBytes": 1375879,
-    "validatedAt": "2026-12-20T23:33:21.906Z",
-    "validationDurationMs": 11313
+    "inputSha256": "96100ed92d9d0671bed846a764e21e0f299aa2072d4731fbe192b23b2b9a697a",
+    "inputBytes": 1370058,
+    "validatedAt": "2026-12-26T16:28:51.789Z",
+    "validationDurationMs": 5255
   },
   "wtpdfAudit": [
     {
@@ -180,12 +180,12 @@
       "failedRules": 0,
       "failedChecks": 0,
       "passedRules": 1723,
-      "passedChecks": 83230,
+      "passedChecks": 83876,
       "failedRuleSummaries": [],
-      "inputSha256": "24bdc431cb16c4cfe032b79f7a39925e9c9c8641738aceed44109119fb5acaee",
-      "inputBytes": 1375879,
-      "validatedAt": "2026-12-20T23:33:31.630Z",
-      "validationDurationMs": 9715
+      "inputSha256": "96100ed92d9d0671bed846a764e21e0f299aa2072d4731fbe192b23b2b9a697a",
+      "inputBytes": 1370058,
+      "validatedAt": "2026-12-26T16:28:51.789Z",
+      "validationDurationMs": 5461
     }
   ],
   "axeCoreWcag22Aa": {
@@ -906,8 +906,17 @@
     "pdfVersion": "1.4",
     "hasPdf2Namespace": true,
     "pdfUaPart": "2",
+    "wtpdfDeclarations": [
+      "accessibility"
+    ],
     "hasBookmarksForLongDoc": true,
     "wtpdfReady": false,
+    "rtlDirection": {
+      "catalogLang": "en",
+      "isRtlLang": false,
+      "hasDirectionR2L": false,
+      "needsR2L": false
+    },
     "checkpoints": [
       {
         "id": "01-005",
@@ -931,13 +940,13 @@
         "id": "09-004",
         "name": "Page Tab Order (/Tabs /S)",
         "pass": true,
-        "detail": "All 5 annotated page(s) use /Tabs /S"
+        "detail": "All 6 annotated page(s) use /Tabs /S"
       },
       {
         "id": "13-004",
-        "name": "Link Annotations (/Contents)",
+        "name": "Link Annotations (/Contents & /Link Tag)",
         "pass": true,
-        "detail": "All 17 link(s) carry /Contents"
+        "detail": "All 25 link(s) carry /Contents and valid /Link tagging"
       },
       {
         "id": "15-003",
@@ -947,9 +956,9 @@
       },
       {
         "id": "13-001",
-        "name": "Figure Alternative Text (/Alt)",
+        "name": "Figure & Formula Alternative Text (/Alt)",
         "pass": true,
-        "detail": "All 4 /Figure element(s) carry /Alt"
+        "detail": "All 4 /Figure and 0 /Formula element(s) carry /Alt"
       },
       {
         "id": "14-001",
@@ -978,14 +987,17 @@
     ],
     "summaryCounts": {
       "pages": 15,
-      "links": 17,
+      "links": 25,
       "figures": 4,
       "figuresMissingBBox": 4,
+      "formulas": 0,
+      "formulasMissingAlt": 0,
+      "linksBadStructRole": 0,
       "thCells": 63,
       "headings": 31,
       "lists": 4,
       "objStmDecoded": 0,
-      "parentTreeNumsCount": 32
+      "parentTreeNumsCount": 40
     }
   },
   "structureLimitsBefore": {
@@ -1020,43 +1032,57 @@
   "altFormats": {
     "largePrint": {
       "file": "05_LARGE_PRINT_18PT.html",
-      "bytes": 1584009,
-      "sha256": "eac044579d334f9ec8817aa4a085ff8cb96a210563df09054a99c42df477f3eb",
+      "bytes": 1584555,
+      "sha256": "15a66f1328e52f4bdd7322a54611795cdd99fcbe52585a29afd27aaeddedb213",
       "fontSizePt": 18,
       "standard": "APH/ACB-Large-Print-18pt",
       "lowVisionToolbar": true
     },
     "brf": {
       "file": "06_BRAILLE_GRADE1.brf",
-      "bytes": 27319,
-      "sha256": "aa5093d336926d1ccb1a3cd0e42b907547e2c8c8fa21e9fcb93a09d9dc94ead4",
+      "bytes": 28381,
+      "sha256": "4778bf0550a2d55d9ae20cf962e411d54b97e394d7cdb7625b0780e3b3b7cca7",
       "standard": "UEB-Grade-1",
       "engine": "fallback-nabcc",
-      "droppedCharacters": 90,
+      "droppedCharacters": 9,
       "droppedSample": [
-        "&",
-        "[",
-        "]",
-        "$",
-        "=",
-        "*",
-        "%",
-        "μ",
-        "<",
-        "@"
+        "·",
+        "μ"
       ],
       "diacriticsSimplified": 0,
       "reviewRequired": true,
       "warnings": [
-        "Fallback Grade 1 NABCC Braille dropped 90 unsupported character(s) (sample: & [ ] $ = * % μ < @). Human braille review required.",
+        "Fallback Grade 1 NABCC Braille dropped 9 unsupported character(s) (sample: · μ). Human braille review required.",
         "Fallback NABCC encoder outputs uncontracted UEB Grade 1 only (no Grade 2 contractions, Nemeth math, or table formatting); human braille review required."
       ]
     },
     "markdown": {
       "file": "07_MARKDOWN.md",
-      "bytes": 25455,
-      "sha256": "1356e2b6d2c7d982d60cd3663777073f4309f0ebe44b67e111cffcdf6c449a3e",
+      "bytes": 24253,
+      "sha256": "035a86ff131d2db770427824aec8d256c7fe0f1084bb87407286c3a14597f421",
       "generator": "jsdom-semantic-html-to-gfm"
+    },
+    "beforeAfter": {
+      "file": "04_BEFORE_AFTER_TRANSCRIPT.html",
+      "bytes": 46018,
+      "sha256": "ddd2a83574aa2d570fec0862dad3e8fb789d78516228cc3355f3d7020e195382"
+    },
+    "epub": {
+      "file": "08_EBOOK_EPUB3.epub",
+      "bytes": 1156441,
+      "sha256": "6db49b01a7dc7c6f8ebfddbc0e3539f18d3a996c30a1c9863547458523361075",
+      "standard": "EPUB-3.3-Reflowable",
+      "engine": "alloflow-node-exporters",
+      "selfCheckedValid": true,
+      "reviewRequired": true
+    },
+    "docx": {
+      "file": "09_WORD_EDITION.docx",
+      "bytes": 1155855,
+      "sha256": "328e5bbdde8c4b18b2f3bed1d9df48050d5f2e79754194dea7d8118571847baf",
+      "standard": "OOXML-Accessible-DOCX",
+      "engine": "alloflow-node-exporters",
+      "reviewRequired": true
     }
   }
 }

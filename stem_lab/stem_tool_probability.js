@@ -1384,7 +1384,18 @@ window.StemLab = window.StemLab || {
       }
     } catch (e) { /* resize stays static — still usable */ }
     _v3.booted = true;
+    var _v3Resume = function () {
+      if (!_v3.booted || (typeof document !== 'undefined' && document.hidden)) return;
+      if (!_v3.raf) _v3.raf = window.requestAnimationFrame(tick);
+    };
+    _v3._visResume = _v3Resume;
     var tick = function () {
+      if (!_v3.booted) { _v3.raf = null; return; }
+      if (typeof document !== 'undefined' && document.hidden) {
+        _v3.raf = null;
+        document.addEventListener('visibilitychange', _v3Resume, { once: true });
+        return;
+      }
       _v3.raf = window.requestAnimationFrame(tick);
       var w = _v3.want;
       if (w) {
@@ -1399,6 +1410,11 @@ window.StemLab = window.StemLab || {
     if (_v3.onStatus) _v3.onStatus('ok');
   }
   function _v3Teardown() {
+    _v3.booted = false;
+    if (_v3._visResume && typeof document !== 'undefined') {
+      document.removeEventListener('visibilitychange', _v3._visResume);
+      _v3._visResume = null;
+    }
     if (_v3.raf) { window.cancelAnimationFrame(_v3.raf); _v3.raf = null; }
     if (_v3.ro) { try { _v3.ro.disconnect(); } catch (e) {} _v3.ro = null; }
     if (_v3.controls && _v3.controls.dispose) { try { _v3.controls.dispose(); } catch (e) {} }

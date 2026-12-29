@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';">
   <title>Maine Engineering Pathways Program: UMM to USM BS in Electrical Engineering | USM Transfer Pathways</title>
   <style>
     :root {
@@ -18,7 +20,7 @@
       margin: 0;
       padding: 0;
       max-width: 100%;
-      overflow-x: hidden;
+      
       font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
       font-size: 15.5px;
       line-height: 1.55;
@@ -145,10 +147,13 @@
       .table-wrap { overflow: visible; border: none; }
       .skip-link { display: none; }
     }
-  </style>
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) { a:focus-visible { outline: 3px solid Highlight; } th, td { border: 1px solid CanvasText; } }
+</style>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
   <header>
     <div class="header-inner">
       <p class="eyebrow">University of Southern Maine | Maine Engineering Pathways Program (MEPP)</p>
@@ -171,7 +176,7 @@
     <section aria-labelledby="y1-h">
       <h2 id="y1-h">Year One at UMM</h2>
       
-      <div class="table-wrap" role="region" tabindex="0" aria-label="Year One schedule at UMM">
+      <div class="table-wrap" tabindex="0">
         <table>
           <caption>Year One Fall and Spring Schedule at UMM</caption>
           <thead>
@@ -199,7 +204,7 @@
       <h2 id="y2-4-h">Years Two through Four: Electrical Engineering at USM</h2>
       <h3>Year Two Schedule at USM</h3>
       
-      <div class="table-wrap" role="region" tabindex="0" aria-label="Year Two schedule at USM">
+      <div class="table-wrap" tabindex="0">
         <table>
           <caption>Year Two Fall and Spring Schedule at USM (Electrical Engineering)</caption>
           <thead>
@@ -222,7 +227,7 @@
       </div>
       <h3>Year Three Schedule at USM</h3>
       
-      <div class="table-wrap" role="region" tabindex="0" aria-label="Year Three schedule at USM">
+      <div class="table-wrap" tabindex="0">
         <table>
           <caption>Year Three Fall and Spring Schedule at USM (Electrical Engineering)</caption>
           <thead>
@@ -245,7 +250,7 @@
       </div>
       <h3>Year Four Schedule at USM</h3>
       
-      <div class="table-wrap" role="region" tabindex="0" aria-label="Year Four schedule at USM">
+      <div class="table-wrap" tabindex="0">
         <table>
           <caption>Year Four Fall and Spring Schedule at USM (Electrical Engineering)</caption>
           <thead>

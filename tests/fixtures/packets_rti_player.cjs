@@ -36,7 +36,7 @@ function play(forms, form, code = 'P001', date = '2027-09-14', attempts = 6, ste
         choice.click();
       } else if (item.left != null) click('[data-choice="' + item.answer + '"]');
       else {
-        for (const digit of item.answer) click('[data-key="' + digit + '"]');
+        for (const digit of item.answer) click('[data-key="' + (digit === '-' ? 'minus' : digit) + '"]');
         click('[data-key="next"]');
       }
       if (item.practice) click('[data-practice-next]');

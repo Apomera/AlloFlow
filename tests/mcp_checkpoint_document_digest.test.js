@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 /**
@@ -19,6 +19,17 @@ import { resolve } from 'node:path';
  * without spawning the MCP server or a browser.
  */
 const FIXTURE = resolve(process.cwd(), 'tests/e2e/artifacts/remediation-e2e.source.pdf');
+
+function getSamplePdfBytes() {
+  if (existsSync(FIXTURE)) return readFileSync(FIXTURE);
+  // Deterministic synthetic PDF-shaped byte buffer (> 4096 bytes, not a multiple of 3)
+  // so tests stay runnable on fresh checkouts without pre-built e2e artifacts.
+  const header = Buffer.from('%PDF-1.7\n%âãÏÓ\n1 0 obj\n<< /Type /Catalog >>\nendobj\n', 'latin1');
+  const payload = Buffer.alloc(4321);
+  for (let i = 0; i < payload.length; i += 1) payload[i] = (i * 31 + 17) & 0xff;
+  const trailer = Buffer.from('\n%%EOF\n', 'latin1');
+  return Buffer.concat([header, payload, trailer]);
+}
 
 // The pipeline's identity: doc_pipeline `_documentDigest` strips any data: URL
 // prefix and all whitespace, then hashes what is left.
@@ -44,7 +55,7 @@ function streamingDocumentDigest(bytes) {
 
 describe('MCP checkpoint document binding', () => {
   it('the raw-bytes digest and the pipeline digest are NOT interchangeable', () => {
-    const bytes = readFileSync(FIXTURE);
+    const bytes = getSamplePdfBytes();
     const inputSha256 = createHash('sha256').update(bytes).digest('hex');
     const documentDigest = pipelineDocumentDigest(bytes);
     // The exact confusion the old check made. If this ever passes, the two
@@ -53,14 +64,14 @@ describe('MCP checkpoint document binding', () => {
   });
 
   it('the streaming digest matches the pipeline digest byte for byte', () => {
-    const bytes = readFileSync(FIXTURE);
+    const bytes = getSamplePdfBytes();
     expect(streamingDocumentDigest(bytes)).toBe(pipelineDocumentDigest(bytes));
   });
 
   it('chunk boundaries that split a base64 triple do not change the digest', () => {
     // 3 bytes -> 4 base64 chars, so a chunk size that is not a multiple of 3 is
     // exactly where a naive streaming encoder would pad mid-stream and diverge.
-    const bytes = readFileSync(FIXTURE).subarray(0, 4096);
+    const bytes = getSamplePdfBytes().subarray(0, 4096);
     const expected = pipelineDocumentDigest(bytes);
     for (const size of [1, 2, 3, 4, 5, 7, 1024, 4095]) {
       const hash = createHash('sha256');

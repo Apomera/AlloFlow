@@ -5,7 +5,7 @@
   "office": "USM Office of Registration & Scheduling Services",
   "pages": 1,
   "sourceUrl": "https://usm.maine.edu/registration-scheduling-services/wp-content/uploads/sites/358/2022/07/Semester-Leave-Form.pdf",
-  "generatedAt": "2026-12-18T23:06:48.608Z",
+  "generatedAt": "2026-12-27T02:36:07.679Z",
   "baseline": {
     "bytes": 148100,
     "compliant": false,
@@ -15,28 +15,28 @@
     "passedChecks": 5299
   },
   "remediated": {
-    "htmlBytes": 9237,
-    "pdfBytes": 127192,
+    "htmlBytes": 14282,
+    "pdfBytes": 315693,
     "mathMlAfCount": 0,
     "verapdf": {
       "compliant": true,
       "failedRules": 0,
       "failedChecks": 0,
       "passedRules": 1727,
-      "passedChecks": 18975,
+      "passedChecks": 21121,
       "ruleSummaries": []
     },
     "axe": {
       "violations": 0,
-      "passes": 39,
+      "passes": 28,
       "incomplete": 0,
       "violationIds": []
     },
     "axe320": {
       "violations": 0,
-      "passes": 40,
-      "overflowPx": 0,
-      "violationIds": []
+      "passes": 29,
+      "violationIds": [],
+      "overflowPx": 0
     },
     "stage1Qa": {
       "failCount": 0,
@@ -48,5 +48,9 @@
       "warnCount": 0,
       "findings": []
     }
-  }
+  },
+  "humanReviewed": false,
+  "unsignedReviewDraft": true,
+  "interactivePdfAcroFormFields": 14,
+  "interactivePdfAcroFormWidgets": 14
 }

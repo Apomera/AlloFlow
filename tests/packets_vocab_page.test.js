@@ -326,7 +326,11 @@ describe('the maker, run with the stand-in word list', () => {
     expect(p.$('question-choices-now').textContent).toBe('Word to meaning and Meaning to word');
     p.$('question-choices').open = true;
     const boxes = [...p.$('types').querySelectorAll('input')];
-    expect(boxes.map((b) => [b.value, b.checked])).toEqual([['meaning', true], ['word', true], ['blank', false]]);
+    // 2026-12-27 reconciliation: Wave 2 added 4 deep academic vocabulary types (all off by default).
+    expect(boxes.map((b) => [b.value, b.checked])).toEqual([
+      ['meaning', true], ['word', true], ['blank', false],
+      ['example_sort', false], ['context_clue', false], ['word_parts', false], ['own_it', false],
+    ]);
     expect(p.$('blank-panel').hidden).toBe(true);
     expect(p.$('more').open).toBe(false);
     expect(p.$('f-read').checked).toBe(true);

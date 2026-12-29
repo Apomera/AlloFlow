@@ -12,7 +12,7 @@ const keyWords = (s) => String(s || '')
   .replace(/[\u00AD\u200B\uFEFF]/g, '')
   .replace(/[\uFE70-\uFE72\uFE74\uFE76-\uFE7F]/g, '')
   .normalize('NFKC')
-  .replace(/[\u064B-\u065F\u0670\u06D6-\u06DC\u06DF-\u06E4\u06E7\u06E8\u06EA-\u06ED]/g, '')
+  .replace(/[\u0591-\u05C7\u064B-\u065F\u0670\u06D6-\u06DC\u06DF-\u06E4\u06E7\u06E8\u06EA-\u06ED]/g, '')
   .toLowerCase()
   .split(/[^\p{L}\p{M}\p{N}]+/u)
   .filter(Boolean);
@@ -55,6 +55,7 @@ function fillFromScanReading(annotations, reading) {
     const hasMarked = typeof a.markedText === 'string' && a.markedText.trim().length > 0;
     const hasNear = typeof a.nearText === 'string' && a.nearText.trim().length > 0;
     if (!hasMarked && Array.isArray(a.quads) && a.quads.length) {
+      const vtFromPg = validViewportTransform(pg.viewportTransform);
       const vpQuads = vt
         ? a.quads.filter((q) => Array.isArray(q) && q.length >= 4 && q.slice(0, 4).every(Number.isFinite)).map((q) => projectPdfRectToViewport(q, vt))
         : null;
@@ -62,8 +63,11 @@ function fillFromScanReading(annotations, reading) {
       pg.words.forEach((w, i) => {
         if (!w || typeof w.t !== 'string' || !Number.isFinite(w.x0) || !Number.isFinite(w.x1) || !Number.isFinite(w.y0) || !Number.isFinite(w.y1)) return;
         if (vpQuads) {
-          // Compare directly in display-viewport space (top-left origin, rotated/CropBox-adjusted).
-          const vcx = ((w.x0 + w.x1) / 2) * sx, vcy = ((w.y0 + w.y1) / 2) * sy;
+          // Compare directly in display-viewport space: if vt comes from pg, word coords are already in pg's viewport space (scale 1);
+          // if vt came from annotation space (a.viewportTransform), scale words into annotation viewport space.
+          const vSx = vtFromPg ? 1 : sx;
+          const vSy = vtFromPg ? 1 : sy;
+          const vcx = ((w.x0 + w.x1) / 2) * vSx, vcy = ((w.y0 + w.y1) / 2) * vSy;
           if (vpQuads.some((q) => vcx >= q[0] - 1 && vcx <= q[2] + 1 && vcy >= q[1] - 1 && vcy <= q[3] + 1)) picked.push({ i, t: w.t });
         } else {
           // Fallback without viewportTransform: reading box (top-left origin) -> PDF space (bottom-left origin), centre point

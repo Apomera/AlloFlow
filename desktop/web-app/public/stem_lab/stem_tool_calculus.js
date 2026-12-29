@@ -2487,6 +2487,11 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
               ls.reduced = reducedNow;
               ls.isHC = hcNow;
               if (cancelled || !cv.isConnected) { _vizLoopRunning.current = false; if (_vizAnimId.current) { cancelAnimationFrame(_vizAnimId.current); _vizAnimId.current = null; } return; }
+              if (typeof document !== 'undefined' && document.hidden) {
+                _vizAnimId.current = null;
+                document.addEventListener('visibilitychange', resumeViz, { once: true });
+                return;
+              }
               if (ls.tab !== 'visualize') { _vizAnimId.current = requestAnimationFrame(frame); return; }
               var r = cv.getBoundingClientRect();
               var W = r.width, H = r.height;
@@ -2511,6 +2516,10 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
 
               _vizAnimId.current = requestAnimationFrame(frame);
             }
+            function resumeViz() {
+              if (cancelled || !cv.isConnected || (typeof document !== 'undefined' && document.hidden)) return;
+              if (_vizLoopRunning.current && !_vizAnimId.current) _vizAnimId.current = requestAnimationFrame(frame);
+            }
             if (!_vizLoopRunning.current) {
               _vizLoopRunning.current = true;
               _vizAnimId.current = requestAnimationFrame(frame);
@@ -2518,6 +2527,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
             var cleanup = function() {
               _vizLoopRunning.current = false;
               if (_vizAnimId.current) { cancelAnimationFrame(_vizAnimId.current); _vizAnimId.current = null; }
+              if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', resumeViz);
               if (resizeObs) { try { resizeObs.disconnect(); } catch(e) {} resizeObs = null; }
               cv.removeEventListener('pointerdown', onPointerDown);
               cv.removeEventListener('pointermove', onPointerMove);

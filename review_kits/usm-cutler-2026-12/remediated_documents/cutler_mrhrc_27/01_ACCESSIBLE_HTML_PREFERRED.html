@@ -1,88 +1,278 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Use of Rural Hub-and-Spoke Models for Essential Specialty Services</title>
-<style>
-  *, *::before, *::after { box-sizing: border-box; }
-  html, body { max-width: 100%; overflow-x: hidden; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 58rem; padding: 1.5rem 1rem 3rem; line-height: 1.6; overflow-wrap: break-word; word-wrap: break-word; }
-  a { color: #1e3a8a; text-underline-offset: 2px; }
-  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #ffffff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
-  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
-  .doc-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.4rem; }
-  .kicker { font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
-  h1 { font-size: 1.58rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.45rem; }
-  h2 { font-size: 1.2rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.2rem; margin-top: 1.8rem; }
-  h3 { font-size: 1.02rem; color: #1e3a8a; margin-top: 1.2rem; margin-bottom: 0.4rem; }
-  .meta { font-size: 0.9rem; color: #334155; margin: 0.25rem 0; }
-  .toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 0.9rem 1.15rem; margin-bottom: 1.4rem; font-size: 0.9rem; }
-  .toc h2 { margin: 0 0 0.45rem; border: 0; font-size: 1rem; }
-  .toc li { margin-bottom: 0.36rem; }
-  .callout { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0f766e; border-radius: 6px; padding: 0.85rem 1rem; margin: 1rem 0; }
-  .table-wrap { width: 100%; max-width: 100%; overflow-x: auto; margin: 1rem 0; -webkit-overflow-scrolling: touch; }
-  .table-wrap:focus { outline: 2px solid #1e3a8a; outline-offset: 2px; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-  caption { text-align: left; font-size: 0.88rem; color: #0b2545; font-weight: 700; margin-bottom: 0.4rem; }
-  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
-  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
-  tbody tr:nth-child(even) { background: #f8fafc; }
-  footer { margin-top: 2rem; padding-top: 0.85rem; border-top: 1px solid #cbd5e1; font-size: 0.84rem; color: #475569; }
-  @media print {
-    html, body { overflow: visible; }
-    body { padding: 0; margin: 0; max-width: none; font-size: 9pt; }
-    .skip-link { display: none; }
-    .table-wrap { overflow: visible; }
-    table { font-size: 8pt; }
-    tr { page-break-inside: avoid; }
-  }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; connect-src 'none'; form-action 'none'; object-src 'none';">
+  <title>The Use of Rural Hub-and-Spoke Models for Essential Specialty Services</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { max-width: 100%; overflow-x: hidden; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 58rem; padding: 1.5rem 1.25rem 3rem; line-height: 1.65; overflow-wrap: break-word; word-wrap: break-word; }
+    a { color: #1e3a8a; text-underline-offset: 2px; }
+    a:focus-visible, [tabindex]:focus-visible { outline: 3px solid #0b2545; outline-offset: 2px; }
+    nav.skip-nav { margin: 0; padding: 0; }
+    .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #ffffff; padding: 10px 14px; font-weight: 700; text-decoration: none; border-radius: 4px; }
+    .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+    .doc-header { border-bottom: 3px solid #103947; padding-bottom: 1rem; margin-bottom: 1.4rem; }
+    .kicker { font-size: 0.85rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+    h1 { font-size: 1.7rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.6rem; }
+    .doc-meta, .doc-authors { font-size: 0.94rem; color: #334155; margin: 0.25rem 0; }
+    nav.toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #103947; border-radius: 6px; padding: 0.9rem 1.15rem; margin: 1.25rem 0 1.6rem; }
+    nav.toc h2 { margin: 0 0 0.5rem; font-size: 1.05rem; color: #0b2545; border: none; padding: 0; }
+    nav.toc ol { margin: 0; padding-left: 1.35rem; columns: 2; column-gap: 2rem; }
+    nav.toc li { margin: 0.25rem 0; break-inside: avoid; }
+    @media (max-width: 40rem) { nav.toc ol { columns: 1; } }
+    main h2 { font-size: 1.32rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin: 1.85rem 0 0.7rem; }
+    main h3 { font-size: 1.1rem; color: #103947; margin: 1.35rem 0 0.5rem; }
+    p { margin: 0.65rem 0; }
+    ul { margin: 0.65rem 0; padding-left: 1.45rem; }
+    li { margin: 0.35rem 0; }
+    .table-wrap { margin: 1.25rem 0; max-width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    caption { text-align: left; font-weight: 700; color: #0b2545; margin-bottom: 0.45rem; font-size: 0.98rem; }
+    th, td { border: 1px solid #94a3b8; padding: 0.5rem 0.6rem; text-align: left; vertical-align: top; }
+    thead th { background: #f1f5f9; color: #0b2545; font-weight: 700; }
+    tbody th { background: #f8fafc; font-weight: 600; color: #111827; }
+    .table-note { font-size: 0.88rem; color: #334155; margin-top: 0.35rem; }
+    footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid #cbd5e1; font-size: 0.88rem; color: #334155; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+    @media (forced-colors: active) { a:focus-visible, [tabindex]:focus-visible { outline: 3px solid Highlight !important; } table, th, td, nav.toc { border-color: CanvasText; } }
+    @media print { @page { margin: 0.65in; } nav.skip-nav { display: none; } body { max-width: none; padding: 0; font-size: 10.5pt; } h1, h2, h3, caption { break-after: avoid; } tr { break-inside: avoid; } }
+  </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
-<header class="doc-header">
-  <p class="kicker">University of Southern Maine &middot; Catherine Cutler Institute / MRHRC &amp; Flex Monitoring Team &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
-  <h1>The Use of Rural Hub-and-Spoke Models for Essential Specialty Services</h1>
-  <p class="meta">By Bridget Harr, MA, John Gale, MS, and Rebecca Stearns, MPH, EMS-I (University of Southern Maine, Flex Monitoring Team; November 2026; 12 Pages)</p>
-  <p class="meta"><strong>Original Source:</strong> <a href="https://www.flexmonitoring.org/sites/flexmonitoring.umn.edu/files/media/the_use_of_rural_hub_and_spoke_models_for_essential_specialty_services.pdf">Flex Monitoring Team Brief: Rural Hub-and-Spoke Models for Essential Specialty Services (PDF)</a></p>
-</header>
-<nav class="toc" aria-label="Table of contents">
-  <h2>Contents</h2>
-  <ol>
-    <li><a href="#sec-intro">1. Key Findings and Rationale for Rural Hub-and-Spoke Models</a></li>
-    <li><a href="#sec-lessons">2. Implementation Questions, Payment Barriers, and Policy Implications</a></li>
-  </ol>
-</nav>
-<main id="main-content">
-  <section id="sec-intro" aria-labelledby="h-sec-intro">
-    <h2 id="h-sec-intro">1. Key Findings and Rationale for Rural Hub-and-Spoke Models</h2>
-    <p>Low patient volumes, workforce shortages, and financial pressures threaten rural access to essential specialty care, especially labor and delivery (where sustainable rural obstetric units typically require <strong>200 to 250 births per year</strong>) and oncology/infusion services (where patients otherwise face multi-hour drives before and after chemotherapy). Drawing on targeted literature review, program documents, and semi-structured interviews with rural administrators and clinicians, this brief examines how regional hub-and-spoke networks preserve local care.</p>
+  <nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
+  <header class="doc-header">
+    <p class="kicker">Maine Rural Health Research Center · Flex Monitoring Team Policy Brief</p>
+    <h1>The Use of Rural Hub-and-Spoke Models for Essential Specialty Services</h1>
+    <p class="doc-authors"><strong>Authors:</strong> Bridget Harr, MA, John Gale, MS, Rebecca Stearns, MPH, Ems-i</p>
+    <p class="doc-meta">Flex Monitoring Team (University of Minnesota, University of North Carolina at Chapel Hill, University of Southern Maine) · NOVEMBER 2026 · 12 pages · Full Verbatim Accessible Edition</p>
+  </header>
+  <nav id="doc-toc" class="toc" aria-label="Document outline">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#key-findings">Key Findings</a></li>
+      <li><a href="#introduction">Introduction</a></li>
+      <li><a href="#evolution-of-the-hub-and-spoke">Evolution of the Hub-and-spoke</a></li>
+      <li><a href="#model">Model</a></li>
+      <li><a href="#methodology">Methodology</a></li>
+      <li><a href="#comparative-case-vignettes">Comparative Case Vignettes</a></li>
+      <li><a href="#lessons-learned">Lessons Learned</a></li>
+      <li><a href="#implications-for-rural-specialty">Implications for Rural Specialty</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#conclusion">Conclusion</a></li>
+      <li><a href="#references">References</a></li>
+    </ol>
+  </nav>
+  <main id="main-content">
+    <h2 id="key-findings">Key Findings</h2>
     <ul>
-      <li>Rural hub-and-spoke models redistribute specialty expertise across regional networks, centralizing high-acuity procedures at a hub while keeping prenatal, postnatal, infusion, and follow-up care close to home at local spoke sites.</li>
-      <li>Success requires far more than telehealth: multidisciplinary teams, clear governance, shared clinical protocols/workflows, transfer agreements, and inter-organizational trust are essential.</li>
-      <li>Payment policies, 340B drug pricing realities, workforce investments, and regional planning support determine long-term financial viability.</li>
+      <li>Rural hub-and-spoke models preserve access by redistributing specialty expertise and services efficiently across regional networks by making the best use of scarce resources.</li>
+      <li>These models also allow appropriate care to remain close to home by sharing appropriate services and resources across the region.</li>
+      <li>Successful models depend on more than telehealth, care coordination, multidisciplinary teams, clear governance, shared workflows, and trust between organizations.</li>
+      <li>Payment policies, workforce investments, and regional planning support are critical to sustaining hub-and-spoke models and expanding access to specialty care in rural communities.</li>
     </ul>
-  </section>
-  <section id="sec-lessons" aria-labelledby="h-sec-lessons">
-    <h2 id="h-sec-lessons">2. Implementation Questions, Payment Barriers, and Policy Implications</h2>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table 1: Core planning questions and policy levers for rural hub-and-spoke models">
-      <table>
-        <caption>Table 1. Core Planning Questions and Policy Levers for State Flex Programs</caption>
-        <thead><tr><th scope="col">Focus Area</th><th scope="col">Key Guidance for CAHs, SFPs, and Policymakers</th></tr></thead>
-        <tbody>
-        <tr><th scope="row">Regional Needs Assessment</th><td>Identify priority specialty access gaps, affected patient volumes, and which functions can safely remain local vs. centralized at a regional hub.</td></tr>
-        <tr><th scope="row">Payment &amp; Regulatory Alignment</th><td>Address cross-organization prenatal/delivery/postpartum billing, payer site-of-care rules, prior authorization, chemotherapy drug costs, and 340B program uncertainty.</td></tr>
-        <tr><th scope="row">Care Coordination &amp; Shared Management</th><td>Establish sustainable reimbursement for telehealth originating sites, specialist consultation, patient navigation, and shared regional infrastructure beyond startup grants.</td></tr>
-        <tr><th scope="row">Team-Based Workforce Models</th><td>Invest in certified nurse midwives, NPs, PAs, oncology nurses, pharmacists, sonographers, care coordinators, doulas, lactation consultants, and patient navigators.</td></tr>
-        <tr><th scope="row">Infrastructure &amp; Governance</th><td>Invest in equipment, IT interoperability, clinical simulation/training, EMS transfer protocols, and formal inter-hospital governance agreements.</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-</main>
-<footer>
-  <p>Accessible HTML and PDF/UA-2 rebuild generated by AlloFlow from Flex Monitoring Team (UMN, UNC, USM Catherine Cutler Institute / MRHRC) public research briefs. Unsigned working draft held for human review.</p>
-</footer>
+    <h2 id="introduction">Introduction</h2>
+    <h3>Despite serving as the primary sources of care in their</h3>
+    <p>communities, Critical Access Hospitals (CAHs) and other rural hospitals face persistent challenges in sustaining access to specialty services, particularly labor and delivery services and oncology/infusion care. Their low patient volumes, chronic workforce shortages, and limited ability to recruit specialty providers make these essential services difficult to sustain.1-3 The growing rates of closures of labor and delivery units and the limited access to oncology and infusion services are widely recognized access problems across rural America. The burdens imposed on rural residents due to limited access to these services are substantial.1-3</p>
+    <h3>The lack of access to local labor and delivery services</h3>
+    <p>increases the risk that rural birthing parents will not receive adequate prenatal and postnatal care and will be forced to drive longer distances to deliver their babies. This is particularly problematic for high-risk birth parents.2-3</p>
+    <h3>Rural obstetrical services require approximately 200-</h3>
+    <p>250 births per year to support the resources necessary to deliver high-quality care, including access to general surgery, anesthesia, and specialty obstetrical care.4 Higher delivery volumes also help maintain the clinical skills and experience needed to provide high-quality obstetrical services in rural communities.4</p>
+    <p>Similarly, CAHs may not have the patient volume, workforce, or infrastructure needed to sustain the full range of oncology services independently.1 As a result, patients may delay needed treatment or face <a href="https://www.flexmonitoring.org">flexmonitoring.org resource</a></p>
+    <h3>Flex Monitoring Team</h3>
+    <p>significant travel burdens to access care, including multi-hour drives before and after chemotherapy and infusion appointments.</p>
+    <h3>Hub-and-spoke models offer a strategy to expand</h3>
+    <p>access to these and other specialty services by aggregating demand across settings to improve efficiency, combining scarce resources, and mitigating geographic barriers that impede local access to care. The hub-and-spoke model is a strategic framework that organizes healthcare services and resources around a central point (the hub) that supports the delivery of appropriate services in local community locations (the spokes). Recent advances in telehealth further support the development of hub-and-spoke models to improve access to essential services and reduce the travel burden for rural residents.</p>
+    <h3>This brief is designed to assist State Flex Programs</h3>
+    <p>(SFPs) in supporting CAHs and other rural hospitals that may be interested in exploring hub-andspoke models to maintain and/or expand access to maternity care, oncology/infusion services, and other specialty care. Although we focus on these two services, the hub-and-spoke model has also been used to support the delivery of opioid and other substance use care, mental healthcare, chronic pain management, and other specialty services. Drawing on literature, program materials, and qualitative interviews with administrators, clinicians, and program leaders, this brief uses case examples from rural obstetrics and oncology to explore how different models balance local access with quality, sustainability, and workforce realities. It also provides resource materials to support CAHs and SFPs in exploring the expanded use of these models and highlights how providers have adopted hub-andspoke approaches to fit local needs and resource constraints.</p>
+    <p>SFPs can use the community health needs assessments from their CAHs to identify gaps in necessary services, as potential opportunities to address the gaps, and convene potential partners to explore collaborative hub-and-spoke models. SFPs can then use these case examples, lessons learned, and implications to guide conversations with CAHs and potential regional partners about local service needs, opportunities for collaboration, and the resources required to develop and sustain regional care models.</p>
+    <h2 id="evolution-of-the-hub-and-spoke">Evolution of the Hub-and-spoke</h2>
+    <h2 id="model">Model</h2>
+    <h3>Hub-and-spoke models attempt to balance local</h3>
+    <p>access with the regional concentration of selected services. Similar to regionalized trauma systems, these approaches seek to match patients with the level of care they need while avoiding the expectation that every rural hospital can independently provide a full continuum of specialty services.2 Some models centralize higher-acuity care at a regional hub while maintaining prenatal, follow-up, infusion, or supportive services at local sites.5-6 Others use telehealth, shared staffing, care navigation, or specialty consultation to extend expertise across rural networks.7-8</p>
+    <h3>Although the hub-and-spoke model has been applied</h3>
+    <p>across a range of healthcare settings and service lines, its use in rural communities involves distinct goals and constraints. In rural areas, these models are often designed to preserve access to essential services by distributing clinical functions, workforce capacity, and infrastructure across regions rather than maximizing organizational efficiency alone.2,9</p>
+    <p>The hub-and-spoke model is not a new concept. It emerged in the 1980s as healthcare systems consolidated around regional medical centers that served as hubs for surrounding hospitals. In the 2000s, health systems increasingly used hub-andspoke models to centralize complex specialty services at high-volume hospitals while maintaining routine care at local facilities.10-11 More recently, states have adapted the model to support specialty services such as opioid use disorder treatment through regional</p>
+    <h3>Flex Monitoring Team</h3>
+    <p>networks linking specialized treatment centers with primary care practices.12-13 Today, hub-and-spoke models reflect broader changes in healthcare delivery, including the shift to outpatient care and value-based payment. Large hub hospitals focus on surgeries, emergency services, and specialty care, while the local spokes provide outpatient and less intensive services.14-15</p>
+    <h3>To date, much of the focus on hub-and-spoke models</h3>
+    <p>has been from a healthcare system perspective, emphasizing the efficient use of existing resources and the rationalization of specialty service delivery. In rural communities, however, hub-and-spoke models may serve a somewhat different purpose by expanding access to services that would otherwise be unavailable. This is particularly important for services that are difficult to sustain due to low patient volumes and financial pressures. The growing threat of rural obstetrical unit closures calls for an alternative approach to the organization of services, one that aggregates high cost delivery services in one setting to take advantage of economies of scale while preserving local access to prenatal and postnatal care and diagnostic services.</p>
+    <p>The regional hub-and-spoke model provides an organizing structure that reflects the economic realities of rural delivery systems and offers an alternative, for example, to full obstetrical unit closure.2-3 The adoption of this model does, however, require collaboration and coordination between hospitals and a willingness of providers and patients to adapt to a different treatment model.</p>
+    <h3>The use of hub-and-spoke models in rural areas</h3>
+    <p>involves unique challenges related to resource sharing, governance and clinical oversight, differing organizational cultures and staffing patterns, integration of clinical protocols and record-keeping systems, and billing arrangements. The focus in rural areas should be on regionalizing access to care, rather than on the internal efficiency of health systems. A group assembled by the European Haemophilia Consortium to explore hub-and-spoke treatment models identified several governance and implementation questions, including:16</p>
+    <ul>
+      <li>How are we re-envisioning delivery of care in the future?</li>
+      <li>Who defines and designates hub-and-spokes?</li>
+      <li>How are they designated?</li>
+      <li>What are the criteria for hub-and-spokes?</li>
+      <li>How are resources to be allocated?</li>
+      <li>How can collaboration be sustained between hub-and-spokes?</li>
+    </ul>
+    <p>Expanding the use of hub-and-spoke models faces similar challenges in the United States, particularly in rural areas. We will explore opportunities to address these challenges later in this brief.</p>
+    <h2 id="methodology">Methodology</h2>
+    <h3>This brief draws on three primary sources of</h3>
+    <p>information: (1) a targeted review of the published literature on rural hub-and-spoke models and specialty service delivery; (2) a review of publicly available program materials, reports, and organizational documents describing rural obstetric and oncology hub-and-spoke initiatives; and (3) semi-structured interviews with administrators, clinicians, and program leaders involved in selected hub-and-spoke models.</p>
+    <h3>The study team identified rural obstetric</h3>
+    <p>and oncology models that illustrate different organizational approaches to regional specialty care. Interview participants were selected based on their leadership roles or direct involvement in developing, implementing, or operating these models. Interviews explored model development, governance, workforce, care coordination, financing, implementation challenges, and lessons for rural communities. Interview notes and supporting materials were reviewed to identify common themes across cases, which informed the comparative case descriptions, lessons learned, and policy implications presented in this brief.</p>
+    <h3>Flex Monitoring Team</h3>
+    <h2 id="comparative-case-vignettes">Comparative Case Vignettes</h2>
+    <h3>The obstetric and oncology examples that follow</h3>
+    <p>have adapted the hub and spoke model to their own unique settings and needs, thereby preserving access to essential specialty services in their communities. It should be noted that the first three examples in Iowa, Montana, and Michigan represent the stereotypical hub and spoke model with high intensity specialty services provided in a hub and less intensive specialty services provided at one or more community hubs. The last two examples in New Mexico and West Virginia work to coordinate and support services across regional organizations caring for rural birthing parents.</p>
+    <h3>Service Regionalization</h3>
+    <p>Great River Health, Iowa: Obstetrical Services</p>
+    <h3>Great River Health’s obstetrical model illustrates a</h3>
+    <p>service regionalization approach in which inpatient deliveries are consolidated at a regional hub while prenatal and postpartum care remain available in local communities. The model developed in response to financial pressures, low delivery volumes, workforce shortages, and concerns about sustaining multiple low-volume obstetrical units. Great River Health includes Southeast Iowa Regional Medical Center in West Burlington, which serves as the</p>
+    <h3>Case Regional approach</h3>
+    <p>Great River Health (IA) System-integrated obstetrical services</p>
+    <p>Barrett/Bozeman (MT) Oncology partnership between non-system hospitals</p>
+    <p>Munson Healthcare (MI) Integrated regional oncology service line</p>
+    <p>ROAMS (NM) Distributed obstetric network with telehealth consultation</p>
+    <p>West Virginia RMOMS Regional coordination among independent providers labor and delivery hub, along with Fort Madison Community Hospital and Henry County Health Center, a CAH in Mount Pleasant. Henry County transitioned to this model after closing its labor and delivery unit in 2020, while Fort Madison will close its unit at the end of 2026 when its sole obstetrical provider retires. Prenatal and postpartum services will remain available locally, and deliveries will shift to the West Burlington campus.</p>
+    <h3>Under this model, labor and delivery services</h3>
+    <p>have been consolidated at West Burlington, while nurse midwives continue to provide prenatal care in the spoke communities. The midwives also participate in call coverage and labor support at the hub, helping maintain continuity for patients while reducing physician call burden. The model relies on shared system infrastructure, common workflows, risk screening, electronic health records, EMS coordination, emergency department training, and partnerships with the University of Iowa for simulation education, neonatal transport, and referral of higher-risk pregnancies. This model reflects a deliberate effort to balance local access with quality and sustainability: patients may travel farther for delivery, but the system preserves local prenatal and postpartum access while concentrating labor and delivery in a setting that is better able to sustain staffing and emergency readiness.</p>
+    <h3>Services or supports retained locally</h3>
+    <p>Prenatal and postpartum care; midwife services</p>
+    <h3>Infusions, laboratory testing, education, specialty</h3>
+    <p>consultations via telehealth, and supportive services</p>
+    <p>Oncology and infusion services at regional sites</p>
+    <p>Selected prenatal and follow-up visits; ultrasound and care coordination</p>
+    <p>Regional referrals to prenatal care, fetal monitoring, consultation, lactation and doula services, and social supports</p>
+    <h3>Flex Monitoring Team</h3>
+    <h3>Barrett Hospital and Healthcare, Montana: Rural</h3>
+    <p>Oncology Partnership Between Non-System Hospitals</p>
+    <h3>Barrett Hospital and Healthcare in Dillon, Montana</h3>
+    <p>offers a spoke-centered example of a rural oncology partnership between independent organizations. Barrett is a CAH that developed local oncology services in collaboration with Bozeman Health Deaconess Hospital, located approximately two hours away. The partnership was established with support from the Alliance for Equity in Cancer Care and the ASCO Foundation, a charitable organization created by the American Society of Clinical Oncology (ASCO) with the goal of decreasing geographic barrier to cancer care.</p>
+    <h3>The hub-and-spoke model provides advantages to</h3>
+    <p>both partners. Bozeman Health is able to expand its reach without over-extending its resources, while Barrett Hospital and Healthcare can provide services that would otherwise require patients to travel outside the community.7 Equally important, the partnership allows Barrett to preserve its autonomy, local identity, and community-centered mission while bringing cancer care closer to home. Patients receive many services locally, including infusions, laboratory testing, patient education, dietary support, social services, financial counseling, and surgical supports, while treatment plans are developed in collaboration with oncology specialists at the hub.</p>
+    <h3>The Montana case highlights both the promise</h3>
+    <p>and complexity of independent partnerships. The partnership provides access to specialty expertise that would be difficult to sustain in a rural setting while maintaining local control over care delivery. The model reduces the burden of traveling long distances for chemotherapy and infusion services, particularly for patients experiencing treatment-related side effects or those who depend on family members for transportation. At the same time, the Montana case underscores the importance of clear role delineation, startup resources, local leadership, and mutual trust between hub-and-spoke organizations. Ongoing challenges include staffing, equipment costs, quality measurement and monitoring, and the financial sustainability of rural oncology services.</p>
+    <p>Munson Healthcare, Michigan: Integrated Regional Oncology Service Line</p>
+    <h3>Munson Healthcare’s oncology model illustrates a</h3>
+    <p>system-integrated approach to regional specialty care. The Cowell Family Cancer Center in Traverse City serves as the hub for a 26-county region in northern Michigan, with oncology and infusion services distributed across multiple regional sites, including CAHs. The model has evolved from a collection of individual infusion programs into a coordinated oncology service line with shared clinical, business, and quality infrastructure. Patients are generally scheduled as close to home as possible, although some consultations and complex services remain centralized at the hub.</p>
+    <h3>The Munson model combines physician outreach</h3>
+    <p>with nurse navigation, pharmacy support, financial counseling, and other centralized clinical and administrative services. A shared electronic health record, regular cross-site communication, systemwide quality measurement and monitoring, and shared competency assessment and training help maintain consistency across locations. This integrated approach allows substantial portions of oncology care to be distributed across rural sites while maintaining shared standards and coordinated workflows. However, radiation oncology, clinical trials, selected diagnostics, and other complex services remain concentrated at the hub. Ongoing challenges include staffing, payer site-of-care requirements, prior authorization processes, 340B policy, and the cost of maintaining rural oncology infrastructure.</p>
+    <h3>Flex Monitoring Team</h3>
+    <h3>Distributed Specialty Services</h3>
+    <h3>Rural Obstetrics Access and Maternal Services</h3>
+    <p>(ROAMS), New Mexico: Coordinated Obstetrical Services</p>
+    <h3>The Rural Obstetrics Access and Maternal Services</h3>
+    <p>program, or ROAMS, developed through New Mexico’s participation in Federal Office of Rural Health Policy’s (FORHP’s) Rural Maternity and Obstetrics Management Strategies (RMOMS) initiative. Unlike Iowa’s more centralized labor and delivery model, ROAMS operates as a distributed network across independent organizations in five northeastern New Mexico counties, three of which are classified as obstetrical deserts. The program spans rural hospitals, clinics, maternal-fetal medicine specialists, care coordinators, lactation supports, and community partners. Its primary focus is not relocating deliveries, but improving access to prenatal, postpartum, and high-risk pregnancy care across a geographically large region that includes communities without obstetric services.</p>
+    <h3>ROAMS includes two distinct telehealth-supported</h3>
+    <p>models. The Tele-Obstetric (Tele-OB) program connects a rural health clinic in a county without obstetric services with obstetric providers at the nearest labor and delivery hospital, reducing travel for selected prenatal and follow-up visits. The Tele-Maternal Fetal Medicine (Tele-MFM) program connects rural sonographers and obstetric providers with maternal-fetal medicine specialists in urban centers to support high-risk pregnancy care, ultrasound review, consultation, and care planning. These telehealth services are supported by care coordinators who help patients address transportation, food access, postpartum care and support, and other health-related social needs. The ROAMS case suggests that telehealth is most effective when paired with governance, care coordination, local staff capacity, and dedicated personnel who can manage collaboration across organizations.</p>
+    <h3>West Virginia RMOMS: Coordinated Obstetrical</h3>
+    <p>Services Supported by Regional Relationship- Building</p>
+    <h3>West Virginia’s RMOMS program (2021-2025)</h3>
+    <p>illustrates a network coordination model that achieves some hub-and-spoke functions without fitting neatly into a traditional hub-and-spoke structure. Similar to the ROAMS program, it does not attempt to centralize specialty care. Rather, the program involved multiple independent organizations with different economic interests, rather than a single hub directing care across affiliated spokes. Its value lay in creating regional relationships, shared awareness, and practical pathways for collaboration among clinicians, hospitals, midwives, care coordinators, and community-based supports.</p>
+    <h3>The program helped participating providers know</h3>
+    <p>who else was available across the region and how to connect patients with prenatal care, consultation, fetal monitoring, lactation support, doula services, social supports, and other resources. Regional meetings and advisory structures helped build trust among providers who were not necessarily part of the same system. One clinician described the model less as a formal hub-and-spoke arrangement than as a division of labor across providers who could call on one another when weather, transportation, geography, or patient preference made care difficult. The program also highlighted important questions about long-term sustainability. Some supports, such as doula and lactation networks, have continued in some form, though the case raises questions about whether regular meetings and grant-supported care coordination functions can be maintained over time.</p>
+    <h3>Flex Monitoring Team</h3>
+    <h2 id="lessons-learned">Lessons Learned</h2>
+    <p>Although the cases differ in structure, governance, and clinical focus, several common themes emerged across interviews and program materials. Together, these lessons highlight common features of successful rural hub-and-spoke models and the conditions needed to sustain them.</p>
+    <p>Lesson 1. Hub-and-spoke models redistribute functions, not just services.</p>
+    <h3>Across cases, hub-and-spoke models did more</h3>
+    <p>than move patients between facilities. They redistributed clinical expertise, workforce capacity, care coordination, training, quality oversight, billing support, and administrative functions across regions. In Iowa, the model centralized labor and delivery capacity at West Burlington while preserving prenatal and postpartum care locally. In Montana and Michigan, oncology models extended specialty treatment planning, infusion protocols, pharmacy expertise, and supportive services into rural communities. In New Mexico, ROAMS redistributed access to obstetric and maternal-fetal medicine expertise through telehealth in five remote counties in northeastern New Mexico. In West Virginia, RMOMS strengthened relational infrastructure among providers who could support one another across organizational boundaries. This suggests that rural hub-and-spoke models should reflect the unique combination of local needs, clinical and community resources, and organizational and clinical cultures of the potential partners.</p>
+    <p>They should be evaluated less by whether they fit a single structural definition and more by how they redistribute the functions needed to sustain access to specialty care.</p>
+    <h3>Lesson 2. “Closer-to-home” care requires</h3>
+    <p>regional centralization of complex specialty services.</p>
+    <h3>The above cases show that preserving local access</h3>
+    <p>to specialty care in rural areas often requires the centralization of more complex services.</p>
+    <p>Hub-and-spoke models are consistent with the original goal of “right sizing” CAHs by recognizing that some services cannot be delivered efficiently or at high quality given local patient volumes and service demand. In obstetrics, centralizing labor and delivery may be necessary when low volumes, workforce shortages, and emergency readiness concerns make multiple delivery units unsustainable. However, local prenatal, postpartum, education, and care coordination services can still reduce travel and support continuity. In oncology, complex treatment planning, radiation oncology, clinical trials, and some diagnostics may remain centralized, while infusions, follow-up visits, symptom management, and supportive care can occur locally.</p>
+    <h3>This selective approach reframes regionalization as a</h3>
+    <p>strategy for maintaining some local access in the face of service closures in rural communities. The cases also suggest that developing regional models often requires external resources and organizations that can help bring partners together around shared goals. The Montana oncology partnership was supported by the Alliance for Equity in Cancer Care and the ASCO Foundation. The New Mexico and West Virginia initiatives were supported by HRSA’s RMOMS Program. These examples highlight the role that state and federal organizations can play in supporting regional planning and collaboration across rural healthcare systems.</p>
+    <p>Lesson 3. Telehealth is enabling infrastructure, not the model itself.</p>
+    <h3>Across the cases examined, telehealth emerged as an</h3>
+    <p>important tool for extending specialty expertise, but technology alone was insufficient. Telehealth is most effective when embedded within broader investments in staffing, coordination, training, equipment, and workflow redesign.17-18 ROAMS illustrates this point through its Tele-OB and Tele-MFM programs. Tele-OB depended on rural clinic staff, OB providers, referral relationships, patient scheduling processes, and funding to compensate the originating site for</p>
+    <h3>Flex Monitoring Team</h3>
+    <p>staff and space. Tele-MFM required trained rural sonographers, high-quality ultrasound equipment, agreements with maternal-fetal medicine specialists, and shared expectations about which patients could be managed locally. In oncology, telehealth supported some specialist visits, but local infusion care still required trained nurses, pharmacy infrastructure, treatment protocols, and patient supports.</p>
+    <h3>These approaches also relied on clear referral</h3>
+    <p>pathways, shared accountability, and mechanisms for moving patients to higher levels of care when needed. The cases demonstrate that telehealth is most valuable as one component of a broader regional model of care rather than as a standalone intervention.</p>
+    <p>Lesson 4. Workforce strategies are central to model design.</p>
+    <h3>Workforce shortages were not background</h3>
+    <p>conditions; they were central drivers of model development. Iowa’s model depended heavily on nurse midwives who could provide prenatal care locally and participate in labor coverage at the hub. West Virginia’s model relied on multidisciplinary teams that included midwives, care coordinators, doulas, lactation specialists, and community-based supports. ROAMS also depended on specialized personnel, including trained rural sonographers who supported Tele-MFM services in rural communities. The oncology models required a broader clinical and administrative workforce, including advanced practice providers (APPs), nurses, pharmacists, patient navigators, and other administrative personnel to extend specialty services beyond physician visits alone.</p>
+    <p>Across cases, nonphysician workforce models were essential to sustaining specialty services in rural communities. These models depend on ongoing investments in training, certification, competency assessment and maintenance, supervision, and consultation time.</p>
+    <h3>Lesson 5. Governance and trust determine how</h3>
+    <p>well regional hub-and-spoke models function.</p>
+    <h3>Organizational structure mattered, but ownership</h3>
+    <p>integration alone did not determine success. Integrated systems such as Great River Health and Munson benefited from shared infrastructure, staffing arrangements, billing systems, and quality processes. However, even these models required trust, communication, and clinician buy-in. Other models that were not part of a healthcare system, such as ROAMS, West Virginia RMOMS, and the Barrett/ Bozeman partnership required more deliberate relationship-building because partners did not share ownership or financial incentives. Successful regional models depend on a shared sense of responsibility for patients across organizations. Hub-and-spoke partners must view patients as jointly served rather than competitively managed, even when organizations maintain separate ownership structures, financial incentives, and clinical responsibilities.</p>
+    <h3>The Montana case illustrates the importance</h3>
+    <p>of reciprocal respect between hub-and-spoke organizations. Rural hospitals may welcome specialty expertise while resisting models that feel like takeover, standardization without local input, or loss of identity. Successful partnerships require clear role delineation and recognition of the rural spoke’s local knowledge, capabilities, and community trust.</p>
+    <h3>Lesson 6. Sustainability depends on payment</h3>
+    <p>policies that support the coordination and infrastructure required for regional care.</p>
+    <h3>Many of the activities that make hub-and-spoke</h3>
+    <p>models work are difficult to sustain through traditional reimbursement. These include care coordination, telehealth facilitation, relationship management, provider meetings, IT coordination, training, simulation, quality monitoring, transportation support, and community health worker activities. ROAMS and West Virginia RMOMS highlight the vulnerability of grant-funded</p>
+    <h3>Flex Monitoring Team</h3>
+    <p>coordination functions once initial funding ends. In New Mexico, for example, ROAMS relied on grant funding to support services at spoke sites because existing payment models made it difficult to divide reimbursement for prenatal care from bundled labor and delivery payments. Montana and Michigan show that oncology models also depend on financing for drug costs, compounding pharmacy infrastructure, equipment, staff training, and local infusion capacity.</p>
+    <p>Hub-and-spoke models depend on resources that extend beyond direct patient care. Sustainable regional care therefore requires payment policies that recognize and support these activities. Planning for sustainability should begin early in model development, particularly when startup grants or other time-limited funding is used to support implementation of hub-and-spoke models and development of systems to support collaboration, joint clinical protocols, and shared staffing and shared infrastructure.</p>
+    <h3>Lesson 7. Payment and regulatory barriers can</h3>
+    <p>either enable or undermine regional care.</p>
+    <h3>Payment rules and regulatory challenges emerged</h3>
+    <p>repeatedly across cases. Obstetric models must navigate how prenatal, delivery, and postpartum care are billed and how reimbursement is shared when care is distributed across organizations. Oncology models face payer site-of-care requirements, prior authorization constraints, drug costs, 340B uncertainty, and the cost of maintaining local pharmacy and infusion capacity. In Michigan, interviewees described 340B savings as important for maintaining rural oncology infrastructure. In Montana, the spoke site cautioned that expected 340B savings did not apply to many chemotherapy drugs and that drug costs remained the program’s largest expense.</p>
+    <h3>Across cases, payment and regulatory policies</h3>
+    <p>shaped the financial viability of regional specialty care models. Regional approaches depended on financing mechanisms that supported low-volume service delivery, cross-site consultation, shared care management, pharmacy infrastructure, and care coordination. Policies designed for urban or high-volume settings often created challenges for rural regional models.</p>
+    <h2 id="implications-for-rural-specialty">Implications for Rural Specialty</h2>
+    <h2 id="services">Services</h2>
+    <h3>These findings suggest several implications for SFPs</h3>
+    <p>and rural health policymakers. SFPs are well positioned to help CAHs explore regional specialty care huband-spoke models, especially when models involve independent organizations that need convening support. Potential roles include supporting regional needs assessments, facilitating discussions among CAHs and referral partners, funding planning grants, supporting telehealth and equipment investments, convening EMS and transfer partners, supporting workforce training and simulation, and helping hospitals identify sustainable financing pathways.</p>
+    <p>SFPs may also help rural hospitals distinguish which functions can remain local, which require regional partners, and which services should be centralized for safety, quality, or workforce reasons. This type of planning support could help rural hospitals move from reactive service closures toward more intentional regional care design. Questions to guide these discussions include:</p>
+    <ul>
+      <li>What are the priority gaps in services creating access issues for a CAH’s patients?</li>
+      <li>How many patients are impacted by these gaps?</li>
+      <li>Which of these services can safely and effectively remain local using a regional hub-and-spoke model?</li>
+      <li>Which hospitals or hospital systems could serve as effective regional partners?</li>
+      <li>How would clinical services and/or functions be organized across a regional hub-and-spoke model?</li>
+      <li>What workforce, infrastructure, coordination, and financing/payment arrangements would be needed to sustain the model?</li>
+    </ul>
+    <h3>Flex Monitoring Team</h3>
+    <h3>SFPs cannot, however, support the development</h3>
+    <p>of regional care models on their own. Successful regionalization efforts often benefit from external partners that provide planning resources, technical assistance, funding, and incentives that encourage collaboration across organizations. Expanding the use of these models may therefore require broader state and federal engagement, including support from organizations such as FORHP and the Center for Medicare and Medicaid Innovation within the Centers for Medicare &amp; Medicaid Services.19 States such as Florida and Minnesota, for example, have implemented regional planning initiatives that could serve as models for other states interested in supporting hub-and-spoke approaches.20</p>
+    <h3>The cases reviewed suggest several implications for</h3>
+    <p>SFPs and rural health policymakers:</p>
+    <ul>
+      <li>Support regional specialty care planning. Rural specialty care policies should support regional models that preserve local access where feasible while recognizing that selective centralization may be necessary to sustain access. Funding and technical assistance can help rural communities identify which functions can remain local, which require regional partnerships, and which services should be concentrated for safety, quality, or workforce reasons.</li>
+      <li>Invest in care coordination and shared management functions. Rural hub-andspoke models depend on support for telehealth originating sites, specialist consultation, patient navigation, care coordination, and other activities that enable distributed care across organizations. Sustaining these functions requires payment mechanisms that enable regional models of care.</li>
+    </ul>
+    <ul>
+      <li>Strengthen team-based workforce models. Rural specialty care models depend on multidisciplinary teams that extend specialty expertise beyond physicians alone. Investments in certified nurse midwives, nurse practitioners, physician assistants/associates, nurses, pharmacists, sonographers, care coordinators, doulas, lactation support providers, and patient navigators can help increase specialty capacity and improve access to care.</li>
+      <li>Invest in infrastructure that supports regional specialty care. Telehealth is an important component of many regional care models, but technology alone is insufficient. Effective hub-and-spoke models also require investments in equipment, information technology, training, simulation, transfer protocols, and quality reporting systems.</li>
+      <li>Align payment and regulatory policies with rural realities. Policymakers should consider how payer rules, 340B policy, prior authorization requirements, site-of-care rules, and bundled payment structures affect rural hub-and-spoke models. Designing payment and regulatory approaches that account for low patient volumes, shared accountability across organizations, and the costs of maintaining rural specialty capacity may help sustain regional models.</li>
+    </ul>
+    <h3>Flex Monitoring Team</h3>
+    <h2 id="conclusion">Conclusion</h2>
+    <h3>Rural hub-and-spoke models are best understood</h3>
+    <p>as flexible regional adaptation strategies rather than standardized organizational templates. Across the obstetric and oncology cases reviewed, successful models redistributed specialty expertise, workforce capacity, care coordination, and selected clinical services across rural regions. Some models centralized higher-acuity services while preserving local access to prenatal, postpartum, infusion, or supportive care. Others used telehealth, relationship-building, shared staffing, or service-line infrastructure to extend specialty expertise across distance.</p>
+    <h3>These models do not eliminate the structural</h3>
+    <p>pressures facing rural hospitals. Workforce shortages, low volumes, reimbursement limitations, transportation barriers, and sustainability challenges remain. However, the cases demonstrate that rural hospitals and their partners can develop creative regional approaches that preserve meaningful access to essential specialty care.</p>
+    <p>For more information on this report, please contact Bridget Harr (</p>
+    <p>SFPs can begin by identifying gaps in services that would benefit from a regional hub-and-spoke models through state and local media as well as their CAHs’ community health needs assessments. For example, the closure of rural obstetrical services is frequently covered by local news stations and media outlets. It would then be helpful for SFPs to work with their CAHs to convene meetings with community leaders and stakeholders to explore options to maintain local services, clarify local bypass behaviors, and identify local support. Finally, SFPs can bring CAHs and potential regional partners together to explore collaboration on the development of a regional huband-spoke model to maintain access and the resources needed to support collaboration between CAHs and potential rural partners. More broadly, SFPs and rural health policymakers have opportunities to support the planning, infrastructure, workforce, coordination, and payment mechanisms that allow these models to function.</p>
+    <p><a href="mailto:bridget.harr@maine.edu">bridget.harr@maine.edu</a>). This report was completed by the Flex Monitoring Team with funding from the Federal Office of Rural Health Policy (FORHP), Health Resources and Services Administration (HRSA), U.S. Department of Health and Human Services (HHS), under PHS Grant No. U27RH01080. The information, conclusions and opinions expressed in this document are those of the authors and no endorsement by FORHP, HRSA, or HHS is intended or should be inferred.</p>
+    <h3>Flex Monitoring Team</h3>
+    <h2 id="references">References</h2>
+    <p>1. Munhoz R, Sabesan S, Thota R, Merrill J, Hensold JO. Revolutionizing rural oncology: innovative models and global perspectives. Am Soc Clin Oncol Educ Book. 2024;44(3):e432078. doi:10.1200/EDBK_432078.</p>
+    <p>2. Hostetter M, Klein S. Restoring access to maternity care in rural America. The Commonwealth Fund; September 30, 2021. Accessed June 26, 2026. doi:10.26099/CYCC- FF50.</p>
+    <p>3. Flynn A, Mabud R, Chessen E. The plight of health care in rural America: how hospital mergers and closures harm women. The Roosevelt Institute; June 2019. Accessed June 26, 2026. <a href="https://rooseveltinstitute.org/">rooseveltinstitute.org resource</a> publications/the-plight-of-health-care-in-rural-americahow-hospital-mergers-and-closures-harm-women/</p>
+    <p>4. Kozhimannil KB, Interrante JD, Admon LK, Basile Ibrahim BL. Rural hospital administrators’’ beliefs about safety, financial viability, and community need for offering obstetric care. JAMA Health Forum. 2022;3(3):e220204. doi:10.1001/jamahealthforum.2022.0204.</p>
+    <p>5. Great River Health. Great River Health to move to huband-spoke maternal care model [press release]. Great River Health; January 8, 2026. Accessed June 26, 2026. <a href="https://kilj.com/wp-content/uploads/2026/01/Maternal-">kilj.com (Maternal )</a> Care-Change-01.07.26.pdf</p>
+    <p>6. LaRaia K, Worden KG. A rural healthcare system expands cancer care with a “hub and spoke” model. Oncol Issues. 2020;35(5):38-44. doi:10.1080/10463356.2020.1796385.</p>
+    <p>7. Merrill J, Hammersla M, Fogel L, et al. Trailblazing rural access: how a frontier partnership brought cancer care home to Dillon, MT. JCO Oncology Practice. September 2025;16(9). <a href="https://www.jons-online.com/issues/2025/">jons-online.com (2025)</a> september-2025-vol-16-no-9/trailblazing-rural-access</p>
+    <p>8. Rural Health Information Hub. ROAMS (Rural OB Access &amp; Maternal Service). Rural Health Information Hub; 2025. Accessed June 26, 2026. <a href="https://www.ruralhealthinfo">ruralhealthinfo resource</a>. org/project-examples/1134</p>
+    <p>9. Weiss M, Sabo-Wagner S, Frydman J, Pramesh CS. Addressing barriers in palliative care for rural and under-served communities. ASCO Educ Book. 2025;45:e472842. doi:10.1200/EDBK-25-472842.</p>
+    <p>10. Elrod JK, Fortenberry JL. The hub-and-spoke organization design: an avenue for serving patients well. BMC Health Serv Res. 2017;17(Suppl 1):457. doi:10.1186/s12913-017- 2341-x.</p>
+    <p>11. Elrod JK, Fortenberry JL. The hub-and-spoke organization design revisited: a lifeline for rural hospitals. BMC Health Serv Res. 2017;17(Suppl 4):795. doi:10.1186/s12913-017- 2755-5.</p>
+    <p>12. Brooklyn JR, Sigmon SC. Vermont hub-and-spoke model of care for opioid use disorder: development, implementation, and impact. J Addict Med. 2017;11(4):286-292. doi:10.1097/ADM.0000000000000310.</p>
+    <p>13. Miele GM, Caton L, Freese TE, et al. Implementation of the hub and spoke model for opioid use disorders in California: rationale, design and anticipated impact. J Subst Abuse Treat. 2020;108:20-25. doi:10.1016/j. jsat.2019.07.013.</p>
+    <p>14. Broman KK, Ross E, Weech-Maldonado R, Bhatia S. 102 characterization of hub and spoke facilities for study of surgical care within United States health systems. J Clin Transl Sci. 2022;6(Suppl 1):1. doi:10.1017/cts.2022.24.</p>
+    <p>15. Whitcher C. The hub &amp; spoke model in healthcare real estate. LinkedIn; June 19, 2025. Accessed June 26, 2026. <a href="https://www.linkedin.com/pulse/hub-spoke-modelhealthcare-real-estate-chris-witcher-ccim-34sce">linkedin.com (hub spoke modelhealthcare real estate chri)</a></p>
+    <p>16. Bok A, Noone D, Skouw-Rasmussen N. Key challenges for hub and spoke models of care: a report from the 1st workshop of the EHC Think Tank on hub and spoke treatment models. J Haem Pract. 2022;9(1):20-26. doi:10.2478/jhp-2022-0003.</p>
+    <p>17. Tisdale RL, Burnett K, Rogers M, Nelson K, Heyworth L, Zulman DM. An approach to evaluating the impact of virtual specialty care: the Veterans Health Administration’s clinical resource hub as case study. JAMIA Open. 2025;8(3):ooaf038. doi:10.1093/jamiaopen/ ooaf038.</p>
+    <p>18. Merola R, Marra A, De Simone S, Vargas M. Telemedicine in intensive care unit: current practice and future prospect. J Intensive Care Med. 2025;40(4):456-463. doi:10.1177/08850666251325782.</p>
+    <p>19. Gale J. Reimagining the role of Maine’s rural hospitals: preparing for the future. Maine Policy Review. 2025;34(2):74-84. doi:10.53558/cvaz2902.</p>
+    <p>20. Gale J, Knudson A, Popat S. Rebuilding the foundation of rural community health after COVID-19. The Medical Care Blog; September 17, 2020. Access on June 26, 2026. <a href="https://www.themedicalcareblog.com/covid-19-impactrural-community-health/">themedicalcareblog.com (covid 19 impactrural community health)</a></p>
+  </main>
+  <footer>
+    <p><strong>Accessibility &amp; Review Notice:</strong> Full verbatim WCAG 2.2 AA accessible HTML edition extracted directly from the archived original source PDF (<a href="00_ORIGINAL_SOURCE.pdf">00_ORIGINAL_SOURCE.pdf</a>). Automated structural checks complete; held unsigned pending independent human review.</p>
+  </footer>
 </body>
 </html>

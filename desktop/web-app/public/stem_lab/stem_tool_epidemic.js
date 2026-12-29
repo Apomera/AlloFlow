@@ -412,7 +412,8 @@ window.StemLab = window.StemLab || {
       '.theme-contrast [data-epidemic-triage]{background:#000000!important;border:2px solid #ffffff!important;box-shadow:none!important;color:#ffffff!important}',
       '.theme-contrast [data-epidemic-tool] :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px}',
       '@media (forced-colors:active){[data-epidemic-tool] :focus-visible{outline:3px solid Highlight!important;outline-offset:2px}[data-epidemic-tool] button,[data-epidemic-tool] [role="tab"],[data-epidemic-tool] input,[data-epidemic-tool] select,[data-epidemic-tool] [role="progressbar"]{border:1px solid ButtonText}}',
-      '@media (max-width:760px){.epi-triage-grid{grid-template-columns:1fr!important}.epi-hero-deck{padding:14px!important}}'
+      '@media (max-width:760px){.epi-triage-grid{grid-template-columns:1fr!important}.epi-hero-deck{padding:14px!important}}',
+      '@media print{[data-epidemic-tool] :is(button,[role="tablist"],input[type="range"],[data-epi-particle-view]){display:none!important}[data-epidemic-tool],[data-epidemic-tool] *{background:#fff!important;background-image:none!important;color:#000!important;box-shadow:none!important}[data-epidemic-tool] :is(svg,table){break-inside:avoid;max-width:100%}}'
     ].join('');
     document.head.appendChild(_s);
   }
@@ -2156,10 +2157,75 @@ window.StemLab = window.StemLab || {
     );
   }
 
+  function _epiCsvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function compareInterventionScenarios(baseParams) {
+    var bp = Object.assign({ r0: 2.5, vaccRate: 0, infectPeriod: 7, popSize: 100000, simDays: 120, initialInfectedPct: 0.5 }, baseParams || {});
+    var pop = Math.max(100, Number(bp.popSize) || 100000);
+    var runScenario = function (id, label, params) {
+      var data = __EpidemicCore.solveSIR(params);
+      var peakI = 0, peakDay = 0;
+      for (var i = 0; i < data.length; i++) {
+        if (data[i].I > peakI) { peakI = data[i].I; peakDay = data[i].day; }
+      }
+      var last = data.length ? data[data.length - 1] : { S: 100, I: 0, R: 0 };
+      var initVacc = Math.max(0, Math.min(100, Number(params.vaccRate) || 0));
+      var attackRatePct = Math.max(0, Math.round((last.R - initVacc + last.I) * 10) / 10);
+      return {
+        id: id,
+        label: label,
+        r0: Math.round((Number(params.r0) || 0) * 100) / 100,
+        vaccRate: initVacc,
+        peakI: Math.round(peakI * 10) / 10,
+        peakDay: peakDay,
+        attackRatePct: attackRatePct,
+        estimatedInfected: Math.round((attackRatePct / 100) * pop)
+      };
+    };
+    var baseline = runScenario('baseline', 'Unmitigated Baseline (0% vax)', Object.assign({}, bp, { vaccRate: 0 }));
+    var current = runScenario('current', 'Current Settings (' + Math.round(bp.vaccRate) + '% vax)', bp);
+    var combined = runScenario('combined', 'Current + 30% Transmission Cut', Object.assign({}, bp, { r0: Math.max(0.2, (Number(bp.r0) || 2.5) * 0.7) }));
+    var rows = [baseline, current, combined].map(function (sc) {
+      var peakDrop = baseline.peakI > 0 ? Math.round(((baseline.peakI - sc.peakI) / baseline.peakI) * 1000) / 10 : 0;
+      var averted = Math.max(0, baseline.estimatedInfected - sc.estimatedInfected);
+      return Object.assign({}, sc, { peakReductionPct: peakDrop, infectionsAverted: averted });
+    });
+    return {
+      advisoryOnly: true,
+      popSize: pop,
+      rows: rows
+    };
+  }
+
+  function epidemicSeriesToCsv(data, meta) {
+    var series = Array.isArray(data) ? data : [];
+    var m = meta || {};
+    var hasE = series.some(function (row) { return row && typeof row.E === 'number'; });
+    var headers = hasE
+      ? ['Day', 'Susceptible (%)', 'Exposed (%)', 'Infected (%)', 'Recovered (%)', 'Model']
+      : ['Day', 'Susceptible (%)', 'Infected (%)', 'Recovered (%)', 'Model'];
+    var label = String(m.label || 'SIR Educational Model');
+    var lines = [headers.map(_epiCsvCell).join(',')];
+    series.forEach(function (row) {
+      if (!row) return;
+      var vals = hasE
+        ? [row.day, Number(row.S).toFixed(2), Number(row.E).toFixed(2), Number(row.I).toFixed(2), Number(row.R).toFixed(2), label]
+        : [row.day, Number(row.S).toFixed(2), Number(row.I).toFixed(2), Number(row.R).toFixed(2), label];
+      lines.push(vals.map(_epiCsvCell).join(','));
+    });
+    return lines.join('\r\n');
+  }
+
   try {
     window.__alloEpidemicPure = Object.assign(window.__alloEpidemicPure || {}, __EpidemicCore, {
       describeWave12Graph: describeWave12Graph,
-      EpidemicWave12GraphBar: EpidemicWave12GraphBar
+      EpidemicWave12GraphBar: EpidemicWave12GraphBar,
+      compareInterventionScenarios: compareInterventionScenarios,
+      epidemicSeriesToCsv: epidemicSeriesToCsv
     });
   } catch (_) {}
 
@@ -3842,7 +3908,14 @@ window.StemLab = window.StemLab || {
       // places. `if (addToast)` does not save it — a bare reference to an
       // undeclared name throws inside the if() itself; only typeof tolerates one.
       var addToast = ctx.addToast;
-      var callTTS = ctx.callTTS;
+      var _rawCallTTS = ctx.callTTS;
+      var callTTS = typeof _rawCallTTS === 'function' ? function (text, a, b, opts) {
+        if (_epiIsGlobalMuted()) return;
+        if (typeof window !== 'undefined' && window.StemListen && typeof window.StemListen.speak === 'function') {
+          try { window.StemListen.speak(text); return; } catch (_) {}
+        }
+        return _rawCallTTS(text, a, b, opts);
+      } : null;
       var stopTTS = ctx.stopTTS;
       var onSafetyFlag = ctx.onSafetyFlag;
       var a11yClick = ctx.a11yClick;
@@ -6706,6 +6779,22 @@ window.StemLab = window.StemLab || {
               h('p', { className: 'text-[0.6875rem] font-bold text-slate-600 uppercase tracking-wide m-0' }, __alloT('stem.epidemic.sir_curves', 'SIR Curves')),
               h('div', { className: 'flex flex-wrap items-center gap-2' },
                 h('button', { type: 'button', onClick: runStochasticEnsemble, className: 'px-3 py-1.5 text-[0.6875rem] font-bold rounded-lg bg-rose-100 text-rose-800' }, stochasticSummary ? '↻ Re-run stochastic ensemble' : '🎲 Run 24 stochastic runs'),
+                h('button', { type: 'button', 'data-epi-export-csv': 'true', onClick: function () {
+                  try {
+                    var csv = epidemicSeriesToCsv(sirData, { label: 'SIR R0=' + r0.toFixed(1) + ' Vax=' + vaccRate + '%' });
+                    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+                    var url = URL.createObjectURL(blob);
+                    var a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'epidemic-sir-r0-' + r0.toFixed(1) + '.csv';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+                    announceToSR('SIR curve CSV exported.');
+                  } catch (_) {}
+                }, className: 'px-3 py-1.5 text-[0.6875rem] font-bold rounded-lg bg-indigo-100 text-indigo-800' }, '📊 Export SIR CSV'),
+                h('button', { type: 'button', 'data-epi-print': 'true', onClick: function () { if (typeof window !== 'undefined' && typeof window.print === 'function') window.print(); }, className: 'px-3 py-1.5 text-[0.6875rem] font-bold rounded-lg bg-slate-100 text-slate-800' }, '🖨️ Print report'),
                 stochasticSummary && h('span', { className: 'text-xs text-slate-600' }, epiFill(__alloT('stem.epidemic.ensemble_note', 'Thin lines: {k} runs with chance. Shaded band: the middle 80% of them. In a big population they nearly overlap, because luck evens out. Try a Population of 1,000 (More settings).'), { k: stochasticSummary.runs }))
               )
             ),
@@ -6751,6 +6840,31 @@ window.StemLab = window.StemLab || {
               );
             })
           ),
+          // Scenario comparison disclosure (educational SIR model)
+          (function () {
+            var comp = compareInterventionScenarios({ r0: r0, vaccRate: vaccRate, infectPeriod: infectPeriod, popSize: popSize, simDays: simDays, initialInfectedPct: initialInfectedPct });
+            return h('details', { className: glassCard, 'data-epi-scenario-compare': 'true' },
+              h('summary', { className: 'text-xs font-bold text-slate-700 cursor-pointer' }, '⚖️ Scenario Impact Comparison (Baseline vs. Current vs. −30% Transmission)'),
+              h('p', { className: 'text-xs text-slate-600 mt-2 mb-2' }, 'Deterministic SIR comparison for a closed population of ' + fmtNum(comp.popSize) + ' (teaching model only, not a clinical forecast).'),
+              h('div', { style: { overflowX: 'auto' } },
+                h('table', { className: 'w-full text-xs', style: { borderCollapse: 'collapse' } },
+                  h('thead', null, h('tr', { className: 'border-b border-slate-300 text-slate-700' },
+                    ['Scenario', 'Peak I', 'Peak Day', 'Attack Rate', 'Peak Cut', 'Est. Averted'].map(function (col) { return h('th', { key: col, scope: 'col', style: { textAlign: 'left', padding: '6px 8px' } }, col); })
+                  )),
+                  h('tbody', null, comp.rows.map(function (r) {
+                    return h('tr', { key: r.id, className: 'border-b border-slate-200 text-slate-800' },
+                      h('th', { scope: 'row', style: { textAlign: 'left', padding: '6px 8px' } }, r.label),
+                      h('td', { style: { padding: '6px 8px', fontFamily: 'monospace' } }, r.peakI.toFixed(1) + '%'),
+                      h('td', { style: { padding: '6px 8px', fontFamily: 'monospace' } }, 'Day ' + r.peakDay),
+                      h('td', { style: { padding: '6px 8px', fontFamily: 'monospace' } }, r.attackRatePct.toFixed(1) + '%'),
+                      h('td', { style: { padding: '6px 8px', fontFamily: 'monospace' } }, r.peakReductionPct + '%'),
+                      h('td', { style: { padding: '6px 8px', fontFamily: 'monospace' } }, fmtNum(r.infectionsAverted))
+                    );
+                  }))
+                )
+              )
+            );
+          })(),
           // Particle sim (older picture; kept behind one disclosure)
           h('details', { className: glassCard, 'data-epi-disclosure': 'true', 'data-epi-particle-view': 'true', open: !!d.showParticleView || particleRunning,
             onToggle: function(e) {

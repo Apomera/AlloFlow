@@ -155,33 +155,72 @@
     }
     return picture(w, 124, shapes);
   }
+  function parseBalanceCoeff(raw) {
+    if (typeof raw === 'number' && isFinite(raw) && raw !== 0) {
+      return { val: raw, label: raw < 0 ? ('\u2212' + Math.abs(raw)) : String(raw), isFrac: !Number.isInteger(raw) };
+    }
+    var s = String(raw == null ? '1' : raw).replace(/\u2212/g, '-').trim();
+    var fm = /^(-?\d+)\s*\/\s*([1-9]\d*)$/.exec(s);
+    if (fm && Number(fm[1]) !== 0) {
+      var n = Number(fm[1]), d = Number(fm[2]);
+      return { val: n / d, label: (n < 0 ? '\u2212' : '') + Math.abs(n) + '/' + d, isFrac: d !== 1 };
+    }
+    var nv = Number(s);
+    if (isFinite(nv) && nv !== 0) {
+      return { val: nv, label: nv < 0 ? ('\u2212' + Math.abs(nv)) : String(nv), isFrac: !Number.isInteger(nv) };
+    }
+    return { val: 1, label: '1', isFrac: false };
+  }
+  function formatCoeffVar(cInfo, vName) {
+    if (Math.abs(cInfo.val - 1) < 1e-9) return vName;
+    if (Math.abs(cInfo.val + 1) < 1e-9) return '\u2212' + vName;
+    return (cInfo.isFrac ? ('(' + cInfo.label + ')') : cInfo.label) + vName;
+  }
   function balanceScaleSvg(spec, step1Ok, step2Ok) {
     var vName = spec.variable || 'x';
-    var a = Math.max(1, Number(spec.a) || 1);
+    var cInfo = parseBalanceCoeff(spec.a);
+    var a = cInfo.val;
     var b = Number(spec.b) || 0;
     var c = Number(spec.c) || 0;
+    var termLbl = formatCoeffVar(cInfo, vName);
     var leftLabel = step2Ok ? vName
-      : step1Ok ? (a === 1 ? vName : a + vName)
-      : (a === 1 ? vName : a + vName) + (b > 0 ? ' + ' + b : b < 0 ? ' − ' + Math.abs(b) : '');
+      : step1Ok ? termLbl
+      : termLbl + (b > 0 ? ' + ' + b : b < 0 ? ' \u2212 ' + Math.abs(b) : '');
     var rightNum = step1Ok ? (c - b) : c;
-    var rightLabel = step2Ok ? '?' : (rightNum < 0 ? '−' + Math.abs(rightNum) : String(rightNum));
+    var rightLabel = step2Ok ? '?' : (rightNum < 0 ? '\u2212' + Math.abs(rightNum) : String(rightNum));
     var shapes = '';
     shapes += '<polygon points="240,126 218,154 262,154" fill="#e2f5ee" stroke="' + ink + '" stroke-width="2"/>';
     shapes += line(70, 122, 410, 122, 4);
     shapes += rect(46, 52, 168, 66, '#f8fafc', 2) + rect(266, 52, 168, 66, '#f8fafc', 2);
-    var showBoxes = step2Ok ? 1 : a;
-    if (showBoxes <= 4) {
+    var showNeg = !step2Ok && a < 0;
+    var tileFill = showNeg ? '#fde2e2' : '#95dfcb';
+    var tileText = showNeg ? ('\u2212' + vName) : vName;
+    var absA = Math.abs(a);
+    var isSmallInt = !cInfo.isFrac && absA >= 1 && absA <= 4;
+    var showBoxes = step2Ok ? 1 : (isSmallInt ? Math.round(absA) : 0);
+    if (showBoxes >= 1) {
       var bw = 28, gap = 6;
       var totalW = showBoxes * bw + (showBoxes - 1) * gap;
       var sx = 130 - totalW / 2 - (!step1Ok && b !== 0 ? 22 : 0);
       for (var i = 0; i < showBoxes; i++) {
-        shapes += rect(sx + i * (bw + gap), 62, bw, 28, '#95dfcb', 2);
-        shapes += text(sx + i * (bw + gap) + bw / 2, 81, vName, 14);
+        shapes += rect(sx + i * (bw + gap), 62, bw, 28, tileFill, 2);
+        shapes += text(sx + i * (bw + gap) + bw / 2, 81, tileText, 14);
       }
       if (!step1Ok && b !== 0) {
         var bx = sx + totalW + 10;
         shapes += rect(bx, 62, 38, 28, b > 0 ? '#bed9ff' : '#fde2e2', 2);
-        shapes += text(bx + 19, 81, (b > 0 ? '+' : '−') + Math.abs(b), 13);
+        shapes += text(bx + 19, 81, (b > 0 ? '+' : '\u2212') + Math.abs(b), 13);
+      }
+    } else {
+      // Grouped badge for |a| > 4 or fractional coefficients so tiles never disappear
+      var grpW = (!step1Ok && b !== 0) ? 88 : 116;
+      var gx = (!step1Ok && b !== 0) ? 60 : 72;
+      shapes += rect(gx, 62, grpW, 28, tileFill, 2);
+      shapes += text(gx + grpW / 2, 81, cInfo.isFrac ? termLbl : (cInfo.label + ' \u00d7 ' + vName), 13);
+      if (!step1Ok && b !== 0) {
+        var bx2 = gx + grpW + 10;
+        shapes += rect(bx2, 62, 44, 28, b > 0 ? '#bed9ff' : '#fde2e2', 2);
+        shapes += text(bx2 + 22, 81, (b > 0 ? '+' : '\u2212') + Math.abs(b), 13);
       }
     }
     shapes += text(130, 108, leftLabel, 15);
@@ -850,35 +889,39 @@
         : (spec.b + ' × ' + targetScale + ' = ' + (spec.b * targetScale) + ',  ' + spec.a + ' × ' + targetScale + ' = ?');
     } else if (spec.kind === 'balance') {
       var vName = spec.variable || 'x';
-      var coeff = Math.max(1, Number(spec.a) || 1);
+      var cInfo = parseBalanceCoeff(spec.a);
+      var coeff = cInfo.val;
+      var coeffLbl = cInfo.isFrac ? ('(' + cInfo.label + ')') : cInfo.label;
+      var needStep2 = Math.abs(coeff - 1) > 1e-9;
       var konst = Number(spec.b) || 0;
       var rhs = Number(spec.c) || 0;
       var absB = Math.abs(konst);
-      var step1Opts = ['− ' + absB, '+ ' + absB, '÷ ' + coeff, '× ' + coeff];
-      var step2Opts = ['÷ ' + coeff, '× ' + coeff, '− ' + absB, '+ ' + absB];
+      var step1Opts = ['\u2212 ' + absB, '+ ' + absB, '\u00f7 ' + coeffLbl, '\u00d7 ' + coeffLbl];
+      var step2Opts = ['\u00f7 ' + coeffLbl, '\u00d7 ' + coeffLbl, '\u2212 ' + absB, '+ ' + absB];
       var right1Idx = konst > 0 ? 1 : (konst < 0 ? 2 : 0);
-      var right2Idx = coeff > 1 ? 1 : 0;
-      var eqText = (coeff === 1 ? vName : coeff + vName) + (konst > 0 ? ' + ' + absB : konst < 0 ? ' − ' + absB : '') + ' = ' + rhs;
+      var right2Idx = needStep2 ? 1 : 0;
+      var termTxt = formatCoeffVar(cInfo, vName);
+      var eqText = termTxt + (konst > 0 ? ' + ' + absB : konst < 0 ? ' \u2212 ' + absB : '') + ' = ' + fmtSignedNum(rhs);
       guide = 'Solve ' + eqText + '. Keep the balance scale level by applying the same inverse move to both sides.';
       if (konst !== 0) choose('Step 1 · Both sides', 0, step1Opts);
-      if (coeff > 1) choose(konst !== 0 ? 'Step 2 · Both sides' : 'Step 1 · Both sides', konst !== 0 ? 1 : 0, step2Opts);
+      if (needStep2) choose(konst !== 0 ? 'Step 2 · Both sides' : 'Step 1 · Both sides', konst !== 0 ? 1 : 0, step2Opts);
       var s1Pick = konst !== 0 ? (state[0] || 0) : 0;
-      var s2Pick = coeff > 1 ? (konst !== 0 ? (state[1] || 0) : (state[0] || 0)) : 0;
+      var s2Pick = needStep2 ? (konst !== 0 ? (state[1] || 0) : (state[0] || 0)) : 0;
       var s1Ok = konst === 0 || s1Pick === right1Idx;
-      var s2Ok = coeff === 1 || (s1Ok && s2Pick === right2Idx);
+      var s2Ok = !needStep2 || (s1Ok && s2Pick === right2Idx);
       drawing = balanceScaleSvg(spec, s1Ok, s2Ok);
-      readout = eqText + (s1Pick ? ' → Step 1: ' + step1Opts[s1Pick - 1] + ' on both sides' : '') +
-        (s2Pick ? ' → Step 2: ' + step2Opts[s2Pick - 1] + ' on both sides' : '') + '.';
-      if (konst !== 0 && !s1Pick) cue = 'First undo the constant (' + (konst > 0 ? '+ ' + absB : '− ' + absB) + ') on both sides of the scale.';
+      readout = eqText + (s1Pick ? ' \u2192 Step 1: ' + step1Opts[s1Pick - 1] + ' on both sides' : '') +
+        (s2Pick ? ' \u2192 Step 2: ' + step2Opts[s2Pick - 1] + ' on both sides' : '') + '.';
+      if (konst !== 0 && !s1Pick) cue = 'First undo the constant (' + (konst > 0 ? '+ ' + absB : '\u2212 ' + absB) + ') on both sides of the scale.';
       else if (konst !== 0 && s1Pick !== right1Idx) {
         cue = (s1Pick === 3 || s1Pick === 4)
-          ? 'Undo the addition or subtraction term first before splitting the ' + vName + ' boxes.'
+          ? 'Undo the addition or subtraction term first before isolating ' + vName + '.'
           : 'That moves in the same direction as the constant. Choose the opposite operation on both sides.';
-      } else if (coeff > 1 && !s2Pick) cue = 'Now ' + coeff + vName + ' equals ' + (rhs - konst) + '. How do you find one ' + vName + '?';
-      else if (coeff > 1 && s2Pick !== right2Idx) cue = 'There are ' + coeff + ' equal ' + vName + ' boxes. Divide both sides by ' + coeff + ' to find one ' + vName + '.';
+      } else if (needStep2 && !s2Pick) cue = 'Now ' + termTxt + ' equals ' + fmtSignedNum(rhs - konst) + '. How do you isolate one ' + vName + '?';
+      else if (needStep2 && s2Pick !== right2Idx) cue = 'Divide both sides by ' + coeffLbl + ' to isolate ' + vName + '.';
       talk = 'Explain why each move must happen to both sides of the scale, and substitute your value back to check.';
-      equation = eqText + (konst !== 0 ? '  →  ' + (coeff === 1 ? vName : coeff + vName) + ' = ' + (rhs - konst) : '') +
-        (coeff > 1 ? '  →  ' + vName + ' = (' + (rhs - konst) + ' ÷ ' + coeff + ') = ?' : '  →  ' + vName + ' = ?');
+      equation = eqText + (konst !== 0 ? '  \u2192  ' + termTxt + ' = ' + fmtSignedNum(rhs - konst) : '') +
+        (needStep2 ? '  \u2192  ' + vName + ' = (' + fmtSignedNum(rhs - konst) + ' \u00f7 ' + coeffLbl + ') = ?' : '  \u2192  ' + vName + ' = ?');
     } else if (spec.kind === 'coordinate') {
       var cg = coordGeometry(spec);
       var cRun = state[0] || 0, cRise = state[1] || 0, cShow = state[2] || 0;
@@ -1442,6 +1485,129 @@
       shapes += text(172, 170, 'a', 14) + text(232, 222, 'b', 14) + text(240, 160, 'c', 14);
       record = 'a² = _____   b² = _____   c² = _____   a² + b² = c²   Missing side = √_____ = _____';
       tell = 'How can you tell which side is the hypotenuse c before deciding to add or subtract?';
+    } else if (spec.kind === 'exp_scale') {
+      build = 'Mark the starting coefficient (between 1 and 10) on the powers-of-10 place-shift track, then draw one jump arc per power of 10 left (negative exponent) or right (positive exponent).';
+      how = 'For product/quotient laws, keep the matching base and add or subtract exponents before converting.';
+      description = 'A powers-of-10 place-shift chart from 10 to the negative 4 through 10 to the positive 4 with decimal jump boxes.';
+      shapes += text(240, 22, 'Powers of 10 · Place-Value Shift Track', 14);
+      shapes += line(24, 108, 456, 108, 2.5);
+      for (var ei = -4; ei <= 4; ei++) {
+        var ex = 36 + (ei + 4) * 51;
+        shapes += line(ex, 98, ex, 118, ei === 0 ? 3.5 : 1.8);
+        shapes += text(ex, 138, '10^' + (ei < 0 ? ('\u2212' + Math.abs(ei)) : String(ei)), 11);
+        shapes += rect(ex - 20, 48, 40, 34, ei === 0 ? '#e2f5ee' : '#ffffff', 1.4);
+      }
+      shapes += text(132, 178, '\u2190 Negative exponent (< 1)', 12) + text(352, 178, 'Positive exponent (\u2265 10) \u2192', 12);
+      shapes += text(240, 214, 'Exponent Rule Box:  a\u1d50 \u00d7 a\u207f = a\u1d50\u207a\u207f    \u00b7    a\u1d50 \u00f7 a\u207f = a\u1d50\u207b\u207f', 13);
+      shapes += rect(36, 228, 408, 72, '#ffffff', 1.5);
+      record = 'Coefficient (1 to <10) ______   Places shifted ______   Direction: L / R   Scientific form ______ \u00d7 10^____';
+      tell = 'Why does a number smaller than 1 always have a negative power of 10?';
+    } else if (spec.kind === 'radical_square') {
+      build = 'Split the radicand into its largest perfect-square factor and the leftover factor. Draw the side length of the perfect square outside the radical.';
+      how = 'Only combine radicals that share the exact same number inside the square root.';
+      description = 'A factor tree splitting a radicand into a perfect square area box and a leftover radical box.';
+      shapes += rect(170, 24, 140, 40, '#f8fafc', 2) + text(240, 49, '\u221a( ____ )', 16);
+      shapes += line(215, 64, 130, 112, 2) + line(265, 64, 350, 112, 2);
+      shapes += rect(62, 112, 136, 116, '#e2f5ee', 2) + text(130, 136, 'Largest Perfect Square', 12) + text(130, 174, '\u221a( ____ ) = ____', 15);
+      shapes += rect(282, 112, 136, 116, '#fef3c7', 2) + text(350, 136, 'Leftover Factor', 12) + text(350, 174, '\u221a( ____ )', 15);
+      shapes += text(240, 272, 'Simplified Radical = (outside side length) \u00d7 \u221a(leftover)', 13);
+      record = 'Radicand ______ = ______ \u00d7 ______   Outside root ______   Inside leftover ______   Answer ______';
+      tell = 'How do you check that no perfect-square factor is still hiding inside the radical?';
+    } else if (spec.kind === 'systems_graph') {
+      build = 'Graph both linear equations on the 4-quadrant plane. Circle the intersection point (x, y) where the two lines cross, then substitute (x, y) into both equations.';
+      how = 'Label Line 1 and Line 2 clearly so you can check both slopes and y-intercepts.';
+      description = 'A 4-quadrant coordinate grid from negative 8 to 8 with boxes for Equation 1, Equation 2, and intersection point check.';
+      for (var sg = 0; sg <= 8; sg++) {
+        var sgp = 24 + sg * 30;
+        var sgy = 24 + sg * 30;
+        shapes += line(sgp, 24, sgp, 264, sg === 4 ? 3 : 1);
+        shapes += line(24, sgy, 264, sgy, sg === 4 ? 3 : 1);
+      }
+      shapes += text(144, 16, 'y', 13) + text(274, 148, 'x', 13);
+      shapes += rect(292, 28, 172, 68, '#ffffff', 1.5) + text(378, 48, 'Equation 1', 13);
+      shapes += rect(292, 110, 172, 68, '#ffffff', 1.5) + text(378, 130, 'Equation 2', 13);
+      shapes += rect(292, 192, 172, 72, '#e2f5ee', 1.8) + text(378, 214, 'Intersection (x, y)', 13) + text(378, 244, '( _____ , _____ )', 14);
+      record = 'Line 1 check ____________   Line 2 check ____________   Solution (x, y) = ( ____ , ____ )';
+      tell = 'Why must the solution (x, y) make BOTH equations true at the same time?';
+    } else if (spec.kind === 'quadratic_box') {
+      build = 'Place x\u00b2 in the top-left box and the constant c in the bottom-right box. Find two numbers that multiply to c and add to b to fill the diagonal linear terms.';
+      how = 'Factor out the GCF of each row and column to read the two binomial factors (x + p)(x + q).';
+      description = 'A 2 by 2 quadratic factoring area box paired with a sketch axis for vertex and x-intercepts.';
+      shapes += text(134, 24, '2\u00d72 Factoring Area Box', 14);
+      shapes += rect(54, 48, 80, 76, '#e2f5ee', 2) + text(94, 92, 'x\u00b2', 18);
+      shapes += rect(134, 48, 80, 76, '#ffffff', 2) + text(174, 92, '___x', 15);
+      shapes += rect(54, 124, 80, 76, '#ffffff', 2) + text(94, 168, '___x', 15);
+      shapes += rect(134, 124, 80, 76, '#fef3c7', 2) + text(174, 168, 'c', 18);
+      shapes += text(360, 24, 'Parabola Roots & Vertex', 14);
+      shapes += line(260, 160, 460, 160, 2) + line(360, 44, 360, 240, 2);
+      shapes += '<path d="M294 60 Q360 250 426 60" fill="none" stroke="' + blue + '" stroke-width="2.5"/>';
+      shapes += dot(320, 160, 4.5, 'white') + dot(400, 160, 4.5, 'white') + dot(360, 206, 4.5, teal);
+      shapes += text(360, 260, 'Zero-Product: (x + p)(x + q) = 0', 12);
+      record = 'Product p\u00b7q = ____   Sum p+q = ____   Factored (x + ___)(x + ___)   Roots x = ____ , ____';
+      tell = 'How do the factored binomials connect to where the parabola crosses the x-axis?';
+    } else if (spec.kind === 'trig_triangle') {
+      build = 'Mark the 90\u00b0 box first and label the Hypotenuse across from it. Locate reference angle \u03b8, then label Opposite (across from \u03b8) and Adjacent (next to \u03b8).';
+      how = 'Use SOH-CAH-TOA: sin(\u03b8) = Opp/Hyp, cos(\u03b8) = Adj/Hyp, tan(\u03b8) = Opp/Adj.';
+      description = 'A labeled right triangle showing the 90 degree box, reference angle theta, Opposite, Adjacent, and Hypotenuse.';
+      shapes += '<polygon points="78,224 78,56 368,224" fill="#f8fafc" stroke="' + ink + '" stroke-width="2.5"/>';
+      shapes += rect(78, 204, 20, 20, 'none', 1.8);
+      shapes += '<path d="M318 224 A50 50 0 0 1 325 199" fill="none" stroke="' + blue + '" stroke-width="2.5"/>';
+      shapes += text(306, 215, '\u03b8', 18);
+      shapes += text(44, 144, 'Opp', 15) + text(222, 248, 'Adj', 15) + text(248, 126, 'Hyp', 15);
+      shapes += text(240, 286, 'SOH: sin \u03b8 = Opp/Hyp   \u00b7   CAH: cos \u03b8 = Adj/Hyp   \u00b7   TOA: tan \u03b8 = Opp/Adj', 12);
+      record = 'Opp = _____   Adj = _____   Hyp = _____   sin(\u03b8) = _____   cos(\u03b8) = _____   tan(\u03b8) = _____';
+      tell = 'Why is the hypotenuse always the longest side and never labeled opposite or adjacent?';
+    } else if (spec.kind === 'solid_3d') {
+      build = 'Label radius r on the circular base and height h along the side. Compute the circular base area \u03c0r\u00b2 first, then multiply by height h for volume.';
+      how = 'Square the radius BEFORE multiplying by \u03c0 \u2248 3.14.';
+      description = 'A labeled circular base diagram beside a 3D cylinder showing radius r and height h.';
+      shapes += '<circle cx="114" cy="140" r="64" fill="#f8fafc" stroke="' + ink + '" stroke-width="2.2"/>';
+      shapes += dot(114, 140, 3.5, ink) + line(114, 140, 178, 140, 2.5);
+      shapes += text(146, 130, 'r', 15) + text(114, 228, 'Base Area = \u03c0r\u00b2', 13);
+      shapes += '<ellipse cx="332" cy="76" rx="64" ry="18" fill="#e2f5ee" stroke="' + ink + '" stroke-width="2.2"/>';
+      shapes += line(268, 76, 268, 206, 2.2) + line(396, 76, 396, 206, 2.2);
+      shapes += '<ellipse cx="332" cy="206" rx="64" ry="18" fill="#f8fafc" stroke="' + ink + '" stroke-width="2.2"/>';
+      shapes += line(332, 76, 396, 76, 2.2) + text(364, 66, 'r', 14) + text(418, 146, 'h', 15);
+      shapes += text(332, 248, 'Volume = \u03c0r\u00b2h', 13);
+      record = 'Radius r = _____   r\u00b2 = _____   Base Area \u03c0r\u00b2 = _____   Height h = _____   Volume = _____';
+      tell = 'How does doubling the radius affect the base area and volume of a cylinder?';
+    } else if (spec.kind === 'exp_growth_curve') {
+      build = 'Mark the initial value a on the y-axis, trace whether the base b > 1 (growth) or 0 < b < 1 (decay), and record each step multiplying by b.';
+      how = 'Connect exponentials and logs: b^y = x means log_b(x) = y.';
+      description = 'An exponential growth and decay coordinate curve y = a times b to the x with y-intercept marked at (0, a) and log inverse box.';
+      shapes += line(38, 224, 444, 224, 2) + line(90, 26, 90, 250, 2);
+      shapes += '<path d="M46 218 Q180 212 260 156 T412 36" fill="none" stroke="' + blue + '" stroke-width="2.6"/>';
+      shapes += dot(90, 208, 4.5, teal) + text(124, 206, '(0, a)', 12);
+      shapes += text(292, 42, 'y = a \u00b7 b^x  (b > 1 growth)', 13);
+      shapes += rect(278, 240, 176, 56, '#f8fafc', 1.5) + text(366, 262, 'Log Inverse:', 12) + text(366, 284, 'b^y = x  \u21d4  log_b(x) = y', 12);
+      record = 'Initial a = _____   Factor b = _____   Growth / Decay   x = _____   y = _____';
+      tell = 'How is multiplying by a constant factor b different from adding a constant slope m?';
+    } else if (spec.kind === 'rational_asymptote') {
+      build = 'Factor numerator and denominator first. Set the denominator equal to 0 to mark excluded domain values (vertical asymptotes) as dashed lines.';
+      how = 'Cancel common factors only after noting every excluded value from the original denominator.';
+      description = 'A rational function graph showing dashed vertical and horizontal asymptotes with two hyperbolic branches and a domain restriction box.';
+      shapes += line(34, 150, 446, 150, 2) + line(240, 24, 240, 276, 2);
+      shapes += '<line x1="296" y1="28" x2="296" y2="272" stroke="' + teal + '" stroke-width="2" stroke-dasharray="6 4"/>';
+      shapes += '<line x1="38" y1="112" x2="442" y2="112" stroke="' + teal + '" stroke-width="2" stroke-dasharray="6 4"/>';
+      shapes += '<path d="M52 122 Q240 128 282 264" fill="none" stroke="' + blue + '" stroke-width="2.5"/>';
+      shapes += '<path d="M310 34 Q332 104 436 108" fill="none" stroke="' + blue + '" stroke-width="2.5"/>';
+      shapes += text(344, 42, 'Vertical Asymptote (denom = 0)', 11);
+      record = 'Factored numerator ____________   Denominator = 0 -> x \u2260 ______   Simplified form ______________';
+      tell = 'Why must you find domain restrictions BEFORE canceling common factors?';
+    } else if (spec.kind === 'normal_curve') {
+      build = 'Label the mean \u03bc at the center and mark \u00b11\u03c3, \u00b12\u03c3, and \u00b13\u03c3 ticks. Use the 68\u201395\u201399.7% Empirical Rule and z = (x \u2212 \u03bc) / \u03c3 to find percentages.';
+      how = 'Check symmetry: half the data (50%) lies on each side of the mean \u03bc.';
+      description = 'A symmetric normal distribution bell curve marked at negative 3 to positive 3 standard deviations showing 68, 95, and 99.7 percent bands.';
+      shapes += line(24, 214, 456, 214, 2);
+      shapes += '<path d="M34 212 C110 210 156 172 192 98 C212 56 226 42 240 42 C254 42 268 56 288 98 C324 172 370 210 446 212" fill="#e2f5ee" stroke="' + blue + '" stroke-width="2.6"/>';
+      [-3, -2, -1, 0, 1, 2, 3].forEach(function (z) {
+        var zx = 240 + z * 62;
+        shapes += line(zx, 206, zx, 222, z === 0 ? 3 : 1.5);
+        shapes += text(zx, 240, z === 0 ? '\u03bc' : ((z > 0 ? '+' : '\u2212') + Math.abs(z) + '\u03c3'), 12);
+      });
+      shapes += text(240, 152, '68% (\u00b11\u03c3)', 13) + text(240, 178, '95% (\u00b12\u03c3)  \u00b7  99.7% (\u00b13\u03c3)', 12);
+      record = 'Mean \u03bc = _____   SD \u03c3 = _____   z = (x \u2212 \u03bc)/\u03c3 = _____   Band / Percent = _____';
+      tell = 'How does a z-score tell you how far a value sits above or below the mean?';
     } else {
       build = 'Write the ending amount. Undo the last change first. Then undo the earlier change to find the start.';
       how = 'Check your work by going forward. Add a sign and an amount for each move.';
@@ -1462,6 +1628,160 @@
       matArt(description, shapes) + '</section><section><h2>2 &nbsp; Record what you made</h2>' +
       '<p class="answer">' + record + '</p></section><section><h2>3 &nbsp; Explain and check</h2><p>' + tell + '</p>' +
       '<div class="line"></div><div class="line"></div></section><p class="record">Cover the mat and solve again. Check with your model.</p></main>';
+  }
+
+  function hsVisualSvg(spec) {
+    var s = spec && typeof spec === 'object' ? spec : {};
+    var k = String(s.kind || '').trim();
+    var body = '';
+    var w = 320, h = 160;
+    if (k === 'exp_scale') {
+      w = 340; h = 128;
+      var lo = Number.isFinite(Number(s.minExp)) ? Number(s.minExp) : -4;
+      var hi = Number.isFinite(Number(s.maxExp)) ? Number(s.maxExp) : 4;
+      if (hi <= lo) { lo = -4; hi = 4; }
+      var steps = hi - lo;
+      var xOf = function (e) { return 28 + ((e - lo) / steps) * 284; };
+      body += text(170, 20, escText(s.caption || 'Powers of 10 Place-Value Shift'), 12);
+      body += line(24, 72, 316, 72, 2);
+      for (var e = lo; e <= hi; e++) {
+        var px = Math.round(xOf(e) * 10) / 10;
+        body += line(px, e === 0 ? 60 : 65, px, e === 0 ? 84 : 79, e === 0 ? 3 : 1.5);
+        body += text(px, 100, '10^' + (e < 0 ? ('\u2212' + Math.abs(e)) : String(e)), 10);
+      }
+      var fromE = Number.isFinite(Number(s.fromExp)) ? Number(s.fromExp) : 0;
+      var toE = Number.isFinite(Number(s.toExp)) ? Number(s.toExp) : 3;
+      var fx = Math.round(xOf(Math.max(lo, Math.min(hi, fromE))) * 10) / 10;
+      var tx = Math.round(xOf(Math.max(lo, Math.min(hi, toE))) * 10) / 10;
+      body += dot(fx, 72, 4.5, 'white') + dot(tx, 72, 5, blue);
+      if (fx !== tx) {
+        body += '<path d="M' + fx + ' 62 Q' + ((fx + tx) / 2).toFixed(1) + ' 28 ' + tx + ' 62" fill="none" stroke="' + blue + '" stroke-width="2.2"/>';
+        body += text((fx + tx) / 2, 42, escText(s.shiftLabel || (toE > fromE ? ('\u00d7 10^' + (toE - fromE)) : ('\u00f7 10^' + (fromE - toE)))), 11);
+      }
+      if (s.subLabel) body += text(170, 119, escText(s.subLabel), 11);
+    } else if (k === 'radical_square') {
+      w = 320; h = 152;
+      body += rect(104, 12, 112, 30, '#f8fafc', 1.8) + text(160, 32, escText(s.topLabel || '\u221a(n)'), 14);
+      body += line(140, 42, 86, 68, 1.8) + line(180, 42, 234, 68, 1.8);
+      body += rect(34, 68, 104, 64, '#e2f5ee', 2) + text(86, 94, escText(s.squareLabel || 'Perfect Square'), 11) + text(86, 118, escText(s.rootLabel || 'a \u00d7 a'), 12);
+      body += rect(182, 68, 104, 64, '#fef3c7', 1.8) + text(234, 94, escText(s.leftoverLabel || 'Leftover'), 11) + text(234, 118, escText(s.leftoverVal || '\u221ab'), 12);
+      if (s.caption) body += text(160, 146, escText(s.caption), 10.5);
+    } else if (k === 'systems_graph') {
+      w = 300; h = 190;
+      var minX = Number.isFinite(Number(s.minX)) ? Number(s.minX) : -2;
+      var maxX = Number.isFinite(Number(s.maxX)) ? Number(s.maxX) : 10;
+      var minY = Number.isFinite(Number(s.minY)) ? Number(s.minY) : -2;
+      var maxY = Number.isFinite(Number(s.maxY)) ? Number(s.maxY) : 10;
+      var gx = function (v) { return 42 + ((v - minX) / (maxX - minX)) * 214; };
+      var gy = function (v) { return 158 - ((v - minY) / (maxY - minY)) * 126; };
+      var xStep = (maxX - minX) <= 10 ? 2 : 4;
+      var yStep = (maxY - minY) <= 10 ? 2 : 4;
+      for (var xi = Math.ceil(minX / xStep) * xStep; xi <= maxX; xi += xStep) {
+        var px = gx(xi).toFixed(1);
+        body += '<line x1="' + px + '" y1="32" x2="' + px + '" y2="158" stroke="' + (xi === 0 ? ink : '#cbd5e1') + '" stroke-width="' + (xi === 0 ? 2 : 1) + '"/>';
+        body += text(Number(px), 173, xi < 0 ? ('\u2212' + Math.abs(xi)) : String(xi), 10);
+      }
+      for (var yi = Math.ceil(minY / yStep) * yStep; yi <= maxY; yi += yStep) {
+        var py = gy(yi).toFixed(1);
+        body += '<line x1="42" y1="' + py + '" x2="256" y2="' + py + '" stroke="' + (yi === 0 ? ink : '#cbd5e1') + '" stroke-width="' + (yi === 0 ? 2 : 1) + '"/>';
+        body += '<text x="34" y="' + (Number(py) + 4).toFixed(1) + '" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="' + ink + '">' + (yi < 0 ? ('\u2212' + Math.abs(yi)) : String(yi)) + '</text>';
+      }
+      var l1 = Array.isArray(s.line1) ? s.line1 : [0, 10, 10, 0];
+      var l2 = Array.isArray(s.line2) ? s.line2 : [4, 0, 10, 6];
+      body += '<line x1="' + gx(l1[0]).toFixed(1) + '" y1="' + gy(l1[1]).toFixed(1) + '" x2="' + gx(l1[2]).toFixed(1) + '" y2="' + gy(l1[3]).toFixed(1) + '" stroke="' + blue + '" stroke-width="2.2"/>';
+      body += '<line x1="' + gx(l2[0]).toFixed(1) + '" y1="' + gy(l2[1]).toFixed(1) + '" x2="' + gx(l2[2]).toFixed(1) + '" y2="' + gy(l2[3]).toFixed(1) + '" stroke="' + teal + '" stroke-width="2.2" stroke-dasharray="5 3"/>';
+      if (Number.isFinite(Number(s.ix)) && Number.isFinite(Number(s.iy))) {
+        var ixP = gx(Number(s.ix)), iyP = gy(Number(s.iy));
+        body += '<circle cx="' + ixP.toFixed(1) + '" cy="' + iyP.toFixed(1) + '" r="5" fill="#ffffff" stroke="' + ink + '" stroke-width="2.2"/>';
+        if (s.intersectionLabel) {
+          body += text(Math.min(246, ixP + 26), Math.max(44, iyP - 8), escText(s.intersectionLabel), 11);
+        }
+      }
+      if (s.label1) body += text(104, 20, escText(s.label1), 10.5);
+      if (s.label2) body += text(218, 20, escText(s.label2), 10.5);
+    } else if (k === 'quadratic_box') {
+      w = 320; h = 156;
+      if (s.mode === 'parabola') {
+        body += line(36, 108, 284, 108, 2) + line(160, 18, 160, 144, 2);
+        body += '<path d="M74 26 Q160 198 246 26" fill="none" stroke="' + blue + '" stroke-width="2.4"/>';
+        body += dot(112, 108, 4.5, 'white') + dot(208, 108, 4.5, 'white') + dot(160, 112, 3.5, teal);
+        body += text(160, 14, escText(s.caption || 'y = ax\u00b2 + bx + c'), 11.5);
+        body += text(112, 126, escText(s.root1Label || 'r\u2081'), 11) + text(208, 126, escText(s.root2Label || 'r\u2082'), 11);
+      } else {
+        body += text(160, 16, escText(s.caption || 'Factoring Area Box'), 12);
+        body += text(124, 34, escText(s.top1 || 'x'), 12) + text(206, 34, escText(s.top2 || '?'), 12);
+        body += text(68, 68, escText(s.left1 || 'x'), 12) + text(68, 114, escText(s.left2 || '?'), 12);
+        body += rect(84, 42, 80, 44, '#e2f5ee', 1.8) + text(124, 69, escText(s.tl || 'x\u00b2'), 13);
+        body += rect(164, 42, 80, 44, '#ffffff', 1.8) + text(204, 69, escText(s.tr || '?x'), 12);
+        body += rect(84, 86, 80, 44, '#ffffff', 1.8) + text(124, 113, escText(s.bl || '?x'), 12);
+        body += rect(164, 86, 80, 44, '#fef3c7', 1.8) + text(204, 113, escText(s.br || 'c'), 13);
+        if (s.subLabel) body += text(160, 148, escText(s.subLabel), 10.5);
+      }
+    } else if (k === 'trig_triangle') {
+      w = 290; h = 154;
+      body += '<polygon points="62,122 62,28 228,122" fill="#f8fafc" stroke="' + ink + '" stroke-width="2.2"/>';
+      body += rect(62, 108, 14, 14, 'none', 1.6);
+      body += '<path d="M192 122 A36 36 0 0 1 198 104" fill="none" stroke="' + blue + '" stroke-width="2"/>';
+      body += text(182, 116, '\u03b8', 13);
+      body += text(34, 78, escText(s.opp || 'Opp'), 12);
+      body += text(145, 140, escText(s.adj || 'Adj'), 12);
+      body += text(162, 66, escText(s.hyp || 'Hyp'), 12);
+      if (s.caption) body += text(145, 16, escText(s.caption), 11);
+    } else if (k === 'solid_3d') {
+      w = 270; h = 152;
+      if (s.shape === 'circle') {
+        body += '<circle cx="135" cy="76" r="50" fill="#f8fafc" stroke="' + ink + '" stroke-width="2.2"/>';
+        body += dot(135, 76, 3, ink) + line(135, 76, 185, 76, 2.2);
+        body += text(160, 68, escText(s.r || 'r'), 12);
+        body += text(135, 142, escText(s.caption || 'Circle · Area = \u03c0r\u00b2'), 11);
+      } else {
+        body += '<ellipse cx="118" cy="36" rx="50" ry="14" fill="#e2f5ee" stroke="' + ink + '" stroke-width="2"/>';
+        body += line(68, 36, 68, 112, 2) + line(168, 36, 168, 112, 2);
+        body += '<ellipse cx="118" cy="112" rx="50" ry="14" fill="#f8fafc" stroke="' + ink + '" stroke-width="2"/>';
+        body += line(118, 36, 168, 36, 2) + dot(118, 36, 3, ink);
+        body += text(143, 28, escText(s.r || 'r'), 11.5);
+        body += text(198, 78, escText(s.h || 'h'), 12);
+        body += text(135, 144, escText(s.caption || 'Cylinder · V = \u03c0r\u00b2h'), 11);
+      }
+    } else if (k === 'exp_growth_curve') {
+      w = 320; h = 158;
+      body += text(160, 16, escText(s.caption || 'Exponential Growth / Decay & Logs'), 11.5);
+      body += line(36, 124, 286, 124, 2) + line(86, 26, 86, 140, 2);
+      if (s.decay) {
+        body += '<path d="M52 34 Q130 116 276 121" fill="none" stroke="' + blue + '" stroke-width="2.4"/>';
+      } else {
+        body += '<path d="M46 121 Q158 118 214 78 T276 32" fill="none" stroke="' + blue + '" stroke-width="2.4"/>';
+      }
+      body += dot(86, s.decay ? 58 : 112, 4.5, teal);
+      body += text(118, s.decay ? 54 : 106, escText(s.yIntLabel || '(0, a)'), 10.5);
+      if (s.subLabel) body += text(160, 148, escText(s.subLabel), 10.5);
+    } else if (k === 'rational_asymptote') {
+      w = 320; h = 160;
+      body += text(160, 16, escText(s.caption || 'Rational Function & Domain Asymptote'), 11.5);
+      body += line(32, 92, 288, 92, 1.8) + line(146, 24, 146, 142, 1.8);
+      body += '<line x1="186" y1="26" x2="186" y2="140" stroke="' + teal + '" stroke-width="2" stroke-dasharray="5 3"/>';
+      body += '<line x1="36" y1="74" x2="284" y2="74" stroke="' + teal + '" stroke-width="1.6" stroke-dasharray="5 3"/>';
+      body += '<path d="M44 82 Q150 86 176 138" fill="none" stroke="' + blue + '" stroke-width="2.2"/>';
+      body += '<path d="M196 30 Q212 68 278 71" fill="none" stroke="' + blue + '" stroke-width="2.2"/>';
+      body += text(234, 42, escText(s.asymptoteLabel || 'x \u2260 excluded'), 10.5);
+      if (s.subLabel) body += text(160, 152, escText(s.subLabel), 10.5);
+    } else if (k === 'normal_curve') {
+      w = 340; h = 158;
+      body += text(170, 16, escText(s.caption || 'Normal Distribution (68\u201395\u201399.7% Rule)'), 11.5);
+      body += line(24, 114, 316, 114, 2);
+      body += '<path d="M32 113 C86 112 116 90 140 54 C152 36 161 28 170 28 C179 28 188 36 200 54 C224 90 254 112 308 113" fill="#e2f5ee" stroke="' + blue + '" stroke-width="2.3"/>';
+      [-3, -2, -1, 0, 1, 2, 3].forEach(function (z) {
+        var zx = 170 + z * 42;
+        body += line(zx, 108, zx, 120, z === 0 ? 2.8 : 1.3);
+        body += text(zx, 134, z === 0 ? '\u03bc' : ((z > 0 ? '+' : '\u2212') + Math.abs(z) + '\u03c3'), 9.5);
+      });
+      body += text(170, 86, '68% (\u00b11\u03c3)', 10.5);
+      body += text(170, 104, '95% (\u00b12\u03c3) \u00b7 99.7% (\u00b13\u03c3)', 9.5);
+      if (s.subLabel) body += text(170, 150, escText(s.subLabel), 10);
+    } else {
+      return '';
+    }
+    return picture(w, h, body);
   }
 
   function piecesPage() {
@@ -1491,7 +1811,8 @@
       '<p class="record">Keep the pieces for another lesson. You can also draw directly on a copy of the mat.</p></main>';
   }
 
-  var KINDS = ['frame', 'pairs', 'line', 'groups', 'bars', 'grid', 'story', 'reverse', 'ratio', 'balance', 'coordinate', 'inequality', 'chips', 'distributive', 'data_plot', 'pythagorean'];
-  var SECONDARY_KINDS = ['ratio', 'balance', 'coordinate', 'inequality', 'chips', 'distributive', 'data_plot', 'pythagorean'];
-  return { task: task, firstMove: firstMove, matPage: matPage, piecesPage: piecesPage, kinds: KINDS, secondaryKinds: SECONDARY_KINDS };
+  var HS_KINDS = ['exp_scale', 'radical_square', 'systems_graph', 'quadratic_box', 'trig_triangle', 'solid_3d', 'exp_growth_curve', 'rational_asymptote', 'normal_curve'];
+  var KINDS = ['frame', 'pairs', 'line', 'groups', 'bars', 'grid', 'story', 'reverse', 'ratio', 'balance', 'coordinate', 'inequality', 'chips', 'distributive', 'data_plot', 'pythagorean'].concat(HS_KINDS);
+  var SECONDARY_KINDS = ['ratio', 'balance', 'coordinate', 'inequality', 'chips', 'distributive', 'data_plot', 'pythagorean'].concat(HS_KINDS);
+  return { task: task, firstMove: firstMove, matPage: matPage, piecesPage: piecesPage, hsVisualSvg: hsVisualSvg, kinds: KINDS, secondaryKinds: SECONDARY_KINDS, hsKinds: HS_KINDS };
 });

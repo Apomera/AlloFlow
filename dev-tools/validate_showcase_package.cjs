@@ -22,6 +22,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const crypto = require('node:crypto');
 
 const MAX_CLOUDFLARE_FILE_BYTES = 25 * 1024 * 1024;
 const CLOUDFLARE_FILE_COUNT_WARN = 20000;
@@ -51,7 +52,7 @@ const TEXT_EXTS = new Set([
 
 const HOST_PATH_LEAK_RE = /(?:[A-Za-z]:[\\/]+Users[\\/]+[A-Za-z0-9._-]+|file:\/\/\/[A-Za-z]:[\\/]|(?:^|[\s"'(=:])\/Users\/[A-Za-z0-9._-]+\/)/i;
 
-const CERT_CLAIM_RE = /\b(?:ADA\s+Title\s+II\s+compliant|WCAG\s+2\.[012]\s+AA\s+certified|PDF\/UA(?:-[12])?\s+certified|Section\s+508\s+certified|legally\s+certified)\b/gi;
+const CERT_CLAIM_RE = /\b(?:ADA\s+Title\s+II\s+(?:compliant|certified)|WCAG\s+2\.[012]\s+AA\s+(?:certified|100%\s+compliant)|PDF\/UA(?:-[12])?\s+certified|Section\s+508\s+certified|legally\s+certified|100%\s+(?:WCAG|PDF\/UA|ADA|Section\s+508)\s+(?:compliant|certified)|fully\s+(?:WCAG|ADA\s+Title\s+II|PDF\/UA(?:-[12])?|Section\s+508)\s+(?:compliant|certified))\b/gi;
 const NEGATION_PREFIX_RE = /\b(?:not|never|no|non-|cannot|can't|does\s+not|do\s+not|don't|without|neither|nor|zero|unlike|pre-?screen[^.]{0,20}not|isn't|aren't|won't|avoid(?:ing)?|claims?\s+of|premature)\b[^.!?;]{0,40}$/i;
 const NEGATION_SUFFIX_RE = /^\s*(?:claim|claims|certification|status)?\s*(?:is\s+not|are\s+not|not\s+claimed)\b/i;
 
@@ -253,6 +254,131 @@ function findA11yMarkupAdvisories(html) {
   return { staticTableWraps, bareSkipLinks };
 }
 
+function sha256File(filePath) {
+  const hash = crypto.createHash('sha256');
+  const fd = fs.openSync(filePath, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+  try {
+    const buf = Buffer.allocUnsafe(65536);
+    let n;
+    while ((n = fs.readSync(fd, buf, 0, buf.length, null)) > 0) {
+      hash.update(buf.subarray(0, n));
+    }
+  } finally {
+    fs.closeSync(fd);
+  }
+  return hash.digest('hex');
+}
+
+function checkShowcaseChecksums(dir, files, allowSiblingKits) {
+  const shaPath = path.join(dir, 'SHA256SUMS.txt');
+  let raw;
+  try {
+    raw = readRegularFileBounded(shaPath, MAX_TEXT_SCAN_BYTES, 'utf8');
+  } catch (_) {
+    return { pass: true, present: false, checked: 0, bad: 0, missing: 0, unlisted: 0, externalRefs: 0 };
+  }
+  const ownSet = new Set(
+    files
+      .map((f) => path.relative(dir, f).replace(/\\/g, '/'))
+      .filter((rel) => rel !== 'SHA256SUMS.txt' && !/\.tmp-\d+-\d+$/.test(rel)),
+  );
+  const lines = raw.split(/\r?\n/).filter(Boolean);
+  let ok = 0;
+  let bad = 0;
+  let missing = 0;
+  let externalRefs = 0;
+  const hashedOwn = new Set();
+  const badSamples = [];
+  const missingSamples = [];
+  const externalSamples = [];
+  for (const line of lines) {
+    const m = line.match(/^([a-f0-9]{64})\s+\*?(.+)$/i);
+    if (!m) continue;
+    const rawRel = m[2].trim();
+    const target = path.resolve(dir, rawRel);
+    const relToDir = path.relative(dir, target).replace(/\\/g, '/');
+    const isExternal = relToDir.startsWith('..') || path.isAbsolute(relToDir);
+    if (isExternal) {
+      externalRefs += 1;
+      if (externalSamples.length < 10) externalSamples.push(rawRel);
+    } else {
+      hashedOwn.add(relToDir);
+    }
+    try {
+      const tls = fs.lstatSync(target);
+      if (tls.isSymbolicLink() || !tls.isFile()) {
+        missing += 1;
+        if (missingSamples.length < 10) missingSamples.push(rawRel);
+        continue;
+      }
+      if (sha256File(target) === m[1].toLowerCase()) ok += 1;
+      else {
+        bad += 1;
+        if (badSamples.length < 10) badSamples.push(rawRel);
+      }
+    } catch (_) {
+      missing += 1;
+      if (missingSamples.length < 10) missingSamples.push(rawRel);
+    }
+  }
+  const unlistedFiles = [...ownSet].filter((f) => !hashedOwn.has(f)).sort();
+  const extBlocked = !allowSiblingKits && externalRefs > 0;
+  const pass = bad === 0 && missing === 0 && unlistedFiles.length === 0 && !extBlocked;
+  return {
+    pass,
+    present: true,
+    checked: lines.length,
+    ok,
+    bad,
+    missing,
+    unlisted: unlistedFiles.length,
+    externalRefs,
+    ...(badSamples.length ? { badSamples } : {}),
+    ...(missingSamples.length ? { missingSamples } : {}),
+    ...(unlistedFiles.length ? { unlistedSamples: unlistedFiles.slice(0, 10) } : {}),
+    ...(externalSamples.length ? { externalSamples } : {}),
+  };
+}
+
+function checkBeforeAfterDemo(dir) {
+  const demoPath = path.join(dir, 'BEFORE_AFTER_DEMO.html');
+  let demoRaw;
+  try {
+    demoRaw = readRegularFileBounded(demoPath, MAX_TEXT_SCAN_BYTES, 'utf8');
+  } catch (_) {
+    return { pass: true, present: false, sandboxedPdfIframe: false, staleShowcaseData: false };
+  }
+  const hasIframeSandbox = /<iframe\b[^>]*\bid\s*=\s*"(?:leftFrame|rightFrame)"[^>]*\bsandbox\s*=/i.test(demoRaw);
+  const dynamicallyUnsandboxesPdf = /removeAttribute\(\s*['"]sandbox['"]\s*\)|\.sandbox\s*=\s*['"]['"]/i.test(demoRaw);
+  const sandboxedPdfIframe = hasIframeSandbox && !dynamicallyUnsandboxesPdf;
+
+  let staleShowcaseData = false;
+  let staleDetail = '';
+  const summaryPath = path.join(dir, 'showcase_summary.json');
+  try {
+    const summaryRaw = readRegularFileBounded(summaryPath, MAX_TEXT_SCAN_BYTES, 'utf8');
+    const diskSummary = JSON.parse(summaryRaw);
+    const dm = demoRaw.match(/<script\b[^>]*\bid\s*=\s*"showcase-data"[^>]*>([\s\S]*?)<\/script>/i);
+    if (dm) {
+      const emb = JSON.parse(dm[1].trim());
+      if ((diskSummary.generatedAt && emb.generatedAt && diskSummary.generatedAt !== emb.generatedAt)
+          || diskSummary.totalDocs !== emb.totalDocs
+          || diskSummary.verifiedAfterCount !== emb.verifiedAfterCount) {
+        staleShowcaseData = true;
+        staleDetail = `embedded(${emb.generatedAt || '?'}, verified=${emb.verifiedAfterCount}) != showcase_summary.json(${diskSummary.generatedAt || '?'}, verified=${diskSummary.verifiedAfterCount})`;
+      }
+    }
+  } catch (_) {}
+
+  return {
+    pass: !sandboxedPdfIframe && !staleShowcaseData,
+    present: true,
+    sandboxedPdfIframe,
+    staleShowcaseData,
+    ...(staleDetail ? { staleDetail } : {}),
+  };
+}
+
 function isRootOrHubHtml(rel) {
   return !rel.includes('/') || /(?:^|\/)(?:00_START_HERE|index)\.html?$/i.test(rel);
 }
@@ -269,6 +395,7 @@ function validateShowcasePackage(opts = {}) {
   if (!opts.dir || !fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) {
     throw new Error(`Showcase directory not found: ${opts.dir || '(empty)'}`);
   }
+  const allowSiblingKits = Boolean(opts.allowSiblingKits);
   const maxFileBytes = Number.isFinite(opts.maxFileBytes) && opts.maxFileBytes > 0
     ? opts.maxFileBytes
     : MAX_CLOUDFLARE_FILE_BYTES;
@@ -410,16 +537,20 @@ function validateShowcasePackage(opts = {}) {
     warnings.push(`Package has ${files.length} files (exceeds Cloudflare Pages ${CLOUDFLARE_FILE_COUNT_WARN} file limit)`);
   }
 
-  // (e) 0 broken relative links across root *.html hubs
+  // (e) 0 broken relative links across root *.html hubs (optional --allow-sibling-kits permits ../<sibling-kit>/... inside parent dir)
   const rootHtmls = fs.readdirSync(dir, { withFileTypes: true })
     .filter((d) => d.isFile() && /\.html?$/i.test(d.name))
     .map((d) => d.name)
     .sort();
   const realRootDir = fs.realpathSync(dir);
+  const realParentDir = fs.realpathSync(path.dirname(dir));
   const normCase = (p) => (process.platform === 'win32' ? p.toLowerCase() : p);
   const realRootNorm = normCase(realRootDir);
+  const realParentNorm = normCase(realParentDir);
   const rootSep = realRootNorm.endsWith(path.sep) ? '' : path.sep;
+  const parentSep = realParentNorm.endsWith(path.sep) ? '' : path.sep;
   let linksChecked = 0;
+  let siblingLinksAllowed = 0;
   const brokenLinks = [];
   for (const name of rootHtmls) {
     const filePath = path.join(dir, name);
@@ -430,7 +561,7 @@ function validateShowcasePackage(opts = {}) {
     let m;
     while ((m = REL_ATTR_RE.exec(cleaned)) !== null) {
       const val = (m[1] ?? m[2] ?? m[3] ?? '').trim();
-      if (!val || val.startsWith('#') || /^(?:https?:|mailto:|tel:|data:|javascript:|blob:)/i.test(val) || val.includes('${')) {
+      if (!val || val.startsWith('#') || /^(?:https?:|mailto:|tel:|sms:|data:|javascript:|blob:)/i.test(val) || val.includes('${')) {
         continue;
       }
       const refOnly = val.split('#')[0].split('?')[0];
@@ -440,15 +571,22 @@ function validateShowcasePackage(opts = {}) {
       const target = path.resolve(dir, decoded);
       linksChecked += 1;
       const relToRoot = path.relative(dir, target);
-      if (relToRoot.startsWith('..') || path.isAbsolute(relToRoot) || !fs.existsSync(target)) {
+      const escapesRoot = relToRoot.startsWith('..') || path.isAbsolute(relToRoot);
+      if (!fs.existsSync(target)) {
         brokenLinks.push({ from: name, ref: val });
         continue;
       }
       try {
         const tls = fs.lstatSync(target);
         const treal = normCase(fs.realpathSync(target));
-        if (tls.isSymbolicLink() || (treal !== realRootNorm && !treal.startsWith(realRootNorm + rootSep))) {
+        const inRoot = treal === realRootNorm || treal.startsWith(realRootNorm + rootSep);
+        const inParentSibling = allowSiblingKits && !path.isAbsolute(decoded)
+          && (treal === realParentNorm || treal.startsWith(realParentNorm + parentSep))
+          && !relToRoot.startsWith(`..${path.sep}..`);
+        if (tls.isSymbolicLink() || (escapesRoot && !inParentSibling) || (!inRoot && !inParentSibling)) {
           brokenLinks.push({ from: name, ref: val });
+        } else if (escapesRoot && inParentSibling) {
+          siblingLinksAllowed += 1;
         }
       } catch (_) {
         brokenLinks.push({ from: name, ref: val });
@@ -459,6 +597,8 @@ function validateShowcasePackage(opts = {}) {
     pass: brokenLinks.length === 0,
     rootHubsChecked: rootHtmls.length,
     linksChecked,
+    allowSiblingKits,
+    siblingLinksAllowed,
     brokenCount: brokenLinks.length,
     brokenLinks: brokenLinks.slice(0, 30),
   };
@@ -554,6 +694,28 @@ function validateShowcasePackage(opts = {}) {
     warnings.push('Missing custom 404.html (Cloudflare Pages serves SPA 200 fallback on unknown or retired routes)');
   }
 
+  // (l) SHA256SUMS.txt integrity & completeness (enforced fail-closed whenever SHA256SUMS.txt is present)
+  const checksumRep = checkShowcaseChecksums(dir, files, allowSiblingKits);
+  checks.checksums = checksumRep;
+  if (checksumRep.present && !checksumRep.pass) {
+    const parts = [];
+    if (checksumRep.bad > 0) parts.push(`${checksumRep.bad} mismatched hash(es)`);
+    if (checksumRep.missing > 0) parts.push(`${checksumRep.missing} missing target(s)`);
+    if (checksumRep.unlisted > 0) parts.push(`${checksumRep.unlisted} unlisted disk file(s)`);
+    if (!allowSiblingKits && checksumRep.externalRefs > 0) parts.push(`${checksumRep.externalRefs} external ../ path(s)`);
+    blockers.push(`SHA256SUMS.txt failed integrity/completeness: ${parts.join(', ')}`);
+  }
+
+  // (m) BEFORE_AFTER_DEMO.html PDF iframe sandbox & embedded #showcase-data freshness
+  const demoRep = checkBeforeAfterDemo(dir);
+  checks.beforeAfterDemo = demoRep;
+  if (demoRep.present && demoRep.sandboxedPdfIframe) {
+    blockers.push('BEFORE_AFTER_DEMO.html applies sandbox= to PDF preview iframe(s) without un-sandboxing .pdf URLs (blocks Chromium PDF viewer)');
+  }
+  if (demoRep.present && demoRep.staleShowcaseData) {
+    blockers.push(`BEFORE_AFTER_DEMO.html embedded #showcase-data is stale vs showcase_summary.json (${demoRep.staleDetail})`);
+  }
+
   return {
     schema: 'alloflow.showcase_package_validation.v1',
     generatedAt: new Date().toISOString(),
@@ -578,6 +740,7 @@ function parseArgs(argv) {
   const opts = {
     dir: '',
     json: false,
+    allowSiblingKits: false,
     maxFileBytes: MAX_CLOUDFLARE_FILE_BYTES,
     help: false,
   };
@@ -585,6 +748,7 @@ function parseArgs(argv) {
     const a = argv[i];
     if (a === '--help' || a === '-h') opts.help = true;
     else if (a === '--json') opts.json = true;
+    else if (a === '--allow-sibling-kits') opts.allowSiblingKits = true;
     else if (a === '--dir') opts.dir = argv[++i] || '';
     else if (a.startsWith('--dir=')) opts.dir = a.slice(6);
     else if (a === '--max-file-bytes') opts.maxFileBytes = Number(argv[++i]);
@@ -600,6 +764,7 @@ function printHelp() {
     '',
     'Options:',
     '  --dir <path>             Showcase root directory to validate (required)',
+    '  --allow-sibling-kits     Permit ../<sibling-kit>/ links within parent review_kits/ dir (portfolio mode)',
     '  --max-file-bytes <n>     Single-file size limit (default: 26214400 / 25 MiB)',
     '  --json                   Print structured JSON report to stdout',
     '  --help, -h               Show this help text',
@@ -654,6 +819,8 @@ module.exports = {
   hasScriptSrcNoneCsp,
   findInlineEventHandlers,
   findA11yMarkupAdvisories,
+  checkShowcaseChecksums,
+  checkBeforeAfterDemo,
   parseArgs,
   MAX_CLOUDFLARE_FILE_BYTES,
 };

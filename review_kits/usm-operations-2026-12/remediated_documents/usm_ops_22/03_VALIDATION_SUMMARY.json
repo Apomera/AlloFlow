@@ -5,7 +5,7 @@
     "sourceUrl": "https://usm.maine.edu/public-safety/wp-content/uploads/sites/388/2025/12/2026-Emergency-Operations-Plan.pdf",
     "originalPages": 42
   },
-  "generatedAt": "2026-12-18T20:03:04.743Z",
+  "generatedAt": "2026-12-27T02:36:07.679Z",
   "status": "UNSIGNED_DRAFT_HELD_FOR_HUMAN_REVIEW",
   "verapdfUa2": {
     "before": {
@@ -49,7 +49,8 @@
     },
     "after": {
       "isCompliant": true,
-      "passedChecks": 40574,
+      "compliant": true,
+      "passedChecks": 56627,
       "failedChecks": 0,
       "passedRules": 1727,
       "failedRules": 0,
@@ -79,5 +80,7 @@
     "taggedPdfUa2": "02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
     "validationSummaryJson": "03_VALIDATION_SUMMARY.json",
     "validationSummaryHtml": "03_VALIDATION_SUMMARY.html"
-  }
+  },
+  "humanReviewed": false,
+  "unsignedReviewDraft": true
 }

@@ -350,7 +350,7 @@ describe('Tier A Google Workspace Apps Script District Hub (Code.gs + packets_di
     const sg = clsDash.skillGroups[0];
     expect(sg.id).toBe('step12:subordinate_clause_syntax');
     expect(sg.step).toBe(12);
-    expect(sg.diStudioHref).toContain('packets-grammar-teach.html#words=although');
+    expect(sg.diStudioHref).toContain('packets-sentence-teach.html#words=although');
     expect(sg.diStudioLabel).toBe('Academic Syntax DI Script');
     expect(sg.skillBuilderHref).toBe('packets-pathway.html#step=12&builder=1');
     expect(sg.weekPlannerHref).toContain('packets-week-planner.html#learners=');

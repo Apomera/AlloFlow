@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';">
   <title>Edmund S. Muskie and the Muskie School of Public Service</title>
   <style>
   :root {
@@ -15,7 +17,7 @@
     --row-alt: #f8fafc;
   }
   *, *::before, *::after { box-sizing: border-box; }
-  html { font-size: 16px; max-width: 100%; overflow-x: clip; }
+  html { font-size: 16px; max-width: 100%;  }
   body {
     font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
     color: var(--ink);
@@ -138,10 +140,13 @@
     tr, .callout, figure { break-inside: avoid; }
     h2, h3 { break-after: avoid; }
   }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) { a:focus-visible { outline: 3px solid Highlight; } th, td { border: 1px solid CanvasText; } }
 </style>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
   <header class="doc-header">
     <p class="eyebrow">University of Southern Maine | Muskie School of Public Service</p>
     <h1>Edmund S. Muskie and the Muskie School of Public Service</h1>
@@ -186,7 +191,7 @@
 
         <section aria-labelledby="muskie-chronology">
           <h2 id="muskie-chronology">Chronology (1914 to 1996)</h2>
-          <div class="table-wrap" role="region" tabindex="0" aria-label="Chronology of Edmund S. Muskie">
+          <div class="table-wrap" tabindex="0">
             <table>
               <caption>Key Milestones in the Life and Career of Edmund S. Muskie</caption>
               <thead><tr><th scope="col">Year or Date</th><th scope="col">Milestone</th></tr></thead>

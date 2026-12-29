@@ -3,10 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';">
 <title>USM NEASC 5-Year Interim Report (2016): Structured Reference Edition</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
-  html, body { max-width: 100%; overflow-x: hidden; }
+  html, body { max-width: 100%;  }
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 58rem; padding: 1.5rem 1rem 3rem; line-height: 1.6; overflow-wrap: break-word; word-wrap: break-word; }
   a { color: #1e3a8a; text-underline-offset: 2px; }
   .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #ffffff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
@@ -37,10 +39,13 @@
     table { font-size: 8pt; }
     tr { page-break-inside: avoid; }
   }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) { a:focus-visible { outline: 3px solid Highlight; } th, td { border: 1px solid CanvasText; } }
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 <header class="doc-header">
   <p class="kicker">University of Southern Maine &middot; Institutional Accreditation (NECHE/NEASC) &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
   <h1>USM NEASC 5-Year Interim Report (2016): Structured Reference Edition</h1>
@@ -64,7 +69,7 @@
   </section>
   <section id="sec-emphasis" aria-labelledby="h-sec-emphasis">
     <h2 id="h-sec-emphasis">2. Areas of Emphasis (2015 Special Report and 2011 Reaccreditation)</h2>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="Eight NEASC areas of emphasis in the 2016 five-year interim report">
+    <div class="table-wrap" tabindex="0">
       <table>
         <caption>Table 1. Eight NEASC Areas of Emphasis Addressed in the 2016 Interim Report</caption>
         <thead><tr><th scope="col">Origin</th><th scope="col">Area of Emphasis</th><th scope="col">Standards Cited</th><th scope="col">Source Page</th></tr></thead>
@@ -83,7 +88,7 @@
   </section>
   <section id="sec-standards" aria-labelledby="h-sec-standards">
     <h2 id="h-sec-standards">3. Complete Directory of Standards 1 to 11, Reflective Essay, and Appendices</h2>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="Complete page index of the 2016 NEASC five-year interim report">
+    <div class="table-wrap" tabindex="0">
       <table>
         <caption>Table 2. Report Structure and Page Index (Pages 1 to 212)</caption>
         <thead><tr><th scope="col">Section / NEASC Standard</th><th scope="col">Source Page</th><th scope="col">Core Scope</th></tr></thead>

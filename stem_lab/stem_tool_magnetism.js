@@ -4465,7 +4465,18 @@
       // at a time; the shared promise means six scenes never double-load them.
       function magLoadPostFX() {
         if (magPostFXReady()) return Promise.resolve(true);
-        if (window._isDesktopBundledApp === true) return Promise.resolve(false);
+        if (typeof window !== 'undefined') {
+          if (window._isDesktopBundledApp === true || window.ALLO_PACKETS_ZERO_AI === true || window.__alloStudentAiDisabled === true || (window.ALLOFLOW_MANAGED_AI_POLICY && window.ALLOFLOW_MANAGED_AI_POLICY.mode === 'standalone-zero-ai')) {
+            return Promise.resolve(false);
+          }
+          try {
+            var cspMeta = document.querySelector && document.querySelector('meta[http-equiv="Content-Security-Policy"]');
+            var cspContent = cspMeta ? String(cspMeta.getAttribute('content') || '') : '';
+            if (cspContent && /script-src\b[^;]*'self'/i.test(cspContent) && !/cdn\.jsdelivr\.net/i.test(cspContent)) {
+              return Promise.resolve(false);
+            }
+          } catch (_) {}
+        }
         if (_magPostFXPromise) return _magPostFXPromise;
         _magPostFXPromise = new Promise(function (resolve) {
           var i = 0;

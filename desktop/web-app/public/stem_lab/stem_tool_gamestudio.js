@@ -100,7 +100,8 @@ window.StemLab = window.StemLab || {
       '@media screen{.theme-contrast #allo-game-studio button:focus-visible { outline-color: #ffff00 !important; }}',
       // Light and dark (light card) themes: placeholders 4.7:1 on white. The contrast theme keeps the app's own.
       '#allo-game-studio:not(.theme-contrast *) input::placeholder, #allo-game-studio:not(.theme-contrast *) textarea::placeholder { color: #64748b; }',
-      '@media (prefers-reduced-motion: reduce) { #allo-game-studio .gs-card-hover, #allo-game-studio .gs-panel, #allo-game-studio .gs-tile-cell { transition: none !important; transform: none !important; } #allo-game-studio .gs-glow-collect, #allo-game-studio .gs-player-aura, #allo-game-studio .gs-portal-pulse, #allo-game-studio .gs-lava-shimmer, #allo-game-studio .gs-sprite-bob, #allo-game-studio .gs-loop-flow, #allo-game-studio .gs-curve-beacon, #allo-game-studio .gs-tile-cell-cur, #allo-game-studio .gs-pixel-cell-cur { animation: none !important; } #allo-game-studio .gs-curve-beacon { opacity: 0.25 !important; transform: none !important; } #allo-game-studio .gs-fx-canvas { display: none !important; } }'
+      '@media (prefers-reduced-motion: reduce) { #allo-game-studio .gs-card-hover, #allo-game-studio .gs-panel, #allo-game-studio .gs-tile-cell { transition: none !important; transform: none !important; } #allo-game-studio .gs-glow-collect, #allo-game-studio .gs-player-aura, #allo-game-studio .gs-portal-pulse, #allo-game-studio .gs-lava-shimmer, #allo-game-studio .gs-sprite-bob, #allo-game-studio .gs-loop-flow, #allo-game-studio .gs-curve-beacon, #allo-game-studio .gs-tile-cell-cur, #allo-game-studio .gs-pixel-cell-cur { animation: none !important; } #allo-game-studio .gs-curve-beacon { opacity: 0.25 !important; transform: none !important; } #allo-game-studio .gs-fx-canvas { display: none !important; } }',
+      '@media print { #allo-game-studio { background: #ffffff !important; color: #000000 !important; } #allo-game-studio button, #allo-game-studio [role="tablist"], #allo-game-studio .gs-no-print { display: none !important; } #allo-game-studio .gs-panel { break-inside: avoid; box-shadow: none !important; border-color: #000000 !important; } }'
     ].join('\n');
     document.head.appendChild(st);
   })();
@@ -914,6 +915,146 @@ window.StemLab = window.StemLab || {
     return r;
   }
   function gsCanWin(t, w, h, o) { return gsSolveCached(t, w, h, o).winnable; }
+
+  function gsEscHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function gsSafeScriptJson(obj) {
+    return JSON.stringify(obj)
+      .replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026')
+      .replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+  }
+
+  function analyzeLevelDesign(tiles, gridW, gridH, opts) {
+    var safeTiles = (tiles && typeof tiles === 'object') ? tiles : {};
+    var W = Math.max(4, Math.min(24, Math.floor(Number(gridW)) || 16));
+    var H = Math.max(4, Math.min(18, Math.floor(Number(gridH)) || 12));
+    var solved = gsSolveCached(safeTiles, W, H, opts || {});
+    var counts = {};
+    var tileCount = 0;
+    Object.keys(safeTiles).forEach(function (k) {
+      var id = safeTiles[k];
+      if (!id) return;
+      counts[id] = (counts[id] || 0) + 1;
+      tileCount++;
+    });
+    var enemyCount = counts.enemy || 0;
+    var hazardCount = (counts.lava || 0) + (counts.spikes || 0);
+    var densityPct = Math.round((tileCount / (W * H)) * 100);
+    var tips = [];
+    if (!solved.hasPlayer) tips.push('Add a Player tile so the level has a clear starting point.');
+    if (!counts.flag) tips.push('Add a Goal Flag so players know where the level ends.');
+    if (solved.hasPlayer && counts.flag && solved.winnable === false) {
+      tips.push('Softlock alert: the solver cannot reach the Goal Flag. Open a wall gap, add a key for locked doors, or move a hazard.');
+    }
+    if (solved.coinsTotal > 0 && solved.coinsReach < solved.coinsTotal) {
+      tips.push((solved.coinsTotal - solved.coinsReach) + ' coin(s) cannot be reached by the player — check enclosing walls or gaps.');
+    }
+    if (solved.winnable === true && solved.livesLost > 0) {
+      tips.push('The safest route still costs ' + solved.livesLost + ' life/lives — add a safe detour or reduce chase range if you want a no-damage run.');
+    }
+    if (solved.winnable === true && solved.moves <= 3) {
+      tips.push('Very short route (' + solved.moves + ' moves) — add walls, keys, or collectibles to deepen exploration.');
+    }
+    if (densityPct > 72) {
+      tips.push('High tile density (' + densityPct + '%) — open more breathing room so paths stay readable.');
+    }
+    if (!tips.length) {
+      tips.push('Well-balanced, engine-verified level! Ready to playtest or export as a standalone HTML game.');
+    }
+    var verdict = (!solved.hasPlayer || !counts.flag)
+      ? 'Incomplete setup'
+      : solved.winnable === false
+        ? 'Needs path fix (unwinnable)'
+        : solved.winnable === true && solved.coinsReach === solved.coinsTotal && solved.livesLost === 0
+          ? 'Verified balanced & winnable'
+          : 'Playable (check tips)';
+    return {
+      gridW: W, gridH: H, tileCount: tileCount, densityPct: densityPct, counts: counts,
+      hasPlayer: !!solved.hasPlayer, hasFlag: !!(counts.flag > 0),
+      winnable: solved.winnable, moves: solved.winnable ? solved.moves : null,
+      livesLost: solved.winnable ? solved.livesLost : null,
+      coinsTotal: solved.coinsTotal || 0, coinsReach: solved.coinsReach || 0,
+      enemyCount: enemyCount, hazardCount: hazardCount,
+      verdict: verdict, tips: tips
+    };
+  }
+
+  function buildGameDesignDoc(project, analysis) {
+    var p = project || {};
+    var a = analysis || analyzeLevelDesign(p.tiles, p.gridW, p.gridH, { gameType: p.gameType, rules: p.rules, events: p.events });
+    var lines = [
+      '# Game Design Document: ' + (p.name || 'Untitled Game'),
+      '',
+      '- **Genre:** ' + (p.gameType || 'topdown'),
+      '- **Grid Size:** ' + a.gridW + ' × ' + a.gridH + ' (' + a.tileCount + ' tiles, ' + a.densityPct + '% density)',
+      '- **Engine Verdict:** ' + a.verdict,
+      '- **Fewest Moves to Win:** ' + (a.moves != null ? a.moves : 'n/a'),
+      '- **Coins Reachable:** ' + a.coinsReach + '/' + a.coinsTotal,
+      '- **Enemies / Hazards:** ' + a.enemyCount + ' enemies, ' + a.hazardCount + ' lava/spike tiles',
+      '',
+      '## Design Review Notes'
+    ];
+    a.tips.forEach(function (tip) { lines.push('- ' + tip); });
+    return lines.join('\n');
+  }
+
+  function buildStandaloneGameHtml(project) {
+    var p = project || {};
+    var title = String(p.name || 'My AlloFlow Game').slice(0, 80);
+    var W = Math.max(4, Math.min(24, Math.floor(Number(p.gridW)) || 16));
+    var H = Math.max(4, Math.min(18, Math.floor(Number(p.gridH)) || 12));
+    var payload = {
+      name: title,
+      gridW: W,
+      gridH: H,
+      gameType: ['topdown', 'platformer', 'puzzle'].indexOf(p.gameType) >= 0 ? p.gameType : 'topdown',
+      lives: Math.max(1, Math.min(5, Math.floor(Number(p.lives)) || 3)),
+      chase: Math.max(0, Math.min(6, Math.floor(Number(p.chase)) || 3)),
+      tiles: (p.tiles && typeof p.tiles === 'object') ? p.tiles : {}
+    };
+    return [
+      '<!doctype html>',
+      '<html lang="en"><head><meta charset="utf-8">',
+      '<meta name="viewport" content="width=device-width,initial-scale=1">',
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; connect-src \'none\';">',
+      '<title>' + gsEscHtml(title) + ' — Playable Game</title>',
+      '<style>body{margin:0;font-family:system-ui,sans-serif;background:#0f172a;color:#f8fafc;display:flex;flex-direction:column;align-items:center;padding:16px;gap:12px}h1{margin:0;font-size:1.35rem}#hud{display:flex;flex-wrap:wrap;gap:10px;font-size:.9rem;font-weight:700}#board{display:grid;gap:2px;background:#1e293b;padding:6px;border-radius:12px;border:2px solid #334155}.cell{width:28px;height:28px;display:grid;place-items:center;border-radius:4px;font-size:16px;background:#0b1220;user-select:none}.pad{display:grid;grid-template-columns:repeat(3,48px);gap:6px}button{min-height:44px;border-radius:10px;border:1px solid #475569;background:#1e293b;color:#f8fafc;font-weight:800;cursor:pointer}button:focus-visible{outline:3px solid #facc15;outline-offset:2px}</style>',
+      '</head><body>',
+      '<h1>🎮 ' + gsEscHtml(title) + '</h1>',
+      '<div id="hud" role="status" aria-live="polite"></div>',
+      '<div id="board" role="application" aria-label="Game board"></div>',
+      '<div class="pad" aria-label="Directional controls">',
+      '<span></span><button type="button" data-dir="up">↑</button><span></span>',
+      '<button type="button" data-dir="left">←</button><button type="button" id="restart">↺</button><button type="button" data-dir="right">→</button>',
+      '<span></span><button type="button" data-dir="down">↓</button><span></span>',
+      '</div>',
+      '<script>',
+      'var G=' + gsSafeScriptJson(payload) + ';',
+      'var ICONS={wall:"🧱",floor:"·",grass:"🌿",water:"🌊",lava:"🔥",spikes:"▲",coin:"🪙",gem:"💎",key:"🔑",door:"🚪",flag:"🏁",player:"🧑",enemy:"👾",portal:"🌀",heart:"❤️",spring:"⬆️",ice:"🧊",bridge:"🌉",chest:"🧰"};',
+      'var BLOCK={wall:1,water:1};',
+      'var st;',
+      'function init(){var base=Object.assign({},G.tiles),px=0,py=0,enemies=[];Object.keys(base).forEach(function(k){var p=k.split(",").map(Number);if(base[k]==="player"){px=p[0];py=p[1];delete base[k];}else if(base[k]==="enemy"){enemies.push({x:p[0],y:p[1]});delete base[k];}});st={base:base,x:px,y:py,sx:px,sy:py,enemies:enemies,lives:G.lives,score:0,keys:0,moves:0,status:"Use arrow keys, WASD, or buttons to reach the flag!"};draw();}',
+      'function draw(){var b=document.getElementById("board");b.style.gridTemplateColumns="repeat("+G.gridW+",28px)";b.innerHTML="";for(var y=0;y<G.gridH;y++){for(var x=0;x<G.gridW;x++){var k=x+","+y,t=st.base[k]||"",d=document.createElement("div");d.className="cell";var en=st.enemies.some(function(e){return e.x===x&&e.y===y;});d.textContent=(st.x===x&&st.y===y)?"🧑":en?"👾":(ICONS[t]||"");b.appendChild(d);}}document.getElementById("hud").textContent="❤️ "+st.lives+" · ⭐ "+st.score+" · 🔑 "+st.keys+" · Moves "+st.moves+" — "+st.status;}',
+      'function step(dx,dy){if(st.done)return;var nx=st.x+dx,ny=st.y+dy;if(nx<0||ny<0||nx>=G.gridW||ny>=G.gridH)return;var k=nx+","+ny,t=st.base[k];if(BLOCK[t])return;if(t==="door"){if(st.keys>0){st.keys--;delete st.base[k];}else{st.status="Locked door! Find a key first.";draw();return;}}st.x=nx;st.y=ny;st.moves++;if(t==="coin"){st.score+=10;delete st.base[k];st.status="Collected a coin (+10)!";}else if(t==="gem"){st.score+=25;delete st.base[k];st.status="Collected a gem (+25)!";}else if(t==="key"){st.keys++;delete st.base[k];st.status="Picked up a key!";}else if(t==="heart"){st.lives++;delete st.base[k];st.status="Extra life!";}else if(t==="flag"){st.done=true;st.status="You win in "+st.moves+" moves! Press ↺ to replay.";draw();return;}else if(t==="lava"||t==="spikes"){st.lives--;st.x=st.sx;st.y=st.sy;st.status=st.lives<=0?"Game over! Press ↺ to try again.":"Ouch! Returned to start.";if(st.lives<=0)st.done=true;draw();return;}st.enemies.forEach(function(e){var dist=Math.abs(e.x-st.x)+Math.abs(e.y-st.y);if(dist>0&&dist<=G.chase){var ex=e.x+(e.x<st.x?1:e.x>st.x?-1:0),ey=e.y+(e.y<st.y?1:e.y>st.y?-1:0);if(!BLOCK[st.base[ex+","+e.y]])e.x=ex;else if(!BLOCK[st.base[e.x+","+ey]])e.y=ey;}if(e.x===st.x&&e.y===st.y){st.lives--;st.x=st.sx;st.y=st.sy;st.status=st.lives<=0?"Caught! Game over. Press ↺ to retry.":"Caught by enemy! Returned to start.";if(st.lives<=0)st.done=true;}});draw();}',
+      'document.addEventListener("keydown",function(e){var m={ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1],ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0]}[e.code];if(m){e.preventDefault();step(m[0],m[1]);}});',
+      'document.querySelectorAll("[data-dir]").forEach(function(btn){btn.addEventListener("click",function(){var d={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[btn.dataset.dir];if(d)step(d[0],d[1]);});});',
+      'document.getElementById("restart").addEventListener("click",init);',
+      'init();',
+      '</script></body></html>'
+    ].join('\n');
+  }
+
+  if (typeof window !== 'undefined' && window.StemLab) {
+    window.StemLab.gameStudioPure = {
+      analyzeLevelDesign: analyzeLevelDesign,
+      buildGameDesignDoc: buildGameDesignDoc,
+      buildStandaloneGameHtml: buildStandaloneGameHtml
+    };
+  }
 
   var CHALLENGES = [
     {
@@ -4157,8 +4298,8 @@ window.StemLab = window.StemLab || {
               })
             ),
 
-            // Export / Import / Share
-            h('div', { className: 'grid grid-cols-3 gap-3' },
+            // Export / Import / Share / Standalone Playable HTML
+            h('div', { className: 'grid grid-cols-2 sm:grid-cols-4 gap-3' },
               h('button', { type: 'button', onClick: function() {
                   var gd = { version: 2, name: projectName, gridW: gridW, gridH: gridH, gameType: gameType, tiles: tiles, sprites: sprites, events: events, spritePixels: spritePixels, looks: looks };
                   var blob = new Blob([JSON.stringify(gd, null, 2)], { type: 'application/json;charset=utf-8' });
@@ -4175,6 +4316,21 @@ window.StemLab = window.StemLab || {
               },
                 h('div', { className: 'text-2xl mb-1' }, '\uD83D\uDCE4'),
                 h('div', { className: 'text-xs font-bold text-rose-700' }, __alloT('stem.gamestudio.export', 'Export'))
+              ),
+              h('button', { type: 'button', 'data-gs-export-html': 'true', onClick: function() {
+                  var html = buildStandaloneGameHtml({ name: projectName, gridW: gridW, gridH: gridH, gameType: gameType, lives: engineS.lives, chase: engineS.chase, tiles: tiles });
+                  var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                  var url = URL.createObjectURL(blob);
+                  var a = document.createElement('a');
+                  a.href = url; a.download = (projectName || 'game').replace(/[^a-zA-Z0-9]/g, '_') + '-playable.html';
+                  var okD = false;
+                  try { a.click(); okD = true; } finally { setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1000 : 0); }
+                  if (okD && addToast) addToast('🌐 Standalone playable HTML game downloaded!', 'success');
+                },
+                className: 'p-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 hover:bg-emerald-100 text-center transition-all motion-reduce:transition-none hover:shadow-md'
+              },
+                h('div', { className: 'text-2xl mb-1' }, '🌐'),
+                h('div', { className: 'text-xs font-bold text-emerald-800' }, 'Playable HTML')
               ),
               h('button', { type: 'button', onClick: function() {
                   var inp = document.createElement('input');
@@ -4314,7 +4470,48 @@ window.StemLab = window.StemLab || {
                   h('div', { className: 'text-[0.6875rem] text-slate-600' }, __alloT('stem.gamestudio.pixels_drawn', 'Pixels Drawn'))
                 )
               )
-            )
+            ),
+
+            // Automated Level Design Balance Inspector & Game Design Document
+            (function () {
+              var audit = analyzeLevelDesign(tiles, gridW, gridH, engineOpts);
+              var gddText = buildGameDesignDoc({ name: projectName, gridW: gridW, gridH: gridH, gameType: gameType, tiles: tiles, rules: rulesCfg, events: events }, audit);
+              return h('section', {
+                'data-gs-design-audit': 'true',
+                'aria-labelledby': 'gs-audit-heading',
+                className: 'gs-panel p-4 rounded-xl border-2 border-indigo-200 bg-white space-y-2.5'
+              },
+                h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+                  h('div', null,
+                    h('h4', { id: 'gs-audit-heading', className: 'text-xs font-black text-indigo-950 m-0' }, '🧭 Level Design Balance & Game Design Doc'),
+                    h('p', { className: 'text-[0.6875rem] text-slate-700 m-0 mt-0.5' }, 'Verdict: ' + audit.verdict + ' · Density: ' + audit.densityPct + '% · Coins reachable: ' + audit.coinsReach + '/' + audit.coinsTotal)
+                  ),
+                  h('div', { className: 'flex flex-wrap gap-1.5 gs-no-print' },
+                    h('button', {
+                      type: 'button',
+                      'data-gs-copy-gdd': 'true',
+                      onClick: function () {
+                        try {
+                          Promise.resolve((window.StemLab && window.StemLab.writeClipboard || function (v) { return navigator.clipboard.writeText(v); })(gddText)).then(function () {
+                            if (addToast) addToast('📋 Game Design Doc copied!', 'success');
+                          }, function () {
+                            if (addToast) addToast('Copy failed', 'error');
+                          });
+                        } catch (_) {}
+                      },
+                      className: 'px-2.5 py-1.5 rounded-lg text-xs font-bold border border-indigo-400 bg-indigo-50 text-indigo-900 hover:bg-indigo-100'
+                    }, '📋 Copy GDD (.md)'),
+                    h('button', {
+                      type: 'button',
+                      onClick: function () { try { if (typeof window !== 'undefined' && typeof window.print === 'function') window.print(); } catch (_) {} },
+                      className: 'px-2.5 py-1.5 rounded-lg text-xs font-bold border border-slate-400 bg-slate-50 text-slate-800 hover:bg-slate-100'
+                    }, '🖨️ Print GDD')
+                  )
+                ),
+                h('ul', { className: 'list-disc pl-5 text-xs text-slate-700 space-y-1 m-0' },
+                  audit.tips.map(function (tip, idx) { return h('li', { key: idx }, tip); }))
+              );
+            })()
           ),
 
           // === H7b'' RICH inquiry widget: difficulty curve tuner ===

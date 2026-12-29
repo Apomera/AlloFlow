@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Simulated reading preview — New precise measurement of the e+e- to pi+pi-(gamma) cross section with BABAR</title>
+<style>
+  :root{--navy:#0f2942;--red:#991b1b;--red-bg:#fef2f2;--green:#166534;--green-bg:#f0fdf4;--warn:#78350f;--warn-bg:#fef3c7;--border:#cbd5e1;--bg:#f8fafc;--text:#0f172a;--focus:#0b57d0}
+  *{box-sizing:border-box}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:var(--bg);color:var(--text);line-height:1.55}
+  nav.skip-nav{position:relative}
+  .skip-link{position:absolute;left:-9999px;top:0;background:#fff;color:var(--navy);padding:0.6rem 1rem;font-weight:700;z-index:10}
+  .skip-link:focus{left:0.5rem;top:0.5rem;outline:3px solid var(--focus);outline-offset:2px}
+  a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  .delta-card{display:flex;flex-wrap:wrap;gap:0.5rem 1.25rem;align-items:center;background:#fff;border:1px solid var(--border);border-radius:10px;padding:0.75rem 1rem;margin:0 0 1.1rem;font-size:0.88rem}
+  .delta-card strong{color:var(--navy)}
+  .delta-warn{color:var(--warn);background:var(--warn-bg);border:1px solid #d97706;padding:0.15rem 0.55rem;border-radius:999px;font-weight:700;font-size:0.8rem}
+  .chip-bar{display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center;margin:0 0 0.9rem}
+  .chip-btn{padding:0.3rem 0.75rem;min-height:26px;border-radius:999px;border:1px solid #64748b;background:#fff;color:var(--text);font-size:0.82rem;font-weight:600;cursor:pointer}
+  .chip-btn[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .chip-tools{display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;margin:0 0 0.75rem}
+  .chip-tools input[type="search"]{flex:1 1 180px;min-width:0;max-width:100%;min-height:34px;padding:0.3rem 0.65rem;border:1px solid #64748b;border-radius:8px;font-size:0.86rem;background:#fff;color:var(--text)}
+  .chip-status{font-size:0.82rem;color:#475569;margin-inline-start:auto}
+  ul.transcript li[hidden]{display:none}
+  ul.transcript li[data-kind="warning"]{background:var(--warn-bg);border-color:#d97706;color:var(--warn);font-weight:600}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+  @media (forced-colors:active){.panel,.badge,.chip-btn,.delta-card,ul.transcript li{border:1px solid CanvasText}a:focus-visible,button:focus-visible,input:focus-visible,.skip-link:focus{outline:3px solid Highlight}}
+  @media print{body{background:#fff}.skip-nav,.chip-bar,.chip-tools{display:none!important}.panel{break-inside:avoid;border-color:#000}header{background:#fff;color:#000;border-bottom:2px solid #000}.stat-pill{background:#f1f5f9;color:#000;border:1px solid #94a3b8}}
+  header{background:var(--navy);color:#fff;padding:1.5rem 1.25rem}
+  main{max-width:1100px;margin:1.5rem auto 2.5rem;padding:0 1.25rem}
+  .stats{display:flex;flex-wrap:wrap;gap:0.45rem;margin-top:0.75rem}
+  .stat-pill{display:inline-block;padding:0.18rem 0.6rem;border-radius:999px;background:rgba(255,255,255,0.16);color:#fff;font-size:0.8rem;font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1.25rem}
+  .panel{background:#fff;border:1px solid var(--border);border-radius:10px;padding:1.25rem;min-width:0}
+  .panel.before{border-top:5px solid var(--red)}
+  .panel.after{border-top:5px solid var(--green)}
+  h1{margin:0 0 0.25rem;font-size:1.5rem}
+  h2{margin:0 0 0.75rem;font-size:1.1rem}
+  .badge{display:inline-block;padding:0.2rem 0.6rem;border-radius:999px;font-size:0.8rem;font-weight:700;margin-bottom:0.75rem}
+  .before .badge{background:var(--red-bg);color:var(--red)}
+  .after .badge.pass{background:var(--green-bg);color:var(--green)}
+  .after .badge.fail{background:var(--red-bg);color:var(--red)}
+  .after .badge.unverified{background:var(--warn-bg);color:var(--warn);border:1px solid #b45309}
+  ul.transcript{list-style:none;padding:0;margin:0;font-family:ui-monospace,Consolas,monospace;font-size:0.86rem}
+  ul.transcript li{padding:0.45rem 0.65rem;margin-bottom:0.4rem;border-radius:6px;background:#f8fafc;border:1px solid #e2e8f0;word-break:break-word}
+  .after ul.transcript li{background:var(--green-bg);border-color:#bbf7d0}
+  .before ul.transcript li{background:var(--red-bg);border-color:#fecaca}
+</style>
+</head>
+<body>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#comparison-main">Skip to comparison</a></nav>
+<header>
+  <h1>Before and after · Simulated reading preview</h1>
+  <p style="margin:0;opacity:0.9">New precise measurement of the e+e- to pi+pi-(gamma) cross section with BABAR</p>
+  <div class="stats" aria-label="Remediated semantic structure counts">
+    <span class="stat-pill">10 Headings</span>
+    <span class="stat-pill">5 Tables</span>
+    <span class="stat-pill">3 Described Graphics</span>
+    <span class="stat-pill">26 Links</span>
+    <span class="stat-pill">77 MathML Formulas</span>
+    <span class="stat-pill">4 Landmarks</span>
+    <span class="stat-pill">3 Controls</span>
+    <span class="stat-pill">3 Structure Cues</span>
+  </div>
+</header>
+<main id="comparison-main">
+  <p>This preview uses extracted text and HTML structure. Actual announcements vary by reader and settings. Test the files with assistive technology before sharing.</p>
+  <section class="delta-card" aria-label="Before to after semantic delta summary">
+    <span><strong>Source preview:</strong> extracted (6 lines)</span>
+    <span><strong>Remediated cues:</strong> 430 structured announcements (10 headings, 5 tables, 4 landmarks)</span>
+    
+  </section>
+  <div class="grid">
+    <section class="panel before" aria-labelledby="before-h">
+      <span class="badge">Original Document (Before)</span>
+      <h2 id="before-h">Original text preview</h2>
+      <ul class="transcript">
+        <li>[Reported findings] Original source PDF failed 3,839 automated veraPDF PDF/UA checks prior to remediation.</li>
+        <li>[Source text] Page 1: New precise measurement of the e + e − → π + π − ( γ ) cross section with B A B A R L´ eonard Polat, on behalf of the B A B A R coll</li>
+        <li>[Source text] Page 2: 2 The B A B A R data and simulation samples B A B A R [10] is an experiment that operated from 1999 to 2008 at the SLAC National Acc</li>
+        <li>[Source text] Page 3: to obtain the normalization of eeγ events which peak in this region, followed by a second fit on eeγ -subtracted data in the lower r</li>
+        <li>[Source text] Page 4: is the bare μμγ cross-section without vacuum polarization. To smooth the large statistical fluctuations that affect the data spectru</li>
+        <li>[Source text] Page 5: the last 2009 measurement and twice as much data statistics, that is 460 fb − 1 . Final state separation in data is carried out with</li>
+      </ul>
+    </section>
+    <section class="panel after" aria-labelledby="after-h">
+      <span class="badge pass">PDF/UA-2: 0 failed / 129,438 passed (human AT review required)</span>
+      <h2 id="after-h">Simulated reading after remediation</h2>
+      <div class="chip-tools">
+        <label for="after-search" style="font-size:0.84rem;font-weight:700">Search:</label>
+        <input id="after-search" type="search" placeholder="Filter announcements..." autocomplete="off">
+        <button type="button" class="chip-btn" id="copy-transcript-btn">Copy Transcript</button>
+      </div>
+      <div class="chip-bar" role="group" aria-label="Filter remediated announcements by element type">
+        <button type="button" class="chip-btn" data-kind="all" aria-pressed="true">All (430)</button>
+        <button type="button" class="chip-btn" data-kind="heading" aria-pressed="false">Headings (10)</button>
+        <button type="button" class="chip-btn" data-kind="table" aria-pressed="false">Tables (5)</button>
+        <button type="button" class="chip-btn" data-kind="graphic" aria-pressed="false">Graphics (3)</button>
+        <button type="button" class="chip-btn" data-kind="math" aria-pressed="false">Math (77)</button>
+        <button type="button" class="chip-btn" data-kind="link" aria-pressed="false">Links (26)</button>
+        <button type="button" class="chip-btn" data-kind="landmark" aria-pressed="false">Landmarks (4)</button>
+        <button type="button" class="chip-btn" data-kind="control" aria-pressed="false">Controls (3)</button>
+        <button type="button" class="chip-btn" data-kind="structure" aria-pressed="false">Structure (3)</button>
+        <span id="after-filter-status" class="chip-status" role="status" aria-live="polite">Showing 430 of 430</span>
+      </div>
+      <ul class="transcript" id="after-transcript">
+        <li data-kind="landmark">[Landmark: Banner]</li>
+        <li data-kind="text">[Paragraph] arXiv:2601.16587v1 [hep-ex] • 23 Jan 2026 • CC BY 4.0</li>
+        <li data-kind="link">[Link] arXiv:2601.16587v1</li>
+        <li data-kind="heading">[Heading Level 1] New precise measurement of the e + e − → π + π − ( γ ) e^+e^- \to \pi^+\pi^-(\gamma) cross section with BABAR</li>
+        <li data-kind="text">[Paragraph] Léonard Polat, on behalf of the BABAR collaboration</li>
+        <li data-kind="text">[Paragraph] LPNHE, 4 place Jussieu, 75252 Paris Cedex 05, France IJCLab, 15 rue Georges Clémenceau, 91405 Orsay, France</li>
+        <li data-kind="text">[Paragraph] Presented at the 32nd International Symposium on Lepton Photon Interactions at High Energies, Madison, Wisconsin, USA, August 25-29, 2025.</li>
+        <li data-kind="landmark">[Landmark: Navigation — Table of contents]</li>
+        <li data-kind="heading">[Heading Level 2] Contents</li>
+        <li data-kind="list">[List item] Abstract</li>
+        <li data-kind="link">[Link] Abstract</li>
+        <li data-kind="list">[List item] 1. Introduction</li>
+        <li data-kind="link">[Link] 1. Introduction</li>
+        <li data-kind="list">[List item] 2. The BABAR data and simulation samples</li>
+        <li data-kind="link">[Link] 2. The BABAR data and simulation samples</li>
+        <li data-kind="list">[List item] 3. Differences between the 2009 and 2025 cross section measurements at BABAR</li>
+        <li data-kind="link">[Link] 3. Differences between the 2009 and 2025 cross section measurements at BABAR</li>
+        <li data-kind="list">[List item] 4. Methodology of the analysis and results</li>
+        <li data-kind="link">[Link] 4. Methodology of the analysis and results</li>
+        <li data-kind="list">[List item] 5. Conclusion</li>
+        <li data-kind="link">[Link] 5. Conclusion</li>
+        <li data-kind="list">[List item] Acknowledgments</li>
+        <li data-kind="link">[Link] Acknowledgments</li>
+        <li data-kind="list">[List item] References</li>
+        <li data-kind="link">[Link] References</li>
+        <li data-kind="landmark">[Landmark: Main Content]</li>
+        <li data-kind="heading">[Heading Level 2] Abstract</li>
+        <li data-kind="text">[Paragraph] The BABAR experiment participates to the global endeavor for a precise prediction of the anomalous magnetic moment of the muon by evaluating the contr</li>
+        <li data-kind="math">[Math Formula /AF] e plus e minus</li>
+        <li data-kind="math">[Math Formula /AF] e plus e minus right arrow pi plus pi minus open paren gamma close paren</li>
+        <li data-kind="math">[Math Formula /AF] 460 inverse femtobarns</li>
+        <li data-kind="heading">[Heading Level 2] 1 Introduction</li>
+        <li data-kind="text">[Paragraph] The anomalous magnetic moment of the muon a μ a_\mu is sensitive to hadronic vacuum polarization (HVP), which is the dominant source of uncertainty on</li>
+        <li data-kind="math">[Math Formula /AF] a sub mu</li>
+        <li data-kind="link">[Link] 1</li>
+        <li data-kind="text">[Paragraph] This contribution can be obtained through a dispersion integral by measuring the cross sections of e + e − → hadrons e^+e^- \to \mathrm{hadrons} proce</li>
+        <li data-kind="math">[Math Formula /AF] e plus e minus right arrow hadrons</li>
+        <li data-kind="math">[Math Formula /AF] e plus e minus right arrow pi plus pi minus</li>
+        <li data-kind="link">[Link] 2</li>
+        <li data-kind="link">[Link] 3</li>
+        <li data-kind="link">[Link] 4</li>
+        <li data-kind="link">[Link] 5</li>
+        <li data-kind="link">[Link] 6</li>
+        <li data-kind="link">[Link] 7</li>
+        <li data-kind="link">[Link] 8</li>
+        <li data-kind="math">[Math Formula /AF] 5 sigma</li>
+        <li data-kind="link">[Link] 9</li>
+        <li data-kind="text">[Paragraph] The last measurement of the e + e − → π + π − ( γ ) e^+e^- \to \pi^+\pi^-(\gamma) cross section at BABAR was published in 2009. We present preliminary</li>
+        <li data-kind="math">[Math Formula /AF] e plus e minus right arrow pi plus pi minus open paren gamma close paren</li>
+        <li data-kind="graphic">[Graphic] Two-panel horizontal comparison plot: (a) nine experimental values of a_mu^(pi+pi-) for 0.6 to 0.88 GeV in 10^-10 units from KLOE comb (~360</li>
+        <li data-kind="structure">[Figure Caption] Figure 1: The π + π − \pi^+\pi^- contribution to a μ a_\mu in the energy range 0.6 &lt; s &lt; 0.88 GeV 0.6 &lt; \sqrt{s} &lt; 0.88\,\mathrm{GeV} obtained from mu</li>
+        <li data-kind="control">[Disclosure summary] Accessible Chart Data &amp; Axis Specifications for Figure 1 (Panels a &amp; b)</li>
+        <li data-kind="text">[Paragraph] AI-estimated from rendered plot pixels — verify numerical values against source data</li>
+        <li data-kind="list">[List item] Panel (a): X-axis a μ π + π − a_\mu^{\pi^+\pi^-} for 0.6 &lt; s &lt; 0.88 GeV 0.6 &lt; \sqrt{s} &lt; 0.88\,\mathrm{GeV} in units of 10 −10 (li</li>
+        <li data-kind="math">[Math Formula /AF] a sub mu raised to the pi plus pi minus power</li>
+        <li data-kind="math">[Math Formula /AF] 0.6 is less than the square root of s is less than 0.88 GeV</li>
+        <li data-kind="list">[List item] Panel (b): X-axis a μ − a μ exp a_\mu - a_\mu^{\mathrm{exp}} in units of 10 −10 (linear, −40 to +5, ticks −35 to +5 by 5). Vertica</li>
+        <li data-kind="math">[Math Formula /AF] a sub mu minus a sub mu raised to the exp power</li>
+        <li data-kind="table">[Table &quot;Figure 1(a) Experimental Determinations of a μ π + π − (0.6 &lt; √ s &lt; 0.88 GeV, 10&quot;: 11 rows, headers: Experiment / Dataset | a μ π + π − (×10 −10 , linear X-axis) | Est. Central Value | ± Inner Green Bar (unstated type) | ± Outer Blue Bar (unstated type) | before CMD2]</li>
+        <li data-kind="table">[Table header] Experiment / Dataset</li>
+        <li data-kind="table">[Table header] a μ π + π − (×10 −10 , linear X-axis)</li>
+        <li data-kind="table">[Table header] Est. Central Value</li>
+        <li data-kind="table">[Table header] ± Inner Green Bar (unstated type)</li>
+        <li data-kind="table">[Table header] ± Outer Blue Bar (unstated type)</li>
+        <li data-kind="table">[Table header] before CMD2</li>
+        <li data-kind="table">[Table cell] ~368.9</li>
+        <li data-kind="table">[Table cell] ±~4.8</li>
+        <li data-kind="table">[Table cell] ±~10.3</li>
+        <li data-kind="table">[Table header] CMD2</li>
+        <li data-kind="table">[Table cell] ~366.6</li>
+        <li data-kind="table">[Table cell] ±~2.5</li>
+        <li data-kind="table">[Table cell] ±~3.4</li>
+        <li data-kind="table">[Table header] SND</li>
+        <li data-kind="table">[Table cell] ~364.7</li>
+        <li data-kind="table">[Table cell] ±~1.4</li>
+        <li data-kind="table">[Table cell] ±~4.9</li>
+        <li data-kind="table">[Table header] KLOE comb</li>
+        <li data-kind="table">[Table cell] ~360.6</li>
+        <li data-kind="table">[Table cell] ±~2.1</li>
+        <li data-kind="table">[Table cell] ±~2.1</li>
+        <li data-kind="table">[Table header] BABAR</li>
+        <li data-kind="table">[Table cell] ~370.1</li>
+        <li data-kind="table">[Table cell] ±~2.0</li>
+        <li data-kind="table">[Table cell] ±~2.7</li>
+        <li data-kind="table">[Table header] BESIII</li>
+        <li data-kind="table">[Table cell] ~361.8</li>
+        <li data-kind="table">[Table cell] ±~1.6</li>
+        <li data-kind="table">[Table cell] ±~3.6</li>
+        <li data-kind="table">[Table header] CLEO</li>
+        <li data-kind="table">[Table cell] ~370.0</li>
+        <li data-kind="table">[Table cell] ±~2.8</li>
+        <li data-kind="table">[Table cell] ±~6.2</li>
+        <li data-kind="table">[Table header] SND2k</li>
+        <li data-kind="table">[Table cell] ~366.8</li>
+        <li data-kind="table">[Table cell] ±~1.2</li>
+        <li data-kind="table">[Table cell] ±~3.2</li>
+        <li data-kind="table">[Table header] CMD3</li>
+        <li data-kind="table">[Table cell] ~379.4</li>
+        <li data-kind="table">[Table cell] Not separately visible</li>
+        <li data-kind="table">[Table cell] ±~3.0</li>
+        <li data-kind="table">[Table &quot;Figure 1(b) Comparison of Dispersive &amp; Lattice Predictions Against Direct Measur&quot;: 14 rows, headers: Prediction / Experiment | Printed Label (% of 2π measured / Method) | a μ − a μ exp (×10 −10 , linear X-axis; Exp = 0 ± 1.45) | Est. Offset | ± Outer Error Bar (unstated type) | SND06]</li>
+        <li data-kind="table">[Table header] Prediction / Experiment</li>
+        <li data-kind="table">[Table header] Printed Label (% of 2π measured / Method)</li>
+        <li data-kind="table">[Table header] a μ − a μ exp (×10 −10 , linear X-axis; Exp = 0 ± 1.45)</li>
+        <li data-kind="table">[Table header] Est. Offset</li>
+        <li data-kind="table">[Table header] ± Outer Error Bar (unstated type)</li>
+        <li data-kind="table">[Table header] SND06</li>
+        <li data-kind="table">[Table cell] 93.8%</li>
+        <li data-kind="table">[Table cell] ~−24.6</li>
+        <li data-kind="table">[Table cell] ±~7.3</li>
+        <li data-kind="table">[Table header] CMD-2</li>
+        <li data-kind="table">[Table cell] 88.6%</li>
+        <li data-kind="table">[Table cell] ~−21.7</li>
+        <li data-kind="table">[Table cell] ±~4.9</li>
+        <li data-kind="table">[Table header] BABAR 09</li>
+        <li data-kind="table">[Table cell] 99.9%</li>
+        <li data-kind="table">[Table cell] ~−15.7</li>
+        <li data-kind="table">[Table cell] ±~4.8</li>
+        <li data-kind="table">[Table header] Combined (red, preliminary)</li>
+        <li data-kind="table">[Table cell] 100%</li>
+        <li data-kind="table">[Table cell] ~−15.4</li>
+        <li data-kind="table">[Table cell] ±~3.8</li>
+        <li data-kind="table">[Table header] BABAR 25 (red, preliminary)</li>
+        <li data-kind="table">[Table cell] 99.9%</li>
+        <li data-kind="table">[Table cell] ~−15.4</li>
+        <li data-kind="table">[Table cell] ±~4.3</li>
+        <li data-kind="table">[Table header] KLOE</li>
+        <li data-kind="table">[Table cell] 97.2%</li>
+        <li data-kind="table">[Table cell] ~−25.6</li>
+        <li data-kind="table">[Table cell] ±~5.9</li>
+        <li data-kind="table">[Table header] BESIII</li>
+        <li data-kind="table">[Table cell] 72.8%</li>
+        <li data-kind="table">[Table cell] ~−23.9</li>
+        <li data-kind="table">[Table cell] ±~4.7</li>
+        <li data-kind="table">[Table header] SND20</li>
+        <li data-kind="table">[Table cell] 80.3%</li>
+        <li data-kind="table">[Table cell] ~−20.3</li>
+        <li data-kind="table">[Table cell] ±~4.6</li>
+        <li data-kind="table">[Table header] CMD-3</li>
+        <li data-kind="table">[Table cell] 98.9%</li>
+        <li data-kind="table">[Table cell] ~−4.0</li>
+        <li data-kind="table">[Table cell] ±~5.1</li>
+        <li data-kind="table">[Table header] Tau</li>
+        <li data-kind="table">[Table cell] 100%</li>
+        <li data-kind="table">[Table cell] ~−12.6</li>
+        <li data-kind="table">[Table cell] ±~6.5</li>
+        <li data-kind="table">[Table header] WP 25</li>
+        <li data-kind="table">[Table cell] Lattice based HVP LO</li>
+        <li data-kind="table">[Table cell] ~−3.9</li>
+        <li data-kind="table">[Table cell] ±~6.2</li>
+        <li data-kind="table">[Table header] BMW-DMZ 24</li>
+        <li data-kind="table">[Table cell] Lattice+data HVP LO</li>
+        <li data-kind="table">[Table cell] ~−2.1</li>
+        <li data-kind="table">[Table cell] ±~3.4</li>
+        <li data-kind="heading">[Heading Level 2] 2 The BABAR data and simulation samples</li>
+        <li data-kind="text">[Paragraph] BABAR [ 10 ] is an experiment that operated from 1999 to 2008 at the SLAC National Accelerator Laboratory (USA). It exploited asymmetric collisions of</li>
+        <li data-kind="link">[Link] 10</li>
+        <li data-kind="math">[Math Formula /AF] the square root of s equals 10.58 GeV divided by c squared</li>
+        <li data-kind="math">[Math Formula /AF] Upsilon of 4 S</li>
+        <li data-kind="math">[Math Formula /AF] 424.2 inverse femtobarns</li>
+        <li data-kind="math">[Math Formula /AF] 43.9 inverse femtobarns</li>
+        <li data-kind="link">[Link] 11</li>
+        <li data-kind="text">[Paragraph] In addition to the collected data, Monte Carlo (MC) simulation samples are generated with PHOKHARA [ 12 ] for signal events, namely the π + π − ( γ ) </li>
+        <li data-kind="link">[Link] 12</li>
+        <li data-kind="math">[Math Formula /AF] pi plus pi minus open paren gamma close paren gamma sub ISR</li>
+        <li data-kind="math">[Math Formula /AF] mu plus mu minus open paren gamma close paren gamma sub ISR</li>
+        <li data-kind="math">[Math Formula /AF] gamma sub ISR</li>
+        <li data-kind="math">[Math Formula /AF] e plus e minus right arrow q q overline open paren q equals u comma d comma s comma c close paren</li>
+        <li data-kind="math">[Math Formula /AF] tau plus tau minus</li>
+        <li data-kind="math">[Math Formula /AF] X gamma sub ISR open paren X equals K plus K minus comma n pi divided by K plus m pi to the 0 power comma dot dot dot close paren</li>
+        <li data-kind="heading">[Heading Level 2] 3 Differences between the 2009 and 2025 cross section measurements at BABAR</li>
+        <li data-kind="text">[Paragraph] The last BABAR analysis measured the e + e − → π + π − ( γ ) e^+e^- \to \pi^+\pi^-(\gamma) cross section as a function of the reduced energy s ′ = m π</li>
+        <li data-kind="math">[Math Formula /AF] e plus e minus right arrow pi plus pi minus open paren gamma close paren</li>
+        <li data-kind="math">[Math Formula /AF] the square root of s prime equals m sub pi plus pi minus open paren gamma close paren</li>
+        <li data-kind="math">[Math Formula /AF] 232 inverse femtobarns</li>
+        <li data-kind="math">[Math Formula /AF] p is greater than 1 GeV divided by c</li>
+        <li data-kind="text">[Paragraph] In this new BABAR analysis, around 460 fb − 1 460\,\mathrm{fb}^{-1} of data are studied, while PID requirements on the tracks are removed. An angular </li>
+        <li data-kind="math">[Math Formula /AF] 460 inverse femtobarns</li>
+        <li data-kind="link">[Link] 13</li>
+        <li data-kind="math">[Math Formula /AF] the absolute value of the cosine of theta star</li>
+        <li data-kind="math">[Math Formula /AF] p is greater than 1 GeV divided by c</li>
+        <li data-kind="math">[Math Formula /AF] p sub T is greater than 0.1 GeV divided by c</li>
+        <li data-kind="heading">[Heading Level 2] 4 Methodology of the analysis and results</li>
+        <li data-kind="text">[Paragraph] All events go through two kinematic fits based on additional radiation at next-to-leading order (NLO), depending on whether an NLO photon is emitted a</li>
+        <li data-kind="math">[Math Formula /AF] m sub X X</li>
+        <li data-kind="math">[Math Formula /AF] the absolute value of the cosine of theta sub X star</li>
+        <li data-kind="math">[Math Formula /AF] X equals mu</li>
+        <li data-kind="math">[Math Formula /AF] chi sub LA squared</li>
+        <li data-kind="math">[Math Formula /AF] chi sub SA squared</li>
+        <li data-kind="text">[Paragraph] Minor remaining background processes are subtracted from data according to simulation, leaving only the final states ππγ, μμγ, KK γ and ee γ 1 . |cos </li>
+        <li data-kind="link">[Link] 1</li>
+        <li data-kind="text">[Paragraph] The fits to the data angular distributions consist in linear combinations of the normalized templates in more than 300 mass bins: 2 MeV / c 2 2\,\math</li>
+        <li data-kind="math">[Math Formula /AF] 2 MeV divided by c squared</li>
+        <li data-kind="math">[Math Formula /AF] 0.5 minus 1 GeV divided by c squared</li>
+        <li data-kind="math">[Math Formula /AF] 10 MeV divided by c squared</li>
+        <li data-kind="math">[Math Formula /AF] m sub mu mu</li>
+        <li data-kind="math">[Math Formula /AF] m sub pi pi</li>
+        <li data-kind="text">[Paragraph] In order to reduce the sensitivity to systematic uncertainties due to the data-driven ee γ templates, a 3-step strategy is devised: a first fit is per</li>
+        <li data-kind="math">[Math Formula /AF] 0.9 is less than the absolute value of the cosine of theta star is less than 1</li>
+        <li data-kind="math">[Math Formula /AF] 0 is less than the absolute value of the cosine of theta star is less than 0.9</li>
+        <li data-kind="math">[Math Formula /AF] the absolute value of the cosine of theta star equals 1</li>
+        <li data-kind="graphic">[Graphic] Two dual-panel angular-fit plots with log10 events/(0.01) upper panels and linear Data/Fit ratio lower panels vs |cos theta*_pi|: (a) near t</li>
+        <li data-kind="structure">[Figure Caption] Figure 2: Angular fit results in two m π π m_{\pi\pi} bins, close to threshold (a) and at the ρ peak (b). The quantities f X X γ f_{XX\gamma} ( X = π,</li>
+        <li data-kind="control">[Disclosure summary] Accessible Chart Data &amp; Axis Specifications for Figure 2 (Log10 Upper Panels &amp; Linear Data/Fit Ratio Panels)</li>
+        <li data-kind="text">[Paragraph] Fit Summary Table: exact values printed inside plot panels Bin-by-Bin Curve Table: AI-estimated from rendered plot pixels — verify against source data</li>
+        <li data-kind="list">[List item] Shared X-axis (both panels): | cos ⁡ θ π ∗ | |\cos\theta_\pi^*| , linear from 0.0 to 1.0 (100 bins of width 0.01).</li>
+        <li data-kind="math">[Math Formula /AF] the absolute value of the cosine of theta sub pi star</li>
+        <li data-kind="list">[List item] Upper Y-axis (both panels): Events / (0.01), log10 scale from 10 0 (1) to ~3×10 4 , major ticks at 10 0 , 10 1 , 10 2 , 10 3 , 10 </li>
+        <li data-kind="list">[List item] Lower Y-axis (both panels): Data / Fit ratio, linear scale from 0.9 to 1.1 with horizontal dashed reference line at 1.0 and vertic</li>
+        <li data-kind="table">[Table &quot;Figure 2 Printed Angular Fit Statistics &amp; Channel Fractions (Exact Printed Value&quot;: 7 rows, headers: Fit Quantity | Panel (a): 0.3 &lt; m ππ &lt; 0.31 GeV/ c 2 (Near Threshold) | Panel (b): 0.77 &lt; m ππ &lt; 0.772 GeV/ c 2 (ρ Peak) | Printed Value | ± Uncertainty (printed) | Printed Value]</li>
+        <li data-kind="table">[Table header] Fit Quantity</li>
+        <li data-kind="table">[Table header] Panel (a): 0.3 &lt; m ππ &lt; 0.31 GeV/ c 2 (Near Threshold)</li>
+        <li data-kind="table">[Table header] Panel (b): 0.77 &lt; m ππ &lt; 0.772 GeV/ c 2 (ρ Peak)</li>
+        <li data-kind="table">[Table header] Printed Value</li>
+        <li data-kind="table">[Table header] ± Uncertainty (printed)</li>
+        <li data-kind="table">[Table header] Printed Value</li>
+        <li data-kind="table">[Table header] ± Uncertainty (printed)</li>
+        <li data-kind="table">[Table header] χ 2 /ndf</li>
+        <li data-kind="table">[Table cell] 106/96 = 1.1</li>
+        <li data-kind="table">[Table cell] N/A</li>
+        <li data-kind="table">[Table cell] 114/97 = 1.2</li>
+        <li data-kind="table">[Table cell] N/A</li>
+        <li data-kind="table">[Table header] f ππγ (%)</li>
+        <li data-kind="table">[Table cell] 2.9%</li>
+        <li data-kind="table">[Table cell] ± 1.1%</li>
+        <li data-kind="table">[Table cell] 88.5%</li>
+        <li data-kind="table">[Table cell] ± 0.8%</li>
+        <li data-kind="table">[Table header] f μμγ (%)</li>
+        <li data-kind="table">[Table cell] 86.4%</li>
+        <li data-kind="table">[Table cell] ± 1.0%</li>
+        <li data-kind="table">[Table cell] 11.1%</li>
+        <li data-kind="table">[Table cell] ± 0.8%</li>
+        <li data-kind="table">[Table header] f ee γ (%)</li>
+        <li data-kind="table">[Table cell] 3.2%</li>
+        <li data-kind="table">[Table cell] ± 0.2%</li>
+        <li data-kind="table">[Table cell] 0.4%</li>
+        <li data-kind="table">[Table cell] ± 0.1%</li>
+        <li data-kind="table">[Table header] f KK γ (%)</li>
+        <li data-kind="table">[Table cell] 7.4%</li>
+        <li data-kind="table">[Table cell] ± 0.3%</li>
+        <li data-kind="table">[Table cell] Negligible (&gt;0.4 GeV/ c 2 )</li>
+        <li data-kind="table">[Table cell] Not plotted</li>
+        <li data-kind="table">[Table &quot;Figure 2(a) &amp; 2(b) Representative Angular-Bin Counts (log10 Y) &amp; Data/Fit Ratios&quot;: 7 rows, headers: |cos θ π * | Bin | Panel (a): Near Threshold (log10 Events &amp; Ratio) | Panel (b): ρ Peak (log10 Events &amp; Ratio) | Est. Data / Total Fit | Dominant Templates (MC/Data) | Data/Fit ± Bar]</li>
+        <li data-kind="table">[Table header] |cos θ π * | Bin</li>
+        <li data-kind="table">[Table header] Panel (a): Near Threshold (log10 Events &amp; Ratio)</li>
+        <li data-kind="table">[Table header] Panel (b): ρ Peak (log10 Events &amp; Ratio)</li>
+        <li data-kind="table">[Table header] Est. Data / Total Fit</li>
+        <li data-kind="table">[Table header] Dominant Templates (MC/Data)</li>
+        <li data-kind="table">[Table header] Data/Fit ± Bar</li>
+        <li data-kind="table">[Table header] Est. Data / Total Fit</li>
+        <li data-kind="table">[Table header] Dominant Templates (MC/Data)</li>
+        <li data-kind="table">[Table header] Data/Fit ± Bar</li>
+        <li data-kind="table">[Table header] 0.05</li>
+        <li data-kind="table">[Table cell] ~490</li>
+        <li data-kind="table">[Table cell] μμγ ~460; ππγ ~23; KK γ ~5; ee γ ~3</li>
+        <li data-kind="table">[Table cell] ~1.00 ±~0.05</li>
+        <li data-kind="table">[Table cell] ~670</li>
+        <li data-kind="table">[Table cell] ππγ ~630; μμγ ~36; ee γ &lt;1</li>
+        <li data-kind="table">[Table cell] ~1.01 ±~0.04</li>
+        <li data-kind="table">[Table header] 0.25</li>
+        <li data-kind="table">[Table cell] ~500</li>
+        <li data-kind="table">[Table cell] μμγ ~470; ππγ ~22; KK γ ~7; ee γ ~3</li>
+        <li data-kind="table">[Table cell] ~1.00 ±~0.05</li>
+        <li data-kind="table">[Table cell] ~620</li>
+        <li data-kind="table">[Table cell] ππγ ~580; μμγ ~40; ee γ &lt;1</li>
+        <li data-kind="table">[Table cell] ~0.99 ±~0.04</li>
+        <li data-kind="table">[Table header] 0.56</li>
+        <li data-kind="table">[Table cell] ~740</li>
+        <li data-kind="table">[Table cell] μμγ ~490; KK γ peak ~230; ππγ ~16; ee γ ~3</li>
+        <li data-kind="table">[Table cell] ~1.01 ±~0.04</li>
+        <li data-kind="table">[Table cell] ~450</li>
+        <li data-kind="table">[Table cell] ππγ ~400; μμγ ~50; ee γ &lt;1</li>
+        <li data-kind="table">[Table cell] ~1.00 ±~0.05</li>
+        <li data-kind="table">[Table header] 0.80</li>
+        <li data-kind="table">[Table cell] ~520</li>
+        <li data-kind="table">[Table cell] μμγ ~500; ee γ ~10; ππγ ~9; KK γ ~4</li>
+        <li data-kind="table">[Table cell] ~0.99 ±~0.05</li>
+        <li data-kind="table">[Table cell] ~280</li>
+        <li data-kind="table">[Table cell] ππγ ~220; μμγ ~62; ee γ &lt;1</li>
+        <li data-kind="table">[Table cell] ~1.01 ±~0.06</li>
+        <li data-kind="table">[Table header] 0.98</li>
+        <li data-kind="table">[Table cell] ~750–950</li>
+        <li data-kind="table">[Table cell] ee γ surges ~400–700; μμγ ~250; ππγ ~1</li>
+        <li data-kind="table">[Table cell] ~0.98 ±~0.05</li>
+        <li data-kind="table">[Table cell] ~140–170</li>
+        <li data-kind="table">[Table cell] μμγ ~85; ee γ surges ~50–80; ππγ drops ~10</li>
+        <li data-kind="table">[Table cell] ~1.00 ±~0.08</li>
+        <li data-kind="text">[Paragraph] Both μμγ and ππγ mass spectra are blinded until the last steps of the analysis, applying to each normalization a unique constant multiplicative factor</li>
+        <li data-kind="text">[Paragraph] The dimuon data spectrum is compared to the QED prediction, evaluated as the μμγ MC spectrum corrected for ISR photon efficiency difference with data,</li>
+        <li data-kind="link">[Link] 14</li>
+        <li data-kind="math">[Math Formula /AF] m sub mu mu</li>
+        <li data-kind="math">[Math Formula /AF] 0.9955 plus or minus 0.0035 sub stat plus or minus 0.0030 sub syst plus or minus 0.0033 sub gamma ISR plus or minus 0.0043 sub lumi e e period</li>
+        <li data-kind="text">[Text] (1)</li>
+        <li data-kind="text">[Paragraph] The first error comprises statistical uncertainties on the data spectrum (estimated following the bootstrap method [ 15 ]), on the QED prediction and </li>
+        <li data-kind="link">[Link] 15</li>
+        <li data-kind="math">[Math Formula /AF] e plus e minus</li>
+        <li data-kind="text">[Paragraph] The effective ISR luminosity, essential to the ππγ cross section measurement, is determined from the unfolded μμγ spectrum d N μ μ ISR / d s ′ dN_{\mu</li>
+        <li data-kind="math">[Math Formula /AF] d N sub mu mu raised to the ISR power divided by d the square root of s prime</li>
+        <li data-kind="math">[Math Formula /AF] d L sub ISR raised to the eff power over d the square root of s prime equals the fraction with numerator d N sub mu mu raised to the ISR power divided by d the </li>
+        <li data-kind="text">[Text] (2)</li>
+        <li data-kind="text">[Paragraph] where ϵ μ μ ( s ′ ) \epsilon_{\mu\mu}(\sqrt{s&#39;}) is the acceptance (total efficiency) of the selection for this process and σ μ μ 0 ( s ′ ) \sigma_{\m</li>
+        <li data-kind="math">[Math Formula /AF] epsilon sub mu mu of open paren the square root of s prime close paren</li>
+        <li data-kind="math">[Math Formula /AF] sigma sub mu mu to the 0 power of open paren the square root of s prime close paren</li>
+        <li data-kind="math">[Math Formula /AF] open paren d N sub mu mu raised to the ISR power divided by d the square root of s prime close paren divided by epsilon sub mu mu of open paren the square root </li>
+        <li data-kind="math">[Math Formula /AF] d N sub mu mu raised to the MC gen power over d the square root of s prime times open paren 1 minus f sub LO FSR close paren times f sub mu mu of open paren the</li>
+        <li data-kind="text">[Text] (3)</li>
+        <li data-kind="text">[Paragraph] that is the product of the dimuon PHOKHARA spectrum at generation level d N μ μ M C g e n / d s ′ dN_{\mu\mu}^{\mathrm{MC\,gen}}/d\sqrt{s&#39;} , a factor</li>
+        <li data-kind="math">[Math Formula /AF] d N sub mu mu raised to the MC gen power divided by d the square root of s prime</li>
+        <li data-kind="math">[Math Formula /AF] open paren 1 minus f sub LO FSR close paren</li>
+        <li data-kind="math">[Math Formula /AF] f sub mu mu of open paren the square root of s prime close paren</li>
+        <li data-kind="text">[Paragraph] The bare cross section for the ππγ final state is derived from the unfolded data spectrum as</li>
+        <li data-kind="math">[Math Formula /AF] sigma sub pi pi to the 0 power of open paren the square root of s prime close paren equals the fraction with numerator d N sub pi pi divided by d the square roo</li>
+        <li data-kind="text">[Text] (4)</li>
+        <li data-kind="text">[Paragraph] where ϵ π π ( s ′ ) \epsilon_{\pi\pi}(\sqrt{s&#39;}) is the corresponding acceptance. Replacing the effective luminosity by its definition from Equations </li>
+        <li data-kind="math">[Math Formula /AF] epsilon sub pi pi of open paren the square root of s prime close paren</li>
+        <li data-kind="math">[Math Formula /AF] e plus e minus</li>
+        <li data-kind="text">[Paragraph] The measured e + e − → π + π − ( γ ) e^+e^- \to \pi^+\pi^-(\gamma) cross section and comparison to the 2009 result are presented in Figure 3 after unb</li>
+        <li data-kind="math">[Math Formula /AF] e plus e minus right arrow pi plus pi minus open paren gamma close paren</li>
+        <li data-kind="math">[Math Formula /AF] 0.5 minus 1.4 GeV</li>
+        <li data-kind="math">[Math Formula /AF] 10 to the negative 10 power</li>
+        <li data-kind="math">[Math Formula /AF] 58.0 plus or minus 5.5 plus or minus 1.7</li>
+        <li data-kind="math">[Math Formula /AF] 456.2 plus or minus 2.2 plus or minus 1.7</li>
+        <li data-kind="math">[Math Formula /AF] 57.6 plus or minus 0.6 plus or minus 0.6</li>
+        <li data-kind="math">[Math Formula /AF] 455.6 plus or minus 2.1 plus or minus 2.6</li>
+        <li data-kind="text">[Paragraph] If combined from threshold to 1.8 GeV, the two studies lead to the value ( 514.4 ± 2.5 ) × 10 − 10 (514.4 \pm 2.5) \times 10^{-10} , that is the most </li>
+        <li data-kind="math">[Math Formula /AF] open paren 514.4 plus or minus 2.5 close paren times 10 to the negative 10 power</li>
+        <li data-kind="graphic">[Graphic] Two-panel BABAR Preliminary plot across sqrt(s&#39;) from 0.3 to 1.4 GeV: (a) log10 cross section [nb] peaking near 1,300 nb at the rho resonanc</li>
+        <li data-kind="structure">[Figure Caption] Figure 3: The e + e − → π + π − ( γ ) e^+e^- \to \pi^+\pi^-(\gamma) cross section measured in this work as a function of the reduced energy s ′ \sqrt{</li>
+        <li data-kind="control">[Disclosure summary] Accessible Chart Data &amp; Axis Specifications for Figure 3 (Log10 Cross Section &amp; Linear 2025/2009 Ratio)</li>
+        <li data-kind="text">[Paragraph] AI-estimated from rendered plot pixels — verify numerical values against source data</li>
+        <li data-kind="list">[List item] Shared X-axis (both panels): Reduced energy s ′ \sqrt{s&#39;} in GeV, linear scale from 0.3 to 1.4 GeV (major ticks 0.4, 0.6, 0.8, 1.0</li>
+        <li data-kind="math">[Math Formula /AF] the square root of s prime</li>
+        <li data-kind="list">[List item] Panel (a) Y-axis: Cross section in nanobarns [nb], log10 scale from 10 0 (1 nb) to ~2×10 3 nb (major ticks 10 0 , 10 1 , 10 2 , 10</li>
+        <li data-kind="list">[List item] Panel (b) Y-axis: BaBar cross sections ratio (2025/2009), linear scale from 0.00 to 2.00 (major ticks every 0.25) with horizontal </li>
+        <li data-kind="table">[Table &quot;Figure 3(a) &amp; 3(b) Preliminary Cross Section (log10 nb) &amp; 2025/2009 Ratio (linea&quot;: 11 rows, headers: √ s ′ (GeV) | Panel (a): Cross Section [nb] (log10 Y) | Panel (b): Ratio 2025/2009 (linear Y) | Physical Regime / Feature | Est. Cross Section | ± Error Bar (unstated type)]</li>
+        <li data-kind="table">[Table header] √ s ′ (GeV)</li>
+        <li data-kind="table">[Table header] Panel (a): Cross Section [nb] (log10 Y)</li>
+        <li data-kind="table">[Table header] Panel (b): Ratio 2025/2009 (linear Y)</li>
+        <li data-kind="table">[Table header] Physical Regime / Feature</li>
+        <li data-kind="table">[Table header] Est. Cross Section</li>
+        <li data-kind="table">[Table header] ± Error Bar (unstated type)</li>
+        <li data-kind="table">[Table header] Est. Ratio</li>
+        <li data-kind="table">[Table header] ± Error Bar (unstated type)</li>
+        <li data-kind="table">[Table header] 0.35</li>
+        <li data-kind="table">[Table cell] ~55</li>
+        <li data-kind="table">[Table cell] ±~15</li>
+        <li data-kind="table">[Table cell] ~1.00</li>
+        <li data-kind="table">[Table cell] ±~0.25</li>
+        <li data-kind="table">[Table cell] Near threshold; large statistical scatter</li>
+        <li data-kind="table">[Table header] 0.45</li>
+        <li data-kind="table">[Table cell] ~140</li>
+        <li data-kind="table">[Table cell] ±~10</li>
+        <li data-kind="table">[Table cell] ~1.00</li>
+        <li data-kind="table">[Table cell] ±~0.08</li>
+        <li data-kind="table">[Table cell] Rising low-energy wing</li>
+        <li data-kind="table">[Table header] 0.60</li>
+        <li data-kind="table">[Table cell] ~290</li>
+        <li data-kind="table">[Table cell] ±~8</li>
+        <li data-kind="table">[Table cell] ~1.00</li>
+        <li data-kind="table">[Table cell] ±~0.03</li>
+        <li data-kind="table">[Table cell] High-precision 2 MeV bin region</li>
+        <li data-kind="table">[Table header] 0.77</li>
+        <li data-kind="table">[Table cell] ~1,300</li>
+        <li data-kind="table">[Table cell] ±~15</li>
+        <li data-kind="table">[Table cell] ~1.00</li>
+        <li data-kind="table">[Table cell] ±~0.01</li>
+        <li data-kind="table">[Table cell] ρ(770) resonance peak</li>
+        <li data-kind="table">[Table header] 0.785</li>
+        <li data-kind="table">[Table cell] ~860</li>
+        <li data-kind="table">[Table cell] ±~15</li>
+        <li data-kind="table">[Table cell] ~1.00</li>
+        <li data-kind="table">[Table cell] ±~0.02</li>
+        <li data-kind="table">[Table cell] Sharp ρ–ω interference drop</li>
+        <li data-kind="table">[Table header] 0.90</li>
+        <li data-kind="table">[Table cell] ~170</li>
+        <li data-kind="table">[Table cell] ±~4</li>
+        <li data-kind="table">[Table cell] ~1.01</li>
+        <li data-kind="table">[Table cell] ±~0.03</li>
+        <li data-kind="table">[Table cell] Falling high-side ρ tail</li>
+        <li data-kind="table">[Table header] 1.00</li>
+        <li data-kind="table">[Table cell] ~60</li>
+        <li data-kind="table">[Table cell] ±~3</li>
+        <li data-kind="table">[Table cell] ~1.03</li>
+        <li data-kind="table">[Table cell] ±~0.06</li>
+        <li data-kind="table">[Table cell] Transition to 10 MeV bins</li>
+        <li data-kind="table">[Table header] 1.20</li>
+        <li data-kind="table">[Table cell] ~16</li>
+        <li data-kind="table">[Table cell] ±~1.5</li>
+        <li data-kind="table">[Table cell] ~1.15</li>
+        <li data-kind="table">[Table cell] ±~0.18</li>
+        <li data-kind="table">[Table cell] High-energy tail; ratio begins rising</li>
+        <li data-kind="table">[Table header] 1.38</li>
+        <li data-kind="table">[Table cell] ~5.0</li>
+        <li data-kind="table">[Table cell] ±~1.5</li>
+        <li data-kind="table">[Table cell] ~1.55</li>
+        <li data-kind="table">[Table cell] ±~0.35</li>
+        <li data-kind="table">[Table cell] Upper edge; elevated 2025/2009 ratio with wide bars</li>
+        <li data-kind="landmark">[Landmark: Complementary — Footnote 1]</li>
+        <li data-kind="text">[Paragraph] 1 The X + X − ( γ ) X^+X^-(\gamma) notation is reduced to XX γ for simplicity. Return to text</li>
+        <li data-kind="math">[Math Formula /AF] X plus X minus open paren gamma close paren</li>
+        <li data-kind="link">[Link] Return to text</li>
+        <li data-kind="heading">[Heading Level 2] 5 Conclusion</li>
+        <li data-kind="text">[Paragraph] The contribution of the ππ channel to the anomalous magnetic moment of the muon, a μ π π a_\mu^{\pi\pi} , is measured by BABAR via ISR in a new blind </li>
+        <li data-kind="math">[Math Formula /AF] a sub mu raised to the pi pi power</li>
+        <li data-kind="math">[Math Formula /AF] 460 inverse femtobarns</li>
+        <li data-kind="math">[Math Formula /AF] e plus e minus right arrow mu plus mu minus open paren gamma close paren</li>
+        <li data-kind="math">[Math Formula /AF] e plus e minus right arrow pi plus pi minus open paren gamma close paren</li>
+        <li data-kind="math">[Math Formula /AF] a sub mu raised to the pi pi power</li>
+        <li data-kind="math">[Math Formula /AF] open paren 58.0 plus or minus 5.5 plus or minus 1.7 close paren times 10 to the negative 10 power</li>
+        <li data-kind="math">[Math Formula /AF] open paren 456.2 plus or minus 2.2 plus or minus 1.7 close paren times 10 to the negative 10 power</li>
+        <li data-kind="math">[Math Formula /AF] 0.5 minus 1.4 GeV</li>
+        <li data-kind="math">[Math Formula /AF] a sub mu raised to the pi pi power</li>
+        <li data-kind="heading">[Heading Level 2] Acknowledgments</li>
+        <li data-kind="text">[Paragraph] We are grateful for the extraordinary contributions of our PEP-II colleagues in achieving the highest luminosity and machine conditions that have made</li>
+        <li data-kind="heading">[Heading Level 2] References</li>
+        <li data-kind="list">[List item] R. Aliberti et al. , Phys. Rept. 1143 , 1-158 (2025).</li>
+        <li data-kind="list">[List item] B. Aubert et al. [ BABAR ], Phys. Rev. Lett. 103 , 231801 (2009).</li>
+        <li data-kind="list">[List item] J.P. Lees et al. [ BABAR ], Phys. Rev. D 86 , 032013 (2012).</li>
+        <li data-kind="list">[List item] D. Babusci et al. [KLOE], Phys. Lett. B 720 , 336 (2013).</li>
+        <li data-kind="list">[List item] T. Xiao, S. Dobbs, A. Tomaradze, Kamal K. Seth and G. Bonvicini [CLEO-c], Phys. Rev. D 97 , 032012 (2018).</li>
+        <li data-kind="list">[List item] M. Ablikim et al. [BESIII], Phys. Lett. B 812 , 135982 (2021).</li>
+        <li data-kind="list">[List item] M.N. Achasov et al. [SND], JHEP 01 , 113 (2021).</li>
+        <li data-kind="list">[List item] F.V. Ignatov et al. [CMD-3], Phys. Rev. D 109 , 112002 (2024).</li>
+        <li data-kind="list">[List item] M. Davier, A. Hoecker, A.M. Lutz, B. Malaescu and Z. Zhang, Eur. Phys. J. C 84 , 721 (2024).</li>
+        <li data-kind="list">[List item] B. Aubert et al. [ BABAR ], Nucl. Instrum. Methods A 479 , 1 (2002).</li>
+        <li data-kind="list">[List item] J.P. Lees et al. [ BABAR ], Nucl. Instrum. Methods A 726 , 203-213 (2013).</li>
+        <li data-kind="list">[List item] H. Czyż and J.H. Kühn, Eur. Phys. J. C 18 , 497 (2001).</li>
+        <li data-kind="list">[List item] M. Davier, Talk at First Workshop of the Muon g-2 Theory Initiative (2017).</li>
+        <li data-kind="list">[List item] J.P. Lees et al. [ BABAR ], Phys. Rev. D 108 , L111103 (2023).</li>
+        <li data-kind="list">[List item] ATLAS Collaboration, ATL-PHYS-PUB-2021-011 (2021).</li>
+      </ul>
+    </section>
+  </div>
+</main>
+<script>
+(function () {
+  var btns = Array.prototype.slice.call(document.querySelectorAll('.chip-btn[data-kind]'));
+  var items = Array.prototype.slice.call(document.querySelectorAll('#after-transcript li'));
+  var searchEl = document.getElementById('after-search');
+  var copyBtn = document.getElementById('copy-transcript-btn');
+  var status = document.getElementById('after-filter-status');
+  var activeKind = 'all';
+  var activeLabel = 'total';
+  function applyFilter() {
+    var q = (searchEl ? searchEl.value : '').trim().toLowerCase();
+    var shown = 0;
+    items.forEach(function (li) {
+      var kindOk = activeKind === 'all' || li.getAttribute('data-kind') === activeKind;
+      var qOk = !q || (li.textContent || '').toLowerCase().indexOf(q) !== -1;
+      var vis = kindOk && qOk;
+      li.hidden = !vis;
+      if (vis) shown += 1;
+    });
+    if (status) {
+      status.textContent = 'Showing ' + shown + ' ' + (activeKind === 'all' ? 'total' : activeLabel.toLowerCase()) + ' of ' + items.length + ' announcements' + (q ? ' matching "' + q + '"' : '');
+    }
+  }
+  btns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      activeKind = btn.getAttribute('data-kind') || 'all';
+      activeLabel = (btn.textContent || activeKind).replace(/\s*\(\d+\)\s*$/, '').trim();
+      btns.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+      applyFilter();
+    });
+  });
+  if (searchEl) {
+    searchEl.addEventListener('input', applyFilter);
+    searchEl.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && !ev.isComposing && searchEl.value) {
+        searchEl.value = '';
+        applyFilter();
+      }
+    });
+  }
+  if (copyBtn) {
+    copyBtn.addEventListener('click', function () {
+      var text = items.filter(function (li) { return !li.hidden; }).map(function (li) { return li.textContent || ''; }).join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          if (status) status.textContent = 'Copied ' + items.filter(function (li) { return !li.hidden; }).length + ' visible announcement(s) to clipboard.';
+        }).catch(function () {
+          if (status) status.textContent = 'Clipboard unavailable in this browser context.';
+        });
+      } else if (status) {
+        status.textContent = 'Clipboard API unavailable; select and copy from the transcript list.';
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

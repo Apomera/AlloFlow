@@ -22,7 +22,8 @@
     change: { label: 'Change (Start ± Change = End)', cue: 'One starting amount increases or decreases to reach an ending amount.' },
     groups: { label: 'Equal Groups (Groups × Each = Total)', cue: 'Equal-sized groups repeat to build a total, or a total splits into equal groups.' },
     mult_compare: { label: 'Multiplicative Compare (Base × Times = Scaled)', cue: 'One quantity is a number of times as many as a base amount.' },
-    two_step: { label: 'Two-Step Chained Schema (Step 1 → Step 2)', cue: 'Solve the first hidden step and carry that result into the second bar model.' }
+    two_step: { label: 'Two-Step Chained Schema (Step 1 → Step 2)', cue: 'Solve the first hidden step and carry that result into the second bar model.' },
+    ratio: { label: 'Ratio & Double Number Line (Scale Both Quantities)', cue: 'Align both quantities at 0 and multiply or divide BOTH number lines by the same scale factor.' }
   };
 
   var PRESETS = [
@@ -88,6 +89,16 @@
         { schema: 'total', story: 'Nine students played soccer and 7 students played tag. [extra: Recess ended at 12:30 PM.] How many students played those two games?', a: '9 soccer', b: '7 tag', unknown: 'Total students', equation: '9 + 7 = 16', answer: '16 students', extra: 'Recess ended at 12:30 PM.' },
         { schema: 'compare', story: 'A red kite flew 45 feet high and a blue kite flew 28 feet high. [extra: Both kites have 3 bows on their tails.] How much higher did the red kite fly?', a: 'Red: 45 ft', b: 'Blue: 28 ft', unknown: 'Difference', equation: '45 − 28 = 17', answer: '17 feet higher', extra: 'Both kites have 3 bows on their tails.' }
       ]
+    },
+    {
+      id: 'ratio_double_number_line',
+      title: 'Extended: Ratios, Unit Rates & Double Number Lines (Grades 6–7)',
+      entries: [
+        { schema: 'ratio', story: 'A muffin recipe uses 3 cups of flour for 2 batches. At this rate, how many cups of flour are needed for 6 batches?', a: '3 cups flour', b: '2 batches → 6 batches', unknown: '? cups flour', equation: '3 × (6 ÷ 2) = 9', answer: '9 cups flour' },
+        { schema: 'ratio', story: 'A cyclist rides 12 miles in 3 hours at a steady speed. How far will the cyclist ride in 5 hours?', a: '12 miles', b: '3 hours → 5 hours', unknown: '? miles', equation: '(12 ÷ 3) × 5 = 20', answer: '20 miles' },
+        { schema: 'ratio', story: 'A bracelet pattern uses 4 green beads for every 5 blue beads. How many green beads match 15 blue beads?', a: '4 green beads', b: '5 blue → 15 blue', unknown: '? green beads', equation: '4 × (15 ÷ 5) = 12', answer: '12 green beads' },
+        { schema: 'ratio', story: 'Three museum tickets cost $18. At the same unit rate, how much do 7 tickets cost?', a: '$18', b: '3 tickets → 7 tickets', unknown: '? dollars', equation: '($18 ÷ 3) × 7 = $42', answer: '$42' }
+      ]
     }
   ];
 
@@ -107,6 +118,7 @@
 
   function normalizeSchema(raw) {
     var s = String(raw || '').trim().toLowerCase();
+    if (s === 'ratio' || s === 'rate' || s === 'unit_rate' || s === 'dnl' || s === 'double_number_line' || s === 'proportional') return 'ratio';
     if (s === 'mult_compare' || s === 'mult-compare' || s === 'multiplicative' || s === 'times') return 'mult_compare';
     if (s === 'two_step' || s === 'two-step' || s === '2step' || s === 'twostep') return 'two_step';
     if (s === 'compare' || s === 'difference') return 'compare';
@@ -273,6 +285,9 @@
       ],
       two_step: [
         { schema: 'two_step', story: 'A gardener planted 3 rows of 8 seeds and then planted 6 more seeds in a pot. How many seeds did she plant in all?', a: 'Step 1: 3 × 8', b: 'Step 2: + 6 seeds', unknown: 'Total seeds', equation: '(3 × 8) + 6 = 30', answer: '30 seeds' }
+      ],
+      ratio: [
+        { schema: 'ratio', story: 'A trail mix uses 5 scoops of oats for every 2 scoops of raisins. How many scoops of oats match 8 scoops of raisins?', a: '5 scoops oats', b: '2 raisins → 8 raisins', unknown: '? scoops oats', equation: '5 × (8 ÷ 2) = 20', answer: '20 scoops oats' }
       ]
     };
     var cands = pool[schema] || pool.total;
@@ -296,26 +311,40 @@
     return '? (' + f + ')';
   }
 
-  // Pure-DOM SVG tape diagram generator (zero innerHTML), respecting explicit unknownSlot across all 6 schemas
-  function buildTapeDiagramSvg(doc, entry, solved) {
+  // Pure-DOM SVG tape diagram & double number line generator (zero innerHTML), clickable segments to toggle Known/Unknown highlight
+  function buildTapeDiagramSvg(doc, entry, solved, opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var highlighted = (o.highlightedSegments && typeof o.highlightedSegments === 'object') ? o.highlightedSegments : {};
+    var segCounter = 0;
     var schema = normalizeSchema(entry && entry.schema);
     var slot = resolveUnknownSlot(entry);
     var svg = doc.createElementNS(SVG_NS, 'svg');
-    svg.setAttribute('viewBox', schema === 'two_step' ? '0 0 600 176' : '0 0 600 150');
+    svg.setAttribute('viewBox', schema === 'two_step' ? '0 0 600 176' : (schema === 'ratio' ? '0 0 600 172' : '0 0 600 150'));
     svg.setAttribute('class', 'wp-diagram-svg');
     svg.setAttribute('role', 'img');
     var info = SCHEMA_INFO[schema] || SCHEMA_INFO.total;
-    svg.setAttribute('aria-label', info.label + ' bar model');
+    svg.setAttribute('aria-label', info.label + ' visual model');
     svg.setAttribute('data-unknown-slot', slot);
+    if (schema === 'ratio') svg.setAttribute('data-wp-dnl', '1');
 
     function rect(x, y, w, h, fill, stroke, dash) {
+      var idx = segCounter++;
+      var isHi = !!highlighted[idx];
       var r = doc.createElementNS(SVG_NS, 'rect');
       r.setAttribute('x', String(x)); r.setAttribute('y', String(y));
       r.setAttribute('width', String(w)); r.setAttribute('height', String(h));
-      r.setAttribute('rx', '8'); r.setAttribute('fill', fill);
-      r.setAttribute('stroke', stroke); r.setAttribute('stroke-width', '2.5');
+      r.setAttribute('rx', '8');
+      r.setAttribute('fill', isHi ? '#fef08a' : fill);
+      r.setAttribute('stroke', isHi ? '#b45309' : stroke);
+      r.setAttribute('stroke-width', isHi ? '3.5' : '2.2');
       if (dash) r.setAttribute('stroke-dasharray', dash);
+      r.setAttribute('data-wp-segment', String(idx));
+      r.setAttribute('role', 'button');
+      r.setAttribute('tabindex', '0');
+      r.setAttribute('aria-pressed', isHi ? 'true' : 'false');
+      r.setAttribute('aria-label', 'Toggle Known/Unknown highlight on diagram segment ' + (idx + 1));
       svg.appendChild(r);
+      return r;
     }
     function txt(x, y, str, size, weight, fill) {
       var t = doc.createElementNS(SVG_NS, 'text');
@@ -427,6 +456,30 @@
       txt(300, 132, '→', 20, 800, '#124e45');
       rect(320, 106, 250, 52, finSt.fill, finSt.stroke, finSt.dash);
       txt(445, 132, ansLabel, 16, 800, finSt.ink);
+    } else if (schema === 'ratio') {
+      // Double Number Line SVG for Ratios & Unit Rates
+      var line1 = doc.createElementNS(SVG_NS, 'line');
+      line1.setAttribute('x1', '54'); line1.setAttribute('y1', '54'); line1.setAttribute('x2', '566'); line1.setAttribute('y2', '54');
+      line1.setAttribute('stroke', '#124e45'); line1.setAttribute('stroke-width', '3');
+      svg.appendChild(line1);
+      var line2 = doc.createElementNS(SVG_NS, 'line');
+      line2.setAttribute('x1', '54'); line2.setAttribute('y1', '120'); line2.setAttribute('x2', '566'); line2.setAttribute('y2', '120');
+      line2.setAttribute('stroke', '#1d4ed8'); line2.setAttribute('stroke-width', '3');
+      svg.appendChild(line2);
+      var bParts = String(entry.b || '').split(/\s*(?:->|→)\s*/);
+      var bBase = bParts[0] || String(entry.b || 'Base');
+      var bTarget = bParts[1] || 'Scaled';
+      // Zero ticks
+      rect(34, 16, 48, 28, '#eef6f3', '#124e45', ''); txt(58, 30, '0', 14, 800, '#124e45');
+      rect(34, 130, 48, 28, '#e0f2fe', '#1d4ed8', ''); txt(58, 144, '0', 14, 800, '#1d4ed8');
+      // Base rate column
+      rect(170, 12, 162, 34, '#eef6f3', '#124e45', ''); txt(251, 29, entry.a, 14, 800, '#124e45');
+      rect(170, 128, 162, 34, '#e0f2fe', '#1d4ed8', ''); txt(251, 145, bBase, 14, 800, '#1d4ed8');
+      // Scaled target column (unknown top)
+      var unSt = boxStyle(true, false);
+      rect(392, 12, 174, 34, unSt.fill, unSt.stroke, unSt.dash); txt(479, 29, solved && entry.answer ? entry.answer : cleanUnknownLabel(entry.unknown, 'Scaled ?', solved, entry.answer), 14, 800, unSt.ink);
+      rect(392, 128, 174, 34, '#e0f2fe', '#1d4ed8', ''); txt(479, 145, bTarget, 14, 800, '#1d4ed8');
+      txt(362, 87, 'Scale both lines equally →', 12, 800, '#475569');
     } else {
       // Total (Part + Part = Whole)
       var topWholeUnk = slot === 'whole';
@@ -831,7 +884,17 @@
       problemsInput: $('wp-problems'),
       problemJoin: '\n',
       langSelect: langSelect,
-      quickCheckbox: $('wp-quick-check')
+      quickCheckbox: $('wp-quick-check'),
+      statusEl: $('wp-setup-status'),
+      setupHost: $('wp-setup'),
+      doneHost: $('wp-done'),
+      validateProblems: function (txt) {
+        var list = parseProblemLines(txt);
+        return { ok: list.length > 0, count: list.length };
+      },
+      onApplied: function () {
+        updateHint();
+      }
     });
     updateHint();
     firmUpCtrl = CORE.wireFirmUpControls({
@@ -1002,6 +1065,27 @@
       }
     }
 
+    var SHELL = (win && win.AlloPacketTeachStudioShell) || (typeof AlloPacketTeachStudioShell !== 'undefined' ? AlloPacketTeachStudioShell : null);
+    var shellRecovery = null;
+    var visualShield = null;
+    var wpHighlightedSegments = Object.create(null);
+    var wpLastStoryKey = '';
+    if ($('wp-diagram')) {
+      var toggleWpSeg = function (segId) {
+        if (!session || session.isDone() || segId == null) return;
+        wpHighlightedSegments[segId] = !wpHighlightedSegments[segId];
+        renderLive();
+      };
+      $('wp-diagram').addEventListener('click', function (ev) {
+        var seg = ev.target && typeof ev.target.closest === 'function' ? ev.target.closest('[data-wp-segment]') : null;
+        if (seg) toggleWpSeg(seg.getAttribute('data-wp-segment'));
+      });
+      $('wp-diagram').addEventListener('keydown', function (ev) {
+        if (ev.key !== 'Enter' && ev.key !== ' ') return;
+        var seg = ev.target && typeof ev.target.closest === 'function' ? ev.target.closest('[data-wp-segment]') : null;
+        if (seg) { ev.preventDefault(); toggleWpSeg(seg.getAttribute('data-wp-segment')); }
+      });
+    }
     function renderLive() {
       if (!session) return;
       if (session.isDone()) { finishSession(); return; }
@@ -1009,6 +1093,8 @@
       var q = session.queue();
       var ph = session.phase();
       var rev = session.revealed();
+      if (shellRecovery) shellRecovery.save({ prefix: 'wp', title: activeTitle, preset: $('wp-preset') ? $('wp-preset').value : '', itemsText: $('wp-problems') ? $('wp-problems').value : '', index: typeof session.index === 'function' ? session.index() : 0, total: typeof session.total === 'function' ? session.total() : (typeof session.queue === 'function' ? session.queue().length : 0), phase: ph });
+      if (visualShield) visualShield.sync({ inCheckPhase: ph === 'solve', revealed: rev, hintShown: typeof session.hintShown === 'function' ? session.hintShown() : false });
       var independent = ph === 'solve' && !rev && !session.hintShown();
       var isMulti = session.learners().length > 1;
       var info = SCHEMA_INFO[item.entry.schema] || SCHEMA_INFO.total;
@@ -1022,11 +1108,16 @@
 
       var diag = $('wp-diagram');
       diag.replaceChildren();
+      var storyK = probKey(item.entry);
+      if (wpLastStoryKey !== storyK) {
+        wpLastStoryKey = storyK;
+        wpHighlightedSegments = Object.create(null);
+      }
       if (ph === 'read' || independent) {
         diag.hidden = true;
       } else {
         diag.hidden = false;
-        diag.appendChild(buildTapeDiagramSvg(doc, item.entry, rev));
+        diag.appendChild(buildTapeDiagramSvg(doc, item.entry, rev, { highlightedSegments: wpHighlightedSegments }));
       }
 
       var sol = $('wp-solution-box');
@@ -1095,6 +1186,7 @@
 
     function finishSession() {
       stopWaitTimer();
+      if (shellRecovery) shellRecovery.clear();
       doc.body.classList.remove('wp-board-mode');
       if ($('wp-board-toggle')) $('wp-board-toggle').setAttribute('aria-pressed', 'false');
       lastSummary = session.summary();
@@ -1426,32 +1518,24 @@
       });
     }
 
-    doc.addEventListener('keydown', function (ev) {
-      if ($('wp-live').hidden || !session) return;
-      if (ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
-      var tgt = ev.target;
-      var tag = tgt && tgt.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
-      var k = String(ev.key || '').toLowerCase();
-      var ph = session.phase();
-      if (k === 'escape' && doc.body.classList.contains('wp-board-mode')) { ev.preventDefault(); CORE.wireBoardEscapeFocus(doc, { toggleId: 'wp-board-toggle' }); return; }
-      if (CORE.isSingleKeyDisabled(doc)) return;
-      if (k === 'a' && $('wp-text-size')) { ev.preventDefault(); $('wp-text-size').click(); return; }
-      if (k === 'b') { ev.preventDefault(); $('wp-board-toggle').click(); return; }
-      if (k === 'z' && session.canUndo()) { ev.preventDefault(); if (session.undo()) { resetGroupMarks(); renderLive(); } return; }
-      if (k === 'v' && ph === 'solve' && !session.revealed()) {
-        ev.preventDefault();
-        if (typeof session.toggleHint === 'function') { session.toggleHint(); renderLive(); }
-        return;
-      }
-      if (k === ' ' || k === 'enter') {
-        if (tgt && typeof tgt.closest === 'function' && tgt.closest('button,a[href],summary,[role="button"],[role="tab"],[role="link"]')) return;
-        if (ph === 'read' || ph === 'model' || ph === 'fix') { ev.preventDefault(); coverNumbers = false; if (ph === 'fix') strikeExtra = false; session.advancePhase(); resetGroupMarks(); renderLive(); }
-      } else if (k === 'r' && ph === 'solve' && !session.revealed()) {
-        ev.preventDefault(); session.reveal(); renderLive();
-      } else if ((k === 'g' || k === 'n') && ph === 'solve') {
-        ev.preventDefault();
-        if (CORE.handleGroupMarkShortcut(session, pendingGroupMarks, k)) { coverNumbers = false; strikeExtra = false; resetGroupMarks(); renderLive(); }
+    CORE.wireStudioShortcuts(doc, {
+      prefix: 'wp',
+      checkPhase: 'solve',
+      advancePhases: ['read', 'model', 'fix'],
+      getSession: function () { return session; },
+      getPendingMarks: function () { return pendingGroupMarks; },
+      renderLive: renderLive,
+      onAfterUndo: function () { resetGroupMarks(); renderLive(); },
+      onAdvance: function (ph) { coverNumbers = false; if (ph === 'fix') strikeExtra = false; session.advancePhase(); resetGroupMarks(); renderLive(); },
+      onMarked: function () { coverNumbers = false; strikeExtra = false; resetGroupMarks(); renderLive(); },
+      onKey: function (k, ph, ev) {
+        if (k === 'v' && ph === 'solve' && session && !session.revealed() && visualShield && visualShield.isHidden()) { ev.preventDefault(); visualShield.toggle(); return true; }
+        if (k === 'v' && ph === 'solve' && !session.revealed()) {
+          ev.preventDefault();
+          if (typeof session.toggleHint === 'function') { session.toggleHint(); renderLive(); }
+          return true;
+        }
+        return false;
       }
     });
 
@@ -1489,6 +1573,20 @@
       downloadBlob(doc, win, name, JSON.stringify(firmUpStore, null, 2) + '\n', 'application/json;charset=utf-8');
       $('wp-done-status').textContent = 'Saved ' + name + ' (' + activeFirmUpEntries(firmUpStore).length + ' active firm-up problems).';
     });
+    if (SHELL) {
+      shellRecovery = SHELL.createSessionRecovery('alloflow-teach-recovery/wp', {
+        doc: doc,
+        hostEl: $('wp-setup'),
+        restore: function (snap) {
+          if (snap.preset && $('wp-preset')) $('wp-preset').value = snap.preset;
+          if (snap.itemsText && $('wp-problems')) $('wp-problems').value = snap.itemsText;
+          if ($('wp-start')) $('wp-start').click();
+        }
+      });
+      shellRecovery.mountPrompt($('wp-setup'), doc);
+      SHELL.wireCopyRecapButton(doc, 'wp-copy-summary', function () { return lastSummary ? SHELL.buildDefaultRecapText(lastSummary, { title: activeTitle + ' — Recap', date: todayIso() }) : ''; }, 'wp-done-status');
+      visualShield = SHELL.wireAntiSpoilerVisualShield(doc, { prefix: 'wp', visualElId: 'wp-help-visual', isCheckPhase: function () { return !!(session && session.phase() === 'solve'); }, isRevealed: function () { return !!(session && session.revealed()); }, onToggle: function () { if (session && !(typeof session.isDone === 'function' ? session.isDone() : session.done())) renderLive(); } });
+    }
   }
 
   function buildSchemaFormLines(entries) {

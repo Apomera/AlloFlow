@@ -106,9 +106,9 @@ function stripAlloChromeBlocks(html) {
   const src = String(html || '');
   const openRe = /<(nav|section|div|aside|header|footer|p)\b([^>]*)>/gi;
   const isAlloChrome = (attrs) => (
-    /\bdata-allo-(?:low-vision-bar|udl-bar|udl-mask|karaoke|nocost-qa|advisory-banner|review-chrome|review-banner|framing-banner)\b/i.test(attrs)
-    || /\bid\s*=\s*(?:"allo-(?:lv-bar|udl-mask)"|'allo-(?:lv-bar|udl-mask)')/i.test(attrs)
-    || /\bclass\s*=\s*(?:"[^"]*\b(?:allo-lv-bar|allo-udl-bar|allo-udl-mask|allo-karaoke|allo-translation-draft-banner|allo-advisory-banner|allo-qa-banner|allo-review-banner|allo-draft-banner)\b[^"]*"|'[^']*\b(?:allo-lv-bar|allo-udl-bar|allo-udl-mask|allo-karaoke|allo-translation-draft-banner|allo-advisory-banner|allo-qa-banner|allo-review-banner|allo-draft-banner)\b[^']*')/i.test(attrs)
+    /\bdata-allo-(?:low-vision-bar|udl-bar|udl-mask|karaoke|nocost-qa|advisory-banner|review-chrome|review-banner|framing-banner|hotspot-overlay|lang-switcher|bilingual-review|bi-en-pane)\b/i.test(attrs)
+    || /\bid\s*=\s*(?:"allo-(?:lv-bar|udl-mask|reader-bar|reader-ruler)"|'allo-(?:lv-bar|udl-mask|reader-bar|reader-ruler)')/i.test(attrs)
+    || /\bclass\s*=\s*(?:"[^"]*\b(?:allo-lv-bar|allo-udl-bar|allo-udl-mask|allo-karaoke|allo-hotspot-overlay|allo-lang-switcher|allo-translation-draft-banner|allo-advisory-banner|allo-qa-banner|allo-review-banner|allo-draft-banner)\b[^"]*"|'[^']*\b(?:allo-lv-bar|allo-udl-bar|allo-udl-mask|allo-karaoke|allo-hotspot-overlay|allo-lang-switcher|allo-translation-draft-banner|allo-advisory-banner|allo-qa-banner|allo-review-banner|allo-draft-banner)\b[^']*')/i.test(attrs)
   );
   let out = '';
   let pos = 0;
@@ -146,17 +146,70 @@ function htmlToPlainTextForBraille(html) {
   return stripAlloChromeBlocks(BeforeAfter.stripHiddenElements(
     String(html || '').replace(/<(script|style|head|noscript|template)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '')
   ))
-    // Preserve spoken math descriptions and informative image alt text before stripping tags
-    .replace(/<math\b([^>]*)>[\s\S]*?<\/math>/gi, (_m, attrs) => {
+    // Preserve spoken math descriptions (or fallback MathML text while stripping <annotation>) and flag error math
+    .replace(/<math\b([^>]*)>([\s\S]*?)<\/math>/gi, (_m, attrs, inner) => {
+      if (/<merror\b/i.test(inner || '') || /\b(?:temml-error|katex-error|mjx-merror)\b/i.test(attrs || '') || /\b(?:Temml|KaTeX)?\s*ParseError\s*:/i.test(inner || '')) {
+        return ' [Math parse error - review required] ';
+      }
       const spokenM = /\b(?:alttext|aria-label)\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(attrs || '');
       const spoken = spokenM ? (spokenM[1] || spokenM[2] || '').trim() : '';
-      return spoken ? ` [Math: ${spoken}] ` : ' ';
+      if (spoken && !/\b(?:Temml|KaTeX)?\s*ParseError\s*:/i.test(spoken)) return ` [Math: ${spoken}] `;
+      const fallback = String(inner || '')
+        .replace(/<annotation(?:-xml)?\b[^>]*>[\s\S]*?<\/annotation(?:-xml)?\s*>/gi, ' ')
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      return fallback ? ` [Math: ${fallback}] ` : ' ';
+    })
+    .replace(/<svg\b([^>]*)>([\s\S]*?)<\/svg>/gi, (_m, attrs, inner) => {
+      if (/\brole\s*=\s*(?:"(?:presentation|none)"|'(?:presentation|none)')/i.test(attrs || '')) return ' ';
+      const ariaM = /\baria-label\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(attrs || '');
+      const aria = ariaM ? (ariaM[1] || ariaM[2] || '').trim() : '';
+      if (aria) return ` [Graphic: ${aria}] `;
+      const titles = [];
+      const tdRe = /<(title|desc)\b[^>]*>([\s\S]*?)<\/\1\s*>/gi;
+      let tdm;
+      while ((tdm = tdRe.exec(inner || '')) !== null) {
+        const txt = String(tdm[2] || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+        if (txt) titles.push(txt);
+      }
+      return titles.length ? ` [Graphic: ${titles.join('. ')}] ` : ' ';
     })
     .replace(/<img\b([^>]*)>/gi, (_m, attrs) => {
       const altM = /\balt\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(attrs || '');
       const alt = altM ? (altM[1] || altM[2] || '').trim() : '';
       return alt ? ` [Image: ${alt}] ` : ' ';
     })
+    .replace(/<input\b([^>]*)>/gi, (_m, attrs) => {
+      const a = attrs || '';
+      if (/\b(?:hidden|inert)\b(?:\s*=|\s|$)/i.test(a) || /\baria-hidden\s*=\s*(?:"true"|'true'|true\b)/i.test(a)) return ' ';
+      const typeM = /\btype\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(a);
+      const type = String((typeM && (typeM[1] || typeM[2] || typeM[3])) || 'text').toLowerCase();
+      if (['hidden', 'file', 'submit', 'reset', 'button', 'image'].includes(type)) return ' ';
+      const sensitive = type === 'password' || /\bautocomplete\s*=\s*(?:"[^"]*\b(?:current-password|new-password|one-time-code|cc-number|cc-csc)\b[^"]*"|'[^']*\b(?:current-password|new-password|one-time-code|cc-number|cc-csc)\b[^']*')/i.test(a);
+      const lblRe = sensitive
+        ? /\b(?:aria-label|name)\s*=\s*(?:"([^"]*)"|'([^']*)')/i
+        : /\b(?:aria-label|placeholder|name)\s*=\s*(?:"([^"]*)"|'([^']*)')/i;
+      const lblM = lblRe.exec(a);
+      const lbl = lblM ? (lblM[1] || lblM[2] || '').trim() : '';
+      if (type === 'checkbox') return /\bchecked\b/i.test(a) ? ` [Checked${lbl ? ': ' + lbl : ''}] ` : ` [Unchecked${lbl ? ': ' + lbl : ''}] `;
+      if (type === 'radio') return /\bchecked\b/i.test(a) ? ` [Selected${lbl ? ': ' + lbl : ''}] ` : ` [Option${lbl ? ': ' + lbl : ''}] `;
+      return lbl ? ` [Fill-in: ${lbl}] ` : ' [Fill-in] ';
+    })
+    .replace(/<textarea\b([^>]*)>([\s\S]*?)<\/textarea>/gi, (_m, attrs, inner) => {
+      const a = attrs || '';
+      if (/\b(?:hidden|inert)\b(?:\s*=|\s|$)/i.test(a) || /\baria-hidden\s*=\s*(?:"true"|'true'|true\b)/i.test(a)) return ' ';
+      const sensitive = /\bautocomplete\s*=\s*(?:"[^"]*\b(?:current-password|new-password|one-time-code|cc-number|cc-csc)\b[^"]*"|'[^']*\b(?:current-password|new-password|one-time-code|cc-number|cc-csc)\b[^']*')/i.test(a);
+      const val = sensitive ? '' : String(inner || '').replace(/\s+/g, ' ').trim();
+      const lblRe = sensitive
+        ? /\b(?:aria-label|name)\s*=\s*(?:"([^"]*)"|'([^']*)')/i
+        : /\b(?:aria-label|placeholder|name)\s*=\s*(?:"([^"]*)"|'([^']*)')/i;
+      const lblM = lblRe.exec(a);
+      const lbl = lblM ? (lblM[1] || lblM[2] || '').trim() : '';
+      if (val) return ` [Fill-in${lbl ? ' ' + lbl : ''}: ${val}] `;
+      return lbl ? ` [Fill-in: ${lbl}] ` : ' [Fill-in] ';
+    })
+    .replace(/<\/t[hd]\s*>\s*(?=<t[hd]\b)/gi, ' | ')
     .replace(/<\/?(?:h[1-6]|p|li|tr|div|section|article|figcaption|caption|blockquote|br|hr)[^>]*>/gi, '\n')
     .replace(/<[^>]+>/g, ' ')
     .replace(/&nbsp;/gi, ' ')
@@ -189,6 +242,25 @@ const NABCC_PUNCT = Object.freeze({
   '/': '_/',
   '(': '"<',
   ')': '">',
+  '[': '.<',
+  ']': '.>',
+  '{': '_<',
+  '}': '_>',
+  '$': '@s',
+  '%': '.0',
+  '+': '"6',
+  '=': '"7',
+  '&': '@&',
+  '*': '"9',
+  '<': '@<',
+  '>': '@>',
+  '@': '@a',
+  '#': '_?',
+  '_': '.-',
+  '\\': '_*',
+  '|': '_\\',
+  '^': '@5',
+  '~': '@9',
 });
 
 const BRF_OPEN_QUOTE = '\uE000';
@@ -218,6 +290,26 @@ const BRF_TYPOGRAPHY_MAP = Object.freeze({
   '\u00BD': '1/2',
   '\u00BC': '1/4',
   '\u00BE': '3/4',
+  '\u2153': '1/3',
+  '\u2154': '2/3',
+  '\u215B': '1/8',
+  '\u215C': '3/8',
+  '\u215D': '5/8',
+  '\u215E': '7/8',
+  '\u00B0': ' deg ',
+  '\u00B1': '+/-',
+  '\u00D7': '*',
+  '\u00F7': '/',
+  '\u2264': '<=',
+  '\u2265': '>=',
+  '\u2260': '!=',
+  '\u2248': '~',
+  '\u2192': '->',
+  '\u2190': '<-',
+  '\u2194': '<->',
+  '\u00B9': '^1',
+  '\u00B2': '^2',
+  '\u00B3': '^3',
 });
 const BRF_TYPOGRAPHY_RE = new RegExp(
   '[' + Object.keys(BRF_TYPOGRAPHY_MAP).join('') + ']',
@@ -324,15 +416,15 @@ const LOW_VISION_TOOLBAR_CSS = `
   .allo-lv-btn:focus-visible{outline:3px solid #004488;outline-offset:2px}
   .allo-lv-btn[aria-pressed="true"]{background:#0f2942;color:#fff;border-color:#0f2942}
   .allo-lv-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);clip:rect(0,0,0,0);white-space:nowrap}
-  body.allo-theme-yob,body.allo-theme-yob :is(main,article,section,aside,header,footer,nav,.allo-lv-bar,table,thead,tbody,tfoot,tr,th,td,blockquote,pre,code,figure,figcaption,caption,input,select,textarea,button,.allo-lv-btn,.card,.callout,.page-shell,.doc-wrap,.container){background:#000!important;background-image:none!important;color:#ffea00!important;border-color:#ffea00!important}
-  body.allo-theme-yob :is(a,h1,h2,h3,h4,h5,h6,p,li,span,strong,em,label,dt,dd,summary,svg){color:#ffea00!important}
+  body.allo-theme-yob,body.allo-theme-yob :is(main,article,section,aside,header,footer,nav,.allo-lv-bar,table,thead,tbody,tfoot,tr,th,td,blockquote,pre,code,figure,figcaption,caption,fieldset,legend,details,summary,mark,dl,dt,dd,input,select,textarea,button,.allo-lv-btn,.card,.callout,.page-shell,.doc-wrap,.container){background:#000!important;background-image:none!important;color:#ffea00!important;border-color:#ffea00!important}
+  body.allo-theme-yob :is(a,h1,h2,h3,h4,h5,h6,p,li,span,strong,em,label,dt,dd,summary,legend,mark,svg){color:#ffea00!important}
   body.allo-theme-yob svg :is(path,circle,rect,line,polygon,polyline,ellipse):not([fill="none"]){fill:currentColor!important}
   body.allo-theme-yob svg :is(path,circle,rect,line,polygon,polyline,ellipse)[stroke]:not([stroke="none"]){stroke:currentColor!important}
   body.allo-theme-yob .allo-lv-btn[aria-pressed="true"]{background:#ffea00!important;color:#000!important;border-color:#ffea00!important}
   body.allo-theme-yob .allo-lv-btn:focus-visible,body.allo-theme-yob :is(a,button,input,select,textarea):focus-visible{outline:3px solid #ffea00!important;outline-offset:2px!important}
   body.allo-theme-yob a{text-decoration:underline!important}
-  body.allo-theme-wob,body.allo-theme-wob :is(main,article,section,aside,header,footer,nav,.allo-lv-bar,table,thead,tbody,tfoot,tr,th,td,blockquote,pre,code,figure,figcaption,caption,input,select,textarea,button,.allo-lv-btn,.card,.callout,.page-shell,.doc-wrap,.container){background:#0b0f19!important;background-image:none!important;color:#fff!important;border-color:#94a3b8!important}
-  body.allo-theme-wob :is(a,h1,h2,h3,h4,h5,h6,p,li,span,strong,em,label,dt,dd,summary,svg){color:#fff!important}
+  body.allo-theme-wob,body.allo-theme-wob :is(main,article,section,aside,header,footer,nav,.allo-lv-bar,table,thead,tbody,tfoot,tr,th,td,blockquote,pre,code,figure,figcaption,caption,fieldset,legend,details,summary,mark,dl,dt,dd,input,select,textarea,button,.allo-lv-btn,.card,.callout,.page-shell,.doc-wrap,.container){background:#0b0f19!important;background-image:none!important;color:#fff!important;border-color:#94a3b8!important}
+  body.allo-theme-wob :is(a,h1,h2,h3,h4,h5,h6,p,li,span,strong,em,label,dt,dd,summary,legend,mark,svg){color:#fff!important}
   body.allo-theme-wob svg :is(path,circle,rect,line,polygon,polyline,ellipse):not([fill="none"]){fill:currentColor!important}
   body.allo-theme-wob svg :is(path,circle,rect,line,polygon,polyline,ellipse)[stroke]:not([stroke="none"]){stroke:currentColor!important}
   body.allo-theme-wob .allo-lv-btn[aria-pressed="true"]{background:#fff!important;color:#0b0f19!important;border-color:#fff!important}
@@ -350,7 +442,7 @@ function buildLargePrintHtml(html, opts = {}) {
   const lpCss = `
   /* APH/ACB Large Print Edition (${fontSizePt}pt sans-serif, high contrast, print-ready; uses system fallback if Atkinson Hyperlegible is not installed locally) */
   @page{size:letter portrait;margin:0.65in;}
-  html,body{font-family:"Atkinson Hyperlegible",Verdana,Arial,Helvetica,sans-serif!important;font-size:calc(${fontSizePt}pt * var(--allo-lv-scale, 1))!important;line-height:1.7!important;letter-spacing:0.02em!important;background:#ffffff!important;color:#000000!important;margin:0;padding:0;}
+  html,body{font-family:"Atkinson Hyperlegible",Verdana,Arial,Helvetica,sans-serif!important;font-size:calc(${fontSizePt}pt * var(--allo-udl-scale, var(--allo-lv-scale, 1)))!important;line-height:1.7!important;letter-spacing:0.02em!important;background:#ffffff!important;color:#000000!important;margin:0;padding:0;}
   body{padding:1.25rem!important;max-width:52rem!important;margin:0 auto!important;}
   main,article,section,.page-shell,.doc-wrap,.container{max-width:100%!important;width:auto!important;padding:0!important;background:#ffffff!important;color:#000000!important;}
   h1{font-size:1.55em!important;line-height:1.3!important;margin:0.8em 0 0.45em!important;color:#000000!important;}
@@ -378,14 +470,38 @@ function buildLargePrintHtml(html, opts = {}) {
   return opts.includeLowVisionToolbar ? injectLowVisionToolbar(out) : out;
 }
 
+function relaxStrictScriptCsp(html) {
+  return String(html || '').replace(
+    /<meta\b[^>]*\bhttp-equiv\s*=\s*(?:"Content-Security-Policy"|'Content-Security-Policy')[^>]*>/gi,
+    (tag) => tag.replace(/\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')/i, (_m, dq, sq) => {
+      const q = dq !== undefined ? '"' : "'";
+      let next = dq !== undefined ? dq : sq;
+      if (/\bscript-src\s+'none'/i.test(next)) {
+        next = next.replace(/\bscript-src\s+'none'/i, "script-src 'unsafe-inline'");
+      } else if (/\bdefault-src\s+'none'/i.test(next) && !/\bscript-src\b/i.test(next)) {
+        next = next.trim().replace(/;?\s*$/, "; script-src 'unsafe-inline';");
+      }
+      return `content=${q}${next}${q}`;
+    }),
+  );
+}
+
 function injectLowVisionToolbar(html) {
   let out = String(html || '');
   // Never stack a second reading-controls <nav> when a low-vision or UDL toolbar is already present.
   if (out.includes('class="allo-lv-bar"') || out.includes('data-allo-low-vision-bar="1"') || out.includes('data-allo-udl-bar="1"')) return out;
+  out = relaxStrictScriptCsp(out);
   const bar = `<nav class="allo-lv-bar" data-allo-low-vision-bar="1" aria-label="Low-vision reading controls"><strong>Low-Vision Controls:</strong><span role="group" aria-label="Text size" style="display:inline-flex;flex-wrap:wrap;gap:0.35rem"><button type="button" class="allo-lv-btn" data-lv-size="1rem" data-lv-scale="1" aria-pressed="true">100%</button><button type="button" class="allo-lv-btn" data-lv-size="1.5rem" data-lv-scale="1.5" aria-pressed="false">150%</button><button type="button" class="allo-lv-btn" data-lv-size="2rem" data-lv-scale="2" aria-pressed="false">200% XL</button></span><span role="group" aria-label="Color theme" style="display:inline-flex;flex-wrap:wrap;gap:0.35rem"><button type="button" class="allo-lv-btn" data-lv-theme="std" aria-pressed="true">Standard</button><button type="button" class="allo-lv-btn" data-lv-theme="yob" aria-pressed="false">Yellow on Black</button><button type="button" class="allo-lv-btn" data-lv-theme="wob" aria-pressed="false">White on Black</button></span><span role="group" aria-label="Text spacing" style="display:inline-flex;flex-wrap:wrap;gap:0.35rem"><button type="button" class="allo-lv-btn" data-lv-wide="1" aria-pressed="false">Wide Spacing</button></span><span id="allo-lv-status" class="allo-lv-status" role="status" aria-live="polite"></span></nav>`;
   const script = `<script>(function(){var st=document.getElementById('allo-lv-status');function say(m){if(st)st.textContent=m;}document.querySelectorAll('[data-lv-size]').forEach(function(b){b.addEventListener('click',function(){document.documentElement.style.fontSize=b.dataset.lvSize;document.documentElement.style.setProperty('--allo-lv-scale',b.dataset.lvScale||'1');document.querySelectorAll('[data-lv-size]').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});say('Text size set to '+b.textContent);});});document.querySelectorAll('[data-lv-theme]').forEach(function(b){b.addEventListener('click',function(){document.body.classList.remove('allo-theme-yob','allo-theme-wob');if(b.dataset.lvTheme!=='std')document.body.classList.add('allo-theme-'+b.dataset.lvTheme);document.querySelectorAll('[data-lv-theme]').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});say('Color theme set to '+b.textContent);});});document.querySelectorAll('[data-lv-wide]').forEach(function(b){b.addEventListener('click',function(){var on=document.body.classList.toggle('allo-lv-wide');b.setAttribute('aria-pressed',on?'true':'false');say('Wide spacing '+(on?'enabled':'disabled'));});});})();</script>`;
   if (/<\/head>/i.test(out)) out = out.replace(/<\/head>/i, () => `<style>${LOW_VISION_TOOLBAR_CSS}</style></head>`);
-  if (/<body\b[^>]*>/i.test(out)) out = out.replace(/(<body\b[^>]*>)/i, (_m, g1) => g1 + '\n' + bar);
+  // Insert after skip-nav / skip-link (WCAG 2.4.1: skip link must remain first focusable element).
+  if (/(<nav\b[^>]*class=["'][^"']*\bskip-nav\b[^"']*["'][^>]*>[\s\S]*?<\/nav>)/i.test(out)) {
+    out = out.replace(/(<nav\b[^>]*class=["'][^"']*\bskip-nav\b[^"']*["'][^>]*>[\s\S]*?<\/nav>)/i, (_m, g1) => g1 + '\n' + bar);
+  } else if (/(<a\b[^>]*class=["'][^"']*\bskip-link\b[^"']*["'][^>]*>[\s\S]*?<\/a>)/i.test(out)) {
+    out = out.replace(/(<a\b[^>]*class=["'][^"']*\bskip-link\b[^"']*["'][^>]*>[\s\S]*?<\/a>)/i, (_m, g1) => g1 + '\n' + bar);
+  } else if (/<body\b[^>]*>/i.test(out)) {
+    out = out.replace(/(<body\b[^>]*>)/i, (_m, g1) => g1 + '\n' + bar);
+  }
   if (/<\/body>/i.test(out)) out = out.replace(/<\/body>/i, () => `${script}\n</body>`);
   return out;
 }
@@ -504,9 +620,25 @@ async function exportAccessibleBundle(opts = {}) {
   throw new Error('Could not reserve a free bundle name.');
 }
 
+function mathErrorReview(html) {
+  const det = NodeExporters && typeof NodeExporters.detectBrokenMathErrorsInHtml === 'function'
+    ? NodeExporters.detectBrokenMathErrorsInHtml(html)
+    : (() => {
+      const m = String(html || '').match(/(?:class\s*=\s*["'][^"']*\b(?:temml-error|katex-error|mjx-merror)\b|<merror\b|\b(?:Temml|KaTeX)?\s*ParseError\s*:)/gi) || [];
+      return { count: m.length, samples: m.slice(0, 5) };
+    })();
+  if (!det || !det.count) return null;
+  return {
+    count: det.count,
+    samples: det.samples,
+    message: `Detected ${det.count} broken math parse error(s) (.temml-error / <merror> / ParseError) in source HTML; repair equations before publishing any format.`,
+  };
+}
+
 async function renderBundle(opts, html, requested, outputDir, paths, stem, wantReviewCopy) {
   const imageHold = imageReview(html);
   const layoutHold = layoutReview(html);
+  const mathHold = mathErrorReview(html);
   const write = (dest, data) => {
     if (opts.checkPath) opts.checkPath(dest, 'bundle output');
     writeFileAtomic(dest, data, 'utf8');
@@ -649,14 +781,14 @@ async function renderBundle(opts, html, requested, outputDir, paths, stem, wantR
       const evidence = Verification.pdfUaEvidence(failure ? { error: failure } : raw, {
         profile: 'ua2', requested: true, hasPdf: true, sha256: artifact.sha256, bytes: artifact.bytes,
       });
-      const reviewRequired = evidence.status !== 'passed' || Boolean(imageHold || layoutHold);
+      const reviewRequired = evidence.status !== 'passed' || Boolean(imageHold || layoutHold || mathHold);
       const warnings = [];
       if (evidence.status === 'unavailable') {
         failure = evidence.error || evidence.reason;
         warnings.push('PDF/UA-2 verification unavailable. ' + failure);
       } else if (evidence.status !== 'passed') {
         warnings.push('The PDF failed independent PDF/UA-2 validation. Check the reported rules before distributing.');
-      } else if (!imageHold && !layoutHold) {
+      } else if (!imageHold && !layoutHold && !mathHold) {
         if (opts.checkPath) opts.checkPath(paths.pdf, 'verified PDF');
         publishNewFile(dest, paths.pdf);
         fs.unlinkSync(dest);
@@ -688,10 +820,10 @@ async function renderBundle(opts, html, requested, outputDir, paths, stem, wantR
   for (const output of outputs) {
     output.deliveryStatus ||= 'generated';
     output.humanReviewRequired = true;
-    if (imageHold || layoutHold) {
+    if (imageHold || layoutHold || mathHold) {
       output.reviewRequired = true;
       output.deliveryStatus = 'review-required';
-      output.warnings = [...(output.warnings || []), ...[imageHold, layoutHold].filter(Boolean).map(hold => hold.message)];
+      output.warnings = [...new Set([...(output.warnings || []), ...[imageHold, layoutHold, mathHold].filter(Boolean).map(hold => hold.message)])];
     }
   }
   const warnings = [...new Set(outputs.flatMap((a) => a.warnings || []))];
@@ -704,6 +836,7 @@ async function renderBundle(opts, html, requested, outputDir, paths, stem, wantR
     title, lang, requestedFormats: requested, artifacts,
     ...(imageHold ? { imageReview: imageHold } : {}),
     ...(layoutHold ? { layoutReview: layoutHold } : {}),
+    ...(mathHold ? { mathErrorReview: mathHold } : {}),
     warnings, reviewRequired, humanReviewRequired: true,
     deliveryStatus: reviewRequired ? 'review-required' : 'generated',
     ...(skippedFormats.length ? { skippedFormats } : {}),

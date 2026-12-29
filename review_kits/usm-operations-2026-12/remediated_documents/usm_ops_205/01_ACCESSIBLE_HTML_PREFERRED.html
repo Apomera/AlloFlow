@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';">
   <title>Sample Presentation Formats for Student Evaluations of Teaching | University of Maine System</title>
   <style>
     :root {
@@ -18,7 +20,7 @@
       margin: 0;
       padding: 0;
       max-width: 100%;
-      overflow-x: hidden;
+      
       font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
       font-size: 15.5px;
       line-height: 1.55;
@@ -128,10 +130,13 @@
       .table-wrap { overflow: visible; border: none; }
       .skip-link { display: none; }
     }
-  </style>
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) { a:focus-visible { outline: 3px solid Highlight; } th, td { border: 1px solid CanvasText; } }
+</style>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
   <header>
     <div class="header-inner">
       <p class="eyebrow">University of Maine System | Faculty Governance (7/05)</p>
@@ -152,7 +157,7 @@
 
       <h3>Table 1. "Overall, how would you rate the instructor?"</h3>
       
-      <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table 1: Overall instructor rating summary">
+      <div class="table-wrap" tabindex="0">
         <table>
           <caption>Sample #1 Ratings for &quot;Overall, how would you rate the instructor?&quot; (1 = Excellent, 5 = Below average)</caption>
           <thead><tr><th scope="col">Semester (N)</th><th scope="col">1 (Excellent)</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5 (Below average)</th></tr></thead>
@@ -172,7 +177,7 @@
 
       <h3>Table 2. "Did the instructor inspire confidence in his or her knowledge of the subject?"</h3>
       
-      <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table 2: Subject knowledge confidence summary">
+      <div class="table-wrap" tabindex="0">
         <table>
           <caption>Sample #1 Ratings for Subject-Knowledge Confidence (1 = Very much, 5 = Little)</caption>
           <thead><tr><th scope="col">Semester (N)</th><th scope="col">1 (Very much)</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5 (Little)</th></tr></thead>
@@ -192,7 +197,7 @@
 
       <h3>Table 3. "How clearly did the instructor present ideas and theories?"</h3>
       
-      <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table 3: Clarity of presentation summary">
+      <div class="table-wrap" tabindex="0">
         <table>
           <caption>Sample #1 Ratings for Clarity of Presentation (1 = Very clear, 5 = Often unclear)</caption>
           <thead><tr><th scope="col">Semester (N)</th><th scope="col">1 (Very clear)</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5 (Often unclear)</th></tr></thead>
@@ -227,7 +232,7 @@
       <h2 id="se-s2">Sample #2: Weighted Averages Summary and Probationary Period Comments</h2>
       <p>On students' evaluation forms, Question 13 requests an overall rating of the instructor and Question 22 requests an overall rating of the course. A scale of 1 to 5 is used, with 1 indicating excellent and 5 indicating poor.</p>
       
-      <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table 4: Sample #2 weighted average results">
+      <div class="table-wrap" tabindex="0">
         <table>
           <caption>Sample #2 Weighted Average Student Evaluation Results (194 Student Responses; 1 = Excellent, 5 = Poor)</caption>
           <thead><tr><th scope="col">Evaluation Question</th><th scope="col">Weighted Average Median (N=194)</th><th scope="col">Weighted Average Mean (N=194)</th></tr></thead>

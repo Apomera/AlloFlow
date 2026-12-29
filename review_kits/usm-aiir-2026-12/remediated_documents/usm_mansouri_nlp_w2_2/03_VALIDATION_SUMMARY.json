@@ -23,9 +23,10 @@
       "isCompliant": true,
       "passedRules": 1727,
       "failedRules": 0,
-      "passedChecks": 28891,
+      "passedChecks": 29707,
       "failedChecks": 0,
-      "ruleSummaries": []
+      "ruleSummaries": [],
+      "compliant": true
     }
   },
   "axeCoreWcag22AA": {
@@ -47,5 +48,9 @@
     "htmlFormulas": 19,
     "uniqueExpressions": 18,
     "pdfFormulaAfAttached": 19
-  }
+  },
+  "humanReviewRequired": true,
+  "humanReviewed": false,
+  "lastPdfUa2VerifiedAt": "2026-12-26T15:51:13.785Z",
+  "verapdfVersion": "1.30.2"
 }

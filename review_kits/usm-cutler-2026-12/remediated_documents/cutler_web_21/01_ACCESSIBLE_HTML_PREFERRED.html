@@ -1,6 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
+<html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MDS-RCA Trailer (Footer) File Specifications (Maine RCF) (Accessible Rebuild)</title>
@@ -31,14 +30,18 @@
     table { font-size: 7.5pt; }
     th, td { padding: 3px 4px; }
   }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+
+  @media (forced-colors: active) { a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px; } table, th, td, aside, nav { border-color: CanvasText; } }
 </style>
-</head>
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; connect-src 'none'; form-action 'none'; object-src 'none';"></head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 <header class="doc-header">
-  <p class="kicker">University of Southern Maine &middot; Catherine Cutler Institute / Edmund S. Muskie School of Public Service &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
+  <p class="kicker">University of Southern Maine · Catherine Cutler Institute / Edmund S. Muskie School of Public Service · AlloFlow Accessible Rebuild (Unsigned Draft)</p>
   <h1>MDS-RCA Trailer (Footer) File Specifications (Maine RCF)</h1>
-  <p class="meta"><strong>Original Publication:</strong> Edmund S. Muskie School of Public Service, University of Southern Maine (March 17, 2004) &middot; 1 pages &middot; 6 fixed-width fields</p>
+  <p class="meta"><strong>Original Publication:</strong> Edmund S. Muskie School of Public Service, University of Southern Maine (March 17, 2004) · 1 pages · 6 fixed-width fields</p>
   <p class="meta"><strong>Record Layout:</strong> Submission Trailer Record (Record ID Z1; 1,627-byte fixed-width layout)</p>
 </header>
 
@@ -59,16 +62,16 @@
 
 <section id="sec-fields" aria-labelledby="sec-fields-h">
   <h2 id="sec-fields-h">Field Specifications (6 Fields)</h2>
-  <div class="table-wrap" role="region" tabindex="0" aria-label="Table 1. Complete MDS-RCA Trailer (Footer) File Specifications (Maine RCF) (6 fixed-width fields, bytes 1&amp;ndash;1627).">
+  <div class="table-wrap">
   <table id="tab-1">
-    <caption><strong>Table 1.</strong> Complete MDS-RCA Trailer (Footer) File Specifications (Maine RCF) (6 fixed-width fields, bytes 1&ndash;1627).</caption>
+    <caption><strong>Table 1.</strong> Complete MDS-RCA Trailer (Footer) File Specifications (Maine RCF) (6 fixed-width fields, bytes 1–1627).</caption>
     <thead>
       <tr>
         <th scope="col">Order</th>
         <th scope="col">Field</th>
         <th scope="col">Picture</th>
         <th scope="col">Description</th>
-        <th scope="col">Bytes (Len / Start&ndash;End)</th>
+        <th scope="col">Bytes (Len / Start–End)</th>
         <th scope="col">Allowed Values, Notes &amp; Edit Rules</th>
       </tr>
     </thead>
@@ -78,7 +81,7 @@
         <td><code>REC_ID</code></td>
         <td><code>A2</code></td>
         <td>Type of Record - Footer (Z1)</td>
-        <td>2 (1&ndash;2)</td>
+        <td>2 (1–2)</td>
         <td class="details-cell"><p><strong>Values:</strong> Z1</p></td>
       </tr>
 <tr>
@@ -86,7 +89,7 @@
         <td><code>REC_COUNT</code></td>
         <td><code>N</code></td>
         <td>Count of records in file including header and footer</td>
-        <td>6 (3&ndash;8)</td>
+        <td>6 (3–8)</td>
         <td class="details-cell"><p><strong>Values:</strong> Valid number</p><p><strong>Notes:</strong> Right justfied and leading zero filled. This number includes total number of records in submission file, including the header record, all RCA data records, and the trailer record.</p></td>
       </tr>
 <tr>
@@ -94,7 +97,7 @@
         <td><code>HDR_FL</code></td>
         <td><code>A1616</code></td>
         <td>Blank filler</td>
-        <td>1616 (9&ndash;1624)</td>
+        <td>1616 (9–1624)</td>
         <td class="details-cell"><p><strong>Notes:</strong> Blank filled</p></td>
       </tr>
 <tr>
@@ -102,7 +105,7 @@
         <td><code>DATA_END</code></td>
         <td><code>A1</code></td>
         <td>End of data terminator code</td>
-        <td>1 (1625&ndash;1625)</td>
+        <td>1 (1625–1625)</td>
         <td class="details-cell"><p><strong>Values:</strong> %</p><p><strong>Notes:</strong> Must always equal %</p></td>
       </tr>
 <tr>
@@ -110,7 +113,7 @@
         <td><code>CRG_RTN</code></td>
         <td><code>A1</code></td>
         <td>Carriage Return [ASCII (013)]</td>
-        <td>1 (1626&ndash;1626)</td>
+        <td>1 (1626–1626)</td>
         <td class="details-cell"><p><strong>Values:</strong> ASCII (013)</p><p><strong>Notes:</strong> must always be a carriage return</p></td>
       </tr>
 <tr>
@@ -118,7 +121,7 @@
         <td><code>LN_FD</code></td>
         <td><code>A1</code></td>
         <td>Line feed [ASCII (010)]</td>
-        <td>1 (1627&ndash;1627)</td>
+        <td>1 (1627–1627)</td>
         <td class="details-cell"><p><strong>Values:</strong> ASCII (010)</p><p><strong>Notes:</strong> must always be a line feed</p></td>
       </tr>
     </tbody>
@@ -127,5 +130,5 @@
 </section>
 
 </main>
-</body>
-</html>
+
+</body></html>

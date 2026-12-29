@@ -3,10 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';">
 <title>Liberal Studies Pathway: SMCC AA in Liberal Studies to USM BA in Art</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
-  html, body { max-width: 100%; overflow-x: hidden; }
+  html, body { max-width: 100%;  }
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 58rem; padding: 1.5rem 1rem 3rem; line-height: 1.6; overflow-wrap: break-word; word-wrap: break-word; }
   a { color: #1e3a8a; text-underline-offset: 2px; }
   .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #ffffff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
@@ -35,10 +37,13 @@
     table { font-size: 8pt; }
     tr { page-break-inside: avoid; }
   }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) { a:focus-visible { outline: 3px solid Highlight; } th, td { border: 1px solid CanvasText; } }
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 <header class="doc-header">
   <p class="kicker">University of Southern Maine &middot; Transfer Affairs &middot; Articulation Transfer Map &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
   <h1>Liberal Studies Pathway: SMCC AA in Liberal Studies to USM BA in Art</h1>
@@ -71,7 +76,7 @@
   <section id="sec-step1" aria-labelledby="h-sec-step1">
     <h2 id="h-sec-step1">2. Step 1: The SMCC Coursework</h2>
     <p>Every class and credit on the Liberal Studies audit sheet will transfer to USM as a USM class and credit, either as a required class for the Art major or as a general elective that helps achieve the required 120 credits total. USM equivalents for the electives are posted after acceptance at USM. A student following this sequence would earn an Associate in Arts in Liberal Studies from SMCC and would have 62 transferable credits to USM.</p>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="SMCC Liberal Studies coursework and USM equivalents">
+    <div class="table-wrap" tabindex="0">
       <table>
         <caption>Table 1. SMCC Liberal Studies Coursework and USM Equivalents</caption>
         <thead><tr><th scope="col">SMCC Course</th><th scope="col">SMCC Code</th><th scope="col">USM Course</th><th scope="col">USM Code</th><th scope="col">Credits</th></tr></thead>
@@ -100,7 +105,7 @@
   <section id="sec-step2" aria-labelledby="h-sec-step2">
     <h2 id="h-sec-step2">3. Step 2: The USM Art Coursework</h2>
     <p>The following charts detail the 45 credits of Art requirements that would remain at USM for a student who has completed the Step 1 coursework. A student can satisfy at least 15 of these 45 credits at SMCC by completing them within the elective credits of the SMCC Liberal Studies degree.</p>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="Art Foundation courses at USM and SMCC">
+    <div class="table-wrap" tabindex="0">
       <table>
         <caption>Table 2. Art Foundation (15 Credits)</caption>
         <thead><tr><th scope="col">USM Class</th><th scope="col">USM Credits</th><th scope="col">SMCC Class</th><th scope="col">SMCC Credits</th></tr></thead>
@@ -113,7 +118,7 @@
         </tbody>
       </table>
     </div>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="Art History requirement">
+    <div class="table-wrap" tabindex="0">
       <table>
         <caption>Table 3. Art History Requirement</caption>
         <thead><tr><th scope="col">USM Class</th><th scope="col">USM Credits</th><th scope="col">SMCC Class</th><th scope="col">SMCC Credits</th></tr></thead>
@@ -123,7 +128,7 @@
       </table>
     </div>
     <p><strong>Studio Art Requirement (21 credits):</strong> choose one concentration from Tables 4 to 7.</p>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="Ceramics concentration requirements">
+    <div class="table-wrap" tabindex="0">
       <table>
         <caption>Table 4. Ceramics Concentration</caption>
         <thead><tr><th scope="col">USM Class</th><th scope="col">USM Credits</th><th scope="col">SMCC Class</th><th scope="col">SMCC Credits</th></tr></thead>
@@ -136,7 +141,7 @@
         </tbody>
       </table>
     </div>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="Photography and Digital Art and Design concentration requirements">
+    <div class="table-wrap" tabindex="0">
       <table>
         <caption>Table 5. Photography and Digital Art &amp; Design Concentration</caption>
         <thead><tr><th scope="col">USM Class</th><th scope="col">USM Credits</th><th scope="col">SMCC Class</th><th scope="col">SMCC Credits</th></tr></thead>
@@ -150,7 +155,7 @@
         </tbody>
       </table>
     </div>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="Painting and Drawing concentration requirements">
+    <div class="table-wrap" tabindex="0">
       <table>
         <caption>Table 6. Painting and Drawing Concentration</caption>
         <thead><tr><th scope="col">USM Class</th><th scope="col">USM Credits</th><th scope="col">SMCC Class</th><th scope="col">SMCC Credits</th></tr></thead>
@@ -164,7 +169,7 @@
         </tbody>
       </table>
     </div>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="Sculpture concentration requirements">
+    <div class="table-wrap" tabindex="0">
       <table>
         <caption>Table 7. Sculpture Concentration</caption>
         <thead><tr><th scope="col">USM Class</th><th scope="col">USM Credits</th><th scope="col">SMCC Class</th><th scope="col">SMCC Credits</th></tr></thead>
@@ -177,7 +182,7 @@
         </tbody>
       </table>
     </div>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="Credit summary for the USM Art degree">
+    <div class="table-wrap" tabindex="0">
       <table>
         <caption>Table 8. Credit Summary</caption>
         <thead><tr><th scope="col">Measure</th><th scope="col">Credits</th></tr></thead>

@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';">
   <title>USM Financial Adjustment Policy: Summer 2025</title>
   <style>
   :root {
@@ -15,7 +17,7 @@
     --row-alt: #f8fafc;
   }
   *, *::before, *::after { box-sizing: border-box; }
-  html { font-size: 16px; max-width: 100%; overflow-x: clip; }
+  html { font-size: 16px; max-width: 100%;  }
   body {
     font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
     color: var(--ink);
@@ -138,10 +140,13 @@
     tr, .callout, figure { break-inside: avoid; }
     h2, h3 { break-after: avoid; }
   }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) { a:focus-visible { outline: 3px solid Highlight; } th, td { border: 1px solid CanvasText; } }
 </style>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
   <header class="doc-header">
     <p class="eyebrow">University of Southern Maine | Student Financial Services</p>
     <h1>USM Financial Adjustment Policy: Summer 2025</h1>
@@ -162,7 +167,7 @@
 
         <section aria-labelledby="sum25-short">
           <h2 id="sum25-short">Classes 11 Weeks or Less in Length</h2>
-          <div class="table-wrap" role="region" tabindex="0" aria-label="Summer 2025 Financial Adjustment Schedule for Classes 11 Weeks or Less">
+          <div class="table-wrap" tabindex="0">
             <table>
               <caption>Summer 2025 Tuition and Fee Adjustment Deadlines (Classes 11 Weeks or Less)</caption>
               <thead><tr><th scope="col">Class Length</th><th scope="col">Adjustment Deadline</th></tr></thead>
@@ -186,7 +191,7 @@
 
         <section aria-labelledby="sum25-long">
           <h2 id="sum25-long">Classes 12 Weeks or More in Length</h2>
-          <div class="table-wrap" role="region" tabindex="0" aria-label="Summer 2025 Financial Adjustment Schedule for Classes 12 Weeks or More">
+          <div class="table-wrap" tabindex="0">
             <table>
               <caption>Summer 2025 Tuition and Fee Adjustment Deadlines (Classes 12 Weeks or More)</caption>
               <thead><tr><th scope="col">Drop Timing</th><th scope="col">Tuition and Mandatory Fee Reduction</th></tr></thead>

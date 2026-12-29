@@ -301,10 +301,13 @@ function sanitizeMathMlFragment(rawFragment) {
   const inner = xml.slice(openEnd + 1, closeMatch.index);
   if (!inner.trim()) return null;
 
-  // Reject dangerous embedded elements, XML PIs, and DTD/ENTITY declarations.
-  if (/<(?:script|iframe|object|embed|applet|base|meta|link|form)\b/i.test(xml)) return null;
+  // Reject dangerous embedded elements, XML PIs, DTD/ENTITY declarations, and
+  // broken MathML/Temml/KaTeX error nodes (<merror>, .temml-error, ParseError:).
+  if (/<(?:script|iframe|object|embed|applet|base|meta|link|form|merror)\b/i.test(xml)) return null;
   if (/<!(?:DOCTYPE|ENTITY)\b/i.test(xml)) return null;
   if (/<\?[\s\S]*?\?>/.test(xml)) return null;
+  if (/\bclass\s*=\s*(?:"[^"]*\b(?:temml-error|katex-error|mjx-merror)\b[^"]*"|'[^']*\b(?:temml-error|katex-error|mjx-merror)\b[^']*')/i.test(xml)) return null;
+  if (/\b(?:ParseError|KaTeX parse error|Temml parse error)\s*:/i.test(xml)) return null;
 
   // Inspect tag attributes only for event handlers and active URL schemes
   // so mathematical prose in <mtext> (e.g. "one = 1") is never false-positived.
@@ -365,6 +368,38 @@ function extractMathMlFragmentsFromHtml(html) {
   return fragments;
 }
 
+function isErrorMathMlFragment(rawFragment) {
+  if (typeof rawFragment !== 'string') return false;
+  return /<merror\b/i.test(rawFragment)
+    || /\bclass\s*=\s*(?:"[^"]*\b(?:temml-error|katex-error|mjx-merror)\b[^"]*"|'[^']*\b(?:temml-error|katex-error|mjx-merror)\b[^']*')/i.test(rawFragment)
+    || /\b(?:ParseError|KaTeX parse error|Temml parse error)\s*:/i.test(rawFragment);
+}
+
+/**
+ * Returns true when a <math> fragment wraps only a trivial plain number, currency,
+ * or percentage (e.g., <math><mn>8</mn></math>, <math><mrow><mn>100</mn><mi>%</mi></mrow></math>,
+ * <math><mn>6,800</mn></math>) with no mathematical structure (fractions, roots, scripts,
+ * matrices, operators between terms, or variables). Used to avoid polluting PDF/UA-2
+ * with unnecessary /Formula /AF MathML blobs for plain prose numbers.
+ */
+function isTrivialPlainNumberMathMl(rawFragment) {
+  if (typeof rawFragment !== 'string' || !/<math\b/i.test(rawFragment)) return false;
+  if (isErrorMathMlFragment(rawFragment)) return false;
+  const cleaned = rawFragment
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<annotation(?:-xml)?\b[^>]*>[\s\S]*?<\/annotation(?:-xml)?\s*>/gi, '');
+  // Any structural MathML element indicates real math, never a trivial scalar.
+  if (/<(?:mfrac|msqrt|mroot|msup|msub|msubsup|munder|mover|munderover|mtable|mtr|mtd|mmultiscripts|mfenced|menclose|mstack|mlongdiv)\b/i.test(cleaned)) {
+    return false;
+  }
+  const visible = decodeEntities(cleaned.replace(/<[^>]+>/g, ' '))
+    .replace(/\u2212/g, '-')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!visible) return false;
+  return /^[+-]?\s*(?:[$€£¥]\s*)?\d[\d,]*(?:\.\d+)?\s*%?$/.test(visible);
+}
+
 function extractMathMlAltText(mathXml, index) {
   const openEnd = findHtmlTagClose(String(mathXml || ''), 5);
   const attrs = openEnd > 5 ? String(mathXml).slice(5, openEnd) : '';
@@ -374,13 +409,13 @@ function extractMathMlAltText(mathXml, index) {
     ? (ariaMatch[1] !== undefined ? ariaMatch[1] : ariaMatch[2])
     : (altMatch ? (altMatch[1] !== undefined ? altMatch[1] : altMatch[2]) : '');
   const decodedLabel = decodeEntities(rawLabel);
-  if (decodedLabel) return decodedLabel.slice(0, 240);
+  if (decodedLabel && !/\b(?:ParseError|KaTeX parse error|Temml parse error)\s*:/i.test(decodedLabel)) return decodedLabel.slice(0, 240);
   const textContent = decodeEntities(
     String(mathXml || '')
       .replace(/<annotation(?:-xml)?\b[^>]*>[\s\S]*?<\/annotation(?:-xml)?>/gi, ' ')
       .replace(/<[^>]+>/g, ' '),
   );
-  if (textContent) return textContent.slice(0, 240);
+  if (textContent && !/\b(?:ParseError|KaTeX parse error|Temml parse error)\s*:/i.test(textContent)) return textContent.slice(0, 240);
   return `Formula ${index + 1}`;
 }
 
@@ -390,16 +425,33 @@ function extractMathMlAltText(mathXml, index) {
  * altering MathML visual layout. finalizeTaggedPdfBytes upgrades each sentinel node
  * to /S /Formula, restores the clean /Alt text, and attaches /AF [filespecRef].
  */
+function countNonMathErrorSpans(html) {
+  const src = String(html || '').replace(/<math\b[^>]*>[\s\S]*?<\/math\s*>/gi, ' ');
+  const m = src.match(/<[^>]*\bclass\s*=\s*(?:"[^"]*\b(?:temml-error|katex-error|mjx-merror)\b[^"]*"|'[^']*\b(?:temml-error|katex-error|mjx-merror)\b[^']*')[^>]*>/gi);
+  return m ? m.length : 0;
+}
+
 function instrumentMathMlForChromiumPdf(html) {
   const src = String(html || '');
   const spans = scanTopLevelMathElements(src);
-  if (!spans.length) return { html: src, fragments: [] };
+  const nonMathErrors = countNonMathErrorSpans(src);
+  if (!spans.length) return { html: src, fragments: [], rejectedErrorMathCount: nonMathErrors, skippedTrivialMathCount: 0 };
 
   const sentinelPrefix = `${MATHML_SENTINEL_PREFIX}${crypto.randomBytes(8).toString('hex')}_`;
   const fragments = [];
   const edits = [];
   let totalBytes = 0;
+  let rejectedErrorMathCount = nonMathErrors;
+  let skippedTrivialMathCount = 0;
   for (const span of spans) {
+    if (isErrorMathMlFragment(span.raw)) {
+      rejectedErrorMathCount += 1;
+      continue;
+    }
+    if (isTrivialPlainNumberMathMl(span.raw)) {
+      skippedTrivialMathCount += 1;
+      continue;
+    }
     if (fragments.length >= MAX_MATHML_FRAGMENTS) break;
     const cleaned = sanitizeMathMlFragment(span.raw);
     if (!cleaned) continue;
@@ -420,7 +472,7 @@ function instrumentMathMlForChromiumPdf(html) {
     edits.push({ start: span.start, end: span.openTagEnd, text: replacementOpen });
   }
 
-  if (!edits.length) return { html: src, fragments: [], sentinelPrefix };
+  if (!edits.length) return { html: src, fragments: [], sentinelPrefix, rejectedErrorMathCount, skippedTrivialMathCount };
   let out = '';
   let last = 0;
   for (const edit of edits) {
@@ -428,7 +480,7 @@ function instrumentMathMlForChromiumPdf(html) {
     last = edit.end;
   }
   out += src.slice(last);
-  return { html: out, fragments, sentinelPrefix };
+  return { html: out, fragments, sentinelPrefix, rejectedErrorMathCount, skippedTrivialMathCount };
 }
 
 function decodePdfLiteralString(rawInner) {
@@ -729,7 +781,8 @@ function enrichComplexTableHeadersInHtml(html) {
 
   return src.replace(/<table\b[^>]*>[\s\S]*?<\/table>/gi, (tableHtml) => {
     tableSeq += 1;
-    // Detect whether this table is complex: >=2 <tr> in <thead> OR any <th> with colspan>1 or rowspan>1.
+    // Detect whether this table is complex: >=2 <tr> in <thead>, >=2 leading all-<th> rows,
+    // any <th> with colspan>1 or rowspan>1, or mid-table spanning row-group panel headers.
     const theadMatch = /<thead\b[^>]*>([\s\S]*?)<\/thead>/i.exec(tableHtml);
     const tfootMatch = /<tfoot\b[^>]*>([\s\S]*?)<\/tfoot>/i.exec(tableHtml);
     const theadRowCount = theadMatch ? (theadMatch[1].match(/<tr\b/gi) || []).length : 0;
@@ -739,7 +792,13 @@ function enrichComplexTableHeadersInHtml(html) {
       const rs = /\browspan\s*=\s*(?:"(\d+)"|'(\d+)'|(\d+))/i.exec(tag);
       return (cs && Number(cs[1] || cs[2] || cs[3]) > 1) || (rs && Number(rs[1] || rs[2] || rs[3]) > 1);
     });
-    if (theadRowCount < 2 && !hasSpannedTh) return tableHtml;
+    const rawTrs = tableHtml.match(/<tr\b[^>]*>[\s\S]*?<\/tr>/gi) || [];
+    let leadingAllThRows = 0;
+    for (const trStr of rawTrs) {
+      if (/<th\b/i.test(trStr) && !/<td\b/i.test(trStr)) leadingAllThRows += 1;
+      else break;
+    }
+    if (theadRowCount < 2 && leadingAllThRows < 2 && !hasSpannedTh) return tableHtml;
 
     // Parse all <tr> segments with exact character offsets inside tableHtml.
     const trRe = /<tr\b[^>]*>[\s\S]*?<\/tr>/gi;
@@ -802,23 +861,33 @@ function enrichComplexTableHeadersInHtml(html) {
     };
 
     let hasSeenDataRow = false;
+    let hasSeenColHeaderRow = false;
+    const rowGroupBannerByRow = [];
+    let currentRowGroupBanner = null;
     for (let rIdx = 0; rIdx < rows.length; rIdx += 1) {
       if (!grid[rIdx]) grid[rIdx] = [];
       let cCursor = 0;
       const rowMeta = rows[rIdx];
+      const isRowGroupBannerRow = !rowMeta.inThead && !rowMeta.inTfoot && rowMeta.allTh
+        && rowMeta.cells.length === 1 && rowMeta.cells[0].colspan >= 2 && hasSeenColHeaderRow;
+      rowMeta.isRowGroupBanner = isRowGroupBannerRow;
       for (const cell of rowMeta.cells) {
         while (grid[rIdx][cCursor]) cCursor += 1;
         cell.colStart = cCursor;
         cell.colEnd = cCursor + cell.colspan - 1;
         if (cell.tag === 'th') {
           cell.assignedId = cell.existingId || allocId(rIdx, cCursor);
-          if (cell.scope === 'row' || cell.scope === 'rowgroup') {
+          cell.isRowGroupBanner = isRowGroupBannerRow;
+          if (isRowGroupBannerRow) {
+            cell.isColHeader = false;
+          } else if (cell.scope === 'row' || cell.scope === 'rowgroup') {
             cell.isColHeader = false;
           } else if (cell.scope === 'col' || cell.scope === 'colgroup') {
             cell.isColHeader = !rowMeta.inTfoot;
           } else {
             cell.isColHeader = !rowMeta.inTfoot && (rowMeta.inThead || (rowMeta.allTh && !hasSeenDataRow));
           }
+          if (cell.isColHeader) hasSeenColHeaderRow = true;
         }
         for (let dr = 0; dr < cell.rowspan; dr += 1) {
           const rr = rIdx + dr;
@@ -829,6 +898,12 @@ function enrichComplexTableHeadersInHtml(html) {
         }
         cCursor += cell.colspan;
       }
+      if (isRowGroupBannerRow) {
+        currentRowGroupBanner = rowMeta.cells[0];
+        rowGroupBannerByRow[rIdx] = null;
+      } else {
+        rowGroupBannerByRow[rIdx] = (!rowMeta.inThead && !rowMeta.inTfoot) ? currentRowGroupBanner : null;
+      }
       if (rowMeta.hasTd && !rowMeta.inThead) hasSeenDataRow = true;
     }
 
@@ -837,6 +912,7 @@ function enrichComplexTableHeadersInHtml(html) {
     // scope attributes so IBM Equal Access table_headers_related passes cleanly alongside WCAG H43).
     const edits = [];
     for (let rIdx = 0; rIdx < rows.length; rIdx += 1) {
+      const activeBanner = rowGroupBannerByRow[rIdx];
       for (const cell of rows[rIdx].cells) {
         const cleanedAttrs = cell.tag === 'th'
           ? cell.attrs.replace(/\s*\bscope\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
@@ -858,11 +934,13 @@ function enrichComplexTableHeadersInHtml(html) {
                 if (cand && cand.tag === 'th' && cand.isColHeader) pushId(cand.assignedId);
               }
             }
-            // 2. All row headers to the left of this cell overlapping its row span (left-to-right)
+            // 2. Most recent spanning row-group / panel banner above (if any)
+            if (activeBanner && activeBanner.assignedId) pushId(activeBanner.assignedId);
+            // 3. All row headers to the left of this cell overlapping its row span (left-to-right)
             for (let cc = 0; cc < cell.colStart; cc += 1) {
               for (let rr = rIdx; rr < rIdx + cell.rowspan; rr += 1) {
                 const cand = (grid[rr] || [])[cc];
-                if (cand && cand.tag === 'th' && !cand.isColHeader) pushId(cand.assignedId);
+                if (cand && cand.tag === 'th' && !cand.isColHeader && !cand.isRowGroupBanner) pushId(cand.assignedId);
               }
             }
           } else if (cell.tag === 'th' && cell.isColHeader && rIdx > 0) {
@@ -874,13 +952,21 @@ function enrichComplexTableHeadersInHtml(html) {
                 if (cand && cand.tag === 'th' && cand.isColHeader && cand.rowIdx < rIdx) pushId(cand.assignedId);
               }
             }
-          } else if (cell.tag === 'th' && !cell.isColHeader && rIdx > 0) {
-            // Row header cell in <tbody>/<tfoot>: link to column headers directly above its column span
+          } else if (cell.tag === 'th' && !cell.isColHeader && !cell.isRowGroupBanner && rIdx > 0) {
+            // Row header cell in <tbody>/<tfoot>: link to column headers directly above its column span,
+            // active row-group panel banner above, and any parent spanning row headers to its left.
             for (let rr = 0; rr < rIdx; rr += 1) {
               const rowArr = grid[rr] || [];
               for (let cc = cell.colStart; cc <= cell.colEnd; cc += 1) {
                 const cand = rowArr[cc];
                 if (cand && cand.tag === 'th' && cand.isColHeader) pushId(cand.assignedId);
+              }
+            }
+            if (activeBanner && activeBanner.assignedId) pushId(activeBanner.assignedId);
+            for (let cc = 0; cc < cell.colStart; cc += 1) {
+              for (let rr = rIdx; rr < rIdx + cell.rowspan; rr += 1) {
+                const cand = (grid[rr] || [])[cc];
+                if (cand && cand.tag === 'th' && !cand.isColHeader && !cand.isRowGroupBanner) pushId(cand.assignedId);
               }
             }
           }
@@ -916,23 +1002,37 @@ function enrichComplexTableHeadersInHtml(html) {
  */
 function enrichFootnotesAndEndnotesInHtml(html) {
   let out = String(html || '');
-  if (!out || !/(?:doc-noteref|doc-footnote|doc-endnote|href\s*=\s*["']#(?:fn|note|footnote|endnote))/i.test(out)) {
+  if (!out || !/(?:doc-noteref|doc-footnote|doc-endnote|href\s*=\s*["']#(?:fn|en\d|note|footnote|endnote))/i.test(out)) {
     return out;
   }
+  const explicitNoteIds = new Set();
+  out.replace(/<(?:aside|li|div|p)\b([^>]*)>/gi, (whole, attrs) => {
+    if (/\brole\s*=\s*(?:"doc-(?:footnote|endnote)"|'doc-(?:footnote|endnote)')/i.test(attrs)) {
+      const im = /\bid\s*=\s*(?:"([^"]+)"|'([^']+)')/i.exec(attrs);
+      if (im) explicitNoteIds.add(String(im[1] || im[2]).trim());
+    }
+    return whole;
+  });
   const refToNote = new Map();
   let refSeq = 0;
 
   // 1. Annotate footnote/endnote reference links and record refId -> targetId pairs
+  //    (explicitly skip back-reference links such as #fnref1, #enref1, #noteref-1, role="doc-backlink", or .allo-backref)
   out = out.replace(/<a\b([^>]*)>/gi, (whole, attrs) => {
-    const hrefM = /\bhref\s*=\s*(?:"(#(?:fn|note|footnote|endnote)[^"]*)"|'(#(?:fn|note|footnote|endnote)[^']*)')/i.exec(attrs);
+    if (/\brole\s*=\s*(?:"doc-backlink"|'doc-backlink')/i.test(attrs)) return whole;
+    if (/\bclass\s*=\s*(?:"[^"]*\ballo-backref\b[^"]*"|'[^']*\ballo-backref\b[^']*')/i.test(attrs)) return whole;
+    const anyHrefM = /\bhref\s*=\s*(?:"(#[^"]+)"|'(#[^']+)')/i.exec(attrs);
+    if (!anyHrefM) return whole;
+    const rawHashTarget = String(anyHrefM[1] || anyHrefM[2] || '');
+    const targetId = rawHashTarget.replace(/^#/, '').trim();
+    if (!targetId) return whole;
+    if (/^(?:fnref|enref|noteref|footnote[-_]?ref|endnote[-_]?ref|ref[-_]?\d|back)/i.test(targetId)) return whole;
     const isNoteref = /\brole\s*=\s*(?:"doc-noteref"|'doc-noteref')/i.test(attrs)
       || /\bepub:type\s*=\s*(?:"noteref"|'noteref')/i.test(attrs)
-      || Boolean(hrefM);
+      || explicitNoteIds.has(targetId)
+      || /^(?:fn|note|footnote|endnote)(?:$|[-_\d])/i.test(targetId)
+      || /^en[-_]?\d/i.test(targetId);
     if (!isNoteref) return whole;
-    const anyHrefM = hrefM || /\bhref\s*=\s*(?:"(#[^"]+)"|'(#[^']+)')/i.exec(attrs);
-    if (!anyHrefM) return whole;
-    const targetId = String(anyHrefM[1] || anyHrefM[2] || '').replace(/^#/, '').trim();
-    if (!targetId) return whole;
     let idM = /\bid\s*=\s*(?:"([^"]+)"|'([^']+)')/i.exec(attrs);
     let refId = idM ? String(idM[1] || idM[2]).trim() : '';
     let nextAttrs = attrs;
@@ -954,6 +1054,7 @@ function enrichFootnotesAndEndnotesInHtml(html) {
   // 2. Pair matching target note containers (<aside>, <li>, <div>, <p>) with doc-footnote/endnote role & back-link
   for (const [targetId, meta] of refToNote.entries()) {
     const escapedId = targetId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const escapedRefId = meta.refId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const noteRe = new RegExp(`<(aside|li|div|p)\\b([^>]*\\bid\\s*=\\s*(?:"${escapedId}"|'${escapedId}')[^>]*)>([\\s\\S]*?)<\\/\\1>`, 'i');
     out = out.replace(noteRe, (whole, tag, attrs, inner) => {
       let nextAttrs = attrs;
@@ -964,7 +1065,9 @@ function enrichFootnotesAndEndnotesInHtml(html) {
       if (!/\baria-label\s*=/i.test(nextAttrs) && !/\baria-labelledby\s*=/i.test(nextAttrs)) {
         nextAttrs += ` aria-label="${isEndnote ? 'Endnote' : 'Footnote'} ${meta.index}"`;
       }
-      const hasBackref = /class\s*=\s*(?:"[^"]*\ballo-backref\b[^"]*"|'[^']*\ballo-backref\b[^']*')/i.test(inner);
+      const hasBackref = /class\s*=\s*(?:"[^"]*\ballo-backref\b[^"]*"|'[^']*\ballo-backref\b[^']*')/i.test(inner)
+        || /\brole\s*=\s*(?:"doc-backlink"|'doc-backlink')/i.test(inner)
+        || new RegExp(`<a\\b[^>]*\\bhref\\s*=\\s*(?:"#${escapedRefId}"|'#${escapedRefId}')`, 'i').test(inner);
       const backref = hasBackref
         ? ''
         : ` <a class="allo-backref" href="#${meta.refId}" aria-label="Back to reference ${meta.index}">&#8617;</a>`;
@@ -1034,8 +1137,9 @@ function mergeClassAttr(attrs, clsToAdd) {
 
 /**
  * Unwrap <figure> containers whose only visual content is decorative empty-alt <img>
- * elements so Chromium does not emit PDF/UA-2 ISO 14289-2 8.2.5.28.2 failing /Figure
- * tags without /Alt. Preserves <figcaption> text as a paragraph.
+ * elements OR text-only media-less <figure> blocks (without aria-label/aria-labelledby)
+ * so Chromium does not emit PDF/UA-2 ISO 14289-2 8.2.5.28.2 failing /Figure tags without /Alt.
+ * Preserves <figcaption> text as a paragraph.
  */
 function unwrapDecorativeFiguresForPdfUa(html) {
   const src = String(html || '');
@@ -1056,16 +1160,21 @@ function unwrapDecorativeFiguresForPdfUa(html) {
     const inner = src.slice(s.openEnd, s.closeStart);
     if (NON_DECORATIVE_MEDIA_RE.test(inner)) continue;
     const imgs = [...inner.matchAll(/<img\b([^>]*)>/gi)];
-    if (imgs.length === 0) continue;
-    let allDecorativeEmptyAlt = true;
-    for (const im of imgs) {
-      const a = im[1] || '';
-      const altMatch = /\balt\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]*))/i.exec(a);
-      if (!altMatch) { allDecorativeEmptyAlt = false; break; }
-      const altVal = altMatch[1] !== undefined ? altMatch[1] : (altMatch[2] !== undefined ? altMatch[2] : (altMatch[3] || ''));
-      if (altVal.trim() !== '') { allDecorativeEmptyAlt = false; break; }
+    if (imgs.length === 0) {
+      // Text-only <figure> without visual media or explicit accessible name: Chromium maps
+      // <figure> to /S /Figure without /Alt, failing ISO 14289-2 8.2.5.28.2.
+      if (/\b(?:aria-label|aria-labelledby)\s*=/i.test(s.attrs || '')) continue;
+    } else {
+      let allDecorativeEmptyAlt = true;
+      for (const im of imgs) {
+        const a = im[1] || '';
+        const altMatch = /\balt\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]*))/i.exec(a);
+        if (!altMatch) { allDecorativeEmptyAlt = false; break; }
+        const altVal = altMatch[1] !== undefined ? altMatch[1] : (altMatch[2] !== undefined ? altMatch[2] : (altMatch[3] || ''));
+        if (altVal.trim() !== '') { allDecorativeEmptyAlt = false; break; }
+      }
+      if (!allDecorativeEmptyAlt) continue;
     }
-    if (!allDecorativeEmptyAlt) continue;
     const nextInner = inner
       .replace(/<img\b([^>]*?)(\/?)>/gi, (_m, rawAttrs, selfClose) => {
         let a = rawAttrs || '';
@@ -1307,7 +1416,7 @@ function prepareHtmlForChromiumPdf(rawHtml, opts) {
     while ((tM = tableRe.exec(html)) !== null && scannedTables < 500) {
       scannedTables += 1;
       const tBody = tM[2] || '';
-      if (/<thead\b/i.test(tBody)) multiPageTableCandidate = true;
+      const hasThead = /<thead\b/i.test(tBody);
       const trRe = /<tr\b[^>]*>([\s\S]*?)<\/tr>/gi;
       let trM;
       let tCols = 0;
@@ -1337,7 +1446,7 @@ function prepareHtmlForChromiumPdf(rawHtml, opts) {
           const rowWidth = Math.max(col, rowOcc[rIdx].size ? Math.max(...rowOcc[rIdx]) + 1 : 0);
           if (rowWidth > tCols) tCols = rowWidth;
         }
-        if (tRows >= 10) multiPageTableCandidate = true;
+        if (tRows >= 10 || (hasThead && tRows >= 6)) multiPageTableCandidate = true;
       }
       if (tCols > maxTableCols) maxTableCols = tCols;
       if (tCols >= 8) {
@@ -1395,6 +1504,16 @@ function prepareHtmlForChromiumPdf(rawHtml, opts) {
       + '@media print{figure{break-inside:avoid;page-break-inside:avoid;}figcaption{break-before:avoid;page-break-before:avoid;}caption{caption-side:top;break-after:avoid;page-break-after:avoid;}}'
       + '</style>';
     html = html.replace(/<\/head>/i, () => figurePrintCss + '</head>');
+  }
+
+  // Hide AlloFlow interactive reading toolbars, karaoke players, hotspot overlays, and
+  // non-print chrome during print-to-PDF (kept in a separate <style> from sliver-guard so
+  // border-sliver rules never carry display:none).
+  if (!/data-allo-print-chrome-hide/i.test(html) && /<\/head>/i.test(html)) {
+    const chromeHideCss = '<style data-allo-print-chrome-hide="1">'
+      + '@media print{[data-allo-udl-bar],[data-allo-udl-mask],#allo-udl-mask,[data-allo-karaoke],[data-allo-hotspot-overlay],.allo-hotspot-overlay,.allo-translation-draft-banner,.allo-advisory-banner,.allo-qa-banner,.allo-review-banner,.allo-draft-banner,nav.skip-nav{display:none!important;}}'
+      + '</style>';
+    html = html.replace(/<\/head>/i, () => chromeHideCss + '</head>');
   }
 
   // Suppress decorative print border/background slivers on common wrapper boxes (keeps
@@ -2177,6 +2296,76 @@ function finalizeTaggedPdfBytes(originalBuffer, opts) {
     }
   }
 
+  // ISO 14289-1:2014 clause 7.18.5 / ISO 32000-1 §14.8.4.4.2:
+  // Every /Subtype /Link annotation must be enclosed in a /S /Link StructElem.
+  // When HTML anchors carry DPUB-ARIA roles (e.g. role="doc-noteref" or role="doc-backlink"),
+  // Chromium emits the enclosing StructElem as /S /NonStruct (or /S /Span) instead of /S /Link.
+  // ONLY upgrade inline /NonStruct or /Span wrappers (NEVER structural containers like /LI, /TD,
+  // /TH, /TR, /P, /Div, /Sect, nor children of /L or /TR, nor wrappers containing block StructElems)
+  // so ISO 32005 Table 5 (L-Link, TR-Link, Link-P) can never be violated.
+  let linkStructRolesFixed = 0;
+  {
+    const FORBIDDEN_LINK_PARENTS = new Set(['L', 'TR', 'Table', 'THead', 'TBody', 'TFoot', 'DL']);
+    const FORBIDDEN_LINK_CHILDREN = new Set([
+      'P', 'H', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6',
+      'L', 'LI', 'LBody', 'Lbl', 'Table', 'TR', 'TH', 'TD', 'THead', 'TBody', 'TFoot',
+      'Div', 'Sect', 'Part', 'Art', 'Document', 'BlockQuote', 'Caption', 'Note', 'FENote', 'Aside',
+    ]);
+    const roleOfObj = (num) => {
+      const b = getObjectText(num);
+      if (!b || !/\/Type\s*\/StructElem\b/.test(b)) return '';
+      const sm = /\/S\s*\/([A-Za-z0-9_.-]+)/.exec(b);
+      return sm ? sm[1] : '';
+    };
+    const linkAnnotNums = new Set();
+    const indirectLinkObjrs = new Set();
+    for (const [objNum] of objectSpans) {
+      const b = getObjectText(objNum);
+      if (/\/Subtype\s*\/Link\b/.test(b)) linkAnnotNums.add(objNum);
+    }
+    if (linkAnnotNums.size > 0) {
+      for (const [objNum] of objectSpans) {
+        const b = getObjectText(objNum);
+        if (!/\/Type\s*\/OBJR\b/.test(b) || /\/Type\s*\/StructElem\b/.test(b)) continue;
+        const oRefM = /\/Obj\s+(\d+)\s+0\s+R\b/.exec(b);
+        if (oRefM && linkAnnotNums.has(Number(oRefM[1]))) indirectLinkObjrs.add(objNum);
+      }
+      for (const [seNum] of objectSpans) {
+        const seBody = getObjectText(seNum);
+        if (!/\/Type\s*\/StructElem\b/.test(seBody)) continue;
+        const sMatch = /\/S\s*\/([A-Za-z0-9_.-]+)/.exec(seBody);
+        const curRole = sMatch ? sMatch[1] : '';
+        if (curRole !== 'NonStruct' && curRole !== 'Span' && curRole !== 'Reference') continue;
+        // Never turn a direct child of /L, /TR, /Table etc. into /Link (prevents L-Link / TR-Link).
+        const pMatch = /\/P\s+(\d+)\s+0\s+R\b/.exec(seBody);
+        if (pMatch && FORBIDDEN_LINK_PARENTS.has(roleOfObj(Number(pMatch[1])))) continue;
+        let ownsLinkObjr = false;
+        for (const om of seBody.matchAll(/<<[^<>]*\/Type\s*\/OBJR[^<>]*\/Obj\s+(\d+)\s+0\s+R[^<>]*>>/g)) {
+          if (linkAnnotNums.has(Number(om[1]))) { ownsLinkObjr = true; break; }
+        }
+        const kSectionM = /\/K\s*(?:\[([\s\S]*?)\]|(\d+)\s+0\s+R\b)/.exec(seBody);
+        const kText = kSectionM ? (kSectionM[1] || (kSectionM[2] ? `${kSectionM[2]} 0 R` : '')) : '';
+        if (!ownsLinkObjr && indirectLinkObjrs.size > 0 && kText) {
+          for (const rm of kText.matchAll(/(\d+)\s+0\s+R\b/g)) {
+            if (indirectLinkObjrs.has(Number(rm[1]))) { ownsLinkObjr = true; break; }
+          }
+        }
+        if (!ownsLinkObjr) continue;
+        // Never upgrade a wrapper that contains block-level StructElem children (prevents Link-P).
+        let hasBlockChild = false;
+        if (kText) {
+          const strippedK = kText.replace(/<<[^<>]*\/Type\s*\/OBJR[^<>]*>>/g, '');
+          for (const rm of strippedK.matchAll(/(\d+)\s+0\s+R\b/g)) {
+            if (FORBIDDEN_LINK_CHILDREN.has(roleOfObj(Number(rm[1])))) { hasBlockChild = true; break; }
+          }
+        }
+        if (hasBlockChild) continue;
+        setReplacement(seNum, Buffer.from(seBody.replace(/\/S\s*\/(?:NonStruct|Span|Reference)\b/, '/S /Link') + '\n', 'latin1'));
+        linkStructRolesFixed += 1;
+      }
+    }
+  }
+
   // Matterhorn 09-004 / ISO 14289-1 §7.18.3 / ISO 14289-2 §8.9: ensure every /Type /Page
   // specifies /Tabs /S (follow document structure order) so keyboard & screen-reader tab
   // navigation matches the logical tag tree rather than raw visual coordinates.
@@ -2662,11 +2851,47 @@ function finalizeTaggedPdfBytes(originalBuffer, opts) {
   // ISO 14289-1 §7.5 / ISO 32000-2 §14.8.5.7 / JAWS & PAC 2024 Complex Table Parity:
   // For complex PDF /Table trees (multi-row /THead or any /TH with /ColSpan > 1 or /RowSpan > 1),
   // solve the exact 2D occupancy grid, assign unique /ID byte strings to every /TH, register them
-  // in StructTreeRoot /IDTree (lexicographically sorted per ISO 32000-1 §7.9.6), and bind /Headers
-  // arrays onto every /TD (and nested sub-header /TH) in the complex table.
+  // in StructTreeRoot /IDTree (merging any existing entries in ascending ASCII byte order per
+  // ISO 32000-1 §7.9.6), and bind /Headers arrays onto every /TD and nested sub/row-header /TH.
   let complexTableHeaderLinksAdded = 0;
   let idTreeEntriesAdded = 0;
-  if (structNum !== null && !/\/IDTree\b/.test(getObjectText(structNum) || '')) {
+  if (structNum !== null) {
+    const parseNameTreeEntries = (treeObjOrInline) => {
+      const pairs = [];
+      const seenNodes = new Set();
+      const walkTree = (src, nodeNum) => {
+        if (!src) return;
+        if (nodeNum !== null) {
+          if (seenNodes.has(nodeNum) || seenNodes.size > 256) return;
+          seenNodes.add(nodeNum);
+        }
+        const namesM = /\/Names\s*\[([\s\S]*?)\]/.exec(src);
+        if (namesM) {
+          const entryRe = /(?:\(((?:[^()\\]|\\.)*)\)|<([0-9A-Fa-f\s]*)>)\s+(\d+)\s+0\s+R\b/g;
+          let em;
+          while ((em = entryRe.exec(namesM[1])) !== null) {
+            const key = em[1] !== undefined ? decodePdfLiteralString(em[1]) : decodePdfHexString(em[2]);
+            pairs.push({ id: key, num: Number(em[3]), rawKey: em[1] !== undefined ? `(${em[1]})` : `<${em[2]}>` });
+          }
+        }
+        const kidsM = /\/Kids\s*\[([^\]]*)\]/.exec(src);
+        if (kidsM) {
+          for (const km of kidsM[1].matchAll(/(\d+)\s+0\s+R\b/g)) {
+            const kNum = Number(km[1]);
+            walkTree(getObjectText(kNum), kNum);
+          }
+        }
+      };
+      if (typeof treeObjOrInline === 'number') walkTree(getObjectText(treeObjOrInline), treeObjOrInline);
+      else walkTree(treeObjOrInline, null);
+      return pairs;
+    };
+    const existingStructForIdTree = getObjectText(structNum) || '';
+    const existingIdTreeRef = /\/IDTree\s+(\d+)\s+0\s+R\b/.exec(existingStructForIdTree);
+    const existingIdTreeInline = !existingIdTreeRef ? /\/IDTree\s*<<([\s\S]*?)>>/.exec(existingStructForIdTree) : null;
+    const existingIdTreePairs = existingIdTreeRef
+      ? parseNameTreeEntries(Number(existingIdTreeRef[1]))
+      : (existingIdTreeInline ? parseNameTreeEntries(existingIdTreeInline[1]) : []);
     const readCellAttrNumber = (cellBody, keyName) => {
       const re = new RegExp(`\\/${keyName}\\s+(\\d+)\\b`);
       let m = re.exec(cellBody);
@@ -2783,15 +3008,24 @@ function finalizeTaggedPdfBytes(originalBuffer, opts) {
       complexTableSeq += 1;
       const grid = [];
       const pad = (n, w) => String(n).padStart(w, '0');
+      let pdfHasSeenDataRow = false;
+      let pdfHasSeenColHeaderRow = false;
+      const pdfRowGroupBannerByRow = [];
+      let pdfCurrentBanner = null;
       for (let rIdx = 0; rIdx < orderedRows.length; rIdx += 1) {
         if (!grid[rIdx]) grid[rIdx] = [];
         let cCursor = 0;
-        for (const cell of orderedRows[rIdx].cells) {
+        const rowInfo = orderedRows[rIdx];
+        const isBannerRow = !rowInfo.inTHead && !rowInfo.inTFoot && rowInfo.allTh
+          && rowInfo.cells.length === 1 && rowInfo.cells[0].colspan >= 2 && pdfHasSeenColHeaderRow;
+        for (const cell of rowInfo.cells) {
           while (grid[rIdx][cCursor]) cCursor += 1;
           cell.colStart = cCursor;
           cell.colEnd = cCursor + cell.colspan - 1;
           if (cell.role === 'TH') {
-            cell.isColHeader = orderedRows[rIdx].inTHead || orderedRows[rIdx].allTh;
+            cell.isRowGroupBanner = isBannerRow;
+            cell.isColHeader = !isBannerRow && !rowInfo.inTFoot && (rowInfo.inTHead || (rowInfo.allTh && !pdfHasSeenDataRow));
+            if (cell.isColHeader) pdfHasSeenColHeaderRow = true;
             if (cell.existingId) {
               cell.id = cell.existingId;
             } else {
@@ -2816,9 +3050,17 @@ function finalizeTaggedPdfBytes(originalBuffer, opts) {
           }
           cCursor += cell.colspan;
         }
+        if (isBannerRow) {
+          pdfCurrentBanner = rowInfo.cells[0];
+          pdfRowGroupBannerByRow[rIdx] = null;
+        } else {
+          pdfRowGroupBannerByRow[rIdx] = (!rowInfo.inTHead && !rowInfo.inTFoot) ? pdfCurrentBanner : null;
+        }
+        if (rowInfo.cells.some((c) => c.role === 'TD') && !rowInfo.inTHead) pdfHasSeenDataRow = true;
       }
 
       for (let rIdx = 0; rIdx < orderedRows.length; rIdx += 1) {
+        const activeBanner = pdfRowGroupBannerByRow[rIdx];
         for (const cell of orderedRows[rIdx].cells) {
           const hdrIds = [];
           const pushId = (id) => { if (id && id !== cell.id && !hdrIds.includes(id)) hdrIds.push(id); };
@@ -2830,10 +3072,11 @@ function finalizeTaggedPdfBytes(originalBuffer, opts) {
                 if (cand && cand.role === 'TH' && cand.isColHeader) pushId(cand.id);
               }
             }
+            if (activeBanner && activeBanner.id) pushId(activeBanner.id);
             for (let cc = 0; cc < cell.colStart; cc += 1) {
               for (let rr = rIdx; rr < rIdx + cell.rowspan; rr += 1) {
                 const cand = (grid[rr] || [])[cc];
-                if (cand && cand.role === 'TH' && !cand.isColHeader) pushId(cand.id);
+                if (cand && cand.role === 'TH' && !cand.isColHeader && !cand.isRowGroupBanner) pushId(cand.id);
               }
             }
           } else if (cell.role === 'TH' && cell.isColHeader && rIdx > 0) {
@@ -2844,6 +3087,21 @@ function finalizeTaggedPdfBytes(originalBuffer, opts) {
                 if (cand && cand.role === 'TH' && cand.isColHeader && cand.rowIdx < rIdx) pushId(cand.id);
               }
             }
+          } else if (cell.role === 'TH' && !cell.isColHeader && !cell.isRowGroupBanner && rIdx > 0) {
+            for (let rr = 0; rr < rIdx; rr += 1) {
+              const rowArr = grid[rr] || [];
+              for (let cc = cell.colStart; cc <= cell.colEnd; cc += 1) {
+                const cand = rowArr[cc];
+                if (cand && cand.role === 'TH' && cand.isColHeader) pushId(cand.id);
+              }
+            }
+            if (activeBanner && activeBanner.id) pushId(activeBanner.id);
+            for (let cc = 0; cc < cell.colStart; cc += 1) {
+              for (let rr = rIdx; rr < rIdx + cell.rowspan; rr += 1) {
+                const cand = (grid[rr] || [])[cc];
+                if (cand && cand.role === 'TH' && !cand.isColHeader && !cand.isRowGroupBanner) pushId(cand.id);
+              }
+            }
           }
           if (hdrIds.length) injectHeadersAttr(cell.num, hdrIds);
         }
@@ -2851,23 +3109,35 @@ function finalizeTaggedPdfBytes(originalBuffer, opts) {
     }
 
     if (idTreePairs.length) {
-      // Deduplicate & sort strictly in ascending ASCII byte order (ISO 32000-1 §7.9.6).
+      // Merge existing /IDTree entries + new /TH entries, deduplicated & sorted in ascending ASCII byte order (ISO 32000-1 §7.9.6).
       const byId = new Map();
+      for (const p of existingIdTreePairs) {
+        if (!byId.has(p.id)) byId.set(p.id, { num: p.num, rawKey: p.rawKey });
+      }
+      let addedNewCount = 0;
       for (const p of idTreePairs) {
-        if (!byId.has(p.id)) byId.set(p.id, p.num);
+        if (!byId.has(p.id)) {
+          byId.set(p.id, { num: p.num, rawKey: `(${p.id})` });
+          addedNewCount += 1;
+        }
       }
       const sorted = [...byId.entries()].sort((a, b) => (a[0] < b[0] ? -1 : (a[0] > b[0] ? 1 : 0)));
       const idTreeNum = nextObjectNumber++;
-      const namesList = sorted.map(([id, objNum]) => `(${id}) ${objNum} 0 R`).join(' ');
+      const namesList = sorted.map(([, val]) => `${val.rawKey} ${val.num} 0 R`).join(' ');
       setReplacement(idTreeNum, Buffer.from(`${idTreeNum} 0 obj\n<</Names [${namesList}]>>\nendobj\n`, 'latin1'));
       const curStruct = getObjectText(structNum);
       if (curStruct) {
-        setReplacement(structNum, Buffer.from(
-          curStruct.replace('/Type /StructTreeRoot', `/Type /StructTreeRoot\n/IDTree ${idTreeNum} 0 R`) + '\n',
-          'latin1',
-        ));
+        let nextStruct;
+        if (/\/IDTree\s+\d+\s+0\s+R\b/.test(curStruct)) {
+          nextStruct = curStruct.replace(/\/IDTree\s+\d+\s+0\s+R\b/, `/IDTree ${idTreeNum} 0 R`);
+        } else if (/\/IDTree\s*<<[\s\S]*?>>/.test(curStruct)) {
+          nextStruct = curStruct.replace(/\/IDTree\s*<<[\s\S]*?>>/, `/IDTree ${idTreeNum} 0 R`);
+        } else {
+          nextStruct = curStruct.replace('/Type /StructTreeRoot', `/Type /StructTreeRoot\n/IDTree ${idTreeNum} 0 R`);
+        }
+        setReplacement(structNum, Buffer.from(nextStruct + '\n', 'latin1'));
       }
-      idTreeEntriesAdded = sorted.length;
+      idTreeEntriesAdded = addedNewCount;
     }
   }
 
@@ -2882,9 +3152,19 @@ function finalizeTaggedPdfBytes(originalBuffer, opts) {
    */
   const wantMathMlAf = o.attachMathMlAf !== false;
   const validMathFragments = [];
+  let rejectedErrorMathCount = Number.isInteger(o.rejectedErrorMathCount) ? o.rejectedErrorMathCount : 0;
+  let skippedTrivialMathCount = Number.isInteger(o.skippedTrivialMathCount) ? o.skippedTrivialMathCount : 0;
   if (wantMathMlAf && Array.isArray(o.mathMlFragments) && o.mathMlFragments.length) {
     let totalMathBytes = 0;
     for (const rawFrag of o.mathMlFragments) {
+      if (isErrorMathMlFragment(rawFrag)) {
+        rejectedErrorMathCount += 1;
+        continue;
+      }
+      if (isTrivialPlainNumberMathMl(rawFrag)) {
+        skippedTrivialMathCount += 1;
+        continue;
+      }
       if (validMathFragments.length >= MAX_MATHML_FRAGMENTS) break;
       const cleaned = sanitizeMathMlFragment(rawFrag);
       if (!cleaned) continue;
@@ -3563,15 +3843,62 @@ function finalizeTaggedPdfBytes(originalBuffer, opts) {
     );
   }
   if (attachedMathSpecs.length) {
-    const sortedSpecs = [...attachedMathSpecs].sort((a, b) => (a.filename < b.filename ? -1 : (a.filename > b.filename ? 1 : 0)));
+    const parseEfNameTree = (srcOrNum) => {
+      const out = [];
+      const seen = new Set();
+      const walk = (src, n) => {
+        if (!src) return;
+        if (n !== null) {
+          if (seen.has(n) || seen.size > 256) return;
+          seen.add(n);
+        }
+        const nm = /\/Names\s*\[([\s\S]*?)\]/.exec(src);
+        if (nm) {
+          const eRe = /(?:\(((?:[^()\\]|\\.)*)\)|<([0-9A-Fa-f\s]*)>)\s+(\d+)\s+0\s+R\b/g;
+          let em;
+          while ((em = eRe.exec(nm[1])) !== null) {
+            const key = em[1] !== undefined ? decodePdfLiteralString(em[1]) : decodePdfHexString(em[2]);
+            out.push({ key, rawKey: em[1] !== undefined ? `(${em[1]})` : `<${em[2]}>`, ref: `${em[3]} 0 R` });
+          }
+        }
+        const km = /\/Kids\s*\[([^\]]*)\]/.exec(src);
+        if (km) {
+          for (const k of km[1].matchAll(/(\d+)\s+0\s+R\b/g)) walk(getObjectText(Number(k[1])), Number(k[1]));
+        }
+      };
+      if (typeof srcOrNum === 'number') walk(getObjectText(srcOrNum), srcOrNum);
+      else walk(srcOrNum, null);
+      return out;
+    };
+    const indirectNames = /\/Names\s+(\d+)\s+0\s+R\b/.exec(updatedCatalog);
+    const inlineNames = !indirectNames ? /\/Names\s*<<([\s\S]*?)>>/.exec(updatedCatalog) : null;
+    const namesContainerSrc = indirectNames
+      ? (getObjectText(Number(indirectNames[1])) || '')
+      : (inlineNames ? inlineNames[1] : '');
+    let existingEfEntries = [];
+    if (namesContainerSrc) {
+      const indEf = /\/EmbeddedFiles\s+(\d+)\s+0\s+R\b/.exec(namesContainerSrc);
+      const inlEf = !indEf ? /\/EmbeddedFiles\s*<<([\s\S]*?)>>/.exec(namesContainerSrc) : null;
+      if (indEf) existingEfEntries = parseEfNameTree(Number(indEf[1]));
+      else if (inlEf) existingEfEntries = parseEfNameTree(inlEf[1]);
+    }
+    const mergedEfMap = new Map();
+    for (const ex of existingEfEntries) mergedEfMap.set(ex.key, ex);
+    for (const s of attachedMathSpecs) {
+      let fn = s.filename;
+      let dup = 2;
+      while (mergedEfMap.has(fn)) {
+        fn = `formula-${s.idx + 1}-${dup++}.mml`;
+      }
+      mergedEfMap.set(fn, { key: fn, rawKey: `(${fn})`, ref: `${s.fsNum} 0 R` });
+    }
+    const sortedEf = [...mergedEfMap.values()].sort((a, b) => (a.key < b.key ? -1 : (a.key > b.key ? 1 : 0)));
     const efTreeNum = nextObjectNumber++;
-    const namesEntries = sortedSpecs.map((s) => `(${s.filename}) ${s.fsNum} 0 R`).join(' ');
+    const namesEntries = sortedEf.map((e) => `${e.rawKey} ${e.ref}`).join(' ');
     setReplacement(efTreeNum, Buffer.from(
       `${efTreeNum} 0 obj\n<</Names [${namesEntries}]>>\nendobj\n`,
       'latin1',
     ));
-    const indirectNames = /\/Names\s+(\d+)\s+0\s+R\b/.exec(updatedCatalog);
-    const inlineNames = !indirectNames ? /\/Names\s*<<([\s\S]*?)>>/.exec(updatedCatalog) : null;
     if (indirectNames) {
       const namesNum = Number(indirectNames[1]);
       const namesSrc = getObjectText(namesNum);
@@ -3640,6 +3967,7 @@ function finalizeTaggedPdfBytes(originalBuffer, opts) {
       catalogLangAdded,
       linkContentsAdded,
       linkFlagsFixed,
+      linkStructRolesFixed,
       pageTabOrdersFixed,
       tableHeaderScopesAdded,
       complexTableHeaderLinksAdded,
@@ -3652,6 +3980,8 @@ function finalizeTaggedPdfBytes(originalBuffer, opts) {
       tableBorderMcidsArtifacted,
       transparentDocLeavesPromoted,
       mathMlAfAttached,
+      rejectedErrorMathCount,
+      skippedTrivialMathCount,
       pdf2NamespaceAdded,
       structDestinationsConverted,
       pdfuaIdentifierClaimed: Boolean(xmpClaimPart),
@@ -3791,6 +4121,7 @@ function inspectPdfTagTreeMatterhorn(pdfBuffer) {
   const pages = [];
   const links = [];
   const figures = [];
+  const formulas = [];
   const thCells = [];
   const lists = [];
   const listItems = [];
@@ -3805,6 +4136,7 @@ function inspectPdfTagTreeMatterhorn(pdfBuffer) {
       const s = typeOfStruct(num);
       structElements.push({ num, s, body });
       if (s === 'Figure') figures.push({ num, body });
+      else if (s === 'Formula') formulas.push({ num, body });
       else if (s === 'TH') thCells.push({ num, body });
       else if (s === 'L') lists.push({ num, body });
       else if (s === 'LI') listItems.push({ num, body });
@@ -3877,8 +4209,45 @@ function inspectPdfTagTreeMatterhorn(pdfBuffer) {
   const pagesWithAnnots = pages.filter((p) => /\/Annots\b/.test(p.body));
   const pagesMissingTabsS = pagesWithAnnots.filter((p) => !/\/Tabs\s*\/S\b/.test(p.body));
 
-  // Check 5: Every /Subtype /Link has /Contents
+  const resolveRoleMapped = (role) => {
+    const seen = new Set();
+    let cur = role;
+    while (cur && roleMapEntries.has(cur) && !seen.has(cur)) {
+      seen.add(cur);
+      cur = roleMapEntries.get(cur);
+    }
+    return cur;
+  };
+
+  // Check 5: Every /Subtype /Link has /Contents AND (when /OBJR-tagged in a StructTree) sits inside a /S /Link StructElem (ISO 14289-1 §7.18.5)
   const linksMissingContents = links.filter((l) => !/\/Contents\s*(?:\([^)]+\)|<[0-9A-Fa-f]+>)/.test(l.body));
+  const linkObjrParentRoles = new Map();
+  if (structRootBody && links.length) {
+    const linkNumSet = new Set(links.map((l) => l.num));
+    const indirectObjrToLink = new Map();
+    for (const [objNum, body] of objects) {
+      if (!/\/Type\s*\/OBJR\b/.test(body) || /\/Type\s*\/StructElem\b/.test(body)) continue;
+      const om = /\/Obj\s+(\d+)\s+0\s+R\b/.exec(body);
+      if (om && linkNumSet.has(Number(om[1]))) indirectObjrToLink.set(objNum, Number(om[1]));
+    }
+    for (const se of structElements) {
+      const effectiveRole = resolveRoleMapped(se.s);
+      for (const om of se.body.matchAll(/<<[^<>]*\/Type\s*\/OBJR[^<>]*\/Obj\s+(\d+)\s+0\s+R[^<>]*>>/g)) {
+        const lNum = Number(om[1]);
+        if (linkNumSet.has(lNum)) linkObjrParentRoles.set(lNum, effectiveRole);
+      }
+      if (indirectObjrToLink.size) {
+        for (const rm of se.body.matchAll(/(\d+)\s+0\s+R\b/g)) {
+          const target = indirectObjrToLink.get(Number(rm[1]));
+          if (target !== undefined) linkObjrParentRoles.set(target, effectiveRole);
+        }
+      }
+    }
+  }
+  const linksBadStructRole = links.filter((l) => {
+    const role = linkObjrParentRoles.get(l.num);
+    return role !== undefined && role !== 'Link';
+  });
 
   // Check 6: Every /S /TH has /Scope or /Headers
   const thMissingScope = thCells.filter(({ body }) => {
@@ -3894,11 +4263,12 @@ function inspectPdfTagTreeMatterhorn(pdfBuffer) {
     return true;
   });
 
-  // Check 7: Every /S /Figure has non-empty /Alt or /ActualText
+  // Check 7: Every /S /Figure (and /S /Formula per ISO 14289-1 §7.3 / Matterhorn 13-008) has non-empty /Alt or /ActualText
   const NON_EMPTY_PDF_STR_RE = /\/(?:Alt|ActualText)\s*(?:\((?:[^()\\]|\\.)+\)|<(?!FEFF>)[0-9A-Fa-f]{2,}>)/i;
   const figuresMissingAlt = figures.filter(({ body }) => !NON_EMPTY_PDF_STR_RE.test(body));
+  const formulasMissingAlt = formulas.filter(({ body }) => !NON_EMPTY_PDF_STR_RE.test(body));
 
-  // Check 8: Heading hierarchy (DFS order from StructTreeRoot)
+  // Check 8: Heading hierarchy (DFS order from StructTreeRoot, resolving /RoleMap custom roles e.g. /Title -> /H1)
   const headingLevels = [];
   const visitedTree = new Set();
   const walkStruct = (num) => {
@@ -3906,7 +4276,8 @@ function inspectPdfTagTreeMatterhorn(pdfBuffer) {
     visitedTree.add(num);
     const body = getObj(num);
     if (!body) return;
-    const s = typeOfStruct(num);
+    const rawS = typeOfStruct(num);
+    const s = rawS ? resolveRoleMapped(rawS) : null;
     if (s && /^H([1-6])$/.test(s)) headingLevels.push(Number(s[1]));
     for (const k of kidRefsOf(body)) walkStruct(k);
   };
@@ -3984,9 +4355,9 @@ function inspectPdfTagTreeMatterhorn(pdfBuffer) {
     { id: '07-001', name: 'DisplayDocTitle & XMP dc:title', pass: hasDisplayDocTitle && hasXmpTitle, detail: hasDisplayDocTitle && hasXmpTitle ? 'DisplayDocTitle=true and XMP dc:title present' : `DisplayDocTitle=${hasDisplayDocTitle}, XMPTitle=${hasXmpTitle}` },
     { id: '11-001', name: 'Document Language (/Lang)', pass: hasLang, detail: hasLang ? 'Catalog /Lang declared' : 'Catalog missing /Lang' },
     { id: '09-004', name: 'Page Tab Order (/Tabs /S)', pass: pagesMissingTabsS.length === 0, detail: pagesMissingTabsS.length === 0 ? `All ${pagesWithAnnots.length} annotated page(s) use /Tabs /S` : `${pagesMissingTabsS.length} annotated page(s) missing /Tabs /S` },
-    { id: '13-004', name: 'Link Annotations (/Contents)', pass: linksMissingContents.length === 0, detail: linksMissingContents.length === 0 ? `All ${links.length} link(s) carry /Contents` : `${linksMissingContents.length} of ${links.length} link(s) missing /Contents` },
+    { id: '13-004', name: 'Link Annotations (/Contents & /Link Tag)', pass: linksMissingContents.length === 0 && linksBadStructRole.length === 0, detail: (linksMissingContents.length === 0 && linksBadStructRole.length === 0) ? `All ${links.length} link(s) carry /Contents and valid /Link tagging` : [linksMissingContents.length ? `${linksMissingContents.length} of ${links.length} link(s) missing /Contents` : '', linksBadStructRole.length ? `${linksBadStructRole.length} link(s) tagged outside /Link StructElem` : ''].filter(Boolean).join('; ') },
     { id: '15-003', name: 'Table Header Scope (/TH /Scope)', pass: thMissingScope.length === 0, detail: thMissingScope.length === 0 ? `All ${thCells.length} /TH header cell(s) carry /Scope or /Headers` : `${thMissingScope.length} of ${thCells.length} /TH cell(s) missing /Scope` },
-    { id: '13-001', name: 'Figure Alternative Text (/Alt)', pass: figuresMissingAlt.length === 0, detail: figuresMissingAlt.length === 0 ? `All ${figures.length} /Figure element(s) carry /Alt` : `${figuresMissingAlt.length} of ${figures.length} /Figure element(s) missing /Alt` },
+    { id: '13-001', name: 'Figure & Formula Alternative Text (/Alt)', pass: figuresMissingAlt.length === 0 && formulasMissingAlt.length === 0, detail: (figuresMissingAlt.length === 0 && formulasMissingAlt.length === 0) ? `All ${figures.length} /Figure and ${formulas.length} /Formula element(s) carry /Alt` : [figuresMissingAlt.length ? `${figuresMissingAlt.length} of ${figures.length} /Figure element(s) missing /Alt` : '', formulasMissingAlt.length ? `${formulasMissingAlt.length} of ${formulas.length} /Formula element(s) missing /Alt` : ''].filter(Boolean).join('; ') },
     { id: '14-001', name: 'Heading Hierarchy (No Skips)', pass: headingSkips.length === 0, detail: headingSkips.length === 0 ? `${headingLevels.length} PDF heading(s) in sequential order` : `Skipped heading levels: ${headingSkips.join(', ')}` },
     { id: '16-001', name: 'List Tag Nesting (/L -> /LI -> /LBody)', pass: badListChildren === 0 && badListItemChildren === 0, detail: (badListChildren === 0 && badListItemChildren === 0) ? `${lists.length} list(s), ${listItems.length} list item(s) cleanly nested` : `Invalid children: ${badListChildren} in /L, ${badListItemChildren} in /LI` },
     { id: '01-006', name: 'Standard Roles / RoleMap', pass: unmappedRoles.length === 0 && roleMapCycles.length === 0, detail: (unmappedRoles.length === 0 && roleMapCycles.length === 0) ? 'All structure roles are standard or role-mapped' : [unmappedRoles.length ? `Unmapped role(s): ${unmappedRoles.join(', ')}` : '', roleMapCycles.length ? `RoleMap cycle(s): ${roleMapCycles.join(', ')}` : ''].filter(Boolean).join('; ') },
@@ -4124,6 +4495,9 @@ function inspectPdfTagTreeMatterhorn(pdfBuffer) {
       links: links.length,
       figures: figures.length,
       figuresMissingBBox: figuresMissingBBox.length,
+      formulas: formulas.length,
+      formulasMissingAlt: formulasMissingAlt.length,
+      linksBadStructRole: linksBadStructRole.length,
       thCells: thCells.length,
       headings: headingLevels.length,
       lists: lists.length,
@@ -4684,11 +5058,13 @@ function preserveCoverPageArtworkInHtml(html, opts) {
     .filter((t) => t && !/^source page \d+(?:\s+of\s+\d+)?$/i.test(t));
 
   // Detect fake empty-body cover tables (e.g., Col 1 | Title | Col 3)
+  const STRICT_RASTER_DATA_URI_RE = /^data:image\/(?:png|jpeg|jpg|gif|webp|avif);base64,[A-Za-z0-9+/=\s]+$/i;
   const hasEmptyCoverTable = /<table\b[^>]*>[\s\S]*?<tbody\b[^>]*>\s*<\/tbody>[\s\S]*?<\/table>/i.test(inner);
   const figImgM = /<img\b[^>]*\bsrc=["'](data:image\/[^"']+)["'][^>]*>/i.exec(inner);
-  const coverArtSrc = typeof o.coverArtworkDataUri === 'string' && o.coverArtworkDataUri.startsWith('data:image/')
-    ? o.coverArtworkDataUri
-    : (figImgM ? figImgM[1] : '');
+  const rawArtCandidate = typeof o.coverArtworkDataUri === 'string' && o.coverArtworkDataUri.trim()
+    ? o.coverArtworkDataUri.trim()
+    : (figImgM ? figImgM[1].trim() : '');
+  const coverArtSrc = STRICT_RASTER_DATA_URI_RE.test(rawArtCandidate) ? rawArtCandidate.replace(/\s+/g, '') : '';
 
   const isCoverCandidate = (
     pMatches.length >= 2 && pMatches.length <= 12
@@ -4699,36 +5075,57 @@ function preserveCoverPageArtworkInHtml(html, opts) {
     return { html: src, applied: false, reason: 'not_a_cover_page', paragraphs: pMatches.length };
   }
 
-  const brandBg = /^#[0-9a-f]{6}$/i.test(String(o.bannerBg || '')) ? o.bannerBg : '#0b2545';
+  const contrastRatioWithWhite = (hex) => {
+    const clean = hex.slice(1);
+    const ch = [0, 2, 4].map((off) => {
+      const c = parseInt(clean.slice(off, off + 2), 16) / 255;
+      return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    });
+    const L = 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+    return 1.05 / (L + 0.05);
+  };
+  const candidateBg = /^#[0-9a-f]{6}$/i.test(String(o.bannerBg || '')) ? String(o.bannerBg) : '#0b2545';
+  const brandBg = contrastRatioWithWhite(candidateBg) >= 4.5 ? candidateBg : '#0b2545';
   const accentColor = /^#[0-9a-f]{6}$/i.test(String(o.accentColor || '')) ? o.accentColor : '#f4c44e';
   const altText = xmlEscape(String(o.coverArtworkAlt || 'Cover illustration preserved from original document page 1 (verify description during human review).'));
   const titleLine = xmlEscape(pMatches[0]);
   const subLines = pMatches.slice(1, -1).map((t) => xmlEscape(t));
   const dateLine = pMatches.length >= 3 ? xmlEscape(pMatches[pMatches.length - 1]) : '';
 
+  // Avoid creating a second <h1> when the document body outside <header class="doc-header"> and page-1 already carries an <h1>.
+  const withoutDocHeaderAndPage1 = src
+    .replace(/<header\b[^>]*class=["'][^"']*doc-header[^"']*["'][^>]*>[\s\S]*?<\/header>/gi, '')
+    .replace(page1Re, '');
+  const bodyAlreadyHasH1 = /<h1\b/i.test(withoutDocHeaderAndPage1);
+
   const coverCss = `<style data-allo-exec-cover="1">
 .exec-cover{border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;margin:0 0 24px;background:#fff;break-after:page;page-break-after:always}
 .exec-cover-art{margin:0;padding:18px 20px 10px;border:0;background:#fff;text-align:center}
 .exec-cover-art img{max-width:88%;max-height:4.5in;height:auto;display:block;margin:0 auto}
 .exec-cover-banner{background:${brandBg};color:#ffffff;border-top:6px solid ${accentColor};padding:28px 28px 30px;text-align:center}
-.exec-cover-banner h1{margin:0 0 10px;font-size:2rem;line-height:1.18;color:#ffffff;border:0;padding:0}
+.exec-cover-banner h1,.exec-cover-banner .cover-title{margin:0 0 10px;font-size:2rem;line-height:1.18;font-weight:700;color:#ffffff;border:0;padding:0}
 .exec-cover-banner .cover-sub{margin:0 0 8px;font-size:1.2rem;font-weight:700;color:#f1f5f9}
 .exec-cover-banner .cover-date{margin:0;font-size:1rem;color:#fde68a;font-weight:600}
 @media print{.exec-cover{border:0;border-radius:0;margin:0;min-height:9.2in;display:flex;flex-direction:column;justify-content:space-between}.exec-cover-banner{-webkit-print-color-adjust:exact;print-color-adjust:exact;margin-top:auto}}
 </style>`;
 
   const artBlock = coverArtSrc
-    ? `<figure class="exec-cover-art"><img src="${coverArtSrc}" alt="${altText}"></figure>`
+    ? `<figure class="exec-cover-art"><img src="${xmlEscape(coverArtSrc)}" alt="${altText}"></figure>`
     : '';
-  const coverSection = `<section class="exec-cover" id="page-1" aria-labelledby="cover-h1">${artBlock}<div class="exec-cover-banner"><h1 id="cover-h1">${titleLine}</h1>${subLines.map((s) => `<p class="cover-sub">${s}</p>`).join('')}${dateLine ? `<p class="cover-date">${dateLine}</p>` : ''}</div></section>`;
+  const headingEl = bodyAlreadyHasH1
+    ? `<p id="cover-h1" class="cover-title">${titleLine}</p>`
+    : `<h1 id="cover-h1">${titleLine}</h1>`;
+  const coverSection = `<section class="exec-cover" id="page-1" aria-labelledby="cover-h1">${artBlock}<div class="exec-cover-banner">${headingEl}${subLines.map((s) => `<p class="cover-sub">${s}</p>`).join('')}${dateLine ? `<p class="cover-date">${dateLine}</p>` : ''}</div></section>`;
 
   let out = src;
   if (!out.includes('data-allo-exec-cover="1"')) {
     out = out.replace(/<\/head>/i, () => `${coverCss}\n</head>`);
   }
   out = out.replace(/<header\b[^>]*class=["'][^"']*doc-header[^"']*["'][^>]*>([\s\S]*?)<\/header>\s*/i, (_hdr, hdrInner) => {
+    const skipNavM = /<nav\b[^>]*class=["'][^"']*skip-nav[^"']*["'][^>]*>[\s\S]*?<\/nav>/i.exec(hdrInner || '');
+    if (skipNavM) return `${skipNavM[0]}\n`;
     const skipM = /<a\b[^>]*class=["'][^"']*skip-link[^"']*["'][^>]*>[\s\S]*?<\/a>/i.exec(hdrInner || '');
-    return skipM ? `${skipM[0]}\n` : '';
+    return skipM ? `<nav class="skip-nav" aria-label="Skip link">${skipM[0]}</nav>\n` : '';
   });
   out = out.replace(page1Re, () => coverSection);
   return {
@@ -4772,6 +5169,7 @@ module.exports = {
   extractAnchorTexts,
   sanitizeMathMlFragment,
   extractMathMlFragmentsFromHtml,
+  isTrivialPlainNumberMathMl,
   instrumentMathMlForChromiumPdf,
   detectNonLatinOrShapingScript,
   detectMathFontsInPdfBytes,

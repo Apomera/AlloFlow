@@ -17,16 +17,17 @@
   },
   "after": {
     "htmlFile": "01_ACCESSIBLE_HTML_PREFERRED.html",
-    "htmlBytes": 18312,
+    "htmlBytes": 19613,
     "pdfFile": "02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
-    "pdfBytes": 233139,
+    "pdfBytes": 240056,
     "veraPdf": {
       "isCompliant": true,
       "passedRules": 1727,
       "failedRules": 0,
-      "passedChecks": 30852,
+      "passedChecks": 31646,
       "failedChecks": 0,
-      "failedRuleDetails": []
+      "failedRuleDetails": [],
+      "compliant": true
     },
     "mathCount": 12,
     "mathMlAfAttached": 12,
@@ -49,6 +50,15 @@
       "equationCount": 12,
       "failedLabels": 0,
       "speechArtifacts": 0
-    }
-  }
+    },
+    "compliant": true,
+    "passedChecks": 31646,
+    "failedChecks": 0,
+    "passedRules": 1727,
+    "failedRules": 0
+  },
+  "humanReviewRequired": true,
+  "humanReviewed": false,
+  "lastPdfUa2VerifiedAt": "2026-12-26T15:51:13.780Z",
+  "verapdfVersion": "1.30.2"
 }

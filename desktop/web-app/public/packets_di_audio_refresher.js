@@ -706,6 +706,7 @@
   function buildSpeakPlan(texts, opts) {
     var o = opts && typeof opts === 'object' ? opts : {};
     var lang = String(o.lang || 'en').trim().toLowerCase().split('-')[0] || 'en';
+    var useEnglishClips = !lang || lang === 'en';
     var bi = o.stationBilingual || getStationBilingual();
     var bank = getRecordedBank();
     var seenRef = Object.create(null);
@@ -713,7 +714,7 @@
     (texts || []).forEach(function (raw) {
       var trimmed = String(raw || '').trim();
       if (!trimmed) return;
-      var hit = lookupRecordedUriForText(trimmed, bank);
+      var hit = useEnglishClips ? lookupRecordedUriForText(trimmed, bank) : null;
       if (hit && hit.uri) {
         if (!seenRef[hit.ref]) {
           seenRef[hit.ref] = true;
@@ -728,22 +729,33 @@
   }
 
   function playSpeakPlan(plan, rate, onDone, opts) {
-    if (!plan || !plan.length) { if (onDone) onDone(); return false; }
+    if (!plan || !plan.length) { if (onDone) onDone({ playedAny: false, ttsFailed: false }); return false; }
     var o = opts && typeof opts === 'object' ? opts : {};
     var defaultLang = String(o.lang || 'en').trim().toLowerCase().split('-')[0] || 'en';
     var i = 0;
     var r = Number(rate) > 0 ? Number(rate) : 1.0;
+    var playedAny = false;
+    var ttsFailed = false;
     function next() {
-      if (i >= plan.length) { if (onDone) onDone(); return; }
+      if (i >= plan.length) { if (onDone) onDone({ playedAny: playedAny, ttsFailed: ttsFailed }); return; }
       var step = plan[i++];
       if (step.kind === 'audio') {
-        if (!playRecordedUri(step.uri, { rate: r, onend: next })) next();
+        if (playRecordedUri(step.uri, { rate: r, onend: next })) {
+          playedAny = true;
+        } else {
+          next();
+        }
       } else {
-        if (!speakLocal(step.text, { rate: r, lang: step.lang || defaultLang, cancel: false, onend: next })) next();
+        if (speakLocal(step.text, { rate: r, lang: step.lang || defaultLang, cancel: false, onend: next })) {
+          playedAny = true;
+        } else {
+          ttsFailed = true;
+          next();
+        }
       }
     }
     next();
-    return true;
+    return playedAny;
   }
 
   function findShardIdsForTexts(texts, index) {
@@ -804,6 +816,26 @@
         btn.setAttribute('aria-pressed', String(!!on));
         if (swapLabel) btn.textContent = on ? 'Stop audio (S)' : 'Read aloud (S)';
       }
+      function ensureStatusEl() {
+        var parent = btn.parentNode;
+        if (!parent || typeof d.createElement !== 'function') return null;
+        var existing = parent.querySelector && parent.querySelector('[data-di-audio-status="1"]');
+        if (existing) return existing;
+        var sEl = d.createElement('span');
+        sEl.className = 'hint di-audio-status';
+        sEl.setAttribute('data-di-audio-status', '1');
+        sEl.setAttribute('role', 'status');
+        sEl.setAttribute('aria-live', 'polite');
+        sEl.hidden = true;
+        parent.appendChild(sEl);
+        return sEl;
+      }
+      function setStatusMsg(msg) {
+        var sEl = ensureStatusEl();
+        if (!sEl) return;
+        sEl.textContent = msg || '';
+        sEl.hidden = !msg;
+      }
       function collectTargetTexts() {
         if (typeof btn._alloGetSpeakTexts === 'function') {
           var custom = btn._alloGetSpeakTexts();
@@ -824,8 +856,14 @@
         var planOpts = { lang: activeLang, stationBilingual: getStationBilingual() };
         var plan = buildSpeakPlan(texts, planOpts);
         if (!plan.length) { setActiveUi(false); return; }
-        playSpeakPlan(plan, 1.0, function () {
-          if (token === pendingPlayToken) setActiveUi(false);
+        setStatusMsg('');
+        playSpeakPlan(plan, 1.0, function (res) {
+          if (token === pendingPlayToken) {
+            setActiveUi(false);
+            if (res && !res.playedAny && res.ttsFailed) {
+              setStatusMsg('No offline on-device voice available on this device.');
+            }
+          }
         }, planOpts);
       }
       btn.addEventListener('click', function (ev) {
@@ -833,6 +871,7 @@
           pendingPlayToken++;
           stopAudio();
           setActiveUi(false);
+          setStatusMsg('');
           ev.stopImmediatePropagation();
           return;
         }
@@ -841,6 +880,12 @@
         ev.stopImmediatePropagation();
         var token = ++pendingPlayToken;
         setActiveUi(true);
+        setStatusMsg('');
+        var activeLangNow = detectActiveStudioLang(d, btn);
+        if (activeLangNow && activeLangNow !== 'en') {
+          runPlan(texts, token);
+          return;
+        }
         // Check if every segment that could match a recorded clip is already loaded
         var preloadedIdx = root && root.AlloPacketDiAudioShardIndex && Array.isArray(root.AlloPacketDiAudioShardIndex.shards)
           ? root.AlloPacketDiAudioShardIndex

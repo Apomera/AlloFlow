@@ -37,7 +37,7 @@ describe('Wave 29: messy_pdf_auto_rescue.cjs', () => {
     // Positives repaired
     expect(res.html).toContain('>PROCLAMATION</h1>');
     expect(res.html).toContain('<strong>12:25 PM</strong> in 2026');
-    expect(res.html).toContain('B E L');
+    expect(res.html).toContain('BEL');
     expect(res.html).toContain('NSBA Code');
 
     // Negative guards preserved strictly

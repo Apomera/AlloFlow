@@ -3794,7 +3794,7 @@ window.StemLab = window.StemLab || {
           var canvas = document.getElementById('semi-bandgap-canvas');
           if (!canvas) return;
           if (canvasA11yDesc) canvasA11yDesc(canvas, 'Band gap energy diagram. Shows valence and conduction bands for ' + mat.name + '. Band gap is ' + Eg.toFixed(2) + ' electron volts at ' + tempK + ' Kelvin.');
-          function draw() { if (!canvas.isConnected) { cancelAnimationFrame(animRef.current); return; } canvasRef(canvas); if (!d.motionPaused && !semiReducedMotion()) animRef.current = requestAnimationFrame(draw); }
+          function draw() { if (!canvas.isConnected) { cancelAnimationFrame(animRef.current); return; } if (typeof document !== 'undefined' && document.hidden) { animRef.current = null; document.addEventListener('visibilitychange', function() { if (!document.hidden && canvas.isConnected && !d.motionPaused && !semiReducedMotion()) animRef.current = requestAnimationFrame(draw); }, { once: true }); return; } canvasRef(canvas); if (!d.motionPaused && !semiReducedMotion()) animRef.current = requestAnimationFrame(draw); }
           draw();
           return function() { cancelAnimationFrame(animRef.current); };
         }, [tab, subtool, d.motionPaused, d.material, d.temperature, d.showPhoton, d.showFermi, d.photonNm]);
@@ -4094,7 +4094,7 @@ window.StemLab = window.StemLab || {
           // Only loop while there's a moving free carrier to animate (dopant set).
           // The intrinsic (none) lattice is static — paint it once; the effect
           // re-fires and restarts the loop when the student picks a real dopant.
-          function draw() { if (!canvas.isConnected) { cancelAnimationFrame(animRef.current); return; } canvasRef(canvas); if (dopantKey !== 'none' && !d.motionPaused && !semiReducedMotion()) animRef.current = requestAnimationFrame(draw); }
+          function draw() { if (!canvas.isConnected) { cancelAnimationFrame(animRef.current); return; } if (typeof document !== 'undefined' && document.hidden) { animRef.current = null; document.addEventListener('visibilitychange', function() { if (!document.hidden && canvas.isConnected && dopantKey !== 'none' && !d.motionPaused && !semiReducedMotion()) animRef.current = requestAnimationFrame(draw); }, { once: true }); return; } canvasRef(canvas); if (dopantKey !== 'none' && !d.motionPaused && !semiReducedMotion()) animRef.current = requestAnimationFrame(draw); }
           draw();
           return function() { cancelAnimationFrame(animRef.current); };
         }, [tab, subtool, d.motionPaused, dopantKey, d.dopantCount, d.crystalSize, d.crystalView]);
@@ -4475,7 +4475,7 @@ window.StemLab = window.StemLab || {
         React.useEffect(function() {
           var canvas = document.getElementById('semi-pn-canvas');
           if (!canvas) return;
-          function draw() { if (!canvas.isConnected) { cancelAnimationFrame(animFrameRef.current); return; } canvasRef(canvas); if (!d.motionPaused && !semiReducedMotion()) animFrameRef.current = requestAnimationFrame(draw); }
+          function draw() { if (!canvas.isConnected) { cancelAnimationFrame(animFrameRef.current); return; } if (typeof document !== 'undefined' && document.hidden) { animFrameRef.current = null; document.addEventListener('visibilitychange', function() { if (!document.hidden && canvas.isConnected && !d.motionPaused && !semiReducedMotion()) animFrameRef.current = requestAnimationFrame(draw); }, { once: true }); return; } canvasRef(canvas); if (!d.motionPaused && !semiReducedMotion()) animFrameRef.current = requestAnimationFrame(draw); }
           draw();
           return function() { cancelAnimationFrame(animFrameRef.current); };
         }, [tab, subtool, d.motionPaused, d.pnBias, d.pnShowField, d.pnShowCarriers, d.pnShowDepletion, d.pnShowIV, d.pnLedMode]);
@@ -4890,7 +4890,7 @@ window.StemLab = window.StemLab || {
         React.useEffect(function() {
           var canvas = document.getElementById('semi-transistor-canvas');
           if (!canvas) return;
-          function draw() { if (!canvas.isConnected) { cancelAnimationFrame(animRef.current); return; } canvasRef(canvas); if (!d.motionPaused && !semiReducedMotion()) animRef.current = requestAnimationFrame(draw); }
+          function draw() { if (!canvas.isConnected) { cancelAnimationFrame(animRef.current); return; } if (typeof document !== 'undefined' && document.hidden) { animRef.current = null; document.addEventListener('visibilitychange', function() { if (!document.hidden && canvas.isConnected && !d.motionPaused && !semiReducedMotion()) animRef.current = requestAnimationFrame(draw); }, { once: true }); return; } canvasRef(canvas); if (!d.motionPaused && !semiReducedMotion()) animRef.current = requestAnimationFrame(draw); }
           draw();
           return function() { cancelAnimationFrame(animRef.current); };
         }, [tab, subtool, d.motionPaused, d.transistorType, d.gateVoltage, d.drainVoltage, d.showCMOS, d.deviceView]);
@@ -5896,7 +5896,7 @@ window.StemLab = window.StemLab || {
         React.useEffect(function() {
           var canvas = document.getElementById('semi-solar-canvas');
           if (!canvas) return;
-          function draw() { if (!canvas.isConnected) { cancelAnimationFrame(animRef.current); return; } canvasRef(canvas); if (!d.motionPaused && !semiReducedMotion()) animRef.current = requestAnimationFrame(draw); }
+          function draw() { if (!canvas.isConnected) { cancelAnimationFrame(animRef.current); return; } if (typeof document !== 'undefined' && document.hidden) { animRef.current = null; document.addEventListener('visibilitychange', function() { if (!document.hidden && canvas.isConnected && !d.motionPaused && !semiReducedMotion()) animRef.current = requestAnimationFrame(draw); }, { once: true }); return; } canvasRef(canvas); if (!d.motionPaused && !semiReducedMotion()) animRef.current = requestAnimationFrame(draw); }
           draw();
           return function() { cancelAnimationFrame(animRef.current); };
         }, [tab, subtool, d.motionPaused, d.solarIrradiance, d.solarTemp, d.solarArea, d.solarMaterial, d.solarShowPV, d.solarLoadR, d.solarOpen]);
@@ -6438,7 +6438,7 @@ window.StemLab = window.StemLab || {
         React.useEffect(function() {
           var canvas = document.getElementById('semi-amp-canvas');
           if (!canvas) return;
-          function draw() { if (!canvas.isConnected) { cancelAnimationFrame(animRef.current); return; } canvasRef(canvas); if (!d.motionPaused && !semiReducedMotion()) animRef.current = requestAnimationFrame(draw); }
+          function draw() { if (!canvas.isConnected) { cancelAnimationFrame(animRef.current); return; } if (typeof document !== 'undefined' && document.hidden) { animRef.current = null; document.addEventListener('visibilitychange', function() { if (!document.hidden && canvas.isConnected && !d.motionPaused && !semiReducedMotion()) animRef.current = requestAnimationFrame(draw); }, { once: true }); return; } canvasRef(canvas); if (!d.motionPaused && !semiReducedMotion()) animRef.current = requestAnimationFrame(draw); }
           draw();
           return function() { cancelAnimationFrame(animRef.current); };
         }, [tab, subtool, d.motionPaused, d.ampType, d.ampVin, d.ampFreq, d.ampVdd, d.ampRd, d.ampShowBode, d.ampBiasPoint]);

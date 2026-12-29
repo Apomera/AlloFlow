@@ -1,357 +1,711 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>USM-Portland Transportation Demand Management (TDM) Plan</title>
-  <style>
-  :root {
-    --ink: #111827;
-    --muted: #374151;
-    --accent: #003366;
-    --accent-soft: #eff6ff;
-    --border: #cbd5e1;
-    --bg: #ffffff;
-    --row-alt: #f8fafc;
-  }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';">
+<title>USM-Portland Transportation Demand Management (TDM) Plan</title>
+<style>
   *, *::before, *::after { box-sizing: border-box; }
-  html { font-size: 16px; max-width: 100%; overflow-x: clip; }
-  body {
-    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
-    color: var(--ink);
-    background: var(--bg);
-    line-height: 1.55;
-    max-width: 58rem;
-    margin: 0 auto;
-    padding: 1.5rem 1rem 2.5rem;
-    overflow-wrap: break-word;
-    word-wrap: break-word;
-  }
-  a.skip-link {
-    position: absolute;
-    left: -9999px;
-    top: 0;
-    background: var(--accent);
-    color: #ffffff;
-    padding: 0.5rem 0.9rem;
-    font-weight: 600;
-    text-decoration: none;
-  }
-  a.skip-link:focus { left: 0.75rem; top: 0.75rem; z-index: 100; }
-  a { color: #004488; text-decoration: underline; overflow-wrap: anywhere; }
-  a:focus { outline: 3px solid #1d4ed8; outline-offset: 2px; }
-  header.doc-header {
-    border-bottom: 3px solid var(--accent);
-    padding-bottom: 1rem;
-    margin-bottom: 1.5rem;
-  }
-  .eyebrow {
-    font-size: 0.875rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--accent);
-    margin: 0 0 0.35rem;
-  }
-  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 0.5rem; color: var(--accent); }
-  h2 { font-size: 1.3rem; line-height: 1.3; margin: 1.75rem 0 0.65rem; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 0.25rem; }
-  h3 { font-size: 1.08rem; line-height: 1.35; margin: 1.2rem 0 0.45rem; color: #1e3a5f; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 56rem; padding: 1.75rem 1.25rem 3.5rem; line-height: 1.62; overflow-wrap: break-word; }
+  nav.skip-nav { position: relative; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #ffffff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; outline: 3px solid #ffd166; outline-offset: 2px; }
+  header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.4rem; }
+  .kicker { font-size: 0.8rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.35rem; }
+  h1 { font-size: 1.7rem; color: #0b2545; margin: 0 0 0.45rem; line-height: 1.24; }
+  h2 { font-size: 1.28rem; color: #0b2545; border-left: 4px solid #005a8d; padding-left: 10px; margin: 1.8rem 0 0.7rem; line-height: 1.3; }
+  h3 { font-size: 1.08rem; color: #0b2545; margin: 1.3rem 0 0.5rem; line-height: 1.35; }
   p { margin: 0 0 0.85rem; }
-  ul, ol { margin: 0 0 0.95rem 1.35rem; padding: 0; }
-  li { margin-bottom: 0.35rem; }
-  .meta-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-    gap: 0.5rem 1.1rem;
-    background: var(--accent-soft);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 0.85rem 1rem;
-    margin-top: 0.75rem;
-    font-size: 0.94rem;
-  }
-  .meta-grid p { margin: 0; }
-  .callout {
-    background: var(--accent-soft);
-    border-left: 4px solid var(--accent);
-    padding: 0.85rem 1rem;
-    margin: 1rem 0 1.25rem;
-    border-radius: 0 4px 4px 0;
-  }
-  .callout p:last-child { margin-bottom: 0; }
-  .table-wrap {
-    width: 100%;
-    max-width: 100%;
-    overflow-x: auto;
-    margin: 0.85rem 0 1.35rem;
-  }
-  .table-wrap:focus { outline: 3px solid #1d4ed8; outline-offset: 2px; }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.92rem;
-  }
-  caption {
-    text-align: left;
-    font-weight: 700;
-    color: var(--accent);
-    margin-bottom: 0.4rem;
-  }
-  th, td {
-    border: 1px solid var(--border);
-    padding: 0.45rem 0.6rem;
-    text-align: left;
-    vertical-align: top;
-  }
-  thead th {
-    background: var(--accent);
-    color: #ffffff;
-    font-weight: 600;
-  }
-  tbody tr:nth-child(even) { background: var(--row-alt); }
-  figure {
-    margin: 1rem 0 1.35rem;
-    padding: 0.9rem 1rem;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    background: #f8fafc;
-  }
-  figcaption {
-    font-size: 0.9rem;
-    color: var(--muted);
-    margin-top: 0.5rem;
-  }
-  footer.doc-footer {
-    margin-top: 2rem;
-    padding-top: 0.9rem;
-    border-top: 1px solid var(--border);
-    font-size: 0.88rem;
-    color: var(--muted);
-  }
-  @media print {
-    body { padding: 0; margin: 0; max-width: none; }
-    a.skip-link { display: none; }
-    .table-wrap { overflow: visible; }
-    tr, .callout, figure { break-inside: avoid; }
-    h2, h3 { break-after: avoid; }
-  }
+  ul, ol { margin: 0 0 1rem; padding-left: 1.45rem; }
+  li { margin: 0.25rem 0; }
+  nav.toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 1rem 1.2rem; margin: 1.2rem 0 1.6rem; }
+  nav.toc h2 { border: 0; padding: 0; margin: 0 0 0.55rem; font-size: 1.04rem; }
+  nav.toc ol { margin: 0; padding-left: 1.3rem; }
+  nav.toc a { display: inline-block; padding: 2px 0; }
+  .meta-note { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.75rem 1rem; font-size: 0.88rem; color: #334155; margin: 0.8rem 0 1.2rem; }
+  .table-wrap { position: relative; overflow-x: auto; max-width: 100%; margin: 1rem 0 1.3rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; background: #ffffff; }
+  caption { text-align: left; font-weight: 700; color: #0b2545; padding: 6px 0; }
+  th, td { border: 1px solid #cbd5e1; padding: 7px 9px; text-align: left; vertical-align: top; }
+  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
+  tbody th[scope="row"] { background: #f8fafc; font-weight: 600; color: #0f172a; }
+  a { color: #1e3a8a; text-decoration: underline; overflow-wrap: anywhere; }
+  a:focus-visible, .table-wrap:focus-visible { outline: 3px solid #1e3a8a; outline-offset: 2px; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88em; background: #f1f5f9; padding: 1px 4px; border-radius: 4px; }
+  footer { margin-top: 2.4rem; border-top: 1px solid #cbd5e1; padding-top: 0.9rem; font-size: 0.84rem; color: #475569; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+  @media (forced-colors: active) { a:focus-visible, .table-wrap:focus-visible { outline: 3px solid Highlight; } th, td, nav.toc, .meta-note { border: 1px solid CanvasText; } }
 </style>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to main content</a>
-  <header class="doc-header">
-    <p class="eyebrow">University of Southern Maine | Office of Sustainability (Prepared with VHB)</p>
-    <h1>USM-Portland Transportation Demand Management (TDM) Plan</h1>
-    <p>Comprehensive 7-chapter Transportation Demand Management Plan (Revised January 20, 2023) establishing parking supply accounting, multimodal context, mode split baselines, 2025/2030 targets, 26 TDM initiatives, and annual City of Portland monitoring protocols.</p>
-    
-        <div class="meta-grid">
-          <p><strong>Address:</strong> 96 Falmouth Street, Portland, ME 04103 (<a href="tel:+12077804718">(207) 780-4718</a>)</p>
-          <p><strong>Consulting Support:</strong> VHB, 500 Southborough Drive, Suite 105B, South Portland, ME 04106 (<a href="tel:+12078893150">(207) 889-3150</a>)</p>
-          <p><strong>Lead TDM Coordinator:</strong> Aaron Witham (<a href="mailto:aaron.z.witham@maine.edu">aaron.z.witham@maine.edu</a>, <a href="tel:+12077805947">(207) 780-5947</a>)</p>
-          <p><strong>Date:</strong> January 20, 2023 (52-page source; all 7 chapters &amp; 5 tables preserved)</p>
-        </div>
-  </header>
-  <main id="main-content">
-    
-        <div class="callout">
-          <p><strong>Remediation Scope Note:</strong> This accessible edition preserves all 7 chapters, all 5 quantitative data tables (Tables 1 through 5), all policy commitments, and all monitoring protocols from the 52-page January 20, 2023 TDM Plan. The 12 embedded GIS walkshed, bikeshed, transit, parking, and trip-origin raster maps (Figures 1 through 12) are represented through structured numeric text equivalents below.</p>
-        </div>
-
-        <section aria-labelledby="ch1-intro">
-          <h2 id="ch1-intro">1. Introduction, Facilities Master Plan, and Parking Supply</h2>
-          <p>The University of Southern Maine (USM) Portland campus spans approximately 30 acres with 27 buildings comprising 1,190,929 assignable square feet (ASF), located less than one mile from downtown Portland and linked to the Gorham campus (10 miles west) via METRO's Husky Line. Building on the Board of Trustees-approved 2019 Facilities Master Plan (see <a href="https://usm.maine.edu/president/master-plan">USM Facilities Master Plan</a>) and the 2017 Sustainability Plan (which targeted a 20% reduction in transportation greenhouse gas emissions from a FY 2006 baseline), this 2023 revision updates the original 2020 TDM Plan.</p>
-          <p>Key Portland Campus "Heart" capital projects triggering this TDM Plan include the 41,000 sq. ft. McGoldrick Career and Student Success Center, the 216,000 sq. ft. Portland Commons residence hall (580 beds), the new campus Quad, the Center for the Arts (CFA) building, and a four-level structured parking garage (504 automobile spaces, 6 motorcycle spaces, 250 covered secured bike parking spaces, and 58 Level-2 EV charging plugs).</p>
-
-          <h3>Table 1: City of Portland Condition of Approval for Supply of Parking</h3>
-          <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table 1">
-            <table>
-              <caption>Table 1: City of Portland Condition of Approval for Net New Parking Supply</caption>
-              <thead><tr><th scope="col">Item</th><th scope="col">Peak Demand or Supply Impact (Spaces)</th></tr></thead>
-              <tbody>
-                <tr><th scope="row">Residence Hall (Provision of Parking for 68% of 580 residents)</th><td>394</td></tr>
-                <tr><th scope="row">Displacement by Closure of Woodbury Lot</th><td>130</td></tr>
-                <tr><th scope="row">Displacement by Closure of Facilities Lot</th><td>41</td></tr>
-                <tr><th scope="row">Displacement by Revision of Central Heat Plant Lot</th><td>6</td></tr>
-                <tr><th scope="row">Displacement for Future Salt Shed in Law School Lot</th><td>4</td></tr>
-                <tr><th scope="row">Wishcamper Parking Lot Expansion Plan</th><td>-115</td></tr>
-                <tr><th scope="row">Reduction from TDM Strategies Applied to this Parking Pool</th><td>-64</td></tr>
-                <tr><th scope="row">TOTAL NET NEW PARKING NEED</th><td>396</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p>With the planned departure of the Maine Law School (reducing peak demand by at least 152 vehicles), the 504-space garage (approved January 2022), and campus-wide TDM reductions (144 spaces total, 80 beyond the initial 64-space credit), USM accommodates the 32 peak spaces required for the Center for the Arts while retaining a projected 75-space surplus for future growth (factoring in the 26-space Brighton Ave. roundabout loss).</p>
-        </section>
-
-        <section aria-labelledby="ch2-mobility">
-          <h2 id="ch2-mobility">2. Mobility Context, Transit Headways, and Sustainability Baseline</h2>
-          <ul>
-            <li><strong>Walking (Walkscore 78/100, "Very Walkable"):</strong> Adjacent to Oakdale's sidewalk grid and Forest Avenue retail, with shared-use pathways crossing under I-295 and connecting to Back Cove.</li>
-            <li><strong>Bicycling (Bikescore 93/100, "Biker's Paradise"):</strong> Connected to Brighton Ave., Deering Ave., Bedford St., Forest Ave., Back Cove Trail, and Eastern Prom Trail (entire Portland peninsula within 2 miles; South Portland, Westbrook, and Falmouth border within 5 miles). METRO Husky Line buses carry 3 bikes; other METRO buses carry 2. On campus: 16 rack locations (250 spaces), repair stand, and commuter showers at Sullivan Gym.</li>
-            <li><strong>Public Transit:</strong> Free unlimited Greater Portland METRO access for USM students, faculty, and staff with USM ID. Direct stops on Bedford Street (Husky Line, Route 4) and within 0.25 miles (Route 2, Route 8, RTP Lakes Region Explorer).</li>
-            <li><strong>Existing Parking Supply:</strong> 11 lots (1,701 total spaces, including 1,155 spaces in the existing Abromson Garage). Student transportation fee: $55 to $110/semester; employee permit: $25/year; visitor rate: $2/hr (increased to $3/hr in Fall 2022) weekdays 7 AM to 5 PM, free evenings and snow bans.</li>
-            <li><strong>Regional TDM Partners:</strong> GO MAINE (Emergency Ride Home up to 8 times/year, Way 2 Go Maine challenge, vanpool matching for 5 to 15 commuters, rewards), Bicycle Coalition of Maine (Portland Slow Ride, Traffic Skills 101, $7 bulk helmets), Bicycle Benefit, Cycling Savvy, and Best Employers for Commuters.</li>
-          </ul>
-
-          <h3>Table 2: Direct Transit Route Headways and Service Span</h3>
-          <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table 2">
-            <table>
-              <caption>Table 2: Scheduled Headways (Minutes) and Service Spans Serving USM Portland</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Stop Location &amp; Route</th>
-                  <th scope="col">Weekday Headways (Peak / Day / Eve) &amp; Span</th>
-                  <th scope="col">Saturday Headways (Day / Eve) &amp; Span</th>
-                  <th scope="col">Sunday Headways (Day / Eve) &amp; Span</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><th scope="row">Bedford St USM: Husky Line</th><td>30 / 30 / 50 min (6:30 AM to 10:30 PM)</td><td>45 / 45 min (8:30 AM to 11:00 PM)</td><td>45 / 45 min (8:00 AM to 7:00 PM)</td></tr>
-                <tr><th scope="row">Bedford St USM: Route 4</th><td>30 / 30 / 60 min (5:30 AM to 11:30 PM)</td><td>30 / 60 min (6:00 AM to 11:30 PM)</td><td>45 min / None (8:30 AM to 7:30 PM)</td></tr>
-                <tr><th scope="row">Forest at Bedford: Route 2</th><td>20 / 30 / 60 min (6:00 AM to 11:00 PM)</td><td>60 / 60 min (6:30 AM to 10:30 PM)</td><td>60 min / None (8:30 AM to 4:40 PM)</td></tr>
-                <tr><th scope="row">Forest at Bedford: Lakes Region Explorer</th><td>180 / 180 / 180 min (6:00 AM to 10:30 PM)</td><td>No service</td><td>No service</td></tr>
-                <tr><th scope="row">Hannaford Plaza: Route 8</th><td>30 / 30 min / None (7:00 AM to 6:00 PM)</td><td>60 min / None (8:00 AM to 6:00 PM)</td><td>60 min / None (9:00 AM to 4:00 PM)</td></tr>
-                <tr><th scope="row">Zoom Turnpike Express</th><td>30 min Peak / None (6:00 AM to 6:40 PM)</td><td>No service</td><td>No service</td></tr>
-              </tbody>
-            </table>
-          </div>
-
-          <h3>Table 3: Suggested TDM Tactics from 2017 Sustainability Plan</h3>
-          <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table 3">
-            <table>
-              <caption>Table 3: Original Sustainability Plan TDM Strategies and 2019 Inception Progress</caption>
-              <thead><tr><th scope="col">Category</th><th scope="col">Original TDM Strategy</th><th scope="col">Progress at TDM Plan Inception (2019)</th></tr></thead>
-              <tbody>
-                <tr><th scope="row">Shuttle</th><td>Extend shuttle routes and improve shuttle footprint</td><td>Partnered with Greater Portland METRO for free system-wide rides for students, staff, and faculty.</td></tr>
-                <tr><th scope="row">Carsharing</th><td>Explore starting a campus carshare program</td><td>Explored options with one carshare vendor and fleet integration models.</td></tr>
-                <tr><th scope="row">Comprehensive TDM</th><td>Create a Comprehensive TDM Strategy</td><td>Fulfilled through development of this TDM Plan.</td></tr>
-                <tr><th scope="row">Bicycle Infrastructure</th><td>Provide bike infrastructure, education, and bikeshare</td><td>Installed 16 racks (250 spaces), Portland's first campus fix-it work stand, and online biking resources.</td></tr>
-                <tr><th scope="row">Carpooling</th><td>Create carpooling infrastructure and education</td><td>Researched carpool apps and interviewed campus stakeholders.</td></tr>
-                <tr><th scope="row">Hybrid &amp; EV Discounts</th><td>Create modest incentives for hybrid/EVs</td><td>Provided free EV charging station at garage; additional stations planned for garage, Wishcamper, and Gorham.</td></tr>
-                <tr><th scope="row">Incentive Program</th><td>Partner with Rise-Up for commuting health credits</td><td>Wellness Committee agreed to collaborate on alternative-commute health incentives.</td></tr>
-                <tr><th scope="row">Carbon On-Setting</th><td>Explore local low-income carbon on-setting project</td><td>Office of Sustainability pursued a home weatherization project instead.</td></tr>
-                <tr><th scope="row">Sustainable Business Travel</th><td>Incentivize lower-carbon business travel</td><td>Measured baseline carbon footprint of University business travel.</td></tr>
-                <tr><th scope="row">Parking Enforcement</th><td>Create dedicated parking enforcement division</td><td>Division created separate from Public Safety; staff hired and active enforcement began.</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section aria-labelledby="ch3-patterns">
-          <h2 id="ch3-patterns">3. Existing Transportation Patterns and Alternative Mode Potential</h2>
-          <p>The Spring 2019 USM Transportation Survey (approximately 1,000 respondents) established the pre-pandemic baseline: 78% of all USM affiliates drove alone at least once per week (94% of employees and 81% of students parked on campus; 25% of commuter students rode METRO). For USM Portland specifically, the commute mode split was <strong>73% Drive Alone, 11% Walk/Bike, 8% Carpool, 6% Transit, and 2% Motorcycle</strong> (average one-way commute: 13.8 miles). For inter-campus Portland-Gorham trips, 40% took transit, 37% drove alone, 20% carpooled, 3% biked, and 1% used a motorcycle.</p>
-          <figure aria-label="Structured summary of Figures 1 through 12 GIS sheds and commute potential analyses showing walking, bicycling, and transit opportunity zones">
-            <ul>
-              <li><strong>Drive-Time Catchment (Figures 8 and 9):</strong> 50% of faculty and staff permit holders live within a 20-minute drive of Portland campus; 94% live within 60 minutes.</li>
-              <li><strong>Walk Potential (Figures 1 and 10):</strong> 6% of permit holders live within 1 mile (5% or ~251 FTE use non-auto modes); 16% live within 2 miles (9% use non-auto modes).</li>
-              <li><strong>Bike Potential (Figures 5 and 11):</strong> 35% of employees and commuter students (~1,759 FTE) live within 5 miles, yet only 12% use non-motorized modes, with adoption dropping sharply beyond 2.5 miles.</li>
-              <li><strong>Transit Potential (Figures 6 and 12):</strong> 10% (503 FTE) live within walking distance of a direct route and 24% can reach campus in under 1 hour by transit. Direct-route permit holder proximity: Husky Line (459), Route 4 (451), Route 2 (352), Route 8 (270); transfer Routes 9A/9B reach 611 affiliates.</li>
-            </ul>
-            <figcaption>Quantitative summary of the 12 spatial maps and mode-potential charts in Chapters 2 and 3.</figcaption>
-          </figure>
-        </section>
-
-        <section aria-labelledby="ch4-coord">
-          <h2 id="ch4-coord">4. TDM Coordinator Governance</h2>
-          <p>TDM management is shared by three University roles reporting through Operations: the <strong>Director of Sustainability</strong> (Lead TDM Coordinator, Aaron Witham, <a href="mailto:aaron.z.witham@maine.edu">aaron.z.witham@maine.edu</a>, <a href="tel:+12077805947">(207) 780-5947</a>) focusing on long-term demand reduction, orientation, regional partnerships (City of Portland, METRO, Go Maine), and annual reporting; the <strong>Manager of Parking and Transportation Services</strong> focusing on short-term operations, vehicle/bike infrastructure, enforcement, and automated count data; and the <strong>Associate Vice President of Operations</strong> providing executive oversight.</p>
-        </section>
-
-        <section aria-labelledby="ch5-goals">
-          <h2 id="ch5-goals">5. Transportation Demand Reduction Goals</h2>
-          <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table 4">
-            <table>
-              <caption>Table 4: Summary of TDM Targets Following City of Portland Reporting Guidelines (Original 11/3/2020; Revised 1/20/2023)</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Metric Category</th>
-                  <th scope="col">Sub-Metric</th>
-                  <th scope="col">Baseline Data</th>
-                  <th scope="col">TDM Plan Reduction Target</th>
-                  <th scope="col">Reporting Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><th scope="row">Vehicular Trips</th><td>AM Peak Hour (7:30 to 8:30 AM)</td><td>581 trips (2023 opening baseline)</td><td>3 to 6% reduction (17 to 35 trips) by 2025</td><td>Report forthcoming in 2023</td></tr>
-                <tr><th scope="row">Vehicular Trips</th><td>PM Peak Hour (4:30 to 5:30 PM)</td><td>381 trips (2023 opening baseline)</td><td>3 to 6% reduction (12 to 23 trips) by 2025</td><td>Report forthcoming in 2023</td></tr>
-                <tr><th scope="row">Mode Split</th><td>Single-Occupancy Vehicle (SOV)</td><td>75% (2019 survey)</td><td>Reduce to 70% by 2030</td><td>Report forthcoming in 2023</td></tr>
-                <tr><th scope="row">Mode Split</th><td>Non-SOV (Carpool 8%, Walk/Bike 11%, Transit 6%)</td><td>25% (2019 survey)</td><td>Increase to 30% by 2030</td><td>Report forthcoming in 2023</td></tr>
-                <tr><th scope="row">On-Site Parking</th><td>Peak Hour Occupancy (12:30 to 1:30 PM)</td><td>1,435 vehicles (Fall 2018)</td><td>10 to 14% reduction (144 to 201 vehicles) by 2025</td><td>Report forthcoming in 2023</td></tr>
-                <tr><th scope="row">GHG Emissions</th><td>Commuting Scope 3 Emissions</td><td>2.0 MT CO2e per capita (2006)</td><td>20% reduction (0.4 MT CO2e/capita) by 2025; carbon neutral by 2040</td><td>Report forthcoming in 2023</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section aria-labelledby="ch6-strategies">
-          <h2 id="ch6-strategies">6. Trip, Parking, Mode Split, and GHG Reduction Strategies</h2>
-          <p>Core strategies committed by USM are marked with <strong>[Core]</strong> below. Key milestones include expanding Portland campus bike parking from 250 to 670 spaces (plus 10 at the CFA), installing 29 Level-2 EV charging stations (58 plugs), designating 50 prime carpool spaces, launching the Residential Parking Buyout Program (up to 200 buyouts), and continuing the free METRO Pass Program. Complete City Project details are available at the <a href="https://thecompletecity.com/disconnected/">Complete City Project Disconnected Study</a>.</p>
-
-          <h3>Table 5: Overview of 26 TDM Initiatives for USM</h3>
-          <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table 5">
-            <table>
-              <caption>Table 5: USM TDM Strategy Matrix, Launch Dates, and Intervention Pillars</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Category</th>
-                  <th scope="col">Strategy (* = Core Commitment)</th>
-                  <th scope="col">Launch Date / Status</th>
-                  <th scope="col">Intervention Pillars</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><th scope="row">Walking</th><td>Participate in The Complete City Project</td><td>Completed 2020</td><td>Education</td></tr>
-                <tr><th scope="row">Walking</th><td>Hold Sustainable-Fit Commute Fitness Challenges</td><td>Completed 2022 &amp; Ongoing</td><td>Incentives</td></tr>
-                <tr><th scope="row">Biking</th><td>*Co-launch City Bikeshare (Tandem Mobility)</td><td>Completed 2022 &amp; Ongoing</td><td>Infrastructure</td></tr>
-                <tr><th scope="row">Biking</th><td>Build Covered Bicycle Repair Station in Garage</td><td>Fall 2023</td><td>Infrastructure, Education</td></tr>
-                <tr><th scope="row">Biking</th><td>Promote Local Bike Activities (BCM workshops/swaps)</td><td>Completed 2022 &amp; Ongoing</td><td>Incentives, Education</td></tr>
-                <tr><th scope="row">Biking</th><td>*Improve Bike Infrastructure (250 to 670+ spaces)</td><td>Fall 2023</td><td>Infrastructure</td></tr>
-                <tr><th scope="row">Biking</th><td>Apply for Bike Friendly University Certification</td><td>Fall 2023</td><td>Infrastructure, Incentives, Education</td></tr>
-                <tr><th scope="row">Transit</th><td>*Continue Free METRO Pass Program</td><td>Completed 2022 &amp; Ongoing</td><td>Infrastructure, Incentives</td></tr>
-                <tr><th scope="row">Transit</th><td>Promote &amp; Market METRO to Students, Staff &amp; Faculty</td><td>Completed Fall 2021 &amp; Ongoing</td><td>Incentives, Education</td></tr>
-                <tr><th scope="row">Transit</th><td>Work with METRO to Incentivize Event Travel</td><td>Fall 2025</td><td>Incentives, Education</td></tr>
-                <tr><th scope="row">Transit</th><td>Propose Transit Service Expansion Beyond Husky Line</td><td>Completed Fall 2022</td><td>Infrastructure</td></tr>
-                <tr><th scope="row">Transit</th><td>Install Real-Time Transit Screen on Portland Campus</td><td>Spring 2024</td><td>Infrastructure</td></tr>
-                <tr><th scope="row">Transit</th><td>Subsidize City-Link Passes for LAC Students</td><td>Spring 2024</td><td>Incentives</td></tr>
-                <tr><th scope="row">*Carpool / Telework</th><td>Designate 50 Prime Carpool Spaces</td><td>Completed Fall 2022</td><td>Infrastructure, Incentives</td></tr>
-                <tr><th scope="row">*Carpool / Telework</th><td>Expand Rideshare Matching Opportunities</td><td>Fall 2024</td><td>Education</td></tr>
-                <tr><th scope="row">*Carpool / Telework</th><td>Promote UMS Telework &amp; Flexwork Policy</td><td>Completed Spring 2020 &amp; Ongoing</td><td>Incentives, Education</td></tr>
-                <tr><th scope="row">*Carpool / Telework</th><td>Restructure Course Schedule (45 min earlier start)</td><td>Completed Fall 2020</td><td>Infrastructure</td></tr>
-                <tr><th scope="row">Parking Pricing</th><td>*Establish Residential Parking Buyout Program</td><td>Fall 2023</td><td>Incentives</td></tr>
-                <tr><th scope="row">Parking Pricing</th><td>Host Carshare Program to Support Buyouts</td><td>Fall 2023</td><td>Infrastructure, Incentives</td></tr>
-                <tr><th scope="row">Parking Pricing</th><td>*Unbundle Student Parking Fees (pending BOT)</td><td>To be determined</td><td>Incentives, Education</td></tr>
-                <tr><th scope="row">Parking Pricing</th><td>Build Additional EV Charging Stations (58 new plugs)</td><td>Spring 2023 &amp; Ongoing</td><td>Infrastructure</td></tr>
-                <tr><th scope="row">Parking Pricing</th><td>Review Parking Price Levels ($2 to $3/hr visitor)</td><td>Completed Fall 2020 &amp; Ongoing</td><td>Incentives</td></tr>
-                <tr><th scope="row">Comms &amp; Marketing</th><td>*Hold New Student &amp; Employee Transportation Orientations</td><td>Completed Fall 2022 &amp; Ongoing</td><td>Incentives, Education</td></tr>
-                <tr><th scope="row">Comms &amp; Marketing</th><td>*Revise USM Transportation Website</td><td>Completed Fall 2022 &amp; Ongoing</td><td>Education</td></tr>
-                <tr><th scope="row">Comms &amp; Marketing</th><td>*Publish Multimodal Access Guide</td><td>Completed Fall 2021 &amp; Ongoing</td><td>Education</td></tr>
-                <tr><th scope="row">Comms &amp; Marketing</th><td>Offer Emergency Ride Home Service</td><td>Fall 2023</td><td>Incentives</td></tr>
-              </tbody>
-            </table>
-          </div>
-
-          <h3>Potential Greater Portland Regional Transit Impacts (VHB Estimates)</h3>
-          <ul>
-            <li><strong>15-minute Husky Line frequency:</strong> 39 (2.5%) to 79 (5%) fewer peak-hour parking spaces.</li>
-            <li><strong>15-minute METRO Routes 2 and 4 frequency:</strong> 39 (2.5%) to 79 (5%) fewer peak-hour parking spaces.</li>
-            <li><strong>Coordinated 10-minute headways to downtown:</strong> 8 (0.5%) to 16 (1%) fewer peak-hour parking spaces.</li>
-            <li><strong>Local on-demand circulator shuttle:</strong> 56 (3.5%) to 111 (7%) fewer peak-hour parking spaces.</li>
-            <li><strong>Route 8 downtown loop routed through USM:</strong> 43 (2.7%) to 86 (5.4%) fewer peak-hour parking spaces.</li>
-          </ul>
-        </section>
-
-        <section aria-labelledby="ch7-monitoring">
-          <h2 id="ch7-monitoring">7. Monitoring and Reporting Plan (2023 through 2030)</h2>
-          <p>Through 2030 (the horizon of the Facilities Master Plan), USM will conduct four annual monitoring activities and submit an Annual TDM Status and Monitoring Report plus an EV Use and Forecast Report (starting 2024) to the City of Portland TDM Program Manager on or before <strong>May 15</strong> each year:</p>
-          <ol>
-            <li><strong>Trip Generation Counts:</strong> Automated garage entry/exit counts during AM (7:30 to 8:30 AM) and PM (4:30 to 5:30 PM) peak hours, Monday through Wednesday in October, scaled from garage supply (~87% of campus spaces in 2024) to surface lots.</li>
-            <li><strong>Parking Occupancy Counts:</strong> Hourly occupancy observations from 8:00 AM to 6:00 PM across a representative 3-day classes-in-session period in October, distinguishing employees, students, and transient/visitor users.</li>
-            <li><strong>Annual Travel Survey:</strong> Employee and student survey conducted in Spring or Fall (non-holiday week) capturing mode frequency, destinations, drive-alone barriers, incentive interest, walk/bike corridor improvements, EV ownership, and Bike Friendly University metrics.</li>
-            <li><strong>Annual TDM &amp; EV Forecast Report:</strong> Delivered to the City of Portland Planning and Transportation Division by May 15 annually, detailing implemented strategies, participation, lessons learned, baseline-to-target goal table, and next-year EV charger proposals.</li>
-          </ol>
-        </section>
-      
-  </main>
-  <footer class="doc-footer">
-    <p>Source: University of Southern Maine, Office of Sustainability, USM-Portland Transportation Demand Management Plan (Revised January 20, 2023, 52 pp.). Remediated to WCAG 2.2 AA HTML and PDF/UA-2 via the AlloFlow remediation pipeline.</p>
-  </footer>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
+<header>
+  <p class="kicker">University of Southern Maine &middot; Public Operations &amp; Institutional Governance</p>
+  <h1>USM-Portland Transportation Demand Management (TDM) Plan</h1>
+  <p class="meta-note"><strong>Full Verbatim Accessible Edition</strong> (52 source pages &middot; Document ID: <code>usm_ops_108</code>). Remediated from <a href="00_ORIGINAL_SOURCE.pdf">Original Source PDF (<code>00_ORIGINAL_SOURCE.pdf</code>)</a> (<a href="https://usm.maine.edu/sustainability/wp-content/uploads/sites/436/2023/03/TDM-Plan-Revised-1-20-2023.FINAL_.lf_.pdf">Public Source Document</a>). Unsigned draft held for human assistive-technology review.</p>
+</header>
+<nav class="toc" aria-label="Table of contents">
+  <h2>Table of Contents</h2>
+  <ol>
+    <li><a href="#plan">Plan</a></li>
+    <li><a href="#table-of-contents">Table of Contents</a></li>
+    <li><a href="#list-of-tables">List of Tables</a></li>
+    <li><a href="#list-of-figures">List of Figures</a></li>
+    <li><a href="#management-to-achieve-and-build-upon-the-parking">management, to achieve and build upon the parking demand</a></li>
+    <li><a href="#usm-portland">USM Portland</a></li>
+    <li><a href="#commitment-to-tdm">Commitment to TDM</a></li>
+    <li><a href="#development-proposal-facilities-master-plan-prog">Development Proposal: Facilities Master Plan Program Elements</a></li>
+    <li><a href="#parking-supply-and-demand">Parking Supply and Demand</a></li>
+    <li><a href="#ways-that-one-can-access-the-usm-campus-as-well-">ways that one can access the USM campus as well as opportunities</a></li>
+    <li><a href="#walking-and-the-pedestrian-environment">Walking and the Pedestrian Environment</a></li>
+    <li><a href="#bicycling-environment-and-infrastructure">Bicycling Environment and Infrastructure</a></li>
+    <li><a href="#public-transit">Public Transit</a></li>
+    <li><a href="#other-mobility">Other Mobility</a></li>
+    <li><a href="#parking-facilities-and-policy">Parking Facilities and Policy</a></li>
+    <li><a href="#regional-tdm-program">Regional TDM Program</a></li>
+    <li><a href="#tdm-at-usm">TDM at USM</a></li>
+    <li><a href="#the-development-of-targeted-tdm-strategies-that-">the development of targeted TDM strategies that offer a greater</a></li>
+    <li><a href="#transportation-survey-mode-shares-and-travel-beh">Transportation Survey: Mode Shares and Travel Behavior</a></li>
+    <li><a href="#commute-trip-origins-based-on-parking-permit-dat">Commute Trip Origins Based on Parking Permit Data</a></li>
+    <li><a href="#alternative-mode-potential-opportunities-for-tdm">Alternative Mode Potential: Opportunities for TDM</a></li>
+    <li><a href="#walk-potential">Walk Potential</a></li>
+    <li><a href="#bicycling-potential">Bicycling Potential</a></li>
+    <li><a href="#transit-potential">Transit Potential</a></li>
+    <li><a href="#tdm-program-management-responsibilities-will-be-">TDM program management responsibilities will be designated to</a></li>
+    <li><a href="#occupancy-vehicle-trips-thus-reducing-overall-tr">occupancy vehicle trips, thus reducing overall trips, demand for</a></li>
+    <li><a href="#usm-s-multimodal-strengths-but-pushes-forward-th">USM’s multimodal strengths but pushes forward-thinking and</a></li>
+    <li><a href="#walking-initiatives">Walking Initiatives</a></li>
+    <li><a href="#biking-initiatives">Biking Initiatives</a></li>
+    <li><a href="#transit-initiatives">Transit Initiatives</a></li>
+    <li><a href="#carpooling-telecommuting-and-time-of-day-initiat">Carpooling, Telecommuting and Time of Day Initiatives</a></li>
+    <li><a href="#parking-pricing-initiatives">Parking Pricing Initiatives</a></li>
+    <li><a href="#communications-and-marketing-initiatives">Communications and Marketing Initiatives</a></li>
+    <li><a href="#potential-greater-portland-initiatives">Potential Greater Portland Initiatives</a></li>
+    <li><a href="#strategies-furthermore-via-regular-periodic-repo">strategies. Furthermore, via regular periodic reports, USM will provide</a></li>
+    <li><a href="#evidence-to-the-city-of-the-applicant-s-diligenc">evidence to the City of the applicant’s diligence in implementing the</a></li>
+    <li><a href="#trip-generation-counts">Trip Generation Counts</a></li>
+    <li><a href="#parking-occupancy-counts">Parking Occupancy Counts</a></li>
+    <li><a href="#survey-of-commuting-patterns-mode-split-and-ghg-">Survey of Commuting Patterns, Mode Split and GHG Emissions</a></li>
+    <li><a href="#status-and-monitoring-report">Status and Monitoring Report</a></li>
+    <li><a href="#monitoring-schedule">Monitoring Schedule</a></li>
+  </ol>
+</nav>
+<main id="main-content">
+<p><strong>University of Southern Maine (USM)</strong></p>
+<p><strong>Portland Campus</strong></p>
+<section id="plan" aria-labelledby="plan-h">
+<h2 id="plan-h">Plan</h2>
+<p>University of Southern Maine 96 Falmouth Street Portland, Maine 04103 <a href="tel:+12077804718">(207) 780-4718</a> PREPARED WITH SUPPORT FROM 500 Southborough Drive, Suite 105B South Portland, Maine 04106 <a href="tel:+12078893150">207.889.3150</a> January 20, 2023</p>
+<p>USM-Portland Transportation Demand Management (TDM) Plan</p>
+</section>
+<section id="table-of-contents" aria-labelledby="table-of-contents-h">
+<h2 id="table-of-contents-h">Table of Contents</h2>
+<p>1 Introduction ............................................................................................................... 3 USM Portland ............................................................................................................................................. 3 Commitment to TDM .............................................................................................................................. 4 Development Proposal: Facilities Master Plan Program Elements .......................................</p>
+<p>5 Parking Supply and Demand……………………………………………………………………………….....6 2 Mobility Context ........................................................................................................ 9 Walking and the Pedestrian Environment ...................................................................................... 9 Bicycling Environment and Infrastructure .................................................................................... 11 Public Transit ............................................................................................................................................</p>
+<p>14 Other Mobility ......................................................................................................................................... 17 Parking Facilities and Policy ............................................................................................................... 17 Regional TDM Program ....................................................................................................................... 19 TDM at USM .............................................................................................................................................</p>
+<p>20 3 Existing Transportation Patterns ............................................................................23 Transportation Survey: Mode Shares and Travel Behavior .................................................... 23 Commute Trip Origins Based on Parking Permit Data ............................................................ 25 Alternative Mode Potential: Opportunities for TDM ................................................................</p>
+<p>28 4 TDM Coordinator .....................................................................................................31 5 Transportation Demand Reduction Goals .............................................................33 6 Trip, Parking, Mode Split and GHG Reduction Strategies ...................................37 7 Monitoring and Reporting Plan .............................................................................47</p>
+<h3>i Table of Contents</h3>
+<p>USM-Portland Transportation Demand Management (TDM) Plan</p>
+</section>
+<section id="list-of-tables" aria-labelledby="list-of-tables-h">
+<h2 id="list-of-tables-h">List of Tables</h2>
+<h3>Table No. Description Page</h3>
+<h3>Table 1: City of Portland’s Condition of Approval for Supply of Parking…………………..……………7</h3>
+<p>Table 2: Direct Transit Route Headways ...................................................................................................... 16 Table 3: Suggested TDM Tactics from Sustainability Plan .................................................................... 21</p>
+<h3>Table 4: Summary of Targets Following City of Portland Reporting Guidelines………………...…34</h3>
+<p>Table 5: Overview of TDM Initiatives for USM ........................................................................................... 38</p>
+</section>
+<section id="list-of-figures" aria-labelledby="list-of-figures-h">
+<h2 id="list-of-figures-h">List of Figures</h2>
+<h3>Figure No. Description Page</h3>
+<p>Figure 1: 1-Mile Walkshed from USM Portland Campus ...................................................................... 10 Figure 2: Portland Campus Map ..................................................................................................................... 11 Figure 3: Forest Avenue Bi-Passing I-295 .................................................................................................... 12 Figure 4: Shared Use Path Available on Forest Avenue.. ....................................................................... 13 Figure 5: Bikeshed from USM ..........................................................................................................................</p>
+<p>14 Figure 6: Transit Service at USM Portland ................................................................................................... 16 Figure 7: Parking Spaces at USM Portland ................................................................................................. 18 Figure 8: Distribution of Home (Commute Trip Origins) – Southern Maine Area ...................... 26 Figure 9: Distribution of Home (Commute Trip Origins) – Greater Portland Area ..................... 27 Figure 10: Walk Potential ...................................................................................................................................</p>
+<p>28 Figure 11: Bike Potential .................................................................................................................................... 29 Figure 12: Transit Potential ............................................................................................................................... 30</p>
+<h3>ii Table of Contents</h3>
+<p>University of Southern Maine – Portland – Transportation Demand Management (TDM) Plan</p>
+</section>
+<p><strong>Introduction</strong></p>
+<p><strong>This Transportation Demand Management (TDM) plan provides a</strong></p>
+<p><strong>cohesive strategy for continuing a successful TDM program for the</strong></p>
+<p><strong>University of Southern Maine (USM) Portland campus. This plan seeks</strong></p>
+<p><strong>to enhance multimodal accessibility, ensure the use of non-vehicular</strong></p>
+<p><strong>modes, and discourage the use of driving through parking</strong></p>
+<section id="management-to-achieve-and-build-upon-the-parking" aria-labelledby="management-to-achieve-and-build-upon-the-parking-h">
+<h2 id="management-to-achieve-and-build-upon-the-parking-h">management, to achieve and build upon the parking demand</h2>
+<p>reduction goals for the campus. The TDM Plan expresses a TDM program of strategies and timeframe for when USM intends to implement the various strategies. The strategies aim at promoting walking and bicycling, improving transit service to promote ridership, promoting carpooling, , and managing parking demand via changes to USM’s pricing and permit policies.</p>
+</section>
+<section id="usm-portland" aria-labelledby="usm-portland-h">
+<h2 id="usm-portland-h">USM Portland</h2>
+<p>The University of Southern Maine (USM) Portland campus encompasses approximately 30 acres, with 27 buildings comprising 1,190,929 assignable square feet (ASF). Located less than one mile from the heart of downtown Portland, the Portland campus provides excellent access to social, cultural and internship opportunities. Linked to the Gorham campus ten miles to the west and the Portland city center via frequent bus service (METRO’s Husky Line), the Portland campus also has convenient access and visibility from Interstate Highway 295,</p>
+<p>University of Southern Maine – Portland – Transportation Demand Management (TDM) Plan with Forest Avenue serving as the primary roadway arrival point. A second important arrival point onto the campus is the roundabout at the intersection of Deering Avenue, Brighton Avenue, and Falmouth Streets. Bedford Street bisects the campus providing access to most of the parking lots and structured parking for the campus.</p>
+<p>The campus is in a completely developed urban neighborhood. The adjacent land consists of Interstate Highway 295 on the south-east border, commercial uses on the north east (along Forest Avenue), and residential uses on the northwest, west and south west. The largest adjacent land use is the Oakhurst Dairy distribution center between the campus and Forest Avenue. The adjacent residential areas provide housing for some of USM’s students but are generally a set of very solid and cohesive neighborhoods. Currently, no students reside on the Portland campus, but that will change in the summer of 2023 when a new residence hall will come online.</p>
+<p>In 2017 and 2018, the University of Southern Maine undertook a process that resulted in a final Facilities Master Plan approval by the Board of Trustees in January 2019. 1 The process included information gathering via tours of all three campuses, extensive internal and external stakeholder interviews, and public input. The plan incorporates the visions, goals, facilities assessments, and the campus space needs assessments into a set of campus physical development recommendations. USM is now embarking in implementing specific capital projects identified in the plan.</p>
+</section>
+<section id="commitment-to-tdm" aria-labelledby="commitment-to-tdm-h">
+<h2 id="commitment-to-tdm-h">Commitment to TDM</h2>
+<p>USM has a history of promoting Transportation Demand Management (TDM) strategies on its campuses. For starters, TDM clearly falls within two guiding principles of the University’s Facilities Master Plan through its attempt to increase non-private vehicular transportation and reduce related transportation emissions:</p>
+<ul>
+  <li>Mobility —the Master Plan supports robust pedestrian, bicycle, shuttle bus, ride share and metropolitan and regional public transit systems that look beyond private vehicular parking to meet the transportation needs of the campus community.</li>
+  <li>Sustainability —the plan supports all existing sustainability policies of the University. TDM also indirectly relates to several other guiding principles as a result of potential outcomes from a TDM program:</li>
+  <li>Student Experience —the process, plan, and implementation focuses upon improving the students’ academic, co-curricular and living experience on each of the campuses.</li>
+  <li>Public Safety —the plan and subsequent implementation seeks to provide the safest campus environment possible through physical, programmatic, and operational improvements, including those in response to public health threats like Covid-19.</li>
+</ul>
+<p>1 For more details, please visit usm.maine.edu/president/master-plan .</p>
+<p>University of Southern Maine – Portland – Transportation Demand Management (TDM) Plan</p>
+<ul>
+  <li>Neighbors —the plan seeks to establish campuses and campus communities that are positive members of the neighborhoods, mitigating negative impact and providing a beautiful and inviting campus landscape for all neighborhood members to enjoy.</li>
+  <li>Aesthetics —the visual quality of the campus facilities is important to creating an environment that meets the mission and goals of the University. The implementation of TDM measures provides USM with the ability to make access to the campus more enjoyable and safer for affiliates (because of reduced traffic), improved relations with neighbors (because of decreased traffic and parking concerns), and decreased campus space dedicated to parking. As a result, the University introduced TDM for the first time within its 2017 Sustainability Plan. The sustainability plan set a quantitative goal for sustainability efforts related to transportation and established a baseline of strategies to achieve that goal. Per the sustainability plan, the goal related to transportation was to reduce greenhouse gas emissions from transportation by 20 percent from a Fiscal Year (FY) 2006 baseline. TDM- related strategies suggested by the Sustainability Plan are presented in Chapter 3; one recommendation was to develop a TDM plan. To further understand how TDM will play a role as the campus continues to transform, USM hired VHB to develop a comprehensive TDM Plan that will allow the University to meet their sustainability goals while responsibly meeting user parking demands (and limiting the additional parking supply requirements). To develop a strategic approach for USM transportation that leverages current realities in developing future outcomes, VHB and USM hosted a series of stakeholder meetings and interviews. These conversations helped inform the proposed strategies presented in the first generation of this TDM plan, which was published in 2020. The plan presented here builds on the 2020 plan, modifying strategies to address lessons learned and behaviors observed through the first two years of implementation.</li>
+</ul>
+</section>
+<section id="development-proposal-facilities-master-plan-prog" aria-labelledby="development-proposal-facilities-master-plan-prog-h">
+<h2 id="development-proposal-facilities-master-plan-prog-h">Development Proposal: Facilities Master Plan Program Elements</h2>
+<p>Consistent with the USM Facilities Master Plan approved January 27, 2019, USM has several development program aspirations that have triggered the initial development of this TDM Plan and continue to influence it. The University is actively building the new campus “heart”, consisting of the following capital projects:</p>
+<ul>
+  <li>Career and Student Success Center —This building, now named the McGoldrick Center, will replace the dining and cocurricular activity space formerly in the Woodbury Campus Center. In addition, the vision for this building is to provide a common place for programs and functions that support both the academic success and long-term professional success of the USM student. The building is anticipated to be approximately 41,000 square feet.</li>
+  <li>Student Housing — This approximately 216,000 square-feet building will house upwards of 580 beds to accommodate upper class undergraduate students and graduate students.</li>
+</ul>
+<p>University of Southern Maine – Portland – Transportation Demand Management (TDM) Plan</p>
+<ul>
+  <li>“Quad” —A key component of the transformation of the Portland Campus is a second campus open space, located adjacent to the residence halls and the Career and Student Success Center.</li>
+  <li>Center for the Arts Building - Framing the west side of campus along the former Brighton Ave. Extension, this building will include classroom space, a recital hall, and a visual arts gallery.</li>
+  <li>Structured Parking - A four-level structured parking garage is being built next to the existing parking garage adjacent to the Abromson Center. Not only will the facility accommodate approximately 504 automobile spaces and six motorcycle spaces, it will also contain 250 covered, secured long-term bike parking spaces and 58 level-two electric vehicle charging plugs. The development noted above may be followed by additional capital projects on USM’s Portland campus.</li>
+</ul>
+</section>
+<section id="parking-supply-and-demand" aria-labelledby="parking-supply-and-demand-h">
+<h2 id="parking-supply-and-demand-h">Parking Supply and Demand</h2>
+<p>To accommodate parking needs for the new construction laid out above, the master plan proposed an increase to the supply of parking. To verify this assumed need, the University hired VHB to conduct a parking study in 2019. The study, published in March of 2020, showed that the Portland campus would, indeed, be short on parking supply at the opening of the new buildings, even in a 0% enrollment increase scenario.</p>
+<p>In the Fall of 2020, the University submitted site plans to the City of Portland for the new career and student success center and residence hall described above. Upon review of the University’s parking study and the anticipated demand for parking stemming from the new residence hall, the City drafted a condition of approval for the project that mandated the provision of 396 net new parking spaces. The accounting within the condition of approval is listed in the table below. It incorporates a significant loss in surface parking as a result of the construction project and the creation of a large campus green.</p>
+<p>University of Southern Maine – Portland – Transportation Demand Management (TDM) Plan</p>
+<h3>Table 1: City of Portland’s Condition of Approval for Supply of Parking</h3>
+<div class="table-wrap" tabindex="0"><table><caption>USM-Portland Transportation Demand Management (TDM) Plan — Item (Table 1)</caption><thead><tr><th scope="col">Item</th><th scope="col">Measure / Value</th><th scope="col">Peak Demand or</th></tr></thead><tbody><tr><th scope="row">—</th><td>—</td><td>Supply Impact</td></tr>
+<tr><th scope="row">Residence Hall (Provision of Parking for 68% of 580 residents)</th><td>394</td><td>—</td></tr>
+<tr><th scope="row">Displacement by Closure of Woodbury Lot</th><td>130</td><td>—</td></tr>
+<tr><th scope="row">Displacement by Closure of Facilities Lot</th><td>41</td><td>—</td></tr>
+<tr><th scope="row">Displacement by Revision of Central Heat Plant Lot</th><td>6</td><td>—</td></tr>
+<tr><th scope="row">Displacement for Future Salt Shed in Law School Lot</th><td>4</td><td>—</td></tr>
+<tr><th scope="row">Wishcamper Parking Lot Expansion Plan</th><td>-115</td><td>—</td></tr>
+<tr><th scope="row">Reduction from TDM Strategies Applied to this Parking Pool</th><td>-64</td><td>—</td></tr>
+<tr><th scope="row">TOTAL NEED</th><td>396</td><td>—</td></tr></tbody></table></div>
+<p>After the Planning Board approved the career and student success center and residence hall buildings, the University moved forward with plans to meet the condition of approval for net new parking by submitting site plans for a structured parking garage in the Fall of 2021.</p>
+<p>Given that the new structured parking garage would be situated on the Wishcamper surface lot, 92 current spaces would be lost in addition to 115 future spaces. The future spaces had been previously anticipated to be gained by a City-approved expansion and re-striping of that lot that had also been incorporated into the condition of approval for the career and student success center and residence hall. Due to this displacement of parking in the Wishcamper lot, the University proposed that the size of the structured parking garage be 504 automobile spaces in order to reach the City’s condition of approval for 396 net new spaces.</p>
+<p>With the planned departure of the Maine Law School from campus set to occur prior to opening the new buildings, the University estimated it would see reduced demand of at least 152 vehicles during the peak hour, allowing for a 504-space garage to sufficiently meet the condition of approval for 396 net new spaces. VHB reviewed and verified the numbers, and in January of 2022, the City of Portland’s Planning Board approved the parking garage project.</p>
+<p>In December of 2022, the University submitted site plans for the Center for the Arts building (CFA). The University estimates that this building will create new demand for 32 parking spaces at peak time. The combination of the new parking garage, the departure of the Maine Law School, and the TDM initiatives outlined in this plan are anticipated to collectively accommodate 32 parking spaces for the CFA building, and still leave 75 spaces of surplus</p>
+<p>University of Southern Maine – Portland – Transportation Demand Management (TDM) Plan available for future growth in enrollment. The loss of the Brighton Ave. lot from the City’s 2021 roundabout project (26 spaces) is factored into this projected net surplus. Reduced demand from TDM campus-wide (144 spaces), as opposed to only lots impacted by construction in the condition of approval, is also factored into the net surplus explained here. This additional TDM impact is estimated to reduce demand by another 80 vehicles over the original 64 vehicles accounted for in the condition of approval.</p>
+<p>University of Southern Maine – Portland – Transportation Demand Management (TDM) Plan</p>
+</section>
+<p><strong>Mobility Context</strong></p>
+<p><strong>Understanding the transportation context that is available for</strong></p>
+<p><strong>students, faculty, staff, and visitors at USM Portland is important to be</strong></p>
+<p><strong>able to recommend targeted TDM program elements. This section</strong></p>
+<p><strong>summarizes VHB’s findings from 2019 when assessing the different</strong></p>
+<section id="ways-that-one-can-access-the-usm-campus-as-well-" aria-labelledby="ways-that-one-can-access-the-usm-campus-as-well--h">
+<h2 id="ways-that-one-can-access-the-usm-campus-as-well--h">ways that one can access the USM campus as well as opportunities</h2>
+<p>and challenges related to those options.</p>
+</section>
+<section id="walking-and-the-pedestrian-environment" aria-labelledby="walking-and-the-pedestrian-environment-h">
+<h2 id="walking-and-the-pedestrian-environment-h">Walking and the Pedestrian Environment</h2>
+<p>USM’s Portland campus is located on the edge of the Portland peninsula adjacent to the Oakdale residential neighborhood. Oakdale maintains a grid of streets, a majority with sidewalks, and low-volume, low-speed streets that make it generally comfortable and conducive for walking. The University is also adjacent to Forest Avenue, which offers local retail (including a grocery shop) within a short walk of the University. Walkscore.com , a realestate site that evaluates walkability and transportation when choosing where to live, scores USM a 78 out of 100 and considers it to be a “Very Walkable” location where most errands can be accomplished on foot.</p>
+<p>Some built and natural barriers limit accessibility to areas on the south side because of the I- 295 highway, to the west and southwest because of a below-grade railroad, and to the northeast because of the Back Cove. Although there is a comfortable shared use path under the interstate, I-295 can pose as a psychological barrier to some people for walking trips to downtown. Figure 1 shows the walkshed in quarter-mile increments out to a mile from the USM Portland campus.</p>
+<p>University of Southern Maine – Portland – Transportation Demand Management (TDM) Plan</p>
+<h3>Figure 1: 1-Mile Walkshed from USM Portland Campus</h3>
+<p>On campus, there is a robust network of pedestrian paths that connect all campus buildings (Figure 2). There are also information kiosks and wayfinding to assist pedestrians in their orientation around campus.</p>
+<p>University of Southern Maine – Portland – Transportation Demand Management (TDM) Plan</p>
+<h3>Figure 2: Portland Campus Map</h3>
+<p>In summary, walking is easy in and around USM; however, natural or human-made barriers may provide some real barriers and some psychological barriers. For example, the primary walk route to downtown from campus is on Forest Ave, which is a wide, fast street with large intersections and long wait times, despite the fact that there is a safe and comfortable shared used pathway crossing the on and off ramps of 295.</p>
+<p>TDM strategies within this plan will seek to better connect the University despite these perceived or real barriers.</p>
+</section>
+<section id="bicycling-environment-and-infrastructure" aria-labelledby="bicycling-environment-and-infrastructure-h">
+<h2 id="bicycling-environment-and-infrastructure-h">Bicycling Environment and Infrastructure</h2>
+<p>The Walkscore.com website lists USM at a Bikescore of 93 out of 100, the equivalent of a “Biker’s Paradise.” In fact, USM is located at the convergence of several key bike routes in the region that ultimately connect to the Portland Peninsula. Bike lanes around USM can be found along Brighton Avenue, Deering Avenue, Bedford Street, and Forest Avenue.</p>
+<p>Some work is needed to teach the University community how to overcome certain psychological barriers. The best example, arose in stakeholder input sessions, was the perception that traveling on Forest Avenue to downtown is difficult. The root of the perception may be from the fact that there are six intersections, on ramps, or off ramps on each side of the road for a 1,200 foot-long stretch. See the aerial image in Figure 3 below:</p>
+<p>University of Southern Maine – Portland – Transportation Demand Management (TDM) Plan</p>
+<h3>Figure 3: Forest Avenue Bi-Secting I-295</h3>
+<p>The City has worked hard to increase the safety and comfort of this area by building and maintaining a shared used path on each side of Forest Avenue.</p>
+<p>University of Southern Maine – Portland – Transportation Demand Management (TDM) Plan</p>
+<h3>Figure 4: Shared Use Path Available on Forest Avenue Provides Access Under I-295</h3>
+<p>There is also a shared use path that runs parallel along the Back Cove. In addition to providing beautiful vistas of the downtown skyline, this path provides comfortable and safe bike/ped access to numerous Portland neighborhoods including the Back Cove, Woodfords, East Deering, and Bayside. Even the East End and the Old Port can be accessed this way, via the Eastern Prom Trail connected to the Back Cove path. Through the various shared use paths near the University, the entire Portland peninsula can be accessed within 2 miles of USM.</p>
+<p>Within 5 Miles, one can also reach South Portland to the south, Westbrook to the west, and the border of Falmouth to the north. For the bike-to-transit trips, METRO buses serving the University are equipped with bike racks. The Husky line buses have slots for three bikes, and the other METRO buses serving the Portland campus have slots for two.</p>
+<p>University of Southern Maine – Portland – Transportation Demand Management (TDM) Plan</p>
+<h3>Figure 5: Bikeshed from USM</h3>
+<p>On-campus, there are 16 locations with bicycle racks and a bicycle repair stand adjacent to the Woodbury Campus Center. The locations of most of these racks are readily visible within the campus map (Figure 2) posted on kiosks throughout the campus and online. The majority of the racks are easily visible when on foot, except for the covered racks under Masterton’s awning and in Abromson parking garage. The condition of the on-campus bicycle racks is fair; however, the Bike Fix-it Station needs repair: its tools have rusted and are bent and unusable. Shower access for campus affiliates is available at the Sullivan Gym. In order to gain access, they must show their campus ID.</p>
+<p>In comparison to most places in the United States, the biking network in and around Portland and USM Portland campus is robust. On-campus, commuters have a place to store these bikes. TDM strategies related to biking should focus on marketing this commute option to overcome any fears about perceived barriers and thereby expand the potential pool of people that can bike. The University should also collaborate with the City as they seek to expand and improve the bicycle network.</p>
+</section>
+<section id="public-transit" aria-labelledby="public-transit-h">
+<h2 id="public-transit-h">Public Transit</h2>
+<p>USM affiliates are granted unlimited free METRO transit access as part of their enrollment and employment at USM. Transit access is paid by way of the student transportation fee and</p>
+<p>University of Southern Maine – Portland – Transportation Demand Management (TDM) Plan the employee parking permit fee. When boarding a METRO bus, USM affiliates must show their ID to the bus driver. Four METRO bus routes serve the USM Portland campus: Route 4 and Husky Line serve the campus directly with a stop on Bedford Street, and within a quarter-mile, the Route 2 (via Forest Avenue) and Route 8 (at Hannaford Plaza). In addition to METRO service, the Lakes Region Explorer Bus ($2 one-way) is also nearby. Among the four, only the Husky Line has limited stop service all the way between the Portland and Gorham campuses.</p>
+<p>On Bedford Street, at the heart of campus, there are shelters for Route 4 (Westbrook– Portland Pulse) and the Husky Line (USM Gorham via Westbrook–Portland Pulse). Route 2 (Forest Avenue) and Route 8 (Peninsula Loop) can be accessed at nearby Hannaford Plaza roughly a quarter-mile from campus. The Lakes Region Explorer (Windham Route), run by RTP, stops at the corner of Forest Avenue and Bedford Street.</p>
+<p>Transit “accessibility” was determined by travel time, including time required to walk to the stop, wait for a transfer when applicable, ride the bus, and walk to the final destination. This differs from accessibility for walk and bike sheds where distance from campus generally determines accessibility. Expected transit travel time to the campus using the existing Portland transit network was mapped out in 5-minute increments (Figure 6). These increments include up to a maximum of a 15-minute walk for the total trip (to account for walk-access to transit).</p>
+<p>University of Southern Maine – Portland – Transportation Demand Management (TDM) Plan</p>
+<h3>Figure 6: Transit Service at USM Portland</h3>
+<p>Transit is not only a function of having a service route present nearby; other important pieces to consider are its span of service (i.e., is the service available at the times of day when needed) and service frequency (i.e., does the service operate at frequent intervals).</p>
+<p>Scheduled headways and service hours for direct services are included in Table 1 below.</p>
+<h3>Table 2: Direct Transit Route Headways</h3>
+<div class="table-wrap" tabindex="0"><table><caption>USM-Portland Transportation Demand Management (TDM) Plan — Route (Table 2)</caption><thead><tr><th scope="col">Route</th><th scope="col">Headways (minutes)</th><th scope="col">Detail</th><th scope="col">Notes</th><th scope="col">Comparison</th><th scope="col">Total</th><th scope="col">Field 7</th><th scope="col">Field 8</th><th scope="col">Span</th><th scope="col">Field 10</th><th scope="col">Field 11</th><th scope="col">Field 12</th><th scope="col">Field 13</th><th scope="col">Field 14</th></tr></thead><tbody><tr><th scope="row">—</th><td>Weekday</td><td>—</td><td>—</td><td>Saturday</td><td>—</td><td>Sunday</td><td>—</td><td>Weekday</td><td>—</td><td>Saturday</td><td>—</td><td>Sunday</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Peak</td><td>Day</td><td>Evening</td><td>Day</td><td>Evening</td><td>Day</td><td>Evening</td><td>Start</td><td>End</td><td>Start</td><td>End</td><td>Start</td><td>End</td></tr>
+<tr><th scope="row">Bedford St USM (0.0 Miles)</th><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">Husky</th><td>30</td><td>30</td><td>50</td><td>45</td><td>45</td><td>45</td><td>45</td><td>6:30 AM</td><td>10:30 PM</td><td>8:30 AM</td><td>11:00 PM</td><td>8:00 AM</td><td>7:00 PM</td></tr>
+<tr><th scope="row">4</th><td>30</td><td>30</td><td>60</td><td>30</td><td>60</td><td>45</td><td>-</td><td>5:30 AM</td><td>11:30 PM</td><td>6:00 AM</td><td>11:30 PM</td><td>8:30 AM</td><td>7:30 PM</td></tr>
+<tr><th scope="row">Forest at Bedford St. (&lt;0.25 Miles)</th><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">2</th><td>20</td><td>30</td><td>60</td><td>60</td><td>60</td><td>60</td><td>-</td><td>6:00 AM</td><td>11:00 PM</td><td>6:30 AM</td><td>10:30 PM</td><td>8:30 AM</td><td>4:40 PM</td></tr>
+<tr><th scope="row">Lakes Region Explorer</th><td>180</td><td>180</td><td>180</td><td>-</td><td>-</td><td>-</td><td>-</td><td>6:00 AM</td><td>10:30 PM</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
+<tr><th scope="row">Hannaford Plaza (&lt;0.25 Miles)</th><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">8</th><td>30</td><td>30</td><td>-</td><td>60</td><td>-</td><td>60</td><td>-</td><td>7:00 AM</td><td>6:00 PM</td><td>8:00 AM</td><td>6:00 PM</td><td>9:00 AM</td><td>4:00 PM</td></tr>
+<tr><th scope="row">?</th><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">Zoom Turnpike Express</th><td>30</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>6:00 AM</td><td>6:40 PM</td><td>-</td><td>-</td><td>-</td><td>-</td></tr></tbody></table></div>
+<p>While all transit services adjacent to USM operate during the schedule of a normal business day and into the evening, the frequency can pose challenges to some of USM’s population. As one can see above, the most frequent transit service (Route 2) runs every 20 minutes while the Husky Line, Route 4, and Route 8 run on 30-minute intervals. For many, these frequencies are satisfactory, especially given that the Husky Line is a limited stop service, cutting down on travel time. But, the frequencies don’t yet meet the threshold for “transit</p>
+<p>University of Southern Maine – Portland – Transportation Demand Management (TDM) Plan freedom” or the ability to travel without planning (“Transit freedom”, per the definition by Jarrett Walker in Human Transit , is a frequency of at least 15 minutes all day 2 ). People who are able to plan are facilitated by helpful resources like the Transit Tracker app and soon-tobe-installed transit screens at certain stops.</p>
+</section>
+<section id="other-mobility" aria-labelledby="other-mobility-h">
+<h2 id="other-mobility-h">Other Mobility</h2>
+<p>In addition to walking, biking, and riding transit buses, USM affiliates can use ride-hailing services Uber, Lyft, or taxis, which are readily available in and around the peninsula. No carshare vehicles are located within a half-mile of USM. Also, no dedicated carpool parking spaces are designated on campus. Carshare and carpool are opportunities that the TDM Plan can leverage to reduce the number of people parking on campus.</p>
+</section>
+<section id="parking-facilities-and-policy" aria-labelledby="parking-facilities-and-policy-h">
+<h2 id="parking-facilities-and-policy-h">Parking Facilities and Policy</h2>
+<p>Campus affiliates and visitors can park at 11 distinct parking lots (including one garage) across campus hosting a total of 1,701 spaces (Figure 7). By far, the largest parking facility on campus is the University Garage, which has a total of 1,155 parking spaces. Lots are designated by permit type and only users with that permit can park in that lot. Figure 7 identifies the location of these lots, permitted users, and the total number of spaces. The campus also has dedicated spaces for handicap, service vehicles, and an electric charging station.</p>
+<p>2 Source: humantransit.org/2011/12/how-frequent-is-freedom.html</p>
+<p>University of Southern Maine – Portland – Transportation Demand Management (TDM) Plan</p>
+<h3>Figure 7: Parking Spaces at USM Portland</h3>
+<p>Note: Although the 1,155-space Abromson Garage is primarily for student and visitor parking, faculty and staff may use the facility. The garage is access-controlled by a revenue control system. All vehicles in University of Southern Maine (USM) parking lots on the Portland campus must display a valid USM parking permit, which comes in the form of a hang tag that must be hung from a vehicle's rear-view mirror. Permits may be obtained from the parking office or online through the University’s parking web portal.</p>
+<p>USM Portland has the following permit types:</p>
+<ul>
+  <li>Student (Commuter, Gorham Residential) – All students are given the same parking privileges on the Portland Campus</li>
+  <li>Employee (Faculty, Staff) On the Portland campus, students may park at three different lots during the day (designated by a green sign) and at a fourth lot only after 4:30 PM. All students pay a transportation fee if registered for on-campus courses. The fee varies based on the number of credits for which they are registered: between $55 and $110 per semester. These payments are mandatory as part of enrollment and are made each semester: fall, spring, and summer.</li>
+</ul>
+<p>University of Southern Maine – Portland – Transportation Demand Management (TDM) Plan On the Portland campus, employees are allowed to park in eight different lots on campus (designated by a blue sign). They pay $25 annually for their parking permit, which needs to be renewed each calendar year.</p>
+<p>Short-term visitors to the campus may park in the parking garage for $2 an hour between the hours of 7 AM and 5 PM, Monday–Friday. Outside of these hours, visitor parking is free. There is a charge for overnight parking, except during snow bans. Prospective students and their families, campus guests, visitors, and volunteers receive free validation by the office or department they are visiting. To pay for parking, visitors must pay at the Parking Garage Office or use the pay-on-foot stations located by the doors to the parking garage on the first and second floors of Abromson Center and the ground floor of the parking garage by the vehicle exit.</p>
+<p>A violation of parking guidelines may result in any number of consequences, including a parking ticket fine, towing of a vehicle (and responsibility of the owner/operator for payment of related towing and storage fees), or suspension of campus parking privileges. Parking tickets range from $25 to $200 depending on the infraction. Students and faculty must pay outstanding tickets before picking up a new permit.</p>
+<p>Parking at USM is relatively unconstrained. Typical parking activity is accommodated with the present supply. Although on-street parking is also an option, many of the streets adjacent or near the campus are metered or have 1- or 2-hour parking limits during daytime hours. Recent observations conducted by VHB for USM found approximately one third of the on-street parking spaces available during peak parking periods.</p>
+<p>Remote lots have been considered, but a large portion of USM students have one or more off-campus jobs, which require them to have ready access to their vehicles. To be more effective at discouraging parking on-campus, the University plans to make the transactional cost of parking more apparent for students.</p>
+<p>The University reviewed parking rates around the City and around the New England market in general to see if there was room to use increased rates as a leverage point. This influenced the University to go from charging $0 for public parking to $2 per hour, which is still on the low to medium end of the market. The University is considering raising prices again to possibly $3-$4 per hour. However, the current plan is to keep it free for the early evening hours (5-11 pm), and to help out the neighborhood by allowing them to park for free during for snow bans from the hours of 5 pm to 8 am the following morning.</p>
+</section>
+<section id="regional-tdm-program" aria-labelledby="regional-tdm-program-h">
+<h2 id="regional-tdm-program-h">Regional TDM Program</h2>
+<p>At USM’s disposal are several regional, state, and national-level TDM programs and services that are intended to support programs such as the one being reviewed by USM. Among these potential programs/services that could support USM include: GO MAINE: Run by the Maine Turnpike Authority, this state-wide program serves as a rideshare matching service as well as a platform to log any kind of non-single occupancy trips, including non-motorized trips. The range of services include the following:</p>
+<p>University of Southern Maine – Portland – Transportation Demand Management (TDM) Plan</p>
+<ul>
+  <li>Emergency Ride Home- This program essentially serves as “insurance” to provide people an option to get home from work in case of an emergency. The rides are provided using a taxi or Enterprise rent-a-car. It is available to commuters who carpool, vanpool, take transit, bike or walk at least three days a week. The benefit may be used up to eight times per calendar year.</li>
+  <li>Way 2 Go Maine- Way 2 Go Maine is an annual commuter challenge in October that encourages employees of local businesses to use alternative transportation options through an inter-company competition. The competition recognizes companies for their successful participation and distributes prizes such as gift cards and swag to encourage participation.</li>
+  <li>Vanpool Matching- Vanpooling is a common, long-distance commute option for employees headed to the same general area consisting of between 5 to 15 commuters. GO MAINE assists to form these vanpools.</li>
+  <li>Rewards Program- GO MAINE has a rewards program for individuals who take greener trips, which include walking, biking, telecommuting, carpooling, vanpooling, or taking public transportation. Participants must sign-up and log their commutes daily. Rewards include gift cards and discounts to various local businesses. Portland Slow Ride: To get people comfortable with biking, the Bicycle Coalition of Maine offers the “Portland First Friday Slow Ride”. These rides are typically done at a relaxed pace and coincide with Portland’s “First Friday” art walk event. Smart Cycling Traffic Skills 101 and Educational Courses: Traffic Skills 101 is hosted by the Bicycle Coalition of Maine and is a course that teaches new and experienced cyclists how to ride in traffic. An individual or employer can specifically request a safety workshop. Discounted Helmets : The Bicycle Coalition of Maine runs a helmet purchase discount program: when purchased in bulk (8-30 helmets) the cost is $7 per helmet. Bicycle Benefit: As part of this national program, local businesses offer rewards to patrons who arrive at their establishments by bicycle. Cycling Savvy: Is a program of the American Bicycling Education Association aimed at helping communities become more livable and sustainable by promoting a civil and cooperative environment on roads through complementary education and infrastructure design. Best Employers for Commuters: This membership program provides qualified employers with national recognition and an elite designation for offering outstanding commuter benefits.</li>
+</ul>
+</section>
+<section id="tdm-at-usm" aria-labelledby="tdm-at-usm-h">
+<h2 id="tdm-at-usm-h">TDM at USM</h2>
+<p>TDM related to increasing multimodal transportation is not a new concept for USM. In 2017, the Office of Sustainability worked with various campus stakeholders to develop an eightyear sustainability plan that set a quantitative goal for sustainability efforts related to transportation and established a baseline of strategies to achieve that goal. Per the</p>
+<p>University of Southern Maine – Portland – Transportation Demand Management (TDM) Plan sustainability plan, the goal related to transportation was to reduce greenhouse gas emissions from transportation by 20 percent from a FY 2006 baseline. Table 2 below identifies the original strategies pursued by the sustainability plan as well as current strategies that came as a result of this original proposal:</p>
+<h3>Table 3: Suggested TDM Tactics from Sustainability Plan</h3>
+<div class="table-wrap" tabindex="0"><table><caption>USM-Portland Transportation Demand Management (TDM) Plan — Category (Table 3)</caption><thead><tr><th scope="col">Category</th><th scope="col">Original TDM Strategy</th><th scope="col">Detail</th><th scope="col">Notes</th><th scope="col">Progress at the Inception of TDM</th></tr></thead><tbody><tr><th scope="row">—</th><td>—</td><td>—</td><td>—</td><td>Plan (2019)</td></tr>
+<tr><th scope="row">Shuttle</th><td>Extend shuttle routes and improve shuttle footprint</td><td>—</td><td>USM has partnered with the Greater Portland bus system, METRO, allowing students, staff and faculty to ride anywhere in the METRO system for free and vastly expanding the reach of University affiliates.</td><td>—</td></tr>
+<tr><th scope="row">Carsharing</th><td>Explore option of starting a carshare program on campus</td><td>—</td><td>USM has explored options with one company and discussed ways it could fit into the vehicle fleet.</td><td>—</td></tr>
+<tr><th scope="row">Comprehensive TDM Strategy</th><td>Create a Comprehensive Transportation Demand Management (TDM) strategy</td><td>—</td><td>This document is a product of the development of a comprehensive TDM Plan.</td><td>—</td></tr>
+<tr><th scope="row">Bicycle Infrastructure</th><td>Create adequate bicycle infrastructure &amp; education on campus to support people who would consider biking including a bikeshare program.</td><td>—</td><td>To accommodate bicycles, USM provides bicycle racks around the campus (16 racks &amp; 250 spaces total). The Portland campus also has a fix-it work stand which is the first of its kind in Portland and allows riders to make simple bike repairs on campus. The University transportation website also highlights the benefits of biking from a health and environmental perspective.</td><td>—</td></tr>
+<tr><th scope="row">Carpooling</th><td>—</td><td>Create adequate carpooling</td><td>USM researched different carpool apps and began interviewing stakeholders to create a plan.</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>—</td><td>infrastructure &amp; education on</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>—</td><td>campus to support people who</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>—</td><td>would consider carpooling</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">Hybrid &amp; EV Vehicle Discounts</th><td>Create modest incentives for hybrid or electric vehicles</td><td>—</td><td>An EV charging station is provided at the parking garage and is free to use. Additional charging stations are being considered for the garage, Wishcamper, and locations in Gorham.</td><td>—</td></tr>
+<tr><th scope="row">Incentive Program</th><td>Explore a partnership with Rise-Up to award incentives for alternative transportation commuting</td><td>—</td><td>—</td><td>The Office of Sustainability has held</td></tr>
+<tr><th scope="row">—</th><td>—</td><td>—</td><td>—</td><td>brainstorming sessions with the Wellness</td></tr>
+<tr><th scope="row">—</th><td>—</td><td>—</td><td>—</td><td>Committee to determine what types of</td></tr>
+<tr><th scope="row">—</th><td>—</td><td>—</td><td>—</td><td>incentives would qualify for the health</td></tr>
+<tr><th scope="row">—</th><td>—</td><td>—</td><td>—</td><td>credit. The Wellness Committee has</td></tr>
+<tr><th scope="row">—</th><td>—</td><td>—</td><td>—</td><td>agreed to work on implementation.</td></tr>
+<tr><th scope="row">Carbon On- Setting Project</th><td>Explore possibility of creating a carbon on-setting project with local low-income households</td><td>—</td><td>No transportation related actions were identified. The Office of Sustainability chose a home weatherization project instead.</td><td>—</td></tr></tbody></table></div>
+<p>University of Southern Maine – Portland – Transportation Demand Management (TDM) Plan</p>
+<div class="table-wrap" tabindex="0"><table><caption>USM-Portland Transportation Demand Management (TDM) Plan — Category (Table 4)</caption><thead><tr><th scope="col">Category</th><th scope="col">Original TDM Strategy</th><th scope="col">Detail</th><th scope="col">Progress at the Inception of TDM</th></tr></thead><tbody><tr><th scope="row">—</th><td>—</td><td>—</td><td>Plan (2019)</td></tr>
+<tr><th scope="row">Sustainable Business Travel</th><td>Develop mechanism for incentivizing more sustainable business travel</td><td>Measured carbon footprint of business travel in order to establish a baseline.</td><td>—</td></tr>
+<tr><th scope="row">Parking Enforcement</th><td>Create a parking enforcement division of the University, separate from Public Safety, in order to maximize space utilization of existing lots</td><td>Division was created, staff were hired, and enforcement began.</td><td>—</td></tr></tbody></table></div>
+<p>The Plan found that it would be useful to conduct a Transportation Survey of campus affiliates to understand transportation patterns, needs and barriers. USM conducted a transportation survey effort in Spring 2019, yielding over 1,000 responses related to commute patterns, inter-campus travel, and receptiveness of possible TDM strategies.</p>
+<p>Not listed within the Sustainability Plan, but nevertheless worth mentioning as TDM measures that have been pursued by the University include:</p>
+<ul>
+  <li>Establishing a new USM transportation website to communicate the availability of alternative modes of transportation.</li>
+  <li>Charging USM employees, students, and visitors for parking.</li>
+  <li>Having a University System-wide telecommuting policy, which allows for telecommuting in certain cases. In response to the global pandemic, this policy was broadened to incorporate more people for longer periods of time.</li>
+  <li>Having a larger portion of online classes in response to the global pandemic.</li>
+</ul>
+<p>University of Southern Maine – Portland – Transportation Demand Management (TDM) Plan</p>
+</section>
+<p><strong>Existing Transportation Patterns</strong></p>
+<p><strong>By exploring how USM students, faculty, and staff are currently</strong></p>
+<p><strong>traveling to campus we can identify which alternative modes may</strong></p>
+<p><strong>have the greatest potential to reduce drive alone commutes, and save</strong></p>
+<p><strong>on trips, parking and carbon emissions. This investigation allows for</strong></p>
+<section id="the-development-of-targeted-tdm-strategies-that-" aria-labelledby="the-development-of-targeted-tdm-strategies-that--h">
+<h2 id="the-development-of-targeted-tdm-strategies-that--h">the development of targeted TDM strategies that offer a greater</h2>
+<p>degree of changing commuter behavior. VHB has reviewed USM affiliates’ travel patterns using two data sources: a transportation survey and registered permit data. These data help identify how people are commuting to campus, what modes of transportation may interest commuters, and finally, what types of strategies would be most beneficial towards encouraging alternative commute modes.</p>
+</section>
+<section id="transportation-survey-mode-shares-and-travel-beh" aria-labelledby="transportation-survey-mode-shares-and-travel-beh-h">
+<h2 id="transportation-survey-mode-shares-and-travel-beh-h">Transportation Survey: Mode Shares and Travel Behavior</h2>
+<p>The Transportation survey conducted in Spring 2019 was done as part of the University’s sustainability effort to chart emissions related to transportation. The online survey asked about current travel patterns between home and USM and about travel between the USM campuses. The survey also included questions about one’s receptiveness to certain TDM strategies. About 1,000 USM affiliates participated.</p>
+<p>University of Southern Maine – Portland – Transportation Demand Management (TDM) Plan Some key findings related to the survey (pulled from the “Final Survey Summary” prepared by USM) include:</p>
+<ul>
+  <li>78 percent of the USM population reported driving alone at least once a week to campus from home. About 72 percent of the population drives 2+ times per week to campus.</li>
+  <li>94 percent of USM employees park on campus; 81 percent of students park on campus.</li>
+  <li>25 percent of commuter students ride the METRO bus</li>
+  <li>Dedicated, preferential carpool spots were the highest ranked activity to encourage students to use an alternative mode of transportation</li>
+  <li>Per the survey, a new bike would be the best buyout reward for a parking cashout program, which may be a function of it being the highest value option ($500) compared to less valuable options of $100 cash, $200 discount on carshare/bikeshare, $200 discount on carshare/scootershare, $150 gift certificate to bookstore, and $150 gift certificate to dining services. Additional conclusions from the survey data for the USM population who indicated making a trip to the Portland Campus include:</li>
+  <li>72 percent of USM Portland population reported having driven alone at least once a week to campus, 66 percent of the population drive 2+ times per week alone.</li>
+  <li>14 percent of the USM Portland population reported have taken transit at least once a week, 11.5 percent have taken transit at least twice per week.</li>
+  <li>Considering only USM Portland commute trips (of employees and students), the Portland campus mode split is as follows: Drive Alone: 73 percent; Transit: 6 percent; Walk/Bike: 11 percent; Carpool: 8 percent; Motorcycle: 2 percent 3</li>
+  <li>USM’s Walk/Bike mode split of 11% exceeds the typical average of 3% among Universities across the country, including those who have implemented TDM programs, according to VHB</li>
+  <li>Average One-Way Commute Distance: 13.8 miles.</li>
+  <li>56 percent of the USM Portland population travels to other campuses</li>
+  <li>For trips taken between the Portland and Gorham Campus, 40 percent take transit, 37 percent drive alone, 20 percent carpool, 3 percent bike, 1 percent use a motorcycle Another transportation survey was conducted in the Spring of 2022. However, those results are not shown here because the University does not believe they represent baseline behavior since the global Covid-19 pandemic was significantly impacting the number of in-person courses being offered at the time and the number of employees teleworking was arbitrarily high. This was validated by an analysis done on peak parking and vehicle entries and exits in the parking garage. This analysis estimated that parking during the peak hour in the Spring</li>
+</ul>
+<p>3 It is important to note that this survey was taken before the Covid-19 pandemic. The next survey may show considerably different percentages for transit and carpooling.</p>
+<p>University of Southern Maine – Portland – Transportation Demand Management (TDM) Plan of 2022 dropped by 45% over the 2019 baseline. Estimated trip generation dropped 20% during the AM peak and 41% during the PM peak. Future surveys, perhaps as soon as the Spring of 2023, are expected to offer better comparison data when compared to Fall of 2019. Such data will be featured in annual reports to the City of Portland as described in the Monitoring and Reporting Plan section below.</p>
+</section>
+<section id="commute-trip-origins-based-on-parking-permit-dat" aria-labelledby="commute-trip-origins-based-on-parking-permit-dat-h">
+<h2 id="commute-trip-origins-based-on-parking-permit-dat-h">Commute Trip Origins Based on Parking Permit Data</h2>
+<p>USM provided VHB with anonymized home address data for all their parking permit holders, which allows for an investigation of opportunities for providing incentives for reducing drivealone trips to the campus. The following figures shows the distribution of commute trip origins based on the permit data. Major clusters of population are centered around the City of Portland, Westbrook, Gorham, Lewiston-Auburn, Brunswick, and Sanford (Figure 8). Figure 9 shows a zoomed-in version of the same data, showing that major residential areas include: Portland, South Portland, Westbrook, Gorham, Biddeford, Scarborough, and Yarmouth.</p>
+<p>Using the parking permit data, VHB calculated drive time for faculty and staff. About 50 percent live less than a 20-minute drive from the Portland campus and 94 percent live within a 60-minute drive of the campus.</p>
+<p>University of Southern Maine – Portland – Transportation Demand Management (TDM) Plan</p>
+<h3>Figure 8: Distribution of Home (Commute Trip Origins) – Southern Maine Area</h3>
+<p>University of Southern Maine – Portland – Transportation Demand Management (TDM) Plan</p>
+<h3>Figure 9: Distribution of Home (Commute Trip Origins) – Greater Portland Area</h3>
+<p>University of Southern Maine – Portland – Transportation Demand Management (TDM) Plan</p>
+</section>
+<section id="alternative-mode-potential-opportunities-for-tdm" aria-labelledby="alternative-mode-potential-opportunities-for-tdm-h">
+<h2 id="alternative-mode-potential-opportunities-for-tdm-h">Alternative Mode Potential: Opportunities for TDM</h2>
+<p>To gauge the modal potential for walking, biking, and transit to USM, the geographic distribution of parking permit trip origin data was compared to the walking, bicycling, and transit travel market sheds. To get an understanding of current travel behavior versus potential travel choices, the 2019 transportation survey results are overlaid against this geographic distribution. The difference between the total number of people matched to a particular mode and the mode choice results from the survey form an “opportunity” zone for a potential increase in the use of a travel mode. People are represented here as FTE (Fulltime equivalent) rather than headcount because FTE fits greenhouse gas reporting protocol and the University believes it is a better representation of how trip proportion impacts campus.</p>
+</section>
+<section id="walk-potential" aria-labelledby="walk-potential-h">
+<h2 id="walk-potential-h">Walk Potential</h2>
+<p>Within a mile walking distance from campus, approximately 5 percent (an estimated 251 fulltime equivalent individuals) of USM Portland students/employees reported using non-auto transportation to the USM Portland campus whereas per the permit data 6 percent of parking permit holders were geographically matched to reside a mile from USM (Figure 10).</p>
+<p>The delta between the two data points increases significantly as distance from campus increases. At 2 miles, only 9 percent of students/employees use non-auto travel modes (per the survey), whereas a total of 16 percent live within 2 miles of campus (per the permit data).</p>
+<h3>Figure 10: Walk Potential</h3>
+<p>University of Southern Maine – Portland – Transportation Demand Management (TDM) Plan</p>
+</section>
+<section id="bicycling-potential" aria-labelledby="bicycling-potential-h">
+<h2 id="bicycling-potential-h">Bicycling Potential</h2>
+<p>Biking distance for parking permit holders was compared to non-motorized users based on survey results (Figure 11). Based on the geocoded parking permit data, up to 35 percent of all USM employees and commuter students (an estimated 1,759 full-time equivalent individuals) live within 5 miles of campus, considered the upper limit for a reasonable biking distance for a commute. Per the transportation survey, however, only about 12 percent of commuters who live within 5 miles of campus use a non-motorized form of transportation.</p>
+<p>According to Figure 11, below, after 2½ miles, most people at USM stop using non-SOV 4 modes of transportation, which may be an indication of the cultural and environmental limits of biking in Maine. Although there is potential beyond 2 ½ miles, that potential should be tempered by barriers of safety, comfort, and weather.</p>
+<h3>Figure 11: Bike Potential</h3>
+<p>4 SOV – single-occupancy vehicle (this mode is also referred to as drive alone )</p>
+<p>University of Southern Maine – Portland – Transportation Demand Management (TDM) Plan</p>
+</section>
+<section id="transit-potential" aria-labelledby="transit-potential-h">
+<h2 id="transit-potential-h">Transit Potential</h2>
+<p>Transit-access time was compared to the percent of commuters from the survey who reported using transit (Figure 12). Up to 10 percent (or 503 FTE individuals) of USM affiliates live within walking distance of a direct transit route to USM Portland (based on the parking permit data). A further 14 percent (summing to 24 percent) can take a transit option that would take less than an hour to access USM Portland. This is 10 percent more than the existing number of University affiliates who indicated taking transit to USM (as reported in the transportation survey).</p>
+<h3>Figure 12: Transit Potential</h3>
+<p>Given the higher number of USM affiliates who noted taking transit than the number of affiliates within direct transit routes indicates that either a percentage of affiliates may be connecting on transit service or otherwise driving to a stop first (example driving to Gorham campus and then hopping on the Husky Line). Of all transit routes with direct access to the USM Portland campus, the Husky Line 5 has the highest number of permit holders who live within walking distance (459), followed by Route 4 (451), Route 2 (352), and Route 8 (270). Of all transit routes, the Route 9A and Route 9B serve the most affiliates within walking distance of stops (611), but these routes require a transfer to a transit bus line with direct service to the Portland campus.</p>
+<p>5 This analysis does not account for the fact that the Husky Line is a direct service route with few stops, whereas the other lines are more traditional services; however, the comparison serves to highlight what would be possible if the Husky Line or a route like it where to offer more stops in certain neighborhoods.</p>
+<p>University of Southern Maine – Portland – Transportation Demand Management (TDM) Plan</p>
+</section>
+<p><strong>TDM Coordinator</strong></p>
+<section id="tdm-program-management-responsibilities-will-be-" aria-labelledby="tdm-program-management-responsibilities-will-be--h">
+<h2 id="tdm-program-management-responsibilities-will-be--h">TDM program management responsibilities will be designated to</h2>
+<p>three representatives associated with the University. USM appointed the Director of Sustainability to serve as the lead TDM Coordinator for USM, with primary responsibilities centered on long-term demand reduction, planning and implementation. The Manager of Parking and Transportation Services will play a supporting role, with primary responsibilities focused on more short-term planning and on-the-ground assessment of existing programs. Considerable overlap is expected between both of these individuals. Both of these positions report to the Associate Vice President of Operations, who will also play a role in both short-term and long-term operations and planning of TDM initiatives.</p>
+<p>The current Director of Sustainability, Aaron Witham, can be reached via:</p>
+<ul>
+  <li>email at <a href="mailto:aaron.z.witham@maine.edu">aaron.z.witham@maine.edu</a></li>
+  <li>phone at <a href="tel:+12077805947">207-780-5947</a>. The responsibilities of the Director of Sustainability will include the following:</li>
+  <li>Promote non-SOV transportation choices primarily to faculty, staff, students and residents</li>
+</ul>
+<p>University of Southern Maine – Portland – Transportation Demand Management (TDM) Plan</p>
+<ul>
+  <li>Champion the implementation of new TDM strategies to reduce parking demand and increase the use of non-SOV transportation modes</li>
+  <li>Conduct new student/new employee orientation to educate incoming affiliates regarding their transportation options to and from the campus.</li>
+  <li>Coordinate the implementation of TDM strategies with Campus Scheduling, Human Resources, Parking, and any other departments.</li>
+  <li>Work with the City of Portland, METRO, GoMaine, a private carpool app and other potential partners to improve non-SOV transportation access to the campus and to gain support for program implementation.</li>
+  <li>Recruit and engage participants for any outreach events or campaigns associated with the TDM program over time.</li>
+  <li>Review potential new alternative transportation technology or SOV reduction technology and coordinate implementation efforts associated with them.</li>
+  <li>Co-coordinate all monitoring and evaluation activities necessary to measure the effectiveness of the TDM program in achieving the targets.</li>
+  <li>Co-develop a TDM Report, which will provide an assessment of strategies implemented to date and outline the activities to be implemented in the upcoming year.</li>
+  <li>Co-develop and implement financial parking incentives or disincentives as identified by the TDM plan. The responsibilities of the Manager of Parking and Transportation Services will include the following:</li>
+  <li>Provide consultation on TDM strategies that impact parking supply, services, and technology.</li>
+  <li>Co-coordinate all monitoring and evaluation activities necessary to measure the effectiveness of the TDM program in achieving the targets, such as providing up-todate data on parking volumes and trip generation estimates.</li>
+  <li>Co-develop a TDM Report, which will provide an assessment of strategies implemented to date and outline the activities to be implemented in the upcoming year.</li>
+  <li>Co-develop and implement financial parking incentives or disincentives as identified by the TDM plan.</li>
+  <li>Maintain existing motor vehicle and bike parking infrastructure and technology, with the support of Facilities Management and Capital Planning.</li>
+  <li>Maintain parking services, including payments, campus notifications, and website updates.</li>
+  <li>Carry-out parking enforcement.</li>
+</ul>
+<p>University of Southern Maine – Portland – Transportation Demand Management (TDM) Plan</p>
+</section>
+<p><strong>Transportation Demand Reduction Goals</strong></p>
+<p><strong>USM expects the TDM program to reduce the number of single-</strong></p>
+<section id="occupancy-vehicle-trips-thus-reducing-overall-tr" aria-labelledby="occupancy-vehicle-trips-thus-reducing-overall-tr-h">
+<h2 id="occupancy-vehicle-trips-thus-reducing-overall-tr-h">occupancy vehicle trips, thus reducing overall trips, demand for</h2>
+<p>parking, and greenhouse gas emissions. Trip Reduction Goal: USM aims to reduce University-generated peak hour vehicle trips between 3-6% (17-35 trips) for the AM peak hour and by 3-6% (12-23 trips) for the PM peak hour by 2025. This goal is relative to a baseline of 581 and 381 trips, respectively, in the year 2023, at the opening of Portland Commons, the Career and Student Success Center, and a new parking garage (as determined by the Traffic Movement Permit analysis conducted in March of 2020). The peak hours are based on total traffic in the area, inclusive, but not limited to USM’s contribution. They are noted to be between 7:30 am- 8:30 am and between 4:30-5:30 pm. Given that the morning hour is a higher peak overall, that hour will be the primary focus of the goal. This goal is not adjusted to account for the Maine Law School leaving campus, in order to ensure that the strategies presented in this document for reducing traffic are overly sufficient.</p>
+<p>Parking Demand Reduction Goal: USM aims to reduce parking demand by 10-14% (144- 201 vehicles) by 2025 during the hour of peak demand on campus 6 . The peak parking hour 6 The peak hour for trips is related to the peak hour for parking, but they are not the same. For example, the first peak hour for trips occurs early in the morning when the maximum volume of people are on the road traveling. The peak parking hour occurs later, reflecting cumulative impact as a result of multiple hours of trips coming to campus. This is why the trip reduction goal is smaller than the parking reduction goal.</p>
+<p>University of Southern Maine – Portland – Transportation Demand Management (TDM) Plan and baseline volume (1,435 vehicles) was established from 12:30-1:30 pm, Monday- Wednesday, inventoried in the Fall of 2018. As strategies are implemented to achieve this goal, the peak demand hour may change, so the goal will stand in reference to the volume, not the time, of parking demand measured at the original baseline peak hour in Fall of 2018.</p>
+<p>Mode Split Reduction Goal: USM aims to decrease the percentage of SOV (single occupancy vehicle) trips to 70% and increase the percentage of non-SOV trips to 30% by 2030. The SOV category includes personal automobile trips without passengers and motorcycles, while the non-SOV category includes carpools, riding the bus, biking, and walking. The most recent data set of 2019 shows that USM is currently at approximately 75% SOV and 25% non-SOV.</p>
+<p>Given that measuring this goal relies on self-reported survey data and only includes a sample of the larger population, the University primarily wants to use this goal for internal planning purposes and for estimating greenhouse gas emissions. However, the University will provide the current estimate annually in its reports to the City.</p>
+<p>Greenhouse Gas Reduction Goal: USM aims to reduce greenhouse gas emissions from commuting by 20% (or .4 MT of CO2e per capita) by the year 2025, in line with its goal to reduce all scope one emissions at the University by 20% 7 . The 2006 baseline greenhouse gas emissions from commuting on an annual, per capita basis is approximately 2 MT of CO2e.</p>
+<p>This goal is tied to a larger University pledge called the President’s Carbon Commitment, a national commitment among hundreds of colleges and universities to reach carbon neutrality. USM signed the pledge in 2007, and set 2006 as the baseline with a goal of 2040 for carbon neutrality. The 20% goal here is higher than the goals set for trip generation and parking reduction because in addition to vehicle reductions, the University is actively building infrastructure for electric vehicle charging and anticipates increases in fuel economy standards for traditional gasoline-powered vehicles and hybrids.</p>
+<h3>Table 4: Summary of Targets Following City of Portland Reporting Guidelines</h3>
+<div class="table-wrap" tabindex="0"><table><caption>USM-Portland Transportation Demand Management (TDM) Plan — Date of Original TDM Plan: 11-3-2020 (Table 5)</caption><thead><tr><th scope="col">Date of Original TDM Plan: 11-3-2020</th><th scope="col">Measure / Value</th><th scope="col">Detail</th><th scope="col">Notes</th><th scope="col">Comparison</th><th scope="col">1-20-2023</th></tr></thead><tbody><tr><th scope="row">—</th><td>—</td><td>—</td><td>—</td><td>—</td><td>Revision</td></tr>
+<tr><th scope="row">Provide Data in Percentages and Absolute Numbers, where applicable</th><td>—</td><td>Baseline Data (at time of TDM plan adoption</td><td>TDM Plan Reduction Target (if applicable)</td><td>Current Reporting Period Data</td><td>Current</td></tr>
+<tr><th scope="row">—</th><td>—</td><td>—</td><td>—</td><td>—</td><td>Reporting</td></tr>
+<tr><th scope="row">—</th><td>—</td><td>—</td><td>—</td><td>—</td><td>Period Data</td></tr>
+<tr><th scope="row">Vehicular Trips</th><td>Off-Peak</td><td>N/A</td><td>N/A</td><td>—</td><td>Report</td></tr>
+<tr><th scope="row">—</th><td>—</td><td>—</td><td>—</td><td>—</td><td>forthcoming in</td></tr>
+<tr><th scope="row">—</th><td>—</td><td>—</td><td>—</td><td>—</td><td>2023</td></tr>
+<tr><th scope="row">—</th><td>AM Peak Hr</td><td>581</td><td>3-6% (17-35 trips)</td><td>—</td><td>Report</td></tr>
+<tr><th scope="row">—</th><td>—</td><td>—</td><td>—</td><td>—</td><td>forthcoming in</td></tr>
+<tr><th scope="row">—</th><td>—</td><td>—</td><td>—</td><td>—</td><td>2023</td></tr>
+<tr><th scope="row">—</th><td>PM Peak Hr</td><td>381</td><td>3-6% (12-23 trips)</td><td>—</td><td>Report</td></tr>
+<tr><th scope="row">—</th><td>—</td><td>—</td><td>—</td><td>—</td><td>forthcoming in</td></tr>
+<tr><th scope="row">—</th><td>—</td><td>—</td><td>—</td><td>—</td><td>2023</td></tr></tbody></table></div>
+<p>7 There are three categories of emissions in GHG accounting. Under Second Nature, scope three is comprised of commuting, business travel, study abroad, downstream waste emissions, and transmission and distribution loss from electricity, as well as occasionally other sectors.</p>
+<p>University of Southern Maine – Portland – Transportation Demand Management (TDM) Plan</p>
+<div class="table-wrap" tabindex="0"><table><caption>USM-Portland Transportation Demand Management (TDM) Plan — Mode Split
+(future data
+may be
+reported as
+SOV &amp; Non-
+SOV) (Table 6)</caption><thead><tr><th scope="col">Mode Split (future data may be reported as SOV &amp; Non- SOV)</th><th scope="col">Single-Occupancy Vehicle</th><th scope="col">75%</th><th scope="col">70%</th><th scope="col">Report</th></tr></thead><tbody><tr><th scope="row">—</th><td>—</td><td>—</td><td>—</td><td>forthcoming in</td></tr>
+<tr><th scope="row">—</th><td>—</td><td>—</td><td>—</td><td>2023</td></tr>
+<tr><th scope="row">—</th><td>Non-SOV</td><td>25%</td><td>30%</td><td>Report</td></tr>
+<tr><th scope="row">—</th><td>—</td><td>—</td><td>—</td><td>forthcoming in</td></tr>
+<tr><th scope="row">—</th><td>—</td><td>—</td><td>—</td><td>2023</td></tr>
+<tr><th scope="row">—</th><td>Carpool</td><td>8%</td><td>Not specific</td><td>Report</td></tr>
+<tr><th scope="row">—</th><td>—</td><td>—</td><td>—</td><td>forthcoming in</td></tr>
+<tr><th scope="row">—</th><td>—</td><td>—</td><td>—</td><td>2023</td></tr>
+<tr><th scope="row">—</th><td>Bicycle</td><td>*11% (shared with walk)</td><td>Not specific</td><td>Report</td></tr>
+<tr><th scope="row">—</th><td>—</td><td>—</td><td>—</td><td>forthcoming in</td></tr>
+<tr><th scope="row">—</th><td>—</td><td>—</td><td>—</td><td>2023</td></tr>
+<tr><th scope="row">—</th><td>Walk</td><td>*11% (shared with bike)</td><td>Not specific</td><td>Report</td></tr>
+<tr><th scope="row">—</th><td>—</td><td>—</td><td>—</td><td>forthcoming in</td></tr>
+<tr><th scope="row">—</th><td>—</td><td>—</td><td>—</td><td>2023</td></tr>
+<tr><th scope="row">—</th><td>Transit</td><td>6%</td><td>Not specific</td><td>Report</td></tr>
+<tr><th scope="row">—</th><td>—</td><td>—</td><td>—</td><td>forthcoming in</td></tr>
+<tr><th scope="row">—</th><td>—</td><td>—</td><td>—</td><td>2023</td></tr>
+<tr><th scope="row">On-site Parking (Peak)</th><td>—</td><td>1,435</td><td>10-14% (144- 201)</td><td>Report</td></tr>
+<tr><th scope="row">—</th><td>—</td><td>—</td><td>—</td><td>forthcoming in</td></tr>
+<tr><th scope="row">—</th><td>—</td><td>—</td><td>—</td><td>2023</td></tr>
+<tr><th scope="row">GHG Emissions Targets</th><td>—</td><td>2 MT of CO2e per capita</td><td>20% (or .4 MT of CO2e per capita)</td><td>Report</td></tr>
+<tr><th scope="row">—</th><td>—</td><td>—</td><td>—</td><td>forthcoming in</td></tr>
+<tr><th scope="row">—</th><td>—</td><td>—</td><td>—</td><td>2023</td></tr>
+<tr><th scope="row">Other:___________________</th><td>—</td><td>—</td><td>—</td><td>—</td></tr></tbody></table></div>
+<p>University of Southern Maine – Portland – Transportation Demand Management (TDM) Plan</p>
+</section>
+<p><strong>Trip, Parking, Mode Split and GHG</strong></p>
+<p><strong>Reduction Strategies</strong></p>
+<p><strong>The USM TDM Plan establishes an aspirational vision and set of goals</strong></p>
+<p><strong>for transportation, mobility, and sustainability. The Plan builds off</strong></p>
+<section id="usm-s-multimodal-strengths-but-pushes-forward-th" aria-labelledby="usm-s-multimodal-strengths-but-pushes-forward-th-h">
+<h2 id="usm-s-multimodal-strengths-but-pushes-forward-th-h">USM’s multimodal strengths but pushes forward-thinking and</h2>
+<p>multifaceted solutions. Ultimately, USM will achieve success if one keeps in mind the following key concepts: There is no “silver bullet” in TDM. The recommendations represent a package of reforms; implementing only one or two items will not solve USM’s parking challenges.</p>
+<h3>Behavior change is difficult, but critical if USM would like to realize its vision. Future</h3>
+<p>growth at the University will present critical challenges with parking. USM will need to depart from the status quo and rethink parking and transportation in order to grow sustainably. The Plan is a “living” document. Key to the success of this plan is to implement, measure, learn, and adjust. Over time as the transportation context, technology, institutional culture, and user preferences change, so may the types of strategies that are pursued. This is true now, more than ever, given the current global pandemic, and the need to remain adaptable.</p>
+<p>What is presented here is the University’s current plan for Transportation Demand Management. It is subject to change as the global pandemic unfolds, as financial constraints</p>
+<p>University of Southern Maine – Portland – Transportation Demand Management (TDM) Plan dictate, and as annual survey data and parking counts inform what is working and what is not working among USM’s unique population. Therefore, the University is not committing to launch every one of these initiatives necessarily or committing to keeping every initiative in place permanently if they prove to not be feasible. Rather, the University is aiming to achieve trip, parking, and greenhouse gas emissions reduction targets using the most effective suite of technologies and policies available and achievable for a particular year. That said, it is the desire of the University to launch most of these initiatives in order to provide a multi-modal suite of options to students, staff and faculty, not all of which have the privilege of owning a personal vehicle.</p>
+<p>Moreover, the University has identified certain initiatives as “core” initiatives that it is committed to implementing. These are indicated with an asterisk in Table 3. The matrix below introduces a snapshot of the initiatives that USM hopes to implement. Following the matrix is a section outlining descriptions of the initiatives. To the extent possible, strategies are grouped by categories reflected in the City of Portland’s Technical Manual . For each strategy, an anticipated launch date is provided.</p>
+<p>Most of the initiatives described here were first conceived and published in the 2020 version of the TDM Plan. Therefore, progress has been made toward many of them over the two years since the plan was released. Some of the initiatives have even been fully implemented.</p>
+<p>For annual initiatives or initiatives that require ongoing management, they are considered “ongoing”. The implementation status is indicated in the “Launch Date” column below.</p>
+<h3>Table 5: Overview of TDM Initiatives for USM</h3>
+<div class="table-wrap" tabindex="0"><table><caption>USM-Portland Transportation Demand Management (TDM) Plan — STRATEGY (Table 7)</caption><thead><tr><th scope="col">Category / Item</th><th scope="col">STRATEGY</th><th scope="col">Detail</th><th scope="col">LAUNCH DATE</th><th scope="col">Comparison</th><th scope="col">INFRASTRUCTURE</th><th scope="col">Field 7</th><th scope="col">INCENTIVES</th><th scope="col">Field 9</th><th scope="col">EDUCATION</th></tr></thead><tbody><tr><th scope="row">—</th><td>Walking</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">Participate in the “Complete City Project”</th><td>—</td><td>Completed in 2020</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>X</td><td>—</td></tr>
+<tr><th scope="row">Hold Fitness Challenges</th><td>—</td><td>Completed in 2022 &amp; Ongoing</td><td>—</td><td>—</td><td>—</td><td>X</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Biking</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">*Co-launch City Bikeshare</th><td>—</td><td>Completed in 2022 &amp; Ongoing</td><td>—</td><td>X</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">Build Bicycle Repair Station</th><td>—</td><td>Fall 2023</td><td>—</td><td>X</td><td>—</td><td>—</td><td>—</td><td>X</td><td>—</td></tr>
+<tr><th scope="row">Promote Local Bike Activities</th><td>—</td><td>Completed in 2022 &amp; Ongoing</td><td>—</td><td>—</td><td>—</td><td>X</td><td>—</td><td>X</td><td>—</td></tr>
+<tr><th scope="row">*Improve Bike Infrastructure</th><td>—</td><td>Fall 2023</td><td>—</td><td>X</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">Apply for Bike Friendly University Certification</th><td>—</td><td>Fall 2023</td><td>—</td><td>X</td><td>—</td><td>X</td><td>—</td><td>X</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Transit</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">*Continue METRO Pass Program</th><td>—</td><td>Completed in 2022 &amp; Ongoing</td><td>—</td><td>X</td><td>—</td><td>X</td><td>—</td><td>—</td><td>—</td></tr></tbody></table></div>
+<p>University of Southern Maine – Portland – Transportation Demand Management (TDM) Plan</p>
+<div class="table-wrap" tabindex="0"><table><caption>USM-Portland Transportation Demand Management (TDM) Plan — Promote &amp; Market METRO
+to University Students, Staff
+&amp; Faculty (Table 8)</caption><thead><tr><th scope="col">Promote &amp; Market METRO to University Students, Staff &amp; Faculty</th><th scope="col">Measure / Value</th><th scope="col">Completed in Fall 2021 &amp; Ongoing</th><th scope="col">Notes</th><th scope="col">X</th><th scope="col">X</th></tr></thead><tbody><tr><th scope="row">Work with METRO to Incentivize Travel of Community Members to USM Events</th><td>—</td><td>Fall 2025</td><td>—</td><td>X</td><td>X</td></tr>
+<tr><th scope="row">Propose Transit Service Expansion Beyond Husky Line</th><td>—</td><td>Completed in Fall 2022</td><td>X</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">Install Transit Screen on Portland Campus</th><td>—</td><td>Spring 2024</td><td>X</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">Subsidize City-Link passes for Lewiston-Auburn College students</th><td>—</td><td>Spring 2024</td><td>—</td><td>X</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>*Carpooling, Telecommuting</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>&amp; Time-of-Day</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">Designate Carpool Spaces</th><td>—</td><td>Completed in Fall 2022</td><td>X</td><td>X</td><td>—</td></tr>
+<tr><th scope="row">Expand Rideshare Matching Opportunities</th><td>—</td><td>Fall 2024</td><td>X</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">Promote Telework &amp; Flexwork</th><td>—</td><td>Completed in Spring 2020 &amp; Ongoing</td><td>—</td><td>X</td><td>X</td></tr>
+<tr><th scope="row">Restructure Course Schedule</th><td>—</td><td>Completed in Fall 2020</td><td>X</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Parking Pricing</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">*Establish Residential Parking Buyout Program</th><td>—</td><td>Fall 2023</td><td>—</td><td>X</td><td>—</td></tr>
+<tr><th scope="row">Host Carshare Program to Support Buyouts</th><td>—</td><td>Fall 2023</td><td>X</td><td>X</td><td>—</td></tr>
+<tr><th scope="row">*Unbundle Student Parking Fees</th><td>—</td><td>TBD</td><td>—</td><td>X</td><td>X</td></tr>
+<tr><th scope="row">Build Additional EV Charging Stations</th><td>—</td><td>Spring 2023 &amp; Ongoing</td><td>X</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">Review Parking Price Levels</th><td>—</td><td>Completed in Fall 2020 &amp; Ongoing</td><td>—</td><td>X</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Communications &amp;</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">—</th><td>Marketing</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">*Hold New Student &amp; Employee Orientations for Transportation</th><td>—</td><td>Completed in Fall 2022 &amp; Ongoing</td><td>—</td><td>X</td><td>X</td></tr>
+<tr><th scope="row">*Revise Transportation Website</th><td>—</td><td>Completed in Fall 2022 &amp; Ongoing</td><td>—</td><td>—</td><td>X</td></tr>
+<tr><th scope="row">*Publish Access Guide</th><td>—</td><td>Completed in Fall 2021 &amp; Ongoing</td><td>—</td><td>—</td><td>X</td></tr>
+<tr><th scope="row">Offer Emergency Ride Home Service</th><td>—</td><td>Fall 2023</td><td>—</td><td>X</td><td>—</td></tr></tbody></table></div>
+<p>University of Southern Maine – Portland – Transportation Demand Management (TDM) Plan *Core strategies that the University is committing to are indicated by *. In the case of the Carpooling, Telecommuting &amp; Time-of-Day category, the category itself is considered core, but the University will maintain flexibility in which of these strategies it implements, depending on future conditions</p>
+</section>
+<section id="walking-initiatives" aria-labelledby="walking-initiatives-h">
+<h2 id="walking-initiatives-h">Walking Initiatives</h2>
+<p>Participate in “The Complete City” project: A class led by Dr. Yuseung Kim collaborated with the Portland Society for Architecture (PSA) to carry out this project. The goal of the project was to make the Greater Portland community area more accessible, more attractive, more just, and equitable. This includes creating what they (and others) describe as “The Complete City,” where within the city, each neighborhood has all it needs within a half mile, incentivizing alternative transportation by intentionally planning communities. Having one’s needs within a half mile makes a community walkable. Six graduate students worked on the project and helped deliver a 130-page report and a 15-page executive summary. More about the Complete City Project can be found here: <a href="https://thecompletecity.com/disconnected/">thecompletecity.com — disconnected</a>.</p>
+<p>Hold Fitness Challenges: In the Spring of 2022, the Office of Sustainability launched its first sustainable-fit commute challenge. The purpose of the challenge was to incentivize students, staff, and faculty to try walking or biking to campus in order to better their health and the health of the planet. Over 100 people signed up for the four-week challenge, which took place between April and May. Participants were asked to fill out a form at the end of each week to self-report their mileage or steps.</p>
+<p>The winning walker and biker each week received a prize of Husky Bucks, which are University dollars that can be used in the campus bookstore or dining facilities. As an additional incentive, employees and eligible spouses, who participated each of the four weeks, were granted achievement of their level 2 health incentive with the University’s health program, which comes with a $100 reward. The Employees Benefits Center, Human Resources Departments, and the University’s Health Committee all partnered on the initiative. The University intends to continue holding the event annually.</p>
+</section>
+<section id="biking-initiatives" aria-labelledby="biking-initiatives-h">
+<h2 id="biking-initiatives-h">Biking Initiatives</h2>
+<p>Co-Launch City Bikeshare: Over the Fall of 2021 and the Spring of 2022, the University helped the City of Portland research and develop its RFP for bikeshare services. The RFP effort was successful and the chosen vendor, Tandem Mobility, begin installing bikes across the City in 2022. In the Fall of 2022, the University established two bikeshare locations on the Portland campus, including Skywalk Landing by Masterton Hall and a location by Sullivan Gym. The University endeavors to move one or both of these stations to locations that are anticipated to see higher foot traffic after the McGoldrick Center, residence hall and center for the arts buildings come online.</p>
+<p>The current plan is to have one bikeshare station on each end of campus, serving the two new quads. The University promotes the bikeshare program on its website, through Instagram, and in direct emails to the University community. USM will continue working with Tandem Mobility and the City of Portland to support and expand the program, including the potential to integrate bikeshare incentives into the campus’ broader parking management strategies.</p>
+<p>University of Southern Maine – Portland – Transportation Demand Management (TDM) Plan Build Bicycle Repair Station: In the early summer of 2023, the new structured parking garage on Bedford Street will open on the Portland campus. Contained within this structure is a dedicated bike repair room that is adjacent to the bike-storage room. This covered room, with electrical outlets and lighting, will be outfitted with basic tools and stands, so that students, staff, and faculty may conduct basic bike repairs. At a minimum, the space will be set up to operate in a self-serve capacity. However, if funding and expertise can be acquired in future years, the room may be able to house a bike repair shop.</p>
+<p>Promote Local Bicycle Activities: The University will promote the participation in (and facilitation of) local bike activities such as the Portland Slow Ride, Smart Cycling Traffic Skills 101, and Cycling Savvy events. At least one opportunity or event will take place each semester. In the Spring of 2022, the University co-hosted three bike activities with the Bicycle Coalition of Maine: a Great Maine Bike Swap on the Lewiston campus, a Great Maine Bike Swap on the Gorham campus, and a bike-in-traffic workshop on the Portland campus. In the Spring of 2023, the University has two fix-it workshops planned with Bicycle Coalition of Maine, with planning taking place for another bike-in-traffic workshop. The number of activities and types of bike activities offered each year will depend on current demand and availability of instructors.</p>
+<p>Improve Bicycle Infrastructure: The University plans to increase bicycle parking spaces to 2.5 times what is currently offered on the Portland campus. Currently there are 250 spaces. In the summer of 2023, USM plans to add 122 short-term (uncovered spaces) to campus, with a lot of them slated for the new quad and some of them being distributed throughout campus to fill in gaps. USM also plans to add 288 long-term (covered and secured) spaces at the same time. Approximately 38 of these long-term spaces are being built inside a bike room within the Portland Commons residence hall, and 250 long-term spaces are being installed in a dedicated bike room in the new structured parking garage. Bikeshare notwithstanding, the total spaces on campus by the Fall of 2023 is planned to be 670. Then, in the Fall of 2024, another 10 bike spaces are planned to be installed near the new center for the arts.</p>
+<p>These volumes of new bike parking meet or exceed several important standards that align with the University’s aggressive plan to increase biking among its students, staff, and faculty:</p>
+<ul>
+  <li>5.5 times higher than City of Portland’s Technical Specs, campus-wide 8</li>
+  <li>Double the amount suggested by APBP for short-term parking for students and employees 9</li>
+  <li>Meets APBP's recommended long-term space allocation per bed 10</li>
+  <li>Exceeds City of Washington D.C.’s requirement by over 50% for long-term spaces per dwelling units in residential apartments 11</li>
+</ul>
+<p>8 Per City of Portland Code of Ordinances, Section 14-526 9 Per Association of Pedestrian &amp; Bicycle Professionals' Bicycle Parking Guidelines, 2 nd Edition , assuming that student &amp; faculty vehicle spaces are a reasonable proxy for individuals on campus at one time 10 Per Association of Pedestrian &amp; Bicycle Professionals' Bicycle Parking Guidelines, 2 nd Edition multi-family housing criteria of .5 spaces per bed 11 Per Table 1: <a href="https://ddot.dc.gov/sites/default/files/dc/sites/ddot/publication/attachments/DDOT%20bike%20parking%20guide_060118_Screen.pdf">ddot.dc.gov website</a></p>
+<p>University of Southern Maine – Portland – Transportation Demand Management (TDM) Plan</p>
+<ul>
+  <li>Double City of Cambridge, MA’s requirements for short-term spaces and exceeds their requirements for long-term spaces. 12 Off campus, the University will collaborate with the City of Portland on identifying improvements to bicycling infrastructure along corridors traveled by USM commuters through the annual transportation survey. Apply for Bike Friendly University Certification: The University plans to apply for Bike Friendly University Certification. The application process, completed every four years, will help the University identify areas for improvement, and inform the types of questions that need to be asked in the annual survey of students, faculty and staff. Preliminary work began in the Fall of 2021 to identify where to find and how to compile the necessary data in order to apply. The University plans to draft an application in the Summer of 2023.</li>
+</ul>
+</section>
+<section id="transit-initiatives" aria-labelledby="transit-initiatives-h">
+<h2 id="transit-initiatives-h">Transit Initiatives</h2>
+<p>Bus ridership has obviously been impacted by the global pandemic by some customers deciding not to ride the bus and by temporary restrictions on being issued by the Federal Government. Despite these challenges, VHB believes that transit ridership demand will fully rebound again within a couple of years, so they do not recommend changes to long-term ridership predictions at this point. However, they note that the ability for ridership to be accommodated depends on supply of seats being available, which could possibly be impacted by future policy decisions coming from the Federal government. For the time being, the University is not adjusting expected transit impact for TDM goals set on a 2023 horizon.</p>
+<p>Continue METRO Pass Program: In 2018, the University established a program with the Greater Portland METRO to allow students, staff, and faculty to ride any METRO route for no cost to the individual, so long as they show a USM ID. The program has been popular for students, as it increased the number of trips offered between Portland and Gorham via the newly established limited stop Husky line. Post pandemic, it has great potential to shift USM commuters out of personal vehicles if they live on or near an existing line. In the Fall of 2022, the University activated its last option year under the existing contract and is working with METRO on a contract renewal to keep service operating beyond the Summer of 2023.</p>
+<h3>Promote &amp; Market METRO to University Students, Staff &amp; Faculty: The University will</h3>
+<p>work with METRO to promote use of the Husky Line as well as the system as a whole. In the last couple of years, the University has promoted bus ridership on social media and hosted group rides through new student orientation. Use of the METRO is also being planned as part of a focused sustainable transportation orientation.</p>
+<p>12 Per College or University Student Activity Facilities, page 4: <a href="https://www.cambridgema.gov/-">cambridgema.gov —  </a> /media/Files/CDD/Transportation/Bike/Bicycle_Parking_Guide_20130926_2017PictureEdits.pdf</p>
+<p>University of Southern Maine – Portland – Transportation Demand Management (TDM) Plan</p>
+<h3>Work with METRO to Incentivize Travel of Community Members to USM Events:</h3>
+<p>The University is working with METRO to explore grant or METRO-funded discounts on fares through ticket purchases for the general public attending University events, such as events that will be hosted in the new center for the arts or athletic events. METRO and the University meet quarterly to discuss improvements to service and to share ideas for broadening ridership.</p>
+<p>Propose Transit Service Expansion Beyond Husky Line: In 2022, the University of Southern Maine and the Maine Law School met with METRO multiple times to discuss expansion of the Husky Line deeper into downtown Portland. Discussions have centered around advancing the route down Congress Street and Franklin Arterial in order to serve the Fore Street and waterfront neighborhood, before traveling back to Elm Street. Such an expansion would assist University students, staff, and faculty in accessing downtown businesses without bringing a single occupancy vehicle onto the peninsula. METRO is taking multiple stakeholders into consideration before it finalizes any plans for route expansion. The University remains available and willing to assist with data collection or analysis.</p>
+<p>Install Transit Screen: The University plans to install a real-time transit screen near the center of campus. Discussions with METRO and various University stakeholders have identified the new Career and Student Success Center, the bus stop, or the new structured parking garage as potential locations. Installation may not take place until after the new buildings have opened and pedestrian routes through campus have been established, so that the University can decide which location would achieve the highest visibility.</p>
+</section>
+<section id="carpooling-telecommuting-and-time-of-day-initiat" aria-labelledby="carpooling-telecommuting-and-time-of-day-initiat-h">
+<h2 id="carpooling-telecommuting-and-time-of-day-initiat-h">Carpooling, Telecommuting and Time of Day Initiatives</h2>
+<p>The initiatives below are paired together here so that they can be substituted for one another when responding to the risks created by the Covid-19 pandemic and future pandemics. For example, under non-pandemic circumstances, the telework initiative may only constitute 25% of the demand management that this category is capable of, while under a pandemic scenario it may need to constitute 100% of the demand management.</p>
+<div class="table-wrap" tabindex="0"><table><caption>USM-Portland Transportation Demand Management (TDM) Plan — Designate Carpool Spaces: (Table 9)</caption><thead><tr><th scope="col">Designate Carpool Spaces:</th><th scope="col">prime parking</th></tr></thead><tbody><tr><th scope="row">spaces for carpool on the Portland campus. Three spots have been signed in the Masterton</th><td>—</td></tr>
+<tr><th scope="row">Lot, two spots in the Human Resources Lot, one in the Payson Smith Hall Lot, six in the Law</th><td>—</td></tr>
+<tr><th scope="row">School Lot, and 38 in the parking garage. Each location allows carpoolers to park close to the</th><td>—</td></tr></tbody></table></div>
+<p>adjacent building. Students, staff, and faculty parking in the spaces are required to display two valid parking passes within the vehicle to prove that a second vehicle is being left at home. Non drivers are allowed to apply for a non-driver carpool pass that can be displayed as the second parking pass. To advertise the launch of the program, the Director of Sustainability and the Associate Vice President of Operations informed drivers entering the parking garage during the first week of classes, and a narrative describing the program was emailed to the entire University along with other transportation-related notifications. Usage of the spots has not yet reached its full potential, so the Office of Sustainability will continue marketing efforts in future semesters. Future expansion of the program will be considered if space counts demonstrate high usage and if survey data provides evidence that expansion will incentivize more carpooling.</p>
+<p>University of Southern Maine – Portland – Transportation Demand Management (TDM) Plan Expand Rideshare-Matching Opportunities : The University advertises the Maine Turnpike Authority’s rideshare matching platform through Go Maine. Information about Go Maine is available on the University’s transportation website, sustainable transit quick access guide, and other mass communication. However, the University does not yet have a formal partnership with Go Maine. Research into the benefits and risks of a partnership have been ongoing since 2019. The University is exploring whether or not it wants to pursue development of or a subscription to a private rideshare-matching application, and aims to make a decision by the Fall of 2024, assuming that the Covid-19 pandemic has leveled out by then. The carpooling mode share at the University is relatively high (8% in 2019 and 6% in 2022), so efforts to assist in ride-matching are not as high of a priority as some other TDM initiatives.</p>
+<p>Promote Telework and Flexwork: The University of Southern Maine will continue promoting its existing voluntary telecommuting policy issued by the University of Maine System. Over the last two years, the Human Resources department has issued several notifications to employees about how to apply for telework.</p>
+<p>Restructure Course Schedule: In the Fall of 2020, the University’s Registrar’s Office led a restructuring of the course schedule to spread out enrollment throughout the day and to better align with the METRO schedule in order to assist students wanting to take the bus from Gorham to their classes in Portland. In addition to impacting peak parking demand in the middle of the day, the effort was also meant to reduce demand on available classroom space, and to give students more options for when to take courses. The new course schedule starts 45 minutes earlier in the morning, lengthening the day. It also adds an additional early morning time block and an additional evening time block when courses can be booked. The full effects of this restructuring will not fully seen until after the University’s ratio of online/hybrid courses to in-person-only courses falls back to pre-pandemic levels.</p>
+</section>
+<section id="parking-pricing-initiatives" aria-labelledby="parking-pricing-initiatives-h">
+<h2 id="parking-pricing-initiatives-h">Parking Pricing Initiatives</h2>
+<p>Establish Residential Parking Buyout Program: The University plans to launch a parking buyout program to encourage student residents on the Portland campus to give up their parking pass for a year in exchange for a cash incentive and value toward bikeshare and/or carshare services. The current proposal, subject to change, is to offer up to 100 buy-outs that include both the cash incentive and value toward alternative transportation services. The second 100 buy-outs would be just for alternative transportation services. Additionally, the first 30 applicants would get secure, covered parking inside Portland Commons.</p>
+<p>The second 170 applicants would get secure, covered parking inside the bike room of the parking garage. All participants would receive a limited number of one-day vehicle passes to assist them through unplanned life events or emergencies. The amounts of the financial incentives are still being finalized and are subject to the forthcoming budget approval process culminating in May of 2023. The University will monitor this program over time and adjust the number of buy-outs and the financial incentive to respond to changing conditions.</p>
+<div class="table-wrap" tabindex="0"><table><caption>USM-Portland Transportation Demand Management (TDM) Plan — Host Carshare Program to Support Buyouts: (Table 10)</caption><thead><tr><th scope="col">Host Carshare Program to Support Buyouts:</th><th scope="col">The University will attempt to establish a</th></tr></thead><tbody><tr><th scope="row">carshare program that would be utilized as part of the residential student buy-out program</th><td>—</td></tr></tbody></table></div>
+<p>University of Southern Maine – Portland – Transportation Demand Management (TDM) Plan (in subsidized form), as well as by commuter students, staff, faculty and non-USM community members. The University recognizes that the carshare business plan has been challenged by Covid-19 due to the financial losses sustained by car rental businesses, so this initiative may not prove reliable. To that end, it is not a critical leverage point within this TDM plan; rather it is supplemental to the buy-out initiative. The hope is that the industry will rebound in 2023. Effort will be made to partner with the City of Portland if it develops an interest in establishing a carshare program.</p>
+<p>Unbundle Student Parking Fees: The Office of Sustainability endeavors to find a way to</p>
+<div class="table-wrap" tabindex="0"><table><caption>USM-Portland Transportation Demand Management (TDM) Plan — unclear when the next opportunity to achieve this goal will arise. (Table 11)</caption><thead><tr><th scope="col">Category / Item</th><th scope="col">unbundle the student transportation fee from their other tuition-related fees or mak</th></tr></thead><tbody><tr><th scope="row">the parking-related portion of the transportation fee more transparent, so that the paymen</th><td>—</td></tr>
+<tr><th scope="row">for a parking permit becomes a more conscious action. This action which will draw attentio</th><td>—</td></tr>
+<tr><th scope="row">to the cost of those applying and serve as a disincentive to some. Because of the fact that</th><td>—</td></tr>
+<tr><th scope="row">University of Southern Maine fees are established through Board of Trustee (BOT) approval</th><td>—</td></tr>
+<tr><th scope="row">and BOT processes are longer than most other approval processes at the University, it is</th><td>—</td></tr>
+<tr><th scope="row">unclear when the next opportunity to achieve this goal will arise.</th><td>—</td></tr></tbody></table></div>
+<p>Build Additional EV Charging Stations: The University has purchased 29 level-2 charging stations with 58 plugs to have installed in the new structured parking garage upon opening. There are already two level-2 charging stations on the Portland campus and one on the Gorham campus. In future years, the University’s goal is to ensure there are enough charging stations available to meet the next year’s expected demand of students, staff, and faculty driving EV vehicles to campus (as indicated by available data from charging station software, parking permits and the annual transportation survey), so that spaces to park do not limit potential EV drivers. Stations will charge customers to charge.</p>
+<p>Review Parking Price Levels: The University has carried out recent reviews of parking pricing in an effort to discourage single occupancy vehicles and increase revenue. In 2020, the University Auxiliary Services division reviewed parking pricings at the University and surveyed the Greater Portland market. The findings influenced operation of the parking garage on the Portland campus over the following two years. In the Fall of 2022, the Operations division increased pricing for non-permit holders from $2 per hour to $3 per hour. The goal will be to achieve greater parity between employee and student parking pricing. When the new residence hall opens on the Portland campus, the University intends to charge a premium for students parking overnight. Future considerations are being made for efforts to increase parking price parity between students and employees.</p>
+</section>
+<section id="communications-and-marketing-initiatives" aria-labelledby="communications-and-marketing-initiatives-h">
+<h2 id="communications-and-marketing-initiatives-h">Communications and Marketing Initiatives</h2>
+<p>Communications &amp; Marketing: The University plans to hold new student and employee orientations for alternative transportation modes, infrastructure, resources, and incentives. In 2022, the University developed two different orientation models (an in-person and a virtual).</p>
+<p>During the Fall semester, the Office of Sustainability launched the virtual orientation, which comprised of providing participants with sustainable transportation tutorial information, a code for two hours of free bikeshare, and a request to post a picture of themselves on a bikeshare bike with a hashtag linking the post to the Office of Sustainability’s Instagram page. The Office of Sustainability plans to conduct an in-person orientation during warmer</p>
+<p>University of Southern Maine – Portland – Transportation Demand Management (TDM) Plan months. These new orientation programs will supplement existing group bus rides that occur during new-student orientation programming. Revise Transportation Website: In the Fall of 2022, the University launched a new transportation website, its second major revision in the last three years. The latest website offers targeted information on how visitors to campus can ride a bike, take a bus, take a train, carpool, or drive an electric vehicle. Separate pages on each of these alternative modes covers infrastructure, incentives, local resources such as maps, and estimated greenhouse gas emissions saved. The Office of Sustainability and Parking Office will update this website over time.</p>
+<p>Publish Access Guide: In 2021, the Office of Sustainability developed a “slick sheet” access guide summarizing ways to travel to campus and nearby destinations, using alternative modes. The guide was printed as a flyer and hung around campus. It has also been incorporated into new student orientation packets. The Office of Sustainability will update this guide over time and continually evaluate the best venues to use for publicizing it.</p>
+<p>Offer Emergency Ride Home Service: The University plans to promote the “guaranteed ride home” program from Go Maine and consider supplementing this service with a University-funded budget for additional guaranteed rides home. The service would likely be structured as reimbursement for a taxi, private bus, or a rideshare service, such as Uber or Lyft. It would provide security to students, staff and faculty who choose not to bring their single occupancy vehicle to campus. If they experience an emergency that requires them to get a ride home, to a doctor’s appointment, or to pick up a child, they would be able to apply for reimbursement if they meet certain minimum requirements.</p>
+</section>
+<section id="potential-greater-portland-initiatives" aria-labelledby="potential-greater-portland-initiatives-h">
+<h2 id="potential-greater-portland-initiatives-h">Potential Greater Portland Initiatives</h2>
+<p>The University recognizes that it is only one entity within a much larger complex system of transportation within the greater Portland. Toward that end, VHB researched potential improvements that could be considered by the METRO, the City of Portland, and other supporting entities to support USM’s TDM plan. VHB also estimated the potential impact these initiatives could have on USM’s trip generation and parking goals. The proposed initiatives and their potential impacts are summarized here:</p>
+<ul>
+  <li>Increase frequency of Husky Line to 15 minutes: Reduction of 39 (2.5%) to 79 (5%) Peak Hour Parking Spaces</li>
+  <li>Increase frequency of METRO Routes 2 and 4 to 15 minutes : Reduction of 39 (2.5%) to 79 (5%) Peak Hour Parking Spaces</li>
+  <li>Restructure departures and arrivals of all METRO routes serving the Portland</li>
+</ul>
+<h3>campus in order to create 10 minute headways to downtown: Reduction of 8</h3>
+<p>(0.5%) to 16 (1%) Peak Hour Parking Spaces, with even greater reductions possible if all routes were routed to serve the same stop on campus</p>
+<ul>
+  <li>Create local on-demand circulator route (shuttle): Reduction of 56 (3.5%) to 111 (7%) Peak Hour Parking Spaces</li>
+  <li>Improve downtown METRO loop (Route 8) and route it through the USM campus: Reduction of 43 (2.7%) to 86 (5.4%) Peak Hour Parking Spaces</li>
+</ul>
+<p>University of Southern Maine – Portland – Transportation Demand Management (TDM) Plan</p>
+<ul>
+  <li>In support of the above initiatives, METRO could begin to plan around USM as</li>
+</ul>
+<h3>an anchor node in their network when the new residence hall comes online</h3>
+<ul>
+  <li>Create a better defined and safer bicycle/pedestrian corridor from USM to downtown: Reduction too difficult to estimate until the goal is more defined The reduction ranges featured above should be considered for each initiative individually, as opposed to being additive if all initiatives were implemented. In other words, some individual riders may be affected by more than one initiative. To further explore these initiatives, the University recommends that a coalition of METRO, the City, the University, and others research what the potential cost per rider would be for implementing these strategies, in order to determine which may warrant further consideration.</li>
+</ul>
+</section>
+<p><strong>Monitoring and Reporting Plan</strong></p>
+<p><strong>Program monitoring and evaluation are important components of</strong></p>
+<p><strong>any successful TDM Program, because they provide a quantitative</strong></p>
+<p><strong>benchmark of the program’s effectiveness in reducing single</strong></p>
+<p><strong>occupancy vehicle trips and parking demand. The Transportation</strong></p>
+<p><strong>Demand Management Coordinator can use the information gathered</strong></p>
+<p><strong>via the monitoring plan to direct the ongoing implementation of the</strong></p>
+<p><strong>TDM Program, allowing for adjustments and the introduction of new</strong></p>
+<section id="strategies-furthermore-via-regular-periodic-repo" aria-labelledby="strategies-furthermore-via-regular-periodic-repo-h">
+<h2 id="strategies-furthermore-via-regular-periodic-repo-h">strategies. Furthermore, via regular periodic reports, USM will provide</h2>
+<p>University of Southern Maine – Portland – Transportation Demand Management (TDM) Plan</p>
+</section>
+<section id="evidence-to-the-city-of-the-applicant-s-diligenc" aria-labelledby="evidence-to-the-city-of-the-applicant-s-diligenc-h">
+<h2 id="evidence-to-the-city-of-the-applicant-s-diligenc-h">evidence to the City of the applicant’s diligence in implementing the</h2>
+<p>program. There are different methods for collecting the data necessary to monitor a TDM Program, including surveys, program participation documentation, vehicle parking counts, and activity logs. USM’s TDM program monitoring will use trip generation counts, vehicle parking counts and person surveys in evaluating the effectiveness of the program. Each of these tools is discussed below.</p>
+</section>
+<section id="trip-generation-counts" aria-labelledby="trip-generation-counts-h">
+<h2 id="trip-generation-counts-h">Trip Generation Counts</h2>
+<p>Trip generation counts refer to estimating the potential contribution of USM students, staff, and faculty to the total volume of vehicles on the roads feeding the Portland campus. The peak trip hours will be used as the boundary for this metric, and the data will originate from recorded vehicles entering and exiting the parking garage structures on campus. The University will then apply the ratio of trips per parking spaces calculated from the garage data to the surface lots on campus, in order to estimate trip counts to/from the surface lots as well. The parking garages will represent the supermajority of parking for the foreseeable future (e.g. 87% of the parking in 2024), which provides the University confidence that this method will yield a reasonable estimate of trip generation for the entire campus.</p>
+<p>The peak hours will be assumed to be between the hours of 7:30-8:30 am and 4:30-5:30 pm, Monday through Wednesday, in October, unless future analysis shows they should be at a different time. These hours were determined by the Traffic Movement Permit published in 2021 and updated in 2022.</p>
+<p>The Manager of Parking and Transportation Services at USM will provide vehicle count data from the automated garage entry systems. In the event that the automated garage entry system is broken, then visual counts or traffic strips may be used. The report generated in the Spring of 2023 will show percentage change relative to 2022, given that the baseline year for this metric does not occur until the Fall of 2023. From 2024 onward, the percentage change will be based on a baseline year of 2024.</p>
+</section>
+<section id="parking-occupancy-counts" aria-labelledby="parking-occupancy-counts-h">
+<h2 id="parking-occupancy-counts-h">Parking Occupancy Counts</h2>
+<p>Parking counts refer to an accounting of the number of occupied and/or empty parking spaces. These data are used to ensure that the amount of parking supply (spaces) on site is appropriate to meet peak hour parking demand (parked vehicles). Under the direction of the TDM Coordinator or the Manager of Parking and Transportation Services, the University will collect observations of vehicle parking during a representative (typically busy, classes-in-session) 3-day period in October. Observations of spaces occupied will be made during each hour in a ten-hour period of 8:00 AM to 6:00 PM.</p>
+<p>The automated garage entry system at the gates to the parking garages will be used to collect the data, provided it is functioning at the time. If it is not functioning, then a visual</p>
+<p>University of Southern Maine – Portland – Transportation Demand Management (TDM) Plan count or traffic strip will be utilized. The parking supply in the parking garages will represent the supermajority of available parking on campus for the foreseeable future (e.g. in 2024, 87% of the parking will be in the parking garages). An occupancy ratio will be determined from this data set that will then be applied to the surface lots on the Portland campus, in order to estimate the approximate occupancy counts of those spaces.</p>
+<p>The reporting of parking transactions and garage use should distinguish, to the extent possible, those users who are USM employees, students, and transient/visitors (hourly, public) users. A parking occupancy rate relative to total supply of parking on campus will be reported by the University for the three days of data. The University will also report the raw data for these counts when requested to do so by the City of Portland.</p>
+</section>
+<section id="survey-of-commuting-patterns-mode-split-and-ghg-" aria-labelledby="survey-of-commuting-patterns-mode-split-and-ghg--h">
+<h2 id="survey-of-commuting-patterns-mode-split-and-ghg--h">Survey of Commuting Patterns, Mode Split and GHG Emissions</h2>
+<p>The Office of Sustainability or Parking Services will administer a survey of both employees and students of USM Portland. Surveys provide a qualitative understanding of how well TDM (and Parking Management) program elements are working. The survey will also be used to estimate greenhouse gas emissions associated with commuting, as well as the current mode split.</p>
+<p>The TDM Coordinator will conduct the surveys in either the Spring or Fall session (e.g., March or October), depending on available resources and labor relative to the resources and labor required to conduct the trip generation and parking analysis. The survey will be completed during a week without any holidays and when classes are in session.</p>
+<p>Survey questions will incorporate the following components, in addition to others:</p>
+<ul>
+  <li>Type and frequency of modes of transportation used in a typical week</li>
+  <li>Destinations traveled to via particular modes</li>
+  <li>Reasons why people are driving alone</li>
+  <li>Reasons why people are not driving alone</li>
+  <li>Level of enthusiasm for incentives that would encourage drive-alone respondents to use an alternative mode</li>
+  <li>Ideas for improvements to transportation system, including ideas for incentives</li>
+  <li>Routes traveled by foot or bike and associated improvements desired</li>
+  <li>Trip generation during time of day (in order to supplement USM-generated contribution to peak traffic generation)</li>
+  <li>Ownership of electric vehicles</li>
+  <li>Questions required for Bike Friendly University application</li>
+  <li>Questions about health concerns (e.g. Covid-19) with different modes and how that is impacting behavior and expected to impact behavior in the future</li>
+</ul>
+<p>University of Southern Maine – Portland – Transportation Demand Management (TDM) Plan</p>
+</section>
+<section id="status-and-monitoring-report" aria-labelledby="status-and-monitoring-report-h">
+<h2 id="status-and-monitoring-report-h">Status and Monitoring Report</h2>
+<p>Each year, after data are collected, the Office of Sustainability or Parking Services will prepare a report summarizing TDM program status and monitoring results. In addition to reporting the results of the data collection, the report will detail (1) what/when strategies were implemented, (2) an estimate of how many individuals participated in certain programs, and (3) the lessons learned regarding the most effective TDM strategies, including barriers to not driving alone from the survey.</p>
+<p>A core summary table of the goals will be provided in the report that includes baseline numbers, progress to date, goal numbers, and dates by which the University is striving to reach the goals. Goals included will be trip generation, parking counts, mode split, and greenhouse gases.</p>
+<p>In addition to reporting on electric vehicle data collected through the annual survey, the University will provide an EV Use and Forecast Report to the City on or before May 15th of each year beginning in calendar year 2024, summarizing EV ownership and EV charging station use statistics. The Report will also include a proposal regarding the number of EV charging stations for the coming school year, based upon the supply and demand statistics from the previous year. In alignment with the other reporting activities outlined in the TDM plan, the University commits to annual reporting through 2030, the horizon of the Facilities Master Plan, after which a new TDM plan may be proposed.</p>
+<p>The University will submit the report to the City of Portland’s TDM Program Manager (a position currently staffed in the Planning and Transportation Division of the Planning and Urban Development Department). A report should be issued on or before May 15 th . The University will work with the City every year to ensure it is meeting expectations of the City regarding format of the report. The TDM Coordinator will meet with the City of Portland Planning Department, as needed, to discuss suggestions for changes to the TDM Program, and will make adjustments before the start of the Fall semester if necessary.</p>
+</section>
+<section id="monitoring-schedule" aria-labelledby="monitoring-schedule-h">
+<h2 id="monitoring-schedule-h">Monitoring Schedule</h2>
+<p>Monitoring (survey, parking, and traffic data collection) will begin the year this plan is published (2023). Monitoring will occur according to the schedule detailed below, until the year 2030, the horizon year of the Facilities Master Plan . Updates to the Sustainability Strategic Plan and/or Facilities Master Plan may conclude that further monitoring is warranted.</p>
+<p>Annually, the University will:</p>
+<ul>
+  <li>Conduct analysis of trip generation (as described above)</li>
+  <li>Conduct parking occupancy observations (as described above)</li>
+  <li>Conduct a travel survey (as described above)</li>
+  <li>Prepare a TDM monitoring report (as described above)</li>
+</ul>
+</section>
+</main>
+<footer>
+  <p>Remediated locally by AlloFlow for University of Southern Maine accessibility review. Complete verbatim content preserved from <code>00_ORIGINAL_SOURCE.pdf</code>. Draft remains unsigned (<code>humanReviewed: false</code>).</p>
+</footer>
 </body>
 </html>

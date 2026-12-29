@@ -699,8 +699,11 @@ function isBlockedIpv4(ip) {
   if (a === 169 && b === 254) return true;           // link-local / cloud IMDS
   if (a === 172 && b >= 16 && b <= 31) return true;  // RFC 1918
   if (a === 192 && b === 0 && c === 0) return true;  // IETF protocol assignments
+  if (a === 192 && b === 0 && c === 2) return true;  // RFC 5737 TEST-NET-1
   if (a === 192 && b === 168) return true;           // RFC 1918
   if (a === 198 && (b === 18 || b === 19)) return true; // benchmark 198.18.0.0/15
+  if (a === 198 && b === 51 && c === 100) return true;  // RFC 5737 TEST-NET-2
+  if (a === 203 && b === 0 && c === 113) return true;   // RFC 5737 TEST-NET-3
   if (a >= 224) return true;                         // multicast & reserved
   return false;
 }
@@ -760,6 +763,7 @@ function isBlockedHostname(rawHostname) {
     if ((g[0] & 0xffc0) === 0xfe80) return true; // fe80::/10 link-local
     if ((g[0] & 0xffc0) === 0xfec0) return true; // fec0::/10 deprecated site-local
     if ((g[0] & 0xff00) === 0xff00) return true; // ff00::/8 multicast
+    if (g[0] === 0x2001 && g[1] === 0x0db8) return true; // 2001:db8::/32 documentation
     const isV4Mapped = g.slice(0, 5).every((n) => n === 0) && g[5] === 0xffff;
     const isV4Compat = g.slice(0, 6).every((n) => n === 0);
     const isV4Translated = g.slice(0, 4).every((n) => n === 0) && g[4] === 0xffff && g[5] === 0;
@@ -927,6 +931,10 @@ async function evaluateDecisions(opts) {
   let url;
   try {
     url = validateEndpointUrl(o.endpointUrl, DEFAULT_ENDPOINTS[resolved.provider]);
+    const cms = require('./cms_adapters.cjs');
+    if (typeof cms.shouldVerifyDns === 'function' && cms.shouldVerifyDns(fetchImpl, o)) {
+      await cms.resolveAndVerifyPublicHost(url, o);
+    }
   } catch (err) {
     return stampGovernanceFlags({
       providerRequested: resolved.provider,
@@ -935,7 +943,9 @@ async function evaluateDecisions(opts) {
       routingReason: resolved.reason,
       externalEgressAttempted: false,
       fallbackUsed: true,
-      fallbackReason: err.message,
+      fallbackReason: (err && err.code && String(err.code).startsWith('DNS_'))
+        ? `DECISION_ENDPOINT_${err.code}`
+        : (err && err.message ? err.message : 'INVALID_DECISION_ENDPOINT_URL'),
       thresholds: { highThreshold: resolved.highThreshold, lowThreshold: resolved.lowThreshold },
       decisions: offlineBaseline.decisions,
       offlineBaseline,

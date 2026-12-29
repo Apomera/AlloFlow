@@ -14,10 +14,10 @@
   },
   "after": {
     "failedChecks": 0,
-    "passedChecks": 33809,
-    "failedRules": null,
-    "passedRules": null,
-    "compliant": null,
+    "passedChecks": 33731,
+    "failedRules": 0,
+    "passedRules": 1727,
+    "compliant": true,
     "axeViolations": 0
   },
   "axeCoreWcag22Aa": {
@@ -31,5 +31,7 @@
   "aiReviewStatus": "unknown",
   "humanReviewed": false,
   "humanReviewRequired": true,
-  "disclaimer": "Automated pre-screen generated on-device by AlloFlow MCP. Advisory only — does not certify legal WCAG, Section 508, EN 301 549, PDF/UA, or ADA Title II conformance. Human assistive-technology review is required."
+  "disclaimer": "Automated pre-screen generated on-device by AlloFlow MCP. Advisory only — does not certify legal WCAG, Section 508, EN 301 549, PDF/UA, or ADA Title II conformance. Human assistive-technology review is required.",
+  "lastPdfUa2VerifiedAt": "2026-12-26T15:51:13.812Z",
+  "verapdfVersion": "1.30.2"
 }

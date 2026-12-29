@@ -25,6 +25,10 @@
     number_line: { label: 'Open Number-Line & Integers Studio', href: 'packets-number-line-teach.html', supportsWords: false, supportsLearners: true, supportsProblems: true },
     word_problem: { label: 'Word-Problem Schema Studio', href: 'packets-word-problem-teach.html', supportsWords: false, supportsLearners: true, supportsProblems: true },
     fractions: { label: 'Fraction Comparison Studio', href: 'packets-fraction-teach.html', supportsWords: false, supportsLearners: true, supportsProblems: true },
+    coord: { label: 'Coordinate Plane & Slope Studio', href: 'packets-coord-teach.html', supportsWords: false, supportsLearners: true, supportsProblems: true },
+    ratio: { label: 'Ratios & Double Number Lines', href: 'packets-ratio-teach.html', supportsWords: false, supportsLearners: true, supportsProblems: true, learners: true, words: false, problems: true, firmKey: 'alloflow-ratio-teach-firmup/1' },
+    geom: { label: 'Geometry, Angles & Volume', href: 'packets-geom-teach.html', supportsWords: false, supportsLearners: true, supportsProblems: true, learners: true, words: false, problems: true, firmKey: 'alloflow-geom-teach-firmup/1' },
+    data: { label: 'Data, Statistics & Probability', href: 'packets-data-teach.html', supportsWords: false, supportsLearners: true, supportsProblems: true, learners: true, words: false, problems: true, firmKey: 'alloflow-data-teach-firmup/1' },
     manipulatives: { label: 'Visual Math Manipulatives', href: 'packets-manipulatives.html', supportsWords: false, supportsLearners: false },
     visual_math: { label: 'Visual Math Lessons (20)', href: 'packets-math-routines.html', supportsWords: false, supportsLearners: true, supportsProblems: true },
     math_studio: { label: 'Math Intervention Studio', href: 'packets-math-studio.html', supportsWords: false, supportsLearners: true, supportsProblems: false },
@@ -36,6 +40,8 @@
     sound_check: { label: 'Sound Skills Check', href: 'packets-sound-check.html', supportsWords: false, supportsLearners: false },
     cat: { label: 'Word Reading Check', href: 'packets-cat.html', supportsWords: false, supportsLearners: false },
     maze: { label: 'Maze Reading', href: 'packets-maze.html', supportsWords: false, supportsLearners: false },
+    comprehension: { label: 'Guided Comprehension Maker', href: 'packets-comprehension.html', supportsWords: false, supportsLearners: false },
+    writing_studio: { label: 'K–12 Structured Writing Studio', href: 'packets-choice.html#mode=writing', supportsWords: false, supportsLearners: false },
     choice: { label: 'Choice, Sort & Write', href: 'packets-choice.html', supportsWords: false, supportsLearners: false },
     reading_pathway: { label: 'Guided Reading Pathway', href: 'packets-pathway.html', rosterKiosk: true, supportsWords: false, supportsLearners: false },
     math_pathway: { label: 'Guided Math Pathway', href: 'packets-math-pathway.html', rosterKiosk: true, supportsWords: false, supportsLearners: false },
@@ -73,6 +79,36 @@
         { minutes: 7, title: 'Peel Prefixes, Roots & Suffixes', studio: 'morphology', note: 'Color-coded morpheme tiles -> blend syllable scoops -> read & explain meaning.' },
         { minutes: 6, title: 'Explicit Academic Vocabulary', studio: 'vocab', note: 'Reinforce target word meanings with partner talk & quick meaning checks.' },
         { minutes: 7, title: 'Informational Fluency & Sentence Combining', studio: 'fluency', note: 'Read multisyllabic words smoothly in connected text.' }
+      ]
+    },
+    {
+      id: 'sor_orthographic_20',
+      label: '20-Min Orthographic Mapping & Decodable Transfer (Grades K–2)',
+      title: '20-Min Orthographic Mapping & Decodable Block',
+      steps: [
+        { minutes: 5, title: '1-Sound-Swap Word Chaining', studio: 'chain', note: 'Swap 1 phoneme at a time (e.g., cat -> chat -> chip -> ship) and read aloud.' },
+        { minutes: 6, title: 'Elkonin Sound-Box Dictation', studio: 'spelling', note: 'Tap phonemes first, encode one sound per box, then export offline Sound-Box packet.' },
+        { minutes: 9, title: 'Decodable Mini-Book & Echo Fluency', studio: 'fluency', note: 'Read target pattern in connected sentences with phrase scoops and warm-read transfer.' }
+      ]
+    },
+    {
+      id: 'elem_bridge_20',
+      label: '20-Min Elementary Reading Bridge (Grades 2–5)',
+      title: '20-Min Elementary Reading Bridge Block',
+      steps: [
+        { minutes: 6, title: 'Elementary Morphology Foundations', studio: 'morphology', note: 'Unlock prefixes, suffixes, and base words before reading connected text.' },
+        { minutes: 6, title: 'Phrase-Cued Fluency & Prosody', studio: 'fluency', note: 'Cold read -> phrase-cued echo -> warm read with 4-point prosody self-check.' },
+        { minutes: 8, title: 'Guided Comprehension & RACE/OREO Writing', studio: 'comprehension', note: 'Use Graphic Organizer and Look Back evidence, then build a structured written response.' }
+      ]
+    },
+    {
+      id: 'multilingual_literacy_20',
+      label: '20-Min Multilingual Academic Literacy Block (Grades 3–12)',
+      title: '20-Min Multilingual Academic Literacy Block',
+      steps: [
+        { minutes: 6, title: 'Explicit Academic Vocabulary & Cognates', studio: 'vocab', note: 'Highlight cross-language cognates, examples/non-examples, and partner talk.' },
+        { minutes: 7, title: 'Sentence Combining & Syntax Practice', studio: 'sentence', note: 'Rehearse complex sentence frames orally before combining into crisp academic sentences.' },
+        { minutes: 7, title: 'Structured Writing Studio (Mentor -> Planner -> Draft)', studio: 'writing_studio', note: 'Deconstruct mentor model, click-to-insert transitions, and run the Ear Test.' }
       ]
     },
     {
@@ -283,8 +319,36 @@
     return out;
   }
 
+  function splitProblemText(raw) {
+    var lines = String(raw || '').split(/\r?\n+/);
+    var out = [];
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i].trim();
+      if (!line) continue;
+      if (line.indexOf(';') >= 0) {
+        var parts = line.split(';').map(function (s) { return s.trim(); }).filter(Boolean);
+        var isSystem = parts.length >= 2 && parts.every(function (p) { return p.indexOf('=') >= 0; });
+        if (isSystem) {
+          out.push(line);
+        } else {
+          for (var j = 0; j < parts.length; j++) out.push(parts[j]);
+        }
+      } else {
+        out.push(line);
+      }
+    }
+    return out;
+  }
+
+  function isMathToken(raw) {
+    var s = String(raw || '').trim();
+    if (!/\d/.test(s)) return false;
+    return /[+\-\u2212\u00D7\u00F7*/=<>:xX%(),.^]|\b(?:comp|supp|tri|rect|prism|cyl|pyth|vs|iqr|mean|median|mode|range|slope|plot|area|volume|perimeter|ratio|rate|prob)\b/i.test(s)
+      || /^-?\d+(?:\.\d+)?$/.test(s);
+  }
+
   function parseFocusProblems(raw) {
-    var list = Array.isArray(raw) ? raw : String(raw || '').split(/[\r\n;]+/);
+    var list = Array.isArray(raw) ? raw : splitProblemText(raw);
     var seen = Object.create(null);
     var out = [];
     for (var i = 0; i < list.length && out.length < 20; i++) {
@@ -306,10 +370,7 @@
       return parseFocusProblems(explicitProblems);
     }
     if (!Array.isArray(words) || !words.length) return [];
-    var matched = words.filter(function (item) {
-      var s = String(item || '').trim();
-      return /\d/.test(s) && /[+\-\u2212\u00D7\u00F7*/=<>:xX]|\bvs\b/i.test(s);
-    });
+    var matched = words.filter(isMathToken);
     return parseFocusProblems(matched);
   }
 
@@ -323,7 +384,8 @@
       var k = part.slice(0, eq).trim().toLowerCase();
       var rawVal = part.slice(eq + 1);
       var val = '';
-      try { val = decodeURIComponent(rawVal.replace(/\+/g, ' ')); } catch (_) { val = rawVal; }
+      var keepPlus = k === 'problems' || k === 'words';
+      try { val = decodeURIComponent(keepPlus ? rawVal : rawVal.replace(/\+/g, ' ')); } catch (_) { val = rawVal; }
       if (k === 'preset') {
         out.preset = cleanStr(val, 64).replace(/[^a-z0-9_-]/gi, '');
       } else if (k === 'title') {
@@ -425,6 +487,7 @@
       title: cleanStr(o.title || 'Small-Group Lesson Block', 120),
       learners: parseLearnerCodes(o.learners),
       words: parseFocusWords(o.words),
+      problems: parseFocusProblems(o.problems),
       steps: Array.isArray(o.steps) ? o.steps.slice(0, MAX_STEPS).map(function (s) {
         return {
           minutes: Math.max(1, Math.min(60, Math.round(Number(s.minutes) || 5))),
@@ -447,6 +510,7 @@
         title: parsed.title,
         learners: Array.isArray(parsed.learners) ? parsed.learners.join(', ') : '',
         words: Array.isArray(parsed.words) ? parsed.words.join(', ') : '',
+        problems: Array.isArray(parsed.problems) ? parsed.problems : (typeof parsed.problems === 'string' ? parsed.problems : []),
         steps: parsed.steps
       })
     };
@@ -505,7 +569,7 @@
     var p = buildPlanObject(plan || {});
     var totalMin = p.steps.reduce(function (acc, s) { return acc + (s.minutes || 0); }, 0);
     var rows = p.steps.map(function (s, idx) {
-      var link = resolveStudioHref(s.studio, p.learners, p.words);
+      var link = resolveStudioHref(s.studio, p.learners, p.words, p.problems);
       return '<tr><td class="num">' + (idx + 1) + '</td><td class="min">' + s.minutes + ' min</td>' +
         '<td><strong>' + escHtml(s.title) + '</strong><br><span class="sub">Studio: ' + escHtml(link.label) + '</span></td>' +
         '<td>' + escHtml(s.note || '') + '</td><td class="chk">&#9744;</td></tr>';
@@ -525,6 +589,7 @@
       '<h1>' + escHtml(p.title) + '</h1>\n' +
       '<p class="meta"><strong>Total time:</strong> ' + totalMin + ' min &nbsp;|&nbsp; <strong>Group code names:</strong> ' + escHtml(p.learners.join(', ')) + ' &nbsp;|&nbsp; <strong>Date:</strong> ' + escHtml(todayIso()) + '</p>\n' +
       (p.words.length ? '<div class="box"><strong>Focus words for this block:</strong> ' + escHtml(p.words.join(', ')) + '</div>\n' : '') +
+      (p.problems.length ? '<div class="box"><strong>Focus math problems for this block:</strong> ' + escHtml(p.problems.join(', ')) + '</div>\n' : '') +
       '<table><thead><tr><th class="num">#</th><th class="min">Time</th><th>Routine &amp; Studio</th><th>Teaching Focus / Notes</th><th class="chk">Done</th></tr></thead><tbody>\n' +
       rows + '\n</tbody></table>\n' +
       '<p class="meta">AlloFlow Packets · Offline sub-ready small-group plan · Zero scripts · Zero AI · Code names only.</p>\n' +
@@ -536,12 +601,13 @@
     var title = cleanStr(sum.title || 'Small-Group Intervention Block', 120);
     var learners = Array.isArray(sum.learners) && sum.learners.length ? sum.learners : ['SmallGroup'];
     var words = Array.isArray(sum.words) ? sum.words : [];
+    var problems = Array.isArray(sum.problems) ? sum.problems : [];
     var steps = Array.isArray(sum.steps) ? sum.steps : [];
     var completed = steps.filter(function (s) { return !!s.completed; }).length;
     var plannedMin = steps.reduce(function (a, s) { return a + (Number(s.minutes) || 0); }, 0);
     var actualSec = Number(sum.totalElapsedSec) || 0;
     var rows = steps.map(function (s, idx) {
-      var link = resolveStudioHref(s.studio, learners, words);
+      var link = resolveStudioHref(s.studio, learners, words, problems);
       return '<tr><td class="num">' + (idx + 1) + '</td>' +
         '<td><strong>' + escHtml(s.title) + '</strong><br><span class="sub">' + escHtml(link.label) + (s.note ? (' — ' + escHtml(s.note)) : '') + '</span></td>' +
         '<td class="min">' + (Number(s.minutes) || 0) + 'm</td>' +
@@ -575,6 +641,7 @@
     var title = cleanStr(sum.title || 'Small-Group Intervention Block', 120);
     var learners = Array.isArray(sum.learners) && sum.learners.length ? sum.learners : ['SmallGroup'];
     var words = Array.isArray(sum.words) ? sum.words : [];
+    var problems = Array.isArray(sum.problems) ? sum.problems : [];
     var steps = Array.isArray(sum.steps) ? sum.steps : [];
     var completed = steps.filter(function (s) { return !!s.completed; }).length;
     var plannedMin = steps.reduce(function (a, s) { return a + (Number(s.minutes) || 0); }, 0);
@@ -586,8 +653,9 @@
       'Steps completed: ' + completed + ' / ' + steps.length + ' | Planned: ' + plannedMin + ' min | Recorded timer: ' + formatMmSs(actualSec)
     ];
     if (words.length) lines.push('Focus words: ' + words.join(', '));
+    if (problems.length) lines.push('Focus problems: ' + problems.join(', '));
     steps.forEach(function (s, idx) {
-      var link = resolveStudioHref(s.studio, learners, words);
+      var link = resolveStudioHref(s.studio, learners, words, problems);
       lines.push((s.completed ? '[x] ' : '[ ] ') + (idx + 1) + '. ' + cleanStr(s.title, 90) + ' (' + link.label + ', ' + formatMmSs(Number(s.elapsedSec) || 0) + ')');
     });
     return lines.join('\n');
@@ -598,17 +666,18 @@
     var o = opts || {};
     var title = cleanStr(sum.title || 'Small-Group Practice', 110);
     var words = Array.isArray(sum.words) ? sum.words : [];
+    var problems = Array.isArray(sum.problems) ? sum.problems : [];
     var steps = Array.isArray(sum.steps) ? sum.steps : [];
     var items = [];
     steps.slice(0, 6).forEach(function (s) {
-      var link = resolveStudioHref(s.studio, sum.learners, words);
+      var link = resolveStudioHref(s.studio, sum.learners, words, problems);
       items.push({ primary: cleanStr(s.title, 100), secondary: link.label });
     });
     if (words.length) {
       items.push({ primary: 'Focus words', secondary: words.join(', ') });
     }
     var hasMath = steps.some(function (s) {
-      return /math|place_value|number_line|area_model|time|word_problem|fractions|balance|manipulatives|visual_math|math_studio|math_secondary/.test(String(s && s.studio || ''));
+      return /math|place_value|number_line|area_model|time|word_problem|fractions|balance|coord|ratio|geom|\bdata\b|manipulatives|visual_math|math_studio|math_secondary/.test(String(s && s.studio || ''));
     });
     var tip = hasMath
       ? 'Ask your child to explain one math strategy or draw a quick visual model (number line, area box, fraction strip, or balance scale) from today’s small group!'
@@ -635,7 +704,7 @@
     var p = buildPlanObject(plan || {});
     var totalMin = p.steps.reduce(function (acc, s) { return acc + (s.minutes || 0); }, 0);
     var rows = p.steps.map(function (s, idx) {
-      var link = resolveStudioHref(s.studio, p.learners, p.words);
+      var link = resolveStudioHref(s.studio, p.learners, p.words, p.problems);
       return [String(idx + 1), s.minutes + ' min', s.title + ' (' + link.label + ')', s.note || '—', '☐'];
     });
     return docxLib.buildGeneralHandoutDocx({
@@ -667,12 +736,13 @@
     var title = cleanStr(sum.title || 'Small-Group Intervention Block', 120);
     var learners = Array.isArray(sum.learners) && sum.learners.length ? sum.learners : ['SmallGroup'];
     var words = Array.isArray(sum.words) ? sum.words : [];
+    var problems = Array.isArray(sum.problems) ? sum.problems : [];
     var steps = Array.isArray(sum.steps) ? sum.steps : [];
     var completed = steps.filter(function (s) { return !!s.completed; }).length;
     var plannedMin = steps.reduce(function (a, s) { return a + (Number(s.minutes) || 0); }, 0);
     var actualSec = Number(sum.totalElapsedSec) || 0;
     var rows = steps.map(function (s, idx) {
-      var link = resolveStudioHref(s.studio, learners, words);
+      var link = resolveStudioHref(s.studio, learners, words, problems);
       return [
         String(idx + 1),
         s.title + ' — ' + link.label + (s.note ? (' (' + s.note + ')') : ''),
@@ -829,7 +899,11 @@
       ['Math · 1–5', 'Analog Clocks & Elapsed Time', 'packets-time-teach.html', 'Hour-zone wedge, :05 ring & Mountains/Hills/Rocks jumps (V)'],
       ['Math · 1–6', 'Word-Problem Schemas', 'packets-word-problem-teach.html', 'Total, Compare, Change & Equal Groups SVG bar models'],
       ['Math · 3–6', 'Fraction Comparison & Equivalence', 'packets-fraction-teach.html', 'Equal-whole strips & aligned 0–1 number line'],
-      ['Math · 5–8', 'Balance-Scale Equations', 'packets-balance-teach.html', '1- & 2-step linear equations, inverse moves on both pans (V)']
+      ['Math · 5–8', 'Balance-Scale Equations', 'packets-balance-teach.html', '1- & 2-step linear equations, inverse moves on both pans (V)'],
+      ['Math · 6–9', 'Coordinate Plane & Slope', 'packets-coord-teach.html', 'Ordered pairs, rise-over-run slope triangles, y = mx + b & systems (V)'],
+      ['Math · 6–8', 'Ratios & Double Number Lines', 'packets-ratio-teach.html', 'Double number lines, unit rates, tape diagrams & percent proportions (V)'],
+      ['Math · 6–8', 'Geometry, Angles & Volume', 'packets-geom-teach.html', 'Area vs. perimeter contrast, angle relationships, volume & surface area (V)'],
+      ['Math · 6–12', 'Data, Statistics & Probability', 'packets-data-teach.html', 'Dot plots, sorted median vs. balance-point mean, IQR box plots, outlier stress-test & probability (V)']
     ].map(function (r) {
       return '<tr><td class="band">' + escHtml(r[0]) + '</td><td><strong>' + escHtml(r[1]) + '</strong><br><code>' + escHtml(r[2]) + '</code></td><td>' + escHtml(r[3]) + '</td></tr>';
     }).join('\n');
@@ -895,7 +969,11 @@
     { key: 'alloflow-balance-teach-firmup/1', studio: 'balance', label: 'Balance-Scale Equations Studio', mode: 'items' },
     { key: 'alloflow-numline-teach-firmup/1', studio: 'number_line', label: 'Open Number-Line & Integers Studio', mode: 'items' },
     { key: 'alloflow-wordprob-teach-firmup/1', studio: 'word_problem', label: 'Word-Problem Schema Studio', mode: 'items' },
-    { key: 'alloflow-fraction-teach-firmup/1', studio: 'fractions', label: 'Fraction Comparison Studio', mode: 'items' }
+    { key: 'alloflow-fraction-teach-firmup/1', studio: 'fractions', label: 'Fraction Comparison Studio', mode: 'items' },
+    { key: 'alloflow-coord-teach-firmup/1', studio: 'coord', label: 'Coordinate Plane & Slope Studio', mode: 'items' },
+    { key: 'alloflow-ratio-teach-firmup/1', studio: 'ratio', label: 'Ratios & Double Number Lines', mode: 'items' },
+    { key: 'alloflow-geom-teach-firmup/1', studio: 'geom', label: 'Geometry, Angles & Volume', mode: 'items' },
+    { key: 'alloflow-data-teach-firmup/1', studio: 'data', label: 'Data, Statistics & Probability', mode: 'items' }
   ];
 
   function exportAllFirmUpQueues(storage, opts) {
@@ -976,6 +1054,7 @@
           else if (r.equation || r.story) samples.push(cleanStr(r.equation || r.story, 42));
           else if (r.task || r.prompt) samples.push(cleanStr(r.task || r.prompt, 42));
           else if (r.stem) samples.push(cleanStr(r.stem, 42));
+          else if (r.expr || r.label || r.raw) samples.push(cleanStr(r.expr || r.label || r.raw, 42));
         });
       }
     };
@@ -1138,11 +1217,22 @@
     customOpt.textContent = 'Custom lesson block (edit below)';
     presetSel.appendChild(customOpt);
 
+    var activeProblems = [];
+    function getCurrentProblems() {
+      if ($('lb-problems')) return parseFocusProblems($('lb-problems').value);
+      return activeProblems.slice();
+    }
+    function setCurrentProblems(raw) {
+      activeProblems = parseFocusProblems(raw);
+      if ($('lb-problems')) $('lb-problems').value = activeProblems.join('\n');
+    }
+
     function currentDraftPlan() {
       return buildPlanObject({
         title: $('lb-title').value,
         learners: $('lb-learners').value,
         words: $('lb-words').value,
+        problems: getCurrentProblems(),
         steps: parseStepLines($('lb-steps').value)
       });
     }
@@ -1348,9 +1438,10 @@
     function syncHubLinks() {
       var learners = parseLearnerCodes($('lb-learners') ? $('lb-learners').value : '');
       var words = parseFocusWords($('lb-words') ? $('lb-words').value : '');
+      var problems = getCurrentProblems();
       Array.prototype.forEach.call(doc.querySelectorAll('a[data-lb-studio]'), function (a) {
         var key = a.getAttribute('data-lb-studio');
-        var resolved = resolveStudioHref(key, learners, words);
+        var resolved = resolveStudioHref(key, learners, words, problems);
         if (resolved && resolved.href) a.setAttribute('href', resolved.href);
       });
       syncQuizLink();
@@ -1360,6 +1451,10 @@
       if (typeof syncLbRosterChips === 'function') syncLbRosterChips();
     });
     if ($('lb-words')) $('lb-words').addEventListener('input', syncHubLinks);
+    if ($('lb-problems')) $('lb-problems').addEventListener('input', function () {
+      activeProblems = parseFocusProblems($('lb-problems').value);
+      syncHubLinks();
+    });
 
     var lbRosterCodes = [];
     function syncLbRosterChips() {
@@ -1461,6 +1556,7 @@
       }
       if (incoming.learners && $('lb-learners')) $('lb-learners').value = incoming.learners;
       if (incoming.words && $('lb-words')) $('lb-words').value = incoming.words;
+      if (incoming.problems) setCurrentProblems(incoming.problems);
       syncHubLinks();
       if ($('lb-setup-status')) {
         $('lb-setup-status').textContent = (triageInit && triageInit.isTriage)
@@ -1640,7 +1736,7 @@
       var pct = Math.min(100, Math.round((doneCount / Math.max(1, state.steps.length)) * 100));
       $('lb-progress').value = pct;
 
-      var link = resolveStudioHref(cur.studio, state.learners, state.words);
+      var link = resolveStudioHref(cur.studio, state.learners, state.words, state.problems);
       $('lb-open-studio').setAttribute('href', link.href);
       $('lb-open-studio').textContent = 'Open ' + link.label + ' (new tab)';
       $('lb-prev-step').disabled = state.activeIdx <= 0;
@@ -1660,7 +1756,7 @@
         main.appendChild(titleEl);
         var meta = doc.createElement('div');
         meta.className = 'lb-step-meta';
-        var stLink = resolveStudioHref(st.studio, state.learners, state.words);
+        var stLink = resolveStudioHref(st.studio, state.learners, state.words, state.problems);
         meta.textContent = stLink.label + (st.note ? (' · ' + st.note) : '');
         main.appendChild(meta);
         li.appendChild(main);
@@ -1690,6 +1786,7 @@
         title: state.title,
         learners: state.learners.slice(),
         words: state.words.slice(),
+        problems: Array.isArray(state.problems) ? state.problems.slice() : [],
         startedAt: state.startedAt,
         finishedAt: Date.now(),
         totalElapsedSec: totalElapsed,
@@ -1744,6 +1841,7 @@
         title: plan.title,
         learners: plan.learners,
         words: plan.words,
+        problems: Array.isArray(plan.problems) ? plan.problems.slice() : [],
         startedAt: Date.now(),
         activeIdx: 0,
         running: false,
@@ -1773,6 +1871,35 @@
         var name = 'Packets-K8-studio-directory-' + todayIso() + '.html';
         downloadBlob(doc, win, name, buildStudioDirectoryHtml({}), 'text/html;charset=utf-8');
         $('lb-setup-status').textContent = 'Downloaded ' + name + ' (1-page printable K–8 studio directory & keyboard cheat sheet).';
+      });
+    }
+    if ($('lb-di-pocket-card')) {
+      $('lb-di-pocket-card').addEventListener('click', function () {
+        var btn = $('lb-di-pocket-card');
+        btn.disabled = true;
+        var ensureDc = function () {
+          if (win.AlloPacketLiteracyDeskCards && typeof win.AlloPacketLiteracyDeskCards.buildDiErrorCorrectionCardHtml === 'function') {
+            return Promise.resolve(win.AlloPacketLiteracyDeskCards);
+          }
+          return new Promise(function (resolve, reject) {
+            var s = doc.createElement('script');
+            s.src = 'packets_literacy_desk_cards.js';
+            s.async = true;
+            s.onload = function () {
+              if (win.AlloPacketLiteracyDeskCards && typeof win.AlloPacketLiteracyDeskCards.buildDiErrorCorrectionCardHtml === 'function') resolve(win.AlloPacketLiteracyDeskCards);
+              else reject(new Error('DI Table Card builder did not load.'));
+            };
+            s.onerror = function () { reject(new Error('Could not load packets_literacy_desk_cards.js')); };
+            (doc.head || doc.body || doc.documentElement).appendChild(s);
+          });
+        };
+        ensureDc().then(function (dcApi) {
+          var res = dcApi.buildDiErrorCorrectionCardHtml({});
+          downloadBlob(doc, win, res.fileName, res.html, 'text/html;charset=utf-8');
+          if ($('lb-setup-status')) $('lb-setup-status').textContent = 'Downloaded ' + res.fileName + ' (2-up printable DI Error-Correction Table Card for teachers & paraeducators).';
+        }).catch(function (err) {
+          if ($('lb-setup-status')) $('lb-setup-status').textContent = 'Could not build DI Table Card: ' + String((err && err.message) || err);
+        }).finally(function () { btn.disabled = false; });
       });
     }
     function saveSubPlanDocx(plan, statusEl) {
@@ -1881,6 +2008,7 @@
         $('lb-title').value = res.plan.title;
         $('lb-learners').value = res.plan.learners.join(', ');
         $('lb-words').value = res.plan.words.join(', ');
+        setCurrentProblems(res.plan.problems || []);
         $('lb-steps').value = formatStepLines(res.plan.steps);
         updateStepsHint();
         syncHubLinks();

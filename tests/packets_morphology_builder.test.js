@@ -19,10 +19,11 @@ const reader = require('../packets_results_reader.js');
 const followup = require('../packets_followup.js');
 
 describe('Pillar 1 — Multisyllabic Words & Morphology Bank + Builder', () => {
-  it('ships 24 developmental HS sets (288 words), 250+ morpheme entries, 100% word_audio_shards coverage, and US English hygiene', () => {
-    expect(morphBank.WORD_SETS).toHaveLength(24);
+  // 2026-12-26 Wave 1: expanded with 6 Elementary Foundations sets (72 words -> 30 sets, 360 words total).
+  it('ships 30 developmental sets (360 words), 250+ morpheme entries, 100% word_audio_shards coverage, and US English hygiene', () => {
+    expect(morphBank.WORD_SETS).toHaveLength(30);
     const words = morphBank.allWords();
-    expect(words).toHaveLength(288);
+    expect(words).toHaveLength(360);
     expect(Object.keys(morphBank.MORPHEME_GLOSSARY).length).toBeGreaterThanOrEqual(250);
 
     const shardIdx = JSON.parse(read('word_audio_shards/index.json'));

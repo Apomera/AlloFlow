@@ -107,6 +107,7 @@ window.StemLab = window.StemLab || {
       '@media screen{.theme-contrast #allo-free-forms { background: #000000 !important; color: #ffffff !important; border: 2px solid #fbbf24 !important; box-shadow: none !important; }}',
       '@media screen{.theme-contrast #allo-free-forms .ff-surface, .theme-contrast #allo-free-forms .ff-card, .theme-contrast #allo-free-forms .ff-hero, .theme-contrast #allo-free-forms .ff-sidebar, .theme-contrast #allo-free-forms .ff-stage { background: #000000 !important; border-color: #fbbf24 !important; color: #ffffff !important; }}',
       '@media screen{.theme-contrast #allo-free-forms .ff-pill { background: #000000 !important; border-color: #fbbf24 !important; color: #ffff00 !important; }}',
+      '@media print { #allo-free-forms { background: #ffffff !important; color: #000000 !important; border: none !important; box-shadow: none !important; } #allo-free-forms button, #allo-free-forms form, #allo-free-forms .ff-stage { display: none !important; } #allo-free-forms .ff-sidebar { width: 100% !important; max-height: none !important; background: #ffffff !important; color: #000000 !important; border-color: #000000 !important; } #allo-free-forms * { color: #000000 !important; } }',
       '#allo-free-forms button:focus-visible, #allo-free-forms input:focus-visible, #allo-free-forms select:focus-visible, #allo-free-forms textarea:focus-visible { outline: 3px solid #facc15 !important; outline-offset: 2px !important; box-shadow: 0 0 0 5px rgba(250,204,21,0.28) !important; }',
       '#allo-free-forms input::placeholder, #allo-free-forms textarea::placeholder { color: #cbd5e1 !important; opacity: 1 !important; }',
       '#allo-free-forms .ff-sidebar .text-slate-500, #allo-free-forms .text-slate-500 { color: #cbd5e1 !important; }',
@@ -1180,6 +1181,94 @@ window.StemLab = window.StemLab || {
   });
   try { window.__alloFreeFormsPure = _FREEFORMS_PURE_EXPORT; } catch (_) {}
 
+  function ffAddLink(doc, fromId, toId, label) {
+    if (!doc || !fromId || !toId || fromId === toId) return doc;
+    var cleanLabel = String(label || 'connects to').trim().slice(0, 60) || 'connects to';
+    var existing = Array.isArray(doc.links) ? doc.links : [];
+    if (existing.some(function (lk) { return lk.from === fromId && lk.to === toId && lk.label === cleanLabel; })) return doc;
+    var nextId = 'lk-' + Date.now().toString(36) + '-' + (existing.length + 1);
+    return Object.assign({}, doc, { links: existing.concat([{ id: nextId, from: fromId, to: toId, label: cleanLabel }]).slice(-30) });
+  }
+
+  function ffRemoveLink(doc, linkId) {
+    if (!doc || !Array.isArray(doc.links)) return doc;
+    return Object.assign({}, doc, { links: doc.links.filter(function (lk) { return lk.id !== linkId; }) });
+  }
+
+  function ffOfflineAssess(doc) {
+    if (!doc) return null;
+    var groups = Array.isArray(doc.groups) ? doc.groups : [];
+    var st = ffStats(doc);
+    var links = Array.isArray(doc.links) ? doc.links : [];
+    var nonEmpty = groups.filter(function (g) { return (g.items || []).length > 0; });
+    var emptyGroups = groups.filter(function (g) { return !(g.items || []).length; });
+    var sizes = nonEmpty.map(function (g) { return (g.items || []).length; });
+    var maxSize = sizes.length ? Math.max.apply(null, sizes) : 0;
+    var minSize = sizes.length ? Math.min.apply(null, sizes) : 0;
+    var seenTexts = Object.create(null);
+    var duplicates = [];
+    groups.forEach(function (g) {
+      (g.items || []).forEach(function (it) {
+        var norm = String((it && it.text) || '').trim().toLowerCase();
+        if (!norm) return;
+        if (seenTexts[norm]) duplicates.push(it.text);
+        seenTexts[norm] = true;
+      });
+    });
+
+    var strengths = [];
+    var questions = [];
+    var suggestions = [];
+
+    if (doc.title && String(doc.title).trim()) {
+      strengths.push('Your world has a clear organizing focus ("' + String(doc.title).trim().slice(0, 60) + '").');
+    } else {
+      suggestions.push('Give your composition a specific title so a reader immediately knows the central concept.');
+    }
+    if (nonEmpty.length >= 2) {
+      strengths.push('You organized ' + st.items + ' ideas across ' + nonEmpty.length + ' distinct groups in the ' + (doc.scaffold || 'free') + ' structure.');
+    } else {
+      suggestions.push('Spread ideas across at least two groups so the spatial structure can reveal contrasts or relationships.');
+    }
+    if (st.notes > 0) {
+      strengths.push(st.notes + ' of ' + st.items + ' ideas carry explanatory notes explaining why they belong.');
+    } else {
+      suggestions.push('Select an idea and add a short "Note to self" explaining WHY it belongs in that group.');
+    }
+    if (links.length > 0) {
+      strengths.push('You mapped ' + links.length + ' cross-group connection(s) linking ideas across categories.');
+    } else {
+      suggestions.push('Add at least one Cross-Group Connection to show how an idea in one group affects or relates to another.');
+    }
+    if (st.sculpted > 0) {
+      strengths.push('You sculpted ' + st.sculpted + ' visual 3D anchor(s) to make key concepts memorable.');
+    }
+
+    if (emptyGroups.length > 0) {
+      questions.push('Why is "' + emptyGroups[0].title + '" still empty — does your topic have evidence there, or should that group be renamed?');
+    }
+    if (maxSize - minSize >= 3 && nonEmpty.length >= 2) {
+      questions.push('One group holds ' + maxSize + ' ideas while another holds ' + minSize + ' — is that asymmetry real in the topic, or is one side under-explored?');
+    }
+    if (duplicates.length > 0) {
+      questions.push('"' + duplicates[0] + '" appears more than once — could it be a shared bridge concept instead of two separate entries?');
+    }
+    if (!questions.length) {
+      questions.push('If you swapped two ideas between neighboring groups, what evidence would prove they are in the wrong place?');
+      questions.push('Which single idea in your world connects to the most other ideas, and why?');
+    }
+    if (!suggestions.length) {
+      suggestions.push('Try Recall Mode ("Test yourself") to see whether your spatial layout helps you rebuild the structure from memory.');
+    }
+
+    return {
+      source: 'offline',
+      strengths: strengths.slice(0, 4),
+      questions: questions.slice(0, 3),
+      suggestions: suggestions.slice(0, 3)
+    };
+  }
+
   window.StemLab.ffPure = {
     FF_SCAFFOLDS: FF_SCAFFOLDS,
     ffScaffold: ffScaffold,
@@ -1189,6 +1278,9 @@ window.StemLab = window.StemLab || {
     ffReconcileMembership: ffReconcileMembership,
     ffRenameCategory: ffRenameCategory,
     ffStats: ffStats,
+    ffAddLink: ffAddLink,
+    ffRemoveLink: ffRemoveLink,
+    ffOfflineAssess: ffOfflineAssess,
     ffBuildAssessPrompt: ffBuildAssessPrompt,
     ffParseAssessment: ffParseAssessment,
     ffDocFromGenerated: ffDocFromGenerated,
@@ -1626,10 +1718,17 @@ window.StemLab = window.StemLab || {
         applyRecipe(sel.item.id, next, null);
       };
 
-      // ── Whole-composition AI assessment ──
+      // ── Whole-composition assessment (AI when enabled, deterministic offline coach otherwise) ──
       var stats = ffStats(doc);
       var doAssess = function() {
-        if (!doc || assessBusy || !hasAI || stats.items < 3) return;
+        if (!doc || assessBusy || stats.items < 3) return;
+        if (!hasAI) {
+          var offlineResult = ffOfflineAssess(doc);
+          if (!offlineResult) return;
+          setDoc(function(d) { return d ? Object.assign({}, d, { assessment: offlineResult }) : d; });
+          announceToSR(t('stem.freeforms.sr_assessed', 'Coaching feedback is ready below the builder panel'));
+          return;
+        }
         if (window.StemLab && typeof window.StemLab.screenCrisisText === 'function') {
           var docSample = (doc.items || []).map(function(it) { return (it && it.text) || ''; }).join('\n') + '\n' + String(doc.title || '');
           var _ffAssessCr = window.StemLab.screenCrisisText(docSample, { toolId: 'freeForms', toolName: 'FreeForms', onSafetyFlag: ctx.onSafetyFlag, addToast: addToast });
@@ -1799,6 +1898,19 @@ window.StemLab = window.StemLab || {
             lines.push('');
           }
         }
+        if (doc && Array.isArray(doc.links) && doc.links.length) {
+          var itemIndex = {};
+          (doc.groups || []).forEach(function (g) {
+            (g.items || []).forEach(function (it) { itemIndex[it.id] = it.text; });
+          });
+          lines.push('## Cross-Group Connections');
+          doc.links.forEach(function (lk) {
+            if (itemIndex[lk.from] && itemIndex[lk.to]) {
+              lines.push('- ' + itemIndex[lk.from] + ' —[' + lk.label + ']→ ' + itemIndex[lk.to]);
+            }
+          });
+          lines.push('');
+        }
         return lines.join('\n').trim() + '\n';
       };
 
@@ -1850,6 +1962,9 @@ window.StemLab = window.StemLab || {
             if (res && typeof res.finally === 'function') { res.finally(done); return; }
             if (res && typeof res.then === 'function') { res.then(done, done); return; }
             return;
+          }
+          if (typeof window !== 'undefined' && window.StemListen && typeof window.StemListen.speak === 'function') {
+            if (window.StemListen.speak(text)) { done(); return; }
           }
           if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
             var sp = window.AlloSpeechPlayer.speak(text, { onEnd: done, onError: done });
@@ -2327,9 +2442,9 @@ window.StemLab = window.StemLab || {
             !inChallenge ? h('button', { type: 'button', className: BTN_GHOST, onClick: startChallenge, disabled: !recallEligible,
               title: recallEligible ? t('stem.freeforms.recall_tip', 'Your ideas fall into a tray — put them back from memory') : t('stem.freeforms.recall_needs_more', 'Add at least 4 ideas across 2 groups first') },
               '🎯 ' + t('stem.freeforms.recall', 'Test yourself')) : null,
-            (!inChallenge && hasAI) ? h('button', { type: 'button', className: BTN_HOT + ' ml-auto', onClick: doAssess, disabled: assessBusy || stats.items < 3, 'aria-busy': assessBusy ? 'true' : 'false',
+            !inChallenge ? h('button', { type: 'button', className: BTN_HOT + ' ml-auto', 'data-ff-assess': 'true', onClick: doAssess, disabled: assessBusy || stats.items < 3, 'aria-busy': assessBusy ? 'true' : 'false',
               title: stats.items < 3 ? t('stem.freeforms.assess_needs_items', 'Add at least 3 ideas first') : t('stem.freeforms.assess_tip', 'Ask the AI coach to look at your whole composition') },
-              (assessBusy ? '… ' : '\u{1F9E0} ') + t('stem.freeforms.assess', 'Assess my composition')) : null
+              (assessBusy ? '… ' : '\u{1F9E0} ') + t('stem.freeforms.assess', 'Assess my composition') + (hasAI ? '' : ' (Offline)')) : null
           )
         ),
         // split: sidebar + 3D stage
@@ -2428,6 +2543,54 @@ window.StemLab = window.StemLab || {
               );
             }),
             h('button', { type: 'button', className: BTN_GHOST + ' w-full', onClick: addGroup }, '+ ' + t('stem.freeforms.add_group', 'Add a group')),
+            (function () {
+              var allItems = [];
+              (Array.isArray(doc.groups) ? doc.groups : []).forEach(function (g) {
+                (g.items || []).forEach(function (it) { allItems.push({ id: it.id, text: it.text, group: g.title }); });
+              });
+              if (allItems.length < 2) return null;
+              var itemMap = {};
+              allItems.forEach(function (x) { itemMap[x.id] = x; });
+              var curLinks = Array.isArray(doc.links) ? doc.links : [];
+              return h('details', { 'data-freeforms-links': 'true', className: 'bg-slate-800/75 border border-slate-700 rounded-xl p-2.5' },
+                h('summary', { className: 'cursor-pointer text-xs font-black text-amber-200 list-none flex items-center justify-between py-1' },
+                  h('span', null, '🔗 Cross-Group Links (' + curLinks.length + ')'),
+                  h('span', { className: 'text-slate-300' }, '▾')),
+                h('div', { className: 'mt-2 space-y-2' },
+                  h('form', {
+                    className: 'space-y-1.5',
+                    onSubmit: function (e) {
+                      e.preventDefault();
+                      var f = e.target.elements['ff-link-from'] && e.target.elements['ff-link-from'].value;
+                      var t2 = e.target.elements['ff-link-to'] && e.target.elements['ff-link-to'].value;
+                      var lbl = e.target.elements['ff-link-label'] && e.target.elements['ff-link-label'].value;
+                      if (!f || !t2 || f === t2) return;
+                      setDoc(function (d) { return ffAddLink(d, f, t2, lbl); });
+                      if (e.target.elements['ff-link-label']) e.target.elements['ff-link-label'].value = '';
+                      announceToSR('Cross-group link added.');
+                    }
+                  },
+                    h('label', { htmlFor: 'ff-link-from', className: 'block text-[0.6875rem] font-bold text-slate-300' }, 'From idea'),
+                    h('select', { id: 'ff-link-from', name: 'ff-link-from', defaultValue: allItems[0].id, className: 'w-full bg-slate-900 border border-slate-600 rounded-lg px-2 py-1.5 text-xs text-slate-100' },
+                      allItems.map(function (it) { return h('option', { key: 'lf-' + it.id, value: it.id }, it.text + ' (' + it.group + ')'); })),
+                    h('label', { htmlFor: 'ff-link-to', className: 'block text-[0.6875rem] font-bold text-slate-300' }, 'To idea'),
+                    h('select', { id: 'ff-link-to', name: 'ff-link-to', defaultValue: allItems[1].id, className: 'w-full bg-slate-900 border border-slate-600 rounded-lg px-2 py-1.5 text-xs text-slate-100' },
+                      allItems.map(function (it) { return h('option', { key: 'lt-' + it.id, value: it.id }, it.text + ' (' + it.group + ')'); })),
+                    h('label', { htmlFor: 'ff-link-label', className: 'block text-[0.6875rem] font-bold text-slate-300' }, 'Relationship'),
+                    h('input', { id: 'ff-link-label', name: 'ff-link-label', type: 'text', maxLength: 60, placeholder: 'depends on / causes / contrasts with', className: 'w-full bg-slate-900 border border-slate-600 rounded-lg px-2 py-1.5 text-xs text-slate-100' }),
+                    h('button', { type: 'submit', className: BTN_GHOST + ' w-full' }, '+ Add connection')
+                  ),
+                  curLinks.length > 0 && h('ul', { className: 'space-y-1 text-xs text-slate-200' },
+                    curLinks.map(function (lk) {
+                      var a = itemMap[lk.from], b = itemMap[lk.to];
+                      if (!a || !b) return null;
+                      return h('li', { key: lk.id, className: 'flex items-center justify-between gap-1 bg-slate-900/70 border border-slate-700 rounded-lg px-2 py-1' },
+                        h('span', { className: 'truncate' }, a.text + ' —[' + lk.label + ']→ ' + b.text),
+                        h('button', { type: 'button', className: 'text-rose-300 font-bold px-1.5', onClick: function () { setDoc(function (d) { return ffRemoveLink(d, lk.id); }); } }, '✕'));
+                    }))
+                )
+              );
+            })(),
             // selected-idea detail: note + sculpt
             selected ? h('div', { className: 'bg-violet-950/65 border border-violet-500 rounded-xl p-3 space-y-2' },
               h('div', { className: 'flex items-center justify-between gap-2' },

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0",
-  "createdAt": "2026-12-21T01:34:48.930Z",
+  "createdAt": "2026-12-26T16:29:40.264Z",
   "complianceClaim": false,
   "verdict": "pdf_generated_validation_passed_review_required",
   "source": {
@@ -19,16 +19,17 @@
       "failedRuleCount": 0,
       "failedChecks": 0,
       "passedRules": 106,
-      "passedChecks": 58958,
+      "passedChecks": 60599,
       "failedRules": [],
       "processExitCode": 0,
       "standard": "PDF/UA-1",
       "status": "completed",
-      "validator": "veraPDF"
+      "validator": "veraPDF",
+      "validatorVersion": "1.30.2"
     },
     "axeWcag22AA": {
       "violations": 0,
-      "passes": 21,
+      "passes": 23,
       "violationIds": [],
       "status": "completed"
     },
@@ -38,8 +39,8 @@
       "total": 11
     },
     "taggedPdfGeneration": {
-      "bytes": 294047,
-      "sha256": "419ac7c0aa69f318681268ee79310dba6edbd7258c3c9bd0b5076aabcca81ff3",
+      "bytes": 326223,
+      "sha256": "6fdda9875a34410d50a7cc3956ce40f791cf3d854094f26a5c534e7b0b526255",
       "status": "completed"
     },
     "humanSourceComparison": {
@@ -49,5 +50,62 @@
   "manualReview": [
     "Born-digital IRS Form 1040 (2 pp) contains 229 interactive AcroForm fields in 00_ORIGINAL_SOURCE.pdf; this rebuilt PDF/UA-1 and HTML companion preserve structured layout and tables for reading and screen-reader navigation, NOT interactive fillable form widgets.",
     "Compare every line label, checkbox prompt, and field instruction against 00_ORIGINAL_SOURCE.pdf before use."
-  ]
+  ],
+  "remediatedHtmlSha256": "be0d5f8b6dfb89ca325e3e10dc33d8529a8909690ea7807b69eb5f82832b7a58",
+  "remediatedHtmlBytes": 24964,
+  "remediatedPdfSha256": "6fdda9875a34410d50a7cc3956ce40f791cf3d854094f26a5c534e7b0b526255",
+  "remediatedPdfBytes": 326223,
+  "altFormats": {
+    "beforeAfter": {
+      "file": "04_BEFORE_AFTER_TRANSCRIPT.html",
+      "bytes": 40197,
+      "sha256": "17f3d06a6238302d37392d7dfc05a4d3e853b464ff1c64224e157d30000ba2d0"
+    },
+    "largePrint": {
+      "file": "05_LARGE_PRINT_18PT.html",
+      "bytes": 27110,
+      "sha256": "c8c962dea12cd73f8be99204d5e7f14a4838dc1e399267c053b86e711c7e9233",
+      "fontSizePt": 18,
+      "standard": "APH/ACB-Large-Print-18pt",
+      "lowVisionToolbar": true
+    },
+    "brf": {
+      "file": "06_BRAILLE_GRADE1.brf",
+      "bytes": 15680,
+      "sha256": "086a542cc42f498cc5f143047a9138518d67e74e506be27f2e91967c8480b613",
+      "standard": "UEB-Grade-1",
+      "engine": "fallback-nabcc",
+      "droppedCharacters": 0,
+      "droppedSample": [],
+      "diacriticsSimplified": 0,
+      "reviewRequired": true,
+      "warnings": [
+        "Fallback Grade 1 NABCC Braille encoded all characters cleanly (uncontracted Grade 1). Human braille review required.",
+        "Fallback NABCC encoder outputs uncontracted UEB Grade 1 only (no Grade 2 contractions, Nemeth math, or table formatting); human braille review required."
+      ]
+    },
+    "markdown": {
+      "file": "07_MARKDOWN.md",
+      "bytes": 13286,
+      "sha256": "2a224bfb475f9d4ea7c72c34725e002687aa79574a3cf720ac6b5182c1f43739",
+      "generator": "jsdom-semantic-html-to-gfm"
+    },
+    "epub": {
+      "file": "08_EBOOK_EPUB3.epub",
+      "bytes": 9250,
+      "sha256": "21dbe34baf0b3f279385c9d0196452bb84ae8014e1d0af3ddb25aec0e0dab82b",
+      "standard": "EPUB-3.3-Reflowable",
+      "engine": "alloflow-node-exporters",
+      "selfCheckedValid": false,
+      "reviewRequired": true
+    },
+    "docx": {
+      "file": "09_WORD_EDITION.docx",
+      "bytes": 9386,
+      "sha256": "0fe2844dedc5daaaffce855a95aeacd31c095e48cba5f3ec54f54fba34a89d14",
+      "standard": "OOXML-Accessible-DOCX",
+      "engine": "alloflow-node-exporters",
+      "reviewRequired": true
+    }
+  }
 }

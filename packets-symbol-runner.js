@@ -906,6 +906,59 @@
     return true;
   }
 
+  var SR_LITERACY_PRESETS = {
+    lit_heart_words_k: {
+      id: 'lit_heart_words_k',
+      label: 'Heart Words Set A',
+      title: 'Heart Words Set A Quick Naming',
+      items: 'the, said, was, from, have, they, what, were, your, come, some, could, would, should, one, two',
+    },
+    lit_heart_words_12: {
+      id: 'lit_heart_words_12',
+      label: 'Heart Words Set B/C',
+      title: 'Heart Words Set B and C Quick Naming',
+      items: 'friend, people, because, through, thought, enough, laugh, island, answer, build, earth, heart, busy, guess, minute, ocean',
+    },
+    lit_vowel_teams: {
+      id: 'lit_vowel_teams',
+      label: 'Vowel Teams & R-Controlled Graphemes',
+      title: 'Vowel Teams and R-Controlled Graphemes',
+      items: 'ai, ay, ee, ea, oa, ow, oi, oy, ou, oo, ar, or, er, ir, ur, igh',
+    },
+    lit_greek_latin_roots: {
+      id: 'lit_greek_latin_roots',
+      label: 'Greek & Latin Roots',
+      title: 'Greek and Latin Roots Quick Naming',
+      items: 'aqua | water\nbio | life\nchron | time\ndict | say or speak\ngeo | earth\ngraph | write\nphon | sound\nport | carry\nrupt | break\nspect | look or see\nstruct | build\ntele | far',
+    },
+    lit_acad_cognates: {
+      id: 'lit_acad_cognates',
+      label: 'Academic Cognates (EN to ES)',
+      title: 'Academic Cognates EN to ES Quick Naming',
+      items: 'analyze | analizar\nenergy | energ\u00eda\nevidence | evidencia\nobserve | observar\ncompare | comparar\npredict | predecir\nstructure | estructura\necosystem | ecosistema\ndemocracy | democracia\nconclusion | conclusi\u00f3n\nexperiment | experimento\nfraction | fracci\u00f3n',
+    },
+  };
+
+  function applyLiteracyPreset(presetId) {
+    var preset = Object.prototype.hasOwnProperty.call(SR_LITERACY_PRESETS, presetId)
+      ? SR_LITERACY_PRESETS[presetId]
+      : null;
+    if (!preset) return false;
+    activeSecondaryPreset = '';
+    if (modeSelect) modeSelect.value = 'custom';
+    if (customInput) customInput.value = preset.items;
+    var pMode = packetModeValue();
+    if (titleInput) {
+      titleInput.value = (preset.title + (pMode === 'check' ? ' check' : ' practice')).slice(0, 120);
+      titleEdited = true;
+    }
+    drawModeLine();
+    drawCustomChips();
+    startLive();
+    say('Loaded structured literacy set: ' + preset.label + '.');
+    return true;
+  }
+
   function splitCustomTokens(raw) {
     var seen = Object.create(null);
     var out = [];
@@ -3557,6 +3610,11 @@
     Array.prototype.forEach.call(doc.querySelectorAll('[data-sr-math-preset]'), function (btn) {
       btn.addEventListener('click', function () {
         applySecondaryMathPreset(btn.getAttribute('data-sr-math-preset'));
+      });
+    });
+    Array.prototype.forEach.call(doc.querySelectorAll('[data-sr-lit-preset]'), function (btn) {
+      btn.addEventListener('click', function () {
+        applyLiteracyPreset(btn.getAttribute('data-sr-lit-preset'));
       });
     });
     if (titleInput) {

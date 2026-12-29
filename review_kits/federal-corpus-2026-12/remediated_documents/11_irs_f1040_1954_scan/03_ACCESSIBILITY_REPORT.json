@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0",
-  "createdAt": "2026-12-21T05:15:43.146Z",
+  "createdAt": "2026-12-26T16:28:27.696Z",
   "complianceClaim": false,
   "verdict": "draft_ocr_pdf_generated_validation_passed_review_required",
   "source": {
@@ -19,16 +19,17 @@
       "failedRuleCount": 0,
       "failedChecks": 0,
       "passedRules": 106,
-      "passedChecks": 19854,
+      "passedChecks": 48425,
       "failedRules": [],
       "processExitCode": 0,
       "standard": "PDF/UA-1",
       "status": "completed",
-      "validator": "veraPDF"
+      "validator": "veraPDF",
+      "validatorVersion": "1.30.2"
     },
     "axeWcag22AA": {
       "violations": 0,
-      "passes": 18,
+      "passes": 19,
       "violationIds": [],
       "status": "completed"
     },
@@ -38,8 +39,8 @@
       "total": 11
     },
     "taggedPdfGeneration": {
-      "bytes": 118988,
-      "sha256": "ac11626a4c3e6c5727e84d73530d4c07272587ab76bdd97d2f8c6135c1bba2cd",
+      "bytes": 165788,
+      "sha256": "2948108b467ef524e5b936bbf0ac003e753c6e4020af05f69878cb9a9d23dc74",
       "status": "completed"
     },
     "ocrExtraction": {
@@ -53,5 +54,67 @@
   },
   "manualReview": [
     "Historical 1954 scanned IRS Form 1040 transcribed via offline Tesseract eng OCR (mean confidence 85.0% across 4 pages); compare every tax line label, dollar figure, checkbox, and instruction verbatim against 00_ORIGINAL_SOURCE.pdf before use."
-  ]
+  ],
+  "remediatedHtmlSha256": "d36c94e0d199ca4b005260de0c93ef6d6f06ddc11d3cd02bdc7a0f277e18d188",
+  "remediatedHtmlBytes": 21220,
+  "remediatedPdfSha256": "2948108b467ef524e5b936bbf0ac003e753c6e4020af05f69878cb9a9d23dc74",
+  "remediatedPdfBytes": 165788,
+  "altFormats": {
+    "beforeAfter": {
+      "file": "04_BEFORE_AFTER_TRANSCRIPT.html",
+      "bytes": 28318,
+      "sha256": "d41bc296367db4ed89f6b6df8dbde41f8882936489ff8ffc14185193f6c5a6f7"
+    },
+    "largePrint": {
+      "file": "05_LARGE_PRINT_18PT.html",
+      "bytes": 23366,
+      "sha256": "dbef2ec685a2c39cc7db232caf99fff159819b1ffdb03d24120ec01dcc1c8de1",
+      "fontSizePt": 18,
+      "standard": "APH/ACB-Large-Print-18pt",
+      "lowVisionToolbar": true
+    },
+    "brf": {
+      "file": "06_BRAILLE_GRADE1.brf",
+      "bytes": 17060,
+      "sha256": "5921243764af0ac69a9748c7f54491f330c4cfec9d809f98d6616445d369c969",
+      "standard": "UEB-Grade-1",
+      "engine": "fallback-nabcc",
+      "droppedCharacters": 4,
+      "droppedSample": [
+        "®",
+        "€",
+        "¢",
+        "§"
+      ],
+      "diacriticsSimplified": 0,
+      "reviewRequired": true,
+      "warnings": [
+        "Fallback Grade 1 NABCC Braille dropped 4 unsupported character(s) (sample: ® € ¢ §). Human braille review required.",
+        "Fallback NABCC encoder outputs uncontracted UEB Grade 1 only (no Grade 2 contractions, Nemeth math, or table formatting); human braille review required."
+      ]
+    },
+    "markdown": {
+      "file": "07_MARKDOWN.md",
+      "bytes": 14367,
+      "sha256": "6305fca4be0d18476512de5eabefd0826e46ae39ccfe5e6b630236247e9d8349",
+      "generator": "jsdom-semantic-html-to-gfm"
+    },
+    "epub": {
+      "file": "08_EBOOK_EPUB3.epub",
+      "bytes": 10150,
+      "sha256": "9af89cdc00e8b1f53fdc16050230faffba3354ee18e8dcf9de3141c7ea7f4a5e",
+      "standard": "EPUB-3.3-Reflowable",
+      "engine": "alloflow-node-exporters",
+      "selfCheckedValid": false,
+      "reviewRequired": true
+    },
+    "docx": {
+      "file": "09_WORD_EDITION.docx",
+      "bytes": 9459,
+      "sha256": "ed08c037e6c1bc60d91a7ed42b4d9bfc0bf0e1acf5efa841b31e061d0cf51758",
+      "standard": "OOXML-Accessible-DOCX",
+      "engine": "alloflow-node-exporters",
+      "reviewRequired": true
+    }
+  }
 }

@@ -613,7 +613,7 @@ describe('3. Student phone opener UX', () => {
     expect(p.$('run-share').classList.contains('btn-primary')).toBe(false);
   });
 
-  it('auto-resets the 2-tap Close confirmation after 4 seconds and closes in 1 tap after a timed check finishes', async () => {
+  it('auto-resets the 2-tap Close confirmation after 12 seconds and closes in 1 tap after a timed check finishes', async () => {
     const checkHtml = buildMathCheckHtml();
     const p = await openOpener({ share: false });
     await p.choose(checkHtml, 'check.html');
@@ -624,7 +624,7 @@ describe('3. Student phone opener UX', () => {
     vi.useFakeTimers();
     p.$('run-close').click();
     expect(p.$('run-close').textContent).toBe('Tap again to close');
-    vi.advanceTimersByTime(4100);
+    vi.advanceTimersByTime(12100);
     expect(p.$('run-close').textContent).toBe('Close');
     expect(p.$('run-close').classList.contains('is-confirming')).toBe(false);
     vi.useRealTimers();

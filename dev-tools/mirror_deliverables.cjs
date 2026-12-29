@@ -101,11 +101,20 @@ function sha256File(filePath) {
   return sha256Buffer(fs.readFileSync(filePath));
 }
 
-function mirrorDeliverables(paths, { rootDir = ROOT, dryRun = false } = {}) {
+function expandDeliverableOutputs(validated) {
+  // The host loader and older desktop shells use both locations (see build.js).
+  // Limit the flat alias to this one known source. Both destinations still pass
+  // the normal symlink and byte-equality checks.
+  return validated.flatMap((entry) => (entry.rel === 'stem_lab/stem_lab_module.js'
+    ? [entry, { abs: entry.abs, rel: 'stem_lab_module.js' }]
+    : [entry]));
+}
+
+function validateDeliverableSources(paths, rootDir) {
   if (!Array.isArray(paths) || paths.length === 0) {
     throw new Error('Provide one or more root-relative deliverable paths to mirror.');
   }
-  const validated = paths.map((p) => {
+  return paths.map((p) => {
     const entry = normalizeRelPath(p, rootDir);
     assertNoSymlinkSegments(rootDir, entry.rel, true);
     const stat = fs.lstatSync(entry.abs, { throwIfNoEntry: false });
@@ -114,21 +123,99 @@ function mirrorDeliverables(paths, { rootDir = ROOT, dryRun = false } = {}) {
     }
     return entry;
   });
+}
 
-  const results = [];
-  // The host loader and older desktop shells use both locations (see build.js).
-  // Limit the flat alias to this one known source. Both destinations still pass
-  // the normal symlink and byte-equality checks.
-  const outputs = validated.flatMap(entry => entry.rel === 'stem_lab/stem_lab_module.js'
-    ? [entry, { abs: entry.abs, rel: 'stem_lab_module.js' }] : [entry]);
+function resolvePresentMirrors(rootDir, onWarn) {
+  const present = [];
+  const absentDirs = [];
+  for (const mirrorDir of MIRROR_DIRS) {
+    const mirrorRel = mirrorDir.split(path.sep).join('/');
+    const targetRoot = path.join(rootDir, mirrorDir);
+    if (!fs.existsSync(targetRoot)) {
+      absentDirs.push(mirrorRel);
+      continue;
+    }
+    assertNoSymlinkSegments(rootDir, mirrorRel, true);
+    present.push({ mirrorDir, mirrorRel, targetRoot });
+  }
+  if (absentDirs.length > 0 && typeof onWarn === 'function') {
+    for (const absent of absentDirs) {
+      onWarn(`Warning: mirror target directory is absent and skipped: ${absent}`);
+    }
+  }
+  return { present, absentDirs };
+}
+
+function checkDeliverableParity(paths, { rootDir = ROOT, onWarn = (msg) => console.warn(msg) } = {}) {
+  const validated = validateDeliverableSources(paths, rootDir);
+  const outputs = expandDeliverableOutputs(validated);
+  const { present, absentDirs } = resolvePresentMirrors(rootDir, onWarn);
+
+  const checked = [];
+  const mismatches = [];
   for (const { abs, rel } of outputs) {
     const srcBytes = fs.readFileSync(abs);
     const srcHash = sha256Buffer(srcBytes);
-    for (const mirrorDir of MIRROR_DIRS) {
-      const mirrorRel = mirrorDir.split(path.sep).join('/');
-      const targetRoot = path.join(rootDir, mirrorDir);
-      if (!fs.existsSync(targetRoot)) continue;
-      assertNoSymlinkSegments(rootDir, mirrorRel, true);
+    for (const { mirrorRel, targetRoot } of present) {
+      assertNoSymlinkSegments(targetRoot, rel, false);
+      const dest = path.join(targetRoot, rel);
+      const st = fs.lstatSync(dest, { throwIfNoEntry: false });
+      if (!st) {
+        mismatches.push({
+          rel,
+          mirror: mirrorRel,
+          dest,
+          reason: 'missing',
+          srcSha256: srcHash,
+          destSha256: null,
+        });
+        continue;
+      }
+      if (st.isSymbolicLink() || !st.isFile()) {
+        mismatches.push({
+          rel,
+          mirror: mirrorRel,
+          dest,
+          reason: 'not-regular-file',
+          srcSha256: srcHash,
+          destSha256: null,
+        });
+        continue;
+      }
+      const destHash = sha256File(dest);
+      if (destHash !== srcHash) {
+        mismatches.push({
+          rel,
+          mirror: mirrorRel,
+          dest,
+          reason: 'drift',
+          srcSha256: srcHash,
+          destSha256: destHash,
+        });
+        continue;
+      }
+      checked.push({ rel, mirror: mirrorRel, dest, sha256: srcHash, status: 'ok' });
+    }
+  }
+
+  return {
+    ok: mismatches.length === 0,
+    checked,
+    mismatches,
+    absentDirs,
+  };
+}
+
+function mirrorDeliverables(paths, { rootDir = ROOT, dryRun = false, onWarn = (msg) => console.warn(msg) } = {}) {
+  const validated = validateDeliverableSources(paths, rootDir);
+  const outputs = expandDeliverableOutputs(validated);
+  const { present } = resolvePresentMirrors(rootDir, onWarn);
+
+  const results = [];
+  for (const { abs, rel } of outputs) {
+    const srcBytes = fs.readFileSync(abs);
+    const srcHash = sha256Buffer(srcBytes);
+    for (const { targetRoot } of present) {
       assertNoSymlinkSegments(targetRoot, rel, false);
       const dest = path.join(targetRoot, rel);
       if (!dryRun) {
@@ -156,14 +243,30 @@ function mirrorDeliverables(paths, { rootDir = ROOT, dryRun = false } = {}) {
 if (require.main === module) {
   const args = process.argv.slice(2);
   const dryRun = args.includes('--dry-run');
-  const files = args.filter((a) => a !== '--dry-run');
-  if (!files.length) {
-    console.error('Usage: node dev-tools/mirror_deliverables.cjs [--dry-run] <rel-path> [...]');
+  const checkOnly = args.includes('--check');
+  const files = args.filter((a) => a !== '--dry-run' && a !== '--check');
+  if (!files.length || (dryRun && checkOnly)) {
+    console.error('Usage: node dev-tools/mirror_deliverables.cjs [--dry-run | --check] <rel-path> [...]');
     process.exit(2);
   }
   try {
-    const copied = mirrorDeliverables(files, { rootDir: ROOT, dryRun });
-    console.log(`${dryRun ? '[dry-run] Would mirror' : 'Mirrored'} ${files.length} deliverable(s) (${copied.length} destination copies, SHA-256 verified).`);
+    if (checkOnly) {
+      const report = checkDeliverableParity(files, { rootDir: ROOT });
+      if (!report.ok) {
+        console.error(`Mirror parity check FAILED (${report.mismatches.length} mismatch(es) across ${files.length} deliverable(s)):`);
+        for (const m of report.mismatches) {
+          const detail = m.reason === 'drift'
+            ? `SHA-256 drift (root=${m.srcSha256.slice(0, 12)}, mirror=${String(m.destSha256 || '').slice(0, 12)})`
+            : m.reason;
+          console.error(`  - ${m.mirror}/${m.rel}: ${detail}`);
+        }
+        process.exit(1);
+      }
+      console.log(`[check] Parity OK for ${files.length} deliverable(s) (${report.checked.length} mirror copies, SHA-256 verified).`);
+    } else {
+      const copied = mirrorDeliverables(files, { rootDir: ROOT, dryRun });
+      console.log(`${dryRun ? '[dry-run] Would mirror' : 'Mirrored'} ${files.length} deliverable(s) (${copied.length} destination copies, SHA-256 verified).`);
+    }
   } catch (err) {
     console.error(err.message);
     process.exit(1);
@@ -172,7 +275,10 @@ if (require.main === module) {
 
 module.exports = {
   mirrorDeliverables,
+  checkDeliverableParity,
   normalizeRelPath,
+  assertNoSymlinkSegments,
   BLOCKED_EXACT,
+  BLOCKED_BASENAMES,
   MIRROR_DIRS,
 };

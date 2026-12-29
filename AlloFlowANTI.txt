@@ -4804,6 +4804,22 @@ const _alloReadShellDeepLinkTool = () => {
     const requested = params.get('tool') || params.get('stem_tool') || lastSegment;
     const normalized = String(requested || '').trim().toLowerCase().replace(/[\s_-]+/g, '');
     if (!normalized) return null;
+    if (normalized === 'typingpractice' && window.location && window.location.hash) {
+      const hp = new URLSearchParams(String(window.location.hash).replace(/^#/, ''));
+      if (hp.get('hub') || hp.get('syncToken') || hp.get('token')) {
+        window.__alloTypingHubBoot = {
+          hub: hp.get('hub') || '',
+          syncToken: hp.get('syncToken') || hp.get('token') || '',
+          code: hp.get('student') || hp.get('code') || '',
+          classId: hp.get('classId') || '',
+          schoolId: hp.get('schoolId') || '',
+          hubMode: hp.get('hubMode') || hp.get('syncMode') || ''
+        };
+        if (window.history && typeof window.history.replaceState === 'function') {
+          window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+      }
+    }
     if (normalized === 'mainesldpractice') return 'maineSldPractice';
     const map = (typeof _ALLO_STEM_DEEP_LINK_MAP === 'object' && _ALLO_STEM_DEEP_LINK_MAP) || {};
     // waterCycle stays resolvable even if the generated map is ever absent,
@@ -29287,6 +29303,10 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   const [liveAttentionPaused, setLiveAttentionPaused] = useState(false);
   const liveAttentionPausedRef = useRef(false);
   useEffect(() => { liveAttentionPausedRef.current = liveAttentionPaused; }, [liveAttentionPaused]);
+  const [liveAiRoomPaused, setLiveAiRoomPaused] = useState(false);
+  const liveAiRoomPausedRef = useRef(false);
+  useEffect(() => { liveAiRoomPausedRef.current = liveAiRoomPaused; }, [liveAiRoomPaused]);
+  const [liveAiRoomLog, setLiveAiRoomLog] = useState([]);
   const [liveRoomLocked, setLiveRoomLocked] = useState(false);
   const [liveHandChimeEnabled, setLiveHandChimeEnabled] = useState(() => {
       try { return safeGetItem('alloflow_live_hand_chime') === '1'; } catch (_) { return false; }
@@ -29296,10 +29316,60 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   useEffect(() => {
       removedLiveStudentsRef.current.clear();
       setLiveAttentionPaused(false);
+      setLiveAiRoomPaused(false);
+      setLiveAiRoomLog([]);
       setLiveRoomLocked(false);
       prevRaisedHandsRef.current.clear();
       if (!activeSessionCode) studentAdmittedSessionRef.current = '';
   }, [activeSessionCode]);
+  const handleToggleLiveAiRoomPaused = useCallback(() => {
+      if (!isTeacherMode || !activeSessionCode) return;
+      const next = !liveAiRoomPausedRef.current;
+      setLiveAiRoomPaused(next);
+      try {
+          if (db && typeof doc === 'function' && typeof updateDoc === 'function') {
+              updateDoc(doc(db, 'artifacts', activeSessionAppId || appId, 'public', 'data', 'sessions', activeSessionCode), { aiRoomPaused: next }).catch(() => {});
+          }
+      } catch (_) {}
+      try {
+          const msg = JSON.stringify({ kind: 'ai_room_pause', paused: next });
+          Object.values(mbPeersRef.current || {}).forEach(peer => {
+              if (peer?.dc && peer.dc.readyState === 'open') {
+                  try { peer.dc.send(msg); } catch (_) {}
+              }
+          });
+      } catch (_) {}
+      addToast(next
+          ? (t('toasts.ai_room_paused') || 'Student AI tutor paused for this session.')
+          : (t('toasts.ai_room_resumed') || 'Student AI tutor resumed for this session.'), 'info');
+  }, [isTeacherMode, activeSessionCode, activeSessionAppId, appId, addToast, t]);
+  const handleStudentAiRoomTranscriptEvent = useCallback((evt) => {
+      if (isTeacherMode || !activeSessionCode || !evt || typeof evt !== 'object') return;
+      const safeEvt = {
+          id: String(evt.id || ('air-' + Date.now().toString(36))).slice(0, 64),
+          kind: evt.kind === 'safety-flag' ? 'safety-flag' : evt.kind === 'tutor-turn' ? 'tutor-turn' : 'student-turn',
+          studentCode: String(evt.studentCode || studentNickname || 'Student').trim().slice(0, 40) || 'Student',
+          preview: String(evt.preview || '').replace(/\s+/g, ' ').trim().slice(0, 180),
+          category: evt.category ? String(evt.category).slice(0, 48) : '',
+          severity: evt.severity ? String(evt.severity).slice(0, 24) : '',
+          timestamp: Number.isFinite(Number(evt.timestamp)) ? Number(evt.timestamp) : Date.now(),
+      };
+      if (!safeEvt.preview) return;
+      try {
+          const dc = mbRtcRef.current?.dc;
+          if (dc && dc.readyState === 'open') {
+              dc.send(JSON.stringify({ kind: 'ai_room_event', event: safeEvt }));
+              return;
+          }
+      } catch (_) {}
+      try {
+          const uid = String(mbStudent?.uid || user?.uid || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 48);
+          if (uid && db && typeof doc === 'function' && typeof updateDoc === 'function') {
+              const sessionRef = doc(db, 'artifacts', activeSessionAppId || appId, 'public', 'data', 'sessions', activeSessionCode);
+              updateDoc(sessionRef, { ['aiRoomEvents.' + uid + '.' + safeEvt.id]: safeEvt }).catch(() => {});
+          }
+      } catch (_) {}
+  }, [isTeacherMode, activeSessionCode, activeSessionAppId, appId, studentNickname, mbStudent?.uid, user?.uid]);
   const handleToggleLiveAttentionPause = useCallback(() => {
       if (!isTeacherMode || !activeSessionCode) return;
       const next = !liveAttentionPausedRef.current;
@@ -38628,6 +38698,9 @@ const parseTaggedContent = (text) => {
       if (sessionData && Object.prototype.hasOwnProperty.call(sessionData, 'attentionPaused')) {
           setLiveAttentionPaused(!!sessionData.attentionPaused);
       }
+      if (sessionData && Object.prototype.hasOwnProperty.call(sessionData, 'aiRoomPaused')) {
+          setLiveAiRoomPaused(!!sessionData.aiRoomPaused);
+      }
       const myUid = String(mbStudent?.uid || user?.uid || '');
       if (myUid && sessionData?.roster?.[myUid]) {
           studentAdmittedSessionRef.current = activeSessionCode;
@@ -38636,7 +38709,22 @@ const parseTaggedContent = (text) => {
           setMbStudent(null);
           leaveLiveSession();
       }
-  }, [isTeacherMode, activeSessionCode, sessionData?.attentionPaused, sessionData?.roomLocked, sessionData?.roster, mbStudent?.uid, user?.uid, leaveLiveSession, addToast, t]);
+  }, [isTeacherMode, activeSessionCode, sessionData?.attentionPaused, sessionData?.aiRoomPaused, sessionData?.roomLocked, sessionData?.roster, mbStudent?.uid, user?.uid, leaveLiveSession, addToast, t]);
+  useEffect(() => {
+      if (!isTeacherMode || !activeSessionCode || !sessionData?.aiRoomEvents || typeof sessionData.aiRoomEvents !== 'object') return;
+      const incoming = [];
+      Object.values(sessionData.aiRoomEvents).forEach(bucket => {
+          if (!bucket || typeof bucket !== 'object') return;
+          Object.values(bucket).forEach(item => { if (item && typeof item === 'object' && item.id) incoming.push(item); });
+      });
+      if (!incoming.length) return;
+      setLiveAiRoomLog(prev => {
+          const map = new Map();
+          (Array.isArray(prev) ? prev : []).forEach(e => { if (e && e.id) map.set(e.id, e); });
+          incoming.forEach(e => { map.set(e.id, e); });
+          return Array.from(map.values()).sort((a, b) => (Number(a.timestamp) || 0) - (Number(b.timestamp) || 0)).slice(-200);
+      });
+  }, [isTeacherMode, activeSessionCode, sessionData?.aiRoomEvents]);
   // Desktop LAN classroom auto-join: the School Box join page (served by
   // desktop/runtime/alloflow-desktop-runtime.cjs) seeds
   // localStorage.alloflow_live_session_config, then links the student to
@@ -45401,7 +45489,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
           </button>
         </div>
       )}
-      {showSessionModal && activeSessionCode && <div ref={sessionModalRef}><SessionModal activeSessionAppId={activeSessionAppId} activeSessionCode={activeSessionCode} addToast={addToast} appId={appId} connectedStudentCount={mbLive ? Object.keys(mbRoster).length : Object.keys(sessionData?.roster || {}).length} copyToClipboard={copyToClipboard} db={db} deleteDoc={deleteDoc} doc={doc} handleSetShowGroupModalToTrue={handleSetShowGroupModalToTrue} handleSetShowSessionModalToFalse={handleSetShowSessionModalToFalse} isMailboxSession={!!mbLive} mailboxJoinUrl={mbLive?.joinUrl || ''} onOpenLiveDock={() => { setShowSessionModal(false); setShowLiveDock(true); }} onRequestEndSession={requestEndLiveSession} sessionData={sessionData} setActiveSessionCode={setActiveSessionCode} setConfirmDialog={setConfirmDialog} setSessionData={setSessionData} setShowSessionModal={setShowSessionModal} studentAiPolicy={studentAiPolicyForShare} t={t} toggleSessionMode={toggleSessionMode} warnLog={warnLog} /></div>}
+      {showSessionModal && activeSessionCode && <div ref={sessionModalRef}><SessionModal activeSessionAppId={activeSessionAppId} activeSessionCode={activeSessionCode} addToast={addToast} aiRoomLog={liveAiRoomLog} aiRoomPaused={liveAiRoomPaused} appId={appId} connectedStudentCount={mbLive ? Object.keys(mbRoster).length : Object.keys(sessionData?.roster || {}).length} copyToClipboard={copyToClipboard} db={db} deleteDoc={deleteDoc} doc={doc} handleSetShowGroupModalToTrue={handleSetShowGroupModalToTrue} handleSetShowSessionModalToFalse={handleSetShowSessionModalToFalse} isMailboxSession={!!mbLive} mailboxJoinUrl={mbLive?.joinUrl || ''} onOpenLiveDock={() => { setShowSessionModal(false); setShowLiveDock(true); }} onRequestEndSession={requestEndLiveSession} onToggleAiRoomPaused={handleToggleLiveAiRoomPaused} sessionData={sessionData} setActiveSessionCode={setActiveSessionCode} setConfirmDialog={setConfirmDialog} setSessionData={setSessionData} setShowSessionModal={setShowSessionModal} studentAiPolicy={studentAiPolicyForShare} t={t} toggleSessionMode={toggleSessionMode} warnLog={warnLog} /></div>}
       {endSessionPreview && <EndSessionPreview
         preview={endSessionPreview}
         t={t}
@@ -48018,7 +48106,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
               liveBusy={!!(sessionData?.escapeRoomState?.isActive || sessionData?.quizState?.isActive)}
           />
       )}
-      {showSocraticChat && !isTeacherMode && !studentAiFeaturesHidden && studentProjectSettings.allowSocraticTutor && <SocraticChat alloBotRef={alloBotRef} chatStyles={chatStyles} dokLevel={dokLevel} handleSaveOfflineSocraticTakeaway={handleSaveOfflineSocraticTakeaway} handleSetShowSocraticChatToFalse={handleSetShowSocraticChatToFalse} handleSocraticSubmit={handleSocraticSubmit} handleSocraticTeachBackCheck={handleSocraticTeachBackCheck} handleToggleIsSocraticExpanded={handleToggleIsSocraticExpanded} handleToggleSocraticAutoRead={handleToggleSocraticAutoRead} handleToggleSocraticAutoSend={handleToggleSocraticAutoSend} isSocraticDictating={isSocraticDictating} isSocraticDragging={isSocraticDragging} isSocraticExpanded={isSocraticExpanded} isSocraticThinking={isSocraticThinking} recognitionRef={recognitionRef} renderFormattedText={renderFormattedText} setIsSocraticDictating={setIsSocraticDictating} setIsSocraticDragging={setIsSocraticDragging} setSocraticInput={setSocraticInput} socraticAutoRead={socraticAutoRead} socraticAutoSend={socraticAutoSend} socraticChatRef={socraticChatRef} socraticDragOffset={socraticDragOffset} socraticInput={socraticInput} socraticLivePos={socraticLivePos} socraticMessages={socraticMessages} socraticPosition={socraticPosition} socraticScrollRef={socraticScrollRef} socraticSourceText={(history.slice().reverse().find(h => h && h.type === 'analysis')?.data?.originalText) || inputText || ''} socraticTopic={sourceTopic || generatedContent?.title || ''} studentNickname={studentNickname} t={t} targetStandards={targetStandards} warnLog={warnLog} />}
+      {showSocraticChat && !isTeacherMode && !studentAiFeaturesHidden && studentProjectSettings.allowSocraticTutor && <SocraticChat alloBotRef={alloBotRef} chatStyles={chatStyles} dokLevel={dokLevel} handleSaveOfflineSocraticTakeaway={handleSaveOfflineSocraticTakeaway} handleSetShowSocraticChatToFalse={handleSetShowSocraticChatToFalse} handleSocraticSubmit={handleSocraticSubmit} handleSocraticTeachBackCheck={handleSocraticTeachBackCheck} handleToggleIsSocraticExpanded={handleToggleIsSocraticExpanded} handleToggleSocraticAutoRead={handleToggleSocraticAutoRead} handleToggleSocraticAutoSend={handleToggleSocraticAutoSend} isSocraticDictating={isSocraticDictating} isSocraticDragging={isSocraticDragging} isSocraticExpanded={isSocraticExpanded} isSocraticThinking={isSocraticThinking} onRoomTranscriptEvent={handleStudentAiRoomTranscriptEvent} recognitionRef={recognitionRef} renderFormattedText={renderFormattedText} roomAiPaused={liveAiRoomPaused} roomMonitorActive={!!activeSessionCode && studentAiPolicyForShare === 'student-byok'} setIsSocraticDictating={setIsSocraticDictating} setIsSocraticDragging={setIsSocraticDragging} setSocraticInput={setSocraticInput} socraticAutoRead={socraticAutoRead} socraticAutoSend={socraticAutoSend} socraticChatRef={socraticChatRef} socraticDragOffset={socraticDragOffset} socraticInput={socraticInput} socraticLivePos={socraticLivePos} socraticMessages={socraticMessages} socraticPosition={socraticPosition} socraticScrollRef={socraticScrollRef} socraticSourceText={(history.slice().reverse().find(h => h && h.type === 'analysis')?.data?.originalText) || inputText || ''} socraticTopic={sourceTopic || generatedContent?.title || ''} studentNickname={studentNickname} t={t} targetStandards={targetStandards} warnLog={warnLog} />}
       {isSocraticDragging && window.AlloModules?.SocraticChat?.DragLayer &&
         React.createElement(window.AlloModules.SocraticChat.DragLayer, {
           socraticDragOffset, socraticChatRef, socraticLivePos, setSocraticPosition, setIsSocraticDragging,

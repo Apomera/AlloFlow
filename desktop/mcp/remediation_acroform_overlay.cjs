@@ -117,13 +117,16 @@ function resolveAcroFormDependencies(opts) {
       path.join(__dirname, '..', '..', 'app', 'vendor', 'fonts', 'substitutes'),
       path.join(__dirname, '..', 'web-app', 'public', 'app', 'vendor', 'fonts', 'substitutes'),
     ].filter(Boolean);
-    const subFontNames = ['LiberationSans-Regular.ttf', 'DejaVuSans.ttf', 'Tinos-Regular.ttf'];
+    const subFontNames = o.preferBroadUnicodeFont
+      ? ['DejaVuSans.ttf', 'LiberationSans-Regular.ttf', 'Tinos-Regular.ttf']
+      : ['LiberationSans-Regular.ttf', 'DejaVuSans.ttf', 'Tinos-Regular.ttf'];
     const fontCandidates = [
       o.fontPath,
       ...subDirs.flatMap((dir) => subFontNames.map((name) => path.join(dir, name))),
       'C:/Windows/Fonts/arial.ttf',
-      '/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf',
+      'C:/Windows/Fonts/segoeui.ttf',
       '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
+      '/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf',
       '/System/Library/Fonts/Supplemental/Arial.ttf',
     ].filter(Boolean);
     for (const fp of fontCandidates) {
@@ -211,6 +214,94 @@ async function instrumentFormControlsInPage(page, nonce, opts) {
       }).filter(Boolean).join(' ').slice(0, 140);
     }
 
+    const tableGridCache = new WeakMap();
+    function getTableCellContext(el) {
+      const cell = el.closest ? el.closest('td, th') : null;
+      const table = cell && cell.closest ? cell.closest('table') : null;
+      if (!cell || !table) return null;
+      let info = tableGridCache.get(table);
+      if (!info) {
+        const rows = Array.from(table.querySelectorAll('tr')).filter((tr) => tr.closest('table') === table);
+        const grid = [];
+        const cellCoords = new Map();
+        const rowMeta = [];
+        let seenDataRow = false;
+        let seenColHeaderRow = false;
+        const cleanCellText = (c) => {
+          const cl = c.cloneNode(true);
+          cl.querySelectorAll('input,select,textarea,button,script,style').forEach((n) => n.remove());
+          return norm(cl.textContent);
+        };
+        for (let rIdx = 0; rIdx < rows.length; rIdx += 1) {
+          if (!grid[rIdx]) grid[rIdx] = [];
+          const tr = rows[rIdx];
+          const inThead = Boolean(tr.closest('thead') && tr.closest('thead').closest('table') === table);
+          const inTfoot = Boolean(tr.closest('tfoot') && tr.closest('tfoot').closest('table') === table);
+          const cells = Array.from(tr.children).filter((c) => c.tagName === 'TH' || c.tagName === 'TD');
+          const allTh = cells.length > 0 && cells.every((c) => c.tagName === 'TH');
+          const hasTd = cells.some((c) => c.tagName === 'TD');
+          const isBanner = !inThead && !inTfoot && allTh && cells.length === 1 && (parseInt(cells[0].getAttribute('colspan') || '1', 10) || 1) >= 2 && seenColHeaderRow;
+          rowMeta[rIdx] = { inThead, inTfoot, allTh, hasTd, isBanner };
+          let col = 0;
+          for (const c of cells) {
+            while (grid[rIdx][col]) col += 1;
+            const cs = Math.max(1, Math.min(40, parseInt(c.getAttribute('colspan') || '1', 10) || 1));
+            const rs = Math.max(1, Math.min(200, parseInt(c.getAttribute('rowspan') || '1', 10) || 1));
+            const scope = String(c.getAttribute('scope') || '').trim().toLowerCase();
+            const isTh = c.tagName === 'TH';
+            const isColHeader = isTh && !isBanner && !inTfoot && (scope === 'col' || scope === 'colgroup' || (!scope && (inThead || (allTh && !seenDataRow))));
+            if (isColHeader) seenColHeaderRow = true;
+            const rec = {
+              el: c, isTh, isColHeader, isBanner, rowIdx: rIdx,
+              colStart: col, colEnd: col + cs - 1, rowspan: rs,
+              text: cleanCellText(c),
+              hasControl: Boolean(c.querySelector('input,select,textarea')),
+            };
+            cellCoords.set(c, rec);
+            for (let dr = 0; dr < rs; dr += 1) {
+              if (!grid[rIdx + dr]) grid[rIdx + dr] = [];
+              for (let dc = 0; dc < cs; dc += 1) grid[rIdx + dr][col + dc] = rec;
+            }
+            col += cs;
+          }
+          if (hasTd && !inThead) seenDataRow = true;
+        }
+        const capEl = table.querySelector(':scope > caption');
+        info = { grid, cellCoords, rowMeta, caption: capEl ? norm(capEl.textContent) : '' };
+        tableGridCache.set(table, info);
+      }
+      const rec = info.cellCoords.get(cell);
+      if (!rec) return null;
+      const colParts = [];
+      for (let rr = 0; rr < rec.rowIdx; rr += 1) {
+        for (let cc = rec.colStart; cc <= rec.colEnd; cc += 1) {
+          const cand = (info.grid[rr] || [])[cc];
+          if (cand && cand.isColHeader && cand.text && !colParts.includes(cand.text)) colParts.push(cand.text);
+        }
+      }
+      const rowParts = [];
+      for (let cc = 0; cc < rec.colStart; cc += 1) {
+        const cand = (info.grid[rec.rowIdx] || [])[cc];
+        if (!cand || !cand.text) continue;
+        const isRowHdr = (cand.isTh && !cand.isColHeader && !cand.isBanner) || (cc === 0 && !cand.hasControl && !cand.isColHeader);
+        if (isRowHdr && !rowParts.includes(cand.text)) rowParts.push(cand.text);
+      }
+      let bannerText = '';
+      for (let rr = rec.rowIdx - 1; rr >= 0; rr -= 1) {
+        if (info.rowMeta[rr] && info.rowMeta[rr].isBanner) {
+          const bRec = (info.grid[rr] || [])[0];
+          if (bRec && bRec.text) bannerText = bRec.text;
+          break;
+        }
+      }
+      return {
+        colHeader: colParts.join(' — '),
+        rowHeader: rowParts.join(' — '),
+        bannerText,
+        caption: info.caption,
+      };
+    }
+
     const controls = Array.from(document.querySelectorAll('input, textarea, select'));
     const fields = [];
     let skippedCount = 0;
@@ -237,8 +328,30 @@ async function instrumentFormControlsInPage(page, nonce, opts) {
       }
 
       const idx = fields.length;
-      const baseLabel = getAccessibleLabel(el);
+      const rawName = norm(el.getAttribute('name'));
+      const rawId = norm(el.id);
+      const rawBaseLabel = getAccessibleLabel(el);
+      const isGenericFallback = rawBaseLabel === 'Form field' || (rawName && rawBaseLabel === rawName) || (rawId && rawBaseLabel === rawId);
+      const tableCtx = getTableCellContext(el);
       const legend = getFieldsetLegend(el);
+      let baseLabel = rawBaseLabel;
+      let radioGroupLabel = legend || '';
+      if (tableCtx) {
+        const rowPrefix = [tableCtx.bannerText, tableCtx.rowHeader].filter(Boolean).join(' — ');
+        if (type === 'radio') {
+          if (rowPrefix) {
+            radioGroupLabel = legend && !rowPrefix.toLowerCase().includes(legend.toLowerCase())
+              ? (legend + ': ' + rowPrefix)
+              : rowPrefix;
+          }
+          if (isGenericFallback && tableCtx.colHeader) {
+            baseLabel = tableCtx.colHeader;
+          }
+        } else if (isGenericFallback) {
+          const combo = [rowPrefix, tableCtx.colHeader].filter(Boolean).join(' — ');
+          if (combo) baseLabel = combo;
+        }
+      }
       const dataFmt = String(el.getAttribute('data-allo-format') || '').trim().toLowerCase();
       const inputMode = String(el.getAttribute('inputmode') || '').trim().toLowerCase();
       const pattern = String(el.getAttribute('pattern') || '').trim();
@@ -264,9 +377,25 @@ async function instrumentFormControlsInPage(page, nonce, opts) {
       } else if (pattern) {
         formatHint = 'format pattern required';
       }
-      const baseTooltip = (legend && !baseLabel.toLowerCase().includes(legend.toLowerCase()))
+      let baseTooltip = (legend && !baseLabel.toLowerCase().includes(legend.toLowerCase()))
         ? (legend + ': ' + baseLabel)
         : baseLabel;
+      if (tableCtx) {
+        const rowPrefix = [tableCtx.bannerText, tableCtx.rowHeader].filter(Boolean).join(' — ');
+        const colPart = tableCtx.colHeader || '';
+        const lowerBase = baseTooltip.toLowerCase();
+        if (rowPrefix && !lowerBase.includes(rowPrefix.toLowerCase())) {
+          const optPart = colPart && !lowerBase.includes(colPart.toLowerCase()) && isGenericFallback
+            ? colPart
+            : baseLabel;
+          baseTooltip = rowPrefix + ' — ' + optPart;
+        } else if (colPart && !lowerBase.includes(colPart.toLowerCase())) {
+          baseTooltip = baseTooltip + ' — ' + colPart;
+        }
+        if (legend && !baseTooltip.toLowerCase().includes(legend.toLowerCase())) {
+          baseTooltip = legend + ': ' + baseTooltip;
+        }
+      }
       const describedByText = getDescribedByText(el);
       const withDesc = (describedByText && !baseTooltip.toLowerCase().includes(describedByText.toLowerCase()))
         ? (baseTooltip + ' — ' + describedByText)
@@ -286,6 +415,7 @@ async function instrumentFormControlsInPage(page, nonce, opts) {
         name: el.getAttribute('name') || el.id || ('field_' + idx),
         label: baseLabel,
         legend,
+        radioGroupLabel,
         describedByText,
         isRtl,
         tooltip: tooltip.slice(0, 300),
@@ -296,8 +426,13 @@ async function instrumentFormControlsInPage(page, nonce, opts) {
         value: type === 'password'
           ? ''
           : (tag === 'select'
-            ? (el.selectedIndex >= 0 && el.options[el.selectedIndex] ? norm(el.options[el.selectedIndex].textContent) : '')
+            ? (el.multiple
+              ? Array.from(el.options).filter((opt) => opt.selected).map((opt) => norm(opt.textContent)).filter(Boolean).join('\n')
+              : (el.selectedIndex >= 0 && el.options[el.selectedIndex] ? norm(el.options[el.selectedIndex].textContent) : ''))
             : String(el.value || '')),
+        selectedIndices: tag === 'select'
+          ? Array.from(el.options).reduce((acc, opt, optIdx) => { if (opt.selected) acc.push(optIdx); return acc; }, [])
+          : [],
         multiple: tag === 'select' ? !!el.multiple : false,
         checked: (type === 'checkbox' || type === 'radio') ? !!el.checked : false,
         optValue: (type === 'checkbox' || type === 'radio') ? (el.getAttribute('value') || baseLabel || ('opt_' + idx)) : '',
@@ -329,6 +464,9 @@ async function instrumentFormControlsInPage(page, nonce, opts) {
         el.style.setProperty('box-shadow', 'none', 'important');
       } else {
         el.style.setProperty('color', 'transparent', 'important');
+        if (typeof el.removeAttribute === 'function' && el.hasAttribute('placeholder')) {
+          el.removeAttribute('placeholder');
+        }
         if (tag === 'select') {
           el.style.setProperty('-webkit-appearance', 'none', 'important');
           el.style.setProperty('appearance', 'none', 'important');
@@ -404,8 +542,9 @@ function encodeEmbeddedTextHex(embeddedFont, text) {
   }
 }
 
-function buildTextAppearance(PDFLib, context, w, h, value, embeddedFont, fontRef, fontSizePt, multiline, isRtl = false) {
-  const fs = Math.max(7, Math.min(12, fontSizePt || 10));
+function buildTextAppearance(PDFLib, context, w, h, value, embeddedFont, fontRef, fontSizePt, multiline, isRtl = false, stats = null) {
+  const maxBoxFs = multiline ? Math.min(24, Math.max(8, (h - 6) * 0.45)) : Math.min(24, Math.max(8, (h - 4) * 0.72));
+  const fs = Math.max(7, Math.min(maxBoxFs, fontSizePt || 10));
   const rawVal = String(value || '');
   const lines = multiline
     ? rawVal.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).slice(0, Math.max(1, Math.floor((h - 6) / (fs * 1.25))))
@@ -413,6 +552,9 @@ function buildTextAppearance(PDFLib, context, w, h, value, embeddedFont, fontRef
   const encodedPairs = lines
     .map((l) => ({ text: l, hex: encodeEmbeddedTextHex(embeddedFont, l) }))
     .filter((p) => Boolean(p.hex));
+  if (stats && lines.length > 0 && encodedPairs.length < lines.length) {
+    stats.unencodableAppearanceFields = (stats.unencodableAppearanceFields || 0) + 1;
+  }
   const lineStartX = (lineText) => {
     if (!isRtl) return 4;
     try {
@@ -653,6 +795,7 @@ async function overlayAcroFormWidgets(rawPdfBytes, fields, nonce, deps) {
   const acroFormFieldRefs = [];
   let signaturePlaceholderCount = 0;
   let formatHintCount = 0;
+  const apStats = { unencodableAppearanceFields: 0 };
   const pageIndexMap = new Map(pages.map((pg, i) => [pg.ref.toString(), i]));
   const pagesWithWidgets = new Set();
 
@@ -663,7 +806,10 @@ async function overlayAcroFormWidgets(rawPdfBytes, fields, nonce, deps) {
     if (field.formatHint) formatHintCount += 1;
     const w = Math.max(2, Math.abs(rect[2] - rect[0]));
     const h = Math.max(2, Math.abs(rect[3] - rect[1]));
-    const fontSizePt = Math.max(8, Math.min(12, (field.fontSizePx || 12) * 0.75));
+    const boxMaxFontPt = field.tag === 'textarea' || field.multiple
+      ? Math.min(24, Math.max(8, (h - 6) * 0.45))
+      : Math.min(24, Math.max(8, (h - 4) * 0.72));
+    const fontSizePt = Math.max(8, Math.min(boxMaxFontPt, (field.fontSizePx || 12) * 0.75));
 
     const se = annotToStructElem.get(annotRef.toString());
     if (se) {
@@ -724,14 +870,31 @@ async function overlayAcroFormWidgets(rawPdfBytes, fields, nonce, deps) {
       annotDict.set(PDFName.of('Ff'), PDFNumber.of(ff));
       if (field.isRtl) annotDict.set(PDFName.of('Q'), PDFNumber.of(2));
       annotDict.set(PDFName.of('DA'), PDFString.of(`/F1 ${pdfNum(fontSizePt)} Tf 0.06 0.09 0.16 rg`));
+      const optList = Array.isArray(field.options) ? field.options : [];
       const optArr = context.obj(
-        (Array.isArray(field.options) ? field.options : []).map((opt) => PDFHexString.fromText(opt.text || opt.value || '')),
+        optList.map((opt) => PDFHexString.fromText(opt.text || opt.value || '')),
       );
       annotDict.set(PDFName.of('Opt'), optArr);
-      const selText = field.value || (field.options && field.options[0] ? field.options[0].text : '');
-      if (selText) annotDict.set(PDFName.of('V'), PDFHexString.fromText(selText));
-      const apRef = buildTextAppearance(PDFLib, context, w, h, selText, embeddedFont, fontRef, fontSizePt, false, Boolean(field.isRtl));
-      annotDict.set(PDFName.of('AP'), context.obj({ N: apRef }));
+      const selectedOpts = optList.filter((opt) => opt && opt.selected).map((opt) => opt.text || opt.value || '').filter(Boolean);
+      const selectedIdxs = Array.isArray(field.selectedIndices) && field.selectedIndices.length
+        ? field.selectedIndices
+        : optList.reduce((acc, opt, idx) => { if (opt && opt.selected) acc.push(idx); return acc; }, []);
+      if (field.multiple) {
+        if (selectedOpts.length) {
+          annotDict.set(PDFName.of('V'), context.obj(selectedOpts.map((t) => PDFHexString.fromText(t))));
+        }
+        if (selectedIdxs.length) {
+          annotDict.set(PDFName.of('I'), context.obj(selectedIdxs.map((idx) => PDFNumber.of(idx))));
+        }
+        const apText = selectedOpts.length ? selectedOpts.join('\n') : (field.value || '');
+        const apRef = buildTextAppearance(PDFLib, context, w, h, apText, embeddedFont, fontRef, fontSizePt, true, Boolean(field.isRtl), apStats);
+        annotDict.set(PDFName.of('AP'), context.obj({ N: apRef }));
+      } else {
+        const selText = field.value || selectedOpts[0] || (optList[0] ? optList[0].text : '');
+        if (selText) annotDict.set(PDFName.of('V'), PDFHexString.fromText(selText));
+        const apRef = buildTextAppearance(PDFLib, context, w, h, selText, embeddedFont, fontRef, fontSizePt, false, Boolean(field.isRtl), apStats);
+        annotDict.set(PDFName.of('AP'), context.obj({ N: apRef }));
+      }
     } else {
       const isPassword = field.type === 'password';
       const isMultiline = field.tag === 'textarea';
@@ -747,7 +910,7 @@ async function overlayAcroFormWidgets(rawPdfBytes, fields, nonce, deps) {
       }
       annotDict.set(PDFName.of('DA'), PDFString.of(`/F1 ${pdfNum(fontSizePt)} Tf 0.06 0.09 0.16 rg`));
       if (effectiveVal) annotDict.set(PDFName.of('V'), PDFHexString.fromText(effectiveVal));
-      const apRef = buildTextAppearance(PDFLib, context, w, h, effectiveVal, embeddedFont, fontRef, fontSizePt, isMultiline, Boolean(field.isRtl));
+      const apRef = buildTextAppearance(PDFLib, context, w, h, effectiveVal, embeddedFont, fontRef, fontSizePt, isMultiline, Boolean(field.isRtl), apStats);
       annotDict.set(PDFName.of('AP'), context.obj({ N: apRef }));
     }
 
@@ -770,7 +933,7 @@ async function overlayAcroFormWidgets(rawPdfBytes, fields, nonce, deps) {
     if (uniquePages.size > 1) radioGroupsOrderedAcrossPages += 1;
     const parentName = uniqueName(gKey);
     const firstField = members[0].item.field;
-    const groupTooltip = firstField.legend || firstField.tooltip || parentName;
+    const groupTooltip = firstField.radioGroupLabel || firstField.legend || firstField.tooltip || parentName;
     const checkedMember = members.find((m) => m.item.field.checked);
     let ff = (1 << 15) | (1 << 14);
     if (members.some((m) => m.item.field.required)) ff |= (1 << 1);
@@ -781,6 +944,7 @@ async function overlayAcroFormWidgets(rawPdfBytes, fields, nonce, deps) {
       T: PDFHexString.fromText(parentName),
       TU: PDFHexString.fromText(groupTooltip),
       V: PDFName.of(checkedMember ? checkedMember.onName : 'Off'),
+      Opt: context.obj(members.map((m) => PDFHexString.fromText(m.item.field.label || m.item.field.optValue || m.onName))),
       Kids: context.obj(members.map((m) => m.item.annotRef)),
     });
     const parentRef = context.register(parentDict);
@@ -817,6 +981,7 @@ async function overlayAcroFormWidgets(rawPdfBytes, fields, nonce, deps) {
     formatHintCount,
     tabsSVerified,
     duplicateSentinelsRemoved: dupRemovals.length,
+    unencodableAppearanceFields: apStats.unencodableAppearanceFields,
   };
 }
 

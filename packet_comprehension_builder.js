@@ -144,6 +144,9 @@
     '.cp-mark-btn[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}',
     '.cp-mark-tag{display:inline-block;margin-inline-end:4px;padding:0 5px;border-radius:4px;font-size:.72rem;font-weight:800;letter-spacing:.03em;vertical-align:baseline}',
     '.cp-sent.is-mark-key,.cp-sent-btn.is-mark-key{background:#fef3c7;color:#451a03;border-bottom:2px solid #b45309}',
+    '.cp-cog-word{text-decoration:underline;text-decoration-style:dotted;text-decoration-thickness:2px;text-underline-offset:3px;font-weight:700}',
+    '.cp-cog-tag{display:inline-block;margin-inline-start:3px;padding:0 5px;border-radius:4px;border:1px solid var(--accent);background:var(--soft);color:var(--ink);font-size:.74rem;font-weight:700;text-decoration:none}',
+    '.cp-chunk-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;margin:8px 0;border-radius:10px;border:1.5px solid var(--accent);background:var(--soft);font-size:.86rem;font-weight:700}',
     '.cp-sent.is-mark-key .cp-mark-tag,.cp-sent-btn.is-mark-key .cp-mark-tag{background:#b45309;color:#fff}',
     '.cp-sent.is-mark-ev,.cp-sent-btn.is-mark-ev{background:#d1fae5;color:#064e3b;border-bottom:3px double #047857}',
     '.cp-sent.is-mark-ev .cp-mark-tag,.cp-sent-btn.is-mark-ev .cp-mark-tag{background:#047857;color:#fff}',
@@ -218,8 +221,8 @@
     '.cp-org-chip.is-placed{opacity:.68;border-style:dashed}',
     '.cp-org-chip-tag{flex:none;font-size:.76rem;font-weight:800;padding:2px 7px;border-radius:999px;border:1px solid currentColor}',
     '.cp-org-slots{display:grid;gap:10px}',
-    '.cp-org-kind-claim_counterclaim{grid-template-columns:1fr}',
-    '@media (min-width:540px){.cp-org-kind-claim_counterclaim{grid-template-columns:repeat(2,minmax(0,1fr))}}',
+    '.cp-org-kind-claim_counterclaim,.cp-org-kind-compare_contrast{grid-template-columns:1fr}',
+    '@media (min-width:540px){.cp-org-kind-claim_counterclaim,.cp-org-kind-compare_contrast{grid-template-columns:repeat(2,minmax(0,1fr))}}',
     '.cp-org-slot{display:grid;gap:5px;width:100%;min-height:58px;padding:11px 12px;border:2px dashed var(--accent);border-radius:12px;background:var(--soft);color:var(--ink);font:inherit;text-align:start;cursor:pointer;line-height:1.4}',
     '.cp-org-slot.is-filled{border-style:solid;background:var(--card)}',
     '.cp-org-slot.is-slot-right{border-style:solid;border-color:#065f46;background:#ecfdf5;color:#064e3b}',
@@ -758,6 +761,115 @@
     });
     toolBar.appendChild(rulerBtn);
 
+    // Wave 9 (2026-12-26): Deterministic inline Syllable Breaks toggle for Practice mode
+    // (especially helpful for Grades 2-5 and decoding-support readers). Screen readers always get plain text.
+    var sylModeOn = false;
+    var sylToggleBtn = null;
+    var cognateMap = (!isCheck && item && item.cognateMap && typeof item.cognateMap === 'object') ? item.cognateMap : null;
+    var cognateKeys = cognateMap ? Object.keys(cognateMap) : [];
+    var cognateLang = String((item && item.cognateLang) || 'es').toUpperCase();
+    var cognateModeOn = false;
+    var cognateToggleBtn = null;
+    function refreshPassageSentenceDisplays() {
+      flatSents.forEach(function (fs) {
+        if (!fs || !fs.node) return;
+        fs.node.textContent = '';
+        appendSentenceContent(fs.node, fs.text);
+        applySentMarkVisual(fs.pi + ':' + fs.si, fs.node);
+        if (sylModeOn || cognateModeOn) fs.node.setAttribute('aria-label', fs.text);
+        else fs.node.removeAttribute('aria-label');
+      });
+    }
+    function splitWordSyllables(word) {
+      var w = String(word || '');
+      if (w.length < 6 || !/^[A-Za-z]+$/.test(w)) return w;
+      var DOT = '\u00b7';
+      var out = w;
+      out = out.replace(/^(un|re|dis|pre|mis|sub|non|over|under|inter|trans)(?=[a-z]{3,})/i, '$1' + DOT);
+      out = out.replace(/(tion|sion|ment|ness|less|able|ible|ful|ing|est)$/i, function (m, suf, off) {
+        return off >= 3 && out.charAt(off - 1) !== DOT ? (DOT + suf) : m;
+      });
+      // VCCV medial split (avoiding common digraphs/blends)
+      out = out.replace(/([aeiouy])([bcdfghjklmnpqrstvwxz])([bcdfghjklmnpqrstvwxz])([aeiouy])/gi, function (m, v1, c1, c2, v2) {
+        var pair = (c1 + c2).toLowerCase();
+        if (/^(ch|sh|th|wh|ph|ck|ng|qu|tr|dr|cr|br|fr|gr|pr|pl|cl|bl|fl|gl|sl|sp|st|sk|sm|sn|sw)$/.test(pair)) {
+          return v1 + DOT + c1 + c2 + v2;
+        }
+        return v1 + c1 + DOT + c2 + v2;
+      });
+      return out.split(DOT).join('') === w ? out : w;
+    }
+    if (!isCheck) {
+      sylToggleBtn = el('button', {
+        type: 'button',
+        'data-cp-syl-btn': '',
+        'aria-pressed': 'false',
+        text: 'Syllables (a\u00b7round)',
+        on: {
+          click: function () {
+            sylModeOn = !sylModeOn;
+            sylToggleBtn.setAttribute('aria-pressed', sylModeOn ? 'true' : 'false');
+            refreshPassageSentenceDisplays();
+            if (sylModeOn && typeof ctx.support === 'function') ctx.support('syllable_breaks');
+            if (typeof ctx.announce === 'function') ctx.announce(sylModeOn ? 'Syllable breaks shown on longer words.' : 'Syllable breaks hidden.');
+          },
+        },
+      });
+      toolBar.appendChild(sylToggleBtn);
+      var chunkModeOn = false;
+      var chunkIdx = 0;
+      var chunkNavEl = null;
+      var chunkLabelEl = null;
+      var chunkPrevBtn = null;
+      var chunkNextBtn = null;
+      var syncChunkView = function () {
+        if (!paraNodes.length) return;
+        if (chunkIdx < 0) chunkIdx = 0;
+        if (chunkIdx >= paraNodes.length) chunkIdx = paraNodes.length - 1;
+        paraNodes.forEach(function (pn, idx) { pn.hidden = chunkModeOn && idx !== chunkIdx; });
+        if (chunkNavEl) chunkNavEl.hidden = !chunkModeOn;
+        if (chunkLabelEl) chunkLabelEl.textContent = 'Paragraph ' + (chunkIdx + 1) + ' of ' + paraNodes.length;
+        if (chunkPrevBtn) chunkPrevBtn.disabled = chunkIdx <= 0;
+        if (chunkNextBtn) chunkNextBtn.disabled = chunkIdx >= paraNodes.length - 1;
+      };
+      if (paragraphs.length >= 2) {
+        var chunkToggleBtn = el('button', {
+          type: 'button',
+          'data-cp-chunk-btn': '',
+          'aria-pressed': 'false',
+          text: '1 Paragraph',
+          on: {
+            click: function () {
+              chunkModeOn = !chunkModeOn;
+              chunkToggleBtn.setAttribute('aria-pressed', chunkModeOn ? 'true' : 'false');
+              syncChunkView();
+              if (chunkModeOn && typeof ctx.support === 'function') ctx.support('chunked_reading');
+              if (typeof ctx.announce === 'function') ctx.announce(chunkModeOn ? ('Showing Paragraph ' + (chunkIdx + 1) + ' of ' + paraNodes.length + '.') : 'Showing all paragraphs.');
+            },
+          },
+        });
+        toolBar.appendChild(chunkToggleBtn);
+      }
+      if (cognateKeys.length > 0) {
+        cognateToggleBtn = el('button', {
+          type: 'button',
+          'data-cp-cognate-btn': '',
+          'aria-pressed': 'false',
+          text: 'Cognates (' + cognateLang + ': ' + cognateKeys.length + ')',
+          on: {
+            click: function () {
+              cognateModeOn = !cognateModeOn;
+              cognateToggleBtn.setAttribute('aria-pressed', cognateModeOn ? 'true' : 'false');
+              refreshPassageSentenceDisplays();
+              if (cognateModeOn && typeof ctx.support === 'function') ctx.support('cognate_bridge');
+              if (typeof ctx.announce === 'function') ctx.announce(cognateModeOn ? ('Showing ' + cognateKeys.length + ' ' + cognateLang + ' academic cognates inline.') : 'Inline cognates hidden.');
+            },
+          },
+        });
+        toolBar.appendChild(cognateToggleBtn);
+      }
+    }
+
     function openVocabCard(entry) {
       if (!entry || !vocabCardEl) return;
       activeVocabWord = String(entry.word || '').toLowerCase();
@@ -1081,8 +1193,9 @@
               type: 'button',
               class: 'cp-vocab-btn',
               'data-cp-vocab-word': String(entry.word || '').toLowerCase(),
+              'aria-label': sylModeOn ? displayTok : undefined,
               title: 'Inspect word parts and meaning for ' + displayTok,
-              text: displayTok,
+              text: sylModeOn ? splitWordSyllables(displayTok) : displayTok,
               on: {
                 click: function (ev) {
                   if (markMode !== 'off') return;
@@ -1096,10 +1209,16 @@
           var sigType = SIGNAL_LEXICON[low];
           targetSpan.appendChild(el('span', { class: 'cp-sig-word', 'data-cp-signal': sigType }, [
             el('span', { class: 'cp-sig-tag', 'aria-hidden': 'true', text: '[' + sigType + ']' }),
-            tok,
+            sylModeOn ? splitWordSyllables(tok) : tok,
+          ]));
+        } else if (/^[A-Za-z]+$/.test(tok) && cognateModeOn && cognateMap && (cognateMap[low] || cognateMap[low.replace(/s$/, '')])) {
+          var cogEntry = cognateMap[low] || cognateMap[low.replace(/s$/, '')];
+          targetSpan.appendChild(el('span', { class: 'cp-cog-word', 'data-cp-cog-word': cogEntry.en, title: cogEntry.en + ' = ' + cogEntry.cognate + ' (' + cognateLang + '): ' + (cogEntry.def || '') }, [
+            sylModeOn ? splitWordSyllables(tok) : tok,
+            el('span', { class: 'cp-cog-tag', 'data-cp-cog-badge': cogEntry.en, 'aria-hidden': 'true', text: cognateLang.toLowerCase() + ': ' + cogEntry.cognate }),
           ]));
         } else {
-          targetSpan.appendChild(doc.createTextNode(tok));
+          targetSpan.appendChild(doc.createTextNode(sylModeOn && /^[A-Za-z]{6,}$/.test(tok) ? splitWordSyllables(tok) : tok));
         }
       }
       targetSpan.appendChild(doc.createTextNode(' '));
@@ -1185,6 +1304,25 @@
       paraNodes.push(pEl);
       pPane.appendChild(pEl);
     });
+    if (!isCheck && paragraphs.length >= 2) {
+      chunkPrevBtn = el('button', {
+        type: 'button',
+        class: 'cp-ra-btn',
+        'data-cp-chunk-prev': '',
+        text: '\u2190 Prev',
+        on: { click: function () { chunkIdx = Math.max(0, chunkIdx - 1); syncChunkView(); } },
+      });
+      chunkLabelEl = el('span', { 'data-cp-chunk-label': '', text: 'Paragraph 1 of ' + paragraphs.length });
+      chunkNextBtn = el('button', {
+        type: 'button',
+        class: 'cp-ra-btn',
+        'data-cp-chunk-next': '',
+        text: 'Next \u2192',
+        on: { click: function () { chunkIdx = Math.min(paragraphs.length - 1, chunkIdx + 1); syncChunkView(); } },
+      });
+      chunkNavEl = el('div', { class: 'cp-chunk-nav', 'data-cp-chunk-nav': '', hidden: true, role: 'group', 'aria-label': 'Paragraph navigation' }, [chunkPrevBtn, chunkLabelEl, chunkNextBtn]);
+      pPane.appendChild(chunkNavEl);
+    }
     split.appendChild(pPane);
 
     // Right Pane: Strategy Badge + Question + Look Back Slot + Step-Down Rescue Slot
@@ -2166,6 +2304,9 @@
       cause_effect: 'Cause & Effect Chain',
       plot_arc: 'Plot Arc',
       claim_counterclaim: 'Claim & Counterclaim',
+      story_retell_swbst: 'Story Retell (SWBST)',
+      compare_contrast: 'Compare & Contrast',
+      sequence_flow: 'Sequence Flow',
     };
     var chipById = Object.create(null);
     chips.forEach(function (c) { if (c && c.id) chipById[c.id] = c; });
@@ -2435,6 +2576,9 @@
         plot_arc: 'Track chronology: Conflict/Setup starts the tension, Turning Point shifts the character\u2019s choice or stakes, and Resolution shows the lasting outcome.',
         cause_effect: 'Check direction of arrow: ask "What happened FIRST (Cause)?" vs. "What resulted BECAUSE of it (Effect)?" Look for because, since, and therefore.',
         claim_counterclaim: 'Separate the author\u2019s main position (Claim) from the opposing view (Counterclaim — watch for however/although), then pair each with its proof.',
+        story_retell_swbst: 'Follow the story in order: Somebody (character) -> Wanted (goal) -> But (problem) -> So (how they solved it) -> Then (ending).',
+        compare_contrast: 'Sort facts carefully: put ideas true ONLY for Text A on one side, ONLY for Text B on the other, and shared ideas in Both Texts.',
+        sequence_flow: 'Put steps in time order from First to Finally. Look for signal words like first, next, then, later, and finally in the passage.',
       };
       var orgTipOpen = false;
       var orgTipBtn = el('button', {
@@ -2543,7 +2687,7 @@
     });
 
     slots.forEach(function (s, idx) {
-      var prefix = (kind === 'cause_effect' || kind === 'plot_arc') ? ((idx + 1) + '. ') : '';
+      var prefix = (kind === 'cause_effect' || kind === 'plot_arc' || kind === 'sequence_flow' || kind === 'story_retell_swbst') ? ((idx + 1) + '. ') : '';
       var sBtn = el('button', {
         type: 'button',
         class: 'cp-org-slot',
@@ -2874,26 +3018,104 @@
     var el = ctx.el;
     var paragraphs = Array.isArray(item.paragraphs) ? item.paragraphs : [];
     var splitAt = Number(item.textSplitIndex) > 0 ? Math.floor(Number(item.textSplitIndex)) : 0;
+    var wMode = String(item.writingMode || 'cer').toLowerCase();
+    var modeSpec = wMode === 'race'
+      ? {
+          badge: 'Text-Evidence Response (RACE)',
+          minWords: 12,
+          placeholder: 'Restate and answer the question, click a sentence on the left to cite text evidence, and explain why it fits\u2026',
+          p1: 'Answer (12+ words)',
+          p2: 'Text citation',
+          p3: 'Explanation',
+          coachEmpty: 'Writing Coach: Restate and answer the question, click a passage sentence to cite evidence, then explain how it supports your answer.',
+          coachDone: 'Writing Coach: Complete RACE response! Re-read once to check that your answer is clear, then save.',
+          frames: 'Frame: "Based on the passage, ___. In Paragraph ___, the text states, \\"___\\" This shows ___."',
+          starters: 'Starters: "The passage explains that..." / "In Paragraph ___, the author writes..." / "This detail shows that..."',
+          independent: 'RACE Guide: Restate the question, Answer clearly, Cite one sentence from the passage, and Explain in your own words.',
+          stems: [
+            { id: 'claim', label: '+ Restate & Answer', text: 'Based on the passage, ' },
+            { id: 'evidence', label: '+ Cite text', text: 'In the passage, the author explains that ' },
+            { id: 'reasoning', label: '+ Explain', text: 'This detail shows that ' },
+            { id: 'transition', label: '+ Connector', text: 'Also, the text tells us that ' },
+          ],
+          mentorTitle: 'Mentor RACE Structure Model (Practice Comparison Only)',
+          mentorLead: 'Restate & Answer: The passage explains an important idea supported by clear facts. Cite: ',
+          mentorTail: ' Explain: This detail helps the reader understand why it works.',
+        }
+      : wMode === 'oreo'
+        ? {
+            badge: 'Opinion Response (OREO)',
+            minWords: 12,
+            placeholder: 'Share your opinion, give a clear reason, click a sentence on the left for an example, and wrap up your opinion\u2026',
+            p1: 'Opinion (12+ words)',
+            p2: 'Text example',
+            p3: 'Reason link',
+            coachEmpty: splitAt > 0
+              ? 'Writing Coach: Share your opinion, click one example from Text A and one from Text B, and explain your reason.'
+              : 'Writing Coach: State your opinion, give a reason, click a passage sentence as an example, and wrap up your opinion.',
+            coachDone: 'Writing Coach: Complete OREO opinion draft! Check that your reason and example match your opinion, then save.',
+            frames: splitAt > 0
+              ? 'Frame: "In my opinion, ___ is the better choice because ___. Text A shows ___, while Text B explains ___. For these reasons, I choose ___."'
+              : 'Frame: "In my opinion, ___ because ___. In Paragraph ___, the text states, \\"___\\" That is why I believe ___."',
+            starters: splitAt > 0
+              ? 'Starters: "In my opinion..." / "Text A shows that..." / "On the other hand, Text B explains..." / "That is why..."'
+              : 'Starters: "In my opinion..." / "One strong reason is..." / "For example, Paragraph ___ says..." / "For these reasons..."',
+            independent: 'OREO Guide: State your Opinion, give a clear Reason, cite an Example from the text, and restate your Opinion.',
+            stems: [
+              { id: 'claim', label: '+ Opinion starter', text: 'In my opinion, ' },
+              { id: 'evidence', label: '+ Example stem', text: 'For example, the text explains that ' },
+              { id: 'reasoning', label: '+ Reason stem', text: 'This matters because ' },
+              { id: 'transition', label: '+ Closing opinion', text: 'For these reasons, I think ' },
+            ],
+            mentorTitle: 'Mentor OREO Structure Model (Practice Comparison Only)',
+            mentorLead: 'Opinion & Reason: In my opinion, comparing both details helps make a smart choice because each side solves a real need. Example: ',
+            mentorTail: ' Closing Opinion: For these reasons, looking at both texts leads to the best decision.',
+          }
+        : wMode === 'retell'
+          ? {
+              badge: 'Story Retell (SWBST)',
+              minWords: 12,
+              placeholder: 'Retell the story: who wanted what, what problem happened, how they solved it, and how it ended\u2026',
+              p1: 'Retell (12+ words)',
+              p2: 'Story detail',
+              p3: 'Problem & solution',
+              coachEmpty: 'Writing Coach: Retell the character and goal (Somebody/Wanted), the problem (But), the fix (So), and the ending (Then).',
+              coachDone: 'Writing Coach: Complete SWBST story retell! Check that your events are in order, then save.',
+              frames: 'Frame: "In this story, ___ wanted to ___. But ___. So ___. Then, at the end, ___."',
+              starters: 'Starters: "At the beginning..." / "The problem started when..." / "To solve the problem..." / "At the end, the character learned..."',
+              independent: 'SWBST Guide: Tell Somebody, Wanted, But (problem), So (solution), and Then (ending) using at least one story detail.',
+              stems: [
+                { id: 'claim', label: '+ Somebody / Wanted', text: 'In this story, the characters wanted to ' },
+                { id: 'evidence', label: '+ But (Problem)', text: 'However, a problem happened when ' },
+                { id: 'reasoning', label: '+ So (Solution)', text: 'So they solved it because ' },
+                { id: 'transition', label: '+ Then (Ending)', text: 'Then, at the end of the story, ' },
+              ],
+              mentorTitle: 'Mentor SWBST Retell Model (Practice Comparison Only)',
+              mentorLead: 'Retell: The characters set out with a clear goal, ran into an obstacle, and tried a thoughtful plan. Story Detail: ',
+              mentorTail: ' Ending: Because they stayed calm and tried a new idea, they solved the problem together.',
+            }
+          : null;
+    var minWords = modeSpec ? modeSpec.minWords : 15;
     var savedMarks = (ctx.sessionCache && ctx.sessionCache.compMarks && typeof ctx.sessionCache.compMarks === 'object')
       ? ctx.sessionCache.compMarks
       : {};
     var tier = 'starters';
     var locked = false;
 
-    var split = el('div', { class: 'cp-split', 'data-comp-reflect': '' });
+    var split = el('div', { class: 'cp-split', 'data-comp-reflect': '', 'data-writing-mode': wMode });
     var pPane = el('section', { class: 'cp-passage-pane', 'aria-label': 'Reference passage: ' + (item.passageTitle || 'Passage') });
     pPane.appendChild(el('div', { class: 'cp-passage-head' }, [
       el('h3', { class: 'cp-passage-title', text: item.passageTitle || 'Reference Passage' }),
       el('p', { class: 'cp-cite-hint', text: 'Tip: Click any sentence below to insert a quoted citation into your response.' }),
     ]));
 
-    var ta = el('textarea', { class: 'cp-textarea', rows: '6', maxlength: '1400', 'aria-label': 'Your text-based response', placeholder: 'State your claim, click a sentence on the left to cite text evidence, and explain your reasoning\u2026' });
-    var countEl = el('p', { class: 'cp-count', role: 'status', text: '0 words (aim for 15+ words)' });
-    var cerClaimPill = el('span', { class: 'cp-cer-pill', 'data-cer-pill': 'claim', text: '\u25CB Claim (15+ words)' });
-    var cerEvPill = el('span', { class: 'cp-cer-pill', 'data-cer-pill': 'evidence', text: '\u25CB Text citation' });
-    var cerReasonPill = el('span', { class: 'cp-cer-pill', 'data-cer-pill': 'reasoning', text: '\u25CB Reasoning link' });
+    var ta = el('textarea', { class: 'cp-textarea', rows: '6', maxlength: '1400', 'aria-label': 'Your text-based response', placeholder: modeSpec ? modeSpec.placeholder : 'State your claim, click a sentence on the left to cite text evidence, and explain your reasoning\u2026' });
+    var countEl = el('p', { class: 'cp-count', role: 'status', text: '0 words (aim for ' + minWords + '+ words)' });
+    var cerClaimPill = el('span', { class: 'cp-cer-pill', 'data-cer-pill': 'claim', text: '\u25CB ' + (modeSpec ? modeSpec.p1 : 'Claim (15+ words)') });
+    var cerEvPill = el('span', { class: 'cp-cer-pill', 'data-cer-pill': 'evidence', text: '\u25CB ' + (modeSpec ? modeSpec.p2 : 'Text citation') });
+    var cerReasonPill = el('span', { class: 'cp-cer-pill', 'data-cer-pill': 'reasoning', text: '\u25CB ' + (modeSpec ? modeSpec.p3 : 'Reasoning link') });
     var cerPairedPill = splitAt > 0 ? el('span', { class: 'cp-cer-pill', 'data-cer-pill': 'paired', text: '\u25CB Both texts cited' }) : null;
-    var coachEl = el('p', { class: 'cp-cer-coach', 'data-cp-cer-coach': '', role: 'status', 'aria-live': 'polite', text: splitAt > 0 ? 'Revision Coach: Compare both passages \u2014 click one sentence from Text A and one from Text B, then explain how they connect.' : 'Revision Coach: State your claim, click a passage sentence to cite evidence, then explain why it proves your point.' });
+    var coachEl = el('p', { class: 'cp-cer-coach', 'data-cp-cer-coach': '', role: 'status', 'aria-live': 'polite', text: modeSpec ? modeSpec.coachEmpty : (splitAt > 0 ? 'Revision Coach: Compare both passages \u2014 click one sentence from Text A and one from Text B, then explain how they connect.' : 'Revision Coach: State your claim, click a passage sentence to cite evidence, then explain why it proves your point.') });
     var mentorOpen = false;
     var mentorBtn = null;
     var mentorCard = null;
@@ -2903,41 +3125,42 @@
     function refreshCerStatus() {
       var val = String(ta.value || '').trim();
       var wc = val ? val.split(/\s+/).filter(Boolean).length : 0;
-      var hasClaim = wc >= 15;
-      var hasEv = /\b(?:paragraph|para|p\d|text\s+[ab])\b|["\u201c\u201d]/i.test(val);
-      var hasReason = /\b(?:because|shows|proves|suggests|demonstrates|explains|therefore|consequently|furthermore|matters|means|indicates|supports)\b/i.test(val);
+      var hasClaim = wc >= minWords;
+      var hasEv = /\b(?:paragraph|para|p\d|text\s+[ab]|story|passage)\b|["\u201c\u201d]/i.test(val);
+      var hasReason = /\b(?:because|shows|proves|suggests|demonstrates|explains|therefore|consequently|furthermore|matters|means|indicates|supports|but|so|then|solved|learned|reason)\b/i.test(val);
       var citesA = /\btext\s+a\b/i.test(val);
       var citesB = /\btext\s+b\b/i.test(val);
       var hasBothTexts = splitAt > 0 ? (citesA && citesB) : true;
       cerClaimPill.classList.toggle('is-met', hasClaim);
-      cerClaimPill.textContent = (hasClaim ? '\u2713 ' : '\u25CB ') + 'Claim (15+ words)';
+      cerClaimPill.textContent = (hasClaim ? '\u2713 ' : '\u25CB ') + (modeSpec ? modeSpec.p1 : 'Claim (15+ words)');
       cerEvPill.classList.toggle('is-met', hasEv);
-      cerEvPill.textContent = (hasEv ? '\u2713 ' : '\u25CB ') + 'Text citation';
+      cerEvPill.textContent = (hasEv ? '\u2713 ' : '\u25CB ') + (modeSpec ? modeSpec.p2 : 'Text citation');
       cerReasonPill.classList.toggle('is-met', hasReason);
-      cerReasonPill.textContent = (hasReason ? '\u2713 ' : '\u25CB ') + 'Reasoning link';
+      cerReasonPill.textContent = (hasReason ? '\u2713 ' : '\u25CB ') + (modeSpec ? modeSpec.p3 : 'Reasoning link');
       if (cerPairedPill) {
         cerPairedPill.classList.toggle('is-met', hasBothTexts);
         cerPairedPill.textContent = (hasBothTexts ? '\u2713 ' : '\u25CB ') + 'Both texts cited';
       }
       var totalChecks = splitAt > 0 ? 4 : 3;
       var metCount = (hasClaim ? 1 : 0) + (hasEv ? 1 : 0) + (hasReason ? 1 : 0) + (splitAt > 0 && hasBothTexts ? 1 : 0);
-      countEl.textContent = wc + ' word' + (wc === 1 ? '' : 's') + ' \u00b7 ' + metCount + ' of ' + totalChecks + ' CER elements spotted' + (wc < 15 ? ' (aim for 15+ words)' : ' \u2014 ready to save');
+      var elemLabel = wMode === 'race' ? 'RACE' : wMode === 'oreo' ? 'OREO' : wMode === 'retell' ? 'SWBST' : 'CER';
+      countEl.textContent = wc + ' word' + (wc === 1 ? '' : 's') + ' \u00b7 ' + metCount + ' of ' + totalChecks + ' ' + elemLabel + ' elements spotted' + (wc < minWords ? ' (aim for ' + minWords + '+ words)' : ' \u2014 ready to save');
       if (!wc) {
-        coachEl.textContent = splitAt > 0
+        coachEl.textContent = modeSpec ? modeSpec.coachEmpty : (splitAt > 0
           ? 'Revision Coach: Compare both passages \u2014 click one sentence from Text A and one from Text B, then explain how they connect.'
-          : 'Revision Coach: State your claim, click a passage sentence to cite evidence, then explain why it proves your point.';
+          : 'Revision Coach: State your claim, click a passage sentence to cite evidence, then explain why it proves your point.');
       } else if (splitAt > 0 && citesA && !citesB) {
-        coachEl.textContent = 'Paired-Text Coach: You cited Text A \u2014 click a sentence in Text B on the left so your synthesis compares both authors.';
+        coachEl.textContent = 'Paired-Text Coach: You cited Text A \u2014 click a sentence in Text B on the left so your response compares both texts.';
       } else if (splitAt > 0 && citesB && !citesA) {
-        coachEl.textContent = 'Paired-Text Coach: You cited Text B \u2014 click a sentence in Text A on the left so your synthesis compares both authors.';
+        coachEl.textContent = 'Paired-Text Coach: You cited Text B \u2014 click a sentence in Text A on the left so your response compares both texts.';
       } else if (hasEv && !hasReason) {
-        coachEl.textContent = 'Revision Coach: You cited text evidence \u2014 add one sentence explaining HOW that quote proves your claim (try "This demonstrates that...").';
+        coachEl.textContent = 'Revision Coach: You cited text evidence \u2014 add one sentence explaining HOW that detail supports your point.';
       } else if (hasClaim && hasReason && !hasEv) {
-        coachEl.textContent = 'Revision Coach: Strong reasoning \u2014 click any sentence in the passage on the left to add a quoted text citation.';
+        coachEl.textContent = 'Revision Coach: Strong explanation \u2014 click any sentence in the passage on the left to add a quoted text citation.';
       } else if (!hasClaim) {
-        coachEl.textContent = 'Revision Coach: Expand your response to at least 15 words so your claim and explanation are clear.';
+        coachEl.textContent = 'Revision Coach: Expand your response to at least ' + minWords + ' words so your idea and explanation are clear.';
       } else {
-        coachEl.textContent = 'Revision Coach: Complete Claim\u2013Evidence\u2013Reasoning draft! Review once for clarity, compare with the mentor example if helpful, and save.';
+        coachEl.textContent = modeSpec ? modeSpec.coachDone : 'Revision Coach: Complete Claim\u2013Evidence\u2013Reasoning draft! Review once for clarity, compare with the mentor example if helpful, and save.';
       }
       if (mentorBtn && !locked) {
         var canSeeMentor = wc >= 8;
@@ -3003,15 +3226,15 @@
 
     var qPane = el('div', { class: 'cp-question-pane' });
     qPane.appendChild(el('div', { class: 'cp-badge-row' }, [
-      el('span', { class: 'cp-badge', text: 'Written Synthesis (CER)' }),
+      el('span', { class: 'cp-badge', text: modeSpec ? modeSpec.badge : 'Written Synthesis (CER)' }),
     ]));
     qPane.appendChild(el('p', { class: 'cp-prompt', text: item.prompt || 'Write a short Claim\u2013Evidence\u2013Reasoning response citing at least one specific detail from the passage.' }));
 
     var scaffoldBox = el('div', { class: 'cp-scaffold-box' });
     var tiers = [
-      { id: 'frames', label: 'Sentence Frame', text: splitAt > 0 ? 'Frame: "In Text A (Paragraph ___), the author shows ___. In Text B (Paragraph ___), the author adds ___. Together, these details prove ___."' : 'Frame: "The passage demonstrates that ___. In Paragraph ___, the text states, \\"___\\" This evidence matters because ___."' },
-      { id: 'starters', label: 'Sentence Starters', text: splitAt > 0 ? 'Starters: "Text A emphasizes..." / "Meanwhile, Text B argues..." / "Comparing both texts shows..."' : 'Starters: "One key claim in the passage is..." / "In Paragraph ___, the author notes..." / "This evidence shows that..."' },
-      { id: 'independent', label: 'Independent', text: 'CER Guide: State a clear claim, cite at least one paragraph quote (click any sentence on the left), and explain how it proves your point.' },
+      { id: 'frames', label: 'Sentence Frame', text: modeSpec ? modeSpec.frames : (splitAt > 0 ? 'Frame: "In Text A (Paragraph ___), the author shows ___. In Text B (Paragraph ___), the author adds ___. Together, these details prove ___."' : 'Frame: "The passage demonstrates that ___. In Paragraph ___, the text states, \\"___\\" This evidence matters because ___."') },
+      { id: 'starters', label: 'Sentence Starters', text: modeSpec ? modeSpec.starters : (splitAt > 0 ? 'Starters: "Text A emphasizes..." / "Meanwhile, Text B argues..." / "Comparing both texts shows..."' : 'Starters: "One key claim in the passage is..." / "In Paragraph ___, the author notes..." / "This evidence shows that..."') },
+      { id: 'independent', label: 'Independent', text: modeSpec ? modeSpec.independent : 'CER Guide: State a clear claim, cite at least one paragraph quote (click any sentence on the left), and explain how it proves your point.' },
     ];
     var tierBtns = [];
     function paintTier() {
@@ -3073,13 +3296,13 @@
       qPane.appendChild(shelf);
     }
 
-    var stemBar = el('div', { class: 'cp-cer-stems', role: 'group', 'aria-label': 'Insert academic sentence starters' });
-    [
+    var stemBar = el('div', { class: 'cp-cer-stems', role: 'group', 'aria-label': 'Insert sentence starters' });
+    (modeSpec ? modeSpec.stems : [
       { id: 'claim', label: '+ Claim starter', text: splitAt > 0 ? 'Comparing both passages shows that ' : 'The central point of the passage is that ' },
       { id: 'evidence', label: '+ Evidence stem', text: 'For example, the author points out that ' },
       { id: 'reasoning', label: '+ Reasoning stem', text: 'This evidence proves the claim because ' },
       { id: 'transition', label: '+ Academic connector', text: 'Consequently, this demonstrates that ' },
-    ].forEach(function (st) {
+    ]).forEach(function (st) {
       stemBar.appendChild(el('button', {
         type: 'button',
         class: 'cp-cer-stem-btn',
@@ -3088,12 +3311,144 @@
         on: { click: function () { appendToResponse(st.text); } },
       }));
     });
+    if (!ctx.check) {
+      stemBar.appendChild(el('button', {
+        type: 'button',
+        class: 'cp-cer-stem-btn',
+        'data-cp-insert-ev': '1',
+        text: '+ Quote my [EV] highlight',
+        on: {
+          click: function () {
+            var evKey = Object.keys(savedMarks || {}).find(function (k) { return savedMarks[k] === 'ev'; })
+              || Object.keys(savedMarks || {}).find(function (k) { return savedMarks[k] === 'key'; });
+            if (!evKey) {
+              appendToResponse('In Paragraph 1, the text states, "');
+              return;
+            }
+            var pts = evKey.split(':');
+            var pi = Number(pts[0]), si = Number(pts[1]);
+            var quote = (paragraphs[pi] && paragraphs[pi][si]) ? String(paragraphs[pi][si]).trim() : '';
+            if (quote) appendToResponse('In Paragraph ' + (pi + 1) + ', the text states, "' + quote + '" ');
+            if (typeof ctx.support === 'function') ctx.support('insert_highlight_quote');
+          },
+        },
+      }));
+      if (typeof ctx.deviceVoice === 'function') {
+        stemBar.appendChild(el('button', {
+          type: 'button',
+          class: 'cp-cer-stem-btn',
+          'data-cp-reflect-ear': '1',
+          text: '\u25B6 Hear my response',
+          on: {
+            click: function () {
+              var txt = String(ta.value || '').trim();
+              if (!txt) return;
+              var v = ctx.deviceVoice('en-US');
+              if (v && typeof v.speak === 'function') v.speak(txt);
+              if (typeof ctx.support === 'function') ctx.support('ear_test_reflect');
+            },
+          },
+        }));
+      }
+    }
     qPane.appendChild(stemBar);
 
     ta.addEventListener('input', refreshCerStatus);
     var cerCheckRow = el('div', { class: 'cp-cer-checks', 'data-cp-cer-check': '', 'aria-label': 'Claim, Evidence, and Reasoning self-check' },
       cerPairedPill ? [cerClaimPill, cerEvPill, cerReasonPill, cerPairedPill] : [cerClaimPill, cerEvPill, cerReasonPill]
     );
+    var discNotesCard = !ctx.check ? el('div', {
+      class: 'cp-mentor-card',
+      'data-cp-discussion-notes': '',
+      role: 'region',
+      'aria-label': 'Partner discussion and reading notes',
+      hidden: true,
+    }) : null;
+    var buildDiscussionSummaryText = function (draftVal) {
+      var lines = ['MY READING NOTES — ' + (item.passageTitle || 'Passage')];
+      var markKeys = Object.keys(savedMarks || {}).filter(function (k) { return !!savedMarks[k]; });
+      if (markKeys.length) {
+        lines.push('');
+        lines.push('HIGHLIGHTED PASSAGE LINES:');
+        markKeys.slice(0, 6).forEach(function (coord) {
+          var parts = coord.split(':');
+          var pi = Number(parts[0]), si = Number(parts[1]);
+          var sent = (paragraphs[pi] && paragraphs[pi][si]) ? String(paragraphs[pi][si]).trim() : '';
+          var lbl = savedMarks[coord] === 'key' ? '[KEY IDEA]' : (savedMarks[coord] === 'ev' ? '[EVIDENCE]' : '[QUESTION]');
+          if (sent) lines.push('  ' + lbl + ' (P' + (pi + 1) + '): "' + sent + '"');
+        });
+      }
+      lines.push('');
+      lines.push('MY WRITTEN RESPONSE:');
+      lines.push('  ' + String(draftVal || '').trim());
+      lines.push('');
+      lines.push('PARTNER DISCUSSION STEMS:');
+      lines.push('  - "In Paragraph ___, the author notes ___ which made me think..."');
+      lines.push('  - "I agree with / want to add to your point because..."');
+      return lines.join('\n');
+    };
+    var populateDiscussionNotes = function (draftVal) {
+      if (!discNotesCard) return;
+      discNotesCard.textContent = '';
+      var summaryTxt = buildDiscussionSummaryText(draftVal);
+      var noteStatus = el('p', { class: 'cp-count', role: 'status', 'aria-live': 'polite', text: '' });
+      var copyNotesBtn = el('button', {
+        type: 'button',
+        class: 'cp-ra-btn',
+        'data-cp-copy-notes': '',
+        text: 'Copy My Reading Notes',
+        on: {
+          click: function () {
+            var winRef = ctx.root && ctx.root.ownerDocument && ctx.root.ownerDocument.defaultView;
+            var okFn = function () { noteStatus.textContent = 'Copied your Reading Notes & Partner Discussion card.'; };
+            try {
+              if (winRef && winRef.navigator && winRef.navigator.clipboard) {
+                winRef.navigator.clipboard.writeText(summaryTxt).then(okFn, function () { noteStatus.textContent = 'Ready to share aloud with a partner or teacher.'; });
+              } else {
+                noteStatus.textContent = 'Ready to share aloud with a partner or teacher.';
+              }
+            } catch (_) { noteStatus.textContent = 'Ready to share aloud with a partner or teacher.'; }
+          },
+        },
+      });
+      var saveNotesBtn = el('button', {
+        type: 'button',
+        class: 'cp-ra-btn',
+        'data-cp-download-notes': '',
+        text: 'Save Notes (.txt)',
+        on: {
+          click: function () {
+            var docRef = ctx.root && ctx.root.ownerDocument;
+            var winRef = docRef && docRef.defaultView;
+            try {
+              var BlobCtor = winRef && winRef.Blob ? winRef.Blob : (typeof Blob === 'function' ? Blob : null);
+              var UrlApi = winRef && winRef.URL ? winRef.URL : (typeof URL !== 'undefined' ? URL : null);
+              if (BlobCtor && UrlApi && typeof UrlApi.createObjectURL === 'function' && docRef) {
+                var slug = String(item.passageTitle || 'reading-notes').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 36) || 'reading-notes';
+                var blob = new BlobCtor([summaryTxt + '\n'], { type: 'text/plain;charset=utf-8' });
+                var url = UrlApi.createObjectURL(blob);
+                var a = docRef.createElement('a');
+                a.href = url;
+                a.download = slug + '-reading-notes.txt';
+                docRef.body.appendChild(a);
+                a.click();
+                docRef.body.removeChild(a);
+                if (winRef && typeof winRef.setTimeout === 'function') {
+                  winRef.setTimeout(function () { try { UrlApi.revokeObjectURL(url); } catch (_) {} }, 1500);
+                }
+                noteStatus.textContent = 'Saved Reading Notes (.txt) to this device.';
+              }
+            } catch (_) { noteStatus.textContent = 'Ready to copy or share aloud with your partner.'; }
+          },
+        },
+      });
+      var pre = el('pre', { style: 'white-space:pre-wrap;font:inherit;font-size:.88rem;margin:6px 0;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card)', text: summaryTxt });
+      discNotesCard.appendChild(el('p', { class: 'cp-mentor-head', text: 'Partner Discussion & Reading Notes (Ready for Small-Group Talk)' }));
+      discNotesCard.appendChild(pre);
+      discNotesCard.appendChild(el('div', { class: 'cp-actions' }, [copyNotesBtn, saveNotesBtn]));
+      discNotesCard.appendChild(noteStatus);
+      discNotesCard.hidden = false;
+    };
     var saveBtn = el('button', {
       type: 'button',
       class: 'primary',
@@ -3108,6 +3463,7 @@
           ta.disabled = true;
           saveBtn.disabled = true;
           if (mentorBtn) mentorBtn.disabled = false;
+          populateDiscussionNotes(val);
           ctx.support('tier_' + tier);
           if (typeof ctx.answer === 'function') {
             ctx.answer(val, true, { correctText: 'Response saved for teacher review.' });
@@ -3119,11 +3475,13 @@
     });
     var firstSentSample = (paragraphs[0] && paragraphs[0][0]) ? String(paragraphs[0][0]).trim() : '';
     if (firstSentSample.length > 130) firstSentSample = firstSentSample.slice(0, 127).replace(/\s+\S*$/, '') + '\u2026';
-    var mentorSampleText = splitAt > 0
-      ? ('Claim: Both texts address the issue from complementary perspectives. Evidence: In Text A, Paragraph 1, the author notes, "' + firstSentSample + '" Reasoning: This demonstrates how comparing both sources deepens our understanding of the trade-offs.')
-      : ('Claim: The passage highlights a central mechanism supported by concrete details. Evidence: In Paragraph 1, the text states, "' + firstSentSample + '" Reasoning: This demonstrates why the author\'s main claim matters in real-world contexts.');
-    mentorCard = el('div', { class: 'cp-mentor-card', 'data-cp-mentor-card': '', role: 'region', 'aria-label': 'Mentor CER example', hidden: true }, [
-      el('p', { class: 'cp-mentor-head', text: 'Mentor CER Structure Model (Practice Comparison Only)' }),
+    var mentorSampleText = modeSpec
+      ? (modeSpec.mentorLead + 'In Paragraph 1, the text states, "' + firstSentSample + '"' + modeSpec.mentorTail)
+      : (splitAt > 0
+        ? ('Claim: Both texts address the issue from complementary perspectives. Evidence: In Text A, Paragraph 1, the author notes, "' + firstSentSample + '" Reasoning: This demonstrates how comparing both sources deepens our understanding of the trade-offs.')
+        : ('Claim: The passage highlights a central mechanism supported by concrete details. Evidence: In Paragraph 1, the text states, "' + firstSentSample + '" Reasoning: This demonstrates why the author\'s main claim matters in real-world contexts.'));
+    mentorCard = el('div', { class: 'cp-mentor-card', 'data-cp-mentor-card': '', role: 'region', 'aria-label': 'Mentor writing model', hidden: true }, [
+      el('p', { class: 'cp-mentor-head', text: modeSpec ? modeSpec.mentorTitle : 'Mentor CER Structure Model (Practice Comparison Only)' }),
       el('p', { class: 'cp-vocab-mean', text: mentorSampleText }),
     ]);
     mentorBtn = el('button', {
@@ -3172,6 +3530,7 @@
     qPane.appendChild(el('div', { class: 'cp-actions' }, copyCerBtn ? [saveBtn, mentorBtn, copyCerBtn] : [saveBtn, mentorBtn]));
     if (copyCerBtn) qPane.appendChild(copyCerStatus);
     qPane.appendChild(mentorCard);
+    if (discNotesCard) qPane.appendChild(discNotesCard);
     split.appendChild(qPane);
     ctx.root.appendChild(split);
 
@@ -3677,6 +4036,29 @@
     var passageGlossary = (!isCheck && opts.includeGlossary !== false)
       ? extractPassageGlossary(src.paragraphs, { morphBank: opts.morphBank, maxGlossaryWords: 8 })
       : [];
+    var passageCognateMap = null;
+    var passageCognateLang = 'es';
+    if (!isCheck) {
+      if (opts.cognateMap && typeof opts.cognateMap === 'object' && Object.keys(opts.cognateMap).length) {
+        passageCognateMap = clonePlain(opts.cognateMap);
+        passageCognateLang = String(opts.cognateLang || 'es').toLowerCase();
+      } else {
+        var cBridge = opts.cognateBridge || (typeof globalThis !== 'undefined' && globalThis.AlloPacketCognateBridge) || null;
+        var hLangs = Array.isArray(opts.homeLanguages) ? opts.homeLanguages.map(function (c) { return String(c || '').toLowerCase().split(/[-_]/)[0]; }) : [];
+        var pickedCogLang = '';
+        for (var hli = 0; hli < hLangs.length; hli++) {
+          if (hLangs[hli] === 'es' || hLangs[hli] === 'fr' || hLangs[hli] === 'pt') { pickedCogLang = hLangs[hli]; break; }
+        }
+        if (cBridge && typeof cBridge.buildPassageCognateMap === 'function' && pickedCogLang) {
+          var flatText = src.paragraphs.map(function (p) { return Array.isArray(p) ? p.join(' ') : String(p || ''); }).join(' ');
+          var cMap = cBridge.buildPassageCognateMap(flatText, pickedCogLang);
+          if (cMap && Object.keys(cMap).length) {
+            passageCognateMap = cMap;
+            passageCognateLang = pickedCogLang;
+          }
+        }
+      }
+    }
 
     var blocks = [];
     var isSingleCustom = src.id === 'custom' && items.length <= 1;
@@ -3719,6 +4101,8 @@
             workedExplanation: it.workedExplanation,
             allowReadAloudInCheck: allowRaCheck,
             sentenceAudioKeys: cloneAudioKeys(sentenceAudioKeys),
+            cognateMap: passageCognateMap || undefined,
+            cognateLang: passageCognateMap ? passageCognateLang : undefined,
             adaptiveStepDown: adaptiveStepDown,
           }],
         });
@@ -3750,6 +4134,8 @@
             allowReadAloudInCheck: allowRaCheck,
             sentenceAudioKeys: cloneAudioKeys(sentenceAudioKeys),
             vocabGlossary: !isCheck ? cloneGlossary(passageGlossary) : undefined,
+            cognateMap: passageCognateMap || undefined,
+            cognateLang: passageCognateMap ? passageCognateLang : undefined,
             adaptiveStepDown: adaptiveStepDown,
           }],
         });
@@ -3806,6 +4192,7 @@
           titleA: src.titleA || '',
           titleB: src.titleB || '',
           prompt: src.reflectPrompt,
+          writingMode: src.writingMode || 'cer',
           sentenceAudioKeys: cloneAudioKeys(sentenceAudioKeys),
         }],
       });
@@ -4006,8 +4393,8 @@
               '3. What question would you investigate next after reading this text?',
             ];
     sections.push({
-      heading: 'Teacher Oral Discussion & Think-Aloud Prompts (WWC Adolescent Literacy)',
-      directions: 'Use 5\u20138 minutes of live small-group discussion after solo practice to deepen text reasoning.',
+      heading: 'Teacher Oral Discussion & Partner Talk Stems (WWC Extended Text Discussion)',
+      directions: 'Use 5\u20138 minutes of live small-group discussion after solo practice. Partner talk stems: "In Paragraph ___, the text explains ___ which shows..." / "I want to build on your point because..."',
       items: discPrompts.map(function (dp) {
         return { prompt: dp, answer: 'Listen for students citing exact paragraph numbers and explaining how evidence supports their reasoning.' };
       }),

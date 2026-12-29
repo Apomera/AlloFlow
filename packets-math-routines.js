@@ -276,7 +276,10 @@
     'fraction-to-percent': ['fraction', 'decimal', 'percent', 'hundredths'],
     'combine-and-share': ['total', 'sum', 'equal', 'share', 'minute'],
     'groups-then-change': ['group', 'total', 'difference', 'hour', 'minute'],
-    'missing-start': ['start', 'end', 'sum', 'difference']
+    'missing-start': ['start', 'end', 'sum', 'difference'],
+    'linear-systems-intersect': ['equal', 'sum', 'difference', 'total'],
+    'quadratic-area-factor': ['equal', 'group', 'sum', 'total'],
+    'data-center-outlier': ['equal', 'count', 'total', 'difference']
   };
 
   function normalizeHomeLang(code) {
@@ -286,7 +289,7 @@
 
   function lessonTopicForGlossary(skillId) {
     if (!skillId) return 'routines';
-    if (/^sec-|^secondary\b|coordinate|inequality|chips|distributive|data_plot|pythagorean/.test(skillId)) return 'secondary';
+    if (/^sec-|^secondary\b|coordinate|inequality|chips|distributive|data_plot|pythagorean|linear-systems-intersect|quadratic-area-factor|data-center-outlier/.test(skillId)) return 'secondary';
     if (/fraction/.test(skillId) || /denominator/.test(skillId)) return 'fr';
     if (/count-on|make-ten|bridge-ten/.test(skillId)) return 'nl';
     if (/combine-and-share|groups-then-change|missing-start/.test(skillId)) return 'wp';
@@ -878,10 +881,17 @@
       return !!(hf && typeof hf.canRun === 'function' && hf.canRun());
     }
 
+    function getRoutinesAudioLoader() {
+      var g = (typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : null));
+      return (win && win.AlloPacketReadAloudMathRoutinesLoader) || (g && g.AlloPacketReadAloudMathRoutinesLoader) || null;
+    }
+
     function hasRecordedClips() {
       if (!win || typeof win.Audio !== 'function') return false;
       var store = resolveReadAloudStore(doc);
-      return Object.keys(store.clips).length > 0;
+      if (Object.keys(store.clips).length > 0) return true;
+      var ldr = getRoutinesAudioLoader();
+      return !!(ldr && Array.isArray(ldr.shards) && ldr.shards.length > 0);
     }
 
     function lookupClip(text) {
@@ -1122,92 +1132,104 @@
         var text = String(getText() || '').replace(/\s+/g, ' ').trim().slice(0, 1200);
         if (!text) return;
         var homeLangNow = currentHomeLang(doc);
-        var clipUri = (!homeLangNow || homeLangNow === 'en') ? lookupClip(text) : '';
-        var canFast = hasHeartFast();
-        var voice = localVoice();
-        if (!clipUri && !canFast && !voice) {
-          refresh();
-          status('No on-device voice available.');
-          return;
-        }
-        stop(false);
-        var seq = speakSeq;
-        if (clipUri && playRecordedClip(btn, clipUri, text, seq)) {
-          return;
-        }
-        if (!canFast) {
-          speakLocal(btn, text, seq);
-          return;
-        }
-        activeBtn = btn;
-        btn.setAttribute('aria-pressed', 'true');
-        btn.textContent = 'Stop';
-        status('Reading aloud on this device.');
-        var fallback = function () {
-          if (seq !== speakSeq) return;
-          clearAudio();
-          if (localVoice()) {
-            speakLocal(btn, text, seq);
-          } else {
-            stop(false);
-            status('Could not read aloud on this device.');
+        var playAfterLookup = function () {
+          var clipUri = (!homeLangNow || homeLangNow === 'en') ? lookupClip(text) : '';
+          var canFast = hasHeartFast();
+          var voice = localVoice();
+          if (!clipUri && !canFast && !voice) {
+            refresh();
+            status('No on-device voice available.');
+            return;
           }
-        };
-        var hf = heartFast();
-        var direct = win && win._kokoroFastTTS;
-        var readyP = (hf && typeof hf.ensure === 'function')
-          ? hf.ensure()
-          : (direct && typeof direct.speak === 'function' ? Promise.resolve(direct) : Promise.resolve(null));
-        Promise.resolve(readyP).then(function (tts) {
-          if (seq !== speakSeq) return;
-          if (!tts || typeof tts.speak !== 'function') { fallback(); return; }
-          return Promise.resolve(tts.speak(text, 'af_heart_fast', 0.95)).then(function (out) {
-            if (seq !== speakSeq) {
-              if (out && typeof out === 'string' && /^blob:/i.test(out) && !(typeof tts.ownsUrl === 'function' && tts.ownsUrl(out))) {
-                try { if (win && win.URL && typeof win.URL.revokeObjectURL === 'function') win.URL.revokeObjectURL(out); } catch (_) {}
-              }
-              return;
-            }
-            if (!out || !win || typeof win.Audio !== 'function') { fallback(); return; }
-            var srcUrl = '';
-            var ownedByUs = false;
-            if (typeof out === 'string') {
-              srcUrl = out;
-              ownedByUs = /^blob:/i.test(out) && !(typeof tts.ownsUrl === 'function' && tts.ownsUrl(out));
-            } else if (typeof win.Blob === 'function' && out instanceof win.Blob && win.URL && typeof win.URL.createObjectURL === 'function') {
-              srcUrl = win.URL.createObjectURL(out);
-              ownedByUs = true;
+          stop(false);
+          var seq = speakSeq;
+          if (clipUri && playRecordedClip(btn, clipUri, text, seq)) {
+            return;
+          }
+          if (!canFast) {
+            speakLocal(btn, text, seq);
+            return;
+          }
+          activeBtn = btn;
+          btn.setAttribute('aria-pressed', 'true');
+          btn.textContent = 'Stop';
+          status('Reading aloud on this device.');
+          var fallback = function () {
+            if (seq !== speakSeq) return;
+            clearAudio();
+            if (localVoice()) {
+              speakLocal(btn, text, seq);
             } else {
-              fallback();
-              return;
+              stop(false);
+              status('Could not read aloud on this device.');
             }
-            var audio = new win.Audio(srcUrl);
-            activeAudio = audio;
-            activeRevoke = ownedByUs ? function () {
-              try { if (win.URL && typeof win.URL.revokeObjectURL === 'function') win.URL.revokeObjectURL(srcUrl); } catch (_) {}
-            } : null;
-            var done = function () {
-              if (seq !== speakSeq || activeBtn !== btn) return;
-              finishBtn(btn);
-            };
-            var onErr = function () {
-              if (seq !== speakSeq || activeBtn !== btn) return;
-              fallback();
-            };
-            audio.onended = done;
-            audio.onerror = onErr;
-            if (win && typeof win.setTimeout === 'function') {
-              timer = win.setTimeout(function () {
-                timer = null;
-                if (seq === speakSeq && activeBtn === btn) stop(true);
-              }, Math.max(12000, Math.min(60000, Math.ceil(text.length * 105) + 4000)));
-            }
-            var playP = audio.play();
-            if (playP && typeof playP.catch === 'function') {
-              playP.catch(onErr);
-            }
-          });
-        }).catch(fallback);
+          };
+          var hf = heartFast();
+          var direct = win && win._kokoroFastTTS;
+          var readyP = (hf && typeof hf.ensure === 'function')
+            ? hf.ensure()
+            : (direct && typeof direct.speak === 'function' ? Promise.resolve(direct) : Promise.resolve(null));
+          Promise.resolve(readyP).then(function (tts) {
+            if (seq !== speakSeq) return;
+            if (!tts || typeof tts.speak !== 'function') { fallback(); return; }
+            return Promise.resolve(tts.speak(text, 'af_heart_fast', 0.95)).then(function (out) {
+              if (seq !== speakSeq) {
+                if (out && typeof out === 'string' && /^blob:/i.test(out) && !(typeof tts.ownsUrl === 'function' && tts.ownsUrl(out))) {
+                  try { if (win && win.URL && typeof win.URL.revokeObjectURL === 'function') win.URL.revokeObjectURL(out); } catch (_) {}
+                }
+                return;
+              }
+              if (!out || !win || typeof win.Audio !== 'function') { fallback(); return; }
+              var srcUrl = '';
+              var ownedByUs = false;
+              if (typeof out === 'string') {
+                srcUrl = out;
+                ownedByUs = /^blob:/i.test(out) && !(typeof tts.ownsUrl === 'function' && tts.ownsUrl(out));
+              } else if (typeof win.Blob === 'function' && out instanceof win.Blob && win.URL && typeof win.URL.createObjectURL === 'function') {
+                srcUrl = win.URL.createObjectURL(out);
+                ownedByUs = true;
+              } else {
+                fallback();
+                return;
+              }
+              var audio = new win.Audio(srcUrl);
+              activeAudio = audio;
+              activeRevoke = ownedByUs ? function () {
+                try { if (win.URL && typeof win.URL.revokeObjectURL === 'function') win.URL.revokeObjectURL(srcUrl); } catch (_) {}
+              } : null;
+              var done = function () {
+                if (seq !== speakSeq || activeBtn !== btn) return;
+                finishBtn(btn);
+              };
+              var onErr = function () {
+                if (seq !== speakSeq || activeBtn !== btn) return;
+                fallback();
+              };
+              audio.onended = done;
+              audio.onerror = onErr;
+              if (win && typeof win.setTimeout === 'function') {
+                timer = win.setTimeout(function () {
+                  timer = null;
+                  if (seq === speakSeq && activeBtn === btn) stop(true);
+                }, Math.max(12000, Math.min(60000, Math.ceil(text.length * 105) + 4000)));
+              }
+              var playP = audio.play();
+              if (playP && typeof playP.catch === 'function') {
+                playP.catch(onErr);
+              }
+            });
+          }).catch(fallback);
+        };
+        var existingClip = (!homeLangNow || homeLangNow === 'en') ? lookupClip(text) : '';
+        var ldr = (!existingClip && (!homeLangNow || homeLangNow === 'en')) ? getRoutinesAudioLoader() : null;
+        var needSid = (ldr && typeof ldr.shardForText === 'function') ? ldr.shardForText(text) : '';
+        var curStore = (ldr && typeof ldr.getStore === 'function') ? ldr.getStore() : null;
+        if (needSid && !(curStore && curStore.loadedShards && curStore.loadedShards[needSid]) && typeof ldr.ensureShard === 'function') {
+          status('Loading recorded audio on this device...');
+          ldr.ensureShard(needSid).then(playAfterLookup, playAfterLookup);
+        } else {
+          playAfterLookup();
+        }
       });
       refresh();
       return wrap;
@@ -1291,7 +1313,8 @@
     ['Frames and counting on', 1, 2, 3], ['Counting on and doubles', 3, 4, 5],
     ['Through ten', 5, 6, 7], ['Sharing and grouping', 8, 9, 10],
     ['What to do with leftovers', 9, 10, 11], ['Fraction operations', 12, 13, 14],
-    ['Decimals and percents', 15, 16, 17], ['Two-step stories', 18, 19, 20]
+    ['Decimals and percents', 15, 16, 17], ['Two-step stories', 18, 19, 20],
+    ['Algebra & data (6–12)', 21, 22, 23]
   ].map(function (group) {
     return { name: group[0], ids: group.slice(1).map(function (n) { return routines[n - 1].id; }) };
   });
@@ -2221,6 +2244,34 @@
         check('You have ' + result + ' left. Put back the ' + change + ' that were taken away. What was the starting total?', whole,
           'Putting items back makes the total larger.',
           result + ' + ' + change + ' = ' + whole + '. That matches ' + s.values[0] + ' groups of ' + s.values[1] + '.');
+    }
+    if (s.kind === 'coordinate') {
+      var yVal = s.p2 ? s.p2[1] : (s.m[0] * result + s.b);
+      return check('Plug x = ' + result + ' into y = ' + (s.m[0] === 1 ? 'x' : s.m[0] + 'x') + (s.b > 0 ? ' + ' + s.b : s.b < 0 ? ' − ' + Math.abs(s.b) : '') + '. What y-value do both lines share?', yVal,
+        'Multiply the slope by x and add the y-intercept.',
+        s.m[0] + '(' + result + ')' + (s.b > 0 ? ' + ' + s.b : s.b < 0 ? ' − ' + Math.abs(s.b) : '') + ' = ' + yVal + '. Both equations produce the same y-value.');
+    }
+    if (s.kind === 'distributive') {
+      var otherTerm = s.askConst ? (s.a + s.b) : (s.a * s.b);
+      return s.askConst
+        ? check('Now find the middle x-coefficient for (x + ' + s.a + ')(x + ' + s.b + ') by adding ' + s.a + ' + ' + s.b + '.', otherTerm,
+          'Add the two diagonal x-boxes together.',
+          s.a + 'x + ' + s.b + 'x = ' + otherTerm + 'x, while the corner multiplies ' + s.a + ' × ' + s.b + ' = ' + (s.a * s.b) + '.')
+        : check('Now find the constant corner term for (x + ' + s.a + ')(x + ' + s.b + ') by multiplying ' + s.a + ' × ' + s.b + '.', otherTerm,
+          'Multiply row edge by column edge in the bottom-right corner.',
+          s.a + ' × ' + s.b + ' = ' + otherTerm + ', while the two x-boxes add to ' + (s.a + s.b) + 'x.');
+    }
+    if (s.kind === 'data_plot') {
+      var valsD = (s.values || []).slice().sort(function (u, v) { return u - v; });
+      var sumD = valsD.reduce(function (acc, v) { return acc + v; }, 0);
+      var rangeD = valsD.length ? valsD[valsD.length - 1] - valsD[0] : 0;
+      return s.measure === 'mean'
+        ? check('Multiply the mean ' + result + ' by the count ' + valsD.length + '. What is the total sum of all values?', sumD,
+          'Mean × count recovers the sum of all data values.',
+          result + ' × ' + valsD.length + ' = ' + sumD + ', which matches the sum of [' + valsD.join(', ') + '].')
+        : check('Using the sorted list [' + valsD.join(', ') + '], what is the range (max − min)?', rangeD,
+          'Subtract the smallest value from the largest value in the sorted list.',
+          valsD[valsD.length - 1] + ' − ' + valsD[0] + ' = ' + rangeD + '.');
     }
     function move(n) { return (n < 0 ? ' − ' : ' + ') + Math.abs(n); }
     var expression = result + move(s.changes[0]) + move(s.changes[1]);
@@ -4210,7 +4261,8 @@
       'make-ten': '10', 'bridge-ten': '12', 'equal-sharing': '5', 'equal-groups': '1', 'full-groups': '2',
       'enough-space': '1', 'equivalent-fractions': '2/4', 'like-denominators': '7/10', 'unlike-denominators': '13/10',
       'decimal-to-percent': '0.72%', 'percent-to-decimal': '54', 'fraction-to-percent': '10%',
-      'combine-and-share': '30', 'groups-then-change': '45', 'missing-start': '35'
+      'combine-and-share': '30', 'groups-then-change': '45', 'missing-start': '35',
+      'linear-systems-intersect': '8', 'quadratic-area-factor': '20', 'data-center-outlier': '8'
     };
     function answer(item) { return escapeHtml(item.answer + (item.unit ? ' ' + item.unit : '')); }
     var body = '<main class="mr-key mr-comparison-key"><header><p class="paper-type">AlloFlow Packets &nbsp; / &nbsp; Comparison key &nbsp; / &nbsp; Set ' +
@@ -5003,6 +5055,30 @@
     });
     get('mix-print').addEventListener('click', function () { printSheet('mix'); });
     get('mix-print-steps').addEventListener('click', function () { printSheet('mix-steps'); });
+    function withRoutineAudio(routineIds, runFn) {
+      var ldr = (view && view.AlloPacketReadAloudMathRoutinesLoader) || (root && root.AlloPacketReadAloudMathRoutinesLoader) || null;
+      if (!ldr || typeof ldr.ensureForRoutine !== 'function') {
+        runFn();
+        return;
+      }
+      var list = Array.isArray(routineIds) ? routineIds : [routineIds];
+      var curStore = typeof ldr.getStore === 'function' ? ldr.getStore() : null;
+      var missing = [];
+      list.forEach(function (rid) {
+        var sids = typeof ldr.shardsForRoutine === 'function' ? ldr.shardsForRoutine(rid) : [];
+        sids.forEach(function (sid) {
+          if (!(curStore && curStore.loadedShards && curStore.loadedShards[sid]) && missing.indexOf(sid) < 0) {
+            missing.push(sid);
+          }
+        });
+      });
+      if (!missing.length) {
+        runFn();
+        return;
+      }
+      Promise.all(missing.map(function (sid) { return ldr.ensureShard(sid); })).then(runFn, runFn);
+    }
+
     ['paper', 'guide', 'strips', 'strips-key', 'offline', 'record'].forEach(function (kind) {
       get('mix-' + kind).addEventListener('click', function () {
         if (!selectedMix) return;
@@ -5013,16 +5089,20 @@
         var paired = mode === 'large' && mixAddMat.checked;
         var name = 'Packets-mix-' + mixLesson(ids, letter).number + '-' + (all ? 'ABC' : letter) +
           '-' + (offline ? 'interactive' : mode === 'large' ? 'large-print' + (paired ? '-with-mats' : '') : kind) + '.html';
-        var body;
-        try {
-          body = offline ? mixStudentFile(ids, letter, selectedLang(), studentOpts()) : mixFile(ids, letter, mode, all, paired, selectedLang());
-        } catch (err) {
-          get('mix-status').textContent = err && err.message ? err.message : 'Could not build review file.';
-          return;
-        }
-        download(doc, name, body, 'text/html');
-        get('mix-status').textContent = offline ? 'Give the learner the file for review ' + letter + '. Ask them to save their results.' :
-          'Open ' + name + ' and choose Print.' + (kind === 'guide' || kind === 'strips-key' ? ' Keep this key private.' : '');
+        var finishMix = function () {
+          var body;
+          try {
+            body = offline ? mixStudentFile(ids, letter, selectedLang(), studentOpts()) : mixFile(ids, letter, mode, all, paired, selectedLang());
+          } catch (err) {
+            get('mix-status').textContent = err && err.message ? err.message : 'Could not build review file.';
+            return;
+          }
+          download(doc, name, body, 'text/html');
+          get('mix-status').textContent = offline ? 'Give the learner the file for review ' + letter + '. Ask them to save their results.' :
+            'Open ' + name + ' and choose Print.' + (kind === 'guide' || kind === 'strips-key' ? ' Keep this key private.' : '');
+        };
+        if (offline) withRoutineAudio(ids, finishMix);
+        else finishMix();
       });
     });
 
@@ -5093,6 +5173,21 @@
       get('choice').textContent = chosen.title;
       get('selection').textContent = 'Lesson ' + (routines.indexOf(chosen) + 1) + ' · ' + chosen.title;
       get('goal').textContent = chosen.goal;
+      var studioLinkEl = get('studio-link');
+      var studioInfo = (bank && typeof bank.studioForRoutine === 'function')
+        ? bank.studioForRoutine(chosen.id)
+        : { href: chosen.studioHref || 'packets-math-studio.html', label: chosen.studioLabel || 'Open Live CRA Teach Studio' };
+      if (!studioLinkEl && get('goal') && get('goal').parentNode) {
+        studioLinkEl = doc.createElement('a');
+        studioLinkEl.id = 'mr-studio-link';
+        studioLinkEl.className = 'btn btn-small mr-studio-link';
+        studioLinkEl.setAttribute('data-mr-studio-link', '1');
+        get('goal').parentNode.insertBefore(studioLinkEl, get('goal').nextSibling);
+      }
+      if (studioLinkEl) {
+        studioLinkEl.setAttribute('href', studioInfo.href);
+        studioLinkEl.textContent = studioInfo.label || 'Open Live CRA Teach Studio';
+      }
       target = slot ? problemAt(chosen, slot) : null;
       get('focus-part').value = part === 1 ? '1' : '0';
       labelPractice(part);
@@ -5271,12 +5366,21 @@
       function isComparison(s) {
         return routine && s.items.some(function (response) { return response.itemId === routine.compare.items[2].id; });
       }
+      function freshSeedOf(s) {
+        if (!routine || !s || !Array.isArray(s.items) || !s.items.length) return 0;
+        var escId = routine.id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        var m = new RegExp('^' + escId + '-fresh-(\\d+)-\\d+$').exec(String(s.items[0].itemId || ''));
+        return m ? Number(m[1]) : 0;
+      }
       var valid = list.every(function (s) {
         if (s.form !== 'math-routine' || s.mode !== 'practice' || (!groupReturn && s.learner !== list[0].learner)) return false;
         var form = mix && mixFromId(s.packetId);
         if (mix ? !form || form.ids.join(',') !== mix.ids.join(',') : s.packetId !== list[0].packetId) return false;
-        var expected = mix ? mixLesson(form.ids, form.round).blocks[0].items : isComparison(s) ? routine.compare.items.slice(2) :
-          s.items.length === 3 ? (isExtra(s) ? routine.extra : routine.review) : routine.items.slice(2);
+        var fSeed = !mix ? freshSeedOf(s) : 0;
+        var expected = mix ? mixLesson(form.ids, form.round).blocks[0].items
+          : fSeed ? freshLesson(routine.id, fSeed).blocks[0].items
+          : isComparison(s) ? routine.compare.items.slice(2)
+          : s.items.length === 3 ? (isExtra(s) ? routine.extra : routine.review) : routine.items.slice(2);
         return s.items.length === expected.length && expected.every(function (item, i) {
           return s.items.some(function (response) {
             return (response.activity === 'math_visual_routine' || response.activity === 'math_studio_worksheet') && response.attempted && !response.practice &&
@@ -5313,6 +5417,19 @@
           get('choice').focus();
         });
         go.className = 'btn btn-small';
+        if (skill && (skill.studioHref || (bank && typeof bank.studioForRoutine === 'function'))) {
+          var sMeta = skill.studioHref
+            ? { href: skill.studioHref, label: skill.studioLabel || 'Open Live CRA Teach Studio' }
+            : bank.studioForRoutine(skill.id);
+          if (sMeta && sMeta.href) {
+            var sLink = doc.createElement('a');
+            sLink.className = 'btn btn-small mr-return-studio-link';
+            sLink.setAttribute('data-mr-return-studio-link', skill.id);
+            sLink.setAttribute('href', sMeta.href + '#from=routines');
+            sLink.textContent = sMeta.label || 'Open Live CRA Teach Studio';
+            host.appendChild(sLink);
+          }
+        }
       }
       var forms = mix && Array.from(new Set(list.map(function (s) { return mixFromId(s.packetId).round; })));
       var title = mix ? 'Mixed review ' + forms.join(', ') + ' · Set ' + mixLesson(mix.ids, mix.round).number : routine.title;
@@ -5815,15 +5932,18 @@
     }
     if (get('fresh-offline')) {
       get('fresh-offline').addEventListener('click', function () {
-        try {
-          var freshSeed = ((Date.now() ^ Math.floor(Math.random() * 999983)) >>> 0) || 1;
-          var number = String(routines.indexOf(chosen) + 1).padStart(2, '0');
-          var fname = 'Packets-fresh-practice-' + number + '-' + freshSeed + '-interactive.html';
-          download(doc, fname, freshStudentFile(chosen.id, freshSeed, selectedLang(), studentOpts()), 'text/html');
-          get('status').textContent = 'Saved fresh numbers practice (' + fname + '). Works offline.';
-        } catch (err) {
-          get('status').textContent = err && err.message ? err.message : 'Could not save fresh numbers practice.';
-        }
+        var rid = chosen.id;
+        withRoutineAudio(rid, function () {
+          try {
+            var freshSeed = ((Date.now() ^ Math.floor(Math.random() * 999983)) >>> 0) || 1;
+            var number = String(routines.indexOf(chosen) + 1).padStart(2, '0');
+            var fname = 'Packets-fresh-practice-' + number + '-' + freshSeed + '-interactive.html';
+            download(doc, fname, freshStudentFile(rid, freshSeed, selectedLang(), studentOpts()), 'text/html');
+            get('status').textContent = 'Saved fresh numbers practice (' + fname + '). Works offline.';
+          } catch (err) {
+            get('status').textContent = err && err.message ? err.message : 'Could not save fresh numbers practice.';
+          }
+        });
       });
     }
     function resourceLabels() {
@@ -5849,10 +5969,11 @@
       get('cards').hidden = !extra;
       get('checks').hidden = !extra;
       get('step-files').hidden = reason || focus;
-      get('print').textContent = all ? 'Print 20 student sheets' : 'Print student sheet';
+      var nAll = routines.length;
+      get('print').textContent = all ? ('Print ' + nAll + ' student sheets') : 'Print student sheet';
       get('pair-note').hidden = !get('add-mat').checked;
       if (get('add-mat').checked) {
-        get('print').textContent = all ? 'Print 20 sheets and mats (40 pages)' : 'Print sheet and mat (2 pages)';
+        get('print').textContent = all ? ('Print ' + nAll + ' sheets and mats (' + (nAll * 2) + ' pages)') : 'Print sheet and mat (2 pages)';
         get('paper').textContent += all ? ' with mats' : ' with mat';
       }
       get('extra-layout').hidden = !extra;
@@ -5867,9 +5988,9 @@
         get('print').textContent = 'Print large type' + suffix + ' (' + pages + (pages === 1 ? ' page)' : ' pages)');
         get('paper').textContent = 'Save large print' + suffix;
       }
-      get('print-steps').textContent = all ? 'Print 20 pages of step strips' : 'Print step strips';
-      get('print-mat').textContent = all ? 'Print 20 mats and counters' : 'Print work mat';
-      get('mat').textContent = all ? 'Save 20 mats and counters' : 'Save work mat';
+      get('print-steps').textContent = all ? ('Print ' + nAll + ' pages of step strips') : 'Print step strips';
+      get('print-mat').textContent = all ? ('Print ' + nAll + ' mats and counters') : 'Print work mat';
+      get('mat').textContent = all ? ('Save ' + nAll + ' mats and counters') : 'Save work mat';
       get('pieces').hidden = all;
       get('format-note').textContent = reason ? 'Solve first, then check two steps. The interactive lesson offers this discussion after the shared example.' :
         focus ? 'Model one problem, finish the next together and cover both before the last one. The step practice file is unscored.' :
@@ -5909,19 +6030,23 @@
         var otherLarge = kind === 'paper' && (set === 'focus' || set === true || set === false) && get('large-toggle').checked;
         var large = extraLarge || otherLarge;
         if (large) filename = filename.replace('worksheet', 'large-' + (extraLarge && layout !== 'all' ? 'problem-' + layout : 'print'));
-        var content;
-        try {
-          content = large ? largeFile(id, extraLarge ? layout : 'all', paired, set, selectedLang()) :
-            kind === 'offline' ? studentFile(id, set, Number(get('focus-part').value), selectedLang(), studentOpts()) : paperFile(id, paired ? 'pair' : kind, set, selectedLang());
-        } catch (err) {
-          get('status').textContent = err && err.message ? err.message : 'Could not build file.';
-          return;
-        }
-        download(doc, filename, content, 'text/html');
-        get('status').textContent = kind === 'offline' && set === 'focus' ?
-          'Share the step practice file. It works offline and saves no answers.' :
-          kind === 'offline' ? 'Give the practice file to the student. Ask them to save results before closing.'
-          : 'Open ' + filename + ' and choose Print.' + (kind === 'guide' || kind === 'strips-key' ? ' Keep the answers with the teacher.' : '');
+        var finishBuild = function () {
+          var content;
+          try {
+            content = large ? largeFile(id, extraLarge ? layout : 'all', paired, set, selectedLang()) :
+              kind === 'offline' ? studentFile(id, set, Number(get('focus-part').value), selectedLang(), studentOpts()) : paperFile(id, paired ? 'pair' : kind, set, selectedLang());
+          } catch (err) {
+            get('status').textContent = err && err.message ? err.message : 'Could not build file.';
+            return;
+          }
+          download(doc, filename, content, 'text/html');
+          get('status').textContent = kind === 'offline' && set === 'focus' ?
+            'Share the step practice file. It works offline and saves no answers.' :
+            kind === 'offline' ? 'Give the practice file to the student. Ask them to save results before closing.'
+            : 'Open ' + filename + ' and choose Print.' + (kind === 'guide' || kind === 'strips-key' ? ' Keep the answers with the teacher.' : '');
+        };
+        if (kind === 'offline') withRoutineAudio(id, finishBuild);
+        else finishBuild();
       });
     });
     function applyDeepLink(hp, initial) {
@@ -5967,15 +6092,32 @@
         if (!nextRoute && nextMix && get('board').hidden) openMix(nextMix.ids, nextMix.round);
       }
       var fromParam = String(hp.get('from') || '').trim().toLowerCase();
+      var rawProblems = String(hp.get('problems') || hp.get('rehearse') || '').trim();
+      var reteachProblems = [];
+      if (rawProblems) {
+        var chunks = rawProblems.split(/[\r\n;]+/).map(function (s) { return s.replace(/\s+/g, ' ').trim(); }).filter(Boolean);
+        if (chunks.length === 1 && chunks[0].indexOf(',') >= 0 && !/\d,\d{3}\b/.test(chunks[0])) {
+          chunks = chunks[0].split(',').map(function (s) { return s.replace(/\s+/g, ' ').trim(); }).filter(Boolean);
+        }
+        reteachProblems = chunks.map(function (s) { return s.slice(0, 80); }).slice(0, 8);
+      }
       var banner = get('from-banner');
-      if (banner && fromParam === 'results') {
+      if (banner && (fromParam === 'results' || reteachProblems.length > 0)) {
         banner.replaceChildren();
-        var msg = 'Opened from Packets Results' + (nextRoute ? ' · Ready to reteach: ' + nextRoute.title : '') +
+        var msg = (fromParam === 'results' ? 'Opened from Packets Results' : 'Reteach focus loaded') +
+          (nextRoute ? ' · Ready to reteach: ' + nextRoute.title : '') +
           (groupLearners.length ? ' · ' + groupLearners.length + (groupLearners.length === 1 ? ' student code loaded' : ' student codes loaded') : '') + '.';
         put(banner, 'span', msg);
+        if (reteachProblems.length) {
+          var probNote = put(banner, 'p', '', 'mr-from-problems');
+          put(probNote, 'strong', 'Focus problems from check: ');
+          probNote.appendChild(doc.createTextNode(reteachProblems.join(' · ')));
+        }
         var bActions = put(banner, 'div', '', 'mr-from-actions');
-        var backLink = put(bActions, 'a', 'Back to Results', 'btn btn-small');
-        backLink.href = 'packets-results.html';
+        if (fromParam === 'results') {
+          var backLink = put(bActions, 'a', 'Back to Results', 'btn btn-small');
+          backLink.href = 'packets-results.html';
+        }
         var dismiss = put(bActions, 'button', 'Dismiss', 'btn btn-small');
         dismiss.type = 'button';
         dismiss.addEventListener('click', function () { banner.hidden = true; });

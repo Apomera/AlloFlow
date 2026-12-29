@@ -11,7 +11,7 @@
   "sourceSha256": "3a0099c382c1da37c1c52677b324206af7606536f1004cec533b4bd455ee1fc0",
   "remediatedPdfBytes": 360645,
   "remediatedPdfSha256": "e0c7585c6b22fb57cb6228b54a46906ed9934d46ad7f53242d91bf007fdd44dc",
-  "remediatedHtmlSha256": "ee12cc69c6d7bdc0a8bc2ad6fe0dbadb61965d135350c80724d5a53df7d44628",
+  "remediatedHtmlSha256": "97950a67bdf3facf6b996abf1bc038c3ef465bcd2b0e8adade530b750b503ecd",
   "wtpdfDeclarations": [
     "accessibility"
   ],
@@ -432,29 +432,24 @@
   "altFormats": {
     "largePrint": {
       "file": "05_LARGE_PRINT_18PT.html",
-      "bytes": 65248,
-      "sha256": "175780b753154a731443698b961c494df228b9d880654e8ec8774ef1c5839b1d",
+      "bytes": 65008,
+      "sha256": "4512f2452c534f21a844ed75def02920238b3218c19296cfa5d0c60c48915cb9",
       "fontSizePt": 18,
       "standard": "APH/ACB-Large-Print-18pt",
       "lowVisionToolbar": true
     },
     "brf": {
       "file": "06_BRAILLE_GRADE1.brf",
-      "bytes": 7989,
-      "sha256": "961c1dcadcbe8fe4a8fbd1d24f5fcd048a374f30db80807666a12689cc56379a",
+      "bytes": 8912,
+      "sha256": "478f7c33c171760819d5bdf541f79e7531f61ef3cf30d1e50cd118f9791ac104",
       "standard": "UEB-Grade-1",
       "engine": "fallback-nabcc",
-      "droppedCharacters": 22,
-      "droppedSample": [
-        "[",
-        "&",
-        "]",
-        "*"
-      ],
+      "droppedCharacters": 0,
+      "droppedSample": [],
       "diacriticsSimplified": 0,
       "reviewRequired": true,
       "warnings": [
-        "Fallback Grade 1 NABCC Braille dropped 22 unsupported character(s) (sample: [ & ] *). Human braille review required.",
+        "Fallback Grade 1 NABCC Braille encoded all characters cleanly (uncontracted Grade 1). Human braille review required.",
         "Fallback NABCC encoder outputs uncontracted UEB Grade 1 only (no Grade 2 contractions, Nemeth math, or table formatting); human braille review required."
       ]
     },
@@ -463,6 +458,28 @@
       "bytes": 6750,
       "sha256": "2d22310e7db65c8029a558d1e2a8e7ffb44ea4340826c497e464678965a2d587",
       "generator": "jsdom-semantic-html-to-gfm"
+    },
+    "beforeAfter": {
+      "file": "04_BEFORE_AFTER_TRANSCRIPT.html",
+      "bytes": 36357,
+      "sha256": "a2aaa9a462edfbada7b5ec6880033ab204a23222f5dc725f589e39d447a53d7a"
+    },
+    "epub": {
+      "file": "08_EBOOK_EPUB3.epub",
+      "bytes": 28158,
+      "sha256": "893bdcc220073af5839c9136ca2e2613af03c4e3df8b4dfc859dc9c184376ee8",
+      "standard": "EPUB-3.3-Reflowable",
+      "engine": "alloflow-node-exporters",
+      "selfCheckedValid": true,
+      "reviewRequired": true
+    },
+    "docx": {
+      "file": "09_WORD_EDITION.docx",
+      "bytes": 28664,
+      "sha256": "123832e6247c0a5685774887c3be9b01a306f2f4fca392b02034e46528a85bf7",
+      "standard": "OOXML-Accessible-DOCX",
+      "engine": "alloflow-node-exporters",
+      "reviewRequired": true
     }
   }
 }

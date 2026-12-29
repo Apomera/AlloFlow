@@ -70,6 +70,8 @@
     '.fb-denoms button{min-height:44px;min-width:44px;padding:6px 12px;font-weight:700}',
     '.fb-denoms button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);outline:none}',
     '.fb-denoms button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}',
+    '.fb-stepper{display:flex;flex-wrap:wrap;gap:8px;align-items:center}',
+    '.fb-stepper button{min-height:44px;min-width:44px;padding:6px 12px;font-weight:700;font-variant-numeric:tabular-nums}',
     '.fb-cmp-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}',
     '.fb-cmp-row button{min-height:52px;min-width:84px;padding:6px 12px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:700}',
     '.fb-cmp-sym{font-size:1.35rem;line-height:1.05}',
@@ -152,8 +154,8 @@
     '.am-dim-grp{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--soft)}',
     '.am-dim-lbl{font-weight:700;font-size:.94rem;min-width:74px;text-align:center;font-variant-numeric:tabular-nums}',
     '.am-dim-grp button{min-width:44px;min-height:44px;font-weight:700;font-size:1.05rem}',
-    '.am-grid-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;display:flex;justify-content:center}',
-    '.am-grid{display:grid;gap:3px;padding:6px;border:2px solid var(--ink);border-radius:10px;background:var(--soft)}',
+    '.am-grid-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;display:flex}',
+    '.am-grid{display:grid;gap:3px;padding:6px;border:2px solid var(--ink);border-radius:10px;background:var(--soft);margin-inline:auto}',
     '.am-cell{width:36px;height:36px;min-width:36px;min-height:36px;padding:0;box-sizing:border-box;border:1.5px solid var(--line);border-radius:5px;background:var(--card);color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700}',
     '.am-cell-b5r{border-bottom:3px solid var(--ink)}',
     '.am-cell-b5c{border-right:3px solid var(--ink)}',
@@ -176,13 +178,15 @@
     '.clk-read-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;font-weight:700}',
     '.clk-read-row input,.clk-read-row select{min-height:44px;font-size:1.15rem;font-weight:700;text-align:center;padding:4px 10px}',
     '.clk-read-row input{width:116px}',
+    '@media (pointer:coarse){.am-cell{width:44px;height:44px;min-width:44px;min-height:44px}.nl-stop{min-width:44px}}',
+    '@media (max-width:480px){.am-grid-2x2{grid-template-columns:auto repeat(2,minmax(0,1fr));gap:6px}.am-box{min-width:0;padding:8px}.am-box input{max-width:100%}.b10-mat{grid-template-columns:minmax(0,1fr)}}',
     '@media (prefers-reduced-motion:reduce){.nl-marker,.bal-beam{transition:none}}',
     '@media (forced-colors:active){.b10-flat,.b10-rod,.b10-cube,.fb-part[aria-pressed=true],.fb-part.fb-on,.fb-denoms button[aria-pressed=true],.fb-cmp-row button[aria-pressed=true],.fb-side-pill.fb-side-left,.fb-eq-slot[data-filled="true"],.nl-stop[aria-pressed=true],.nl-marker,.bal-xbox,.am-cell[aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:CanvasText}.fb-strip,.fb-cmp-stage,.fb-eq-chip,.fb-eq-slot,.fb-side-pill.fb-side-right,.b10-col,.b10-delta,.nl-stage,.bal-stage,.bal-pan,.bal-custom-row,.bal-custom-row select,.bal-custom-row input,.clk-stage,.clk-digital,.am-stage,.am-grid,.am-box{border:2px solid CanvasText}.fb-side-pill.fb-side-right,.fb-eq-chip.fb-side-right,.fb-bar-block[data-fb-bar-side="right"]{border-style:dashed}.clk-dial{fill:Canvas;stroke:CanvasText}.clk-mark-hr,.clk-mark-min,.clk-hand-hour{stroke:CanvasText}.clk-hand-min{stroke:Highlight}.clk-num,.clk-pivot{fill:CanvasText}.nl-rail,.nl-stop::before{background:CanvasText}.bal-beam{border-bottom-color:CanvasText}.bal-fulcrum{border-bottom-color:CanvasText}[data-read-aloud-btn][aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText;border:2px solid Highlight}}',
     '.mn-read-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}',
     '[data-read-aloud-btn]{min-height:44px;min-width:44px;padding:6px 12px;font-size:.92rem;border-radius:10px}',
     '[data-read-aloud-btn][aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700;outline:none}',
     '[data-read-aloud-btn]:focus-visible{outline:3px solid var(--focus);outline-offset:2px}',
-    '@media print{.mn-actions button,.mn-read-row,[data-read-aloud-btn],.b10-ctrls,.b10-trades,.fb-denoms,.nl-hop-btns,.bal-ops,.bal-custom-row,.clk-hops,.clk-digital-row button,.am-ctrls{display:none!important}}',
+    '@media print{.mn-actions button,.mn-read-row,[data-read-aloud-btn],.b10-ctrls,.b10-trades,.fb-denoms,.fb-stepper,.nl-hop-btns,.bal-ops,.bal-custom-row,.clk-hops,.clk-digital-row button,.am-ctrls{display:none!important}}',
   ].join('\n');
 
   function str(v, max) {
@@ -266,7 +270,10 @@
   // Adapter 1: Base-Ten Blocks (manip_base_ten)
   // ---------------------------------------------------------------------------
   function renderBaseTen(item, ctx) {
-    var maxH = 9, maxT = 20, maxO = 20;
+    var init = item.start && typeof item.start === 'object' ? item.start : {};
+    var maxH = 9;
+    var maxT = Math.max(20, Math.floor(Number(init.tens) || 0) + 5);
+    var maxO = Math.max(20, Math.floor(Number(init.ones) || 0) + 5);
     var rawLabelMode = ctx && ctx.check
       ? 'never'
       : (item && item.manipLabelMode)
@@ -274,7 +281,6 @@
         || (ctx && ctx.lesson && ctx.lesson.manipLabelMode)
         || 'after';
     var labelMode = rawLabelMode === 'always' ? 'always' : rawLabelMode === 'never' ? 'never' : 'after';
-    var init = item.start && typeof item.start === 'object' ? item.start : {};
     var initH = Math.max(0, Math.min(maxH, Math.floor(Number(init.hundreds) || 0)));
     var initT = Math.max(0, Math.min(maxT, Math.floor(Number(init.tens) || 0)));
     var initO = Math.max(0, Math.min(maxO, Math.floor(Number(init.ones) || 0)));
@@ -549,6 +555,9 @@
               ? ('Removed so far: ' + removedStr)
               : 'Changes from start: none yet';
       }
+      var hideHundredsTrade = targetVal < 100 && initH === 0 && state.h === 0 && state.t < 10;
+      tradeT2H.hidden = hideHundredsTrade;
+      breakH2T.hidden = hideHundredsTrade;
       tradeO2T.disabled = locked || state.o < 10 || state.t >= maxT;
       breakT2O.disabled = locked || state.t < 1 || state.o + 10 > maxO;
       tradeT2H.disabled = locked || state.t < 10 || state.h >= maxH;
@@ -778,6 +787,21 @@
 
     var denomBtns = [];
     var workStrip = ctx.el('div', { class: 'fb-strip', role: 'group', 'aria-label': 'Interactive fraction bar', 'data-fb-strip': '' });
+    var stepDecBtn = null;
+    var stepIncBtn = null;
+    var FB_UNIT_WORDS = {
+      2: 'half', 3: 'third', 4: 'fourth', 5: 'fifth', 6: 'sixth',
+      7: 'seventh', 8: 'eighth', 9: 'ninth', 10: 'tenth', 11: 'eleventh', 12: 'twelfth',
+    };
+    var fbUnitWord = function (d) {
+      var n = Math.round(Number(d));
+      return Object.prototype.hasOwnProperty.call(FB_UNIT_WORDS, n) ? FB_UNIT_WORDS[n] : ('1/' + n + ' part');
+    };
+    var setContiguousShaded = function (count) {
+      var n = Math.max(0, Math.min(denom, Math.floor(Number(count) || 0)));
+      shaded = [];
+      for (var si = 0; si < n; si++) shaded.push(si);
+    };
     var cmpBtns = [];
     var cmpEqEl = null;
     var cmpSlotEl = null;
@@ -845,9 +869,33 @@
         });
         wrap.appendChild(denomRow);
       }
+      stepDecBtn = ctx.el('button', {
+        type: 'button',
+        'data-fb-step': 'dec',
+        'aria-label': 'Remove one ' + fbUnitWord(denom),
+        on: { click: function () {
+          if (locked || shaded.length <= 0) return;
+          setContiguousShaded(shaded.length - 1);
+          paint(true, { stepped: true });
+        } },
+        text: '\u2212 1/' + denom,
+      });
+      stepIncBtn = ctx.el('button', {
+        type: 'button',
+        'data-fb-step': 'inc',
+        'aria-label': 'Shade one more ' + fbUnitWord(denom),
+        on: { click: function () {
+          if (locked || shaded.length >= denom) return;
+          setContiguousShaded(shaded.length + 1);
+          paint(true, { stepped: true });
+        } },
+        text: '+ 1/' + denom,
+      });
+      var stepperRow = ctx.el('div', { class: 'fb-stepper', role: 'group', 'aria-label': 'Shade one part at a time' }, [stepDecBtn, stepIncBtn]);
       wrap.appendChild(ctx.el('div', { class: 'fb-bar-block' }, [
-        ctx.el('p', { class: 'fb-bar-label', text: 'Your bar (tap or press Space on parts to shade)' }),
+        ctx.el('p', { class: 'fb-bar-label', text: 'Your bar (tap parts or step left-to-right to shade)' }),
         workStrip,
+        stepperRow,
       ]));
     }
 
@@ -1095,6 +1143,16 @@
       if (typeof focusInfo === 'number' && partBtns[focusInfo] && !locked) {
         try { partBtns[focusInfo].focus(); } catch (_) {}
       }
+      if (stepDecBtn) {
+        stepDecBtn.textContent = '\u2212 1/' + denom;
+        stepDecBtn.setAttribute('aria-label', 'Remove one ' + fbUnitWord(denom));
+        stepDecBtn.disabled = locked || shaded.length <= 0;
+      }
+      if (stepIncBtn) {
+        stepIncBtn.textContent = '+ 1/' + denom;
+        stepIncBtn.setAttribute('aria-label', 'Shade one more ' + fbUnitWord(denom));
+        stepIncBtn.disabled = locked || shaded.length >= denom;
+      }
       if (clearBtn) clearBtn.disabled = locked || shaded.length === 0;
       submitBtn.disabled = locked;
       var activeFb = ctx.root.ownerDocument && ctx.root.ownerDocument.activeElement;
@@ -1114,6 +1172,8 @@
         } else if (typeof focusInfo === 'number') {
           var partOn = shaded.indexOf(focusInfo) >= 0;
           ctx.announce('Part ' + (focusInfo + 1) + ' of ' + denom + (partOn ? ' shaded.' : ' unshaded.'));
+        } else if (focusInfo && focusInfo.stepped) {
+          ctx.announce(shaded.length + ' of ' + denom + ' parts shaded.');
         } else if (focusInfo && focusInfo.denomChanged) {
           ctx.announce('Bar size changed to ' + denom + ' equal parts.');
         } else if (focusInfo && focusInfo.cleared) {
@@ -1746,7 +1806,7 @@
     var xInput = ctx.el('input', {
       id: xInputId,
       type: 'text',
-      inputmode: 'numeric',
+      inputmode: 'text',
       autocomplete: 'off',
       'data-bal-x': '',
       placeholder: '?',
@@ -1811,8 +1871,11 @@
       'data-mn-submit': '',
       on: { click: function () {
         if (locked || ctx.isDone()) return;
-        var raw = String(xInput.value || '').trim();
-        var guessed = raw !== '' ? Number(raw) : NaN;
+        var raw = String(xInput.value || '').trim().replace(/[\u2212\u2013\u2014]/g, '-').replace(/^\s*x\s*=\s*/i, '').trim();
+        var guessed = NaN;
+        var fracM = /^(-?\d+)\s*\/\s*(\d+)$/.exec(raw);
+        if (fracM && Number(fracM[2]) !== 0) guessed = Number(fracM[1]) / Number(fracM[2]);
+        else if (raw !== '') guessed = Number(raw);
         if (!isFinite(guessed)) {
           var balMsg = 'Isolate x on the balance scale, then type a number for x first.';
           if (typeof ctx.feedback === 'function') ctx.feedback(balMsg);
@@ -2886,10 +2949,12 @@
     }
 
     // Basic Multiplication Array mode
-    var targetRows = Math.max(1, Math.min(10, Math.floor(Number(item.targetRows) || 4)));
-    var targetCols = Math.max(1, Math.min(10, Math.floor(Number(item.targetCols) || 6)));
-    var maxRows = Math.max(8, Math.min(10, Math.floor(Number(item.maxRows) || Math.max(8, targetRows + 2))));
-    var maxCols = Math.max(8, Math.min(10, Math.floor(Number(item.maxCols) || Math.max(8, targetCols + 2))));
+    var rawTargetRows = Math.max(1, Math.min(10, Math.round(Number(item.targetRows || item.factorA) || 4)));
+    var rawTargetCols = Math.max(1, Math.min(10, Math.round(Number(item.targetCols || item.factorB) || 6)));
+    var maxRows = Math.max(8, Math.min(10, Math.floor(Number(item.maxRows) || Math.max(8, rawTargetRows + 2))));
+    var maxCols = Math.max(8, Math.min(10, Math.floor(Number(item.maxCols) || Math.max(8, rawTargetCols + 2))));
+    var targetRows = Math.max(1, Math.min(maxRows, rawTargetRows));
+    var targetCols = Math.max(1, Math.min(maxCols, rawTargetCols));
     var exactOrder = item.exactOrder === true;
     var curRows = Math.max(0, Math.min(maxRows, Math.floor(Number(item.startRows) || 0)));
     var curCols = Math.max(0, Math.min(maxCols, Math.floor(Number(item.startCols) || 0)));
@@ -2931,7 +2996,7 @@
     ]);
 
     var gridEl = ctx.el('div', { class: 'am-grid', role: 'group', 'aria-label': 'Interactive multiplication array grid', 'data-am-grid': '' });
-    gridEl.style.gridTemplateColumns = 'repeat(' + maxCols + ', 36px)';
+    gridEl.style.gridTemplateColumns = 'repeat(' + maxCols + ', max-content)';
     var cellBtns = [];
     var activeCellIdx = 0;
     var syncCellRoving = function (nextIdx) {
@@ -4632,6 +4697,13 @@
     if (homeLanguages.length) lesson.homeLanguages = homeLanguages;
     if (lesson.mode !== 'probe' && hasGlossary) lesson.bilingualGlossary = bilingualGlossary;
     if (cfg.stationMode === true) lesson.stationMode = true;
+    var cfgPwStep = Number(cfg.pathwayStep);
+    if (Number.isInteger(cfgPwStep) && cfgPwStep >= 1 && cfgPwStep <= 17) {
+      lesson.pathwayStep = cfgPwStep;
+      lesson.pathwayDomain = 'math';
+    } else if (cfg.pathwayDomain === 'math') {
+      lesson.pathwayDomain = 'math';
+    }
     return lesson;
   }
 
@@ -4645,6 +4717,20 @@
     var opts = options && typeof options === 'object' ? options : {};
     var loader = resolveLoader(opts.loader);
     var lesson = opts.lesson && Array.isArray(opts.lesson.blocks) ? clone(opts.lesson) : lessonFromManipulatives(opts);
+    var explicitStep = Number(opts.pathwayStep != null ? opts.pathwayStep : lesson.pathwayStep);
+    if (Number.isInteger(explicitStep) && explicitStep >= 1 && explicitStep <= 17) {
+      lesson.pathwayStep = explicitStep;
+      lesson.pathwayDomain = 'math';
+    } else {
+      var titleStepM = /^Guided Math Step (\d{1,2})\b/i.exec(String(lesson.title || ''));
+      if (titleStepM) {
+        var inferredStep = Number(titleStepM[1]);
+        if (Number.isInteger(inferredStep) && inferredStep >= 1 && inferredStep <= 17) {
+          lesson.pathwayStep = inferredStep;
+          lesson.pathwayDomain = 'math';
+        }
+      }
+    }
     var isProbe = lesson.mode === 'probe';
     var hasFractionBars = lesson.blocks.some(function (b) { return b && b.activity === 'manip_fraction_bars'; });
     if (hasFractionBars) {

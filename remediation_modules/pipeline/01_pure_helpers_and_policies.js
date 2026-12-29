@@ -5306,6 +5306,7 @@ var _alloLatexToSpeakable = function (raw) {
       s = s.replace(re, ' ' + phraseMap[cmd] + ' ');
   });
   // Strip remaining LaTeX bookkeeping: backslashes, braces, &, \\
+  s = s.replace(/\\?%/g, ' percent ');
   s = s.replace(/\\\\/g, ', ');
   s = s.replace(/[{}\\]/g, ' ');
   s = s.replace(/&/g, ' ');
@@ -10113,12 +10114,16 @@ function precedingHeadingLevel(html, blockHtml) {
 // — they are best-practice rules, not WCAG-tagged — so this is the honest backstop). Returns
 // { missingH1, skip } for a document. Used post-apply to WARN when a heading edit left an outline problem.
 function _headingOutlineIssue(html) {
-  var out = { missingH1: false, skip: false };
+  var out = { missingH1: false, skip: false, noHeadings: false };
   if (typeof DOMParser === 'undefined') return out;
   try {
     var doc = new DOMParser().parseFromString(String(html || ''), 'text/html');
     var hs = doc.body ? doc.body.querySelectorAll('h1,h2,h3,h4,h5,h6') : [];
-    if (!hs.length) return out;
+    if (!hs.length) {
+      var bodyText = doc.body ? String(doc.body.textContent || '').replace(/\s+/g, ' ').trim() : '';
+      if (bodyText.length > 0) out.noHeadings = true;
+      return out;
+    }
     var hasH1 = false, prev = 0;
     for (var i = 0; i < hs.length; i++) { var lv = parseInt(hs[i].tagName.charAt(1), 10); if (lv === 1) hasH1 = true; if (prev && lv > prev + 1) out.skip = true; prev = lv; }
     if (!hasH1) out.missingH1 = true;

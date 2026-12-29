@@ -4562,9 +4562,22 @@ const TOOL_HANDLERS = {
       : null;
 
     if (reportFormat !== 'html') {
+      const compQa = (audit && audit.comprehensiveQa && typeof audit.comprehensiveQa === 'object') ? audit.comprehensiveQa : null;
+      const stage1Src = (audit && audit.stage1 && typeof audit.stage1 === 'object')
+        ? audit.stage1
+        : (compQa && compQa.stage1 && typeof compQa.stage1 === 'object' ? compQa.stage1 : null);
+      const stage2Src = (audit && audit.stage2 && typeof audit.stage2 === 'object')
+        ? audit.stage2
+        : (compQa && compQa.stage2 && typeof compQa.stage2 === 'object' ? compQa.stage2 : null);
+      const stage3Src = (audit && audit.stage3 && typeof audit.stage3 === 'object')
+        ? audit.stage3
+        : (compQa && compQa.stage3 && typeof compQa.stage3 === 'object' ? compQa.stage3 : null);
+      const matterhornSrc = (audit && audit.pdfMatterhornAudit && typeof audit.pdfMatterhornAudit === 'object')
+        ? audit.pdfMatterhornAudit
+        : (compQa && compQa.pdfMatterhornAudit && typeof compQa.pdfMatterhornAudit === 'object' ? compQa.pdfMatterhornAudit : null);
       const pillars = [];
-      if (audit && audit.stage1 && typeof audit.stage1 === 'object' && audit.stage1.pillars) {
-        const srcPillars = Array.isArray(audit.stage1.pillars) ? audit.stage1.pillars : Object.values(audit.stage1.pillars);
+      if (stage1Src && stage1Src.pillars) {
+        const srcPillars = Array.isArray(stage1Src.pillars) ? stage1Src.pillars : Object.values(stage1Src.pillars);
         for (const p of srcPillars) if (p && typeof p === 'object') pillars.push(p);
       } else if (audit && Array.isArray(audit.pillars)) {
         for (const p of audit.pillars) if (p && typeof p === 'object') pillars.push(p);
@@ -4599,13 +4612,20 @@ const TOOL_HANDLERS = {
           })),
         });
       }
+      const mergedIncomplete = [];
+      const addIncomplete = (s) => {
+        if (typeof s === 'string' && s.trim() && !mergedIncomplete.includes(s.trim())) mergedIncomplete.push(s.trim());
+      };
+      if (compQa && Array.isArray(compQa.incompleteStages)) compQa.incompleteStages.forEach(addIncomplete);
+      if (audit && Array.isArray(audit.incompleteStages)) audit.incompleteStages.forEach(addIncomplete);
+      if (!_aiComplete) addIncomplete('ai_semantic_review');
       const qaPayload = {
-        overallStatus: vera ? (vera.compliant ? 'pass' : 'fail') : String((audit && audit.overallStatus) || 'advisory'),
-        incompleteStages: !_aiComplete ? ['ai_semantic_review'] : [],
+        overallStatus: vera ? (vera.compliant ? 'pass' : 'fail') : String((audit && audit.overallStatus) || (compQa && compQa.overallStatus) || 'advisory'),
+        incompleteStages: mergedIncomplete,
         stage1: { pillars },
-        ...(audit && audit.pdfMatterhornAudit ? { pdfMatterhornAudit: audit.pdfMatterhornAudit } : {}),
-        ...(audit && audit.stage2 ? { stage2: audit.stage2 } : {}),
-        ...(audit && audit.stage3 ? { stage3: audit.stage3 } : {}),
+        ...(matterhornSrc ? { pdfMatterhornAudit: matterhornSrc } : {}),
+        ...(stage2Src ? { stage2: stage2Src } : {}),
+        ...(stage3Src ? { stage3: stage3Src } : {}),
       };
       const effVeraProfile = vera
         ? ((vera.profile === 'ua2' || /ua-?2|14289-2/i.test(String(vera.profile || vera.standard || ''))) ? 'ua2' : 'ua1')
@@ -5173,7 +5193,7 @@ const TOOL_HANDLERS = {
           throw invalidParams('This HTML has ' + startHistory.personWordingCorrections.length + ' wording correction(s) made by a person. Original-layout PDF export cannot reflect changed words — re-run with export_mode: "clean_rebuild".');
         }
       } catch (e) {
-        if (e && e.code === -32602) throw e;
+        if (e && (e.rpcCode === -32602 || e.code === -32602)) throw e;
       }
     }
     const outDir = resolveOutputDir(args, filePath);
@@ -5838,7 +5858,7 @@ const TOOL_HANDLERS = {
   ...day2ToolHandlers,
 
   async pdf_remediate_build_batch_index(args, ctx) {
-    assertAllowedKeys(args, ['dir_path', 'output_dir', 'title', 'subtitle', 'noindex', 'write_index_html', 'write_readme', 'include_showcase_extras', 'include_website_kit', 'website_base_url', 'check_freshness', 'reviewed_versions', 'rebuild_version'], 'arguments');
+    assertAllowedKeys(args, ['dir_path', 'output_dir', 'title', 'subtitle', 'accent_color', 'contact_email', 'noindex', 'write_index_html', 'write_readme', 'include_showcase_extras', 'include_website_kit', 'audit_showcase_package', 'website_base_url', 'check_freshness', 'reviewed_versions', 'rebuild_version'], 'arguments');
     if (typeof args.dir_path !== 'string' || !args.dir_path.trim()) {
       throw invalidParams('arguments.dir_path is required');
     }
@@ -5859,7 +5879,13 @@ const TOOL_HANDLERS = {
     if (args.subtitle !== undefined && (typeof args.subtitle !== 'string' || args.subtitle.length > 600)) {
       throw invalidParams('arguments.subtitle must be a string up to 600 characters');
     }
-    for (const flag of ['check_freshness', 'noindex', 'write_index_html', 'write_readme', 'include_showcase_extras', 'include_website_kit']) {
+    if (args.accent_color !== undefined && (typeof args.accent_color !== 'string' || args.accent_color.length > 16)) {
+      throw invalidParams('arguments.accent_color must be a string up to 16 characters');
+    }
+    if (args.contact_email !== undefined && (typeof args.contact_email !== 'string' || args.contact_email.length > 200)) {
+      throw invalidParams('arguments.contact_email must be a string up to 200 characters');
+    }
+    for (const flag of ['check_freshness', 'noindex', 'write_index_html', 'write_readme', 'include_showcase_extras', 'include_website_kit', 'audit_showcase_package']) {
       if (args[flag] !== undefined && typeof args[flag] !== 'boolean') {
         throw invalidParams('arguments.' + flag + ' must be a boolean');
       }
@@ -5898,10 +5924,28 @@ const TOOL_HANDLERS = {
         id: doc.id,
         title: doc.title,
         needsReview: doc.needsReview,
+        humanReviewed: Boolean(doc.humanReviewed),
+        reviewReasons: Array.isArray(doc.reviewReasons) ? doc.reviewReasons.slice(0, 12) : [],
         category: doc.isFillable ? 'Fillable Form' : (doc.isSlide16x9 ? '16:9 Slide Deck' : (doc.needsReview ? 'Needs Review' : 'Document')),
+        pages: doc.pages != null ? doc.pages : null,
+        livePdfWidgets: doc.livePdfWidgets != null ? doc.livePdfWidgets : 0,
+        pdfUaProfile: doc.pdfUaProfile || null,
+        lang: doc.lang || 'en',
+        isSlide16x9: Boolean(doc.isSlide16x9),
+        isOcr: Boolean(doc.isOcr),
+        mathMlCount: doc.mathMlCount != null ? doc.mathMlCount : 0,
+        translationCount: doc.translationCount != null ? doc.translationCount : 0,
         origFailedChecks: doc.beforeFailed,
         newFailedChecks: doc.afterFailed != null ? doc.afterFailed : null,
         newPassedChecks: doc.afterPassed != null ? doc.afterPassed : null,
+        axeViolations: doc.axeViolations != null ? doc.axeViolations : null,
+        axeMobile320Violations: doc.axeMobile320Violations != null ? doc.axeMobile320Violations : null,
+        overflow320Px: doc.overflow320Px != null ? doc.overflow320Px : null,
+        stage1Fails: doc.stage1Fails != null ? doc.stage1Fails : null,
+        stage2Fails: doc.stage2Fails != null ? doc.stage2Fails : null,
+        stage3Fails: doc.stage3Fails != null ? doc.stage3Fails : null,
+        eaFailures: doc.eaFailures != null ? doc.eaFailures : null,
+        sourceFidelity: doc.sourceFidelity || null,
         localOriginal: mkRel(doc, doc.picked && doc.picked.originalPdf),
         relHtml: mkRel(doc, doc.picked && doc.picked.webHtml),
         relPdf: mkRel(doc, doc.picked && doc.picked.taggedPdf),
@@ -5919,10 +5963,44 @@ const TOOL_HANDLERS = {
         outputDir,
         orgName: args.title || path.basename(dirPath),
         tagline: args.subtitle || undefined,
+        accentColor: args.accent_color || undefined,
+        contactEmail: args.contact_email || undefined,
         writeIndexHtml: false,
         backHref: '00_START_HERE.html',
         results: portalDocs,
       });
+    }
+    let showcasePackageAudit = undefined;
+    if (args.audit_showcase_package === true) {
+      let validatorMod = null;
+      const bundledValidator = path.join(__dirname, 'validate_showcase_package.cjs');
+      const repoValidator = path.join(__dirname, '..', '..', 'dev-tools', 'validate_showcase_package.cjs');
+      if (fs.existsSync(bundledValidator)) validatorMod = require(bundledValidator);
+      else if (fs.existsSync(repoValidator)) validatorMod = require(repoValidator);
+      if (validatorMod && typeof validatorMod.validateShowcasePackage === 'function') {
+        const auditRes = validatorMod.validateShowcasePackage({ dir: outputDir });
+        showcasePackageAudit = {
+          ok: Boolean(auditRes && auditRes.ok),
+          blockerCount: Array.isArray(auditRes && auditRes.blockers) ? auditRes.blockers.length : 0,
+          warningCount: Array.isArray(auditRes && auditRes.warnings) ? auditRes.warnings.length : 0,
+          blockers: Array.isArray(auditRes && auditRes.blockers) ? auditRes.blockers.slice(0, 20) : [],
+          warnings: Array.isArray(auditRes && auditRes.warnings) ? auditRes.warnings.slice(0, 20) : [],
+          summary: (auditRes && auditRes.summary) || {},
+          advisoryOnly: true,
+          complianceClaim: false,
+        };
+      } else {
+        showcasePackageAudit = {
+          ok: false,
+          blockerCount: 1,
+          warningCount: 0,
+          blockers: ['validate_showcase_package.cjs is unavailable in this installation'],
+          warnings: [],
+          summary: {},
+          advisoryOnly: true,
+          complianceClaim: false,
+        };
+      }
     }
     const s = built.summary;
     const cautions = [];
@@ -5932,17 +6010,44 @@ const TOOL_HANDLERS = {
     if (s.prematureSignoffCount > 0) cautions.push(s.prematureSignoffCount + ' file(s) carry a person-reviewed stamp');
     if (s.truncated) cautions.push('only the first ' + s.totalDocs + ' of ' + s.totalDiscovered + ' documents are listed');
     if (built.skippedExisting.length) cautions.push('left existing ' + built.skippedExisting.join(' and ') + ' untouched (not written by this tool)');
+    if (showcasePackageAudit && !showcasePackageAudit.ok) cautions.push('package audit reported ' + showcasePackageAudit.blockerCount + ' blocker(s)');
     const note = `Built WCAG 2.2 AA Batch Review Hub for ${s.totalDocs} document(s) at ${built.startHerePath} (${built.linksChecked} local links verified, ${built.brokenLinksCount} broken).`
       + (built.websiteKit ? ' Open ADD_TO_WEBSITE.html privately to choose approved versions and copy HTML or download a website ZIP. Nothing was published.' : '')
       + (built.freshness ? ' Review changes in REVIEW_CHANGES.html. ' + built.freshness.reviewCount + ' open version check(s). Keep REVIEW_CHANGES.json for future comparisons.' : '')
       + (showcasePortal ? ' Also generated BEFORE_AFTER_DEMO.html, REQUEST_ACCESSIBLE_COPY.html, and showcase_summary.json.' : '')
+      + (showcasePackageAudit ? ` Pre-deploy package audit: ${showcasePackageAudit.ok ? 'PASS' : 'FAIL'} (${showcasePackageAudit.blockerCount} blocker(s), ${showcasePackageAudit.warningCount} warning(s)).` : '')
       + (cautions.length ? ' Cautions: ' + cautions.join('; ') + '.' : ' Zero hygiene cautions; ready for human review.');
-    // A large batch's per-document list would flood the client; return only what needs follow-up.
+    // A large batch's per-document list would flood the client; return bounded per-doc QA/format summaries and follow-up items.
     const { documents, ...rest } = built;
     const flagged = documents.filter((d) => d.needsReview);
+    const documentQaSummary = documents.slice(0, 50).map((d) => ({
+      id: d.id,
+      title: d.title,
+      formatCount: d.formatCount != null ? d.formatCount : 0,
+      pdfUaProfile: d.pdfUaProfile || null,
+      afterFailed: d.afterFailed != null ? d.afterFailed : null,
+      afterPassed: d.afterPassed != null ? d.afterPassed : null,
+      axeViolations: d.axeViolations != null ? d.axeViolations : null,
+      overflow320Px: d.overflow320Px != null ? d.overflow320Px : null,
+      stage1Fails: d.stage1Fails != null ? d.stage1Fails : null,
+      stage2Fails: d.stage2Fails != null ? d.stage2Fails : null,
+      stage3Fails: d.stage3Fails != null ? d.stage3Fails : null,
+      sourceFidelityOk: d.sourceFidelity ? Boolean(d.sourceFidelity.htmlMatched === true && d.sourceFidelity.pdfMatched === true) : null,
+      humanReviewed: Boolean(d.humanReviewed),
+      needsReview: Boolean(d.needsReview),
+    }));
     return Object.assign(rest, {
       ...(showcasePortal ? { showcasePortal } : {}),
-      needsReviewDocuments: flagged.slice(0, 50).map((d) => ({ id: d.id, title: d.title, reviewReasons: d.reviewReasons })),
+      ...(showcasePackageAudit ? { showcasePackageAudit } : {}),
+      documentQaSummary,
+      documentQaSummaryOmitted: Math.max(0, documents.length - 50),
+      needsReviewDocuments: flagged.slice(0, 50).map((d) => ({
+        id: d.id,
+        title: d.title,
+        formatCount: d.formatCount != null ? d.formatCount : 0,
+        pdfUaProfile: d.pdfUaProfile || null,
+        reviewReasons: d.reviewReasons,
+      })),
       needsReviewDocumentsOmitted: Math.max(0, flagged.length - 50),
       note,
     });
@@ -6849,15 +6954,21 @@ function httpPortFromArgs() {
   return port;
 }
 function startHttpTransport(port) {
-  const host = process.env.ALLOFLOW_MCP_HTTP_HOST || '127.0.0.1';
+  const rawHostEnv = String(process.env.ALLOFLOW_MCP_HTTP_HOST || '127.0.0.1').trim();
+  const host = rawHostEnv.replace(/^\[|\]$/g, '');
+  if (!host || /[\x00-\x1f\x7f\s]/.test(host)) {
+    log('refusing to bind HTTP transport to invalid host ' + JSON.stringify(rawHostEnv));
+    return;
+  }
   const urlHost = host.includes(':') && !host.startsWith('[') ? '[' + host + ']' : host;
-  const loopback = /^(127\.0\.0\.1|localhost|::1)$/.test(host);
+  const loopback = /^(?:127\.0\.0\.1|localhost|::1)$/i.test(host);
   if (!loopback && process.env.ALLOFLOW_MCP_HTTP_ALLOW_REMOTE !== '1') {
     log('refusing to bind HTTP transport to ' + host + ' without ALLOFLOW_MCP_HTTP_ALLOW_REMOTE=1');
     return;
   }
-  const generated = !process.env.ALLOFLOW_MCP_HTTP_TOKEN;
-  const token = process.env.ALLOFLOW_MCP_HTTP_TOKEN || crypto.randomBytes(24).toString('hex');
+  const envToken = String(process.env.ALLOFLOW_MCP_HTTP_TOKEN || '').trim();
+  const generated = !envToken;
+  const token = envToken || crypto.randomBytes(24).toString('hex');
   const allowedRemoteOrigins = new Set(
     String(process.env.ALLOFLOW_MCP_HTTP_ALLOWED_ORIGINS || '')
       .split(',')
@@ -6912,13 +7023,24 @@ function startHttpTransport(port) {
   };
   STDIO_KEEPALIVE = true;
   HTTP_STATE.enabled = true; HTTP_STATE.host = host;
-  const tokenBytes = Buffer.from(token);
+  const tokenBytes = Buffer.from(token, 'utf8');
+  const tokenDigest = crypto.createHash('sha256').update(tokenBytes).digest();
   const tokenOk = (given) => {
-    if (typeof given !== 'string') return false;
-    const bytes = Buffer.from(given);
-    return bytes.length === tokenBytes.length && crypto.timingSafeEqual(bytes, tokenBytes);
+    if (typeof given !== 'string' || !given) return false;
+    const bytes = Buffer.from(given, 'utf8');
+    const givenDigest = crypto.createHash('sha256').update(bytes).digest();
+    // Constant-time digest comparison avoids leaking token length via early return.
+    const digestMatch = crypto.timingSafeEqual(givenDigest, tokenDigest);
+    return digestMatch && bytes.length === tokenBytes.length;
   };
-  const SEC_HEADERS = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' };
+  const SEC_HEADERS = {
+    'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'no-referrer',
+    'X-Frame-Options': 'DENY',
+    'Cross-Origin-Resource-Policy': 'same-origin',
+    'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
+  };
   const MAX_CONCURRENT_HTTP_REQUESTS = 32;
   let activeHttpRequests = 0;
   const server = http.createServer((req, res) => {
@@ -6978,7 +7100,7 @@ function startHttpTransport(port) {
       const session = reqSessionId ? HTTP_SESSIONS.get(reqSessionId) : createHttpSession();
       session.lastSeenAt = Date.now();
       if (SSE_CLIENTS.size >= 16) { res.writeHead(503, Object.assign({}, corsHeaders, SEC_HEADERS)); res.end('too many active SSE streams'); return; }
-      res.writeHead(200, Object.assign({ 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache, no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', Connection: 'keep-alive', 'Mcp-Session-Id': session.id }, corsHeaders));
+      res.writeHead(200, Object.assign({ 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache, no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY', 'Cross-Origin-Resource-Policy': 'same-origin', 'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'", Connection: 'keep-alive', 'Mcp-Session-Id': session.id }, corsHeaders));
       res.write(': alloflow-remediation notifications\n\n');
       SSE_CLIENTS.add(res);
       session.sseClients.add(res);
@@ -7019,6 +7141,14 @@ function startHttpTransport(port) {
     if (activeHttpRequests >= MAX_CONCURRENT_HTTP_REQUESTS) {
       res.writeHead(503, Object.assign({ 'Retry-After': '5' }, corsHeaders, SEC_HEADERS));
       res.end('too many concurrent requests');
+      return;
+    }
+    const rawContentLength = req && req.headers ? req.headers['content-length'] : undefined;
+    const declaredLength = rawContentLength !== undefined ? Number(rawContentLength) : NaN;
+    if (Number.isFinite(declaredLength) && declaredLength > MAX_LINE_BYTES) {
+      res.writeHead(413, Object.assign({}, corsHeaders, SEC_HEADERS));
+      res.end('payload too large');
+      try { if (typeof req.destroy === 'function') req.destroy(); } catch (_) {}
       return;
     }
     activeHttpRequests += 1;
@@ -7143,6 +7273,8 @@ function startHttpTransport(port) {
     });
   });
   const configuredMaxRunMin = Math.max(1, Math.min(180, Number(process.env.ALLOFLOW_MCP_MAX_RUN_MINUTES) || 30));
+  server.headersTimeout = 30000;
+  server.maxHeadersCount = 64;
   server.requestTimeout = Math.max(300000, configuredMaxRunMin * 60 * 1000 + 120000);
   httpServer = server;
   server.on('error', (e) => log('http transport error: ' + ((e && e.message) || e)));

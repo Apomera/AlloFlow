@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';">
 <title>University of Southern Maine Libraries Course Reserves Form</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
@@ -33,10 +35,13 @@
     tr { page-break-inside: avoid; }
     figure { page-break-inside: avoid; }
   }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) { a:focus-visible { outline: 3px solid Highlight; } th, td { border: 1px solid CanvasText; } }
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 <header class="paper-header">
   <p class="kicker">University of Southern Maine · USM Libraries · AlloFlow Accessible Rebuild (Unsigned Draft)</p>
   <h1>University of Southern Maine Libraries Course Reserves Form</h1>
@@ -54,7 +59,7 @@
   
   <section id="sec-inst" aria-labelledby="h-inst">
     <h2 id="h-inst">1. Instructor Information</h2>
-    <div class="table-wrap" role="region" tabindex="0" aria-label="Table 1. Instructor identification and electronic reserve preferences.">
+    <div class="table-wrap" tabindex="0">
       <table id="tab-inst">
         <caption><strong>Table 1.</strong> Instructor identification and electronic reserve preferences.</caption>
         <thead>
@@ -75,7 +80,7 @@
   <section id="sec-course" aria-labelledby="h-course">
     <h2 id="h-course">2. Course Information &amp; Copyright Statement</h2>
     <p><strong>Required Attachment:</strong> A copy of the course syllabus is required with your initial reserve form. All items will be removed from reserve at the end of the semester unless otherwise notified.</p>
-    <div class="table-wrap" role="region" tabindex="0" aria-label="Table 2. Course metadata and reserve loan period options.">
+    <div class="table-wrap" tabindex="0">
       <table id="tab-course">
         <caption><strong>Table 2.</strong> Course metadata and reserve loan period options.</caption>
         <thead>
@@ -93,7 +98,7 @@
 
   <section id="sec-items" aria-labelledby="h-items">
     <h2 id="h-items">3. Reserve Reading Items (Items 1 through 5)</h2>
-    <div class="table-wrap" role="region" tabindex="0" aria-label="Table 3. Reserve item entry slots (Items 1-5) and photocopy citation requirements.">
+    <div class="table-wrap" tabindex="0">
       <table id="tab-items">
         <caption><strong>Table 3.</strong> Reserve item entry slots (Items 1-5) and photocopy citation requirements.</caption>
         <thead>

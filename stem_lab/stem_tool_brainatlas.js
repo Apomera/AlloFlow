@@ -55,7 +55,8 @@
       '@media screen{.theme-contrast [data-stem-tool-shell="brainAtlas"] .ba-starter-chip[data-active="true"] *, .theme-contrast [data-stem-tool-shell="brainAtlas"] .ba-starter-chip[data-active="true"] span { color: #000000 !important; -webkit-text-fill-color: #000000 !important; }}',
       '@media screen{.theme-contrast [data-stem-tool-shell="brainAtlas"] button[aria-pressed="true"]:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h), .theme-contrast [data-stem-tool-shell="brainAtlas"] button[aria-pressed="true"]:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) * { background-color: #00ff00 !important; color: #000000 !important; -webkit-text-fill-color: #000000 !important; }}',
       '@media screen{.theme-contrast [data-stem-tool-shell="brainAtlas"] :is([aria-label="Visible anatomy layer"],.brainatlas-3d-controls,.brainatlas-3d-toolbox,.brainatlas-3d-segment) button[aria-pressed="true"]:not(:hover):not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h), .theme-contrast [data-stem-tool-shell="brainAtlas"] :is([aria-label="Visible anatomy layer"],.brainatlas-3d-controls,.brainatlas-3d-toolbox,.brainatlas-3d-segment) button[aria-pressed="true"]:not(:hover):not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) * { background-color: #ffff00 !important; color: #000000 !important; -webkit-text-fill-color: #000000 !important; border-color: #ffff00 !important; }}',
-      '@media (forced-colors: active) { [data-stem-tool-shell="brainAtlas"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; outline: 2px solid Highlight !important; outline-offset: 2px !important; forced-color-adjust: auto; } [data-stem-tool-shell="brainAtlas"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) * { color: HighlightText !important; -webkit-text-fill-color: HighlightText !important; } }'
+      '@media (forced-colors: active) { [data-stem-tool-shell="brainAtlas"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; outline: 2px solid Highlight !important; outline-offset: 2px !important; forced-color-adjust: auto; } [data-stem-tool-shell="brainAtlas"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) * { color: HighlightText !important; -webkit-text-fill-color: HighlightText !important; } }',
+      '@media print { [data-stem-tool-shell="brainAtlas"] :is(button,[role="tablist"],.brainatlas-controls,.brainatlas-3d-controls,.brainatlas-detail-toggle) { display: none !important; } [data-stem-tool-shell="brainAtlas"], [data-stem-tool-shell="brainAtlas"] * { background: #fff !important; background-image: none !important; color: #000 !important; box-shadow: none !important; } [data-stem-tool-shell="brainAtlas"] :is(canvas,svg,table,.brainatlas-detail-takeaway) { break-inside: avoid; max-width: 100%; } }'
     ].join('\n');
     document.head.appendChild(st);
   })();
@@ -6752,6 +6753,54 @@ var prefersReducedMotion = (function() { try { return window.matchMedia('(prefer
   function sfxBrainClick() { if (_brainIsGlobalMuted()) return; brainTone(600, 0.03, "sine", 0.04); }
   function sfxBrainSuccess() { if (_brainIsGlobalMuted()) return; brainTone(523, 0.08, "sine", 0.07); setTimeout(function() { if (!_brainIsGlobalMuted()) brainTone(659, 0.08, "sine", 0.07); }, 70); setTimeout(function() { if (!_brainIsGlobalMuted()) brainTone(784, 0.1, "sine", 0.08); }, 140); }
 
+  function _baCsvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function buildBrainStudySheet(regions, viewLabel) {
+    var list = Array.isArray(regions) ? regions : [];
+    var label = String(viewLabel || 'Brain Atlas');
+    var rows = list.map(function (r) {
+      return {
+        id: r.id || '',
+        name: String(r.name || r.title || r.id || 'Region'),
+        category: String(r.group || r.lobe || r.category || label),
+        summary: String(r.fn || r.summary || r.claim || '').replace(/\s+/g, ' ').trim(),
+        detail: String(r.clinical || r.instead || r.detail || r.fun || '').replace(/\s+/g, ' ').trim()
+      };
+    });
+    var mdLines = ['# ' + label + ' — Neuroanatomy Study Sheet', '', 'Total structures: ' + rows.length, ''];
+    rows.forEach(function (r, idx) {
+      mdLines.push((idx + 1) + '. **' + r.name + '** (' + r.category + ')');
+      if (r.summary) mdLines.push('   - Function / Evidence: ' + r.summary);
+      if (r.detail) mdLines.push('   - Clinical / Note: ' + r.detail);
+    });
+    return {
+      viewLabel: label,
+      count: rows.length,
+      rows: rows,
+      markdown: mdLines.join('\n')
+    };
+  }
+
+  function brainRegionsToCsv(regions, viewLabel) {
+    var sheet = (regions && Array.isArray(regions.rows)) ? regions : buildBrainStudySheet(regions, viewLabel);
+    var lines = [['View', 'Structure', 'Category', 'Function / Evidence', 'Clinical / Connection Note'].map(_baCsvCell).join(',')];
+    sheet.rows.forEach(function (r) {
+      lines.push([sheet.viewLabel, r.name, r.category, r.summary, r.detail].map(_baCsvCell).join(','));
+    });
+    return lines.join('\r\n');
+  }
+
+  if (typeof window !== 'undefined') {
+    window.__alloBrainAtlasPure = Object.freeze({
+      buildBrainStudySheet: buildBrainStudySheet,
+      brainRegionsToCsv: brainRegionsToCsv
+    });
+  }
+
   window.StemLab.registerTool('brainAtlas', {
     icon: "🧠",
     label: "Brain Atlas Explorer",
@@ -6805,7 +6854,14 @@ var prefersReducedMotion = (function() { try { return window.matchMedia('(prefer
       var aiHintsEnabled = !!(ctx && ctx.aiHintsEnabled && ctx.aiAvailable !== false && typeof ctx.callGemini === 'function' && !ctx.callGemini._alloQrBlocked &&
         !(typeof window !== 'undefined' && (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window.__alloQrStudentMode === true || window._alloQrBlocked === true || (window.ALLOFLOW_MANAGED_AI_POLICY && window.ALLOFLOW_MANAGED_AI_POLICY.studentAiDisabled === true))) &&
         !(typeof window !== 'undefined' && typeof window.__alloAiUsable === 'function' && !window.__alloAiUsable('text', ctx.callGemini)));
-      var callTTS = ctx.callTTS;
+      var _rawBaTTS = ctx.callTTS;
+      var callTTS = typeof _rawBaTTS === 'function' ? function (text, a, b, opts) {
+        if (_brainIsGlobalMuted()) return;
+        if (typeof window !== 'undefined' && window.StemListen && typeof window.StemListen.speak === 'function') {
+          try { window.StemListen.speak(text); return; } catch (_) {}
+        }
+        return _rawBaTTS(text, a, b, opts);
+      } : null;
       var callImagen = ctx.callImagen;
       var callGeminiVision = ctx.callGeminiVision;
       var gradeLevel = ctx.gradeLevel;
@@ -21619,7 +21675,31 @@ var d = (_rawBa && typeof _rawBa === 'object' && !Array.isArray(_rawBa)) ? _rawB
                           type: "button",
                           "aria-pressed": showAdvancedDetail ? "true" : "false",
                           onClick: function () { upd('detailMode', 'advanced'); }
-                        }, t('stem.brainatlas.advanced', 'Advanced'))
+                        }, t('stem.brainatlas.advanced', 'Advanced')),
+                        React.createElement("button", {
+                          type: "button",
+                          "data-brainatlas-export-csv": "true",
+                          onClick: function () {
+                            try {
+                              var csv = brainRegionsToCsv(currentView && Array.isArray(currentView.regions) ? currentView.regions : [sel], (currentView && currentView.label) || 'Brain Atlas');
+                              var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+                              var url = URL.createObjectURL(blob);
+                              var a = document.createElement('a');
+                              a.href = url;
+                              a.download = 'brain-atlas-study-sheet.csv';
+                              document.body.appendChild(a);
+                              a.click();
+                              document.body.removeChild(a);
+                              setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+                              if (typeof announceToSR === 'function') announceToSR('Brain Atlas study sheet CSV exported.');
+                            } catch (_) {}
+                          }
+                        }, '📊 Export CSV'),
+                        React.createElement("button", {
+                          type: "button",
+                          "data-brainatlas-print": "true",
+                          onClick: function () { if (typeof window !== 'undefined' && typeof window.print === 'function') window.print(); }
+                        }, '🖨️ Print')
                       )
                     ),
 

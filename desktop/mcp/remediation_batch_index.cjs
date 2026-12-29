@@ -299,8 +299,10 @@ function parseWebHtmlMeta(webPath) {
   const hasRtl = dir === 'rtl' || /\bdir\s*=\s*["']rtl["']/i.test(html) || /[\u0600-\u06FF\u0590-\u05FF]/.test(html);
   const visible = html.replace(/<script[\s\S]*?<\/script>/gi, '');
   const prematureSignoff = /Reviewed by a person/i.test(visible);
+  const mathMlCount = (visible.match(/<math\b/gi) || []).length;
+  const isOcr = /\bdata-allo-ocr(?:=|[\s>])|OCR_DRAFT_NEEDS_PROOFREAD|OCR draft/i.test(visible);
 
-  return { title, lang, dir, hasRtl, prematureSignoff, imageReview: imageReview(html), layoutReview: layoutReview(html) };
+  return { title, lang, dir, hasRtl, prematureSignoff, mathMlCount, isOcr, imageReview: imageReview(html), layoutReview: layoutReview(html) };
 }
 
 function parseReportHtml(reportPath) {
@@ -445,15 +447,20 @@ function pickDeliverablesFromFileList(files) {
   // The connector's machine-readable evidence; read for status, never linked for reviewers.
   const reportJson = findFirst([
     (l) => l === '03_validation_summary.json',
+    (l) => l === '03_accessibility_report.json',
     (l) => l.endsWith('-reviewed-remediation-report.json'),
     (l) => l.endsWith('-remediation-report.json'),
   ]);
   const epubFile = findFirst([(l) => l.endsWith('.epub')]);
   const docxFile = findFirst([(l) => l.endsWith('.docx') || l.endsWith('.odt')]);
   const audioFile = findFirst([(l) => l.endsWith('.mp3') || l.endsWith('.wav')]);
-  const largePrintHtml = findFirst([(l) => l.endsWith('_large_print.html') || l.endsWith('-large-print.html')]);
+  const largePrintHtml = findFirst([
+    (l) => /[_-]large[_-]print(?:[_-]\d+pt)?\.html$/.test(l),
+  ]);
   const brfFile = findFirst([(l) => l.endsWith('.brf')]);
-  const beforeAfterHtml = findFirst([(l) => l.endsWith('_before_after.html') || l.endsWith('-before-after.html')]);
+  const beforeAfterHtml = findFirst([
+    (l) => /[_-]before[_-]after(?:[_-]transcript)?\.html$/.test(l),
+  ]);
   const markdownFile = findFirst([(l) => l.endsWith('.md') && !l.includes('readme')]);
 
   return {
@@ -476,15 +483,31 @@ function parseReportJson(jsonPath) {
   if (!r || typeof r !== 'object' || Array.isArray(r)) return null;
   const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
   const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
-  const ua = obj(r.pdfUa || r.verapdfUa2 || r.verapdf);
+  const rawUaContainer = obj(r.pdfUa || r.verapdfUa2 || r.verapdfPdfUa2 || r.verapdfUa1 || r.verapdf);
+  const uaAfter = (rawUaContainer.after && typeof rawUaContainer.after === 'object' && !Array.isArray(rawUaContainer.after))
+    ? rawUaContainer.after
+    : (obj(r.remediated).verapdf || obj(r.after).verapdf || rawUaContainer);
+  const ua = obj(uaAfter);
+  const uaBefore = obj(rawUaContainer.before || r.sourcePdfUa || obj(r.before).verapdf || obj(r.original).verapdf);
   const ver = obj(r.verification);
   const verdict = obj(r.verdict);
-  const axeObj = obj(ver.axe || r.axeCoreWcag22Aa || r.axeCoreWcag22AA || r.axeCore);
+  const axeRoot = obj(ver.axe || r.axeCoreWcag22Aa || r.axeCoreWcag22AA || r.axeCore);
+  const axeDesktop = obj(axeRoot.desktop);
+  const axeMobile = obj(axeRoot.mobile320 || r.mobile320);
+  const axeViol = num(
+    axeRoot.totalViolations != null ? axeRoot.totalViolations
+      : (axeRoot.violations != null ? axeRoot.violations
+        : (axeDesktop.violations != null ? axeDesktop.violations : axeDesktop.totalViolations))
+  );
+  const axeMobileViol = num(
+    axeMobile.violations != null ? axeMobile.violations
+      : (axeMobile.totalViolations != null ? axeMobile.totalViolations : r.axeMobile320Violations)
+  );
   const reasons = [];
   if (typeof r.taggedPdfError === 'string' && r.taggedPdfError.trim()) {
     reasons.push('Tagged PDF withheld: ' + r.taggedPdfError.replace(/_/g, ' ').trim().slice(0, 80));
   }
-  if (typeof ua.status === 'string' && ua.status !== 'passed' && num(ua.failedChecks) === null) {
+  if (typeof ua.status === 'string' && ua.status !== 'passed' && ua.status !== 'compliant' && num(ua.failedChecks) === null) {
     reasons.push('PDF/UA check ' + ua.status.slice(0, 40));
   }
   if (verdict.level === 'review') {
@@ -494,16 +517,22 @@ function parseReportJson(jsonPath) {
     }
     if (!list.length) reasons.push('Verdict: review required');
   }
-  // Surface Wave C/D Stage 1 & Stage 2 Comprehensive QA blockers (e.g., broken /Lang, computed contrast, 320px Reflow, RTL dir)
+  // Surface Wave C/D Stage 1, Stage 2 & Stage 3 Comprehensive QA blockers (e.g., broken /Lang, computed contrast, 320px Reflow, RTL dir)
   const cqa = obj(r.comprehensiveQa);
   const cqaS1 = obj(cqa.stage1);
   const cqaS2 = obj(cqa.stage2);
+  const cqaS3 = obj(cqa.stage3);
   const s1Fails = num(cqaS1.failCount);
   const s2Fails = num(cqaS2.failCount);
+  const s3Fails = num(cqaS3.failCount);
   if (s1Fails !== null && s1Fails > 0) {
     reasons.push(`Stage 1 QA: ${s1Fails} failure(s)`);
   }
   const s2Layout = obj(obj(cqaS2.summary).layoutSummary);
+  const overflow320Px = num(
+    r.overflow320Px != null ? r.overflow320Px
+      : (axeMobile.overflowPx != null ? axeMobile.overflowPx : s2Layout.reflow320pxOverflowPx)
+  );
   if (s2Fails !== null && s2Fails > 0) {
     const layoutHints = [];
     if (num(s2Layout.computedContrastFailures) > 0) layoutHints.push(`${s2Layout.computedContrastFailures} contrast`);
@@ -513,12 +542,36 @@ function parseReportJson(jsonPath) {
     if (s2Layout.rtlDirMismatch === true) layoutHints.push('missing dir="rtl"');
     reasons.push(`Stage 2 QA: ${s2Fails} failure(s)${layoutHints.length ? ' (' + layoutHints.join(', ') + ')' : ''}`);
   }
+  if (s3Fails !== null && s3Fails > 0) {
+    reasons.push(`Stage 3 QA: ${s3Fails} failure(s)`);
+  }
+  const incompleteStages = Array.isArray(cqa.incompleteStages)
+    ? cqa.incompleteStages.filter((s) => typeof s === 'string' && s.trim())
+    : (Array.isArray(r.incompleteStages) ? r.incompleteStages.filter((s) => typeof s === 'string' && s.trim()) : []);
+  const profileHint = String(ua.profile || ua.standard || rawUaContainer.profile || rawUaContainer.standard || (r.verapdfUa1 ? 'ua1' : '') || '');
+  const sourceFidelity = (r.sourceFidelity && typeof r.sourceFidelity === 'object' && !Array.isArray(r.sourceFidelity))
+    ? r.sourceFidelity
+    : null;
+  if (sourceFidelity && (sourceFidelity.htmlMatched === false || sourceFidelity.pdfMatched === false)) {
+    reasons.push('Source fidelity check flagged mismatch');
+  }
   return {
     aiComplete: r.semanticAuditComplete === true && r.aiVerificationIncomplete !== true,
-    profile: /ua-?1/i.test(String(ua.profile || ua.standard || '')) ? 'UA-1' : 'UA-2',
-    afterFailed: num(ua.failedChecks),
+    profile: /ua-?1|14289-1/i.test(profileHint) ? 'UA-1' : 'UA-2',
+    beforeFailed: num(uaBefore.failedChecks != null ? uaBefore.failedChecks : uaBefore.failedRules),
+    afterFailed: num(ua.failedChecks != null ? ua.failedChecks : ua.failedRules),
     afterPassed: num(ua.passedChecks),
-    axeViolations: num(axeObj.totalViolations != null ? axeObj.totalViolations : axeObj.violations),
+    axeViolations: axeViol,
+    axeMobile320Violations: axeMobileViol,
+    overflow320Px,
+    stage1Fails: s1Fails,
+    stage2Fails: s2Fails,
+    stage3Fails: s3Fails,
+    incompleteStages,
+    sourceFidelity,
+    humanReviewed: r.humanReviewed === true || Boolean(r.signoff && r.signoff.signed === true),
+    isOcr: r.isOcr === true || r.ocrDraft === true || Boolean(r.ocr && typeof r.ocr === 'object'),
+    pages: num(r.sourcePages != null ? r.sourcePages : r.pages),
     eaFailures: num(obj(ver.equalAccess).failViolations),
     verdictLevel: typeof verdict.level === 'string' ? verdict.level : null,
     reasons,
@@ -1116,10 +1169,10 @@ function buildHubHtml({ title, subtitle, noindex, docs, totals, jsonFiles, websi
     @media (forced-colors: active) {
       .filter-btn[aria-pressed="true"], .pill.primary { border: 2px solid Highlight; }
       th[aria-sort="ascending"] .sort-th-btn, th[aria-sort="descending"] .sort-th-btn { border-color: Highlight; }
-      a:focus-visible, button:focus-visible, input:focus-visible, .table-wrap:focus-visible { outline: 3px solid Highlight; }
+      a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, .table-wrap:focus-visible { outline: 3px solid Highlight; }
     }
     @media print {
-      .skip-link, .filter-controls, .search-row { display: none !important; }
+      .skip-nav, .skip-link, .filter-controls, .search-row { display: none !important; }
       body { background: #ffffff; }
       header.hero { background: #ffffff; color: #000000; border-bottom: 2px solid #000000; }
       header.hero p, .kpi-val, .kpi-lbl, .eyebrow { color: #000000; }
@@ -1129,7 +1182,7 @@ function buildHubHtml({ title, subtitle, noindex, docs, totals, jsonFiles, websi
   </style>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to document table</a>
+  <nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to document table</a></nav>
   <header class="hero">
     <div class="wrap">
       <span class="eyebrow">AlloFlow Batch Remediation Review Hub</span>
@@ -1168,7 +1221,7 @@ ${filterButtonsHtml}
         <button type="button" id="export-csv-btn" class="reset-btn">Export CSV</button>
         <span id="result-status" class="result-status" role="status" aria-live="polite">Showing ${fmtNum(totals.totalDocs)} of ${fmtNum(totals.totalDocs)} documents</span>
       </div>
-      <div class="table-wrap" role="region" tabindex="0" aria-label="Scrollable remediated documents table">
+      <div class="table-wrap" data-scroll-label="Remediated documents and verification artifacts">
         <table>
           <caption>Remediated documents and verification artifacts (${fmtNum(totals.totalDocs)} total)</caption>
           <thead>
@@ -1285,6 +1338,7 @@ ${rowsHtml}
           statusEl.textContent = 'Showing ' + shown + ' of ' + rows.length + ' documents' + (s !== 'default' ? ' (sorted by ' + sLabel + ')' : '');
         }
         if (!skipUrl) syncUrl();
+        if (typeof window.__alloSyncScrollRegions === 'function') window.__alloSyncScrollRegions();
       }
       try {
         if (window.URLSearchParams) {
@@ -1403,6 +1457,30 @@ ${rowsHtml}
       }
     })();
   </script>
+  <script data-allo-scroll-tabindex="1">
+    (function () {
+      function sync() {
+        var els = document.querySelectorAll('.table-wrap[data-scroll-label]');
+        for (var i = 0; i < els.length; i++) {
+          var el = els[i];
+          if (el.scrollWidth > el.clientWidth) {
+            el.setAttribute('tabindex', '0');
+            el.setAttribute('role', 'group');
+            el.setAttribute('aria-label', el.getAttribute('data-scroll-label') || 'Scrollable table');
+          } else {
+            el.removeAttribute('tabindex');
+            el.removeAttribute('role');
+            el.removeAttribute('aria-label');
+          }
+        }
+      }
+      window.__alloSyncScrollRegions = sync;
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sync);
+      else sync();
+      window.addEventListener('load', sync);
+      window.addEventListener('resize', sync);
+    })();
+  </script>
 </body>
 </html>
 `;
@@ -1486,8 +1564,8 @@ function buildBatchReviewIndex(options = {}) {
       rep.aiComplete = repJson.aiComplete;
       rep.pendingFinalAi = false;
       rep.profile = repJson.profile;
-      for (const key of ['afterFailed', 'afterPassed', 'axeViolations', 'eaFailures', 'verdictLevel']) {
-        if (repJson[key] !== null) rep[key] = repJson[key];
+      for (const key of ['beforeFailed', 'afterFailed', 'afterPassed', 'axeViolations', 'axeMobile320Violations', 'overflow320Px', 'stage1Fails', 'stage2Fails', 'stage3Fails', 'eaFailures', 'verdictLevel']) {
+        if (repJson[key] !== null && repJson[key] !== undefined) rep[key] = repJson[key];
       }
     }
     const origPdfInfo = origPath ? inspectPdfQuick(origPath) : { numPages: 0, widgets: 0, isSlide16x9: false, pageDims: [] };
@@ -1543,7 +1621,7 @@ function buildBatchReviewIndex(options = {}) {
     if (rep.afterFailed !== null) totalAfterFailed += rep.afterFailed;
     if (rep.afterPassed !== null) totalAfterPassed += rep.afterPassed;
 
-    const sourcePages = origPdfInfo.numPages || remPdfInfo.numPages;
+    const sourcePages = origPdfInfo.numPages || (repJson && repJson.pages) || remPdfInfo.numPages;
     totalSourcePages += sourcePages;
     totalOutputPages += remPdfInfo.numPages;
 
@@ -1558,12 +1636,19 @@ function buildBatchReviewIndex(options = {}) {
     // Compute href base relative to outputDir so links work even if outputDir !== dirPath
     const relFromOut = path.relative(outputDir, baseDir).replace(/\\/g, '/');
 
+    const formatCount = [
+      picked.webHtml, picked.taggedPdf, picked.largePrintHtml, picked.brfFile,
+      picked.epubFile, picked.docxFile, picked.markdownFile, picked.audioFile,
+      picked.beforeAfterHtml, picked.reportHtml,
+    ].filter(Boolean).length;
+
     docs.push({
       id: unit.id,
       relBase: relFromOut === '.' ? '' : relFromOut,
       title: webMeta.title || humanizeStem(unit.id),
       lang: webMeta.lang || 'en',
       hasRtl: webMeta.hasRtl,
+      pages: sourcePages,
       sourcePages,
       outputPages: remPdfInfo.numPages,
       beforeFailed: rep.beforeFailed,
@@ -1571,8 +1656,22 @@ function buildBatchReviewIndex(options = {}) {
       afterFailed: rep.afterFailed,
       afterPassed: rep.afterPassed,
       profile: rep.profile,
+      pdfUaProfile: rep.profile,
+      axeViolations: rep.axeViolations != null ? rep.axeViolations : null,
+      axeMobile320Violations: rep.axeMobile320Violations != null ? rep.axeMobile320Violations : null,
+      overflow320Px: rep.overflow320Px != null ? rep.overflow320Px : null,
+      stage1Fails: rep.stage1Fails != null ? rep.stage1Fails : null,
+      stage2Fails: rep.stage2Fails != null ? rep.stage2Fails : null,
+      stage3Fails: rep.stage3Fails != null ? rep.stage3Fails : null,
+      eaFailures: rep.eaFailures != null ? rep.eaFailures : null,
+      sourceFidelity: (repJson && repJson.sourceFidelity) || null,
+      humanReviewed: Boolean(repJson && repJson.humanReviewed),
+      mathMlCount: webMeta.mathMlCount || 0,
+      isOcr: Boolean(webMeta.isOcr || (repJson && repJson.isOcr)),
+      formatCount,
       aiComplete: rep.aiComplete,
       widgets: remPdfInfo.widgets,
+      livePdfWidgets: remPdfInfo.widgets,
       isFillable,
       isSlide16x9,
       prematureSignoff,
@@ -1585,6 +1684,29 @@ function buildBatchReviewIndex(options = {}) {
       origSha,
     });
   }
+
+  const formatCounts = {
+    html: docs.filter((d) => Boolean(d.picked && d.picked.webHtml)).length,
+    pdf: docs.filter((d) => Boolean(d.picked && d.picked.taggedPdf)).length,
+    largePrint: docs.filter((d) => Boolean(d.picked && d.picked.largePrintHtml)).length,
+    brf: docs.filter((d) => Boolean(d.picked && d.picked.brfFile)).length,
+    epub: docs.filter((d) => Boolean(d.picked && d.picked.epubFile)).length,
+    docx: docs.filter((d) => Boolean(d.picked && d.picked.docxFile)).length,
+    markdown: docs.filter((d) => Boolean(d.picked && d.picked.markdownFile)).length,
+    audio: docs.filter((d) => Boolean(d.picked && d.picked.audioFile)).length,
+    beforeAfter: docs.filter((d) => Boolean(d.picked && d.picked.beforeAfterHtml)).length,
+    report: docs.filter((d) => Boolean(d.picked && d.picked.reportHtml)).length,
+  };
+  const qaSummary = {
+    axeViolationsTotal: docs.reduce((s, d) => s + (typeof d.axeViolations === 'number' ? d.axeViolations : 0), 0),
+    mobile320ViolationsTotal: docs.reduce((s, d) => s + (typeof d.axeMobile320Violations === 'number' ? d.axeMobile320Violations : 0), 0),
+    overflow320Docs: docs.filter((d) => typeof d.overflow320Px === 'number' && d.overflow320Px > 0).length,
+    stage1FailDocs: docs.filter((d) => typeof d.stage1Fails === 'number' && d.stage1Fails > 0).length,
+    stage2FailDocs: docs.filter((d) => typeof d.stage2Fails === 'number' && d.stage2Fails > 0).length,
+    stage3FailDocs: docs.filter((d) => typeof d.stage3Fails === 'number' && d.stage3Fails > 0).length,
+    sourceFidelityMismatchDocs: docs.filter((d) => d.sourceFidelity && (d.sourceFidelity.htmlMatched === false || d.sourceFidelity.pdfMatched === false)).length,
+    humanReviewedCount: docs.filter((d) => d.humanReviewed === true).length,
+  };
 
   const totals = {
     totalDocs: docs.length,
@@ -1606,6 +1728,8 @@ function buildBatchReviewIndex(options = {}) {
     unsignedReviewCount,
     prematureSignoffCount,
     needsReviewCount,
+    formatCounts,
+    qaSummary,
   };
 
   const title = (typeof options.title === 'string' && options.title.trim())
@@ -1717,7 +1841,7 @@ function buildBatchReviewIndex(options = {}) {
     const href = m[1];
     if (/^(#|https?:|mailto:)/i.test(href)) continue;
     linksChecked++;
-    const decoded = decodeURIComponent(href.split('#')[0]);
+    const decoded = decodeURIComponent(href.split('#')[0].split('?')[0]);
     const target = path.resolve(outputDir, decoded);
     if (!fs.existsSync(target)) brokenLinks.push(href);
   }
@@ -1742,13 +1866,29 @@ function buildBatchReviewIndex(options = {}) {
       relBase: d.relBase,
       title: d.title,
       lang: d.lang,
+      pages: d.pages,
       sourcePages: d.sourcePages,
       beforeFailed: d.beforeFailed,
       afterFailed: d.afterFailed,
       afterPassed: d.afterPassed,
+      profile: d.profile,
+      pdfUaProfile: d.pdfUaProfile,
+      axeViolations: d.axeViolations,
+      axeMobile320Violations: d.axeMobile320Violations,
+      overflow320Px: d.overflow320Px,
+      stage1Fails: d.stage1Fails,
+      stage2Fails: d.stage2Fails,
+      stage3Fails: d.stage3Fails,
+      eaFailures: d.eaFailures,
+      sourceFidelity: d.sourceFidelity,
+      humanReviewed: d.humanReviewed,
+      mathMlCount: d.mathMlCount,
+      isOcr: d.isOcr,
+      formatCount: d.formatCount,
       aiComplete: d.aiComplete,
       isFillable: d.isFillable,
       widgets: d.widgets,
+      livePdfWidgets: d.livePdfWidgets,
       isSlide16x9: d.isSlide16x9,
       needsReview: d.needsReview,
       reviewReasons: d.reviewReasons,

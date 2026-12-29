@@ -67,10 +67,13 @@ footer { margin-top: 2.25rem; padding-top: 1rem; border-top: 1px solid var(--bor
   .skip-link { display: none; }
   .table-wrap { overflow: visible; border: none; }
 }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) { a:focus-visible { outline: 3px solid Highlight; } th, td { border: 1px solid CanvasText; } }
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 <header>
   <p class="doc-kicker">USM Institutional Accreditation | Official Correspondence</p>
   <h1>USM Response to NEASC CIHE on Leadership and Academic Changes (February 11, 2015) - Structured Reference Edition</h1>
@@ -87,7 +90,7 @@ footer { margin-top: 2.25rem; padding-top: 1rem; border-top: 1px solid var(--bor
 <p><strong>Structured Reference Edition (65 Source Pages):</strong> This accessible HTML5 and tagged PDF/UA-2 edition presents the complete structured content of President David T. Flanagan's February 11, 2015 signed letter to NEASC CIHE (pages 1-7), all enrollment data tables, and a verified index of Appendices A through E (pages 8-65). The complete 65-page original scanned packet is preserved alongside as <a href="00_ORIGINAL_SOURCE.pdf">Original Source PDF (65 pages)</a>.</p>
 </div>
 <section aria-labelledby="enrollment-data"><h2 id="enrollment-data">Enrollment Comparison (Fall 2008 vs. Fall 2014)</h2>
-<div class="table-wrap" role="region" tabindex="0" aria-label="USM Enrollment Comparison: Fall 2008 vs. Fall 2014 (Source: USM Office of Institutional Research)">
+<div class="table-wrap" tabindex="0">
 <table>
 <caption>USM Enrollment Comparison: Fall 2008 vs. Fall 2014 (Source: USM Office of Institutional Research)</caption>
 <thead><tr><th scope="col">Student Category</th><th scope="col">Fall 2008 Headcount</th><th scope="col">Fall 2008 SCH</th><th scope="col">Fall 2014 Headcount</th><th scope="col">Fall 2014 SCH</th></tr></thead>
@@ -104,7 +107,7 @@ footer { margin-top: 2.25rem; padding-top: 1rem; border-top: 1px solid var(--bor
 <section aria-labelledby="sec-4"><h2 id="sec-4">Teach-Out Obligations to Affected Students and Faculty</h2><p>Across the five eliminated programs, 224 students were directly affected (89 in two master's programs and 135 in three bachelor's programs), of whom 74 had not taken a USM course since Spring 2013 or earlier.</p><p>Following consultation with NEASC Senior Vice President Pat O'Brien in August and October 2014, the Deans' Offices contacted every affected major to confirm continuation, mapped individual remaining degree requirements, built a two-year teach-out course schedule, and facilitated Spring 2015 registration. Independent studies, internships, and directed studies were arranged for students needing coursework beyond the two-year schedule (Appendix D).</p><p>Affected faculty were notified of retrenchment under the collective bargaining agreement effective at the end of Fall 2014; some retired and continued teaching, while others partnered with Deans alongside existing and adjunct faculty to deliver teach-out courses.</p></section>
 <section aria-labelledby="sec-5"><h2 id="sec-5">Future Direction: Maine's Metropolitan University and Presidential Search</h2><p>Building on the 2013-2014 Direction Package, the Metropolitan University Steering Group recommended transforming USM into Maine's Metropolitan University: an accessible, affordable institution merging classroom learning with community and career application (Appendix E).</p><p>The $16 million FY16 deficit was closed in the budget submitted to the System on January 1, 2015, alongside system-wide centralization of purchasing, IT, and human resources and an academic portfolio review across all seven UMS universities.</p><p>An 80-candidate presidential search yielded three finalists interviewing with Trustees and campus stakeholders in February 2015, with appointment anticipated by mid-March 2015. Copies furnished to Chairman Collins, Chancellor Page, Vice Chancellors Wyke and Redonnett, CAO McDonnell, CHRO/COS Freeman, CFO Neel, EDPA Quint, and Faculty Senate Chair LaSala.</p></section>
 <section aria-labelledby="appendix-index"><h2 id="appendix-index">Index of Appendices in Original Packet (Pages 8-65)</h2>
-<div class="table-wrap" role="region" tabindex="0" aria-label="Index of Appendices A through E">
+<div class="table-wrap" tabindex="0">
 <table>
 <caption>Appendices Preserved in Original Source PDF (Pages 8-65)</caption>
 <thead><tr><th scope="col">Appendix</th><th scope="col">Contents</th></tr></thead>

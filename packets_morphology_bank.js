@@ -16,6 +16,7 @@
   ];
 
   var ZONES = [
+    { id: 'elem', label: 'Elementary Word Study Foundations', shortLabel: 'Elementary Foundations', description: 'Inflectional endings, compound words, everyday prefixes and suffixes, VCCV splits, and consonant-le syllables.' },
     { id: 'bridge', label: 'Syllable Division & Patterns', shortLabel: 'Syllable Patterns', description: 'Break longer words cleanly using closed, open, vowel-team, r-controlled, and C-le syllable patterns.' },
     { id: 'builder', label: 'Academic Affixes & Spelling Shifts', shortLabel: 'Academic Affixes', description: 'Peel prefixes and suffixes, apply spelling-shift rules, and deduce academic meanings.' },
     { id: 'advanced', label: 'Greek & Latin Roots & Assimilated Prefixes', shortLabel: 'Greek & Latin Roots', description: 'Decode discipline-specific science, civics, and argument vocabulary using roots and assimilated prefixes.' },
@@ -3554,6 +3555,204 @@
       ],
     },
   ];
+
+  // Wave 1 (2026-12-26): 6 Elementary Word Study Foundations sets (72 words, 100% backed by word_audio_shards).
+  function mkElemSet(spec) {
+    var rows = spec.rows || [];
+    var allMeanings = rows.map(function (r) { return r[5]; });
+    var words = rows.map(function (r, idx) {
+      var d = [];
+      for (var j = 1; j <= rows.length && d.length < 3; j++) {
+        var cand = allMeanings[(idx + j * 3) % rows.length];
+        if (cand && cand !== r[5] && d.indexOf(cand) < 0) d.push(cand);
+      }
+      var nextW = rows[(idx + 1) % rows.length][0];
+      return makeWord({
+        word: r[0],
+        zone: 'elem',
+        setId: spec.id,
+        pattern: spec.pattern,
+        sortBucket: r[1],
+        parts: r[2],
+        syllables: r[3],
+        ruleTip: r[4],
+        meaning: r[5],
+        sentence: r[6],
+        distractors: d,
+        transferWord: nextW,
+      });
+    });
+    return {
+      id: spec.id,
+      zone: 'elem',
+      semester: spec.semester || 1,
+      title: spec.title,
+      skillLabel: spec.skillLabel,
+      patternRule: spec.patternRule,
+      sortBuckets: spec.sortBuckets,
+      words: words,
+    };
+  }
+
+  var ELEM_WORD_SETS = [
+    mkElemSet({
+      id: 'morph_elem_inflections',
+      semester: 1,
+      title: 'Inflectional Endings (-ing, -ed, -es)',
+      skillLabel: 'Inflectional Endings',
+      pattern: 'Base + Ending',
+      patternRule: 'Spot the base word first, then peel off -ing, -ed, or -es to read the ending smoothly and see how tense or plural meaning changes.',
+      sortBuckets: [
+        { id: 'action_end', label: 'Action Endings (-ing / -ed)' },
+        { id: 'plural_end', label: 'Plural Endings (-es)' },
+      ],
+      rows: [
+        ['playing', 'action_end', [{ text: 'play', role: 'root', meaning: 'have fun / do a game' }, { text: 'ing', role: 'suffix', meaning: 'happening now' }], ['play', 'ing'], 'Base play + -ing keeps its spelling unchanged.', 'Having fun in a game or activity right now.', 'The children are playing soccer on the grassy field.'],
+        ['helping', 'action_end', [{ text: 'help', role: 'root', meaning: 'give aid' }, { text: 'ing', role: 'suffix', meaning: 'happening now' }], ['help', 'ing'], 'Base help + -ing adds one smooth syllable.', 'Giving a hand to support someone right now.', 'Maya is helping her classmate carry the science trays.'],
+        ['planting', 'action_end', [{ text: 'plant', role: 'root', meaning: 'put seeds in soil' }, { text: 'ing', role: 'suffix', meaning: 'happening now' }], ['plant', 'ing'], 'Base plant + -ing tells an action happening now.', 'Placing seeds or young sprouts into soil.', 'Our class is planting bean seeds in clear cups.'],
+        ['running', 'action_end', [{ text: 'run', role: 'root', meaning: 'move fast on foot' }, { text: 'ning', role: 'suffix', meaning: 'doubled consonant + -ing' }], ['run', 'ning'], 'Double the n in short-vowel run before adding -ing.', 'Moving quickly on foot.', 'The puppy came running across the park grass.'],
+        ['smiling', 'action_end', [{ text: 'smil', role: 'root', meaning: 'show a happy face (smile)' }, { text: 'ing', role: 'suffix', meaning: 'happening now' }], ['smi', 'ling'], 'Drop silent-e on smile before adding -ing.', 'Showing a warm, happy expression.', 'Grandmother was smiling when she saw the old map.'],
+        ['waited', 'action_end', [{ text: 'wait', role: 'root', meaning: 'stay until ready' }, { text: 'ed', role: 'suffix', meaning: 'past tense (/id/)' }], ['wait', 'ed'], 'After t or d, -ed adds an extra /id/ syllable.', 'Stayed calmly in place until something happened.', 'The students waited on the curb for the crossing guard.'],
+        ['painted', 'action_end', [{ text: 'paint', role: 'root', meaning: 'cover with color' }, { text: 'ed', role: 'suffix', meaning: 'past tense (/id/)' }], ['paint', 'ed'], 'After t, -ed says /id/ as its own syllable (paint-ed).', 'Brushed bright paint onto a surface in the past.', 'Our art group painted a mural of the pond.'],
+        ['dishes', 'plural_end', [{ text: 'dish', role: 'root', meaning: 'plate or bowl' }, { text: 'es', role: 'suffix', meaning: 'more than one' }], ['dish', 'es'], 'Add -es after sh so you can hear the extra syllable.', 'More than one plate or bowl used for meals.', 'We rinsed the clean dishes after making vegetable soup.'],
+        ['boxes', 'plural_end', [{ text: 'box', role: 'root', meaning: 'square container' }, { text: 'es', role: 'suffix', meaning: 'more than one' }], ['box', 'es'], 'Add -es after x to form a two-syllable plural.', 'More than one container with flat sides.', 'The library unpacked three boxes of new picture books.'],
+        ['wishes', 'plural_end', [{ text: 'wish', role: 'root', meaning: 'hope for something' }, { text: 'es', role: 'suffix', meaning: 'more than one' }], ['wish', 'es'], 'Add -es after sh (wish-es).', 'Hopes or kind thoughts for something good.', 'The class wrote warm birthday wishes on the card.'],
+        ['benches', 'plural_end', [{ text: 'bench', role: 'root', meaning: 'long seat' }, { text: 'es', role: 'suffix', meaning: 'more than one' }], ['bench', 'es'], 'Add -es after ch so the plural is easy to pronounce.', 'More than one long seat in a park or hall.', 'We sat on the wooden benches beside the creek trail.'],
+        ['glasses', 'plural_end', [{ text: 'glass', role: 'root', meaning: 'cup or lenses' }, { text: 'es', role: 'suffix', meaning: 'more than one' }], ['glass', 'es'], 'Add -es after ss (glass-es).', 'Drinking cups or framed lenses worn to see clearly.', 'Please place the water glasses carefully on the tray.'],
+      ],
+    }),
+    mkElemSet({
+      id: 'morph_elem_compounds',
+      semester: 1,
+      title: 'Compound Words (Two Bases Combined)',
+      skillLabel: 'Compound Words',
+      pattern: 'Compound',
+      patternRule: 'Divide a compound word right between its two whole base words, then combine both meanings to understand the new word.',
+      sortBuckets: [
+        { id: 'nature_cmp', label: 'Nature & Weather Compounds' },
+        { id: 'school_cmp', label: 'School & Everyday Compounds' },
+      ],
+      rows: [
+        ['sunlight', 'nature_cmp', [{ text: 'sun', role: 'root', meaning: 'daytime star' }, { text: 'light', role: 'root', meaning: 'bright glow' }], ['sun', 'light'], 'Split sun + light into two familiar base words.', 'Warm bright light shining from the sun.', 'Green leaves use sunlight and water to make plant food.'],
+        ['raindrop', 'nature_cmp', [{ text: 'rain', role: 'root', meaning: 'water falling from clouds' }, { text: 'drop', role: 'root', meaning: 'small round bead' }], ['rain', 'drop'], 'Split rain + drop right between the two words.', 'A single small bead of falling rain.', 'A cool raindrop landed right on the snail\'s shell.'],
+        ['starfish', 'nature_cmp', [{ text: 'star', role: 'root', meaning: 'five-pointed shape' }, { text: 'fish', role: 'root', meaning: 'sea creature' }], ['star', 'fish'], 'Split star + fish to read each base cleanly.', 'A star-shaped ocean animal with five arms.', 'We spotted an orange starfish clinging to a tide-pool rock.'],
+        ['snowman', 'nature_cmp', [{ text: 'snow', role: 'root', meaning: 'frozen white flakes' }, { text: 'man', role: 'root', meaning: 'shaped figure' }], ['snow', 'man'], 'Split snow + man into two clear words.', 'A winter figure built from rolled balls of wet snow.', 'Wet heavy snow packed easily into a tall snowman.'],
+        ['rainbow', 'nature_cmp', [{ text: 'rain', role: 'root', meaning: 'falling drops' }, { text: 'bow', role: 'root', meaning: 'curved arch' }], ['rain', 'bow'], 'Split rain + bow (vowel team ai + long o ow).', 'A bright arch of colors seen when sun shines through rain.', 'A wide rainbow curved over the playground after the shower.'],
+        ['waterfall', 'nature_cmp', [{ text: 'water', role: 'root', meaning: 'flowing liquid' }, { text: 'fall', role: 'root', meaning: 'drop downward' }], ['wa', 'ter', 'fall'], 'Split water + fall; water itself divides wa-ter.', 'A stream of water plunging over a steep cliff.', 'Mist rose from the cool waterfall at the bend of the canyon.'],
+        ['backpack', 'school_cmp', [{ text: 'back', role: 'root', meaning: 'behind shoulders' }, { text: 'pack', role: 'root', meaning: 'bag for carrying gear' }], ['back', 'pack'], 'Split back + pack into two short-a closed bases.', 'A bag worn over the shoulders to carry books and supplies.', 'Jonas tucked his notebook and compass into his backpack.'],
+        ['baseball', 'school_cmp', [{ text: 'base', role: 'root', meaning: 'field station' }, { text: 'ball', role: 'root', meaning: 'round game sphere' }], ['base', 'ball'], 'Split base (silent-e) + ball.', 'A bat-and-ball team sport played around four bases.', 'Friends practiced catching fly balls before baseball practice.'],
+        ['classroom', 'school_cmp', [{ text: 'class', role: 'root', meaning: 'group of students' }, { text: 'room', role: 'root', meaning: 'indoor space' }], ['class', 'room'], 'Split class + room cleanly between ss and r.', 'A room at school where a teacher and students learn together.', 'Our classroom has a sunny window shelf for bean sprouts.'],
+        ['playground', 'school_cmp', [{ text: 'play', role: 'root', meaning: 'recess games' }, { text: 'ground', role: 'root', meaning: 'outdoor yard' }], ['play', 'ground'], 'Split play + ground (vowel team ay + diphthong ou).', 'An outdoor school area for recess, swings, and games.', 'The crossing guard waves from the corner near the playground.'],
+        ['bedroom', 'school_cmp', [{ text: 'bed', role: 'root', meaning: 'place to sleep' }, { text: 'room', role: 'root', meaning: 'indoor space' }], ['bed', 'room'], 'Split bed + room between d and r.', 'A room in a home where someone sleeps.', 'Leo taped his blue paper kite on his bedroom desk.'],
+        ['notebook', 'school_cmp', [{ text: 'note', role: 'root', meaning: 'written observation' }, { text: 'book', role: 'root', meaning: 'bound pages' }], ['note', 'book'], 'Split note (silent-e) + book (short oo).', 'A bound pad of paper for writing observations and ideas.', 'Elena sketched the triangle bridge frame in her science notebook.'],
+      ],
+    }),
+    mkElemSet({
+      id: 'morph_elem_prefixes',
+      semester: 1,
+      title: 'Everyday Prefixes (un-, re-, pre-, dis-)',
+      skillLabel: 'Everyday Prefixes',
+      pattern: 'Prefix + Base',
+      patternRule: 'Peel off the prefix at the front of the word (un- not, re- again, pre- before, dis- opposite) and read the base word.',
+      sortBuckets: [
+        { id: 'neg_pref', label: 'Opposite / Not (un-, dis-)' },
+        { id: 'time_pref', label: 'Again / Before (re-, pre-)' },
+      ],
+      rows: [
+        ['unhappy', 'neg_pref', [{ text: 'un', role: 'prefix', meaning: 'not' }, { text: 'happy', role: 'root', meaning: 'glad / cheerful' }], ['un', 'hap', 'py'], 'Prefix un- (not) + happy = not happy.', 'Feeling sad or disappointed instead of glad.', 'Leo felt unhappy when his paper kite crashed three times.'],
+        ['unlock', 'neg_pref', [{ text: 'un', role: 'prefix', meaning: 'reverse / open' }, { text: 'lock', role: 'root', meaning: 'fasten shut' }], ['un', 'lock'], 'Prefix un- (reverse) + lock = open a lock.', 'To open a fastened door, box, or gate.', 'The librarian used a brass key to unlock the supply cabinet.'],
+        ['unsafe', 'neg_pref', [{ text: 'un', role: 'prefix', meaning: 'not' }, { text: 'safe', role: 'root', meaning: 'protected from harm' }], ['un', 'safe'], 'Prefix un- (not) + safe (silent-e long a).', 'Not protected from danger or risk.', 'Crossing a busy street without looking both ways is unsafe.'],
+        ['unfair', 'neg_pref', [{ text: 'un', role: 'prefix', meaning: 'not' }, { text: 'fair', role: 'root', meaning: 'equal and just' }], ['un', 'fair'], 'Prefix un- (not) + fair (r-controlled air).', 'Not treating everyone equally or by the same rules.', 'Changing the game rules halfway through felt unfair to the team.'],
+        ['unkind', 'neg_pref', [{ text: 'un', role: 'prefix', meaning: 'not' }, { text: 'kind', role: 'root', meaning: 'gentle and caring' }], ['un', 'kind'], 'Prefix un- (not) + kind = not caring.', 'Harsh or not thoughtful toward others.', 'Teasing a new reader about a mistake would be unkind.'],
+        ['unpack', 'neg_pref', [{ text: 'un', role: 'prefix', meaning: 'reverse' }, { text: 'pack', role: 'root', meaning: 'place inside a bag' }], ['un', 'pack'], 'Prefix un- (reverse) + pack = take out of a bag.', 'To take items out of a bag, box, or suitcase.', 'Students unpack their folders as soon as morning bell rings.'],
+        ['disagree', 'neg_pref', [{ text: 'dis', role: 'prefix', meaning: 'not / opposite' }, { text: 'agree', role: 'root', meaning: 'share the same view' }], ['dis', 'a', 'gree'], 'Prefix dis- (opposite) + agree = hold a different view.', 'To have a different opinion from someone else.', 'Partners can disagree politely while comparing two bridge designs.'],
+        ['dislike', 'neg_pref', [{ text: 'dis', role: 'prefix', meaning: 'not / opposite' }, { text: 'like', role: 'root', meaning: 'enjoy' }], ['dis', 'like'], 'Prefix dis- (not) + like (silent-e long i).', 'To not enjoy or prefer something.', 'Birds quickly learn to dislike the bitter taste of monarch wings.'],
+        ['rewrite', 'time_pref', [{ text: 're', role: 'prefix', meaning: 'again' }, { text: 'write', role: 'root', meaning: 'put words on paper' }], ['re', 'write'], 'Prefix re- (again) + write (silent wr-).', 'To write a sentence or paragraph again to make it clearer.', 'We rewrite our closing sentence after hearing our draft read aloud.'],
+        ['rebuild', 'time_pref', [{ text: 're', role: 'prefix', meaning: 'again' }, { text: 'build', role: 'root', meaning: 'put together' }], ['re', 'build'], 'Prefix re- (again) + build = build a second time.', 'To construct something again after it breaks.', 'Elena and Sam chose to rebuild their bridge with strong triangles.'],
+        ['reopen', 'time_pref', [{ text: 're', role: 'prefix', meaning: 'again' }, { text: 'open', role: 'root', meaning: 'unlock for use' }], ['re', 'o', 'pen'], 'Prefix re- (again) + open (o-pen).', 'To open again after being closed.', 'The neighborhood bakery will reopen at six tomorrow morning.'],
+        ['preview', 'time_pref', [{ text: 'pre', role: 'prefix', meaning: 'before' }, { text: 'view', role: 'root', meaning: 'look at' }], ['pre', 'view'], 'Prefix pre- (before) + view = look ahead before starting.', 'To look over headings, pictures, or key words before reading.', 'Readers preview bold headings to predict what a chapter explains.'],
+      ],
+    }),
+    mkElemSet({
+      id: 'morph_elem_suffixes',
+      semester: 2,
+      title: 'Everyday Suffixes (-ful, -less, -er/-est, -ly)',
+      skillLabel: 'Everyday Suffixes',
+      pattern: 'Base + Suffix',
+      patternRule: 'Find the base word and check the suffix at the end: -ful (full of), -less (without), -er/-est (comparing), and -ly (in a way).',
+      sortBuckets: [
+        { id: 'ful_less', label: 'Full Of / Without (-ful, -less)' },
+        { id: 'cmp_adv', label: 'Compare / How (-er, -est, -ly)' },
+      ],
+      rows: [
+        ['helpful', 'ful_less', [{ text: 'help', role: 'root', meaning: 'give support' }, { text: 'ful', role: 'suffix', meaning: 'full of' }], ['help', 'ful'], 'Base help + -ful (always one l in suffix -ful).', 'Ready and willing to give useful support.', 'Mr. Patel offered a helpful tip about balancing the kite tail.'],
+        ['careful', 'ful_less', [{ text: 'care', role: 'root', meaning: 'close attention' }, { text: 'ful', role: 'suffix', meaning: 'full of' }], ['care', 'ful'], 'Base care + -ful = full of care and attention.', 'Taking steady care to avoid mistakes or harm.', 'Be careful to pour the pond water back gently for the bugs.'],
+        ['hopeful', 'ful_less', [{ text: 'hope', role: 'root', meaning: 'wish for good outcome' }, { text: 'ful', role: 'suffix', meaning: 'full of' }], ['hope', 'ful'], 'Keep silent-e in hope before consonant suffix -ful.', 'Feeling optimistic that good things will happen.', 'The team felt hopeful as they stacked the fifth heavy book.'],
+        ['thankful', 'ful_less', [{ text: 'thank', role: 'root', meaning: 'show gratitude' }, { text: 'ful', role: 'suffix', meaning: 'full of' }], ['thank', 'ful'], 'Base thank + -ful = full of gratitude.', 'Feeling grateful for someone\'s kindness or help.', 'The neighbor was thankful when Maya and Eli returned Biscuit.'],
+        ['fearless', 'ful_less', [{ text: 'fear', role: 'root', meaning: 'being afraid' }, { text: 'less', role: 'suffix', meaning: 'without' }], ['fear', 'less'], 'Base fear + -less (without) = brave.', 'Brave and acting without fear.', 'The fearless owl swooped silently across the dark meadow.'],
+        ['helpless', 'ful_less', [{ text: 'help', role: 'root', meaning: 'aid or power' }, { text: 'less', role: 'suffix', meaning: 'without' }], ['help', 'less'], 'Base help + -less = unable to manage alone.', 'Needing protection because you cannot act alone yet.', 'Newly hatched owlets are helpless until their flight feathers grow.'],
+        ['careless', 'ful_less', [{ text: 'care', role: 'root', meaning: 'close attention' }, { text: 'less', role: 'suffix', meaning: 'without' }], ['care', 'less'], 'Base care + -less = without enough attention.', 'Done quickly without paying enough attention.', 'A careless fold can crease a library page permanently.'],
+        ['quickest', 'cmp_adv', [{ text: 'quick', role: 'root', meaning: 'fast' }, { text: 'est', role: 'suffix', meaning: 'most (comparing 3+)' }], ['quick', 'est'], 'Base quick + -est compares three or more things.', 'Fastest among a group of three or more.', 'Checking the shelf sign is the quickest way to find animal books.'],
+        ['tallest', 'cmp_adv', [{ text: 'tall', role: 'root', meaning: 'high' }, { text: 'est', role: 'suffix', meaning: 'most (comparing 3+)' }], ['tall', 'est'], 'Base tall + -est = highest of all.', 'Having the greatest height in a group.', 'Water towers sit on the tallest hill so gravity moves water.'],
+        ['brighter', 'cmp_adv', [{ text: 'bright', role: 'root', meaning: 'full of light' }, { text: 'er', role: 'suffix', meaning: 'more (comparing 2)' }], ['bright', 'er'], 'Base bright + -er compares two things.', 'Shining with more light than something else.', 'The sunny window shelf was brighter than the back corner.'],
+        ['slowly', 'cmp_adv', [{ text: 'slow', role: 'root', meaning: 'not fast' }, { text: 'ly', role: 'suffix', meaning: 'in a way' }], ['slow', 'ly'], 'Base slow + -ly turns an adjective into a how-adverb.', 'In a calm, unhurried way.', 'Maya and Eli walked slowly so the shy puppy would follow.'],
+        ['kindly', 'cmp_adv', [{ text: 'kind', role: 'root', meaning: 'gentle / caring' }, { text: 'ly', role: 'suffix', meaning: 'in a way' }], ['kind', 'ly'], 'Base kind + -ly = in a kind, gentle manner.', 'In a warm, considerate, and gentle way.', 'Eli spoke kindly while offering Biscuit an oat crumb.'],
+      ],
+    }),
+    mkElemSet({
+      id: 'morph_elem_vccv',
+      semester: 2,
+      title: 'Two-Syllable VCCV Closed Words',
+      skillLabel: 'Elementary VCCV Split',
+      pattern: 'VC/CV',
+      patternRule: 'Spot the two vowels, find the two consonants between them, and split between the consonants (VC/CV) so the first vowel stays short.',
+      sortBuckets: [
+        { id: 'twin_cc', label: 'Twin Consonants (rab-bit)' },
+        { id: 'diff_cc', label: 'Two Different Consonants (bas-ket)' },
+      ],
+      rows: [
+        ['rabbit', 'twin_cc', [{ text: 'rab', role: 'syllable', meaning: 'closed syllable (short a)' }, { text: 'bit', role: 'syllable', meaning: 'closed syllable (short i)' }], ['rab', 'bit'], 'Split between the twin b\'s (rab-bit).', 'A fast long-eared mammal that hops through meadows.', 'Some large owls are strong enough to hunt a wild rabbit.'],
+        ['button', 'twin_cc', [{ text: 'but', role: 'syllable', meaning: 'closed syllable (short u)' }, { text: 'ton', role: 'syllable', meaning: 'final syllable' }], ['but', 'ton'], 'Split between the twin t\'s (but-ton).', 'A small round fastener on a coat or shirt.', 'Maya checked the top button on her yellow raincoat.'],
+        ['mitten', 'twin_cc', [{ text: 'mit', role: 'syllable', meaning: 'closed syllable (short i)' }, { text: 'ten', role: 'syllable', meaning: 'closed syllable' }], ['mit', 'ten'], 'Split between the twin t\'s (mit-ten).', 'A warm hand covering with one space for the thumb.', 'Biscuit crept out of the bush and sniffed Eli\'s mitten.'],
+        ['kitten', 'twin_cc', [{ text: 'kit', role: 'syllable', meaning: 'closed syllable (short i)' }, { text: 'ten', role: 'syllable', meaning: 'closed syllable' }], ['kit', 'ten'], 'Split between the twin t\'s (kit-ten).', 'A young playful cat.', 'The tiny kitten curled up beside the warm sunlit window.'],
+        ['puppet', 'twin_cc', [{ text: 'pup', role: 'syllable', meaning: 'closed syllable (short u)' }, { text: 'pet', role: 'syllable', meaning: 'closed syllable (short e)' }], ['pup', 'pet'], 'Split between the twin p\'s (pup-pet).', 'A small figure moved by a hand or strings to act out stories.', 'Our class used a frog puppet to retell the pond life cycle.'],
+        ['sunset', 'diff_cc', [{ text: 'sun', role: 'syllable', meaning: 'closed syllable (short u)' }, { text: 'set', role: 'syllable', meaning: 'closed syllable (short e)' }], ['sun', 'set'], 'Split between n and s (sun-set).', 'The evening time when the sun dips below the horizon.', 'Solar panels store extra energy to power lights after sunset.'],
+        ['basket', 'diff_cc', [{ text: 'bas', role: 'syllable', meaning: 'closed syllable (short a)' }, { text: 'ket', role: 'syllable', meaning: 'closed syllable (short e)' }], ['bas', 'ket'], 'Split between s and k (bas-ket).', 'A woven container used to carry fruit, cloth, or bread.', 'Mr. Patel carried out a basket of bright cloth ribbons.'],
+        ['napkin', 'diff_cc', [{ text: 'nap', role: 'syllable', meaning: 'closed syllable (short a)' }, { text: 'kin', role: 'syllable', meaning: 'closed syllable (short i)' }], ['nap', 'kin'], 'Split between p and k (nap-kin).', 'A cloth or paper square used to wipe hands at meals.', 'Each student placed a clean napkin beside their soup bowl.'],
+        ['garden', 'diff_cc', [{ text: 'gar', role: 'syllable', meaning: 'r-controlled syllable (ar)' }, { text: 'den', role: 'syllable', meaning: 'closed syllable (short e)' }], ['gar', 'den'], 'Split between r and d (gar-den).', 'A planted plot of soil where flowers or vegetables grow.', 'Pollinators visit backyard garden flowers from spring to fall.'],
+        ['cactus', 'diff_cc', [{ text: 'cac', role: 'syllable', meaning: 'closed syllable (short a)' }, { text: 'tus', role: 'syllable', meaning: 'closed syllable (short u)' }], ['cac', 'tus'], 'Split between c and t (cac-tus).', 'A prickly desert plant that stores water in thick stems.', 'A desert cactus holds rainwater inside its waxy green stem.'],
+        ['picnic', 'diff_cc', [{ text: 'pic', role: 'syllable', meaning: 'closed syllable (short i)' }, { text: 'nic', role: 'syllable', meaning: 'closed syllable (short i)' }], ['pic', 'nic'], 'Split between c and n (pic-nic).', 'A meal eaten outdoors on a blanket or park bench.', 'Families gathered for a sunny picnic on Oak Hill.'],
+        ['velvet', 'diff_cc', [{ text: 'vel', role: 'syllable', meaning: 'closed syllable (short e)' }, { text: 'vet', role: 'syllable', meaning: 'closed syllable (short e)' }], ['vel', 'vet'], 'Split between l and v (vel-vet).', 'A soft, smooth fabric with a plush feel.', 'The moth\'s wings felt as soft as dark velvet in the moonlight.'],
+      ],
+    }),
+    mkElemSet({
+      id: 'morph_elem_cle',
+      semester: 2,
+      title: 'Consonant-le Final Stable Syllables (-ble, -tle, -ple)',
+      skillLabel: 'Consonant-le Syllables',
+      pattern: 'Consonant-le',
+      patternRule: 'Count back three letters from the end (consonant + l + e) to split off the final stable -le syllable, then read the first syllable.',
+      sortBuckets: [
+        { id: 'closed_cle', label: 'Closed First Syllable (ap-ple, bub-ble)' },
+        { id: 'open_vr_cle', label: 'Open / R-Controlled First (ta-ble, tur-tle)' },
+      ],
+      rows: [
+        ['apple', 'closed_cle', [{ text: 'ap', role: 'syllable', meaning: 'closed syllable (short a)' }, { text: 'ple', role: 'syllable', meaning: 'consonant-le (/pəl/)' }], ['ap', 'ple'], 'Count back three from the end: ap-ple (short a).', 'A crisp, sweet orchard fruit that grows on trees.', 'Apple trees depend on busy spring bees to move pollen.'],
+        ['candle', 'closed_cle', [{ text: 'can', role: 'syllable', meaning: 'closed syllable (short a)' }, { text: 'dle', role: 'syllable', meaning: 'consonant-le (/dəl/)' }], ['can', 'dle'], 'Split before d-l-e: can-dle (short a).', 'A wax stick with a wick that glows when lit.', 'A small lantern is safer outdoors than an open candle.'],
+        ['bubble', 'closed_cle', [{ text: 'bub', role: 'syllable', meaning: 'closed syllable (short u)' }, { text: 'ble', role: 'syllable', meaning: 'consonant-le (/bəl/)' }], ['bub', 'ble'], 'Split before b-l-e: bub-ble (short u).', 'A tiny round pocket of air or gas trapped in liquid or dough.', 'Each gas bubble from yeast helps fresh bread rise in the oven.'],
+        ['puzzle', 'closed_cle', [{ text: 'puz', role: 'syllable', meaning: 'closed syllable (short u)' }, { text: 'zle', role: 'syllable', meaning: 'consonant-le (/zəl/)' }], ['puz', 'zle'], 'Split before z-l-e: puz-zle (short u).', 'A problem or picture made of pieces to fit together.', 'Fitting fossil bones back together is like solving a stone puzzle.'],
+        ['bottle', 'closed_cle', [{ text: 'bot', role: 'syllable', meaning: 'closed syllable (short o)' }, { text: 'tle', role: 'syllable', meaning: 'consonant-le (/təl/)' }], ['bot', 'tle'], 'Split before t-l-e: bot-tle (short o).', 'A narrow-necked container for holding water or milk.', 'Bring a reusable water bottle on the nature trail walk.'],
+        ['little', 'closed_cle', [{ text: 'lit', role: 'syllable', meaning: 'closed syllable (short i)' }, { text: 'tle', role: 'syllable', meaning: 'consonant-le (/təl/)' }], ['lit', 'tle'], 'Split before t-l-e: lit-tle (short i).', 'Small in size or amount.', 'Little fish darted between pond rocks when a shadow passed.'],
+        ['table', 'open_vr_cle', [{ text: 'ta', role: 'syllable', meaning: 'open syllable (long a)' }, { text: 'ble', role: 'syllable', meaning: 'consonant-le (/bəl/)' }], ['ta', 'ble'], 'Split before b-l-e: ta-ble. Open first syllable makes a long.', 'A flat piece of furniture supported by legs.', 'The baker folds stretchy bread dough on a wide wooden table.'],
+        ['maple', 'open_vr_cle', [{ text: 'ma', role: 'syllable', meaning: 'open syllable (long a)' }, { text: 'ple', role: 'syllable', meaning: 'consonant-le (/pəl/)' }], ['ma', 'ple'], 'Split before p-l-e: ma-ple (open long a).', 'A leafy shade tree famous for autumn color and sweet sap.', 'Orange maple leaves drifted slowly across the quiet pond.'],
+        ['noodle', 'open_vr_cle', [{ text: 'noo', role: 'syllable', meaning: 'vowel-team syllable (oo)' }, { text: 'dle', role: 'syllable', meaning: 'consonant-le (/dəl/)' }], ['noo', 'dle'], 'Split before d-l-e: noo-dle (vowel team oo).', 'A thin strip of cooked dough served in soup or pasta.', 'We added carrots and soft pasta to the warm noodle soup.'],
+        ['turtle', 'open_vr_cle', [{ text: 'tur', role: 'syllable', meaning: 'r-controlled syllable (ur)' }, { text: 'tle', role: 'syllable', meaning: 'consonant-le (/təl/)' }], ['tur', 'tle'], 'Split before t-l-e: tur-tle (r-controlled ur).', 'A slow-moving reptile protected by a hard curved shell.', 'A painted turtle climbed onto the warm pond log in the sun.'],
+        ['purple', 'open_vr_cle', [{ text: 'pur', role: 'syllable', meaning: 'r-controlled syllable (ur)' }, { text: 'ple', role: 'syllable', meaning: 'consonant-le (/pəl/)' }], ['pur', 'ple'], 'Split before p-l-e: pur-ple (r-controlled ur).', 'A color formed by blending red and blue.', 'Bean plants sometimes grow small white, pink, or purple flowers.'],
+        ['circle', 'open_vr_cle', [{ text: 'cir', role: 'syllable', meaning: 'r-controlled syllable (ir)' }, { text: 'cle', role: 'syllable', meaning: 'consonant-le (/kəl/)' }], ['cir', 'cle'], 'Split before c-l-e: cir-cle (soft c before i + r-controlled ir).', 'A perfectly round shape with no corners.', 'Monarch butterflies circle upward on rising warm air currents.'],
+      ],
+    }),
+  ];
+  ELEM_WORD_SETS.forEach(function (s) { WORD_SETS.push(s); });
 
   WORD_SETS.forEach(function (s) {
     if (!s.semester) s.semester = 1;

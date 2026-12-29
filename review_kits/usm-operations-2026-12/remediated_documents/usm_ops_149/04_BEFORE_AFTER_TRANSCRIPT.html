@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Simulated reading preview — USM Portland Campus Map (Accessible Directory Edition)</title>
+<style>
+  :root{--navy:#0f2942;--red:#991b1b;--red-bg:#fef2f2;--green:#166534;--green-bg:#f0fdf4;--warn:#78350f;--warn-bg:#fef3c7;--border:#cbd5e1;--bg:#f8fafc;--text:#0f172a;--focus:#0b57d0}
+  *{box-sizing:border-box}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:var(--bg);color:var(--text);line-height:1.55}
+  nav.skip-nav{position:relative}
+  .skip-link{position:absolute;left:-9999px;top:0;background:#fff;color:var(--navy);padding:0.6rem 1rem;font-weight:700;z-index:10}
+  .skip-link:focus{left:0.5rem;top:0.5rem;outline:3px solid var(--focus);outline-offset:2px}
+  a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  .delta-card{display:flex;flex-wrap:wrap;gap:0.5rem 1.25rem;align-items:center;background:#fff;border:1px solid var(--border);border-radius:10px;padding:0.75rem 1rem;margin:0 0 1.1rem;font-size:0.88rem}
+  .delta-card strong{color:var(--navy)}
+  .delta-warn{color:var(--warn);background:var(--warn-bg);border:1px solid #d97706;padding:0.15rem 0.55rem;border-radius:999px;font-weight:700;font-size:0.8rem}
+  .chip-bar{display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center;margin:0 0 0.9rem}
+  .chip-btn{padding:0.3rem 0.75rem;min-height:26px;border-radius:999px;border:1px solid #64748b;background:#fff;color:var(--text);font-size:0.82rem;font-weight:600;cursor:pointer}
+  .chip-btn[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .chip-tools{display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;margin:0 0 0.75rem}
+  .chip-tools input[type="search"]{flex:1 1 180px;min-width:0;max-width:100%;min-height:34px;padding:0.3rem 0.65rem;border:1px solid #64748b;border-radius:8px;font-size:0.86rem;background:#fff;color:var(--text)}
+  .chip-status{font-size:0.82rem;color:#475569;margin-inline-start:auto}
+  ul.transcript li[hidden]{display:none}
+  ul.transcript li[data-kind="warning"]{background:var(--warn-bg);border-color:#d97706;color:var(--warn);font-weight:600}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+  @media (forced-colors:active){.panel,.badge,.chip-btn,.delta-card,ul.transcript li{border:1px solid CanvasText}a:focus-visible,button:focus-visible,input:focus-visible,.skip-link:focus{outline:3px solid Highlight}}
+  @media print{body{background:#fff}.skip-nav,.chip-bar,.chip-tools{display:none!important}.panel{break-inside:avoid;border-color:#000}header{background:#fff;color:#000;border-bottom:2px solid #000}.stat-pill{background:#f1f5f9;color:#000;border:1px solid #94a3b8}}
+  header{background:var(--navy);color:#fff;padding:1.5rem 1.25rem}
+  main{max-width:1100px;margin:1.5rem auto 2.5rem;padding:0 1.25rem}
+  .stats{display:flex;flex-wrap:wrap;gap:0.45rem;margin-top:0.75rem}
+  .stat-pill{display:inline-block;padding:0.18rem 0.6rem;border-radius:999px;background:rgba(255,255,255,0.16);color:#fff;font-size:0.8rem;font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1.25rem}
+  .panel{background:#fff;border:1px solid var(--border);border-radius:10px;padding:1.25rem;min-width:0}
+  .panel.before{border-top:5px solid var(--red)}
+  .panel.after{border-top:5px solid var(--green)}
+  h1{margin:0 0 0.25rem;font-size:1.5rem}
+  h2{margin:0 0 0.75rem;font-size:1.1rem}
+  .badge{display:inline-block;padding:0.2rem 0.6rem;border-radius:999px;font-size:0.8rem;font-weight:700;margin-bottom:0.75rem}
+  .before .badge{background:var(--red-bg);color:var(--red)}
+  .after .badge.pass{background:var(--green-bg);color:var(--green)}
+  .after .badge.fail{background:var(--red-bg);color:var(--red)}
+  .after .badge.unverified{background:var(--warn-bg);color:var(--warn);border:1px solid #b45309}
+  ul.transcript{list-style:none;padding:0;margin:0;font-family:ui-monospace,Consolas,monospace;font-size:0.86rem}
+  ul.transcript li{padding:0.45rem 0.65rem;margin-bottom:0.4rem;border-radius:6px;background:#f8fafc;border:1px solid #e2e8f0;word-break:break-word}
+  .after ul.transcript li{background:var(--green-bg);border-color:#bbf7d0}
+  .before ul.transcript li{background:var(--red-bg);border-color:#fecaca}
+</style>
+</head>
+<body>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#comparison-main">Skip to comparison</a></nav>
+<header>
+  <h1>Before and after · Simulated reading preview</h1>
+  <p style="margin:0;opacity:0.9">USM Portland Campus Map (Accessible Directory Edition)</p>
+  <div class="stats" aria-label="Remediated semantic structure counts">
+    <span class="stat-pill">7 Headings</span>
+    <span class="stat-pill">3 Tables</span>
+    <span class="stat-pill">0 Described Graphics</span>
+    <span class="stat-pill">2 Links</span>
+    <span class="stat-pill">3 Landmarks</span>
+  </div>
+</header>
+<main id="comparison-main">
+  <p>This preview uses extracted text and HTML structure. Actual announcements vary by reader and settings. Test the files with assistive technology before sharing.</p>
+  <section class="delta-card" aria-label="Before to after semantic delta summary">
+    <span><strong>Source preview:</strong> readable (13 lines)</span>
+    <span><strong>Remediated cues:</strong> 90 structured announcements (7 headings, 3 tables, 3 landmarks)</span>
+    
+  </section>
+  <div class="grid">
+    <section class="panel before" aria-labelledby="before-h">
+      <span class="badge">Original Document (Before)</span>
+      <h2 id="before-h">Original text preview</h2>
+      <ul class="transcript">
+        <li>[Reported findings] Baseline veraPDF 1.30.2 PDF/UA-2 failed 9 check(s) across 4 ISO 14289-2 rule(s).</li>
+        <li>[Source text] DURHAM  ST</li>
+        <li>[Source text] I-295 SOUTH</li>
+        <li>[Source text] I-295 NORTH</li>
+        <li>[Source text] FALMOUTH  ST</li>
+        <li>[Source text] To Gorham</li>
+        <li>[Source text] campus and</li>
+        <li>[Source text] SURRENDEN ST</li>
+        <li>[Source text] EXETER  ST</li>
+        <li>[Source text] 100</li>
+        <li>[Source text] EXIT</li>
+        <li>[Source text] 6B</li>
+        <li>[Preview truncated] 250 additional line(s) omitted (showing first 11 of 261).</li>
+      </ul>
+    </section>
+    <section class="panel after" aria-labelledby="after-h">
+      <span class="badge unverified">PDF/UA-2: 0 failed checks (29,495 passed; baseline 9 failed)</span>
+      <h2 id="after-h">Simulated reading after remediation</h2>
+      <div class="chip-tools">
+        <label for="after-search" style="font-size:0.84rem;font-weight:700">Search:</label>
+        <input id="after-search" type="search" placeholder="Filter announcements..." autocomplete="off">
+        <button type="button" class="chip-btn" id="copy-transcript-btn">Copy Transcript</button>
+      </div>
+      <div class="chip-bar" role="group" aria-label="Filter remediated announcements by element type">
+        <button type="button" class="chip-btn" data-kind="all" aria-pressed="true">All (90)</button>
+        <button type="button" class="chip-btn" data-kind="heading" aria-pressed="false">Headings (7)</button>
+        <button type="button" class="chip-btn" data-kind="table" aria-pressed="false">Tables (3)</button>
+        <button type="button" class="chip-btn" data-kind="link" aria-pressed="false">Links (2)</button>
+        <button type="button" class="chip-btn" data-kind="landmark" aria-pressed="false">Landmarks (3)</button>
+        <span id="after-filter-status" class="chip-status" role="status" aria-live="polite">Showing 90 of 90</span>
+      </div>
+      <ul class="transcript" id="after-transcript">
+        <li data-kind="landmark">[Landmark: Banner]</li>
+        <li data-kind="text">[Paragraph] University of Southern Maine | Campus Maps &amp; Wayfinding</li>
+        <li data-kind="heading">[Heading Level 1] USM Portland Campus Map (Accessible Directory Edition)</li>
+        <li data-kind="text">[Paragraph] Complete Building Directory, Office Locations, Parking Facilities, and Transit Legend</li>
+        <li data-kind="landmark">[Landmark: Main Content]</li>
+        <li data-kind="heading">[Heading Level 2] Campus Wayfinding Overview and Map Legend</li>
+        <li data-kind="text">[Paragraph] Campus: University of Southern Maine, Portland Campus</li>
+        <li data-kind="text">[Paragraph] Primary Corridors: Bedford St, Deering Ave, Durham St, Exeter St, Falmouth St, Forest Ave</li>
+        <li data-kind="text">[Paragraph] Highway &amp; Transit Access: I-295 Exits 6A &amp; 6B; METRO Husky Line (Gorham-Bound &amp; Portland Downtown)</li>
+        <li data-kind="text">[Paragraph] Accessible Campus Map Notice: The original source PDF is a single-page visual map of the USM Portland Campus. This accessible directory organizes ever</li>
+        <li data-kind="heading">[Heading Level 3] Map Legend Symbols and Facilities</li>
+        <li data-kind="list">[List item] Campus Building: Academic, administrative, and residential buildings listed by street below.</li>
+        <li data-kind="list">[List item] Admissions Welcome Center: Located on Bedford Street near McGoldrick Center and Abromson Center.</li>
+        <li data-kind="list">[List item] Accessible Parking &amp; General Parking: Parking Garage 1, Parking Garage 2 (off Bedford Street), and surface lots P1, P6, P9, and P1</li>
+        <li data-kind="link">[Link] USM Parking Services</li>
+        <li data-kind="list">[List item] Emergency Telephone: Blue-light emergency telephones distributed across campus walkways and lots.</li>
+        <li data-kind="list">[List item] METRO Husky Line Transit: Gorham-Bound METRO Husky Line and Portland Downtown METRO Husky Line stops along Bedford Street and Falm</li>
+        <li data-kind="list">[List item] Additional Campus Amenities: Bike Racks, Crosswalks, Stairs, Skywalk (linking Luther Bonney Hall and Masterton Hall), Food and Cof</li>
+        <li data-kind="heading">[Heading Level 2] Portland Campus Building and Office Directory</li>
+        <li data-kind="heading">[Heading Level 3] Bedford Street</li>
+        <li data-kind="table">[Table &quot;USM Portland Campus Buildings and Offices on Bedford Street&quot;: 15 rows, headers: Address &amp; Building | Offices, Departments, and Services | 25 Bedford St - Portland Commons | 34-44 Bedford St - Wishcamper Center | 35 Bedford St - McGoldrick Center for Career &amp; Student Success | 71 Bedford St - Masterton Hall]</li>
+        <li data-kind="table">[Table header] Address &amp; Building</li>
+        <li data-kind="table">[Table header] Offices, Departments, and Services</li>
+        <li data-kind="table">[Table header] 25 Bedford St - Portland Commons</li>
+        <li data-kind="table">[Table cell] Residence Hall; Residential Life; Office for Student Affairs</li>
+        <li data-kind="table">[Table header] 34-44 Bedford St - Wishcamper Center</li>
+        <li data-kind="table">[Table cell] Catherine Cutler Institute; Dean of College of Management and Human Service; Enrollment Management; Finance and Administ</li>
+        <li data-kind="table">[Table header] 35 Bedford St - McGoldrick Center for Career &amp; Student Success</li>
+        <li data-kind="table">[Table cell] Career and Employment Hub; Dining Services; Husky Brew Cafe/Pub; Intercultural Student Affairs; Orientation and First Ye</li>
+        <li data-kind="table">[Table header] 71 Bedford St - Masterton Hall</li>
+        <li data-kind="table">[Table cell] Department of Tourism and Hospitality; School of Nursing; School of Social Work</li>
+        <li data-kind="table">[Table header] 85 Bedford St - Luther Bonney Hall</li>
+        <li data-kind="table">[Table cell] Academic Assessment and Testing Services; Advising; Campus Card Services; Credit for Prior Learning; Department of Engli</li>
+        <li data-kind="table">[Table header] 88 Bedford St - Abromson Community Education Center</li>
+        <li data-kind="table">[Table cell] Admissions; Conference Services; Hannaford Hall; Parking Services; University Events; connected to Parking Garage 1 and </li>
+        <li data-kind="table">[Table header] 92 Bedford St</li>
+        <li data-kind="table">[Table cell] Free Press Newspaper; WMPG Radio</li>
+        <li data-kind="table">[Table header] 94 Bedford St</li>
+        <li data-kind="table">[Table cell] Women and Gender Studies</li>
+        <li data-kind="table">[Table header] 98 Bedford St</li>
+        <li data-kind="table">[Table cell] Stonecoast MFA; Social and Behavioral Sciences</li>
+        <li data-kind="table">[Table header] 102 Bedford St</li>
+        <li data-kind="table">[Table cell] Office of Marketing; Oakhurst Campus Food Pantry</li>
+        <li data-kind="table">[Table header] 106 Bedford St</li>
+        <li data-kind="table">[Table cell] Office of Strategic Communications</li>
+        <li data-kind="table">[Table header] 111 Bedford St - Crewe Center for the Arts</li>
+        <li data-kind="table">[Table cell] Center for Book Arts; Great Hall Gallery; School of Music</li>
+        <li data-kind="table">[Table header] 120 Bedford St</li>
+        <li data-kind="table">[Table cell] Human Resources</li>
+        <li data-kind="table">[Table header] 126 Bedford St</li>
+        <li data-kind="table">[Table cell] Research Integrity and Outreach, Maine Regulatory Training and Ethics Center; World Affairs Council of Maine</li>
+        <li data-kind="heading">[Heading Level 3] Deering Avenue, Durham Street, and Exeter Street</li>
+        <li data-kind="table">[Table &quot;USM Portland Campus Buildings on Deering Avenue, Durham Street, and Exeter Stree&quot;: 11 rows, headers: Address &amp; Building | Offices, Departments, and Services | 228 Deering Ave | 21 Durham St | 37 Durham St | 39 Exeter St]</li>
+        <li data-kind="table">[Table header] Address &amp; Building</li>
+        <li data-kind="table">[Table header] Offices, Departments, and Services</li>
+        <li data-kind="table">[Table header] 228 Deering Ave</li>
+        <li data-kind="table">[Table cell] Dean of College of Arts, Humanities, and Social Sciences</li>
+        <li data-kind="table">[Table header] 21 Durham St</li>
+        <li data-kind="table">[Table cell] Communications and Media Studies Production Center</li>
+        <li data-kind="table">[Table header] 37 Durham St</li>
+        <li data-kind="table">[Table cell] Mail Services; Facilities Trades</li>
+        <li data-kind="table">[Table header] 39 Exeter St</li>
+        <li data-kind="table">[Table cell] Public Safety</li>
+        <li data-kind="table">[Table header] 45 Exeter St</li>
+        <li data-kind="table">[Table cell] Academic Assessment; Educational Partnerships</li>
+        <li data-kind="table">[Table header] 47 Exeter St</li>
+        <li data-kind="table">[Table cell] Veterans Upward Bound</li>
+        <li data-kind="table">[Table header] 49 Exeter St</li>
+        <li data-kind="table">[Table cell] Military-Affiliated Student Hub (MASH)</li>
+        <li data-kind="table">[Table header] 55 Exeter St</li>
+        <li data-kind="table">[Table cell] Small Business Development Center</li>
+        <li data-kind="table">[Table header] 59 Exeter St</li>
+        <li data-kind="table">[Table cell] Facilities Management (Admin) and Capital Planning Project Management</li>
+        <li data-kind="table">[Table header] 65 Exeter St</li>
+        <li data-kind="table">[Table cell] University of Maine System Offices</li>
+        <li data-kind="heading">[Heading Level 3] Falmouth Street and Forest Avenue</li>
+        <li data-kind="table">[Table &quot;USM Portland Campus Buildings on Falmouth Street and Forest Avenue&quot;: 5 rows, headers: Address &amp; Building | Offices, Departments, and Services | 66 Falmouth St - Sullivan Gym Complex | 70 Falmouth St - Science Building | 96 Falmouth St - Payson Smith Hall | 314 Forest Ave - Glickman Family Library]</li>
+        <li data-kind="table">[Table header] Address &amp; Building</li>
+        <li data-kind="table">[Table header] Offices, Departments, and Services</li>
+        <li data-kind="table">[Table header] 66 Falmouth St - Sullivan Gym Complex</li>
+        <li data-kind="table">[Table cell] Facilities Administrative; Fitness Center; University Health Services, Portland Health Center; Recovery Oriented Campus </li>
+        <li data-kind="table">[Table header] 70 Falmouth St - Science Building</li>
+        <li data-kind="table">[Table cell] BioIN &amp; BioPILOT Labs; Boyne Family Advanced Simulation Center; Chemistry, Dept. of; Composite Engineering Research Lab </li>
+        <li data-kind="table">[Table header] 96 Falmouth St - Payson Smith Hall</li>
+        <li data-kind="table">[Table cell] Department of Communications and Media Studies; Department of History; Department of Leadership and Organizational Studi</li>
+        <li data-kind="table">[Table header] 314 Forest Ave - Glickman Family Library</li>
+        <li data-kind="table">[Table cell] Center for Academic Innovation; Dean of Libraries and Learning; Glickman Family Library; Honors Center; Honors Lounge; L</li>
+        <li data-kind="landmark">[Landmark: Footer]</li>
+        <li data-kind="text">[Paragraph] Accessibility Remediation Notice (Unsigned Working Draft): This accessible HTML edition and its companion PDF/UA-2 tagged document were produced for h</li>
+        <li data-kind="link">[Link] USM Portland Campus Map (Accessible Directory Edition) source PDF</li>
+      </ul>
+    </section>
+  </div>
+</main>
+<script>
+(function () {
+  var btns = Array.prototype.slice.call(document.querySelectorAll('.chip-btn[data-kind]'));
+  var items = Array.prototype.slice.call(document.querySelectorAll('#after-transcript li'));
+  var searchEl = document.getElementById('after-search');
+  var copyBtn = document.getElementById('copy-transcript-btn');
+  var status = document.getElementById('after-filter-status');
+  var activeKind = 'all';
+  var activeLabel = 'total';
+  function applyFilter() {
+    var q = (searchEl ? searchEl.value : '').trim().toLowerCase();
+    var shown = 0;
+    items.forEach(function (li) {
+      var kindOk = activeKind === 'all' || li.getAttribute('data-kind') === activeKind;
+      var qOk = !q || (li.textContent || '').toLowerCase().indexOf(q) !== -1;
+      var vis = kindOk && qOk;
+      li.hidden = !vis;
+      if (vis) shown += 1;
+    });
+    if (status) {
+      status.textContent = 'Showing ' + shown + ' ' + (activeKind === 'all' ? 'total' : activeLabel.toLowerCase()) + ' of ' + items.length + ' announcements' + (q ? ' matching "' + q + '"' : '');
+    }
+  }
+  btns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      activeKind = btn.getAttribute('data-kind') || 'all';
+      activeLabel = (btn.textContent || activeKind).replace(/\s*\(\d+\)\s*$/, '').trim();
+      btns.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+      applyFilter();
+    });
+  });
+  if (searchEl) {
+    searchEl.addEventListener('input', applyFilter);
+    searchEl.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && !ev.isComposing && searchEl.value) {
+        searchEl.value = '';
+        applyFilter();
+      }
+    });
+  }
+  if (copyBtn) {
+    copyBtn.addEventListener('click', function () {
+      var text = items.filter(function (li) { return !li.hidden; }).map(function (li) { return li.textContent || ''; }).join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          if (status) status.textContent = 'Copied ' + items.filter(function (li) { return !li.hidden; }).length + ' visible announcement(s) to clipboard.';
+        }).catch(function () {
+          if (status) status.textContent = 'Clipboard unavailable in this browser context.';
+        });
+      } else if (status) {
+        status.textContent = 'Clipboard API unavailable; select and copy from the transcript list.';
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

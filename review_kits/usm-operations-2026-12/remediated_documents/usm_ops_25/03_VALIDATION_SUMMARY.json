@@ -5,7 +5,7 @@
     "sourceUrl": "https://usm.maine.edu/public-safety/wp-content/uploads/sites/388/2026/03/USM-PD-Annual-Report-2025-C.pdf",
     "originalPages": 37
   },
-  "generatedAt": "2026-12-18T20:10:40.872Z",
+  "generatedAt": "2026-12-27T02:36:07.679Z",
   "status": "UNSIGNED_DRAFT_HELD_FOR_HUMAN_REVIEW",
   "verapdfUa2": {
     "before": {
@@ -49,7 +49,8 @@
     },
     "after": {
       "isCompliant": true,
-      "passedChecks": 30257,
+      "compliant": true,
+      "passedChecks": 38804,
       "failedChecks": 0,
       "passedRules": 1727,
       "failedRules": 0,
@@ -64,7 +65,7 @@
   },
   "comprehensiveQa": {
     "stage1FailCount": 0,
-    "stage1WarnCount": 1,
+    "stage1WarnCount": 0,
     "stage2FailCount": 0,
     "stage2WarnCount": 0,
     "stage2Findings": []
@@ -79,5 +80,7 @@
     "taggedPdfUa2": "02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
     "validationSummaryJson": "03_VALIDATION_SUMMARY.json",
     "validationSummaryHtml": "03_VALIDATION_SUMMARY.html"
-  }
+  },
+  "humanReviewed": false,
+  "unsignedReviewDraft": true
 }

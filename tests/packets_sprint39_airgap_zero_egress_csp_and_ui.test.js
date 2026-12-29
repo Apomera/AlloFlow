@@ -208,7 +208,7 @@ describe('Sprint 39: Browser-enforced zero-egress CSP & air-gap UI for Mode A (-
   it('keeps Teacher Day-1 Quick-Start Card studio counts synced to 14 studios and 12-studio Firm-Up Radar', () => {
     const modeA = districtSetup.buildDistrictConfig({ mode: 'offline', name: 'Oakridge USD' });
     const cardHtml = districtSetup.formatTeacherRolloutCardHtml(modeA);
-    expect(cardHtml).toContain('all 14 K–8 Literacy &amp; Visual Math studios');
+    expect(cardHtml).toContain('17 K–12 Literacy &amp; Visual Math studios');
     expect(cardHtml).toContain('12-studio Firm-Up Radar');
   });
 });

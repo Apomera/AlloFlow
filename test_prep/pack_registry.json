@@ -1446,6 +1446,36 @@
       "portfolioCategories": [
         "workforce-vocational"
       ]
+    },
+    {
+      "id": "hiset-complete-foundation-pilot",
+      "sourcePath": "test_prep/hiset_complete_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "public",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ]
+    },
+    {
+      "id": "casas-nrs-efl-foundation-pilot",
+      "sourcePath": "test_prep/casas_nrs_efl_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "public",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "uscis-citizenship-foundation-pilot",
+      "sourcePath": "test_prep/uscis_citizenship_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "public",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
     }
   ]
 }

@@ -67,10 +67,13 @@ footer { margin-top: 2.25rem; padding-top: 1rem; border-top: 1px solid var(--bor
   .skip-link { display: none; }
   .table-wrap { overflow: visible; border: none; }
 }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) { a:focus-visible { outline: 3px solid Highlight; } th, td { border: 1px solid CanvasText; } }
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 <header>
   <p class="doc-kicker">USM Institutional Accreditation | Official Correspondence</p>
   <h1>NEASC CIHE Acceptance of Fifth-Year Interim Report (November 30, 2016)</h1>
@@ -89,7 +92,7 @@ footer { margin-top: 2.25rem; padding-top: 1rem; border-top: 1px solid var(--bor
 <section aria-labelledby="sec-3"><h2 id="sec-3">Enrollment, Retention, Leadership, and Faculty Capacity</h2><p>USM welcomed its largest incoming class in a decade in Fall 2016 (1,800 new students), doubled its honors program, increased graduate enrollment by about 12%, and allocated $1.0 million for transfer student merit aid. With a headcount of 7,739, USM set aspirational goals of 10,000 headcount, 72% retention (up from 63%), and 55% six-year graduation (up from 33%), referencing Standards 5.6 and 8.6.</p><p>While welcoming the arrival of a new president and permanent provost, the Commission noted that full-time faculty declined from 372 in FY2013 to 265 in FY2016, straining advising, governance, outreach, curriculum development, and scholarship. The Spring 2018 report was requested to address leadership stability and sufficient full-time faculty under Standards 3.12 and 6.2.</p></section>
 <section aria-labelledby="sec-4"><h2 id="sec-4">Assessment of Student Learning Outcomes</h2><p>The Commission commended USM's campus-wide assessment committee (formed in 2012), institutional assessment calendar, faculty workshops, and the Assessment of Student Learning Plan template, with 39 of 41 programs submitting updated results in Spring 2015.</p><p>Because closing the assessment loop remained challenging for some programs, the Spring 2018 report was asked to document continued progress in using assessment results for program improvement under Educational Effectiveness Standards 8.3, 8.8, and 8.10.</p><p>Copy furnished to Mr. Samuel E. Collins (governing board chair) and the Visiting Team.</p></section>
 <section aria-labelledby="standards-cited"><h2 id="standards-cited">NEASC Accreditation Standards Cited</h2>
-<div class="table-wrap" role="region" tabindex="0" aria-label="NEASC Accreditation Standards Cited in Commission Letter">
+<div class="table-wrap" tabindex="0">
 <table>
 <caption>NEASC Accreditation Standards Referenced</caption>
 <thead><tr><th scope="col">Standard Reference</th><th scope="col">Summary of Guidance</th></tr></thead>

@@ -9,8 +9,72 @@
 
 const fs = require('fs');
 const path = require('path');
+const net = require('net');
+const dns = require('dns').promises;
 
 const MAX_GOOGLE_EXPORT_BYTES = 25 * 1024 * 1024;
+
+function isPrivateOrReservedIp(ipRaw) {
+  const ip = String(ipRaw || '').trim().replace(/^\[|\]$/g, '').split('%')[0].toLowerCase();
+  if (!ip) return true;
+  if (ip.startsWith('::ffff:')) {
+    return isPrivateOrReservedIp(ip.slice('::ffff:'.length));
+  }
+  const v = net.isIP(ip);
+  if (v === 4) {
+    const parts = ip.split('.').map(Number);
+    if (parts.length !== 4 || parts.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) return true;
+    const [a, b, c] = parts;
+    if (a === 0 || a === 10 || a === 127) return true;
+    if (a === 100 && b >= 64 && b <= 127) return true; // CGNAT 100.64.0.0/10
+    if (a === 169 && b === 254) return true; // link-local / cloud metadata
+    if (a === 172 && b >= 16 && b <= 31) return true; // RFC 1918
+    if (a === 192 && b === 0 && c === 0) return true; // IETF protocol
+    if (a === 192 && b === 0 && c === 2) return true; // RFC 5737 TEST-NET-1
+    if (a === 192 && b === 168) return true; // RFC 1918
+    if (a === 198 && (b === 18 || b === 19)) return true; // benchmarking
+    if (a === 198 && b === 51 && c === 100) return true; // RFC 5737 TEST-NET-2
+    if (a === 203 && b === 0 && c === 113) return true; // RFC 5737 TEST-NET-3
+    if (a >= 224) return true; // multicast & reserved
+    return false;
+  }
+  if (v === 6) {
+    if (ip === '::' || ip === '::1') return true;
+    if (/^(?:fc|fd)[0-9a-f]{2}:/i.test(ip)) return true; // ULA fc00::/7
+    if (/^fe[89ab][0-9a-f]:/i.test(ip)) return true; // link-local fe80::/10
+    if (/^ff[0-9a-f]{2}:/i.test(ip)) return true; // multicast ff00::/8
+    if (/^2001:db8:/i.test(ip)) return true; // documentation
+    return false;
+  }
+  return true;
+}
+
+async function verifyHostResolvesPublic(hostname, lookupImpl) {
+  const host = String(hostname || '').trim().toLowerCase();
+  if (!host || !isTrustedGoogleDownloadHost(host)) {
+    throw new Error(`Refusing untrusted Google download host (${host || 'empty'}).`);
+  }
+  if (net.isIP(host)) {
+    throw new Error(`Refusing direct IP address for Google download (${host}).`);
+  }
+  const doLookup = typeof lookupImpl === 'function' ? lookupImpl : (h) => dns.lookup(h, { all: true, verbatim: true });
+  let addrs;
+  try {
+    addrs = await doLookup(host);
+  } catch (err) {
+    throw new Error(`DNS resolution failed for ${host}: ${err && err.message ? err.message : String(err)}`);
+  }
+  const list = Array.isArray(addrs) ? addrs : (addrs && addrs.address ? [addrs] : []);
+  if (!list.length) {
+    throw new Error(`DNS resolution returned no addresses for ${host}.`);
+  }
+  for (const entry of list) {
+    const addr = typeof entry === 'string' ? entry : (entry && entry.address);
+    if (isPrivateOrReservedIp(addr)) {
+      throw new Error(`Refusing Google download host ${host} resolving to non-public IP (${addr || 'unknown'}).`);
+    }
+  }
+}
 
 const GOOGLE_DOC_PATTERNS = [
   { kind: 'document', ext: '.docx', format: 'docx', expectedMagic: 'zip', re: /^https:\/\/docs\.google\.com\/(?:a\/[^/]+\/)?document\/(?:u\/\d+\/)?d\/([a-zA-Z0-9_-]{15,128})(?:\/|$|\?|#)/i },
@@ -41,6 +105,8 @@ function parsePublicGoogleDocUrl(rawUrl) {
   let parsed;
   try { parsed = new URL(input); } catch (_) { return null; }
   if (parsed.protocol !== 'https:') return null;
+  if (parsed.username || parsed.password) return null;
+  if (parsed.port && parsed.port !== '443') return null;
   const host = parsed.hostname.toLowerCase();
   if (host === 'docs.google.com') {
     for (const pat of GOOGLE_DOC_PATTERNS) {
@@ -144,24 +210,37 @@ function sniffDriveExtension(buf, headers) {
 
 const MAX_GOOGLE_REDIRECTS = 5;
 
-async function fetchGoogleWithTrustedRedirects(startUrl, fetchImpl, timeoutMs, info) {
+async function fetchGoogleWithTrustedRedirects(startUrl, fetchImpl, timeoutMs, info, lookupImpl, skipDnsCheck) {
   let currentUrl = startUrl;
   let res = null;
   for (let hop = 0; hop <= MAX_GOOGLE_REDIRECTS; hop++) {
-    res = await fetchImpl(currentUrl, {
-      redirect: 'manual',
-      credentials: 'omit',
-      signal: typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function'
-        ? AbortSignal.timeout(timeoutMs)
-        : undefined,
-      headers: { 'User-Agent': 'AlloFlow-MCP-Intake/1.0' },
-    });
+    let curParsed;
+    try { curParsed = new URL(currentUrl); } catch (_) { curParsed = null; }
+    if (!curParsed || curParsed.protocol !== 'https:' || (curParsed.port && curParsed.port !== '443') || curParsed.username || curParsed.password || !isTrustedGoogleDownloadHost(curParsed.hostname)) {
+      throw new Error(`Refusing unexpected Google download URL (${curParsed ? curParsed.hostname : 'invalid URL'}).`);
+    }
+    if (!skipDnsCheck) {
+      await verifyHostResolvesPublic(curParsed.hostname, lookupImpl);
+    }
+    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(new Error(`Google export timed out after ${timeoutMs}ms`)), timeoutMs) : null;
+    if (timer && typeof timer.unref === 'function') timer.unref();
+    try {
+      res = await fetchImpl(currentUrl, {
+        redirect: 'manual',
+        credentials: 'omit',
+        signal: ctrl ? ctrl.signal : undefined,
+        headers: { 'User-Agent': 'AlloFlow-MCP-Intake/1.0' },
+      });
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
     if (res && res.status >= 300 && res.status < 400) {
       const loc = res.headers && typeof res.headers.get === 'function' ? String(res.headers.get('location') || '').trim() : '';
       if (!loc) throw new Error(`Google export returned redirect (HTTP ${res.status}) with no Location header.`);
       let nextParsed;
       try { nextParsed = new URL(loc, currentUrl); } catch (_) { nextParsed = null; }
-      if (!nextParsed || nextParsed.protocol !== 'https:' || nextParsed.port || nextParsed.username || nextParsed.password || !isTrustedGoogleDownloadHost(nextParsed.hostname)) {
+      if (!nextParsed || nextParsed.protocol !== 'https:' || (nextParsed.port && nextParsed.port !== '443') || nextParsed.username || nextParsed.password || !isTrustedGoogleDownloadHost(nextParsed.hostname)) {
         throw new Error(`Refusing unexpected redirect outside trusted Google download hosts (${nextParsed ? nextParsed.hostname : 'invalid URL'}).`);
       }
       if (hop === MAX_GOOGLE_REDIRECTS) {
@@ -182,7 +261,7 @@ async function fetchGoogleWithTrustedRedirects(startUrl, fetchImpl, timeoutMs, i
   if (typeof res.url === 'string' && res.url.trim()) {
     let finalParsed;
     try { finalParsed = new URL(res.url); } catch (_) { finalParsed = null; }
-    if (!finalParsed || finalParsed.protocol !== 'https:' || finalParsed.port || finalParsed.username || finalParsed.password || !isTrustedGoogleDownloadHost(finalParsed.hostname)) {
+    if (!finalParsed || finalParsed.protocol !== 'https:' || (finalParsed.port && finalParsed.port !== '443') || finalParsed.username || finalParsed.password || !isTrustedGoogleDownloadHost(finalParsed.hostname)) {
       throw new Error(`Refusing unexpected redirect outside trusted Google download hosts (${finalParsed ? finalParsed.hostname : 'invalid URL'}).`);
     }
   }
@@ -245,11 +324,15 @@ async function fetchPublicGoogleDocToFile(rawUrl, destDir, opts = {}) {
   if (!info) {
     throw new Error('Unsupported URL. Provide a public https://docs.google.com/(document|spreadsheets|presentation)/d/<ID> or https://drive.google.com/file/d/<ID> URL.');
   }
-  const fetchImpl = typeof opts.fetchImpl === 'function' ? opts.fetchImpl : fetch;
+  const hasCustomFetch = typeof opts.fetchImpl === 'function';
+  const fetchImpl = hasCustomFetch ? opts.fetchImpl : fetch;
+  const lookupImpl = typeof opts.lookupImpl === 'function' ? opts.lookupImpl : null;
+  // When a test injects a custom fetchImpl without a custom lookupImpl, avoid live network DNS queries.
+  const skipDnsCheck = hasCustomFetch && !lookupImpl && opts.enforceDnsWithCustomFetch !== true;
   const maxBytes = Number.isFinite(opts.maxBytes) ? Math.max(1024, opts.maxBytes) : MAX_GOOGLE_EXPORT_BYTES;
   const timeoutMs = Number.isFinite(opts.timeoutMs) ? Math.max(1000, opts.timeoutMs) : 30000;
 
-  let res = await fetchGoogleWithTrustedRedirects(info.exportUrl, fetchImpl, timeoutMs, info);
+  let res = await fetchGoogleWithTrustedRedirects(info.exportUrl, fetchImpl, timeoutMs, info, lookupImpl, skipDnsCheck);
   let buf = await readBoundedResponseBuffer(res, maxBytes, info.ext);
 
   let finalExt = info.ext;
@@ -270,7 +353,7 @@ async function fetchPublicGoogleDocToFile(rawUrl, destDir, opts = {}) {
   // retry once against drive.usercontent.google.com/download with confirm=t.
   if (!magicValid && info.kind === 'drive_file' && looksLikeDriveVirusScanInterstitial(buf)) {
     const confirmUrl = `https://drive.usercontent.google.com/download?id=${encodeURIComponent(info.docId)}&export=download&confirm=t`;
-    res = await fetchGoogleWithTrustedRedirects(confirmUrl, fetchImpl, timeoutMs, info);
+    res = await fetchGoogleWithTrustedRedirects(confirmUrl, fetchImpl, timeoutMs, info, lookupImpl, skipDnsCheck);
     buf = await readBoundedResponseBuffer(res, maxBytes, info.ext);
     check = validateMagic(buf, res.headers);
     magicValid = check.valid;
@@ -309,7 +392,9 @@ async function fetchPublicGoogleDocToFile(rawUrl, destDir, opts = {}) {
 
 module.exports = {
   MAX_GOOGLE_EXPORT_BYTES,
+  isPrivateOrReservedIp,
   isTrustedGoogleDownloadHost,
+  verifyHostResolvesPublic,
   parsePublicGoogleDocUrl,
   fetchPublicGoogleDocToFile,
 };

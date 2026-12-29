@@ -5,7 +5,7 @@
   "office": "USM Institutional Accreditation (NECHE / NEASC)",
   "pages": 32,
   "sourceUrl": "https://usm.maine.edu/accreditation/wp-content/uploads/sites/535/2022/12/NECHE_CIHE-Standards-for-Accreditation.pdf",
-  "generatedAt": "2026-12-18T23:38:09.498Z",
+  "generatedAt": "2026-12-26T16:36:05.200Z",
   "baseline": {
     "bytes": 1656157,
     "compliant": false,
@@ -15,15 +15,15 @@
     "passedChecks": 18056
   },
   "remediated": {
-    "htmlBytes": 91894,
-    "pdfBytes": 290646,
+    "htmlBytes": 91519,
+    "pdfBytes": 295179,
     "mathMlAfCount": 0,
     "verapdf": {
       "compliant": true,
       "failedRules": 0,
       "failedChecks": 0,
       "passedRules": 1727,
-      "passedChecks": 61289,
+      "passedChecks": 61094,
       "ruleSummaries": []
     },
     "axe": {
@@ -61,5 +61,7 @@
       "total": 11
     },
     "kerningFixNote": "Letter-spaced NEASC address footer on p. 32 de-kerned cleanly against 00_ORIGINAL_SOURCE.pdf (0 remaining spaced-letter hits)."
-  }
+  },
+  "humanReviewed": false,
+  "unsignedReviewDraft": true
 }

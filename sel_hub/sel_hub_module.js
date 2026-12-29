@@ -3350,6 +3350,55 @@
       var selBrowseAreaOpen = _selBrowseAreaOpen[0], setSelBrowseAreaOpen = _selBrowseAreaOpen[1];
       var _selTeacherToolsOpen = React.useState(false);
       var selTeacherToolsOpen = _selTeacherToolsOpen[0], setSelTeacherToolsOpen = _selTeacherToolsOpen[1];
+      var _selScopeOpen = React.useState(false);
+      var selScopeOpen = _selScopeOpen[0], setSelScopeOpen = _selScopeOpen[1];
+      var _selScopeBand = React.useState(function () {
+        var gb = gradeBand(toolGradeLevel);
+        return gb === 'elementary' ? 'K-5' : gb === 'high' ? '9-12' : '6-8';
+      });
+      var selScopeBand = _selScopeBand[0], setSelScopeBand = _selScopeBand[1];
+      var _selScopeWeek = React.useState(1);
+      var selScopeWeek = _selScopeWeek[0], setSelScopeWeek = _selScopeWeek[1];
+      var _selScopeLang = React.useState('en');
+      var selScopeLang = _selScopeLang[0], setSelScopeLang = _selScopeLang[1];
+      var _selScopeRev = React.useState(0);
+      var selScopeRev = _selScopeRev[0], setSelScopeRev = _selScopeRev[1];
+      function _ensureSelScopeScript() {
+        if (window.AlloSelScopeSequence30Wk && typeof window.AlloSelScopeSequence30Wk.getLesson === 'function') {
+          return Promise.resolve(window.AlloSelScopeSequence30Wk);
+        }
+        return new Promise(function (resolve) {
+          try {
+            var existing = document.querySelector('script[data-allo-sel-scope="1"]');
+            if (existing) {
+              existing.addEventListener('load', function () { setSelScopeRev(function (n) { return n + 1; }); resolve(window.AlloSelScopeSequence30Wk || null); });
+              existing.addEventListener('error', function () { resolve(null); });
+              return;
+            }
+            var sc = document.createElement('script');
+            sc.src = 'packets_sel_scope_sequence.js';
+            sc.async = true;
+            sc.setAttribute('data-allo-sel-scope', '1');
+            sc.onload = function () { setSelScopeRev(function (n) { return n + 1; }); resolve(window.AlloSelScopeSequence30Wk || null); };
+            sc.onerror = function () { resolve(null); };
+            (document.head || document.body).appendChild(sc);
+          } catch (_) { resolve(null); }
+        });
+      }
+      function _downloadSelScopeHtml(htmlStr, fileName) {
+        try {
+          var blob = new Blob([htmlStr], { type: 'text/html;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 5000);
+          if (typeof addToast === 'function') addToast('Saved ' + fileName, 'success');
+        } catch (_) {}
+      }
       var _builderUndo = React.useState([]);
       var builderUndo = _builderUndo[0], setBuilderUndo = _builderUndo[1];
       var _removedStations = React.useState([]);
@@ -6626,7 +6675,7 @@
           // "Teacher launch" and "Custom SEL Stations" share ONE teacher-only fold that opens
           // itself while a station draft is open or recoverable. A student with saved stations
           // still gets the stations panel on its own (it is their station picker).
-          (function (launch, stations) {
+          (function (launch, scope30, stations) {
             if (!(selTeacherView && !activePathway && !activeStation)) return stations || null;
             return h('details', {
               'data-sel-teacher-tools': 'true',
@@ -6637,7 +6686,7 @@
               h('summary', {
                 'data-sel-fold-summary': 'top', style: _selFoldSummaryStyle(true, false)
               }, h('span', { 'aria-hidden': 'true', style: { marginRight: 6 } }, '🎓'), __alloT('simplified.teacher_actions', 'Teacher tools')),
-              h('div', { style: { padding: '10px 12px 0', borderTop: '1px solid ' + _t.border } }, launch, stations)
+              h('div', { style: { padding: '10px 12px 0', borderTop: '1px solid ' + _t.border } }, launch, scope30, stations)
             );
           })(
           selTeacherView && !activePathway && !activeStation && h('details', {
@@ -6725,6 +6774,128 @@
               )
             )
           ),
+          // 30-Week Scripted Advisory Scope & Sequence + 12-Language Family Letters (teacher-only disclosure)
+          selTeacherView && !activePathway && !activeStation && (function () {
+            var scopeMod = (typeof window !== 'undefined' && window.AlloSelScopeSequence30Wk && typeof window.AlloSelScopeSequence30Wk.getLesson === 'function')
+              ? window.AlloSelScopeSequence30Wk : null;
+            var weeks = scopeMod ? scopeMod.listWeeks(selScopeBand) : [];
+            var langs = scopeMod ? scopeMod.listLanguages() : [];
+            var activeLesson = scopeMod ? scopeMod.getLesson(selScopeWeek, selScopeBand) : null;
+            return h('section', {
+              'data-sel-scope-30wk': 'true',
+              'aria-label': '30-Week Advisory Scope and Sequence',
+              style: { marginBottom: 14, borderRadius: 8, border: '1px solid ' + _t.border, overflow: 'hidden', background: _t.bgCard }
+            },
+              h('button', {
+                type: 'button',
+                'data-sel-scope-toggle': 'true',
+                'aria-expanded': selScopeOpen ? 'true' : 'false',
+                'aria-controls': 'sel-scope-30wk-body',
+                onClick: function () {
+                  var nextOpen = !selScopeOpen;
+                  setSelScopeOpen(nextOpen);
+                  if (nextOpen && !scopeMod) _ensureSelScopeScript();
+                },
+                style: {
+                  width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8,
+                  padding: '12px', minHeight: 44, background: 'transparent', border: 'none', cursor: 'pointer',
+                  color: _t.text, fontSize: 14, fontWeight: 700, lineHeight: 1.4, textAlign: 'start'
+                }
+              },
+                h('span', null, '30-Week Advisory Scope & Sequence + 12-Language Family Letters'),
+                h('span', { 'aria-hidden': 'true', style: { fontSize: 12, color: _t.textMuted } }, selScopeOpen ? '▲ Hide' : '▼ Open')
+              ),
+              selScopeOpen && h('div', { id: 'sel-scope-30wk-body', style: { padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 10, borderTop: '1px solid ' + _t.border } },
+                h('div', {
+                  role: 'note',
+                  style: { padding: '8px 10px', borderRadius: 8, border: '1px solid ' + _t.border, background: _t.bgSoft, color: _t.textMuted, fontSize: 13, lineHeight: 1.45 }
+                }, 'Non-scored, non-clinical Tier 1 weekly advisory scripts (K-5, 6-8, 9-12) across all five CASEL areas, paired with printable bilingual family connection letters in 12 languages.'),
+                !scopeMod ? h('p', { style: { margin: 0, fontSize: 13, color: _t.textMuted } }, 'Loading 30-week curriculum library...') : h(React.Fragment, null,
+                  h('div', { style: { display: 'grid', gridTemplateColumns: isCompact ? '1fr' : 'repeat(3, minmax(0, 1fr))', gap: 8 } },
+                    h('div', { style: { display: 'flex', flexDirection: 'column', gap: 4 } },
+                      h('label', { htmlFor: 'sel-hub-scope-band', style: { fontSize: 12, fontWeight: 700, color: _t.text } }, 'Grade band'),
+                      h('select', {
+                        id: 'sel-hub-scope-band',
+                        value: selScopeBand,
+                        onChange: function (e) { setSelScopeBand(e.target.value); },
+                        style: { minHeight: 40, padding: '6px 8px', borderRadius: 6, border: '1px solid ' + _t.border, background: _t.bgInput, color: _t.text, fontSize: 13 }
+                      },
+                        h('option', { value: 'K-5' }, 'Grades K-5 (15 min)'),
+                        h('option', { value: '6-8' }, 'Grades 6-8 (20 min)'),
+                        h('option', { value: '9-12' }, 'Grades 9-12 (20 min)')
+                      )
+                    ),
+                    h('div', { style: { display: 'flex', flexDirection: 'column', gap: 4 } },
+                      h('label', { htmlFor: 'sel-hub-scope-week', style: { fontSize: 12, fontWeight: 700, color: _t.text } }, 'Advisory week'),
+                      h('select', {
+                        id: 'sel-hub-scope-week',
+                        value: String(selScopeWeek),
+                        onChange: function (e) { setSelScopeWeek(Number(e.target.value) || 1); },
+                        style: { minHeight: 40, padding: '6px 8px', borderRadius: 6, border: '1px solid ' + _t.border, background: _t.bgInput, color: _t.text, fontSize: 13 }
+                      },
+                        weeks.map(function (w) {
+                          return h('option', { key: w.week, value: String(w.week) }, 'W' + w.week + ' · ' + w.title + ' (' + w.competencyName + ')');
+                        })
+                      )
+                    ),
+                    h('div', { style: { display: 'flex', flexDirection: 'column', gap: 4 } },
+                      h('label', { htmlFor: 'sel-hub-scope-lang', style: { fontSize: 12, fontWeight: 700, color: _t.text } }, 'Family letter language'),
+                      h('select', {
+                        id: 'sel-hub-scope-lang',
+                        value: selScopeLang,
+                        onChange: function (e) { setSelScopeLang(e.target.value); },
+                        style: { minHeight: 40, padding: '6px 8px', borderRadius: 6, border: '1px solid ' + _t.border, background: _t.bgInput, color: _t.text, fontSize: 13 }
+                      },
+                        langs.map(function (l) {
+                          return h('option', { key: l.code, value: l.code }, l.name + ' (' + l.nativeName + ')');
+                        })
+                      )
+                    )
+                  ),
+                  activeLesson && h('div', {
+                    'data-sel-scope-card': String(activeLesson.week),
+                    style: { padding: '10px 12px', borderRadius: 8, border: '1px solid ' + _t.border, background: _t.bgSoft, display: 'flex', flexDirection: 'column', gap: 6 }
+                  },
+                    h('div', { style: { fontSize: 14, fontWeight: 800, color: _t.text } }, 'Week ' + activeLesson.week + ' (' + activeLesson.competencyName + '): ' + activeLesson.title),
+                    h('div', { style: { fontSize: 13, color: _t.textMuted, lineHeight: 1.45 } }, 'Warm-Up: ' + activeLesson.warmUp),
+                    h('div', { style: { fontSize: 13, color: _t.text, lineHeight: 1.45 } }, activeLesson.scriptedPrompt),
+                    h('div', { style: { fontSize: 13, color: _t.textMuted, lineHeight: 1.45 } }, 'Practice: ' + activeLesson.practiceActivity),
+                    h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 4 } },
+                      h('button', {
+                        type: 'button',
+                        onClick: function () { openSelToolById(activeLesson.linkedToolId, activeLesson.linkedToolName); },
+                        style: { minHeight: 40, padding: '6px 12px', borderRadius: 8, border: '1px solid ' + _t.accent, background: _t.accent, color: _t.accentText, fontSize: 13, fontWeight: 800, cursor: 'pointer' }
+                      }, 'Open linked tool: ' + activeLesson.linkedToolName),
+                      h('button', {
+                        type: 'button',
+                        onClick: function () {
+                          var htmlStr = scopeMod.buildScriptedLessonGuideHtml(activeLesson.week, selScopeBand);
+                          _downloadSelScopeHtml(htmlStr, 'sel-advisory-week-' + String(activeLesson.week).padStart(2, '0') + '-' + selScopeBand.toLowerCase() + '.html');
+                        },
+                        style: { minHeight: 40, padding: '6px 12px', borderRadius: 8, border: '1px solid ' + _t.border, background: _t.btnBg, color: _t.btnText, fontSize: 13, fontWeight: 700, cursor: 'pointer' }
+                      }, 'Download Teacher Script (.html)'),
+                      h('button', {
+                        type: 'button',
+                        onClick: function () {
+                          var htmlStr = scopeMod.buildFamilyLetterHtml(activeLesson.week, selScopeBand, selScopeLang);
+                          _downloadSelScopeHtml(htmlStr, 'sel-family-letter-w' + String(activeLesson.week).padStart(2, '0') + '-' + selScopeLang + '.html');
+                        },
+                        style: { minHeight: 40, padding: '6px 12px', borderRadius: 8, border: '1px solid ' + _t.border, background: _t.btnBg, color: _t.btnText, fontSize: 13, fontWeight: 700, cursor: 'pointer' }
+                      }, 'Download Family Letter (' + selScopeLang.toUpperCase() + ')'),
+                      h('button', {
+                        type: 'button',
+                        onClick: function () {
+                          var htmlStr = scopeMod.buildFullYearScopeTableHtml(selScopeBand);
+                          _downloadSelScopeHtml(htmlStr, 'sel-30-week-pacing-' + selScopeBand.toLowerCase() + '.html');
+                        },
+                        style: { minHeight: 40, padding: '6px 12px', borderRadius: 8, border: '1px solid ' + _t.border, background: _t.btnBg, color: _t.btnText, fontSize: 13, fontWeight: 700, cursor: 'pointer' }
+                      }, 'Download 30-Week Pacing Guide')
+                    )
+                  )
+                )
+              )
+            );
+          })(),
           // Custom SEL Stations — teacher-authored bundles (parallel to STEM Lab Stations)
           (selTeacherView || savedStations.length > 0) && !activeStation && !activePathway && h('details', {
             open: builderOpen || !!recoverableDraft || savedStations.length > 0 || stationsPanelOpen,

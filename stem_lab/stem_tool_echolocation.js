@@ -90,7 +90,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       // At 320 px (WCAG 1.4.10 reflow) two one-row pills still overflowed by a few px: let them wrap.
       '@container (max-width:380px){.echo-goal-pills{flex-wrap:wrap!important}.echo-goal-bar{width:32px!important}}',
       '@media(max-width:760px){.echo-focus-grid{grid-template-columns:1fr!important}.echo-metric-grid{gap:6px!important}.echo-canvas-shell{padding:6px!important}.echo-canvas-toolbar{justify-content:flex-start!important}.echo-focus-subtitle{white-space:normal!important}}',
-      '@media (forced-colors: active) { [data-stem-tool-shell="echolocation"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; outline: 2px solid Highlight !important; outline-offset: 2px !important; forced-color-adjust: auto; } [data-stem-tool-shell="echolocation"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) * { color: HighlightText !important; -webkit-text-fill-color: HighlightText !important; } }'
+      '@media (forced-colors: active) { [data-stem-tool-shell="echolocation"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; outline: 2px solid Highlight !important; outline-offset: 2px !important; forced-color-adjust: auto; } [data-stem-tool-shell="echolocation"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) * { color: HighlightText !important; -webkit-text-fill-color: HighlightText !important; } }',
+      '@media print { [data-stem-tool-shell="echolocation"] :is(button,[role="tablist"],.echo-tabbar,[data-echolocation-controls]) { display: none !important; } [data-stem-tool-shell="echolocation"], [data-stem-tool-shell="echolocation"] * { background: #fff !important; color: #000 !important; box-shadow: none !important; } [data-stem-tool-shell="echolocation"] :is(canvas,svg,table) { break-inside: avoid; max-width: 100%; } }'
     ].join('');
     if (document.head) document.head.appendChild(st);
   })();
@@ -849,6 +850,64 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   };
   if (typeof window !== 'undefined') window.__alloEcholocationModel = EchoModel;
 
+  function _echoCsvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function computeBioacousticTradeoffTable(opts) {
+    opts = opts || {};
+    var distM = Math.max(0.5, Math.min(100, Number(opts.distM) || 5));
+    var tempC = Math.max(-10, Math.min(45, opts.tempC != null ? Number(opts.tempC) : 20));
+    var rh = Math.max(10, Math.min(100, opts.relHumidityPct != null ? Number(opts.relHumidityPct) : 50));
+    var freqs = Array.isArray(opts.freqsHz) && opts.freqsHz.length ? opts.freqsHz : [10000, 20000, 40000, 60000, 80000, 120000];
+    var rows = freqs.map(function (hz) {
+      var f = Math.max(100, Number(hz) || 40000);
+      var lambdaMm = Math.round(EchoModel.wavelengthM(f, SPEED_OF_SOUND_AIR) * 10000) / 10;
+      var alphaDbM = Math.round(EchoModel.ultrasonicAbsorptionDbPerM(f, tempC, rh) * 1000) / 1000;
+      var twoWayAbsDb = Math.round(2 * alphaDbM * distM * 100) / 100;
+      var spreadingDb = Math.round(20 * Math.log10(Math.max(1, distM)) * 10) / 10;
+      var totalLossDb = Math.round((twoWayAbsDb + spreadingDb) * 10) / 10;
+      var niche = f <= 25000 ? 'Long-range open-air foraging (large prey)'
+        : f <= 50000 ? 'Edge-space general insect foraging'
+        : f <= 85000 ? 'Dense foliage clutter & fine insect detail'
+        : 'Ultra-short-range millimeter prey resolution';
+      return {
+        freqHz: f,
+        freqKhz: Math.round((f / 1000) * 10) / 10,
+        wavelengthMm: lambdaMm,
+        alphaDbPerM: alphaDbM,
+        twoWayAbsorptionDb: twoWayAbsDb,
+        totalLossDb: totalLossDb,
+        niche: niche
+      };
+    });
+    return {
+      distM: distM,
+      tempC: tempC,
+      relHumidityPct: rh,
+      rows: rows
+    };
+  }
+
+  function bioacousticTableToCsv(table) {
+    var t = table && Array.isArray(table.rows) ? table : computeBioacousticTradeoffTable();
+    var lines = [['Frequency (kHz)', 'Wavelength (mm)', 'Air Absorption (dB/m)', 'Two-Way Absorption Loss (dB)', 'Total Attenuation @ ' + t.distM + 'm (dB)', 'Ecological Niche'].map(_echoCsvCell).join(',')];
+    t.rows.forEach(function (r) {
+      lines.push([r.freqKhz, r.wavelengthMm, r.alphaDbPerM, r.twoWayAbsorptionDb, r.totalLossDb, r.niche].map(_echoCsvCell).join(','));
+    });
+    return lines.join('\r\n');
+  }
+
+  if (typeof window !== 'undefined') {
+    window.__alloEcholocationPure = Object.freeze({
+      EchoModel: EchoModel,
+      computeBioacousticTradeoffTable: computeBioacousticTradeoffTable,
+      bioacousticTableToCsv: bioacousticTableToCsv
+    });
+  }
+
 
   // ═════════════════════════════════════════
   // REGISTER TOOL
@@ -921,7 +980,17 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return false;
       })();
       var callGemini = (!_echoAiBlocked && typeof ctx.callGemini === 'function') ? ctx.callGemini : null;
-      var callTTS = ctx.callTTS;
+      var _rawCallTTS = ctx.callTTS;
+      var callTTS = typeof _rawCallTTS === 'function' ? function (text, a, b, opts) {
+        if (_echoIsGlobalMuted()) return;
+        if (typeof window !== 'undefined' && window.StemListen && typeof window.StemListen.speak === 'function') {
+          try { window.StemListen.speak(text); return; } catch (_) {}
+        }
+        return _rawCallTTS(text, a, b, opts);
+      } : null;
+      var _echoAtmState = useState({ tempC: 20, rh: 50 });
+      var echoAtm = _echoAtmState[0];
+      var setEchoAtm = _echoAtmState[1];
       var awardXP = ctx.awardXP;
       var celebrate = ctx.celebrate;
       var _rawBeep = ctx.beep;
@@ -4443,6 +4512,58 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   t('stem.echolocation.et_reverse', 'A bat runs this backward: it hears the delay and works out the distance = speed × time ÷ 2.'))),
               h('div', { className: 'mt-2 text-[0.75rem] ' + (isDark ? 'text-slate-300' : 'text-slate-600') },
                 __alloFill(t('stem.echolocation.et_score', 'Echo times predicted right: {value1}. Change the distance or the material for a new question.'), { value1: d.echoTimerCorrect || 0 }))
+            );
+          })(),
+
+          // Ultrasonic Frequency vs Range Tradeoff Lab (ISO 9613-1)
+          (function () {
+            var trade = computeBioacousticTradeoffTable({ distM: Math.max(1, Math.min(30, distCalcDist)), tempC: echoAtm.tempC, relHumidityPct: echoAtm.rh });
+            function exportBioCsv() {
+              try {
+                var csv = bioacousticTableToCsv(trade);
+                var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+                var url = URL.createObjectURL(blob);
+                var a = document.createElement('a');
+                a.href = url;
+                a.download = 'echolocation-bioacoustics-' + trade.distM + 'm.csv';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+                srAnnounce('Bioacoustics tradeoff CSV exported.');
+              } catch (_) {}
+            }
+            return h('details', { 'data-echo-tradeoff-lab': 'true', className: 'rounded-xl p-4 ' + (isDark ? 'bg-slate-800/60 border border-slate-700/50' : 'bg-white border border-slate-400') },
+              h('summary', { className: 'cursor-pointer font-bold text-sm ' + (isDark ? 'text-indigo-200' : 'text-indigo-800') }, '📡 Ultrasonic Frequency vs. Range Tradeoff Lab (ISO 9613-1)'),
+              h('p', { className: 'text-xs mt-2 mb-3 ' + (isDark ? 'text-slate-300' : 'text-slate-600') }, 'Higher frequencies produce shorter wavelengths (resolving tiny insects), but air absorbs high frequencies far faster in dB/m. Adjust temperature and humidity to inspect the atmospheric attenuation tradeoff at ' + trade.distM + ' m.'),
+              h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3' },
+                h('label', { className: 'block text-xs font-bold ' + (isDark ? 'text-indigo-200' : 'text-slate-700') }, 'Air temperature: ' + echoAtm.tempC + ' °C',
+                  h('input', { type: 'range', min: 0, max: 40, step: 2, value: echoAtm.tempC, onChange: function (e) { setEchoAtm(function (p) { return { tempC: parseInt(e.target.value, 10), rh: p.rh }; }); }, className: 'w-full accent-indigo-500' })
+                ),
+                h('label', { className: 'block text-xs font-bold ' + (isDark ? 'text-indigo-200' : 'text-slate-700') }, 'Relative humidity: ' + echoAtm.rh + '%',
+                  h('input', { type: 'range', min: 15, max: 95, step: 5, value: echoAtm.rh, onChange: function (e) { setEchoAtm(function (p) { return { tempC: p.tempC, rh: parseInt(e.target.value, 10) }; }); }, className: 'w-full accent-indigo-500' })
+                )
+              ),
+              h('div', { className: 'flex flex-wrap gap-2 mb-3' },
+                h('button', { type: 'button', 'data-echo-export-csv': 'true', onClick: exportBioCsv, className: 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700' }, '📊 Export tradeoff CSV'),
+                h('button', { type: 'button', 'data-echo-print': 'true', onClick: function () { if (typeof window !== 'undefined' && typeof window.print === 'function') window.print(); }, className: 'px-3 py-1.5 rounded-lg text-xs font-bold border border-indigo-400 ' + (isDark ? 'text-indigo-200' : 'text-indigo-800') }, '🖨️ Print lab sheet')
+              ),
+              h('div', { style: { overflowX: 'auto' } },
+                h('table', { className: 'w-full text-xs', style: { borderCollapse: 'collapse' } },
+                  h('thead', null, h('tr', { className: isDark ? 'text-indigo-200 border-b border-slate-600' : 'text-slate-700 border-b border-slate-300' },
+                    ['Freq (kHz)', 'Wavelength', 'Air α (dB/m)', '2-Way Loss', 'Foraging Niche'].map(function (col) { return h('th', { key: col, scope: 'col', style: { textAlign: 'left', padding: '6px 8px' } }, col); })
+                  )),
+                  h('tbody', null, trade.rows.map(function (r) {
+                    return h('tr', { key: r.freqHz, className: isDark ? 'border-b border-slate-700/60 text-slate-200' : 'border-b border-slate-200 text-slate-800' },
+                      h('th', { scope: 'row', style: { textAlign: 'left', padding: '6px 8px', fontFamily: 'monospace' } }, r.freqKhz + ' kHz'),
+                      h('td', { style: { padding: '6px 8px', fontFamily: 'monospace' } }, r.wavelengthMm + ' mm'),
+                      h('td', { style: { padding: '6px 8px', fontFamily: 'monospace' } }, r.alphaDbPerM + ' dB/m'),
+                      h('td', { style: { padding: '6px 8px', fontFamily: 'monospace' } }, r.totalLossDb + ' dB'),
+                      h('td', { style: { padding: '6px 8px' } }, r.niche)
+                    );
+                  }))
+                )
+              )
             );
           })(),
 

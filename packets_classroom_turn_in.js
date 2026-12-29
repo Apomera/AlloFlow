@@ -1744,7 +1744,7 @@
 
   // Enforces strict zero-plaintext persistence at the storage boundary itself so even direct store.put()
   // calls can never write unsealed student answers, query-leaked URLs, or invalid state records.
-  function assertSealedStorageRecord(accountKey, record) {
+  function assertSealedStorageRecord(accountKey, record, opts) {
     if (!record || typeof record !== 'object' || record.accountKey !== accountKey) {
       throw Object.assign(new Error('Account mismatch on storage write.'), { code: 'ACCOUNT_MISMATCH' });
     }
@@ -1785,7 +1785,9 @@
       || (parsedUrl.search && parsedUrl.search.length > 0)) {
       throw Object.assign(new Error('Storage record resultUrl must be a fragment-only HTTP(S) URL without query strings or credentials.'), { code: 'PLAINTEXT_PERSISTENCE_BLOCKED' });
     }
-    var frag = extractSealedCodeFromFragment(parsedUrl.hash);
+    var allowedParams = (opts && Array.isArray(opts.allowedFragmentParams) && opts.allowedFragmentParams.length)
+      ? opts.allowedFragmentParams : undefined;
+    var frag = extractSealedCodeFromFragment(parsedUrl.hash, allowedParams);
     if (!frag || frag.error || String(frag.value || '').trim().toUpperCase() !== env.sealedCode) {
       throw Object.assign(new Error('Storage record resultUrl fragment does not match sealedCode.'), { code: 'PLAINTEXT_PERSISTENCE_BLOCKED' });
     }
@@ -1796,6 +1798,8 @@
     var options = opts || {};
     var maxBytes = (Number.isInteger(options.maxBytes) && options.maxBytes > 0) ? options.maxBytes : null;
     var maxTotalEntries = (Number.isInteger(options.maxTotalEntries) && options.maxTotalEntries > 0) ? options.maxTotalEntries : null;
+    var allowedFragmentParams = Array.isArray(options.allowedFragmentParams) && options.allowedFragmentParams.length
+      ? options.allowedFragmentParams.slice() : undefined;
     var records = new Map();
     function measureTotalBytes(exceptKey) {
       var total = 0;
@@ -1813,7 +1817,7 @@
         return cloneRecord(rec);
       },
       put: async function (accountKey, record) {
-        var env = assertSealedStorageRecord(accountKey, record);
+        var env = assertSealedStorageRecord(accountKey, record, allowedFragmentParams ? { allowedFragmentParams: allowedFragmentParams } : undefined);
         var clean = cloneRecord(record);
         if (!clean.nonceHex) clean.nonceHex = env.nonceHex;
         if (!clean.ephemeralKeyHex) clean.ephemeralKeyHex = env.ephemeralKeyHex;
@@ -1874,6 +1878,8 @@
       ? options.dbName.trim() : 'alloflow-packets-classroom-turn-in-v1';
     var storeName = typeof options.storeName === 'string' && options.storeName.trim()
       ? options.storeName.trim() : 'account_submissions';
+    var allowedFragmentParams = Array.isArray(options.allowedFragmentParams) && options.allowedFragmentParams.length
+      ? options.allowedFragmentParams.slice() : undefined;
 
     function openDb() {
       return new Promise(function (resolve, reject) {
@@ -1944,7 +1950,7 @@
       put: function (accountKey, record) {
         var env;
         try {
-          env = assertSealedStorageRecord(accountKey, record);
+          env = assertSealedStorageRecord(accountKey, record, allowedFragmentParams ? { allowedFragmentParams: allowedFragmentParams } : undefined);
         } catch (err) {
           return Promise.reject(err);
         }
@@ -2109,14 +2115,16 @@
       maxClockSkewMs = cfg.maxClockSkewMs;
     }
 
-    var store = cfg.store || createMemoryStore();
+    var allowedFragmentParams = Array.isArray(cfg.allowedFragmentParams) && cfg.allowedFragmentParams.length
+      ? cfg.allowedFragmentParams.slice() : undefined;
+    var store = cfg.store || createMemoryStore(allowedFragmentParams ? { allowedFragmentParams: allowedFragmentParams } : undefined);
     var nowFn = typeof cfg.now === 'function' ? cfg.now : function () { return new Date().toISOString(); };
     var urlConfig = Object.freeze({
       districtOrigin: originCheck.origin,
       resultPath: pathCheck.pathname,
       allowLoopbackHttp: cfg.allowLoopbackHttp === true,
       maxUrlLength: cfg.maxUrlLength,
-      allowedFragmentParams: Array.isArray(cfg.allowedFragmentParams) ? cfg.allowedFragmentParams.slice() : undefined,
+      allowedFragmentParams: allowedFragmentParams,
       expectedRecipientFingerprint: queuePin.fingerprint || undefined,
       teacherPublicKey: queuePin.teacherPublicKey || undefined,
       recipients: Array.isArray(cfg.recipients) ? cfg.recipients.slice() : undefined,
@@ -2501,6 +2509,8 @@
       config: Object.freeze({
         districtOrigin: originCheck.origin,
         resultPath: pathCheck.pathname,
+        allowLoopbackHttp: urlConfig.allowLoopbackHttp,
+        allowedFragmentParams: urlConfig.allowedFragmentParams ? Object.freeze(urlConfig.allowedFragmentParams.slice()) : undefined,
         maxUnsentPerAccount: maxUnsent,
         maxEntryAgeMs: maxEntryAgeMs,
         maxClockSkewMs: maxClockSkewMs,
@@ -2795,7 +2805,7 @@
         packetId: entry.packetId,
         districtOrigin: opts.queue.config.districtOrigin,
         lessonPath: opts.lessonPath || opts.queue.config.resultPath,
-        allowLoopbackHttp: opts.allowLoopbackHttp === true,
+        allowLoopbackHttp: opts.allowLoopbackHttp === true || !!(opts.queue.config && opts.queue.config.allowLoopbackHttp === true),
         courseWorkItems: opts.courseWorkItems,
         courseWork: opts.courseWork,
         rejectCrossCourseworkCollisions: opts.rejectCrossCourseworkCollisions === true,
@@ -2834,6 +2844,14 @@
       || typeof adapter.attachResult !== 'function'
       || typeof adapter.turnIn !== 'function') {
       return { ok: false, code: 'INVALID_ADAPTER', message: 'Classroom adapter requires readSubmission, attachResult, and turnIn methods.' };
+    }
+
+    if (entry.state === TURN_IN_STATES.SUBMITTING && opts.userInitiated === true && opts.recoverInterruptedSubmitting !== false) {
+      var recovered = await opts.queue.updateState(opts.activeAccountKey, entry.submissionId, TURN_IN_STATES.SAVED_OFFLINE, {
+        errorCode: 'INTERRUPTED_SUBMIT_RECOVERED',
+      });
+      if (!recovered.ok) return recovered;
+      entry = recovered.entry;
     }
 
     var freshTokenOk = entry.state === TURN_IN_STATES.NEEDS_USER_SIGNIN

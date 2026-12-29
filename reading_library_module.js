@@ -3804,12 +3804,392 @@
                 available ? langCount + ' ' + (langCount === 1 ? tr('readinglib_language', 'language') : tr('readinglib_languages', 'languages')) : tr('readinglib_collection_next', 'Ready for a licensed-source import'))
             );
           })
+        ),
+        e('div', { className: 'mt-4 rounded-2xl border-2 border-teal-200 bg-teal-50/70 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3' },
+          e('div', { className: 'min-w-0' },
+            e('span', { className: 'inline-block px-2 py-0.5 rounded-full bg-teal-100 text-teal-900 text-xs font-bold mb-1' }, '40 K–2 articles · Zero-typing picture explorer'),
+            e('div', { className: 'text-lg font-extrabold text-slate-900' }, '🧭 ' + tr('readinglib_allopedia_title', 'AlloPedia K–3 Visual Explorer')),
+            e('p', { className: 'text-sm text-slate-700 mt-0.5' }, tr('readinglib_allopedia_desc', 'Big picture tiles across Animals, Maine & Local Places, Science & Weather, Inspiring People, and Communities & Helpers — with 5 read-aloud tabs, interactive glossary, 1-click citations, and printable Mini Fact Sheets.'))
+          ),
+          typeof props.onOpenAlloPedia === 'function' ? e('button', {
+            type: 'button',
+            'data-testid': 'allopedia-k3-chooser-card',
+            className: 'shrink-0 min-h-11 px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700',
+            onClick: props.onOpenAlloPedia,
+          }, '🧭 ' + tr('readinglib_allopedia_open', 'Open K–3 Explorer')) : null
         )
       )
     );
   }
 
-  // --------------------------------------------- find more books (Gutendex)
+  // --------------------------------------------- AlloPedia K–3 Visual Explorer (PebbleGo parity)
+  function speakLocalOnly(text) {
+    if (_rlGlobalMuted()) return false;
+    var phrase = String(text == null ? '' : text).trim();
+    if (!phrase) return false;
+    try {
+      if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
+        window.AlloSpeechPlayer.speak(phrase, { language: 'English', localOnly: true });
+        return true;
+      }
+    } catch (_) {}
+    try {
+      var synth = typeof window !== 'undefined' ? window.speechSynthesis : null;
+      if (synth && typeof window.SpeechSynthesisUtterance === 'function') {
+        synth.cancel();
+        var utt = new window.SpeechSynthesisUtterance(phrase);
+        utt.lang = 'en-US';
+        utt.rate = 0.92;
+        if (typeof synth.getVoices === 'function') {
+          var voices = synth.getVoices() || [];
+          var localEn = voices.filter(function (v) { return v && v.localService === true && /^en/i.test(String(v.lang || '')); })[0];
+          if (localEn) utt.voice = localEn;
+        }
+        synth.speak(utt);
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function stopLocalOnlySpeech() {
+    stopSpeech();
+    try {
+      if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') {
+        window.speechSynthesis.cancel();
+      }
+    } catch (_) {}
+  }
+
+  function allopediaTileClass(accent) {
+    if (accent === 'emerald') return 'bg-emerald-50 border-emerald-300 hover:border-emerald-500 text-emerald-950';
+    if (accent === 'sky') return 'bg-sky-50 border-sky-300 hover:border-sky-500 text-sky-950';
+    if (accent === 'amber') return 'bg-amber-50 border-amber-300 hover:border-amber-500 text-amber-950';
+    if (accent === 'purple') return 'bg-purple-50 border-purple-300 hover:border-purple-500 text-purple-950';
+    if (accent === 'rose') return 'bg-rose-50 border-rose-300 hover:border-rose-500 text-rose-950';
+    return 'bg-slate-50 border-slate-300 hover:border-slate-500 text-slate-950';
+  }
+
+  function AlloPediaK3Explorer(props) {
+    var _mod = useState(function () { return (typeof window !== 'undefined' && window.AlloPediaK3) ? window.AlloPediaK3 : null; });
+    var dataMod = _mod[0], setDataMod = _mod[1];
+    var _err = useState('');
+    var loadErr = _err[0], setLoadErr = _err[1];
+    var _cat = useState(null);
+    var activeCatId = _cat[0], setActiveCatId = _cat[1];
+    var _art = useState(null);
+    var activeArticleId = _art[0], setActiveArticleId = _art[1];
+    var _tab = useState(0);
+    var activeTabIdx = _tab[0], setActiveTabIdx = _tab[1];
+    var _word = useState(null);
+    var activeWord = _word[0], setActiveWord = _word[1];
+    var _status = useState('');
+    var statusMsg = _status[0], setStatusMsg = _status[1];
+
+    useEffect(function () {
+      if (dataMod) return;
+      if (typeof window !== 'undefined' && window.AlloPediaK3) {
+        setDataMod(window.AlloPediaK3);
+        return;
+      }
+      var cancelled = false;
+      try {
+        var existing = document.querySelector('script[data-allopedia-k3="1"]');
+        if (existing) {
+          var onLoad = function () { if (!cancelled && window.AlloPediaK3) setDataMod(window.AlloPediaK3); };
+          existing.addEventListener('load', onLoad);
+          return function () { cancelled = true; existing.removeEventListener('load', onLoad); };
+        }
+        var sc = document.createElement('script');
+        sc.src = './allopedia_k3_articles.js';
+        sc.async = true;
+        sc.setAttribute('data-allopedia-k3', '1');
+        sc.onload = function () {
+          if (!cancelled && window.AlloPediaK3) setDataMod(window.AlloPediaK3);
+          else if (!cancelled) setLoadErr('AlloPedia articles did not initialize.');
+        };
+        sc.onerror = function () {
+          if (!cancelled) setLoadErr('Could not load AlloPedia articles on this device.');
+        };
+        (document.head || document.body).appendChild(sc);
+      } catch (_) {
+        if (!cancelled) setLoadErr('Could not load AlloPedia articles.');
+      }
+      return function () { cancelled = true; stopLocalOnlySpeech(); };
+    }, [dataMod]);
+
+    useEffect(function () {
+      return function () { stopLocalOnlySpeech(); };
+    }, []);
+
+    if (loadErr) {
+      return e('div', { className: 'p-6 text-center space-y-3', 'data-testid': 'allopedia-k3-root' },
+        e('p', { className: 'text-sm font-semibold text-red-700', role: 'alert' }, loadErr),
+        e('button', {
+          type: 'button',
+          className: 'min-h-11 px-4 py-2 rounded-lg border border-slate-300 bg-white text-slate-800 text-sm font-bold',
+          onClick: props.onBack,
+        }, '← Back to Reading Library')
+      );
+    }
+    if (!dataMod) {
+      return e('div', { className: 'p-6 text-center text-sm text-slate-600', role: 'status', 'data-testid': 'allopedia-k3-root' }, 'Loading AlloPedia K–3 Explorer…');
+    }
+
+    var categories = dataMod.listCategories();
+    var activeCat = activeCatId ? categories.filter(function (c) { return c.id === activeCatId; })[0] : null;
+    var activeArticle = activeArticleId ? dataMod.getArticleById(activeArticleId) : null;
+
+    var handleCopyCitation = function (art) {
+      var cite = dataMod.formatCitation(art);
+      var done = function () {
+        setStatusMsg('Citation copied: ' + cite);
+        props.addToast && props.addToast('Elementary citation copied.', 'success');
+      };
+      try {
+        if (navigator && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(cite).then(done, done);
+          return;
+        }
+      } catch (_) {}
+      done();
+    };
+
+    var handleDownloadFactSheet = function (art) {
+      try {
+        var html = dataMod.buildMiniFactSheetHtml(art.id);
+        var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'allopedia-' + art.id + '-fact-sheet.html';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 5000);
+        setStatusMsg('Saved printable Mini Fact Sheet for ' + art.title + '.');
+        props.addToast && props.addToast('Saved Mini Fact Sheet (' + art.title + ').', 'success');
+      } catch (_) {
+        setStatusMsg('Could not save Mini Fact Sheet.');
+      }
+    };
+
+    // ── View 3: 5-Tab Article Reader ──
+    if (activeArticle) {
+      var tab = activeArticle.tabs[activeTabIdx] || activeArticle.tabs[0];
+      var catMeta = categories.filter(function (c) { return c.id === activeArticle.category; })[0] || { title: activeArticle.category, accent: 'sky' };
+      return e('div', { className: 'h-full min-h-0 overflow-y-auto pb-4', 'data-testid': 'allopedia-k3-article' },
+        e('div', { className: 'max-w-4xl mx-auto py-2 space-y-4' },
+          e('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+            e('div', { className: 'flex flex-wrap items-center gap-2' },
+              e('button', {
+                type: 'button',
+                className: 'min-h-11 px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 text-sm font-bold',
+                onClick: function () { stopLocalOnlySpeech(); setActiveArticleId(null); setActiveWord(null); setActiveTabIdx(0); },
+              }, '← ' + catMeta.title),
+              e('button', {
+                type: 'button',
+                className: 'min-h-11 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-sm font-semibold',
+                onClick: function () { stopLocalOnlySpeech(); setActiveArticleId(null); setActiveCatId(null); setActiveWord(null); setActiveTabIdx(0); },
+              }, 'All 5 Categories')
+            ),
+            e('div', { className: 'flex flex-wrap items-center gap-2' },
+              e('button', {
+                type: 'button',
+                'data-testid': 'allopedia-copy-citation',
+                className: 'min-h-11 px-3 py-2 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 text-sm font-bold',
+                onClick: function () { handleCopyCitation(activeArticle); },
+              }, '📋 Copy Citation'),
+              e('button', {
+                type: 'button',
+                'data-testid': 'allopedia-download-sheet',
+                className: 'min-h-11 px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-sm font-bold',
+                onClick: function () { handleDownloadFactSheet(activeArticle); },
+              }, '🖨️ Mini Fact Sheet (.html)')
+            )
+          ),
+          e('div', { className: 'rounded-2xl border-2 p-4 flex flex-wrap items-center gap-4 ' + allopediaTileClass(catMeta.accent) },
+            e('span', { className: 'text-5xl select-none', role: 'img', 'aria-label': activeArticle.altText }, activeArticle.icon),
+            e('div', { className: 'min-w-0 flex-1' },
+              e('span', { className: 'inline-block px-2.5 py-0.5 rounded-full bg-white/80 border border-current text-xs font-bold mb-1' }, catMeta.title + ' · Grades ' + activeArticle.lexileBand),
+              e('h3', { className: 'text-2xl font-extrabold leading-tight' }, activeArticle.title)
+            ),
+            e('div', { className: 'flex items-center gap-2' },
+              e('button', {
+                type: 'button',
+                'data-testid': 'allopedia-read-aloud',
+                className: 'min-h-11 px-4 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-bold',
+                onClick: function () { speakLocalOnly(activeArticle.title + '. ' + tab.label + '. ' + tab.text); setStatusMsg('Reading "' + tab.label + '" aloud on this device.'); },
+              }, '🔊 Read Tab Aloud'),
+              e('button', {
+                type: 'button',
+                className: 'min-h-11 px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 text-sm font-bold',
+                onClick: function () { stopLocalOnlySpeech(); setStatusMsg('Read aloud stopped.'); },
+              }, '⏹ Stop')
+            )
+          ),
+          // 5 PebbleGo-style uniform tabs
+          e('div', {
+            role: 'tablist',
+            'aria-label': activeArticle.title + ' fact tabs',
+            className: 'grid grid-cols-2 sm:grid-cols-5 gap-2',
+          },
+            activeArticle.tabs.map(function (tItem, idx) {
+              var selected = idx === activeTabIdx;
+              return e('button', {
+                key: tItem.id,
+                type: 'button',
+                role: 'tab',
+                id: 'allopedia-tab-' + tItem.id,
+                'aria-selected': selected ? 'true' : 'false',
+                'aria-controls': 'allopedia-tabpanel',
+                tabIndex: selected ? 0 : -1,
+                onClick: function () { stopLocalOnlySpeech(); setActiveTabIdx(idx); },
+                onKeyDown: function (ev) {
+                  if (ev.key === 'ArrowRight') { ev.preventDefault(); setActiveTabIdx((idx + 1) % activeArticle.tabs.length); }
+                  else if (ev.key === 'ArrowLeft') { ev.preventDefault(); setActiveTabIdx((idx + activeArticle.tabs.length - 1) % activeArticle.tabs.length); }
+                },
+                className: 'min-h-11 px-3 py-2 rounded-xl border-2 text-sm font-extrabold transition-colors ' +
+                  (selected ? 'bg-indigo-700 text-white border-indigo-700 shadow-sm' : 'bg-white text-slate-800 border-slate-300 hover:bg-slate-50'),
+              }, tItem.label);
+            })
+          ),
+          e('div', {
+            id: 'allopedia-tabpanel',
+            role: 'tabpanel',
+            'aria-labelledby': 'allopedia-tab-' + tab.id,
+            className: 'rounded-2xl border border-slate-300 bg-white p-5 shadow-sm',
+          },
+            e('h4', { className: 'text-lg font-extrabold text-indigo-900 mb-2' }, tab.label),
+            e('p', { className: 'text-lg leading-relaxed text-slate-900' }, tab.text)
+          ),
+          // Interactive Glossary Words
+          e('section', { 'aria-label': 'Words to know', className: 'rounded-2xl border border-teal-200 bg-teal-50/70 p-4 space-y-2' },
+            e('div', { className: 'text-sm font-extrabold text-teal-950' }, '💡 Words to Know (tap any word to read or hear its meaning)'),
+            e('div', { className: 'flex flex-wrap gap-2' },
+              activeArticle.glossary.map(function (g) {
+                var picked = activeWord && activeWord.word === g.word;
+                return e('button', {
+                  key: g.word,
+                  type: 'button',
+                  'aria-pressed': picked ? 'true' : 'false',
+                  className: 'min-h-11 px-3.5 py-2 rounded-xl border-2 text-sm font-bold ' +
+                    (picked ? 'bg-teal-800 text-white border-teal-800' : 'bg-white text-teal-950 border-teal-300 hover:bg-teal-100'),
+                  onClick: function () { setActiveWord(picked ? null : g); },
+                }, g.word);
+              })
+            ),
+            activeWord ? e('div', { className: 'rounded-xl border border-teal-300 bg-white p-3 flex flex-wrap items-center justify-between gap-2', 'data-testid': 'allopedia-glossary-card' },
+              e('p', { className: 'text-base text-slate-900 m-0' }, e('strong', null, activeWord.word + ': '), activeWord.definition),
+              e('button', {
+                type: 'button',
+                className: 'min-h-11 px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold',
+                onClick: function () { speakLocalOnly(activeWord.word + '. ' + activeWord.definition); },
+              }, '🔊 Hear Word')
+            ) : null
+          ),
+          // Hands-On Activity & Elementary Citation
+          e('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-3' },
+            e('div', { className: 'rounded-2xl border border-amber-200 bg-amber-50/80 p-4' },
+              e('div', { className: 'text-sm font-extrabold text-amber-950 mb-1' }, '✏️ Try This Hands-On Activity'),
+              e('p', { className: 'text-sm text-slate-800 leading-relaxed m-0' }, activeArticle.handsOnActivity)
+            ),
+            e('div', { className: 'rounded-2xl border border-slate-200 bg-slate-50 p-4' },
+              e('div', { className: 'text-sm font-extrabold text-slate-900 mb-1' }, '📖 Elementary Citation'),
+              e('p', { className: 'text-sm text-slate-700 m-0', 'data-testid': 'allopedia-citation-text' }, dataMod.formatCitation(activeArticle))
+            )
+          ),
+          e('p', { className: 'text-xs font-semibold text-slate-600 min-h-5', role: 'status', 'aria-live': 'polite' }, statusMsg)
+        )
+      );
+    }
+
+    // ── View 2: Category Picture Grid (8 big visual cards, zero typing) ──
+    if (activeCat) {
+      var list = dataMod.listArticles(activeCat.id);
+      return e('div', { className: 'h-full min-h-0 overflow-y-auto pb-4', 'data-testid': 'allopedia-k3-category' },
+        e('div', { className: 'max-w-5xl mx-auto py-2 space-y-4' },
+          e('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+            e('div', null,
+              e('h3', { className: 'text-2xl font-extrabold text-slate-900' }, activeCat.icon + ' ' + activeCat.title),
+              e('p', { className: 'text-sm text-slate-600' }, 'Tap any picture card to explore 5 read-aloud fact tabs.')
+            ),
+            e('button', {
+              type: 'button',
+              className: 'min-h-11 px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 text-sm font-bold',
+              onClick: function () { stopLocalOnlySpeech(); setActiveCatId(null); },
+            }, '← All 5 Categories')
+          ),
+          e('div', { className: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3' },
+            list.map(function (art) {
+              return e('div', { key: art.id, className: 'rounded-2xl border-2 p-3 flex flex-col gap-2 ' + allopediaTileClass(activeCat.accent) },
+                e('button', {
+                  type: 'button',
+                  'data-allopedia-article': art.id,
+                  className: 'flex-1 min-h-[110px] text-start flex flex-col items-center justify-center gap-2 rounded-xl p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700',
+                  onClick: function () { stopLocalOnlySpeech(); setActiveArticleId(art.id); setActiveTabIdx(0); setActiveWord(null); },
+                },
+                  e('span', { className: 'text-5xl select-none', 'aria-hidden': 'true' }, art.icon),
+                  e('span', { className: 'text-base font-extrabold text-center leading-snug' }, art.title),
+                  e('span', { className: 'px-2 py-0.5 rounded-full bg-white/80 text-xs font-bold' }, 'Grades ' + art.lexileBand)
+                ),
+                e('button', {
+                  type: 'button',
+                  className: 'min-h-11 w-full rounded-xl border border-current/25 bg-white/80 hover:bg-white text-xs font-bold px-2 py-1.5',
+                  'aria-label': 'Hear title: ' + art.title,
+                  onClick: function () { speakLocalOnly(art.title); },
+                }, '🔊 Hear Title')
+              );
+            })
+          )
+        )
+      );
+    }
+
+    // ── View 1: 5 Big Visual Category Tiles (Zero-Typing Home) ──
+    return e('div', { className: 'h-full min-h-0 overflow-y-auto pb-4', 'data-testid': 'allopedia-k3-root' },
+      e('div', { className: 'max-w-5xl mx-auto py-2 space-y-4' },
+        e('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+          e('div', null,
+            e('div', { className: 'text-xs uppercase tracking-wide font-extrabold text-teal-800' }, 'Zero-typing picture research · Offline on-device speech'),
+            e('h3', { className: 'text-2xl font-extrabold text-slate-900' }, '🧭 AlloPedia K–3 Visual Explorer'),
+            e('p', { className: 'text-sm text-slate-600' }, 'Pick a big picture category to read and listen to 40 kid-friendly nonfiction articles.')
+          ),
+          e('button', {
+            type: 'button',
+            className: 'min-h-11 px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 text-sm font-bold',
+            onClick: function () { stopLocalOnlySpeech(); props.onBack(); },
+          }, '← Back to Reading Library')
+        ),
+        e('div', { className: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4' },
+          categories.map(function (cat) {
+            var count = dataMod.listArticles(cat.id).length;
+            return e('div', { key: cat.id, className: 'rounded-2xl border-2 p-4 flex flex-col gap-3 ' + allopediaTileClass(cat.accent) },
+              e('button', {
+                type: 'button',
+                'data-allopedia-category': cat.id,
+                className: 'flex-1 min-h-[120px] text-start flex flex-col gap-2 rounded-xl p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700',
+                onClick: function () { stopLocalOnlySpeech(); setActiveCatId(cat.id); },
+              },
+                e('div', { className: 'flex items-center justify-between gap-2 w-full' },
+                  e('span', { className: 'text-5xl select-none', 'aria-hidden': 'true' }, cat.icon),
+                  e('span', { className: 'px-2.5 py-1 rounded-full bg-white/80 text-xs font-extrabold' }, count + ' articles')
+                ),
+                e('div', { className: 'text-xl font-extrabold leading-tight' }, cat.title),
+                e('p', { className: 'text-sm leading-snug opacity-90 m-0' }, cat.subtitle)
+              ),
+              e('button', {
+                type: 'button',
+                className: 'min-h-11 w-full rounded-xl border border-current/25 bg-white/85 hover:bg-white text-xs font-bold px-3 py-1.5',
+                'aria-label': 'Hear category: ' + cat.title,
+                onClick: function () { speakLocalOnly(cat.title + '. ' + cat.subtitle); },
+              }, '🔊 Hear Category')
+            );
+          })
+        )
+      )
+    );
+  }
   // Self-serve search over Project Gutenberg's ~75k public-domain books via the
   // keyless, CORS-enabled Gutendex API. A browser can search and link out, but
   // gutenberg.org's text files have no CORS header, so it cannot fetch the full
@@ -4271,6 +4651,7 @@
     var _loadingBook = useState(null); var loadingBook = _loadingBook[0]; var setLoadingBook = _loadingBook[1];
     var _opt = useState(false); var optionsOpen = _opt[0]; var setOptionsOpen = _opt[1];
     var _fm = useState(false); var findMoreOpen = _fm[0]; var setFindMoreOpen = _fm[1];
+    var _ap = useState(false); var alloPediaOpen = _ap[0]; var setAlloPediaOpen = _ap[1];
     var _collection = useState(null); var selectedCollectionId = _collection[0]; var setSelectedCollectionId = _collection[1];
     var _visible = useState(VISIBLE_BOOK_BATCH); var visibleLimit = _visible[0]; var setVisibleLimit = _visible[1];
     // Teacher reading-set builder. Selection stores slugs only; the payload is
@@ -4321,7 +4702,8 @@
         if (ev.key === 'Escape') {
           if (ev.target && ev.target.closest && ev.target.closest('[data-reading-picture-expanded="true"]')) return;
           ev.stopPropagation();
-          if (openBook) { stopSpeech(); setOpenBook(null); }
+          if (alloPediaOpen && !openBook) { stopLocalOnlySpeech(); setAlloPediaOpen(false); }
+          else if (openBook) { stopSpeech(); setOpenBook(null); }
           else if (props.onClose) props.onClose();
         } else if (ev.key === 'Tab' && containerRef.current) {
           var els = Array.prototype.slice.call(containerRef.current.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')).filter(function (el) {
@@ -4768,7 +5150,12 @@
       if (typeof props.onInitialReadingSetConsumed === 'function') props.onInitialReadingSetConsumed();
     }, [props.initialReadingSet]);
     var body;
-    if (openBook) {
+    if (alloPediaOpen && !openBook) {
+      body = e(AlloPediaK3Explorer, {
+        addToast: props.addToast,
+        onBack: function () { stopLocalOnlySpeech(); setAlloPediaOpen(false); },
+      });
+    } else if (openBook) {
       body = e(BookReader, {
         book: openBook,
         editions: editionsFor(openBook, books),
@@ -4809,7 +5196,7 @@
         index.status === 'loading' ? e('div', { className: 'text-sm text-slate-500 p-4' }, tr('readinglib_loading', 'Loading the library…')) :
         index.status === 'error' ? e('div', { className: 'text-sm text-red-600 p-4' },
           tr('readinglib_load_error', 'Could not load the library:') + ' ' + index.error) :
-        e(CollectionChooser, { books: books, onChoose: chooseCollection })
+        e(CollectionChooser, { books: books, onChoose: chooseCollection, onOpenAlloPedia: function () { stopSpeech(); setAlloPediaOpen(true); } })
       );
     } else {
       body = e('div', { className: 'flex flex-col h-full min-h-0 overflow-y-auto', 'data-testid': 'reading-catalog-scroll' },
@@ -5175,7 +5562,15 @@
         e('div', { className: 'flex items-center justify-between gap-2 pb-2' },
           e('h2', { className: 'text-xl font-extrabold text-slate-800' }, '📚 ' + tr('readinglib_title', 'Reading Library')),
           e('div', { className: 'flex items-center gap-2' },
-            selectedCollection && !openBook ? e('button', {
+            !openBook ? e('button', {
+              type: 'button',
+              'data-testid': 'allopedia-k3-btn',
+              'aria-pressed': alloPediaOpen ? 'true' : 'false',
+              className: 'px-3 py-1.5 rounded-lg text-sm font-semibold border ' +
+                (alloPediaOpen ? 'bg-teal-700 text-white border-teal-700' : 'bg-teal-50 hover:bg-teal-100 text-teal-900 border-teal-200'),
+              onClick: function () { stopLocalOnlySpeech(); setAlloPediaOpen(!alloPediaOpen); },
+            }, alloPediaOpen ? '📚 Back to Library' : '🧭 K–3 AlloPedia') : null,
+            selectedCollection && !openBook && !alloPediaOpen ? e('button', {
               className: 'px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold border border-slate-200',
               onClick: function () { setSelectedCollectionId(null); },
             }, tr('readinglib_collections_button', 'Collections')) : null,
@@ -5285,6 +5680,7 @@
   ReadingLibrary.BookReader = BookReader;
   ReadingLibrary.PracticePanel = PracticePanel;
   ReadingLibrary.BookCard = BookCard;
+  ReadingLibrary.AlloPediaK3Explorer = AlloPediaK3Explorer;
 
   ReadingLibrary.createHistoryActions = ({ t, setHistory, onPassageAdded }) => ({
       onSaveToLesson: (bookRef) => {

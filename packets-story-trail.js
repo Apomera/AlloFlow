@@ -1596,9 +1596,14 @@
         stopBrowserFallbackSpeech();
         var utt = new window.SpeechSynthesisUtterance(clean);
         utt.lang = 'en-US';
-        var voices = typeof window.speechSynthesis.getVoices === 'function' && window.speechSynthesis.getVoices();
-        var local = voices && voices.find(function (v) { return v.localService && /^en[-_]/i.test(v.lang); });
-        if (local) utt.voice = local;
+        var voices = typeof window.speechSynthesis.getVoices === 'function' ? window.speechSynthesis.getVoices() : [];
+        var voiceList = voices && typeof voices.length === 'number' ? Array.prototype.slice.call(voices) : [];
+        var local = voiceList.find(function (v) {
+          return v && v.localService === true && /^en(?:[-_]|$)/i.test(String(v.lang || ''));
+        });
+        if (!local) { done(); return false; }
+        utt.voice = local;
+        if (local.lang) utt.lang = local.lang;
         utt.rate = Math.max(0.5, Math.min(2.0, Number(rate) || 0.96));
         var settled = false;
         var finish = function () {
@@ -1617,6 +1622,11 @@
     }
     window.__stSpeakFallback = speakWithBrowserFallback;
     window.__stStopFallbackSpeech = stopBrowserFallbackSpeech;
+    try {
+      if (window.speechSynthesis && typeof window.speechSynthesis.getVoices === 'function') {
+        window.speechSynthesis.getVoices();
+      }
+    } catch (_) {}
 
     // A finished visit advances the seed. Remember the chosen lesson, so a
     // child can switch neighbors after a visit or a reload, including on day 2.
@@ -2049,11 +2059,20 @@
       if (!p) return;
       cancelClipRequest();
       imported = { subject: '', pictures: {}, audioClips: {} };
+      linkedLesson = null;
+      freePlayLesson = null;
+      if (resolver) resolver.present(mount, null);
       if (subjectEl) subjectEl.value = p.subject;
       if (wordsEl) wordsEl.value = p.words;
       if (seedEl) seedEl.value = p.seed;
       if (titleEl) titleEl.value = p.title;
-      if (p.soundBook && soundBookEl) soundBookEl.value = p.soundBook;
+      if (soundBookEl) soundBookEl.value = p.soundBook ? api.soundBookChoice(p.soundBook) : '';
+      if (storyEl) storyEl.value = p.story ? api.storyChoice(p.story) : '';
+      if (routeEl) routeEl.value = p.route ? resolveRouteKey(p.route, '') : '';
+      hashStop3 = '';
+      starterRoute = '';
+      if (adventureEditor) adventureEditor.set(p.adventure || {});
+      syncRouteComposer();
       markStarter();
       applyForm();
     }
@@ -2467,6 +2486,15 @@
 
     var getActiveMailboxConfig = function () { return null; };
 
+    function isCustomListeningSelection(val) {
+      return val === 'custom-read' || val === 'custom-all';
+    }
+    function customPassageShareNote(cfg) {
+      if (!cfg) return '';
+      var hasCustom = isCustomListeningSelection(cfg.listening) || !!cfg.customPassage || (Array.isArray(cfg.customPassages) && cfg.customPassages.length > 0);
+      return hasCustom ? ' Custom reading passages are included in Standalone Offline Student HTML exports rather than short station links.' : '';
+    }
+
     function buildStationLinkUrl(cfg, optRoute, optVisitor) {
       var base = window.location ? window.location.href.split(/[?#]/)[0] : 'packets-story-trail.html';
       var parts = [
@@ -2476,7 +2504,7 @@
         'words=' + encodeURIComponent(cfg.words)
       ];
       if (cfg.homeLang) parts.push('homelang=' + encodeURIComponent(cfg.homeLang));
-      if (cfg.listening) parts.push('listening=' + encodeURIComponent(cfg.listening));
+      if (cfg.listening && !isCustomListeningSelection(cfg.listening)) parts.push('listening=' + encodeURIComponent(cfg.listening));
       var rKey = resolveRouteKey(cfg.route, cfg.stop3);
       var routeCfg = rKey ? Object.assign({}, cfg, ROUTE_CHOICES[rKey]) : cfg;
       var planned = api.createStoryRun(Object.assign({}, routeCfg, { previousRoute: trail.getCottageState().lastRoute }));
@@ -2491,10 +2519,14 @@
       if (routeParam) parts.push('route=' + routeParam);
       if (cfg.classicMechanics) parts.push('classic=1');
       var udlNow = (trail && typeof trail.getUdlPrefs === 'function') ? trail.getUdlPrefs() : null;
-      if (udlNow) {
-        if (typeof udlNow.audioRate === 'number' && udlNow.audioRate !== 1) parts.push('rate=' + encodeURIComponent(String(udlNow.audioRate)));
-        if (udlNow.readFont && udlNow.readFont !== 'sans') parts.push('font=' + encodeURIComponent(udlNow.readFont));
-      }
+      var rateVal = (cfg && (cfg.defaultRate === 0.75 || cfg.defaultRate === 0.8 || cfg.defaultRate === 1 || cfg.defaultRate === 1.15))
+        ? cfg.defaultRate
+        : (udlNow && typeof udlNow.audioRate === 'number' ? udlNow.audioRate : 1);
+      var fontVal = (cfg && (cfg.defaultFont === 'sans' || cfg.defaultFont === 'serif' || cfg.defaultFont === 'friendly'))
+        ? cfg.defaultFont
+        : ((udlNow && udlNow.readFont) || 'sans');
+      if (rateVal !== 1) parts.push('rate=' + encodeURIComponent(String(rateVal)));
+      if (fontVal !== 'sans') parts.push('font=' + encodeURIComponent(fontVal));
       var mbNow = getActiveMailboxConfig();
       if (mbNow) {
         var liteHelper = window.AlloPacketMailboxLiteTurnIn;
@@ -2524,7 +2556,8 @@
         var mbSuffix = getActiveMailboxConfig() ? ' (Class Mailbox connected)' : '';
         var note = (Object.keys(cfg.pictures).length || Object.keys(cfg.audioClips).length) ?
           ' To include your pictures or recordings, download the one-file student trail.' : '';
-        setStatus((ok ? ('Copied station link without the student code name' + mbSuffix + '.') : ('Station link ready' + mbSuffix + ': ' + url)) + note);
+        var customNote = customPassageShareNote(cfg);
+        setStatus((ok ? ('Copied station link without the student code name' + mbSuffix + '.') : ('Station link ready' + mbSuffix + ': ' + url)) + note + customNote);
       });
     }
 
@@ -2980,9 +3013,10 @@
       var heading = document.createElement('strong');
       heading.textContent = 'Station link QR (no student code name)';
       info.appendChild(heading);
+      var customQrNote = customPassageShareNote(cfg);
       var hint = document.createElement('p');
       hint.className = 'hint';
-      hint.textContent = 'Scan with a tablet or camera to open this exact trail on the same site. Audio clips and student code names are omitted.';
+      hint.textContent = 'Scan with a tablet or camera to open this exact trail on the same site. Audio clips and student code names are omitted.' + customQrNote;
       info.appendChild(hint);
       var urlOut = document.createElement('code');
       urlOut.className = 'st-qr-url';
@@ -3028,7 +3062,7 @@
       cpBtn.className = 'btn btn-small';
       cpBtn.textContent = 'Copy link';
       cpBtn.addEventListener('click', function () {
-        setStatus(copyTextOffline(url) ? 'Copied station link without the student code name.' : ('Station link ready: ' + url));
+        setStatus((copyTextOffline(url) ? 'Copied station link without the student code name.' : ('Station link ready: ' + url)) + customQrNote);
       });
       var closeBtn = document.createElement('button');
       closeBtn.type = 'button';
@@ -3045,7 +3079,7 @@
       qrPanel.appendChild(info);
       qrPanel.hidden = false;
       showQrBtn.setAttribute('aria-expanded', 'true');
-      if (!isAutoRefresh) setStatus('Station QR ready without the student code name.');
+      if (!isAutoRefresh) setStatus('Station QR ready without the student code name.' + customQrNote);
       return { ok: true, reason: '' };
     }
     if (showQrBtn && qrPanel) {
@@ -3207,10 +3241,13 @@
           setMbStatus(full
             ? ('Turned in to Full Class Mailbox (Pack ' + target.packId + ') as ' + learnerNow + '!')
             : ('Turned in to Mailbox Lite room ' + target.code + ' as ' + learnerNow + '!'));
-        }).catch(function () {
+        }).catch(function (err) {
           if (generation !== playerGeneration) return;
+          var rawReason = err && typeof err.message === 'string' ? err.message.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 180) : '';
+          var reason = rawReason && !/^(?:No receipt|Mailbox helper unavailable)$/i.test(rawReason) ? rawReason : '';
           var backup = downloadText(fname, JSON.stringify(res, null, 2), 'application/json');
-          setMbStatus('Could not confirm turn-in. ' + (backup ? 'Check your downloads for a JSON backup.' :
+          var prefix = reason ? ('Could not confirm turn-in: ' + reason + (/[.!?]$/.test(reason) ? ' ' : '. ')) : 'Could not confirm turn-in. ';
+          setMbStatus(prefix + (backup ? 'Check your downloads for a JSON backup.' :
             'Save your results as a file.') + ' You can retry here.');
         }).then(function () {
           sendingLite = false;
@@ -3619,10 +3656,13 @@
       var story = (typeof entry.story === 'string') ? api.storyChoice(entry.story) : '';
       var book = (typeof entry.soundBook === 'string') ? api.soundBookChoice(entry.soundBook) : '';
       var route = (typeof entry.route === 'string') ? resolveRouteKey(entry.route, typeof entry.stop3 === 'string' ? entry.stop3 : '') : '';
-      var id = String(entry.id || ('t-' + api.hashSeed(title + '|' + subj + '|' + rawWords.slice(0, 80)))).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 48) || ('t-' + Date.now());
+      var id = String(entry.id || ('t-' + api.hashSeed(title + '|' + subj + '|' + seed + '|' + rawWords))).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 48) || ('t-' + Date.now());
       var savedAt = String(entry.savedAt || todayIso()).slice(0, 10);
       var rec = { id: id, title: title, subject: subj, words: rawWords.slice(0, 8000), seed: seed, homeLang: lang, listening: listen, story: story, soundBook: book, route: route, pinned: !!entry.pinned, savedAt: savedAt };
       if (entry.classicMechanics) rec.classicMechanics = true;
+      var rawRate = Number(entry.defaultRate);
+      if (rawRate === 0.75 || rawRate === 0.8 || rawRate === 1 || rawRate === 1.15) rec.defaultRate = rawRate;
+      if (entry.defaultFont === 'sans' || entry.defaultFont === 'serif' || entry.defaultFont === 'friendly') rec.defaultFont = entry.defaultFont;
       var plan = api.normalizeAdventure(entry.adventure);
       if (Object.keys(plan).length) rec.adventure = plan;
       if (subj === 'math' && api.fractionList(rawWords).length) rec.skill = 'equivalent-fractions';
@@ -3836,7 +3876,7 @@
           if (customQuestionEl) customQuestionEl.value = (item.customPassage && item.customPassage.question) || '';
           if (customAnswerLineEl) customAnswerLineEl.value = String((item.customPassage && typeof item.customPassage.answerLine === 'number') ? item.customPassage.answerLine : 0);
           if (customPassageFold && (item.customPassage || (Array.isArray(item.customPassages) && item.customPassages.length))) customPassageFold.open = true;
-          if (Array.isArray(item.customPassages) && item.customPassages.length && !loadSavedCustomList().length && typeof api.saveCustomPassageToLibrary === 'function') {
+          if (Array.isArray(item.customPassages) && item.customPassages.length && typeof api.saveCustomPassageToLibrary === 'function') {
             for (var ci = item.customPassages.length - 1; ci >= 0; ci--) {
               api.saveCustomPassageToLibrary(window, item.customPassages[ci]);
             }
@@ -3852,6 +3892,16 @@
           if (routeEl) routeEl.value = item.route;
           hashStop3 = '';
           if (classicMechEl) classicMechEl.checked = !!item.classicMechanics;
+          var udlPatch = {};
+          if (item.defaultRate === 0.75 || item.defaultRate === 0.8 || item.defaultRate === 1 || item.defaultRate === 1.15) {
+            if (defaultRateEl) defaultRateEl.value = String(item.defaultRate);
+            udlPatch.audioRate = item.defaultRate;
+          }
+          if (item.defaultFont === 'sans' || item.defaultFont === 'serif' || item.defaultFont === 'friendly') {
+            if (defaultFontEl) defaultFontEl.value = item.defaultFont;
+            udlPatch.readFont = item.defaultFont;
+          }
+          if (Object.keys(udlPatch).length && trail && typeof trail.setUdlPrefs === 'function') trail.setUdlPrefs(udlPatch);
           syncRouteComposer();
           markStarter();
           applyForm();
@@ -3885,7 +3935,8 @@
         cpSavedBtn.addEventListener('click', function () {
           var url = buildStationLinkUrl(item);
           cpSavedBtn.setAttribute('data-st-last-link', url);
-          setSavedStatus(copyTextOffline(url) ? ('Copied link for “' + item.title + '” (without student code name).') : ('Link ready for “' + item.title + '”: ' + url));
+          var savedCustomNote = customPassageShareNote(item);
+          setSavedStatus((copyTextOffline(url) ? ('Copied link for “' + item.title + '” (without student code name).') : ('Link ready for “' + item.title + '”: ' + url)) + savedCustomNote);
         });
         var posterSavedBtn = document.createElement('button');
         posterSavedBtn.type = 'button';
@@ -3993,13 +4044,21 @@
           var stNow = trail.getCottageState();
           var rKeySa = resolveRouteKey(item.route, '');
           var rSpecS = rKeySa ? ROUTE_CHOICES[rKeySa] : null;
+          var savedUdlBase = typeof trail.getUdlPrefs === 'function' ? Object.assign({}, trail.getUdlPrefs()) : {};
+          if (item.defaultRate === 0.75 || item.defaultRate === 0.8 || item.defaultRate === 1 || item.defaultRate === 1.15) {
+            savedUdlBase.audioRate = item.defaultRate;
+            savedUdlBase.slowAudio = item.defaultRate < 1;
+          }
+          if (item.defaultFont === 'sans' || item.defaultFont === 'serif' || item.defaultFont === 'friendly') {
+            savedUdlBase.readFont = item.defaultFont;
+          }
           var saCfg = Object.assign({}, item, {
             learner: 'Explorer',
             stop1: rSpecS ? rSpecS.stop1 : '',
             stop2: rSpecS ? rSpecS.stop2 : '',
             stop3: rSpecS ? rSpecS.stop3 : '',
             previousRoute: stNow.lastRoute,
-            defaultUdl: typeof trail.getUdlPrefs === 'function' ? trail.getUdlPrefs() : undefined
+            defaultUdl: Object.keys(savedUdlBase).length ? savedUdlBase : undefined
           });
           var name = 'Packets-story-trail-' + itemSlug + '-' + todayIso() + '.html';
           var exportSavedStudent = function () {
@@ -4060,7 +4119,7 @@
         dupBtn.addEventListener('click', function () {
           var copyTitle = (item.title.slice(0, 57) + ' (copy)').slice(0, 64);
           var copyEntry = sanitizeSavedTrail(Object.assign({}, item, {
-            id: 't-' + api.hashSeed(copyTitle + '|' + Date.now() + '|' + item.words.slice(0, 40)),
+            id: 't-' + api.hashSeed(copyTitle + '|' + Date.now() + '|' + item.words),
             title: copyTitle,
             pinned: false,
             savedAt: todayIso()
@@ -4151,9 +4210,13 @@
         if (!checkItems(cfg)) return;
         var rawRoute = routeEl ? resolveRouteKey(routeEl.value, '') : '';
         var existingList = loadSavedTrails();
-        var existingMatch = existingList.filter(function (x) { return x.id === 't-' + api.hashSeed(cfg.title + '|' + cfg.subject + '|' + cfg.seed + '|' + cfg.words.slice(0, 80)); })[0];
+        var trailId = 't-' + api.hashSeed(cfg.title + '|' + cfg.subject + '|' + cfg.seed + '|' + cfg.words);
+        var existingMatch = existingList.filter(function (x) { return x.id === trailId; })[0];
+        var udlSave = (trail && typeof trail.getUdlPrefs === 'function') ? trail.getUdlPrefs() : null;
+        var saveRate = defaultRateEl ? Number(defaultRateEl.value) : (udlSave && typeof udlSave.audioRate === 'number' ? udlSave.audioRate : 1);
+        var saveFont = defaultFontEl ? String(defaultFontEl.value || 'sans') : ((udlSave && udlSave.readFont) || 'sans');
         var entry = sanitizeSavedTrail({
-          id: 't-' + api.hashSeed(cfg.title + '|' + cfg.subject + '|' + cfg.seed + '|' + cfg.words.slice(0, 80)),
+          id: trailId,
           title: cfg.title,
           subject: cfg.subject,
           words: cfg.words,
@@ -4166,6 +4229,8 @@
           soundBook: cfg.soundBook,
           route: rawRoute,
           classicMechanics: !!cfg.classicMechanics,
+          defaultRate: saveRate,
+          defaultFont: saveFont,
           adventure: cfg.adventure, pathway: cfg.pathway, step: cfg.step, skill: cfg.skill,
           pinned: !!(existingMatch && existingMatch.pinned),
           savedAt: todayIso()

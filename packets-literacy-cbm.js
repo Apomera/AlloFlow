@@ -68,6 +68,9 @@
 
   var builder = null;
   var litCatalog = null;
+  var SAFE_CLIP_DATA_URL_RE = /^data:audio\/(?:webm|ogg|mp4|mpeg|wav)(?:;[a-z0-9.=_-]+)*;base64,[A-Za-z0-9+/=]+$/i;
+  var cbmAsyncClips = [];
+  var cbmClipBlobUrl = '';
   var litLive = {
     formData: null,
     missedMap: Object.create(null),
@@ -321,6 +324,114 @@
     if (scored.manyErrors) host.appendChild(el('span', 'hint', ' ' + RAN_CAUTION));
     if (fd.instructionalReference && fd.instructionalReference.displayText) {
       host.appendChild(el('span', 'hint', fd.instructionalReference.displayText));
+    }
+    if ((fd.kind === 'ORF' || fd.kind === 'NWF') && scored.attempted >= 5) {
+      var lowAcc = typeof scored.accuracyPct === 'number' && scored.accuracyPct < 95;
+      var rxWrap = el('p', 'hint');
+      rxWrap.setAttribute('data-cbm-next-step', lowAcc ? 'decoding' : 'fluency');
+      rxWrap.appendChild(doc.createTextNode(lowAcc
+        ? 'Suggested next practice (teacher guide, not a diagnosis): focus on word accuracy first with '
+        : 'Suggested next practice (teacher guide, not a diagnosis): strong accuracy — build smooth phrasing with '));
+      var a1 = doc.createElement('a');
+      a1.href = lowAcc ? 'packets-make.html' : 'packets-read-along.html';
+      a1.textContent = lowAcc ? 'Phonics, Heart Words & Word Chaining' : 'Phrase-Cued Read-Along';
+      var a2 = doc.createElement('a');
+      a2.href = lowAcc ? 'packets-spelling-teach.html' : 'packets-fluency-teach.html';
+      a2.textContent = lowAcc ? 'Sound-Box Dictation' : 'Teach Fluency & Echo Reading';
+      rxWrap.appendChild(a1);
+      rxWrap.appendChild(doc.createTextNode(' or '));
+      rxWrap.appendChild(a2);
+      rxWrap.appendChild(doc.createTextNode('.'));
+      host.appendChild(rxWrap);
+
+      var loadCbmScript = function (src, getter) {
+        if (getter()) return Promise.resolve(getter());
+        return new Promise(function (resolve, reject) {
+          var s = doc.createElement('script');
+          s.src = src;
+          s.async = true;
+          s.onload = function () {
+            var got = getter();
+            if (got) resolve(got);
+            else reject(new Error(src + ' did not expose expected API.'));
+          };
+          s.onerror = function () { reject(new Error('Could not load ' + src)); };
+          (doc.head || doc.body || doc.documentElement).appendChild(s);
+        });
+      };
+      var downloadCbmHtml = function (fname, htmlStr) {
+        var blob = new Blob([htmlStr], { type: 'text/html;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = doc.createElement('a');
+        a.href = url; a.download = fname;
+        doc.body.appendChild(a); a.click(); doc.body.removeChild(a);
+        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+      };
+      var missedWords = [];
+      var seenMissed = Object.create(null);
+      Object.keys(litLive.missedMap || {}).forEach(function (k) {
+        var tag = litLive.missedMap[k];
+        if (!tag || tag === 'sc') return;
+        if (typeof tag === 'object' && tag.wwr && !(tag.clsMissed > 0)) return;
+        var it = fd.items && fd.items[Number(k)];
+        var w = String((it && it.label) || '').toLowerCase().replace(/[^a-z'-]/g, '');
+        if (w.length >= 2 && !seenMissed[w] && missedWords.length < 12) {
+          seenMissed[w] = true;
+          missedWords.push(w);
+        }
+      });
+      var btnBar = el('p', 'row');
+      if (fd.kind === 'ORF' && Array.isArray(fd.items) && fd.items.length >= 8) {
+        var raBtn = el('button', 'btn btn-small', 'Build Phrase-Cued Read-Along from this passage (.html)');
+        raBtn.type = 'button';
+        raBtn.setAttribute('data-cbm-build-read-along', '1');
+        raBtn.addEventListener('click', function () {
+          raBtn.disabled = true;
+          Promise.all([
+            loadCbmScript('word_sounds_take_home_loader.js', function () { return root.AlloWordSoundsTakeHome; }),
+            loadCbmScript('packet_read_along_builder.js', function () { return root.AlloPacketReadAlong; }),
+          ]).then(function () {
+            var loaderApi = root.AlloWordSoundsTakeHome;
+            var raApi = root.AlloPacketReadAlong;
+            var passageText = fd.passageText || fd.items.map(function (it) { return String((it && it.label) || '').trim(); }).filter(Boolean).join(' ');
+            var made = raApi.lessonFromReadAlong({
+              loader: loaderApi,
+              title: ((fd.title || fd.label || 'ORF Passage') + ' — Fluency Practice').slice(0, 80),
+              text: passageText,
+              clips: {},
+              deviceVoice: true,
+              phraseCues: true,
+              fluencyPath: true,
+              echoRead: true,
+              previewWords: missedWords.slice(0, 6).map(function (w) { return { w: w, d: 'Practice word from reading check' }; }),
+            });
+            var pkt = raApi.buildReadAlongPacket({ made: made, loader: loaderApi });
+            downloadCbmHtml('orf-fluency-read-along.html', pkt.html);
+          }).finally(function () { raBtn.disabled = false; });
+        });
+        btnBar.appendChild(raBtn);
+      }
+      if (missedWords.length >= 2) {
+        var dictBtn = el('button', 'btn btn-small', 'Build Sound-Box Dictation for ' + missedWords.length + ' missed words (.html)');
+        dictBtn.type = 'button';
+        dictBtn.setAttribute('data-cbm-build-dictation', '1');
+        dictBtn.addEventListener('click', function () {
+          dictBtn.disabled = true;
+          Promise.all([
+            loadCbmScript('word_sounds_take_home_loader.js', function () { return root.AlloWordSoundsTakeHome; }),
+            loadCbmScript('packets_heart_words_en.js', function () { return root.AlloPacketHeartWords; }),
+          ]).then(function () {
+            var res = root.AlloPacketHeartWords.buildSoundBoxDictationPacket({
+              loader: root.AlloWordSoundsTakeHome,
+              words: missedWords,
+              title: 'Missed Words Sound-Box Practice',
+            });
+            downloadCbmHtml(res.fileName || 'missed-words-sound-boxes.html', res.html);
+          }).finally(function () { dictBtn.disabled = false; });
+        });
+        btnBar.appendChild(dictBtn);
+      }
+      if (btnBar.childNodes.length) host.appendChild(btnBar);
     }
   }
   function drawLitModeBar() {
@@ -1533,6 +1644,210 @@
     }
   }
 
+  function revokeCbmClipBlob() {
+    if (cbmClipBlobUrl) {
+      try { URL.revokeObjectURL(cbmClipBlobUrl); } catch (_) {}
+      cbmClipBlobUrl = '';
+    }
+  }
+  function parseCbmOralFilename(fileName) {
+    var base = String(fileName || '').split(/[\\/]/).pop() || '';
+    var m = /^oral-reading-([a-z0-9_-]+)-step(\d+)-(\d{4}-\d{2}-\d{2})\.(?:webm|ogg|wav|mp4)$/i.exec(base);
+    if (m) {
+      return {
+        learner: cleanCbmLearnerCode(m[1]),
+        step: Math.max(1, Math.min(16, Number(m[2]) || 1)),
+        date: m[3],
+        title: 'Step ' + Math.max(1, Math.min(16, Number(m[2]) || 1)) + ' Oral Reading Clip',
+      };
+    }
+    var stem = base.replace(/\.(?:webm|ogg|wav|mp4)$/i, '').replace(/[^a-z0-9_-]+/gi, ' ').trim();
+    return {
+      learner: cleanCbmLearnerCode(stem.split(/[\s_-]+/)[0] || ''),
+      step: 1,
+      date: '',
+      title: stem ? stem.slice(0, 80) : 'Oral Reading Clip',
+    };
+  }
+  function setCbmClipSpeed(rate) {
+    var r = (rate === 1.25 || rate === 1.5) ? rate : 1;
+    var audio = $('lit-cbm-clip-audio');
+    if (audio) {
+      try { audio.playbackRate = r; } catch (_) {}
+    }
+    Array.prototype.forEach.call(doc.querySelectorAll('[data-cbm-speed]'), function (btn) {
+      var on = Number(btn.getAttribute('data-cbm-speed')) === r;
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.classList.toggle('btn-primary', on);
+    });
+  }
+  function clearCbmAsyncClip() {
+    revokeCbmClipBlob();
+    cbmAsyncClips = [];
+    var audio = $('lit-cbm-clip-audio');
+    if (audio) {
+      try { audio.pause(); } catch (_) {}
+      audio.removeAttribute('src');
+      try { if (typeof audio.load === 'function') audio.load(); } catch (_) {}
+    }
+    show('lit-cbm-clip-player-wrap', false);
+    show('lit-cbm-clip-select', false);
+    show('lit-cbm-clip-select-label', false);
+    setText('lit-cbm-clip-status', '');
+    if ($('lit-cbm-clip-file')) $('lit-cbm-clip-file').value = '';
+    loadLitLiveForm(false);
+  }
+  function applyCbmClipWordsToGrid(clip) {
+    if (!clip || !Array.isArray(clip.words) || !clip.words.length) return;
+    if ($('f-lit-kind') && $('f-lit-kind').value !== 'ORF') {
+      $('f-lit-kind').value = 'ORF';
+      syncLitCbmControls(false, false);
+    }
+    var words = clip.words.slice(0, 350);
+    var items = words.map(function (w, idx) { return { index: idx, label: String(w) }; });
+    var lines = [];
+    for (var i = 0; i < items.length; i += 10) {
+      var slice = items.slice(i, i + 10);
+      lines.push({
+        lineNum: Math.floor(i / 10) + 1,
+        cumulative: i + slice.length,
+        entries: slice,
+      });
+    }
+    litLive.formData = {
+      kind: 'ORF',
+      grade: litGradeNow() || '3',
+      form: litFormNow() || 'A',
+      name: 'Oral Reading Fluency (Async Clip)',
+      title: clip.title || 'Async Oral Reading Clip',
+      unitLabel: 'WCPM',
+      timeLimitS: (clip.durationSec && clip.durationSec > 0) ? Math.min(600, Math.round(clip.durationSec)) : 60,
+      totalCount: items.length,
+      passage: clip.text || words.join(' '),
+      passageText: clip.text || words.join(' '),
+      items: items,
+      lines: lines,
+    };
+    resetLitLiveCompanion(false);
+    if (clip.durationSec && clip.durationSec > 0) {
+      litLive.elapsedSec = Math.min(600, Math.round(clip.durationSec));
+      if ($('f-lit-seconds')) $('f-lit-seconds').value = String(litLive.elapsedSec);
+    }
+    litLive.lastAttemptedIndex = items.length - 1;
+    drawLitTimerDisplay();
+    refreshLitGridButtons();
+    drawLitLiveSummary(true);
+  }
+  function loadSelectedCbmClip(idx) {
+    var clip = cbmAsyncClips[idx];
+    if (!clip) return;
+    var audio = $('lit-cbm-clip-audio');
+    if (audio) {
+      audio.src = clip.blobUrl || clip.dataUrl || '';
+      try { if (typeof audio.load === 'function') audio.load(); } catch (_) {}
+      setCbmClipSpeed(1);
+    }
+    show('lit-cbm-clip-player-wrap', true);
+    if (clip.learner && $('f-lit-learner')) $('f-lit-learner').value = clip.learner;
+    if (clip.date && /^\d{4}-\d{2}-\d{2}/.test(clip.date) && $('f-lit-date')) $('f-lit-date').value = clip.date.slice(0, 10);
+    if (clip.durationSec && clip.durationSec > 0 && $('f-lit-seconds')) {
+      $('f-lit-seconds').value = String(Math.min(600, Math.round(clip.durationSec)));
+    }
+    if (Array.isArray(clip.words) && clip.words.length) {
+      applyCbmClipWordsToGrid(clip);
+      setText('lit-cbm-clip-status', 'Loaded "' + clip.title + '" (' + clip.words.length + ' words' + (clip.durationSec ? (', ' + clip.durationSec + 's') : '') + ') into the tap-to-score grid below.');
+    } else {
+      if ($('f-lit-kind') && $('f-lit-kind').value !== 'ORF') {
+        $('f-lit-kind').value = 'ORF';
+        syncLitCbmControls(false, false);
+      }
+      setText('lit-cbm-clip-status', 'Loaded audio clip "' + clip.title + '". Pick the matching ORF passage above or tap words below while listening.');
+    }
+    updateLitScorePreview();
+  }
+  function handleLitClipFile(file) {
+    if (!file) return;
+    var fName = String(file.name || '');
+    var fType = String(file.type || '').toLowerCase();
+    revokeCbmClipBlob();
+    cbmAsyncClips = [];
+    if (/\.(?:webm|ogg|wav)$/i.test(fName) || /^audio\//i.test(fType)) {
+      var meta = parseCbmOralFilename(fName);
+      try { cbmClipBlobUrl = URL.createObjectURL(file); } catch (_) { cbmClipBlobUrl = ''; }
+      if (!cbmClipBlobUrl) {
+        setText('lit-cbm-clip-status', 'Could not open that audio clip in this browser.');
+        return;
+      }
+      cbmAsyncClips = [{
+        title: meta.title,
+        learner: meta.learner,
+        date: meta.date,
+        durationSec: 0,
+        words: [],
+        text: '',
+        blobUrl: cbmClipBlobUrl,
+        dataUrl: '',
+      }];
+      show('lit-cbm-clip-select', false);
+      show('lit-cbm-clip-select-label', false);
+      loadSelectedCbmClip(0);
+      return;
+    }
+    if (/\.json$/i.test(fName) || fType.indexOf('json') >= 0) {
+      var readerPromise = typeof file.text === 'function' ? file.text() : Promise.reject(new Error('Cannot read file'));
+      readerPromise.then(function (rawTxt) {
+        var parsed = parseJsonHelper(rawTxt, null);
+        if (!parsed || typeof parsed !== 'object') {
+          setText('lit-cbm-clip-status', 'That file is not valid JSON.');
+          return;
+        }
+        var rawClips = Array.isArray(parsed.oralClips) ? parsed.oralClips : (parsed.payload && Array.isArray(parsed.payload.oralClips) ? parsed.payload.oralClips : []);
+        var topLearner = cleanCbmLearnerCode(parsed.learner || parsed.learnerCode || parsed.studentCode || parsed.code || '');
+        var valid = [];
+        rawClips.forEach(function (c, idx) {
+          if (!c || typeof c !== 'object') return;
+          var du = typeof c.dataUrl === 'string' ? c.dataUrl.trim() : '';
+          if (!du || du.length > 360000 || !SAFE_CLIP_DATA_URL_RE.test(du)) return;
+          var txt = String(c.text || '').replace(/\s+/g, ' ').trim().slice(0, 2400);
+          var words = Array.isArray(c.words)
+            ? c.words.map(function (w) { return String(w || '').trim(); }).filter(Boolean).slice(0, 350)
+            : (txt ? txt.split(/\s+/).filter(Boolean).slice(0, 350) : []);
+          valid.push({
+            title: String(c.title || ('Step ' + (c.step || 1) + ' Clip ' + (idx + 1))).slice(0, 100),
+            learner: cleanCbmLearnerCode(c.learner || topLearner),
+            date: String(c.recordedAt || '').slice(0, 10),
+            durationSec: (Number(c.durationSec) > 0) ? Math.min(600, Math.round(Number(c.durationSec))) : 0,
+            words: words,
+            text: txt || words.join(' '),
+            dataUrl: du,
+            blobUrl: '',
+          });
+        });
+        if (!valid.length) {
+          setText('lit-cbm-clip-status', 'No playable oralClips audio recordings were found in that JSON file.');
+          return;
+        }
+        cbmAsyncClips = valid;
+        var sel = $('lit-cbm-clip-select');
+        if (sel) {
+          sel.textContent = '';
+          valid.forEach(function (cl, i) {
+            var opt = el('option', '', (cl.learner ? (cl.learner + ' — ') : '') + cl.title + (cl.durationSec ? (' (' + cl.durationSec + 's)') : ''));
+            opt.value = String(i);
+            sel.appendChild(opt);
+          });
+          show('lit-cbm-clip-select', valid.length > 1);
+          show('lit-cbm-clip-select-label', valid.length > 1);
+        }
+        loadSelectedCbmClip(0);
+      }).catch(function () {
+        setText('lit-cbm-clip-status', 'Could not read that JSON file.');
+      });
+      return;
+    }
+    setText('lit-cbm-clip-status', 'Choose a .webm, .ogg, .wav clip or a Pathway Turn-In JSON containing oralClips.');
+  }
+
   function start() {
     builder = window.AlloPacketChecks;
     if (!builder || typeof builder.listLiteracyCbmForms !== 'function') {
@@ -1563,6 +1878,35 @@
     if ($('lit-cbm-export-json')) $('lit-cbm-export-json').addEventListener('click', exportLitResultJson);
     if ($('lit-cbm-open-results')) $('lit-cbm-open-results').addEventListener('click', openLitResultInResults);
     if ($('lit-cbm-followup')) $('lit-cbm-followup').addEventListener('click', openLitFollowupPractice);
+    if ($('lit-cbm-clip-file')) {
+      $('lit-cbm-clip-file').addEventListener('change', function (ev) {
+        var f = ev && ev.target && ev.target.files && ev.target.files[0];
+        if (f) handleLitClipFile(f);
+      });
+    }
+    if ($('lit-cbm-clip-select')) {
+      $('lit-cbm-clip-select').addEventListener('change', function () {
+        loadSelectedCbmClip(Number($('lit-cbm-clip-select').value) || 0);
+      });
+    }
+    if ($('lit-cbm-clip-clear')) $('lit-cbm-clip-clear').addEventListener('click', clearCbmAsyncClip);
+    Array.prototype.forEach.call(doc.querySelectorAll('[data-cbm-speed]'), function (btn) {
+      btn.addEventListener('click', function () { setCbmClipSpeed(Number(btn.getAttribute('data-cbm-speed')) || 1); });
+    });
+    if ($('lit-cbm-clip-audio')) {
+      $('lit-cbm-clip-audio').addEventListener('loadedmetadata', function () {
+        var a = $('lit-cbm-clip-audio');
+        if (a && isFinite(a.duration) && a.duration > 0) {
+          var sec = Math.max(1, Math.min(600, Math.round(a.duration)));
+          if ($('f-lit-seconds') && (!Number($('f-lit-seconds').value) || Number($('f-lit-seconds').value) === 60)) {
+            $('f-lit-seconds').value = String(sec);
+            litLive.elapsedSec = sec;
+            drawLitTimerDisplay();
+            drawLitLiveSummary(true);
+          }
+        }
+      });
+    }
     mountCopyScriptButton();
     if ($('lit-cbm-open-script')) $('lit-cbm-open-script').addEventListener('click', openLitCbmScript);
     mountCopyScoreButton();
@@ -1603,6 +1947,7 @@
     });
     window.addEventListener('pagehide', function () {
       stopLitTimer();
+      revokeCbmClipBlob();
       doc.removeEventListener('keydown', onLitKeydown);
     });
   }

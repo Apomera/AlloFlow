@@ -2,8 +2,8 @@
 
 
 
-,image3 ,portland ,public ,schools logo3
-prepared empowered
+.<,image3 ,portland ,public ,schools
+logo3 prepared @& empowered.>
 
 
 
@@ -12,7 +12,8 @@ prepared empowered
 
 ,portland ,public ,schools -- ,king
 ,middle ,school ,two-,page ,calendar
-"<,accessible ,h,t,m,l ,p,d,f_/,u,a-#b">
+"<,accessible ,h,t,m,l @&
+,p,d,f_/,u,a-#b">
 
 
 
@@ -51,12 +52,12 @@ each cell">
 ,first and ,last ,student ,day "<,light
 blue -- labeled #ast_/,last in each
 cell"> -- ,first day3 ,aug #ca "<,grades
-#a-#ab">1 ,sept #a "<,pre-,k ,k">
+#a-#ab">1 ,sept #a "<,pre-,k @& ,k">
 
 
 ,tentative ,storm ,make-,up ,days
-"<,light green -- labeled ,storm in each
-cell">
+"<,light green -- labeled ,storm"9 in
+each cell">
 
 
 
@@ -77,26 +78,27 @@ cell">
 calendar
 
 
-,m ,t ,w ,t ,f
+,m _\ ,t _\ ,w _\ ,t _\ ,f
 
 
 
-#c #d #e #f #g
+#c _\ #d _\ #e _\ #f _\ #g
 
-#aj #aa #ab #ac #ad
+#aj _\ #aa _\ #ab _\ #ac _\ #ad
 
-#ag #ah #ai #bj #ba
+#ag _\ #ah _\ #ai _\ #bj _\ #ba
 
 #bd ,workday -- ,teacher ,workday "<,no
-,students"> #be ,workday -- ,teacher
-,workday "<,no ,students"> #bf ,workday
--- ,teacher ,workday "<,no ,students">
-#bg ,workday -- ,teacher ,workday "<,no
-,students"> #bh ,break -- ,school ,break
-_/ ,no ,students or ,teachers
+,students"> _\ #be ,workday -- ,teacher
+,workday "<,no ,students"> _\ #bf
+,workday -- ,teacher ,workday "<,no
+,students"> _\ #bg ,workday -- ,teacher
+,workday "<,no ,students"> _\ #bh ,break
+-- ,school ,break _/ ,no ,students or
+,teachers
 
 #ca #ast_/,last -- ,first and ,last
-,student ,day
+,student ,day _\ _\ _\ _\
 
 
 
@@ -123,27 +125,31 @@ _/ ,no ,students or ,teachers
 calendar
 
 
-,m ,t ,w ,t ,f
+,m _\ ,t _\ ,w _\ ,t _\ ,f
 
 
 
-#a #ast_/,last -- ,first and ,last
-,student ,day #b #c #d ,break -- ,school
-,break _/ ,no ,students or ,teachers
+_\ #a #ast_/,last -- ,first and ,last
+,student ,day _\ #b _\ #c _\ #d ,break
+-- ,school ,break _/ ,no ,students or
+,teachers
 
-#g ,holiday -- ,holiday #h #i #aj #aa
+#g ,holiday -- ,holiday _\ #h _\ #i _\
+#aj _\ #aa
 
-#ad #ae #af #ag #ah
+#ad _\ #ae _\ #af _\ #ag _\ #ah
 
-#ba ,holiday -- ,holiday #bb #bc #bd #be
+#ba ,holiday -- ,holiday _\ #bb _\ #bc
+_\ #bd _\ #be
 
-#bh #bi #cj
-
-
-
+#bh _\ #bi _\ #cj _\ _\
 
 
-#a3 ,first ,student ,day "<,pre-,k ,k">
+
+
+
+#a3 ,first ,student ,day "<,pre-,k @&
+,k">
 
 #d3 ,school ,break _/ ,no ,students or
 ,teachers
@@ -164,19 +170,20 @@ calendar
 calendar
 
 
-,m ,t ,w ,t ,f
+,m _\ ,t _\ ,w _\ ,t _\ ,f
 
 
 
-#a #b
+_\ _\ _\ #a _\ #b
 
-#e #f #g #h #i
+#e _\ #f _\ #g _\ #h _\ #i
 
-#ab ,holiday -- ,holiday #ac #ad #ae #af
+#ab ,holiday -- ,holiday _\ #ac _\ #ad
+_\ #ae _\ #af
 
-#ai #bj #ba #bb #bc
+#ai _\ #bj _\ #ba _\ #bb _\ #bc
 
-#bf #bg #bh #bi #cj
+#bf _\ #bg _\ #bh _\ #bi _\ #cj
 
 
 
@@ -196,21 +203,23 @@ calendar
 calendar
 
 
-,m ,t ,w ,t ,f
+,m _\ ,t _\ ,w _\ ,t _\ ,f
 
 
 
-#b #c #d #e #f
+#b _\ #c _\ #d _\ #e _\ #f
 
-#i #aj #aa ,holiday -- ,holiday #ab #ac
+#i _\ #aj _\ #aa ,holiday -- ,holiday _\
+#ab _\ #ac
 
-#af #ag #ah #ai #bj
+#af _\ #ag _\ #ah _\ #ai _\ #bj
 
-#bc #bd #be ,break -- ,school ,break _/
-,no ,students or ,teachers #bf ,holiday
--- ,holiday #bg ,holiday -- ,holiday
+#bc _\ #bd _\ #be ,break -- ,school
+,break _/ ,no ,students or ,teachers _\
+#bf ,holiday -- ,holiday _\ #bg ,holiday
+-- ,holiday
 
-#cj
+#cj _\ _\ _\ _\
 
 
 
@@ -235,28 +244,29 @@ calendar
 calendar
 
 
-,m ,t ,w ,t ,f
+,m _\ ,t _\ ,w _\ ,t _\ ,f
 
 
 
-#a #b #c #d
+_\ #a _\ #b _\ #c _\ #d
 
-#g #h #i #aj #aa
+#g _\ #h _\ #i _\ #aj _\ #aa
 
-#ad #ae #af #ag #ah
+#ad _\ #ae _\ #af _\ #ag _\ #ah
 
-#ba #bb #bc ,break -- ,school ,break _/
-,no ,students or ,teachers #bd ,break --
-,school ,break _/ ,no ,students or
-,teachers #be ,holiday -- ,holiday
+#ba _\ #bb _\ #bc ,break -- ,school
+,break _/ ,no ,students or ,teachers _\
+#bd ,break -- ,school ,break _/ ,no
+,students or ,teachers _\ #be ,holiday
+-- ,holiday
 
 #bh ,break -- ,school ,break _/ ,no
-,students or ,teachers #bi ,break --
+,students or ,teachers _\ #bi ,break --
 ,school ,break _/ ,no ,students or
-,teachers #cj ,break -- ,school ,break
-_/ ,no ,students or ,teachers #ca ,break
--- ,school ,break _/ ,no ,students or
-,teachers
+,teachers _\ #cj ,break -- ,school
+,break _/ ,no ,students or ,teachers _\
+#ca ,break -- ,school ,break _/ ,no
+,students or ,teachers _\
 
 
 
@@ -279,19 +289,20 @@ _/ ,no ,students or ,teachers #ca ,break
 calendar
 
 
-,m ,t ,w ,t ,f
+,m _\ ,t _\ ,w _\ ,t _\ ,f
 
 
 
-#a ,holiday -- ,holiday
+_\ _\ _\ _\ #a ,holiday -- ,holiday
 
-#d #e #f #g #h
+#d _\ #e _\ #f _\ #g _\ #h
 
-#aa #ab #ac #ad #ae
+#aa _\ #ab _\ #ac _\ #ad _\ #ae
 
-#ah ,holiday -- ,holiday #ai #bj #ba #bb
+#ah ,holiday -- ,holiday _\ #ai _\ #bj
+_\ #ba _\ #bb
 
-#be #bf #bg #bh #bi
+#be _\ #bf _\ #bg _\ #bh _\ #bi
 
 
 
@@ -313,23 +324,24 @@ calendar
 calendar
 
 
-,m ,t ,w ,t ,f
+,m _\ ,t _\ ,w _\ ,t _\ ,f
 
 
 
-#a #b #c #d #e
+#a _\ #b _\ #c _\ #d _\ #e
 
-#h #i #aj #aa #ab
+#h _\ #i _\ #aj _\ #aa _\ #ab
 
-#ae ,holiday -- ,holiday #af ,break --
-,school ,break _/ ,no ,students or
-,teachers #ag ,break -- ,school ,break
-_/ ,no ,students or ,teachers #ah ,break
+#ae ,holiday -- ,holiday _\ #af ,break
 -- ,school ,break _/ ,no ,students or
-,teachers #ai ,break -- ,school ,break
-_/ ,no ,students or ,teachers
+,teachers _\ #ag ,break -- ,school
+,break _/ ,no ,students or ,teachers _\
+#ah ,break -- ,school ,break _/ ,no
+,students or ,teachers _\ #ai ,break --
+,school ,break _/ ,no ,students or
+,teachers
 
-#bb #bc #bd #be #bf
+#bb _\ #bc _\ #bd _\ #be _\ #bf
 
 
 
@@ -351,20 +363,21 @@ or ,teachers
 ,m,a,r,c,h #bjbg weekday school calendar
 
 
-,m ,t ,w ,t ,f
+,m _\ ,t _\ ,w _\ ,t _\ ,f
 
 
 
-#a #b #c #d #e
+#a _\ #b _\ #c _\ #d _\ #e
 
-#h #i #aj ,holiday -- ,holiday #aa #ab
+#h _\ #i _\ #aj ,holiday -- ,holiday _\
+#aa _\ #ab
 
-#ae #af #ag #ah #ai ,workday -- ,teacher
-,workday "<,no ,students">
+#ae _\ #af _\ #ag _\ #ah _\ #ai ,workday
+-- ,teacher ,workday "<,no ,students">
 
-#bb #bc #bd #be #bf
+#bb _\ #bc _\ #bd _\ #be _\ #bf
 
-#bi #cj #ca
+#bi _\ #cj _\ #ca _\ _\
 
 
 
@@ -385,25 +398,26 @@ or ,teachers
 ,a,p,r,i,l #bjbg weekday school calendar
 
 
-,m ,t ,w ,t ,f
+,m _\ ,t _\ ,w _\ ,t _\ ,f
 
 
 
-#a #b
+_\ _\ _\ #a _\ #b
 
-#e #f #g #h #i
+#e _\ #f _\ #g _\ #h _\ #i
 
-#ab #ac #ad #ae #af
+#ab _\ #ac _\ #ad _\ #ae _\ #af
 
-#ai ,holiday -- ,holiday #bj ,break --
-,school ,break _/ ,no ,students or
-,teachers #ba ,break -- ,school ,break
-_/ ,no ,students or ,teachers #bb ,break
+#ai ,holiday -- ,holiday _\ #bj ,break
 -- ,school ,break _/ ,no ,students or
-,teachers #bc ,break -- ,school ,break
-_/ ,no ,students or ,teachers
+,teachers _\ #ba ,break -- ,school
+,break _/ ,no ,students or ,teachers _\
+#bb ,break -- ,school ,break _/ ,no
+,students or ,teachers _\ #bc ,break --
+,school ,break _/ ,no ,students or
+,teachers
 
-#bf #bg #bh #bi #cj
+#bf _\ #bg _\ #bh _\ #bi _\ #cj
 
 
 
@@ -425,19 +439,19 @@ or ,teachers
 ,m,a,y #bjbg weekday school calendar
 
 
-,m ,t ,w ,t ,f
+,m _\ ,t _\ ,w _\ ,t _\ ,f
 
 
 
-#c #d #e #f #g
+#c _\ #d _\ #e _\ #f _\ #g
 
-#aj #aa #ab #ac #ad
+#aj _\ #aa _\ #ab _\ #ac _\ #ad
 
-#ag #ah #ai #bj #ba
+#ag _\ #ah _\ #ai _\ #bj _\ #ba
 
-#bd #be #bf #bg #bh
+#bd _\ #be _\ #bf _\ #bg _\ #bh
 
-#ca ,holiday -- ,holiday
+#ca ,holiday -- ,holiday _\ _\ _\ _\
 
 
 
@@ -456,25 +470,26 @@ or ,teachers
 ,j,u,n,e #bjbg weekday school calendar
 
 
-,m ,t ,w ,t ,f
+,m _\ ,t _\ ,w _\ ,t _\ ,f
 
 
 
-#a #b #c #d
+_\ #a _\ #b _\ #c _\ #d
 
-#g #h #i #aj #aa #ast_/,last -- ,first
-and ,last ,student ,day
+#g _\ #h _\ #i _\ #aj _\ #aa #ast_/,last
+-- ,first and ,last ,student ,day
 
-#ad ,storm -- ,tentative ,storm
-,make-,up ,day #ae ,storm -- ,tentative
-,storm ,make-,up ,day #af ,storm --
-,tentative ,storm ,make-,up ,day #ag
-,workday -- ,teacher ,workday "<,no
-,students"> #ah ,holiday -- ,holiday
+#ad ,storm"9 -- ,tentative ,storm
+,make-,up ,day _\ #ae ,storm"9 --
+,tentative ,storm ,make-,up ,day _\ #af
+,storm"9 -- ,tentative ,storm ,make-,up
+,day _\ #ag ,workday -- ,teacher
+,workday "<,no ,students"> _\ #ah
+,holiday -- ,holiday
 
-#ba #bb #bc #bd #be
+#ba _\ #bb _\ #bc _\ #bd _\ #be
 
-#bh #bi #cj
+#bh _\ #bi _\ #cj _\ _\
 
 
 
@@ -500,19 +515,20 @@ and ,last ,student ,day
 ,j,u,l,y #bjbg weekday school calendar
 
 
-,m ,t ,w ,t ,f
+,m _\ ,t _\ ,w _\ ,t _\ ,f
 
 
 
-#a #b
+_\ _\ _\ #a _\ #b
 
-#e ,holiday -- ,holiday #f #g #h #i
+#e ,holiday -- ,holiday _\ #f _\ #g _\
+#h _\ #i
 
-#ab #ac #ad #ae #af
+#ab _\ #ac _\ #ad _\ #ae _\ #af
 
-#ai #bj #ba #bb #bc
+#ai _\ #bj _\ #ba _\ #bb _\ #bc
 
-#bf #bg #bh #bi #cj
+#bf _\ #bg _\ #bh _\ #bi _\ #cj
 
 
 
@@ -537,17 +553,18 @@ and ,last ,student ,day
 
 
 ,east ,end1 ,longfellow1 ,ocean ,avenue
-,talbot3 #g3#dj a4m4 - #b3#aj p4m4 --
-early release ,wednesdays is #a3#aj p4m4
+@& ,talbot3 #g3#dj a4m4 - #b3#aj p4m4 --
+"9early release ,wednesdays is #a3#aj
+p4m4
 
 
-,lyseth1 ,presumpscot1 ,reiche ,rowe3
-#i3#jj a4m4 - #c3#cj p4m4 -- early
+,lyseth1 ,presumpscot1 ,reiche @& ,rowe3
+#i3#jj a4m4 - #c3#cj p4m4 -- "9early
 release ,wednesdays is #b3#cj p4m4
 
 
-,cliff ,island ,peaks ,island3 #h3#bj
-a4m4 - #c3#je p4m4 -- early release
+,cliff ,island @& ,peaks ,island3 #h3#bj
+a4m4 - #c3#je p4m4 -- "9early release
 ,wednesdays is #ab3#bj p4m4
 
 
@@ -558,7 +575,8 @@ a4m4 - #c3#je p4m4 -- early release
 
 ,all middle and high schools except
 ,p,a,t,h,s3 #h3#bj a4m4 - #b3#ej p4m4 --
-early release ,wednesdays is #a3#ej p4m4
+"9early release ,wednesdays is #a3#ej
+p4m4
 
 
 ,p,a,t,h,s3 #h3#jj a4m4 - #aj3#cj a4m4
@@ -575,11 +593,11 @@ elementary schools follow those schools'
 schedules4
 
 
-,p,a,t,h,s ,pre-,k program1 ,youth
+,p,a,t,h,s ,pre-,k program1 ,youth @&
 ,family ,outreach1 and ,catherine
 ,morrill ,day ,nursery3 #i3#jj a4m4 -
-#c3#cj p4m4 -- early release ,wednesdays
-is #b3#cj p4m4
+#c3#cj p4m4 -- "9early release
+,wednesdays is #b3#cj p4m4
 
 
 
@@ -588,8 +606,8 @@ is #b3#cj p4m4
 ,important ,dates ,note
 
 
-,please note3 ,the last day of school is
-subject to change1 depending on the
+"9,please note3 ,the last day of school
+is subject to change1 depending on the
 number of storm-related make-up days
 that must be used at the end of the
 year4 ,the last teacher day will be on
@@ -598,7 +616,7 @@ day4 ,check the ,calendar page of
 www4portlandschools4org for updates4
 
 
-,calendar last updated ,march #ca1
+"9,calendar last updated ,march #ca1
 #bjbf4
 
 
@@ -608,6 +626,6 @@ www4portlandschools4org for updates4
 ,remediated locally with ,allo,flow from
 the original public ,p,d,f4 ,draft logo
 alt text "< 8,portland ,public ,schools
-logo3 prepared empowered8 "> and
+logo3 prepared @& empowered8 "> and
 color-key text labels require human
 assistive-technology review4

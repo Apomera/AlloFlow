@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; object-src 'none';">
+<title>University Withdrawal Form (Large Print 18pt)</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 56rem; padding: 1.75rem 1.25rem 3rem; line-height: 1.6; overflow-wrap: break-word; }
+  a { color: #1e3a8a; text-underline-offset: 2px; }
+  a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid #1e3a8a; outline-offset: 2px; border-radius: 3px; }
+  nav.skip-nav { position: relative; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #ffffff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; outline: 3px solid #ffd166; outline-offset: 2px; }
+  header.doc-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.4rem; }
+  .kicker { font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+  h1 { font-size: 1.64rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.45rem; }
+  h2 { font-size: 1.22rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin-top: 1.75rem; }
+  h3 { font-size: 1.04rem; color: #1e3a8a; margin-top: 1.15rem; margin-bottom: 0.4rem; }
+  .meta { font-size: 0.9rem; color: #334155; margin: 0.25rem 0; }
+  nav.toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 0.9rem 1.2rem; margin-bottom: 1.4rem; font-size: 0.9rem; }
+  nav.toc h2 { margin: 0 0 0.45rem; border: 0; padding: 0; font-size: 1rem; }
+  nav.toc ol { margin: 0; padding-left: 1.25rem; }
+  nav.toc li { margin-bottom: 0.3rem; }
+  .callout, .contact-box { background: #eff6ff; border: 1px solid #93c5fd; border-left: 4px solid #1e3a8a; border-radius: 6px; padding: 0.85rem 1rem; margin: 1rem 0; font-size: 0.91rem; }
+  .callout.info { background: #f8fafc; border-color: #cbd5e1; border-left-color: #0f766e; }
+  .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 0.65rem; background: #f8fafc; border: 1px solid #cbd5e1; padding: 0.85rem 1rem; border-radius: 6px; margin: 0.9rem 0; }
+  .meta-grid p { margin: 0; font-size: 0.9rem; }
+  fieldset { border: 1px solid #cbd5e1; border-radius: 8px; padding: 1rem 1.15rem; margin: 1.1rem 0; background: #f8fafc; }
+  legend { font-weight: 700; color: #0b2545; padding: 0 0.4rem; font-size: 0.98rem; }
+  .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 0.85rem 1.1rem; }
+  .field { display: flex; flex-direction: column; gap: 0.25rem; margin-bottom: 0.65rem; }
+  .field-grid .field { margin-bottom: 0; }
+  .field label { font-weight: 600; color: #1e293b; font-size: 0.9rem; }
+  .field .hint { font-size: 0.81rem; color: #475569; margin: 0; }
+  input[type="text"], input[type="email"], input[type="tel"], input[type="date"], input[type="number"], textarea, select {
+    width: 100%; max-width: 100%; padding: 0.48rem 0.6rem; border: 1px solid #64748b; border-radius: 5px;
+    font-family: inherit; font-size: 0.93rem; color: #111827; background: #ffffff;
+  }
+  textarea { min-height: 4.5rem; resize: vertical; }
+  .check-list { list-style: none; padding: 0; margin: 0.4rem 0; }
+  .check-list li { display: flex; align-items: flex-start; gap: 0.55rem; margin-bottom: 0.55rem; }
+  .check-list input[type="checkbox"], .check-list input[type="radio"] { width: 1.15rem; height: 1.15rem; margin-top: 0.2rem; flex-shrink: 0; accent-color: #0b2545; }
+  .check-list label { font-weight: 500; cursor: pointer; }
+  .inline-group { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; margin: 0.4rem 0; }
+  .inline-opt { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .inline-opt input { width: 1.1rem; height: 1.1rem; accent-color: #0b2545; }
+  .table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; background: #ffffff; }
+  caption { text-align: left; font-size: 0.9rem; color: #0b2545; font-weight: 700; margin-bottom: 0.4rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 7px 9px; text-align: left; vertical-align: top; }
+  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
+  tbody tr:nth-child(even) { background: #f8fafc; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 0.86em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+  footer { margin-top: 2rem; padding-top: 0.85rem; border-top: 1px solid #cbd5e1; font-size: 0.84rem; color: #475569; }
+  @media print {
+    body { padding: 0; margin: 0; max-width: none; font-size: 9.5pt; }
+    nav.skip-nav, .skip-link { display: none !important; }
+    fieldset, tr, .contact-box { page-break-inside: avoid; }
+    input, textarea { border: 1px solid #334155; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+  @media (forced-colors: active) {
+    a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid Highlight; }
+    th, td, fieldset { border: 1px solid CanvasText; }
+  }
+
+  fieldset { min-width: 0; max-width: 100%; }
+  .table-wrap { max-width: 100%; min-width: 0; }
+</style>
+<style data-allo-large-print="1">
+  /* APH/ACB Large Print Edition (18pt sans-serif, high contrast, print-ready; uses system fallback if Atkinson Hyperlegible is not installed locally) */
+  @page{size:letter portrait;margin:0.65in;}
+  html,body{font-family:"Atkinson Hyperlegible",Verdana,Arial,Helvetica,sans-serif!important;font-size:calc(18pt * var(--allo-udl-scale, var(--allo-lv-scale, 1)))!important;line-height:1.7!important;letter-spacing:0.02em!important;background:#ffffff!important;color:#000000!important;margin:0;padding:0;}
+  body{padding:1.25rem!important;max-width:52rem!important;margin:0 auto!important;}
+  main,article,section,.page-shell,.doc-wrap,.container{max-width:100%!important;width:auto!important;padding:0!important;background:#ffffff!important;color:#000000!important;}
+  h1{font-size:1.55em!important;line-height:1.3!important;margin:0.8em 0 0.45em!important;color:#000000!important;}
+  h2{font-size:1.32em!important;line-height:1.32!important;margin:0.85em 0 0.4em!important;color:#000000!important;}
+  h3,h4,h5,h6{font-size:1.15em!important;line-height:1.35!important;margin:0.75em 0 0.35em!important;color:#000000!important;}
+  p,li,td,th,dd,dt,blockquote,figcaption,caption{font-size:1em!important;line-height:1.7!important;color:#000000!important;overflow-wrap:break-word!important;}
+  a{color:#0000ee!important;text-decoration:underline!important;text-underline-offset:0.15em!important;}
+  a:focus-visible,button:focus-visible{outline:3px solid #000000!important;outline-offset:3px!important;}
+  img,svg{max-width:100%!important;height:auto!important;}
+  table{width:100%!important;border-collapse:collapse!important;margin:1em 0!important;}
+  th,td{border:2px solid #000000!important;padding:0.45em 0.55em!important;text-align:start!important;background:#ffffff!important;}
+  th{background:#f1f5f9!important;font-weight:700!important;}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important;}}
+  @media (forced-colors:active){a:focus-visible,button:focus-visible{outline:3px solid Highlight!important;}}
+  @media print{body{padding:0!important;max-width:none!important;}h1,h2,h3,h4,h5,h6,caption{break-after:avoid;page-break-after:avoid;}tr,figure{break-inside:avoid;page-break-inside:avoid;}}
+  </style>
+</head>
+<body>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
+<header class="doc-header">
+  <p class="kicker">University of Southern Maine &middot; Office of Registration and Scheduling Services &middot; Revised 10/27/2026 &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
+  <h1>University Withdrawal Form</h1>
+  <p class="meta">2-Page Official Student Form for Complete Withdrawal and Program Discontinuation</p>
+  
+</header>
+<nav class="toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#sec-purpose">1. Form Purpose and Important Considerations</a></li>
+    <li><a href="#sec-checklist">2. Pre-Submission Office Notification Checklist</a></li>
+    <li><a href="#sec-student">3. Student Information</a></li>
+    <li><a href="#sec-details">4. Withdrawal Details and Signature</a></li>
+    <li><a href="#sec-feedback">5. Optional Feedback</a></li>
+    <li><a href="#sec-contact">Office of Registration and Scheduling Services Contact Information</a></li>
+  </ol>
+</nav>
+<main id="main-content">
+  <div class="callout info" role="note" aria-label="Interactive offline form guidance">
+    <p><strong>Accessible Interactive HTML5 Form (Offline / Print-to-Submit):</strong> Every field from the original fillable PDF is available below using native WCAG 2.2 AA form controls (<code>&lt;fieldset&gt;</code>, <code>&lt;legend&gt;</code>, and explicit <code>&lt;label for&gt;</code> bindings). This static HTML page does not transmit data over the network (<code>form-action 'none'</code>). Complete the fields in your browser, print or save as PDF, and return to the designated USM office, or open the original source PDF (<a href="00_ORIGINAL_SOURCE.pdf">00_ORIGINAL_SOURCE.pdf</a>).</p>
+  </div>
+  <form aria-label="University Withdrawal Form">
+  <section id="sec-purpose" aria-labelledby="h-purpose">
+    <h2 id="h-purpose">1. Form Purpose and Important Considerations</h2>
+    <p>If you need assistance with this form, please contact the Office of Registration and Scheduling Services.</p>
+    <p>Complete this form to withdraw from all enrolled classes and discontinue a program at the University of Southern Maine (USM). This form is for students who do not intend to return to the University. The withdrawal will be made effective as of the day the student notifies the Office of Registration and Scheduling Services in writing.</p>
+    <p><strong>Important: Before submitting this form, please consider the following:</strong></p>
+    <ul>
+      <li>When a student withdraws from all courses, charges on their student account are reduced in accordance with schedules established by the University of Maine System Board of Trustees.</li>
+      <li>Financial aid recipients may require further adjustments based on their time in attendance. See the <a href="https://usm.maine.edu/student-financial-services/financial-deadlines/">USM Financial Deadlines webpage</a> for more details.</li>
+      <li>Should you wish to return to the University of Southern Maine, you will need to submit an application through the Office of Admissions.</li>
+    </ul>
+  </section>
+
+  <section id="sec-checklist" aria-labelledby="h-checklist">
+    <h2 id="h-checklist">2. Pre-Submission Office Notification Checklist</h2>
+    <p>Check all statements that apply to you and contact the corresponding University office before submitting your withdrawal:</p>
+    <fieldset>
+      <legend>Student Services to Notify Prior to Withdrawal</legend>
+      <div class="table-wrap" tabindex="0">
+        <table>
+          <caption><strong>Table 1.</strong> Student services to notify prior to University withdrawal.</caption>
+          <thead>
+            <tr><th scope="col">Applies</th><th scope="col">Condition</th><th scope="col">Office to Contact</th><th scope="col">Telephone</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><input id="f110-chk-fa" name="notify_offices" type="checkbox" value="financial_aid"></td><th scope="row"><label for="f110-chk-fa">I receive financial aid</label></th><td><a href="https://usm.maine.edu/student-financial-services/">Student Financial Services</a></td><td><a href="tel:+12077805250">(207) 780-5250</a></td></tr>
+            <tr><td><input id="f110-chk-res" name="notify_offices" type="checkbox" value="housing"></td><th scope="row"><label for="f110-chk-res">I reside in campus housing</label></th><td><a href="https://usm.maine.edu/residential-life/">Residential Life</a></td><td><a href="tel:+12077805240">(207) 780-5240</a></td></tr>
+            <tr><td><input id="f110-chk-va" name="notify_offices" type="checkbox" value="va_benefits"></td><th scope="row"><label for="f110-chk-va">I receive Department of Veterans Affairs (VA) benefits</label></th><td><a href="https://usm.maine.edu/military-affiliated-student-hub/">Military-Affiliated Student Hub</a></td><td><a href="tel:+12077804471">(207) 780-4471</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </fieldset>
+  </section>
+
+  <section id="sec-student" aria-labelledby="h-student">
+    <h2 id="h-student">3. Student Information</h2>
+    <fieldset>
+      <legend>Required Student Identification and Mailing Address</legend>
+      <div class="field-grid">
+        <div class="field"><label for="f110-name">Student Name</label><input id="f110-name" name="student_name" type="text" autocomplete="name"></div>
+        <div class="field"><label for="f110-id">Student ID (7 digits)</label><input id="f110-id" name="student_id" type="text" inputmode="numeric" maxlength="7"></div>
+        <div class="field"><label for="f110-email">Email</label><input id="f110-email" name="email" type="email" autocomplete="email"></div>
+        <div class="field"><label for="f110-dob">Date of Birth</label><input id="f110-dob" name="dob" type="date"></div>
+        <div class="field"><label for="f110-phone">Phone Number</label><input id="f110-phone" name="phone" type="tel" autocomplete="tel"></div>
+        <div class="field"><label for="f110-street">Street Address</label><input id="f110-street" name="street" type="text" autocomplete="street-address"></div>
+        <div class="field"><label for="f110-csz">City / Town, State, ZIP Code</label><input id="f110-csz" name="city_state_zip" type="text"></div>
+      </div>
+    </fieldset>
+  </section>
+
+  <section id="sec-details" aria-labelledby="h-details">
+    <h2 id="h-details">4. Withdrawal Details and Signature</h2>
+    <p><strong>Declaration:</strong> I wish to withdraw from my classes and discontinue my program at the University of Southern Maine effective for the specified semester (for example, Fall 2021) for the following reasons:</p>
+    <fieldset>
+      <legend>Effective Semester and Withdrawal Reasons</legend>
+      <div class="field">
+        <label for="f110-sem">Effective Semester (e.g., Fall 2026)</label>
+        <input id="f110-sem" name="effective_semester" type="text">
+      </div>
+      <ul class="check-list" style="margin-top:0.75rem">
+        <li><input id="f110-r-pers" name="reasons" type="checkbox" value="personal"><label for="f110-r-pers">Personal reasons</label></li>
+        <li><input id="f110-r-fin" name="reasons" type="checkbox" value="financial"><label for="f110-r-fin">Financial reasons</label></li>
+        <li><input id="f110-r-med" name="reasons" type="checkbox" value="medical"><label for="f110-r-med">Medical reasons</label></li>
+        <li><input id="f110-r-trans" name="reasons" type="checkbox" value="transfer"><label for="f110-r-trans">Transfer to another institution</label></li>
+        <li><input id="f110-r-oth" name="reasons" type="checkbox" value="other"><label for="f110-r-oth">Other (elaborate in Optional Feedback below)</label></li>
+      </ul>
+      <div class="field-grid" style="margin-top:0.75rem">
+        <div class="field"><label for="f110-sig">Student Signature</label><input id="f110-sig" name="student_signature" type="text"></div>
+        <div class="field"><label for="f110-date">Date Signed</label><input id="f110-date" name="date_signed" type="date"></div>
+      </div>
+    </fieldset>
+  </section>
+
+  <section id="sec-feedback" aria-labelledby="h-feedback">
+    <h2 id="h-feedback">5. Optional Feedback</h2>
+    <fieldset>
+      <legend>Additional Comments (Optional)</legend>
+      <div class="field">
+        <label for="f110-fb">Share any additional information you would like to communicate about your experience at the University of Southern Maine</label>
+        <textarea id="f110-fb" name="optional_feedback" rows="4"></textarea>
+      </div>
+    </fieldset>
+    <p><em>Form revision date: Revised 10/27/2026. Form to be returned to the Office of Registration and Scheduling Services.</em></p>
+  </section>
+
+  <section id="sec-contact" aria-labelledby="h-contact">
+    <h2 id="h-contact">Office of Registration and Scheduling Services Contact Information</h2>
+    <p>Return completed forms or request assistance from the Office of Registration and Scheduling Services:</p>
+    <ul>
+      <li><strong>Portland Campus:</strong> 140 Luther Bonney Hall, Portland, Maine</li>
+      <li><strong>Gorham Campus:</strong> 107 Bailey Hall, Gorham, Maine</li>
+      <li><strong>Telephone:</strong> <a href="tel:+12077805230">(207) 780-5230</a></li>
+      <li><strong>Teletypewriter (TTY):</strong> <a href="tel:711">711</a></li>
+      <li><strong>Fax:</strong> <a href="tel:+12077805517">(207) 780-5517</a></li>
+      <li><strong>Email:</strong> <a href="mailto:registerusm@maine.edu">registerusm@maine.edu</a></li>
+      <li><strong>Website:</strong> <a href="https://usm.maine.edu/reg">USM Office of Registration and Scheduling Services</a></li>
+    </ul>
+  </section>
+  </form>
+</main>
+<footer>
+  <p>Accessible HTML and PDF/UA-2 rebuild generated by AlloFlow from University of Southern Maine public operational documents. Unsigned working draft held for human review.</p>
+</footer>
+</body>
+</html>

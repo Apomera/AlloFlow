@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Simulated reading preview — Portland Public Schools 2025–2026 District School Year Calendar</title>
+<style>
+  :root{--navy:#0f2942;--red:#991b1b;--red-bg:#fef2f2;--green:#166534;--green-bg:#f0fdf4;--warn:#78350f;--warn-bg:#fef3c7;--border:#cbd5e1;--bg:#f8fafc;--text:#0f172a;--focus:#0b57d0}
+  *{box-sizing:border-box}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:var(--bg);color:var(--text);line-height:1.55}
+  nav.skip-nav{position:relative}
+  .skip-link{position:absolute;left:-9999px;top:0;background:#fff;color:var(--navy);padding:0.6rem 1rem;font-weight:700;z-index:10}
+  .skip-link:focus{left:0.5rem;top:0.5rem;outline:3px solid var(--focus);outline-offset:2px}
+  a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  .delta-card{display:flex;flex-wrap:wrap;gap:0.5rem 1.25rem;align-items:center;background:#fff;border:1px solid var(--border);border-radius:10px;padding:0.75rem 1rem;margin:0 0 1.1rem;font-size:0.88rem}
+  .delta-card strong{color:var(--navy)}
+  .delta-warn{color:var(--warn);background:var(--warn-bg);border:1px solid #d97706;padding:0.15rem 0.55rem;border-radius:999px;font-weight:700;font-size:0.8rem}
+  .chip-bar{display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center;margin:0 0 0.9rem}
+  .chip-btn{padding:0.3rem 0.75rem;min-height:26px;border-radius:999px;border:1px solid #64748b;background:#fff;color:var(--text);font-size:0.82rem;font-weight:600;cursor:pointer}
+  .chip-btn[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .chip-tools{display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;margin:0 0 0.75rem}
+  .chip-tools input[type="search"]{flex:1 1 180px;min-width:0;max-width:100%;min-height:34px;padding:0.3rem 0.65rem;border:1px solid #64748b;border-radius:8px;font-size:0.86rem;background:#fff;color:var(--text)}
+  .chip-status{font-size:0.82rem;color:#475569;margin-inline-start:auto}
+  ul.transcript li[hidden]{display:none}
+  ul.transcript li[data-kind="warning"]{background:var(--warn-bg);border-color:#d97706;color:var(--warn);font-weight:600}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+  @media (forced-colors:active){.panel,.badge,.chip-btn,.delta-card,ul.transcript li{border:1px solid CanvasText}a:focus-visible,button:focus-visible,input:focus-visible,.skip-link:focus{outline:3px solid Highlight}}
+  @media print{body{background:#fff}.skip-nav,.chip-bar,.chip-tools{display:none!important}.panel{break-inside:avoid;border-color:#000}header{background:#fff;color:#000;border-bottom:2px solid #000}.stat-pill{background:#f1f5f9;color:#000;border:1px solid #94a3b8}}
+  header{background:var(--navy);color:#fff;padding:1.5rem 1.25rem}
+  main{max-width:1100px;margin:1.5rem auto 2.5rem;padding:0 1.25rem}
+  .stats{display:flex;flex-wrap:wrap;gap:0.45rem;margin-top:0.75rem}
+  .stat-pill{display:inline-block;padding:0.18rem 0.6rem;border-radius:999px;background:rgba(255,255,255,0.16);color:#fff;font-size:0.8rem;font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1.25rem}
+  .panel{background:#fff;border:1px solid var(--border);border-radius:10px;padding:1.25rem;min-width:0}
+  .panel.before{border-top:5px solid var(--red)}
+  .panel.after{border-top:5px solid var(--green)}
+  h1{margin:0 0 0.25rem;font-size:1.5rem}
+  h2{margin:0 0 0.75rem;font-size:1.1rem}
+  .badge{display:inline-block;padding:0.2rem 0.6rem;border-radius:999px;font-size:0.8rem;font-weight:700;margin-bottom:0.75rem}
+  .before .badge{background:var(--red-bg);color:var(--red)}
+  .after .badge.pass{background:var(--green-bg);color:var(--green)}
+  .after .badge.fail{background:var(--red-bg);color:var(--red)}
+  .after .badge.unverified{background:var(--warn-bg);color:var(--warn);border:1px solid #b45309}
+  ul.transcript{list-style:none;padding:0;margin:0;font-family:ui-monospace,Consolas,monospace;font-size:0.86rem}
+  ul.transcript li{padding:0.45rem 0.65rem;margin-bottom:0.4rem;border-radius:6px;background:#f8fafc;border:1px solid #e2e8f0;word-break:break-word}
+  .after ul.transcript li{background:var(--green-bg);border-color:#bbf7d0}
+  .before ul.transcript li{background:var(--red-bg);border-color:#fecaca}
+</style>
+</head>
+<body>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#comparison-main">Skip to comparison</a></nav>
+<header>
+  <h1>Before and after · Simulated reading preview</h1>
+  <p style="margin:0;opacity:0.9">Portland Public Schools 2025–2026 District School Year Calendar</p>
+  <div class="stats" aria-label="Remediated semantic structure counts">
+    <span class="stat-pill">21 Headings</span>
+    <span class="stat-pill">13 Tables</span>
+    <span class="stat-pill">1 Described Graphic</span>
+    <span class="stat-pill">5 Links</span>
+    <span class="stat-pill">16 Landmarks</span>
+  </div>
+</header>
+<main id="comparison-main">
+  <p>This preview uses extracted text and HTML structure. Actual announcements vary by reader and settings. Test the files with assistive technology before sharing.</p>
+  <section class="delta-card" aria-label="Before to after semantic delta summary">
+    <span><strong>Source preview:</strong> extracted (2 lines)</span>
+    <span><strong>Remediated cues:</strong> 436 structured announcements (21 headings, 13 tables, 16 landmarks)</span>
+    
+  </section>
+  <div class="grid">
+    <section class="panel before" aria-labelledby="before-h">
+      <span class="badge">Original Document (Before)</span>
+      <h2 id="before-h">Original text preview</h2>
+      <ul class="transcript">
+        <li>[Reported findings] Original source PDF failed 2,920 automated veraPDF PDF/UA checks prior to remediation.</li>
+        <li>[Source text] Page 1: 25 TEACHER FIRST DAY 26 ED TECH FIRST DAY AUGUST 2025 M T W T F 1 4 5 6 7 8 11 12 13 14 15 18 19 20 21 22 25 26 27 28 29 1 LABOR DAY</li>
+      </ul>
+    </section>
+    <section class="panel after" aria-labelledby="after-h">
+      <span class="badge pass">PDF/UA-2: 0 failed / 62,340 passed (human AT review required)</span>
+      <h2 id="after-h">Simulated reading after remediation</h2>
+      <div class="chip-tools">
+        <label for="after-search" style="font-size:0.84rem;font-weight:700">Search:</label>
+        <input id="after-search" type="search" placeholder="Filter announcements..." autocomplete="off">
+        <button type="button" class="chip-btn" id="copy-transcript-btn">Copy Transcript</button>
+      </div>
+      <div class="chip-bar" role="group" aria-label="Filter remediated announcements by element type">
+        <button type="button" class="chip-btn" data-kind="all" aria-pressed="true">All (436)</button>
+        <button type="button" class="chip-btn" data-kind="heading" aria-pressed="false">Headings (21)</button>
+        <button type="button" class="chip-btn" data-kind="table" aria-pressed="false">Tables (13)</button>
+        <button type="button" class="chip-btn" data-kind="graphic" aria-pressed="false">Graphics (1)</button>
+        <button type="button" class="chip-btn" data-kind="link" aria-pressed="false">Links (5)</button>
+        <button type="button" class="chip-btn" data-kind="landmark" aria-pressed="false">Landmarks (16)</button>
+        <span id="after-filter-status" class="chip-status" role="status" aria-live="polite">Showing 436 of 436</span>
+      </div>
+      <ul class="transcript" id="after-transcript">
+        <li data-kind="landmark">[Landmark: Banner]</li>
+        <li data-kind="graphic">[Graphic] Portland Public Schools — prepared and empowered, featuring a dark navy three-masted sailboat emblem inside a double blue circle</li>
+        <li data-kind="heading">[Heading Level 1] 2025-2026 District Calendar</li>
+        <li data-kind="landmark">[Landmark: Navigation — Calendar sections]</li>
+        <li data-kind="list">[List item] Standard Hours</li>
+        <li data-kind="link">[Link] Standard Hours</li>
+        <li data-kind="list">[List item] Calendar Key</li>
+        <li data-kind="link">[Link] Calendar Key</li>
+        <li data-kind="list">[List item] Monthly Calendars</li>
+        <li data-kind="link">[Link] Monthly Calendars</li>
+        <li data-kind="list">[List item] Important Notes</li>
+        <li data-kind="link">[Link] Important Notes</li>
+        <li data-kind="landmark">[Landmark: Main Content]</li>
+        <li data-kind="heading">[Heading Level 2] Standard Hours</li>
+        <li data-kind="text">[Paragraph] (unless otherwise approved &amp; posted)</li>
+        <li data-kind="heading">[Heading Level 3] Elementary Schools:</li>
+        <li data-kind="list">[List item] East End, Longfellow, Ocean Avenue and Talbot: 7:40-2:10 *early release Wednesdays is 1:10</li>
+        <li data-kind="list">[List item] Lyseth, Presumpscot, Reiche and Rowe: 9:00-3:30 *early release Wednesdays is 2:30</li>
+        <li data-kind="heading">[Heading Level 3] Middle and High Schools:</li>
+        <li data-kind="list">[List item] All middle and high schools except PATHS: 8:20-2:50 *early release Wednesdays is 1:50</li>
+        <li data-kind="list">[List item] PATHS: 8:00-10:30 and 11:00-1:30</li>
+        <li data-kind="heading">[Heading Level 3] Island Schools:</li>
+        <li data-kind="list">[List item] Cliff Island and Peaks Island: 8:20-3:05 *early release Wednesdays is 12:20</li>
+        <li data-kind="heading">[Heading Level 3] Pre-K:</li>
+        <li data-kind="list">[List item] Pre-K students attending district elementary schools follow those schools’ schedules</li>
+        <li data-kind="list">[List item] PATHS Pre-K program, Youth &amp; Family Outreach, and Catherine Morrill Day Nursery: 9:00-3:30 *early release Wednesdays is 2:30</li>
+        <li data-kind="heading">[Heading Level 2] Key</li>
+        <li data-kind="table">[Table &quot;Calendar Key: Text Codes and Visual Indicators Used in Monthly Grids&quot;: 7 rows, headers: Code | Status Meaning | DC | BRK | HOL | TW]</li>
+        <li data-kind="table">[Table header] Code</li>
+        <li data-kind="table">[Table header] Status Meaning</li>
+        <li data-kind="table">[Table header] DC</li>
+        <li data-kind="table">[Table cell] District Closure (red outline border; combined with Holiday as HOL·DC )</li>
+        <li data-kind="table">[Table header] BRK</li>
+        <li data-kind="table">[Table cell] School Break / No Students or Teachers</li>
+        <li data-kind="table">[Table header] HOL</li>
+        <li data-kind="table">[Table cell] Holiday (shown as HOL·DC when also a District Closure)</li>
+        <li data-kind="table">[Table header] TW</li>
+        <li data-kind="table">[Table cell] Teacher Workday (No Students)</li>
+        <li data-kind="table">[Table header] 1ST / LAST</li>
+        <li data-kind="table">[Table cell] First and Last Student Day First day: Sept 2 (Grades 1–12), Sept 3 (Pre-K &amp; K)</li>
+        <li data-kind="table">[Table header] SM</li>
+        <li data-kind="table">[Table cell] Tentative Storm Make-Up Days</li>
+        <li data-kind="heading">[Heading Level 2] Important Year-End Schedule Note</li>
+        <li data-kind="text">[Paragraph] *PLEASE NOTE: THE LAST DAY OF SCHOOL IS SUBJECT TO CHANGE, DEPENDING ON THE NUMBER OF STORM-RELATED MAKE-UP DAYS THAT MUST BE USED AT THE END OF THE Y</li>
+        <li data-kind="link">[Link] WWW.PORTLANDSCHOOLS.ORG</li>
+        <li data-kind="text">[Paragraph] *CALENDAR LAST UPDATED AUGUST 13, 2025.</li>
+        <li data-kind="heading">[Heading Level 2] Monthly Calendars: August 2025 – July 2026</li>
+        <li data-kind="landmark">[Landmark: Article]</li>
+        <li data-kind="heading">[Heading Level 3] AUGUST 2025</li>
+        <li data-kind="table">[Table &quot;AUGUST 2025 School Weekdays (Monday through Friday)&quot;: 6 rows, headers: Mon | Tue | Wed | Thu | Fri]</li>
+        <li data-kind="table">[Table header] Mon</li>
+        <li data-kind="table">[Table header] Tue</li>
+        <li data-kind="table">[Table header] Wed</li>
+        <li data-kind="table">[Table header] Thu</li>
+        <li data-kind="table">[Table header] Fri</li>
+        <li data-kind="table">[Table cell] 1</li>
+        <li data-kind="table">[Table cell] 4</li>
+        <li data-kind="table">[Table cell] 5</li>
+        <li data-kind="table">[Table cell] 6</li>
+        <li data-kind="table">[Table cell] 7</li>
+        <li data-kind="table">[Table cell] 8</li>
+        <li data-kind="table">[Table cell] 11</li>
+        <li data-kind="table">[Table cell] 12</li>
+        <li data-kind="table">[Table cell] 13</li>
+        <li data-kind="table">[Table cell] 14</li>
+        <li data-kind="table">[Table cell] 15</li>
+        <li data-kind="table">[Table cell] 18</li>
+        <li data-kind="table">[Table cell] 19</li>
+        <li data-kind="table">[Table cell] 20</li>
+        <li data-kind="table">[Table cell] 21</li>
+        <li data-kind="table">[Table cell] 22</li>
+        <li data-kind="table">[Table cell] 25 TW</li>
+        <li data-kind="table">[Table cell] 26 TW</li>
+        <li data-kind="table">[Table cell] 27 TW</li>
+        <li data-kind="table">[Table cell] 28 TW</li>
+        <li data-kind="table">[Table cell] 29</li>
+        <li data-kind="list">[List item] 25 TEACHER FIRST DAY (Teacher Workday, Aug 25–28)</li>
+        <li data-kind="list">[List item] 26 ED TECH FIRST DAY</li>
+        <li data-kind="landmark">[Landmark: Article]</li>
+        <li data-kind="heading">[Heading Level 3] SEPTEMBER 2025</li>
+        <li data-kind="table">[Table &quot;SEPTEMBER 2025 School Weekdays (Monday through Friday)&quot;: 6 rows, headers: Mon | Tue | Wed | Thu | Fri]</li>
+        <li data-kind="table">[Table header] Mon</li>
+        <li data-kind="table">[Table header] Tue</li>
+        <li data-kind="table">[Table header] Wed</li>
+        <li data-kind="table">[Table header] Thu</li>
+        <li data-kind="table">[Table header] Fri</li>
+        <li data-kind="table">[Table cell] 1 HOL·DC</li>
+        <li data-kind="table">[Table cell] 2 1ST</li>
+        <li data-kind="table">[Table cell] 3 1ST</li>
+        <li data-kind="table">[Table cell] 4</li>
+        <li data-kind="table">[Table cell] 5</li>
+        <li data-kind="table">[Table cell] 8</li>
+        <li data-kind="table">[Table cell] 9</li>
+        <li data-kind="table">[Table cell] 10</li>
+        <li data-kind="table">[Table cell] 11</li>
+        <li data-kind="table">[Table cell] 12</li>
+        <li data-kind="table">[Table cell] 15</li>
+        <li data-kind="table">[Table cell] 16</li>
+        <li data-kind="table">[Table cell] 17</li>
+        <li data-kind="table">[Table cell] 18</li>
+        <li data-kind="table">[Table cell] 19</li>
+        <li data-kind="table">[Table cell] 22</li>
+        <li data-kind="table">[Table cell] 23</li>
+        <li data-kind="table">[Table cell] 24</li>
+        <li data-kind="table">[Table cell] 25</li>
+        <li data-kind="table">[Table cell] 26</li>
+        <li data-kind="table">[Table cell] 29</li>
+        <li data-kind="table">[Table cell] 30</li>
+        <li data-kind="list">[List item] 1 LABOR DAY (Holiday &amp; District Closure)</li>
+        <li data-kind="list">[List item] 2 FIRST DAY OF SCHOOL FOR GRADES 1-12</li>
+        <li data-kind="list">[List item] 3 FIRST DAY FOR PRE-K &amp; K</li>
+        <li data-kind="landmark">[Landmark: Article]</li>
+        <li data-kind="heading">[Heading Level 3] OCTOBER 2025</li>
+        <li data-kind="table">[Table &quot;OCTOBER 2025 School Weekdays (Monday through Friday)&quot;: 6 rows, headers: Mon | Tue | Wed | Thu | Fri]</li>
+        <li data-kind="table">[Table header] Mon</li>
+        <li data-kind="table">[Table header] Tue</li>
+        <li data-kind="table">[Table header] Wed</li>
+        <li data-kind="table">[Table header] Thu</li>
+        <li data-kind="table">[Table header] Fri</li>
+        <li data-kind="table">[Table cell] 1</li>
+        <li data-kind="table">[Table cell] 2 HOL·DC</li>
+        <li data-kind="table">[Table cell] 3</li>
+        <li data-kind="table">[Table cell] 6</li>
+        <li data-kind="table">[Table cell] 7</li>
+        <li data-kind="table">[Table cell] 8</li>
+        <li data-kind="table">[Table cell] 9</li>
+        <li data-kind="table">[Table cell] 10</li>
+        <li data-kind="table">[Table cell] 13 HOL·DC</li>
+        <li data-kind="table">[Table cell] 14</li>
+        <li data-kind="table">[Table cell] 15</li>
+        <li data-kind="table">[Table cell] 16</li>
+        <li data-kind="table">[Table cell] 17</li>
+        <li data-kind="table">[Table cell] 20</li>
+        <li data-kind="table">[Table cell] 21</li>
+        <li data-kind="table">[Table cell] 22</li>
+        <li data-kind="table">[Table cell] 23</li>
+        <li data-kind="table">[Table cell] 24</li>
+        <li data-kind="table">[Table cell] 27</li>
+        <li data-kind="table">[Table cell] 28</li>
+        <li data-kind="table">[Table cell] 29</li>
+        <li data-kind="table">[Table cell] 30</li>
+        <li data-kind="table">[Table cell] 31</li>
+        <li data-kind="list">[List item] 2 YOM KIPPUR (Holiday &amp; District Closure)</li>
+        <li data-kind="list">[List item] 13 INDIGENOUS PEOPLES’ DAY (Holiday &amp; District Closure)</li>
+        <li data-kind="landmark">[Landmark: Article]</li>
+        <li data-kind="heading">[Heading Level 3] NOVEMBER 2025</li>
+        <li data-kind="table">[Table &quot;NOVEMBER 2025 School Weekdays (Monday through Friday)&quot;: 5 rows, headers: Mon | Tue | Wed | Thu | Fri]</li>
+        <li data-kind="table">[Table header] Mon</li>
+        <li data-kind="table">[Table header] Tue</li>
+        <li data-kind="table">[Table header] Wed</li>
+        <li data-kind="table">[Table header] Thu</li>
+        <li data-kind="table">[Table header] Fri</li>
+        <li data-kind="table">[Table cell] 3</li>
+        <li data-kind="table">[Table cell] 4</li>
+        <li data-kind="table">[Table cell] 5</li>
+        <li data-kind="table">[Table cell] 6</li>
+        <li data-kind="table">[Table cell] 7</li>
+        <li data-kind="table">[Table cell] 10</li>
+        <li data-kind="table">[Table cell] 11 HOL·DC</li>
+        <li data-kind="table">[Table cell] 12</li>
+        <li data-kind="table">[Table cell] 13</li>
+        <li data-kind="table">[Table cell] 14</li>
+        <li data-kind="table">[Table cell] 17</li>
+        <li data-kind="table">[Table cell] 18</li>
+        <li data-kind="table">[Table cell] 19</li>
+        <li data-kind="table">[Table cell] 20</li>
+        <li data-kind="table">[Table cell] 21</li>
+        <li data-kind="table">[Table cell] 24</li>
+        <li data-kind="table">[Table cell] 25</li>
+        <li data-kind="table">[Table cell] 26 BRK</li>
+        <li data-kind="table">[Table cell] 27 HOL·DC</li>
+        <li data-kind="table">[Table cell] 28 HOL·DC</li>
+        <li data-kind="list">[List item] 11 VETERANS DAY (Holiday &amp; District Closure)</li>
+        <li data-kind="list">[List item] 26 THANKSGIVING BREAK (School Break)</li>
+        <li data-kind="list">[List item] 27-28 THANKSGIVING HOLIDAYS (Holiday &amp; District Closure)</li>
+        <li data-kind="landmark">[Landmark: Article]</li>
+        <li data-kind="heading">[Heading Level 3] DECEMBER 2025</li>
+        <li data-kind="table">[Table &quot;DECEMBER 2025 School Weekdays (Monday through Friday)&quot;: 6 rows, headers: Mon | Tue | Wed | Thu | Fri]</li>
+        <li data-kind="table">[Table header] Mon</li>
+        <li data-kind="table">[Table header] Tue</li>
+        <li data-kind="table">[Table header] Wed</li>
+        <li data-kind="table">[Table header] Thu</li>
+        <li data-kind="table">[Table header] Fri</li>
+        <li data-kind="table">[Table cell] 1</li>
+        <li data-kind="table">[Table cell] 2</li>
+        <li data-kind="table">[Table cell] 3</li>
+        <li data-kind="table">[Table cell] 4</li>
+        <li data-kind="table">[Table cell] 5</li>
+        <li data-kind="table">[Table cell] 8</li>
+        <li data-kind="table">[Table cell] 9</li>
+        <li data-kind="table">[Table cell] 10</li>
+        <li data-kind="table">[Table cell] 11</li>
+        <li data-kind="table">[Table cell] 12</li>
+        <li data-kind="table">[Table cell] 15</li>
+        <li data-kind="table">[Table cell] 16</li>
+        <li data-kind="table">[Table cell] 17</li>
+        <li data-kind="table">[Table cell] 18</li>
+        <li data-kind="table">[Table cell] 19</li>
+        <li data-kind="table">[Table cell] 22 BRK</li>
+        <li data-kind="table">[Table cell] 23 BRK</li>
+        <li data-kind="table">[Table cell] 24 BRK</li>
+        <li data-kind="table">[Table cell] 25 HOL·DC</li>
+        <li data-kind="table">[Table cell] 26 BRK</li>
+        <li data-kind="table">[Table cell] 29 BRK</li>
+        <li data-kind="table">[Table cell] 30 BRK</li>
+        <li data-kind="table">[Table cell] 31 BRK</li>
+        <li data-kind="list">[List item] 22-31 WINTER BREAK (School Break)</li>
+        <li data-kind="list">[List item] 25 CHRISTMAS DAY (Holiday &amp; District Closure)</li>
+        <li data-kind="landmark">[Landmark: Article]</li>
+        <li data-kind="heading">[Heading Level 3] JANUARY 2026</li>
+        <li data-kind="table">[Table &quot;JANUARY 2026 School Weekdays (Monday through Friday)&quot;: 6 rows, headers: Mon | Tue | Wed | Thu | Fri]</li>
+        <li data-kind="table">[Table header] Mon</li>
+        <li data-kind="table">[Table header] Tue</li>
+        <li data-kind="table">[Table header] Wed</li>
+        <li data-kind="table">[Table header] Thu</li>
+        <li data-kind="table">[Table header] Fri</li>
+        <li data-kind="table">[Table cell] 1 HOL·DC</li>
+        <li data-kind="table">[Table cell] 2 BRK</li>
+        <li data-kind="table">[Table cell] 5</li>
+        <li data-kind="table">[Table cell] 6</li>
+        <li data-kind="table">[Table cell] 7</li>
+        <li data-kind="table">[Table cell] 8</li>
+        <li data-kind="table">[Table cell] 9</li>
+        <li data-kind="table">[Table cell] 12</li>
+        <li data-kind="table">[Table cell] 13</li>
+        <li data-kind="table">[Table cell] 14</li>
+        <li data-kind="table">[Table cell] 15</li>
+        <li data-kind="table">[Table cell] 16</li>
+        <li data-kind="table">[Table cell] 19 HOL·DC</li>
+        <li data-kind="table">[Table cell] 20</li>
+        <li data-kind="table">[Table cell] 21</li>
+        <li data-kind="table">[Table cell] 22</li>
+        <li data-kind="table">[Table cell] 23</li>
+        <li data-kind="table">[Table cell] 26</li>
+        <li data-kind="table">[Table cell] 27</li>
+        <li data-kind="table">[Table cell] 28</li>
+        <li data-kind="table">[Table cell] 29</li>
+        <li data-kind="table">[Table cell] 30</li>
+        <li data-kind="list">[List item] 1-2 WINTER BREAK (School Break)</li>
+        <li data-kind="list">[List item] 1 NEW YEAR’S DAY (Holiday &amp; District Closure)</li>
+        <li data-kind="list">[List item] 19 MARTIN LUTHER KING JR. DAY (Holiday &amp; District Closure)</li>
+        <li data-kind="landmark">[Landmark: Article]</li>
+        <li data-kind="heading">[Heading Level 3] FEBRUARY 2026</li>
+        <li data-kind="table">[Table &quot;FEBRUARY 2026 School Weekdays (Monday through Friday)&quot;: 5 rows, headers: Mon | Tue | Wed | Thu | Fri]</li>
+        <li data-kind="table">[Table header] Mon</li>
+        <li data-kind="table">[Table header] Tue</li>
+        <li data-kind="table">[Table header] Wed</li>
+        <li data-kind="table">[Table header] Thu</li>
+        <li data-kind="table">[Table header] Fri</li>
+        <li data-kind="table">[Table cell] 2</li>
+        <li data-kind="table">[Table cell] 3</li>
+        <li data-kind="table">[Table cell] 4</li>
+        <li data-kind="table">[Table cell] 5</li>
+        <li data-kind="table">[Table cell] 6</li>
+        <li data-kind="table">[Table cell] 9</li>
+        <li data-kind="table">[Table cell] 10</li>
+        <li data-kind="table">[Table cell] 11</li>
+        <li data-kind="table">[Table cell] 12</li>
+        <li data-kind="table">[Table cell] 13</li>
+        <li data-kind="table">[Table cell] 16 HOL·DC</li>
+        <li data-kind="table">[Table cell] 17 BRK</li>
+        <li data-kind="table">[Table cell] 18 BRK</li>
+        <li data-kind="table">[Table cell] 19 BRK</li>
+        <li data-kind="table">[Table cell] 20 BRK</li>
+        <li data-kind="table">[Table cell] 23</li>
+        <li data-kind="table">[Table cell] 24</li>
+        <li data-kind="table">[Table cell] 25</li>
+        <li data-kind="table">[Table cell] 26</li>
+        <li data-kind="table">[Table cell] 27</li>
+        <li data-kind="list">[List item] 16 PRESIDENTS’ DAY (Holiday &amp; District Closure)</li>
+        <li data-kind="list">[List item] 16-20 FEBRUARY BREAK (School Break)</li>
+        <li data-kind="landmark">[Landmark: Article]</li>
+        <li data-kind="heading">[Heading Level 3] MARCH 2026</li>
+        <li data-kind="table">[Table &quot;MARCH 2026 School Weekdays (Monday through Friday)&quot;: 6 rows, headers: Mon | Tue | Wed | Thu | Fri]</li>
+        <li data-kind="table">[Table header] Mon</li>
+        <li data-kind="table">[Table header] Tue</li>
+        <li data-kind="table">[Table header] Wed</li>
+        <li data-kind="table">[Table header] Thu</li>
+        <li data-kind="table">[Table header] Fri</li>
+        <li data-kind="table">[Table cell] 2</li>
+        <li data-kind="table">[Table cell] 3</li>
+        <li data-kind="table">[Table cell] 4</li>
+        <li data-kind="table">[Table cell] 5</li>
+        <li data-kind="table">[Table cell] 6</li>
+        <li data-kind="table">[Table cell] 9</li>
+        <li data-kind="table">[Table cell] 10</li>
+        <li data-kind="table">[Table cell] 11</li>
+        <li data-kind="table">[Table cell] 12</li>
+        <li data-kind="table">[Table cell] 13</li>
+        <li data-kind="table">[Table cell] 16</li>
+        <li data-kind="table">[Table cell] 17</li>
+        <li data-kind="table">[Table cell] 18</li>
+        <li data-kind="table">[Table cell] 19 TW</li>
+        <li data-kind="table">[Table cell] 20 HOL·DC</li>
+        <li data-kind="table">[Table cell] 23</li>
+        <li data-kind="table">[Table cell] 24</li>
+        <li data-kind="table">[Table cell] 25</li>
+        <li data-kind="table">[Table cell] 26</li>
+        <li data-kind="table">[Table cell] 27</li>
+        <li data-kind="table">[Table cell] 30</li>
+        <li data-kind="table">[Table cell] 31</li>
+        <li data-kind="list">[List item] 19 TEACHER WORKDAY (No Students)</li>
+        <li data-kind="list">[List item] 20 EID AL-FITR (ESTIMATED) (Holiday &amp; District Closure)</li>
+        <li data-kind="list">[List item] * IF EID FALLS ON THE 19TH, PD WILL SHIFT TO THE 20TH</li>
+        <li data-kind="landmark">[Landmark: Article]</li>
+        <li data-kind="heading">[Heading Level 3] APRIL 2026</li>
+        <li data-kind="table">[Table &quot;APRIL 2026 School Weekdays (Monday through Friday)&quot;: 6 rows, headers: Mon | Tue | Wed | Thu | Fri]</li>
+        <li data-kind="table">[Table header] Mon</li>
+        <li data-kind="table">[Table header] Tue</li>
+        <li data-kind="table">[Table header] Wed</li>
+        <li data-kind="table">[Table header] Thu</li>
+        <li data-kind="table">[Table header] Fri</li>
+        <li data-kind="table">[Table cell] 1</li>
+        <li data-kind="table">[Table cell] 2</li>
+        <li data-kind="table">[Table cell] 3</li>
+        <li data-kind="table">[Table cell] 6</li>
+        <li data-kind="table">[Table cell] 7</li>
+        <li data-kind="table">[Table cell] 8</li>
+        <li data-kind="table">[Table cell] 9</li>
+        <li data-kind="table">[Table cell] 10</li>
+        <li data-kind="table">[Table cell] 13</li>
+        <li data-kind="table">[Table cell] 14</li>
+        <li data-kind="table">[Table cell] 15</li>
+        <li data-kind="table">[Table cell] 16</li>
+        <li data-kind="table">[Table cell] 17</li>
+        <li data-kind="table">[Table cell] 20 HOL·DC</li>
+        <li data-kind="table">[Table cell] 21 BRK</li>
+        <li data-kind="table">[Table cell] 22 BRK</li>
+        <li data-kind="table">[Table cell] 23 BRK</li>
+        <li data-kind="table">[Table cell] 24 BRK</li>
+        <li data-kind="table">[Table cell] 27</li>
+        <li data-kind="table">[Table cell] 28</li>
+        <li data-kind="table">[Table cell] 29</li>
+        <li data-kind="table">[Table cell] 30</li>
+        <li data-kind="list">[List item] 20-24 APRIL BREAK (School Break)</li>
+        <li data-kind="list">[List item] 20 PATRIOTS&#39; DAY (Holiday &amp; District Closure)</li>
+        <li data-kind="landmark">[Landmark: Article]</li>
+        <li data-kind="heading">[Heading Level 3] MAY 2026</li>
+        <li data-kind="table">[Table &quot;MAY 2026 School Weekdays (Monday through Friday)&quot;: 6 rows, headers: Mon | Tue | Wed | Thu | Fri]</li>
+        <li data-kind="table">[Table header] Mon</li>
+        <li data-kind="table">[Table header] Tue</li>
+        <li data-kind="table">[Table header] Wed</li>
+        <li data-kind="table">[Table header] Thu</li>
+        <li data-kind="table">[Table header] Fri</li>
+        <li data-kind="table">[Table cell] 1</li>
+        <li data-kind="table">[Table cell] 4</li>
+        <li data-kind="table">[Table cell] 5</li>
+        <li data-kind="table">[Table cell] 6</li>
+        <li data-kind="table">[Table cell] 7</li>
+        <li data-kind="table">[Table cell] 8</li>
+        <li data-kind="table">[Table cell] 11</li>
+        <li data-kind="table">[Table cell] 12</li>
+        <li data-kind="table">[Table cell] 13</li>
+        <li data-kind="table">[Table cell] 14</li>
+        <li data-kind="table">[Table cell] 15</li>
+        <li data-kind="table">[Table cell] 18</li>
+        <li data-kind="table">[Table cell] 19</li>
+        <li data-kind="table">[Table cell] 20</li>
+        <li data-kind="table">[Table cell] 21</li>
+        <li data-kind="table">[Table cell] 22</li>
+        <li data-kind="table">[Table cell] 25 HOL·DC</li>
+        <li data-kind="table">[Table cell] 26</li>
+        <li data-kind="table">[Table cell] 27</li>
+        <li data-kind="table">[Table cell] 28</li>
+        <li data-kind="table">[Table cell] 29</li>
+        <li data-kind="list">[List item] 25 MEMORIAL DAY (Holiday &amp; District Closure)</li>
+        <li data-kind="landmark">[Landmark: Article]</li>
+        <li data-kind="heading">[Heading Level 3] JUNE 2026</li>
+        <li data-kind="table">[Table &quot;JUNE 2026 School Weekdays (Monday through Friday)&quot;: 6 rows, headers: Mon | Tue | Wed | Thu | Fri]</li>
+        <li data-kind="table">[Table header] Mon</li>
+        <li data-kind="table">[Table header] Tue</li>
+        <li data-kind="table">[Table header] Wed</li>
+        <li data-kind="table">[Table header] Thu</li>
+        <li data-kind="table">[Table header] Fri</li>
+        <li data-kind="table">[Table cell] 1</li>
+        <li data-kind="table">[Table cell] 2</li>
+        <li data-kind="table">[Table cell] 3</li>
+        <li data-kind="table">[Table cell] 4</li>
+        <li data-kind="table">[Table cell] 5</li>
+        <li data-kind="table">[Table cell] 8</li>
+        <li data-kind="table">[Table cell] 9</li>
+        <li data-kind="table">[Table cell] 10</li>
+        <li data-kind="table">[Table cell] 11</li>
+        <li data-kind="table">[Table cell] 12</li>
+        <li data-kind="table">[Table cell] 15 LAST</li>
+        <li data-kind="table">[Table cell] 16 SM</li>
+        <li data-kind="table">[Table cell] 17 SM</li>
+        <li data-kind="table">[Table cell] 18 SM</li>
+        <li data-kind="table">[Table cell] 19 HOL·DC</li>
+        <li data-kind="table">[Table cell] 22 TW</li>
+        <li data-kind="table">[Table cell] 23</li>
+        <li data-kind="table">[Table cell] 24</li>
+        <li data-kind="table">[Table cell] 25</li>
+        <li data-kind="table">[Table cell] 26</li>
+        <li data-kind="table">[Table cell] 29 DC</li>
+        <li data-kind="table">[Table cell] 30 DC</li>
+        <li data-kind="list">[List item] 15 LAST STUDENT DAY (TENTATIVE)</li>
+        <li data-kind="list">[List item] 16-18 STORM MAKE-UP DAYS (AS NEEDED)</li>
+        <li data-kind="list">[List item] 16, 17, 18, OR 22 TEACHER LAST DAY</li>
+        <li data-kind="list">[List item] 19 JUNETEENTH (Holiday &amp; District Closure)</li>
+        <li data-kind="list">[List item] 29-30 DISTRICT CLOSED (District Closure)</li>
+        <li data-kind="landmark">[Landmark: Article]</li>
+        <li data-kind="heading">[Heading Level 3] JULY 2026</li>
+        <li data-kind="table">[Table &quot;JULY 2026 School Weekdays (Monday through Friday)&quot;: 6 rows, headers: Mon | Tue | Wed | Thu | Fri]</li>
+        <li data-kind="table">[Table header] Mon</li>
+        <li data-kind="table">[Table header] Tue</li>
+        <li data-kind="table">[Table header] Wed</li>
+        <li data-kind="table">[Table header] Thu</li>
+        <li data-kind="table">[Table header] Fri</li>
+        <li data-kind="table">[Table cell] 1 DC</li>
+        <li data-kind="table">[Table cell] 2 DC</li>
+        <li data-kind="table">[Table cell] 3 HOL·DC</li>
+        <li data-kind="table">[Table cell] 6</li>
+        <li data-kind="table">[Table cell] 7</li>
+        <li data-kind="table">[Table cell] 8</li>
+        <li data-kind="table">[Table cell] 9</li>
+        <li data-kind="table">[Table cell] 10</li>
+        <li data-kind="table">[Table cell] 13</li>
+        <li data-kind="table">[Table cell] 14</li>
+        <li data-kind="table">[Table cell] 15</li>
+        <li data-kind="table">[Table cell] 16</li>
+        <li data-kind="table">[Table cell] 17</li>
+        <li data-kind="table">[Table cell] 20</li>
+        <li data-kind="table">[Table cell] 21</li>
+        <li data-kind="table">[Table cell] 22</li>
+        <li data-kind="table">[Table cell] 23</li>
+        <li data-kind="table">[Table cell] 24</li>
+        <li data-kind="table">[Table cell] 27</li>
+        <li data-kind="table">[Table cell] 28</li>
+        <li data-kind="table">[Table cell] 29</li>
+        <li data-kind="table">[Table cell] 30</li>
+        <li data-kind="table">[Table cell] 31</li>
+        <li data-kind="list">[List item] 1-2 DISTRICT CLOSED (District Closure)</li>
+        <li data-kind="list">[List item] 3 INDEPENDENCE DAY OBSERVED (Holiday &amp; District Closure)</li>
+        <li data-kind="landmark">[Landmark: Footer]</li>
+        <li data-kind="text">[Paragraph] Portland Public Schools (Portland, Maine) — 2025-2026 District Calendar. *CALENDAR LAST UPDATED AUGUST 13, 2025.</li>
+      </ul>
+    </section>
+  </div>
+</main>
+<script>
+(function () {
+  var btns = Array.prototype.slice.call(document.querySelectorAll('.chip-btn[data-kind]'));
+  var items = Array.prototype.slice.call(document.querySelectorAll('#after-transcript li'));
+  var searchEl = document.getElementById('after-search');
+  var copyBtn = document.getElementById('copy-transcript-btn');
+  var status = document.getElementById('after-filter-status');
+  var activeKind = 'all';
+  var activeLabel = 'total';
+  function applyFilter() {
+    var q = (searchEl ? searchEl.value : '').trim().toLowerCase();
+    var shown = 0;
+    items.forEach(function (li) {
+      var kindOk = activeKind === 'all' || li.getAttribute('data-kind') === activeKind;
+      var qOk = !q || (li.textContent || '').toLowerCase().indexOf(q) !== -1;
+      var vis = kindOk && qOk;
+      li.hidden = !vis;
+      if (vis) shown += 1;
+    });
+    if (status) {
+      status.textContent = 'Showing ' + shown + ' ' + (activeKind === 'all' ? 'total' : activeLabel.toLowerCase()) + ' of ' + items.length + ' announcements' + (q ? ' matching "' + q + '"' : '');
+    }
+  }
+  btns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      activeKind = btn.getAttribute('data-kind') || 'all';
+      activeLabel = (btn.textContent || activeKind).replace(/\s*\(\d+\)\s*$/, '').trim();
+      btns.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+      applyFilter();
+    });
+  });
+  if (searchEl) {
+    searchEl.addEventListener('input', applyFilter);
+    searchEl.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && !ev.isComposing && searchEl.value) {
+        searchEl.value = '';
+        applyFilter();
+      }
+    });
+  }
+  if (copyBtn) {
+    copyBtn.addEventListener('click', function () {
+      var text = items.filter(function (li) { return !li.hidden; }).map(function (li) { return li.textContent || ''; }).join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          if (status) status.textContent = 'Copied ' + items.filter(function (li) { return !li.hidden; }).length + ' visible announcement(s) to clipboard.';
+        }).catch(function () {
+          if (status) status.textContent = 'Clipboard unavailable in this browser context.';
+        });
+      } else if (status) {
+        status.textContent = 'Clipboard API unavailable; select and copy from the transcript list.';
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

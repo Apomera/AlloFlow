@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Simulated reading preview — Voltage and power-frequency electric field measurements with Rydberg-atom interferometry</title>
+<style>
+  :root{--navy:#0f2942;--red:#991b1b;--red-bg:#fef2f2;--green:#166534;--green-bg:#f0fdf4;--warn:#78350f;--warn-bg:#fef3c7;--border:#cbd5e1;--bg:#f8fafc;--text:#0f172a;--focus:#0b57d0}
+  *{box-sizing:border-box}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:var(--bg);color:var(--text);line-height:1.55}
+  nav.skip-nav{position:relative}
+  .skip-link{position:absolute;left:-9999px;top:0;background:#fff;color:var(--navy);padding:0.6rem 1rem;font-weight:700;z-index:10}
+  .skip-link:focus{left:0.5rem;top:0.5rem;outline:3px solid var(--focus);outline-offset:2px}
+  a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  .delta-card{display:flex;flex-wrap:wrap;gap:0.5rem 1.25rem;align-items:center;background:#fff;border:1px solid var(--border);border-radius:10px;padding:0.75rem 1rem;margin:0 0 1.1rem;font-size:0.88rem}
+  .delta-card strong{color:var(--navy)}
+  .delta-warn{color:var(--warn);background:var(--warn-bg);border:1px solid #d97706;padding:0.15rem 0.55rem;border-radius:999px;font-weight:700;font-size:0.8rem}
+  .chip-bar{display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center;margin:0 0 0.9rem}
+  .chip-btn{padding:0.3rem 0.75rem;min-height:26px;border-radius:999px;border:1px solid #64748b;background:#fff;color:var(--text);font-size:0.82rem;font-weight:600;cursor:pointer}
+  .chip-btn[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .chip-tools{display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;margin:0 0 0.75rem}
+  .chip-tools input[type="search"]{flex:1 1 180px;min-width:0;max-width:100%;min-height:34px;padding:0.3rem 0.65rem;border:1px solid #64748b;border-radius:8px;font-size:0.86rem;background:#fff;color:var(--text)}
+  .chip-status{font-size:0.82rem;color:#475569;margin-inline-start:auto}
+  ul.transcript li[hidden]{display:none}
+  ul.transcript li[data-kind="warning"]{background:var(--warn-bg);border-color:#d97706;color:var(--warn);font-weight:600}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+  @media (forced-colors:active){.panel,.badge,.chip-btn,.delta-card,ul.transcript li{border:1px solid CanvasText}a:focus-visible,button:focus-visible,input:focus-visible,.skip-link:focus{outline:3px solid Highlight}}
+  @media print{body{background:#fff}.skip-nav,.chip-bar,.chip-tools{display:none!important}.panel{break-inside:avoid;border-color:#000}header{background:#fff;color:#000;border-bottom:2px solid #000}.stat-pill{background:#f1f5f9;color:#000;border:1px solid #94a3b8}}
+  header{background:var(--navy);color:#fff;padding:1.5rem 1.25rem}
+  main{max-width:1100px;margin:1.5rem auto 2.5rem;padding:0 1.25rem}
+  .stats{display:flex;flex-wrap:wrap;gap:0.45rem;margin-top:0.75rem}
+  .stat-pill{display:inline-block;padding:0.18rem 0.6rem;border-radius:999px;background:rgba(255,255,255,0.16);color:#fff;font-size:0.8rem;font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1.25rem}
+  .panel{background:#fff;border:1px solid var(--border);border-radius:10px;padding:1.25rem;min-width:0}
+  .panel.before{border-top:5px solid var(--red)}
+  .panel.after{border-top:5px solid var(--green)}
+  h1{margin:0 0 0.25rem;font-size:1.5rem}
+  h2{margin:0 0 0.75rem;font-size:1.1rem}
+  .badge{display:inline-block;padding:0.2rem 0.6rem;border-radius:999px;font-size:0.8rem;font-weight:700;margin-bottom:0.75rem}
+  .before .badge{background:var(--red-bg);color:var(--red)}
+  .after .badge.pass{background:var(--green-bg);color:var(--green)}
+  .after .badge.fail{background:var(--red-bg);color:var(--red)}
+  .after .badge.unverified{background:var(--warn-bg);color:var(--warn);border:1px solid #b45309}
+  ul.transcript{list-style:none;padding:0;margin:0;font-family:ui-monospace,Consolas,monospace;font-size:0.86rem}
+  ul.transcript li{padding:0.45rem 0.65rem;margin-bottom:0.4rem;border-radius:6px;background:#f8fafc;border:1px solid #e2e8f0;word-break:break-word}
+  .after ul.transcript li{background:var(--green-bg);border-color:#bbf7d0}
+  .before ul.transcript li{background:var(--red-bg);border-color:#fecaca}
+</style>
+</head>
+<body>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#comparison-main">Skip to comparison</a></nav>
+<header>
+  <h1>Before and after · Simulated reading preview</h1>
+  <p style="margin:0;opacity:0.9">Voltage and power-frequency electric field measurements with Rydberg-atom interferometry</p>
+  <div class="stats" aria-label="Remediated semantic structure counts">
+    <span class="stat-pill">12 Headings</span>
+    <span class="stat-pill">4 Tables</span>
+    <span class="stat-pill">4 Described Graphics</span>
+    <span class="stat-pill">66 Links</span>
+    <span class="stat-pill">86 MathML Formulas</span>
+    <span class="stat-pill">3 Landmarks</span>
+    <span class="stat-pill">3 Controls</span>
+    <span class="stat-pill">4 Structure Cues</span>
+  </div>
+</header>
+<main id="comparison-main">
+  <p>This preview uses extracted text and HTML structure. Actual announcements vary by reader and settings. Test the files with assistive technology before sharing.</p>
+  <section class="delta-card" aria-label="Before to after semantic delta summary">
+    <span><strong>Source preview:</strong> readable (6 lines)</span>
+    <span><strong>Remediated cues:</strong> 428 structured announcements (12 headings, 4 tables, 3 landmarks)</span>
+    
+  </section>
+  <div class="grid">
+    <section class="panel before" aria-labelledby="before-h">
+      <span class="badge">Original Document (Before)</span>
+      <h2 id="before-h">Original text preview</h2>
+      <ul class="transcript">
+        <li>[Reported findings] Original source PDF (01_ORIGINAL_arxiv-2504.09531-rydberg-interferometry.pdf) prior to accessible HTML &amp; PDF/UA-2 remediation.</li>
+        <li>[Source text] Page 1: arXiv:2504.09531v1 [physics.atom-ph] 13 Apr 2025 Voltage and power-frequency electric field measurements with Rydberg-atom interfero</li>
+        <li>[Source text] Page 2: 2 Control Probe RF generator Voltage source Detector AWG Horn (a) (b) t g (t) t r t p t f 1 τ τ /2 /2 EOM FIG. 1. (a) Schematic diag</li>
+        <li>[Source text] Page 3: 3 FIG. 2. (a) The transmission of the probe field against the control field detuning ∆ c under different RF phase with V = 0 . 02V. </li>
+        <li>[Source text] Page 4: 4 FIG. 3. (a) The n = 1 band in Fig. 2 (a) change with the time-varying PF field at different times with PF frequency ω 0 : t = π / </li>
+        <li>[Source text] Page 5: 5 ACKNOWLEDGMENTS This work is supported by the National Natural Science Foundation of China (Grant No. 12205199, No. 12375023, No. </li>
+      </ul>
+    </section>
+    <section class="panel after" aria-labelledby="after-h">
+      <span class="badge unverified">Accessible Semantic HTML (Unverified — Human Review Required)</span>
+      <h2 id="after-h">Simulated reading after remediation</h2>
+      <div class="chip-tools">
+        <label for="after-search" style="font-size:0.84rem;font-weight:700">Search:</label>
+        <input id="after-search" type="search" placeholder="Filter announcements..." autocomplete="off">
+        <button type="button" class="chip-btn" id="copy-transcript-btn">Copy Transcript</button>
+      </div>
+      <div class="chip-bar" role="group" aria-label="Filter remediated announcements by element type">
+        <button type="button" class="chip-btn" data-kind="all" aria-pressed="true">All (428)</button>
+        <button type="button" class="chip-btn" data-kind="heading" aria-pressed="false">Headings (12)</button>
+        <button type="button" class="chip-btn" data-kind="table" aria-pressed="false">Tables (4)</button>
+        <button type="button" class="chip-btn" data-kind="graphic" aria-pressed="false">Graphics (4)</button>
+        <button type="button" class="chip-btn" data-kind="math" aria-pressed="false">Math (86)</button>
+        <button type="button" class="chip-btn" data-kind="link" aria-pressed="false">Links (66)</button>
+        <button type="button" class="chip-btn" data-kind="landmark" aria-pressed="false">Landmarks (3)</button>
+        <button type="button" class="chip-btn" data-kind="control" aria-pressed="false">Controls (3)</button>
+        <button type="button" class="chip-btn" data-kind="structure" aria-pressed="false">Structure (4)</button>
+        <span id="after-filter-status" class="chip-status" role="status" aria-live="polite">Showing 428 of 428</span>
+      </div>
+      <ul class="transcript" id="after-transcript">
+        <li data-kind="landmark">[Landmark: Banner]</li>
+        <li data-kind="text">[Paragraph] arXiv:2504.09531v1 [physics.atom-ph] • 13 Apr 2025 • Dated: 15 April 2025</li>
+        <li data-kind="link">[Link] arXiv:2504.09531v1</li>
+        <li data-kind="heading">[Heading Level 1] Voltage and power-frequency electric field measurements with Rydberg-atom interferometry</li>
+        <li data-kind="text">[Paragraph] Yingying Han, 1 Changfa He, 1 Zhenxiong Weng, 1 Peng Xu, 2,3 Yanting Zhao, 4,5 and Tao Wang 6,7</li>
+        <li data-kind="list">[List item] 1) Shenzhen Key Laboratory of Ultraintense Laser and Advanced Material Technology, Center for Intense Laser Application Technology</li>
+        <li data-kind="list">[List item] 2) School of Physics, Zhengzhou University, Zhengzhou 450001, China</li>
+        <li data-kind="list">[List item] 3) Institute of Quantum Materials and Physics, Henan Academy of Sciences, Zhengzhou 450046, China</li>
+        <li data-kind="list">[List item] 4) State Key Laboratory of Quantum Optics Technologies and Devices, Institute of Laser Spectroscopy, Shanxi University, Taiyuan 03</li>
+        <li data-kind="list">[List item] 5) Collaborative Innovation Center of Extreme Optics, Shanxi University, Taiyuan 030006, People’s Republic of China</li>
+        <li data-kind="list">[List item] 6) Department of Physics, and Center of Quantum Materials and Devices, Chongqing University, Chongqing 401331, China</li>
+        <li data-kind="list">[List item] 7) Center of Modern Physics, Institute for Smart City of Chongqing University in Liyang, Liyang 213300, China</li>
+        <li data-kind="text">[Paragraph] (*Corresponding email: tauwaang@cqu.edu.cn ) • (*Corresponding email: hanyingying@sztu.edu.cn )</li>
+        <li data-kind="link">[Link] tauwaang@cqu.edu.cn</li>
+        <li data-kind="link">[Link] hanyingying@sztu.edu.cn</li>
+        <li data-kind="landmark">[Landmark: Navigation — Table of contents]</li>
+        <li data-kind="heading">[Heading Level 2] Contents</li>
+        <li data-kind="list">[List item] Abstract</li>
+        <li data-kind="link">[Link] Abstract</li>
+        <li data-kind="list">[List item] Introduction</li>
+        <li data-kind="link">[Link] Introduction</li>
+        <li data-kind="list">[List item] Experimental Setup and Theoretical Model</li>
+        <li data-kind="link">[Link] Experimental Setup and Theoretical Model</li>
+        <li data-kind="list">[List item] DC Voltage Measurement and Sensitivity Analysis</li>
+        <li data-kind="link">[Link] DC Voltage Measurement and Sensitivity Analysis</li>
+        <li data-kind="list">[List item] Power-Frequency Electric Field Measurement</li>
+        <li data-kind="link">[Link] Power-Frequency Electric Field Measurement</li>
+        <li data-kind="list">[List item] Summary</li>
+        <li data-kind="link">[Link] Summary</li>
+        <li data-kind="list">[List item] Acknowledgments, Author Declarations, and Data Availability</li>
+        <li data-kind="link">[Link] Acknowledgments, Author Declarations, and Data Availability</li>
+        <li data-kind="list">[List item] References</li>
+        <li data-kind="link">[Link] References</li>
+        <li data-kind="landmark">[Landmark: Main Content]</li>
+        <li data-kind="heading">[Heading Level 2] Abstract</li>
+        <li data-kind="text">[Paragraph] We present a Rydberg-atom interferometry-based technique for voltage measurement between electrodes embedded in an atomic vapor cell, enabling the det</li>
+        <li data-kind="math">[Math Formula /AF] is less than 0.1 volts</li>
+        <li data-kind="math">[Math Formula /AF] approximately 10 to the negative 2 power times seconds</li>
+        <li data-kind="math">[Math Formula /AF] approximately 10 to the negative 6 power times seconds</li>
+        <li data-kind="heading">[Heading Level 2] Introduction</li>
+        <li data-kind="text">[Paragraph] Rydberg atoms are highly sensitive to external electric fields due to their large polarizability, making them an excellent platform for electric field</li>
+        <li data-kind="link">[Link] 1</li>
+        <li data-kind="link">[Link] 4</li>
+        <li data-kind="link">[Link] 5</li>
+        <li data-kind="link">[Link] 8</li>
+        <li data-kind="link">[Link] 9</li>
+        <li data-kind="link">[Link] 13</li>
+        <li data-kind="text">[Paragraph] The DC electric field strength ε d c = V / d \varepsilon_{dc} = V/d between two parallel plates (separation d ) in an atomic vapor cell is determined </li>
+        <li data-kind="math">[Math Formula /AF] epsilon sub d c equals V divided by d</li>
+        <li data-kind="link">[Link] 14</li>
+        <li data-kind="link">[Link] 19</li>
+        <li data-kind="link">[Link] 20</li>
+        <li data-kind="link">[Link] 21</li>
+        <li data-kind="link">[Link] 16</li>
+        <li data-kind="link">[Link] 18</li>
+        <li data-kind="text">[Paragraph] In this work, we investigate the use of Rydberg-atom interferometry to detect weak DC fields (voltages) and distinguish the directions of the DC field</li>
+        <li data-kind="link">[Link] 22</li>
+        <li data-kind="math">[Math Formula /AF] negative 0.1 volts divided by centimeters</li>
+        <li data-kind="math">[Math Formula /AF] 0.1 volts divided by centimeters</li>
+        <li data-kind="heading">[Heading Level 2] Experimental Setup and Theoretical Model</li>
+        <li data-kind="text">[Paragraph] Schematic of the vapor cell setup with the probe and control beams counter-propagating through the vapor cell, and the control beam passes through an </li>
+        <li data-kind="text">[Paragraph] The energy-level scheme is a three-level system with ground state | 1 ⟩ |1\rangle , excited state | 2 ⟩ |2\rangle and Rydberg state | 3 ⟩ |3\rangle , </li>
+        <li data-kind="math">[Math Formula /AF] ket 1</li>
+        <li data-kind="math">[Math Formula /AF] ket 2</li>
+        <li data-kind="math">[Math Formula /AF] ket 3</li>
+        <li data-kind="math">[Math Formula /AF] ket 1 left right arrow ket 2</li>
+        <li data-kind="math">[Math Formula /AF] Omega sub p</li>
+        <li data-kind="math">[Math Formula /AF] ket 2 left right arrow ket 3</li>
+        <li data-kind="math">[Math Formula /AF] g of t Omega sub c</li>
+        <li data-kind="math">[Math Formula /AF] omega sub g</li>
+        <li data-kind="math">[Math Formula /AF] Phi sub g</li>
+        <li data-kind="text">[Paragraph] The Rydberg state is highly sensitive to electric fields. Its energy is shifted by both the DC field (applied by the voltage between electrodes) and t</li>
+        <li data-kind="math">[Math Formula /AF] omega sub 3 of t equals omega sub 3 minus alpha epsilon squared of t divided by 2 h-bar</li>
+        <li data-kind="math">[Math Formula /AF] epsilon of t equals epsilon sub d c plus epsilon sub r f of the cosine of open paren omega sub s t plus Phi close paren</li>
+        <li data-kind="math">[Math Formula /AF] epsilon sub d c</li>
+        <li data-kind="math">[Math Formula /AF] epsilon sub r f</li>
+        <li data-kind="math">[Math Formula /AF] omega sub s</li>
+        <li data-kind="text">[Paragraph] The Hamiltonian of the system can be expressed as ( ℏ = 1 \hbar = 1 in this work)</li>
+        <li data-kind="math">[Math Formula /AF] h-bar equals 1</li>
+        <li data-kind="math">[Math Formula /AF] H hat of t equals omega sub 1 ket 1 bra 1 plus omega sub 2 ket 2 bra 2 plus omega sub 3 of t ket 3 bra 3 minus one half times open bracket Omega sub p times ope</li>
+        <li data-kind="text">[Text] (1)</li>
+        <li data-kind="graphic">[Graphic] Two-part schematic diagram: (a) atomic vapor cell with parallel electrodes, voltage source, RF horn antenna, counter-propagating probe and E</li>
+        <li data-kind="structure">[Figure Caption] FIG. 1. (a) Schematic diagram of the experimental setup. (b) A three-level system is driven by a resonant probe field with strength Ω p \Omega_p and a</li>
+        <li data-kind="text">[Paragraph] where ω p \omega_p and ω c \omega_c are the frequencies of the probe and control fields, respectively. In this scheme, either the RF field or the peri</li>
+        <li data-kind="math">[Math Formula /AF] omega sub p</li>
+        <li data-kind="math">[Math Formula /AF] omega sub c</li>
+        <li data-kind="math">[Math Formula /AF] omega sub s equals L omega sub g</li>
+        <li data-kind="text">[Paragraph] We transform the system into the interaction picture and consider the conditions which makes the sidebands resolvable 16 , 23 , as shown in Fig. 1(b).</li>
+        <li data-kind="link">[Link] 16</li>
+        <li data-kind="link">[Link] 23</li>
+        <li data-kind="link">[Link] 24</li>
+        <li data-kind="math">[Math Formula /AF] ket n</li>
+        <li data-kind="math">[Math Formula /AF] H hat sub RWA to the n-th power of t equals negative Delta sub p ket 2 bra 2 minus open paren Delta sub p plus Delta sub n close paren ket n bra n plus Omega su</li>
+        <li data-kind="text">[Text] (2)</li>
+        <li data-kind="text">[Paragraph] where</li>
+        <li data-kind="math">[Math Formula /AF] Omega sub n equals Omega sub c the sum from m equals negative infinity to infinity of g sub n minus m L of A sub m e raised to the i m times open paren Phi minu</li>
+        <li data-kind="text">[Text] (3)</li>
+        <li data-kind="text">[Paragraph] with A m = ∑ k = − ∞ + ∞ J k ( α ε r f 2 8 ω s ) J m − 2 k ( α ε d c ε r f ω s ) A_m = \sum_{k=-\infty}^{+\infty} J_k\left(\frac{\alpha\varepsilon_{rf</li>
+        <li data-kind="math">[Math Formula /AF] A sub m equals the sum from k equals negative infinity to positive infinity of J sub k of open paren alpha epsilon sub r f squared over 8 omega sub s close pare</li>
+        <li data-kind="math">[Math Formula /AF] Delta sub p equals omega sub p minus omega sub 21</li>
+        <li data-kind="math">[Math Formula /AF] Delta sub n equals Delta sub c plus omega sub alpha plus n omega sub g</li>
+        <li data-kind="math">[Math Formula /AF] Delta sub c equals omega sub c minus omega sub 32</li>
+        <li data-kind="math">[Math Formula /AF] J sub k of open paren period close paren</li>
+        <li data-kind="math">[Math Formula /AF] omega sub alpha equals alpha epsilon sub d c squared divided by 2 plus alpha epsilon sub r f squared divided by 4</li>
+        <li data-kind="math">[Math Formula /AF] g sub n</li>
+        <li data-kind="math">[Math Formula /AF] Omega sub n</li>
+        <li data-kind="math">[Math Formula /AF] the absolute value of Omega sub n squared</li>
+        <li data-kind="text">[Paragraph] To study the transmission of the probe filed, we investigate the susceptibility χ, the imaginary part of which indicates the absorption characteristic</li>
+        <li data-kind="math">[Math Formula /AF] omega sub p times open paren 1 plus v divided by c close paren</li>
+        <li data-kind="math">[Math Formula /AF] omega sub c times open paren 1 minus v divided by c close paren</li>
+        <li data-kind="link">[Link] 25</li>
+        <li data-kind="link">[Link] 26</li>
+        <li data-kind="math">[Math Formula /AF] chi equals the integral of the fraction with numerator i N sub 0 the absolute value of d sub 12 squared e raised to the exponent negative v squared divided by u</li>
+        <li data-kind="text">[Text] (4)</li>
+        <li data-kind="text">[Paragraph] where u = 2 k b T 0 / m u = \sqrt{2 k_b T_0 / m} is the most probable velocity with atom mass m . k b k_b is the Boltzmann constant. T 0 T_0 is medium</li>
+        <li data-kind="math">[Math Formula /AF] u equals the square root of 2 k sub b T sub 0 divided by m</li>
+        <li data-kind="math">[Math Formula /AF] k sub b</li>
+        <li data-kind="math">[Math Formula /AF] T sub 0</li>
+        <li data-kind="math">[Math Formula /AF] d sub 12</li>
+        <li data-kind="math">[Math Formula /AF] ket 1 right arrow ket 2</li>
+        <li data-kind="math">[Math Formula /AF] N sub 0</li>
+        <li data-kind="math">[Math Formula /AF] epsilon sub 0</li>
+        <li data-kind="math">[Math Formula /AF] T sub n</li>
+        <li data-kind="math">[Math Formula /AF] T sub n equals the exp of open bracket negative 2 pi l imaginary chi divided by lambda sub p close bracket comma</li>
+        <li data-kind="text">[Text] (5)</li>
+        <li data-kind="text">[Paragraph] where l represents the distance the probe field travels through the medium, and λ p \lambda_p is the wavelength of the probe field. Finally, we can ge</li>
+        <li data-kind="math">[Math Formula /AF] lambda sub p</li>
+        <li data-kind="math">[Math Formula /AF] T raised to the Tot power equals the sum over n of T sub n</li>
+        <li data-kind="math">[Math Formula /AF] the absolute value of Omega sub n squared</li>
+        <li data-kind="math">[Math Formula /AF] epsilon sub d c</li>
+        <li data-kind="link">[Link] 13</li>
+        <li data-kind="link">[Link] 27</li>
+        <li data-kind="link">[Link] 28</li>
+        <li data-kind="heading">[Heading Level 2] DC Voltage Measurement and Sensitivity Analysis</li>
+        <li data-kind="text">[Paragraph] We present a specific example for the measurement of voltage induced by two parallel electrodes with separation d based on the Rydberg-atom interferom</li>
+        <li data-kind="link">[Link] 15</li>
+        <li data-kind="math">[Math Formula /AF] Cs 133</li>
+        <li data-kind="math">[Math Formula /AF] 6 S sub 1 divided by 2 minus 6 P sub 3 divided by 2 minus 53 S sub 1 divided by 2</li>
+        <li data-kind="math">[Math Formula /AF] 53 S sub 1 divided by 2</li>
+        <li data-kind="math">[Math Formula /AF] alpha equals 71.1 h-bar times MHz divided by open paren volts divided by centimeters close paren squared</li>
+        <li data-kind="link">[Link] 29</li>
+        <li data-kind="math">[Math Formula /AF] Gamma sub 1 divided by 2 pi equals 2.65 MHz</li>
+        <li data-kind="math">[Math Formula /AF] Gamma sub 2 divided by 2 pi equals 0.015 MHz</li>
+        <li data-kind="math">[Math Formula /AF] lambda sub p equals 852 nanometers</li>
+        <li data-kind="math">[Math Formula /AF] lambda sub c equals 510 nanometers</li>
+        <li data-kind="math">[Math Formula /AF] omega sub s divided by 2 pi equals 30 MHz</li>
+        <li data-kind="math">[Math Formula /AF] epsilon sub r f equals 4 volts divided by centimeters</li>
+        <li data-kind="math">[Math Formula /AF] Omega sub p divided by 2 pi equals 0.1 MHz</li>
+        <li data-kind="math">[Math Formula /AF] Omega sub c divided by 2 pi equals 5 MHz</li>
+        <li data-kind="graphic">[Graphic] Four-panel plot comparing Rydberg interferometry and Stark shift for DC voltage: (a) transmission vs detuning; (b) bimodal T1 vs RF phase at</li>
+        <li data-kind="structure">[Figure Caption] FIG. 2. (a) The transmission of the probe field against the control field detuning Δ c under different RF phase with V = 0.02V. (b) The maximum transm</li>
+        <li data-kind="control">[Disclosure summary] Accessible Chart Data &amp; Axis Specifications for FIG. 2 (Panels a–d)</li>
+        <li data-kind="text">[Paragraph] AI-estimated from rendered plot pixels — verify numerical values against source data</li>
+        <li data-kind="list">[List item] Panel (a): X-axis Δ c /(2π) in MHz (linear, −110 to 20); Y-axis Probe transmission in arbitrary units (linear, 0.30 to 0.46). Two </li>
+        <li data-kind="list">[List item] Panel (b): X-axis RF phase Φ in rad (linear, 0 to 2π); Y-axis T 1 in arbitrary units (linear, 0.33 to 0.41). Two bimodal series: V</li>
+        <li data-kind="list">[List item] Panel (c) (Dual Y-Axis): X-axis voltage V in V (linear, −0.10 to 0.10). Left Y-axis: peak separation δΦ in rad (linear, ticks at π</li>
+        <li data-kind="list">[List item] Panel (d): X-axis voltage V in V (linear, −0.10 to 0.10); Y-axis voltage measurement accuracy δ V in V (linear, 0 to 0.004). Stark</li>
+        <li data-kind="text">[Paragraph] Human-review note (original figure typography): In FIG. 2(b), the printed plot legend labels the red and blue curves as V= 0.06V/cm and V= -0.06V/cm ,</li>
+        <li data-kind="table">[Table &quot;FIG. 2(c) Left Y-Axis: Interferometric Peak Separation δΦ (rad) vs. Voltage (AI-&quot;: 7 rows, headers: Voltage V (V) | Square wave t r = t f =0 (δΦ, rad) | Square wave t r = t f =8%τ (δΦ, rad) | Cosine modulation (δΦ, rad) | Est. δΦ | ± SD (10k trials)]</li>
+        <li data-kind="table">[Table header] Voltage V (V)</li>
+        <li data-kind="table">[Table header] Square wave t r = t f =0 (δΦ, rad)</li>
+        <li data-kind="table">[Table header] Square wave t r = t f =8%τ (δΦ, rad)</li>
+        <li data-kind="table">[Table header] Cosine modulation (δΦ, rad)</li>
+        <li data-kind="table">[Table header] Est. δΦ</li>
+        <li data-kind="table">[Table header] ± SD (10k trials)</li>
+        <li data-kind="table">[Table header] Est. δΦ</li>
+        <li data-kind="table">[Table header] ± SD (10k trials)</li>
+        <li data-kind="table">[Table header] Est. δΦ</li>
+        <li data-kind="table">[Table header] ± SD (10k trials)</li>
+        <li data-kind="table">[Table header] −0.10</li>
+        <li data-kind="table">[Table cell] ~1.30π (~4.08)</li>
+        <li data-kind="table">[Table cell] ±~0.02</li>
+        <li data-kind="table">[Table cell] ~1.58π (~4.96)</li>
+        <li data-kind="table">[Table cell] ±~0.04</li>
+        <li data-kind="table">[Table cell] ~1.40π (~4.40)</li>
+        <li data-kind="table">[Table cell] ±~0.03</li>
+        <li data-kind="table">[Table header] −0.05</li>
+        <li data-kind="table">[Table cell] ~1.15π (~3.61)</li>
+        <li data-kind="table">[Table cell] ±~0.01</li>
+        <li data-kind="table">[Table cell] ~1.28π (~4.02)</li>
+        <li data-kind="table">[Table cell] ±~0.02</li>
+        <li data-kind="table">[Table cell] ~1.15π (~3.61)</li>
+        <li data-kind="table">[Table cell] ±~0.02</li>
+        <li data-kind="table">[Table header] 0.00</li>
+        <li data-kind="table">[Table cell] ~1.00π (~3.14)</li>
+        <li data-kind="table">[Table cell] ±~0.01</li>
+        <li data-kind="table">[Table cell] ~1.00π (~3.14)</li>
+        <li data-kind="table">[Table cell] ±~0.02</li>
+        <li data-kind="table">[Table cell] ~1.00π (~3.14)</li>
+        <li data-kind="table">[Table cell] ±~0.02</li>
+        <li data-kind="table">[Table header] +0.05</li>
+        <li data-kind="table">[Table cell] ~0.85π (~2.67)</li>
+        <li data-kind="table">[Table cell] ±~0.01</li>
+        <li data-kind="table">[Table cell] ~0.73π (~2.29)</li>
+        <li data-kind="table">[Table cell] ±~0.02</li>
+        <li data-kind="table">[Table cell] ~0.85π (~2.67)</li>
+        <li data-kind="table">[Table cell] ±~0.02</li>
+        <li data-kind="table">[Table header] +0.10</li>
+        <li data-kind="table">[Table cell] ~0.70π (~2.20)</li>
+        <li data-kind="table">[Table cell] ±~0.02</li>
+        <li data-kind="table">[Table cell] ~0.43π (~1.35)</li>
+        <li data-kind="table">[Table cell] ±~0.04</li>
+        <li data-kind="table">[Table cell] ~0.60π (~1.88)</li>
+        <li data-kind="table">[Table cell] ±~0.03</li>
+        <li data-kind="table">[Table &quot;FIG. 2(c) Right Y-Axis (Stark Shift, MHz) &amp; FIG. 2(d) Voltage Accuracy δ V (V) v&quot;: 7 rows, headers: Voltage V (V) | Panel (c) Right Y: Stark Shift (MHz) | Panel (d) Voltage Accuracy δ V (V, linear) | Est. Shift | ± SD (10k trials) | Sq. 0%]</li>
+        <li data-kind="table">[Table header] Voltage V (V)</li>
+        <li data-kind="table">[Table header] Panel (c) Right Y: Stark Shift (MHz)</li>
+        <li data-kind="table">[Table header] Panel (d) Voltage Accuracy δ V (V, linear)</li>
+        <li data-kind="table">[Table header] Est. Shift</li>
+        <li data-kind="table">[Table header] ± SD (10k trials)</li>
+        <li data-kind="table">[Table header] Sq. 0%</li>
+        <li data-kind="table">[Table header] Sq. 8%τ</li>
+        <li data-kind="table">[Table header] Cosine</li>
+        <li data-kind="table">[Table header] Stark effect</li>
+        <li data-kind="table">[Table header] −0.10</li>
+        <li data-kind="table">[Table cell] ~−8.9</li>
+        <li data-kind="table">[Table cell] ±~0.15</li>
+        <li data-kind="table">[Table cell] ~0.0010</li>
+        <li data-kind="table">[Table cell] ~0.0017</li>
+        <li data-kind="table">[Table cell] ~0.0008</li>
+        <li data-kind="table">[Table cell] ~0.0005</li>
+        <li data-kind="table">[Table header] −0.05</li>
+        <li data-kind="table">[Table cell] ~−2.2</li>
+        <li data-kind="table">[Table cell] ±~0.10</li>
+        <li data-kind="table">[Table cell] ~0.0009</li>
+        <li data-kind="table">[Table cell] ~0.0012</li>
+        <li data-kind="table">[Table cell] ~0.0009</li>
+        <li data-kind="table">[Table cell] ~0.0009</li>
+        <li data-kind="table">[Table header] 0.00</li>
+        <li data-kind="table">[Table cell] ~0.0</li>
+        <li data-kind="table">[Table cell] ±~0.10</li>
+        <li data-kind="table">[Table cell] ~0.0009</li>
+        <li data-kind="table">[Table cell] ~0.0012</li>
+        <li data-kind="table">[Table cell] ~0.0010</li>
+        <li data-kind="table">[Table cell] &gt;0.004 (diverges)</li>
+        <li data-kind="table">[Table header] +0.05</li>
+        <li data-kind="table">[Table cell] ~−2.2</li>
+        <li data-kind="table">[Table cell] ±~0.10</li>
+        <li data-kind="table">[Table cell] ~0.0009</li>
+        <li data-kind="table">[Table cell] ~0.0012</li>
+        <li data-kind="table">[Table cell] ~0.0009</li>
+        <li data-kind="table">[Table cell] ~0.0009</li>
+        <li data-kind="table">[Table header] +0.10</li>
+        <li data-kind="table">[Table cell] ~−8.9</li>
+        <li data-kind="table">[Table cell] ±~0.15</li>
+        <li data-kind="table">[Table cell] ~0.0010</li>
+        <li data-kind="table">[Table cell] ~0.0017</li>
+        <li data-kind="table">[Table cell] ~0.0008</li>
+        <li data-kind="table">[Table cell] ~0.0005</li>
+        <li data-kind="text">[Paragraph] In Fig. 2(a), we show the transmission of the probe field varies with the control field detuning under different RF phase. We see that the interval be</li>
+        <li data-kind="math">[Math Formula /AF] omega sub g divided by 2 pi equals 15 MHz</li>
+        <li data-kind="math">[Math Formula /AF] omega sub alpha divided by 2 pi almost equals negative 45 MHz</li>
+        <li data-kind="math">[Math Formula /AF] T sub n equals plus or minus 1 raised to the max power</li>
+        <li data-kind="math">[Math Formula /AF] T sub plus or minus 1</li>
+        <li data-kind="math">[Math Formula /AF] delta Phi</li>
+        <li data-kind="text">[Paragraph] To further verify the above results and discuss the systematic effects, we consider the fluctuations of ω p and ω c . Here we ignore the fluctuation o</li>
+        <li data-kind="math">[Math Formula /AF] t sub r equals t sub f equals 0</li>
+        <li data-kind="math">[Math Formula /AF] t sub r equals t sub f equals 8 percent tau</li>
+        <li data-kind="text">[Paragraph] The red dashed line is a commonly used cosine modulation in experiments, with optimal modulation frequency ω g / ( 2 π ) = 30 MHz \omega_g/(2\pi) = 30</li>
+        <li data-kind="math">[Math Formula /AF] omega sub g divided by 2 pi equals 30 MHz</li>
+        <li data-kind="text">[Paragraph] Thus the results for the Stark shift are calculated by replacing Ω n and Δ n in Eq. (4) with Ω c and Δ c ′ = ω c − ω 32 + α ε d c 2 / 2 \Delta_c&#39; = \o</li>
+        <li data-kind="math">[Math Formula /AF] Delta sub c prime equals omega sub c minus omega sub 32 plus alpha epsilon sub d c squared divided by 2</li>
+        <li data-kind="math">[Math Formula /AF] delta of V equals delta of delta of Phi divided by open bracket partial differential delta of Phi divided by partial differential V close bracket</li>
+        <li data-kind="math">[Math Formula /AF] delta of delta of Phi</li>
+        <li data-kind="text">[Paragraph] These findings highlight the superior sensitivity of Rydberg-atom interferometry for precision voltage measurements, particularly in the vicinity of z</li>
+        <li data-kind="heading">[Heading Level 2] Power-Frequency Electric Field Measurement</li>
+        <li data-kind="text">[Paragraph] Power-frequency electric fields are fundamental to the operation of electrical power systems worldwide. Accurate measurement of the PF field is crucia</li>
+        <li data-kind="link">[Link] 30</li>
+        <li data-kind="link">[Link] 32</li>
+        <li data-kind="text">[Paragraph] A PF field is modeled as ε p f ( t ) = ε 0 cos ⁡ ( ω 0 t + Φ p f ) \varepsilon_{pf}(t) = \varepsilon_0 \cos(\omega_0 t + \Phi_{pf}) with ϵ 0 , ω 0 (50</li>
+        <li data-kind="math">[Math Formula /AF] epsilon sub p f of t equals epsilon sub 0 of the cosine of open paren omega sub 0 t plus Phi sub p f close paren</li>
+        <li data-kind="math">[Math Formula /AF] 10 to the negative 2 power times seconds</li>
+        <li data-kind="math">[Math Formula /AF] 10 to the negative 6 power times seconds</li>
+        <li data-kind="math">[Math Formula /AF] Delta sub c 2 equals negative alpha epsilon sub r f squared of slash 4 minus alpha times open bracket epsilon sub p f of t close bracket squared divided by 2 mi</li>
+        <li data-kind="text">[Paragraph] Here we discuss a more general situation without peak locking by fixing the control field detuning at ϵ pf ( t )-independent point, i.e., Δ c 1 = − α </li>
+        <li data-kind="math">[Math Formula /AF] Delta sub c 1 equals negative alpha epsilon sub r f squared divided by 4 minus omega sub g</li>
+        <li data-kind="graphic">[Graphic] Four-panel plot showing detuning invariance for time-varying PF electric fields: (a) n=1 band at three PF times; (b) fixed detunings Delta_c</li>
+        <li data-kind="structure">[Figure Caption] FIG. 3. (a) The n = 1 band in Fig. 2(a) change with the time-varying PF field at different times with PF frequency ω 0 : t = π / ( 5 ω 0 ) t = \pi/(5\</li>
+        <li data-kind="control">[Disclosure summary] Accessible Chart Data &amp; Axis Specifications for FIG. 3 (Panels a–d)</li>
+        <li data-kind="text">[Paragraph] AI-estimated from rendered plot pixels — verify numerical values against source data</li>
+        <li data-kind="list">[List item] Panels (a) &amp; (b): X-axis Δ c /(2π) in MHz (linear, −65 to −57); Y-axis Probe transmission in arbitrary units (linear, 0.30 to 0.38</li>
+        <li data-kind="list">[List item] Panel (c): X-axis RF phase Φ in rad (linear, 0 to 2π); Y-axis Probe transmission in arbitrary units (linear, 0.33 to 0.41). Two bi</li>
+        <li data-kind="list">[List item] Panel (d): X-axis DC field ϵ dc in V/cm (linear, −0.5 to 0.5); Y-axis peak separation δΦ in rad (linear, ticks π/2, π, 3π/2). Four</li>
+        <li data-kind="text">[Paragraph] Human-review note (original figure legend vs. caption): In FIG. 3(a), the rendered plot legend maps the red dotted line to t = π/ω 0 and the black das</li>
+        <li data-kind="table">[Table &quot;FIG. 3(d) Peak Separation δΦ vs. DC Electric Field ϵ dc Under Fixed Detunings Δ &quot;: 7 rows, headers: DC Field ϵ dc (V/cm) | Square wave t r = t f =0 (δΦ, rad) | Square wave t r = t f =8%τ (δΦ, rad) | Δ c = Δ c1 (solid) | Δ c = Δ c2 (dashed) | Δ c = Δ c1 (solid)]</li>
+        <li data-kind="table">[Table header] DC Field ϵ dc (V/cm)</li>
+        <li data-kind="table">[Table header] Square wave t r = t f =0 (δΦ, rad)</li>
+        <li data-kind="table">[Table header] Square wave t r = t f =8%τ (δΦ, rad)</li>
+        <li data-kind="table">[Table header] Δ c = Δ c1 (solid)</li>
+        <li data-kind="table">[Table header] Δ c = Δ c2 (dashed)</li>
+        <li data-kind="table">[Table header] Δ c = Δ c1 (solid)</li>
+        <li data-kind="table">[Table header] Δ c = Δ c2 (dashed)</li>
+        <li data-kind="table">[Table header] −0.5</li>
+        <li data-kind="table">[Table cell] ~1.30π (~4.08)</li>
+        <li data-kind="table">[Table cell] ~1.30π (~4.08)</li>
+        <li data-kind="table">[Table cell] ~1.58π (~4.96)</li>
+        <li data-kind="table">[Table cell] ~1.58π (~4.96)</li>
+        <li data-kind="table">[Table header] −0.25</li>
+        <li data-kind="table">[Table cell] ~1.15π (~3.61)</li>
+        <li data-kind="table">[Table cell] ~1.15π (~3.61)</li>
+        <li data-kind="table">[Table cell] ~1.28π (~4.02)</li>
+        <li data-kind="table">[Table cell] ~1.28π (~4.02)</li>
+        <li data-kind="table">[Table header] 0.0</li>
+        <li data-kind="table">[Table cell] ~1.00π (~3.14)</li>
+        <li data-kind="table">[Table cell] ~1.00π (~3.14)</li>
+        <li data-kind="table">[Table cell] ~1.00π (~3.14)</li>
+        <li data-kind="table">[Table cell] ~1.00π (~3.14)</li>
+        <li data-kind="table">[Table header] +0.25</li>
+        <li data-kind="table">[Table cell] ~0.85π (~2.67)</li>
+        <li data-kind="table">[Table cell] ~0.85π (~2.67)</li>
+        <li data-kind="table">[Table cell] ~0.73π (~2.29)</li>
+        <li data-kind="table">[Table cell] ~0.73π (~2.29)</li>
+        <li data-kind="table">[Table header] +0.5</li>
+        <li data-kind="table">[Table cell] ~0.70π (~2.20)</li>
+        <li data-kind="table">[Table cell] ~0.70π (~2.20)</li>
+        <li data-kind="table">[Table cell] ~0.43π (~1.35)</li>
+        <li data-kind="table">[Table cell] ~0.43π (~1.35)</li>
+        <li data-kind="text">[Paragraph] Under suboptimal experimental conditions, we assume that obtaining the curve T 1 as a function of RF phase Φ as shown in Fig. 3(c) (to obtain δΦ) requ</li>
+        <li data-kind="math">[Math Formula /AF] 10 to the negative 3 power times seconds</li>
+        <li data-kind="math">[Math Formula /AF] 10 to the negative 2 power times seconds</li>
+        <li data-kind="text">[Paragraph] The error bar of the PF field dynamics originate from the measurement errors of the instantaneous values of the PF field, which primarily stem from tw</li>
+        <li data-kind="math">[Math Formula /AF] the absolute value of epsilon sub p f of t sub t equals t sub 2 minus epsilon sub p f of t vertical bar sub t equals t sub 1 divides positive delta epsilon sub </li>
+        <li data-kind="math">[Math Formula /AF] t sub 2 minus t sub 1 equals 0.001</li>
+        <li data-kind="math">[Math Formula /AF] delta epsilon sub d c equals delta V divided by d</li>
+        <li data-kind="text">[Paragraph] Reasonably, the smaller the time interval t 2 − t 1 , the smaller the measurement error of PF field.</li>
+        <li data-kind="graphic">[Graphic] Conceptual workflow of PF electric field reconstruction: sinusoidal waveform sliced over short window delta-t, inset mapping bimodal transmi</li>
+        <li data-kind="structure">[Figure Caption] FIG. 4. Schematic diagram of PF field measurement. The slowly varying PF field is treated as a quasi-DC field during short-time measurements [ t 1 , t</li>
+        <li data-kind="control">[Disclosure summary] Accessible Structural Breakdown &amp; Inset Calibration Metadata for FIG. 4</li>
+        <li data-kind="text">[Paragraph] AI-estimated from rendered plot pixels — conceptual schematic; verify numerical values against source data</li>
+        <li data-kind="list">[List item] Top-left panel: Continuous cosine waveform ϵ pf ( t ) vs. time t (linear conceptual axes, unlabeled numerical ticks) with a highli</li>
+        <li data-kind="list">[List item] Bottom-left inset: Bimodal probe transmission (arb. units, linear) vs. RF phase Φ (0 to 2π rad, linear) extracting peak separation</li>
+        <li data-kind="list">[List item] Bottom-right inset: Calibration curve δΦ (rad, linear, ticks π/2, π, 3π/2) vs. ϵ dc (V/cm, linear, −0.5 to 0.5) for square-wave mo</li>
+        <li data-kind="list">[List item] Top-right panel: Reconstructed PF cosine waveform ϵ pf ( t ) vs. t across one period showing 20 discrete sampled points with blue </li>
+        <li data-kind="table">[Table &quot;FIG. 4 Bottom-Right Inset Calibration Curve &amp; Top-Right Qualitative Error Behavi&quot;: 5 rows, headers: Inset ϵ dc (V/cm) | Inset Calibration ( t r = t f =8%τ) | Reconstructed PF Waveform Regime | Est. δΦ (rad) | ± SD Error Bar (rad) | Waveform Position]</li>
+        <li data-kind="table">[Table header] Inset ϵ dc (V/cm)</li>
+        <li data-kind="table">[Table header] Inset Calibration ( t r = t f =8%τ)</li>
+        <li data-kind="table">[Table header] Reconstructed PF Waveform Regime</li>
+        <li data-kind="table">[Table header] Est. δΦ (rad)</li>
+        <li data-kind="table">[Table header] ± SD Error Bar (rad)</li>
+        <li data-kind="table">[Table header] Waveform Position</li>
+        <li data-kind="table">[Table header] Relative Error Bar Width</li>
+        <li data-kind="table">[Table header] −0.5</li>
+        <li data-kind="table">[Table cell] ~1.58π (~4.96)</li>
+        <li data-kind="table">[Table cell] ±~0.04</li>
+        <li data-kind="table">[Table cell] Negative trough (ω 0 t = π)</li>
+        <li data-kind="table">[Table cell] Smallest (near-zero slope; dominated by δϵ dc )</li>
+        <li data-kind="table">[Table header] 0.0</li>
+        <li data-kind="table">[Table cell] ~1.00π (~3.14)</li>
+        <li data-kind="table">[Table cell] ±~0.02</li>
+        <li data-kind="table">[Table cell] Zero crossings (ω 0 t = π/2, 3π/2)</li>
+        <li data-kind="table">[Table cell] Largest (steepest PF slope; discretization term peaks)</li>
+        <li data-kind="table">[Table header] +0.5</li>
+        <li data-kind="table">[Table cell] ~0.43π (~1.35)</li>
+        <li data-kind="table">[Table cell] ±~0.04</li>
+        <li data-kind="table">[Table cell] Positive crests (ω 0 t = 0, 2π)</li>
+        <li data-kind="table">[Table cell] Smallest (near-zero slope; dominated by δϵ dc )</li>
+        <li data-kind="heading">[Heading Level 2] Summary</li>
+        <li data-kind="text">[Paragraph] In summary, we propose a voltage measurement scheme based on the Rydberg-atom interferometry, which overcomes the drawbacks of previous measurements b</li>
+        <li data-kind="text">[Paragraph] See the supplementary material for the detailed derivation of the effective Hamiltonian, the Fourier coefficient of the square-wave modulation, square</li>
+        <li data-kind="heading">[Heading Level 2] Acknowledgments</li>
+        <li data-kind="text">[Paragraph] This work is supported by the National Natural Science Foundation of China (Grant No. 12205199, No. 12375023, No. 12204428, No. 12274272, No. 12274045</li>
+        <li data-kind="heading">[Heading Level 3] Author Declarations — Conflict of Interest</li>
+        <li data-kind="text">[Paragraph] The authors have no conflicts to disclose.</li>
+        <li data-kind="heading">[Heading Level 3] Data Availability Statement</li>
+        <li data-kind="text">[Paragraph] The data that support the findings of this study are available from the corresponding author upon reasonable request.</li>
+        <li data-kind="heading">[Heading Level 2] References</li>
+        <li data-kind="list">[List item] A. Artusio-Glimpse, M. T. Simons, N. Prajapati, and C. L. Holloway, “Modern rf measurements with hot atoms: A technology review of</li>
+        <li data-kind="link">[Link] IEEE Microw. Mag. 23 , 44–56 (2022)</li>
+        <li data-kind="list">[List item] J. Yuan, W. Yang, M. Jing, H. Zhang, Y. Jiao, W. Li, L. Zhang, L. Xiao, and S. Jia, “Quantum sensing of microwave electric fields </li>
+        <li data-kind="link">[Link] Rep. Prog. Phys. 86 (2023), 10.1088/1361-6633/acf22f</li>
+        <li data-kind="list">[List item] J. A. Sedlacek, A. Schwettmann, H. Kuebler, R. Loew, T. Pfau, and J. P. Shaffer, “Microwave electrometry with rydberg atoms in a v</li>
+        <li data-kind="link">[Link] Nature Phys. 8 , 819–824 (2012)</li>
+        <li data-kind="list">[List item] M. Jing, Y. Hu, J. Ma, H. Zhang, L. Zhang, L. Xiao, and S. Jia, “Atomic superheterodyne receiver based on microwave-dressed rydber</li>
+        <li data-kind="link">[Link] Nature Phys. 16 , 911 (2020)</li>
+        <li data-kind="list">[List item] A. K. Mohapatra, T. R. Jackson, and C. S. Adams, “Coherent optical detection of highly excited rydberg states using electromagneti</li>
+        <li data-kind="link">[Link] Phys. Rev. Lett. 98 , 113003 (2007)</li>
+        <li data-kind="list">[List item] N. Thaicharoen, K. R. Moore, D. A. Anderson, R. C. Powel, E. Peterson, and G. Raithel, “Electromagnetically induced transparency, </li>
+        <li data-kind="link">[Link] Phys. Rev. A 100 , 063427 (2019)</li>
+        <li data-kind="list">[List item] M. T. Simons, J. A. Gordon, C. L. Holloway, D. A. Anderson, S. A. Miller, and G. Raithel, “Using frequency detuning to improve the</li>
+        <li data-kind="link">[Link] Appl. Phys. Lett. 108 (2016), 10.1063/1.4947231</li>
+        <li data-kind="list">[List item] H. Zhang, Y. Ma, K. Liao, W. Yang, Z. Liu, D. Ding, H. Yan, W. Li, and L. Zhang, “Rydberg atom electric field sensing for metrolog</li>
+        <li data-kind="link">[Link] Sci. Bull. 69 , 1515–1535 (2024)</li>
+        <li data-kind="list">[List item] L.-H. Zhang, Z.-K. Liu, B. Liu, Z.-Y. Zhang, G.-C. Guo, D.-S. Ding, and B.-S. Shi, “Rydberg microwave-frequency-comb spectrometer,</li>
+        <li data-kind="link">[Link] Phys. Rev. Appl. 18 , 014033 (2022)</li>
+        <li data-kind="list">[List item] Y.-Y. Jau and T. Carter, “Vapor-cell-based atomic electrometry for detection frequencies below 1 khz,” Phys. Rev. Appl. 13 , 05403</li>
+        <li data-kind="link">[Link] Phys. Rev. Appl. 13 , 054034 (2020)</li>
+        <li data-kind="list">[List item] B. Liu, L.-H. Zhang, Z.-K. Liu, Z.-Y. Zhang, Z.-H. Zhu, W. Gao, G.-C. Guo, D.-S. Ding, and B.-S. Shi, “Highly sensitive measuremen</li>
+        <li data-kind="link">[Link] Phys. Rev. Appl. 18 , 014045 (2022)</li>
+        <li data-kind="list">[List item] D.-S. Ding, Z.-K. Liu, B.-S. Shi, G.-C. Guo, K. Molmer, and C. S. Adams, “Enhanced metrology at the critical point of a many-body </li>
+        <li data-kind="link">[Link] Nat. Phys. 18 (2022), 10.1038/s41567-022-01777-8</li>
+        <li data-kind="list">[List item] A. P. Rotunno, S. Berweger, N. Prajapati, M. T. Simons, A. B. Artusio-Glimpse, C. L. Holloway, M. Jayaseelan, R. M. Potvliege, and</li>
+        <li data-kind="link">[Link] J. Appl. Phys. 134 (2023), 10.1063/5.0162101</li>
+        <li data-kind="list">[List item] A. Osterwalder and F. Merkt, “Using high rydberg states as electric field sensors,” Phys. Rev. Lett. 82 , 1831–1834 (1999) .</li>
+        <li data-kind="link">[Link] Phys. Rev. Lett. 82 , 1831–1834 (1999)</li>
+        <li data-kind="list">[List item] C. Holloway, N. Prajapati, J. Sherman, A. Rüfenacht, A. Artusio-Glimpse, M. Simons, A. K. Robinson, D. L. L. Mantia, and E. Norrga</li>
+        <li data-kind="link">[Link] AVS Quantum Sci. 4 (2022), 10.1116/5.0097746</li>
+        <li data-kind="list">[List item] M. G. Bason, M. Tanasittikosol, A. Sargsyan, A. K. Mohapatra, D. Sarkisyan, R. M. Potvliege, and C. S. Adams, “Enhanced electric f</li>
+        <li data-kind="link">[Link] New J. Phys. 12 (2010), 10.1088/1367-2630/12/6/065015</li>
+        <li data-kind="list">[List item] L. Ma, M. A. Viray, D. A. Anderson, and G. Raithel, “Measurement of dc and ac electric fields inside an atomic vapor cell with wal</li>
+        <li data-kind="link">[Link] Phys. Rev. Appl. 18 , 024001 (2022)</li>
+        <li data-kind="list">[List item] A. Duspayev, R. Cardman, D. A. Anderson, and G. Raithel, “High-angular-momentum rydberg states in a room-temperature vapor cell fo</li>
+        <li data-kind="link">[Link] Phys. Rev. Res. 6 , 023138 (2024)</li>
+        <li data-kind="list">[List item] L. Ma, E. Paradis, and G. Raithel, “Dc electric fields in electrode-free glass vapor cell by photoillumination,” Opt. Express 28 ,</li>
+        <li data-kind="link">[Link] Opt. Express 28 , 3676–3685 (2020)</li>
+        <li data-kind="list">[List item] L.-T. Hsu, F. Wendler, and A. Grünebohm, “Electric field direction dependence of the electrocaloric effect in batio 3 ,” Phys. Rev</li>
+        <li data-kind="link">[Link] Phys. Rev. Mater. 8 , 094408 (2024)</li>
+        <li data-kind="list">[List item] M. Gedalin, “Electron scattering on small-scale electrostatic fields in the shock front,” Journal of Plasma Physics 90 , 905900509</li>
+        <li data-kind="link">[Link] Journal of Plasma Physics 90 , 905900509 (2024)</li>
+        <li data-kind="list">[List item] Y. Han, C. He, P. Xu, Y. Zhao, T. Wang, and W. Li, “Phase-sensitive rydberg-atom interferometry with floquet electromagnetically i</li>
+        <li data-kind="link">[Link] arXiv (2025), 2501.10989 [quant-ph]</li>
+        <li data-kind="list">[List item] W. Liu, L. Zhang, and T. Wang, “Atom-based power-frequency electric field measurement using the radio-frequency-modulated rydberg </li>
+        <li data-kind="link">[Link] Chin. Phys. B 32 (2023), 10.1088/1674-1056/aca6db</li>
+        <li data-kind="list">[List item] M. Scully and M. Zubairy, Quantum Optics (Cambridge University Press, 1997).</li>
+        <li data-kind="list">[List item] P. R. Berman and V. S. Malinovsky, Principles of laser spectroscopy and quantum optics (Princeton University Press, 2011).</li>
+        <li data-kind="list">[List item] J. Gea-Banacloche, Y.-q. Li, S.-z. Jin, and M. Xiao, “Electromagnetically induced transparency in ladder-type inhomogeneously broa</li>
+        <li data-kind="link">[Link] Phys. Rev. A 51 , 576–584 (1995)</li>
+        <li data-kind="list">[List item] X.-T. Lu, T. Wang, T. Li, C.-H. Zhou, M.-J. Yin, Y.-B. Wang, X.-F. Zhang, and H. Chang, “Doubly modulated optical lattice clock: I</li>
+        <li data-kind="link">[Link] Phys. Rev. Lett. 127 , 033601 (2021)</li>
+        <li data-kind="list">[List item] J. A. Sedlacek, A. Schwettmann, H. Kuebler, R. Loew, T. Pfau, and J. P. Shaffer, “Microwave electrometry with rydberg atoms in a v</li>
+        <li data-kind="link">[Link] Nature Phys. 8 , 819–824 (2012)</li>
+        <li data-kind="list">[List item] X.-H. He, B.-W. Li, and C.-X. Zhang, “Polarizabilities of high rydberg alkali atoms,” Acta Phys. Sin. 38 , 1717–1721 (1989) .</li>
+        <li data-kind="link">[Link] Acta Phys. Sin. 38 , 1717–1721 (1989)</li>
+        <li data-kind="list">[List item] Z. Li, H. Yuan, Y. Cui, Z. Ding, and L. Zhao, “Measurement of distorted power-frequency electric field with integrated optical sen</li>
+        <li data-kind="link">[Link] IEEE Trans. Instrum. Meas. 68 , 1132–1139 (2019)</li>
+        <li data-kind="list">[List item] W. Zhu, J. Guo, G. Zhang, D. Yao, S. Zhang, and S. Qian, “Research and design of power frequency electric field measurement system</li>
+        <li data-kind="link">[Link] Procedia Comput. Sci. 155 , 740–745 (2019)</li>
+        <li data-kind="list">[List item] H. Song, Y. Xiao, S. Hu, D. Xiao, B. Wang, Z. Shi, and H. Zhang, “Theoretical study on stark effect of rydberg atom in super low f</li>
+        <li data-kind="link">[Link] IET Energy Syst. Integr. 6 , 174–181 (2024)</li>
+      </ul>
+    </section>
+  </div>
+</main>
+<script>
+(function () {
+  var btns = Array.prototype.slice.call(document.querySelectorAll('.chip-btn[data-kind]'));
+  var items = Array.prototype.slice.call(document.querySelectorAll('#after-transcript li'));
+  var searchEl = document.getElementById('after-search');
+  var copyBtn = document.getElementById('copy-transcript-btn');
+  var status = document.getElementById('after-filter-status');
+  var activeKind = 'all';
+  var activeLabel = 'total';
+  function applyFilter() {
+    var q = (searchEl ? searchEl.value : '').trim().toLowerCase();
+    var shown = 0;
+    items.forEach(function (li) {
+      var kindOk = activeKind === 'all' || li.getAttribute('data-kind') === activeKind;
+      var qOk = !q || (li.textContent || '').toLowerCase().indexOf(q) !== -1;
+      var vis = kindOk && qOk;
+      li.hidden = !vis;
+      if (vis) shown += 1;
+    });
+    if (status) {
+      status.textContent = 'Showing ' + shown + ' ' + (activeKind === 'all' ? 'total' : activeLabel.toLowerCase()) + ' of ' + items.length + ' announcements' + (q ? ' matching "' + q + '"' : '');
+    }
+  }
+  btns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      activeKind = btn.getAttribute('data-kind') || 'all';
+      activeLabel = (btn.textContent || activeKind).replace(/\s*\(\d+\)\s*$/, '').trim();
+      btns.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+      applyFilter();
+    });
+  });
+  if (searchEl) {
+    searchEl.addEventListener('input', applyFilter);
+    searchEl.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && !ev.isComposing && searchEl.value) {
+        searchEl.value = '';
+        applyFilter();
+      }
+    });
+  }
+  if (copyBtn) {
+    copyBtn.addEventListener('click', function () {
+      var text = items.filter(function (li) { return !li.hidden; }).map(function (li) { return li.textContent || ''; }).join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          if (status) status.textContent = 'Copied ' + items.filter(function (li) { return !li.hidden; }).length + ' visible announcement(s) to clipboard.';
+        }).catch(function () {
+          if (status) status.textContent = 'Clipboard unavailable in this browser context.';
+        });
+      } else if (status) {
+        status.textContent = 'Clipboard API unavailable; select and copy from the transcript list.';
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

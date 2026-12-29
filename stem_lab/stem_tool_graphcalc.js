@@ -504,7 +504,7 @@
       check: function(d) { return d._usedSliders; } },
     { id: 'derivCalc', icon: '\u2202', label: 'Calculus Start', desc: 'Calculate a derivative', xp: 15,
       check: function(d) { return d._usedDeriv; } },
-    { id: 'aiCurious', icon: '\uD83E\uDD16', label: 'Curious Mind', desc: 'Ask the AI tutor 3 questions', xp: 15,
+    { id: 'aiCurious', icon: '\uD83E\uDD16', label: 'Curious Mind', desc: 'Ask the AI tutor 3 questions', offlineDesc: 'Ask the offline math coach 3 questions', xp: 15,
       check: function(d) { return (d.aiQuestions || 0) >= 3; } }
   ];
 
@@ -1426,7 +1426,7 @@
     questHooks: [
       { id: 'graph_3_functions', label: 'Graph 3 different functions', icon: '\uD83D\uDCC8', check: function(d) { return (Array.isArray(d.funcs) ? d.funcs : []).filter(function(f) { return f && f.expr && String(f.expr).trim(); }).length >= 3; }, progress: function(d) { return (Array.isArray(d.funcs) ? d.funcs : []).filter(function(f) { return f && f.expr && String(f.expr).trim(); }).length + '/3 functions'; } },
       { id: 'complete_3_challenges', label: 'Complete 3 graphing challenges', icon: '\uD83C\uDFC6', check: function(d) { return (d._challengesCompleted || 0) >= 3; }, progress: function(d) { return (d._challengesCompleted || 0) + '/3'; } },
-      { id: 'ask_ai_3', label: 'Ask the AI tutor 3 questions', icon: '\uD83E\uDD16', check: function(d) { return (d.aiQuestions || 0) >= 3; }, progress: function(d) { return (d.aiQuestions || 0) + '/3 questions'; } }
+      { id: 'ask_ai_3', get label() { var zeroAi = typeof window !== 'undefined' && (window.ALLO_PACKETS_ZERO_AI === true || window.__alloStudentAiDisabled === true || (window.ALLOFLOW_MANAGED_AI_POLICY && window.ALLOFLOW_MANAGED_AI_POLICY.mode === 'standalone-zero-ai')); return zeroAi ? 'Ask the offline math coach 3 questions' : 'Ask the AI tutor 3 questions'; }, icon: '\uD83E\uDD16', check: function(d) { return (d.aiQuestions || 0) >= 3; }, progress: function(d) { return (d.aiQuestions || 0) + '/3 questions'; } }
     ],
     render: function(ctx) {
       var __alloT = function (k, fb) { var v; try { v = (typeof ctx.t === 'function') ? ctx.t(k, fb) : null; } catch (e) { v = null; } return (v == null || v === k || v === '') ? (fb != null ? fb : k) : v; };
@@ -3761,7 +3761,7 @@
                   return h('div', { key: b.id, style: { padding: '8px', marginBottom: '4px', borderRadius: '8px', background: earned ? gcCardStrong : gcCard, border: '1px solid ' + gcBorder } },
                     h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
                       h('span', { style: { fontSize: '16px' } }, earned ? b.icon : '\uD83D\uDD12'),
-                      h('div', null, h('div', { style: { fontSize: '0.75rem', fontWeight: 'bold', color: earned ? gcAccent : gcMuted } }, b.label), h('div', { style: { fontSize: '0.75rem', color: gcMuted } }, __alloT('stem.graphcalc.' + (b.id) + '_desc', b.desc))),
+                      h('div', null, h('div', { style: { fontSize: '0.75rem', fontWeight: 'bold', color: earned ? gcAccent : gcMuted } }, b.label), h('div', { style: { fontSize: '0.75rem', color: gcMuted } }, (!callGemini && b.offlineDesc) ? __alloT('stem.graphcalc.' + (b.id) + '_offline_desc', b.offlineDesc) : __alloT('stem.graphcalc.' + (b.id) + '_desc', b.desc))),
                       earned ? h('span', { style: { marginLeft: 'auto', fontSize: '0.75rem', color: gcAccent, fontWeight: 'bold' } }, '+' + b.xp + ' XP') : null
                     ));
                 })

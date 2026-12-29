@@ -40,5 +40,51 @@
   "aiReviewStatus": "unknown",
   "humanReviewed": false,
   "humanReviewRequired": true,
-  "disclaimer": "Automated pre-screen generated on-device by AlloFlow MCP. Advisory only — does not certify legal WCAG, Section 508, EN 301 549, PDF/UA, or ADA Title II conformance. Human assistive-technology review is required."
+  "disclaimer": "Automated pre-screen generated on-device by AlloFlow MCP. Advisory only — does not certify legal WCAG, Section 508, EN 301 549, PDF/UA, or ADA Title II conformance. Human assistive-technology review is required.",
+  "altFormats": {
+    "largePrint": {
+      "file": "06_LARGE_PRINT_18PT.html",
+      "bytes": 15527,
+      "sha256": "876e515b0a23e8d95e2f1c7c1a0cd6052b3c4eaa4b53e43ffaa4842ed5e86357",
+      "fontSizePt": 18,
+      "standard": "APH/ACB-Large-Print-18pt",
+      "lowVisionToolbar": true
+    },
+    "beforeAfter": {
+      "file": "07_BEFORE_AFTER_TRANSCRIPT.html",
+      "bytes": 15123,
+      "sha256": "18553f18c6f9c5f40574399ae44b9d957da3591ec0e18144ebb05b20f95e5f44"
+    },
+    "brf": {
+      "file": "08_BRAILLE_GRADE1.brf",
+      "bytes": 5375,
+      "sha256": "398f0ceb993c4dbe5c5c7b141aca98e3c5904d22a72b97dd8ab821ac5dccaa9d",
+      "standard": "UEB-Grade-1",
+      "engine": "fallback-nabcc",
+      "reviewRequired": true
+    },
+    "markdown": {
+      "file": "09_MARKDOWN.md",
+      "bytes": 4965,
+      "sha256": "18d146a3a4827a63bdc3304b9ea718d0a971c1019bf7ab9b1cb68b8de9655c92",
+      "generator": "jsdom-semantic-html-to-gfm"
+    },
+    "epub": {
+      "file": "10_EBOOK_EPUB3.epub",
+      "bytes": 6300,
+      "sha256": "a2a195fa1d32d636c178c22e6d31505025b189de509b364a9088f9cc42817dc9",
+      "standard": "EPUB-3.3-Reflowable",
+      "engine": "alloflow-node-exporters",
+      "selfCheckedValid": true,
+      "reviewRequired": true
+    },
+    "docx": {
+      "file": "11_WORD_EDITION.docx",
+      "bytes": 5435,
+      "sha256": "66463ffeeb5a69ae178b0e15fa521619504405e6fc1225c34ef3579972abdbfd",
+      "standard": "OOXML-Accessible-DOCX",
+      "engine": "alloflow-node-exporters",
+      "reviewRequired": true
+    }
+  }
 }

@@ -272,7 +272,7 @@ describe('AlloFlow District Progress Hub (Self-Hosted Server + RBAC + Sync Clien
       url: 'https://packets.test/packets-district-console.html',
     });
     const doc = dom.window.document;
-    expect(doc.getElementById('file-count')?.textContent.trim()).toBe('nine');
+    expect(doc.getElementById('file-count')?.textContent.trim()).toBe('twelve');
     const mainText = doc.querySelector('main')?.textContent || '';
     expect(mainText).not.toMatch(BRITISH);
     expect(mainText).not.toMatch(PROMISES);

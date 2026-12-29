@@ -642,10 +642,14 @@
     }
 
     if (o.independent && !showBenchmarks) return svg;
+    var maxVisibleJumps = (typeof o.visibleJumps === 'number' && o.visibleJumps >= 0)
+      ? Math.min(prob.jumps.length, o.visibleJumps)
+      : prob.jumps.length;
     if (showJumps && prob.jumps.length) {
       var arcColor = prob.op === 'add' ? '#047857' : '#b91c1c';
       var placedArcLabels = [];
       prob.jumps.forEach(function (j, idx) {
+        var shown = idx < maxVisibleJumps;
         var xA = prob.isFraction ? xOfNum(j.fromNum) : xOf(j.from100);
         var xB = prob.isFraction ? xOfNum(j.toNum) : xOf(j.to100);
         var mid = (xA + xB) / 2;
@@ -662,22 +666,30 @@
 
         var ctrlY = ly - arcH;
         var d = 'M ' + xA.toFixed(1) + ' ' + (ly - 4) + ' Q ' + mid.toFixed(1) + ' ' + ctrlY.toFixed(1) + ' ' + xB.toFixed(1) + ' ' + (ly - 4);
-        svg.appendChild(svgEl(doc, 'path', { d: d, fill: 'none', stroke: arcColor, 'stroke-width': 3 }));
+        var jumpG = svgEl(doc, 'g', {
+          'data-nl-jump': String(idx),
+          role: 'button',
+          tabindex: '0',
+          'aria-label': 'Jump ' + (idx + 1) + ': ' + j.label,
+          'aria-pressed': shown ? 'true' : 'false'
+        });
+        jumpG.appendChild(svgEl(doc, 'path', { d: d, fill: 'none', stroke: shown ? arcColor : '#cbd5e1', 'stroke-width': 3, 'stroke-dasharray': shown ? '' : '4 4' }));
 
         // Jump delta label at peak
-        svg.appendChild(svgEl(doc, 'text', { x: mid.toFixed(1), y: labelY.toFixed(1), 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 800, fill: arcColor }, j.label));
+        jumpG.appendChild(svgEl(doc, 'text', { x: mid.toFixed(1), y: labelY.toFixed(1), 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 800, fill: shown ? arcColor : '#94a3b8' }, shown ? j.label : ('Step ' + (idx + 1))));
 
         // Landing dot & de-overlapped tick label
         var isLast = idx === prob.jumps.length - 1;
-        svg.appendChild(svgEl(doc, 'circle', { cx: xB.toFixed(1), cy: ly, r: isLast ? 6.5 : 5, fill: isLast ? (revealAnswer ? '#047857' : '#1d4ed8') : arcColor }));
-        if (!(j.to100 === 0 && showZeroBadge)) {
+        jumpG.appendChild(svgEl(doc, 'circle', { cx: xB.toFixed(1), cy: ly, r: isLast ? 6.5 : 5, fill: !shown ? '#cbd5e1' : (isLast ? (revealAnswer ? '#047857' : '#1d4ed8') : arcColor) }));
+        if (shown && !(j.to100 === 0 && showZeroBadge)) {
           var tickText = (isLast && !revealAnswer && !prob.isCountUp) ? '?' : (prob.isFraction ? j.toLabel : fmt100(j.to100));
           var ty = allocateTickY(xB);
           if (ty > ly + 30) {
-            svg.appendChild(svgEl(doc, 'line', { x1: xB.toFixed(1), y1: ly + 7, x2: xB.toFixed(1), y2: ty - 13, stroke: '#94a3b8', 'stroke-width': 1.2, 'stroke-dasharray': '2 2' }));
+            jumpG.appendChild(svgEl(doc, 'line', { x1: xB.toFixed(1), y1: ly + 7, x2: xB.toFixed(1), y2: ty - 13, stroke: '#94a3b8', 'stroke-width': 1.2, 'stroke-dasharray': '2 2' }));
           }
-          svg.appendChild(svgEl(doc, 'text', { x: xB.toFixed(1), y: ty, 'text-anchor': 'middle', 'font-size': isLast ? 14 : 12.5, 'font-weight': 900, fill: isLast ? '#0f172a' : '#334155' }, tickText));
+          jumpG.appendChild(svgEl(doc, 'text', { x: xB.toFixed(1), y: ty, 'text-anchor': 'middle', 'font-size': isLast ? 14 : 12.5, 'font-weight': 900, fill: isLast ? '#0f172a' : '#334155' }, tickText));
         }
+        svg.appendChild(jumpG);
       });
     } else {
       svg.appendChild(svgEl(doc, 'text', { x: W / 2, y: ly - 32, 'text-anchor': 'middle', 'font-size': 12.5, 'font-weight': 600, fill: '#64748b' },
@@ -701,6 +713,84 @@
       fill: revealAnswer ? '#065f46' : (showJumps ? '#0c4a6e' : '#78350f')
     }, bannerText));
 
+    return svg;
+  }
+
+  // Zero-Pair Integer Chips SVG (+1 yellow / -1 red cancelable pairs for signed integer problems!)
+  function buildZeroPairChipsSvg(doc, prob, opts) {
+    var o = opts || {};
+    var aVal = Math.round((prob.start100 || 0) / 100);
+    var deltaVal = Math.round(((prob.end100 || 0) - (prob.start100 || 0)) / 100);
+    var posCount = (aVal > 0 ? aVal : 0) + (deltaVal > 0 ? deltaVal : 0);
+    var negCount = (aVal < 0 ? -aVal : 0) + (deltaVal < 0 ? -deltaVal : 0);
+    var maxRender = 14;
+    var dispPos = Math.min(maxRender, posCount);
+    var dispNeg = Math.min(maxRender, negCount);
+    var pairCount = Math.min(dispPos, dispNeg);
+    var canceledSet = (o.canceledPairs && typeof o.canceledPairs === 'object') ? o.canceledPairs : {};
+    var W = 640, H = 196;
+    var svg = svgEl(doc, 'svg', {
+      viewBox: '0 0 ' + W + ' ' + H,
+      class: 'nl-visual-svg',
+      role: 'img',
+      'data-nl-zero-pairs-svg': '1',
+      'aria-label': 'Zero-pair integer chips for ' + prob.expr + ': ' + posCount + ' positive yellow chips and ' + negCount + ' negative red chips'
+    });
+    svg.appendChild(svgEl(doc, 'rect', { x: 0, y: 0, width: W, height: H, rx: 12, fill: '#ffffff', stroke: '#cbd5e1', 'stroke-width': 1.5 }));
+    svg.appendChild(svgEl(doc, 'text', { x: W / 2, y: 24, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 800, fill: '#0f172a' },
+      'Zero-Pair Integer Chips: Click a (+1 / −1) pair to cancel to 0'));
+
+    var startX = 48;
+    var stepX = 40;
+    for (var p = 0; p < pairCount; p++) {
+      var cx = startX + p * stepX;
+      var isCanceled = !!canceledSet[p];
+      var pairG = svgEl(doc, 'g', {
+        'data-nl-zero-pair': String(p),
+        role: 'button',
+        tabindex: '0',
+        'aria-label': (isCanceled ? 'Restore' : 'Cancel') + ' zero pair ' + (p + 1) + ' (+1 and −1 = 0)',
+        'aria-pressed': isCanceled ? 'true' : 'false'
+      });
+      pairG.appendChild(svgEl(doc, 'rect', {
+        x: cx - 17, y: 40, width: 34, height: 84, rx: 10,
+        fill: isCanceled ? '#f1f5f9' : '#fffbeb',
+        stroke: isCanceled ? '#94a3b8' : '#d97706',
+        'stroke-width': 1.5, 'stroke-dasharray': isCanceled ? '4 3' : ''
+      }));
+      pairG.appendChild(svgEl(doc, 'circle', { cx: cx, cy: 60, r: 13, fill: isCanceled ? '#e2e8f0' : '#fef08a', stroke: isCanceled ? '#94a3b8' : '#854d0e', 'stroke-width': 2 }));
+      pairG.appendChild(svgEl(doc, 'text', { x: cx, y: 65, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 900, fill: isCanceled ? '#64748b' : '#854d0e' }, '+1'));
+      pairG.appendChild(svgEl(doc, 'circle', { cx: cx, cy: 104, r: 13, fill: isCanceled ? '#e2e8f0' : '#fecaca', stroke: isCanceled ? '#94a3b8' : '#991b1b', 'stroke-width': 2 }));
+      pairG.appendChild(svgEl(doc, 'text', { x: cx, y: 109, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 900, fill: isCanceled ? '#64748b' : '#991b1b' }, '−1'));
+      if (isCanceled) {
+        pairG.appendChild(svgEl(doc, 'line', { x1: cx - 12, y1: 48, x2: cx + 12, y2: 116, stroke: '#64748b', 'stroke-width': 2.5 }));
+      }
+      svg.appendChild(pairG);
+    }
+
+    var remStart = startX + pairCount * stepX + 16;
+    var remPos = dispPos - pairCount;
+    var remNeg = dispNeg - pairCount;
+    for (var rp = 0; rp < remPos; rp++) {
+      var rx = remStart + rp * 34;
+      if (rx > W - 26) break;
+      svg.appendChild(svgEl(doc, 'circle', { cx: rx, cy: 60, r: 13, fill: '#fef08a', stroke: '#854d0e', 'stroke-width': 2 }));
+      svg.appendChild(svgEl(doc, 'text', { x: rx, y: 65, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 900, fill: '#854d0e' }, '+1'));
+    }
+    for (var rn = 0; rn < remNeg; rn++) {
+      var nx = remStart + rn * 34;
+      if (nx > W - 26) break;
+      svg.appendChild(svgEl(doc, 'circle', { cx: nx, cy: 104, r: 13, fill: '#fecaca', stroke: '#991b1b', 'stroke-width': 2 }));
+      svg.appendChild(svgEl(doc, 'text', { x: nx, y: 109, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 900, fill: '#991b1b' }, '−1'));
+    }
+
+    var canceledCount = Object.keys(canceledSet).filter(function (k) { return !!canceledSet[k]; }).length;
+    var net = posCount - negCount;
+    var summaryText = o.revealAnswer
+      ? ('Remaining value: ' + (net > 0 ? ('+' + net) : String(net)) + '   (' + canceledCount + '/' + pairCount + ' zero pairs canceled)')
+      : ('Zero pairs available: ' + pairCount + '   |   Canceled: ' + canceledCount + '   |   Count the unmatched chips!');
+    svg.appendChild(svgEl(doc, 'rect', { x: 16, y: H - 36, width: W - 32, height: 26, rx: 7, fill: o.revealAnswer ? '#d1fae5' : '#e0f2fe', stroke: o.revealAnswer ? '#047857' : '#0284c7', 'stroke-width': 1.2 }));
+    svg.appendChild(svgEl(doc, 'text', { x: W / 2, y: H - 19, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: o.revealAnswer ? '#065f46' : '#0c4a6e' }, summaryText));
     return svg;
   }
 
@@ -1066,7 +1156,18 @@
         problemsInput: $('nl-problems'),
         problemJoin: '\n',
         langSelect: langSel,
-        quickCheckbox: $('nl-quick-check')
+        quickCheckbox: $('nl-quick-check'),
+        statusEl: $('nl-setup-status'),
+        setupHost: $('nl-setup'),
+        doneHost: $('nl-done'),
+        validateProblems: function (txt) {
+          var list = parseNumberLineLines(txt, currentParseOpts());
+          return { ok: list.length > 0, count: list.length };
+        },
+        onApplied: function (parsed) {
+          if (parsed && parsed.problemsApplied) activeTitle = 'Carried Number-Line Problems';
+          updateProblemsHint();
+        }
       });
     }
     if (CORE && typeof CORE.applyOfflineOnlyStudioGuards === 'function') CORE.applyOfflineOnlyStudioGuards(doc);
@@ -1229,6 +1330,47 @@
       }
     }
 
+    var SHELL = (win && win.AlloPacketTeachStudioShell) || (typeof AlloPacketTeachStudioShell !== 'undefined' ? AlloPacketTeachStudioShell : null);
+    var shellRecovery = null;
+    var visualShield = null;
+    var nlChipsMode = false;
+    var nlSteppedJumps = -1;
+    var nlCanceledPairs = Object.create(null);
+    var nlLastProbId = '';
+    if ($('nl-visual')) {
+      var handleNlInteract = function (el) {
+        if (!session || session.done() || !el) return;
+        if (el.hasAttribute('data-nl-zero-pair')) {
+          var zp = el.getAttribute('data-nl-zero-pair');
+          nlCanceledPairs[zp] = !nlCanceledPairs[zp];
+          if (session.phase() === 'check' && !session.revealed() && typeof session.noteHint === 'function') session.noteHint();
+          renderLive();
+        } else if (el.hasAttribute('data-nl-jump')) {
+          var jIdx = Number(el.getAttribute('data-nl-jump'));
+          var cur = session.current();
+          var totalJ = (cur && cur.entry && cur.entry.jumps) ? cur.entry.jumps.length : 1;
+          if (nlSteppedJumps < 0) nlSteppedJumps = 1;
+          else nlSteppedJumps = (jIdx + 1 <= nlSteppedJumps && nlSteppedJumps < totalJ) ? (nlSteppedJumps + 1) : ((jIdx + 1) % (totalJ + 1) || totalJ);
+          if (session.phase() === 'check' && !session.revealed() && typeof session.noteHint === 'function') session.noteHint();
+          renderLive();
+        }
+      };
+      $('nl-visual').addEventListener('click', function (ev) {
+        var tgt = ev.target && typeof ev.target.closest === 'function' ? ev.target.closest('[data-nl-jump],[data-nl-zero-pair],[data-nl-chips-toggle]') : null;
+        if (!tgt) return;
+        if (tgt.hasAttribute('data-nl-chips-toggle')) {
+          nlChipsMode = !nlChipsMode;
+          renderLive();
+        } else {
+          handleNlInteract(tgt);
+        }
+      });
+      $('nl-visual').addEventListener('keydown', function (ev) {
+        if (ev.key !== 'Enter' && ev.key !== ' ') return;
+        var tgt = ev.target && typeof ev.target.closest === 'function' ? ev.target.closest('[data-nl-jump],[data-nl-zero-pair]') : null;
+        if (tgt) { ev.preventDefault(); handleNlInteract(tgt); }
+      });
+    }
     function renderLive() {
       if (!session) return;
       if (session.done()) { finishSession(); return; }
@@ -1236,6 +1378,8 @@
       var prob = item.entry;
       var ph = session.phase();
       var rev = session.revealed();
+      if (shellRecovery) shellRecovery.save({ prefix: 'nl', title: activeTitle, preset: $('nl-preset') ? $('nl-preset').value : '', itemsText: $('nl-problems') ? $('nl-problems').value : '', index: typeof session.index === 'function' ? session.index() : 0, total: typeof session.total === 'function' ? session.total() : (typeof session.queue === 'function' ? session.queue().length : 0), phase: ph });
+      if (visualShield) visualShield.sync({ inCheckPhase: ph === 'check', revealed: rev, hintShown: typeof session.hintShown === 'function' ? session.hintShown() : false });
       var independent = ph === 'check' && !rev && !session.hintShown() && nlCheckScaf === 0;
       var showJ = session.jumpsShown();
       var isMulti = session.learners().length > 1;
@@ -1256,9 +1400,28 @@
       var svgStage = (ph === 'check' && !rev)
         ? (nlCheckScaf === 2 ? 'jumps' : (nlCheckScaf === 1 ? 'benchmarks' : 'start'))
         : (showJ ? 'jumps' : 'start');
+      if (nlLastProbId !== prob.id) {
+        nlLastProbId = prob.id;
+        nlSteppedJumps = -1;
+        nlCanceledPairs = Object.create(null);
+        if (!prob.isInteger) nlChipsMode = false;
+      }
       var visWrap = $('nl-visual');
       visWrap.replaceChildren();
-      visWrap.appendChild(buildNumberLineSvg(doc, prob, svgStage, { revealAnswer: rev, independent: independent }));
+      if (prob.isInteger && doc && typeof doc.createElement === 'function') {
+        var chipToggle = doc.createElement('button');
+        chipToggle.type = 'button';
+        chipToggle.className = 'btn btn-small';
+        chipToggle.setAttribute('data-nl-chips-toggle', '1');
+        chipToggle.setAttribute('aria-pressed', String(nlChipsMode));
+        chipToggle.textContent = nlChipsMode ? 'Switch to Open Number Line' : 'Zero-Pair Integer Chips (+1 / −1)';
+        visWrap.appendChild(chipToggle);
+      }
+      if (prob.isInteger && nlChipsMode) {
+        visWrap.appendChild(buildZeroPairChipsSvg(doc, prob, { revealAnswer: rev, canceledPairs: nlCanceledPairs }));
+      } else {
+        visWrap.appendChild(buildNumberLineSvg(doc, prob, svgStage, { revealAnswer: rev, independent: independent, visibleJumps: nlSteppedJumps }));
+      }
 
       renderBilingualBar(ph);
       $('nl-correction').hidden = ph !== 'fix';
@@ -1316,6 +1479,7 @@
 
     function finishSession() {
       stopWaitTimer();
+      if (shellRecovery) shellRecovery.clear();
       doc.body.classList.remove('nl-board-mode');
       if ($('nl-board-toggle')) $('nl-board-toggle').setAttribute('aria-pressed', 'false');
       lastSummary = session.summary();
@@ -1632,33 +1796,20 @@
       });
     }
 
-    doc.addEventListener('keydown', function (ev) {
-      if ($('nl-live').hidden || !session) return;
-      if (ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
-      var tgt = ev.target;
-      var tag = tgt && tgt.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
-      var k = String(ev.key || '').toLowerCase();
-      var ph = session.phase();
-      if (k === 'escape' && doc.body.classList.contains('nl-board-mode')) { ev.preventDefault(); CORE.wireBoardEscapeFocus(doc, { toggleId: 'nl-board-toggle' }); return; }
-      if (CORE.isSingleKeyDisabled(doc)) return;
-      if (k === 'a' && $('nl-text-size')) { ev.preventDefault(); $('nl-text-size').click(); return; }
-      if (k === 'b') { ev.preventDefault(); $('nl-board-toggle').click(); return; }
-      if (k === 'z' && session.canUndo()) { ev.preventDefault(); if (session.undo()) { resetGroupMarks(); renderLive(); } return; }
-      if (k === 'v' && (ph === 'predict' || ph === 'jumps' || ph === 'check')) { ev.preventDefault(); cycleNlScaffold(); return; }
-      if (k === ' ' || k === 'enter') {
-        if (tgt && typeof tgt.closest === 'function' && tgt.closest('button,a[href],summary,[role="button"],[role="tab"],[role="link"]')) return;
-        if (ph === 'predict' || ph === 'jumps' || ph === 'fix') { ev.preventDefault(); session.advancePhase(); resetGroupMarks(); renderLive(); }
-      } else if (k === 'r' && ph === 'check' && !session.revealed()) {
-        ev.preventDefault(); session.reveal(); renderLive();
-      } else if ((k === 'g' || k === 'n') && ph === 'check') {
-        ev.preventDefault();
-        if (CORE && typeof CORE.handleGroupMarkShortcut === 'function') {
-          if (CORE.handleGroupMarkShortcut(session, pendingGroupMarks, k)) { resetGroupMarks(); renderLive(); }
-          else if ($('nl-save-group-turn')) $('nl-save-group-turn').focus();
-        } else {
-          session.mark(k === 'g'); resetGroupMarks(); renderLive();
-        }
+    CORE.wireStudioShortcuts(doc, {
+      prefix: 'nl',
+      checkPhase: 'check',
+      advancePhases: ['predict', 'jumps', 'fix'],
+      getSession: function () { return session; },
+      getPendingMarks: function () { return pendingGroupMarks; },
+      renderLive: renderLive,
+      onAfterUndo: function () { resetGroupMarks(); renderLive(); },
+      onAdvance: function () { session.advancePhase(); resetGroupMarks(); renderLive(); },
+      onMarked: function () { resetGroupMarks(); renderLive(); },
+      onKey: function (k, ph, ev) {
+        if (k === 'v' && ph === 'check' && session && !session.revealed() && visualShield && visualShield.isHidden()) { ev.preventDefault(); visualShield.toggle(); return true; }
+        if (k === 'v' && (ph === 'predict' || ph === 'jumps' || ph === 'check')) { ev.preventDefault(); cycleNlScaffold(); return true; }
+        return false;
       }
     });
 
@@ -1696,6 +1847,20 @@
       downloadBlob(doc, win, name, JSON.stringify(firmUpStore, null, 2) + '\n', 'application/json;charset=utf-8');
       $('nl-done-status').textContent = 'Saved ' + name + ' (' + activeFirmUpEntries(firmUpStore).length + ' active firm-up problems).';
     });
+    if (SHELL) {
+      shellRecovery = SHELL.createSessionRecovery('alloflow-teach-recovery/nl', {
+        doc: doc,
+        hostEl: $('nl-setup'),
+        restore: function (snap) {
+          if (snap.preset && $('nl-preset')) $('nl-preset').value = snap.preset;
+          if (snap.itemsText && $('nl-problems')) $('nl-problems').value = snap.itemsText;
+          if ($('nl-start')) $('nl-start').click();
+        }
+      });
+      shellRecovery.mountPrompt($('nl-setup'), doc);
+      SHELL.wireCopyRecapButton(doc, 'nl-copy-summary', function () { return lastSummary ? SHELL.buildDefaultRecapText(lastSummary, { title: activeTitle + ' — Recap', date: todayIso() }) : ''; }, 'nl-done-status');
+      visualShield = SHELL.wireAntiSpoilerVisualShield(doc, { prefix: 'nl', visualElId: 'nl-visual', isCheckPhase: function () { return !!(session && session.phase() === 'check'); }, isRevealed: function () { return !!(session && session.revealed()); }, onToggle: function () { if (session && !(typeof session.isDone === 'function' ? session.isDone() : session.done())) renderLive(); } });
+    }
   }
 
   function buildLessonBlockHandoffHref(learners) { return CORE.buildLessonBlockHandoffHref("number_line_20", learners); }
@@ -1716,6 +1881,7 @@
     analyzeNumberLine: analyzeNumberLine,
     parseNumberLineLines: parseNumberLineLines,
     buildNumberLineSvg: buildNumberLineSvg,
+    buildZeroPairChipsSvg: buildZeroPairChipsSvg,
     buildNumberLineFormLines: buildNumberLineFormLines,
     buildDriveFormHandoffHref: buildDriveFormHandoffHref,
     buildOfflineQuizHandoffHref: buildOfflineQuizHandoffHref,

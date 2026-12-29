@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Simulated reading preview — Active Shooter: How to Respond (DHS Handbook)</title>
+<style>
+  :root{--navy:#0f2942;--red:#991b1b;--red-bg:#fef2f2;--green:#166534;--green-bg:#f0fdf4;--warn:#78350f;--warn-bg:#fef3c7;--border:#cbd5e1;--bg:#f8fafc;--text:#0f172a;--focus:#0b57d0}
+  *{box-sizing:border-box}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:var(--bg);color:var(--text);line-height:1.55}
+  nav.skip-nav{position:relative}
+  .skip-link{position:absolute;left:-9999px;top:0;background:#fff;color:var(--navy);padding:0.6rem 1rem;font-weight:700;z-index:10}
+  .skip-link:focus{left:0.5rem;top:0.5rem;outline:3px solid var(--focus);outline-offset:2px}
+  a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  .delta-card{display:flex;flex-wrap:wrap;gap:0.5rem 1.25rem;align-items:center;background:#fff;border:1px solid var(--border);border-radius:10px;padding:0.75rem 1rem;margin:0 0 1.1rem;font-size:0.88rem}
+  .delta-card strong{color:var(--navy)}
+  .delta-warn{color:var(--warn);background:var(--warn-bg);border:1px solid #d97706;padding:0.15rem 0.55rem;border-radius:999px;font-weight:700;font-size:0.8rem}
+  .chip-bar{display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center;margin:0 0 0.9rem}
+  .chip-btn{padding:0.3rem 0.75rem;min-height:26px;border-radius:999px;border:1px solid #64748b;background:#fff;color:var(--text);font-size:0.82rem;font-weight:600;cursor:pointer}
+  .chip-btn[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .chip-tools{display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;margin:0 0 0.75rem}
+  .chip-tools input[type="search"]{flex:1 1 180px;min-width:0;max-width:100%;min-height:34px;padding:0.3rem 0.65rem;border:1px solid #64748b;border-radius:8px;font-size:0.86rem;background:#fff;color:var(--text)}
+  .chip-status{font-size:0.82rem;color:#475569;margin-inline-start:auto}
+  ul.transcript li[hidden]{display:none}
+  ul.transcript li[data-kind="warning"]{background:var(--warn-bg);border-color:#d97706;color:var(--warn);font-weight:600}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+  @media (forced-colors:active){.panel,.badge,.chip-btn,.delta-card,ul.transcript li{border:1px solid CanvasText}a:focus-visible,button:focus-visible,input:focus-visible,.skip-link:focus{outline:3px solid Highlight}}
+  @media print{body{background:#fff}.skip-nav,.chip-bar,.chip-tools{display:none!important}.panel{break-inside:avoid;border-color:#000}header{background:#fff;color:#000;border-bottom:2px solid #000}.stat-pill{background:#f1f5f9;color:#000;border:1px solid #94a3b8}}
+  header{background:var(--navy);color:#fff;padding:1.5rem 1.25rem}
+  main{max-width:1100px;margin:1.5rem auto 2.5rem;padding:0 1.25rem}
+  .stats{display:flex;flex-wrap:wrap;gap:0.45rem;margin-top:0.75rem}
+  .stat-pill{display:inline-block;padding:0.18rem 0.6rem;border-radius:999px;background:rgba(255,255,255,0.16);color:#fff;font-size:0.8rem;font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1.25rem}
+  .panel{background:#fff;border:1px solid var(--border);border-radius:10px;padding:1.25rem;min-width:0}
+  .panel.before{border-top:5px solid var(--red)}
+  .panel.after{border-top:5px solid var(--green)}
+  h1{margin:0 0 0.25rem;font-size:1.5rem}
+  h2{margin:0 0 0.75rem;font-size:1.1rem}
+  .badge{display:inline-block;padding:0.2rem 0.6rem;border-radius:999px;font-size:0.8rem;font-weight:700;margin-bottom:0.75rem}
+  .before .badge{background:var(--red-bg);color:var(--red)}
+  .after .badge.pass{background:var(--green-bg);color:var(--green)}
+  .after .badge.fail{background:var(--red-bg);color:var(--red)}
+  .after .badge.unverified{background:var(--warn-bg);color:var(--warn);border:1px solid #b45309}
+  ul.transcript{list-style:none;padding:0;margin:0;font-family:ui-monospace,Consolas,monospace;font-size:0.86rem}
+  ul.transcript li{padding:0.45rem 0.65rem;margin-bottom:0.4rem;border-radius:6px;background:#f8fafc;border:1px solid #e2e8f0;word-break:break-word}
+  .after ul.transcript li{background:var(--green-bg);border-color:#bbf7d0}
+  .before ul.transcript li{background:var(--red-bg);border-color:#fecaca}
+</style>
+</head>
+<body>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#comparison-main">Skip to comparison</a></nav>
+<header>
+  <h1>Before and after · Simulated reading preview</h1>
+  <p style="margin:0;opacity:0.9">Active Shooter: How to Respond (DHS Handbook)</p>
+  <div class="stats" aria-label="Remediated semantic structure counts">
+    <span class="stat-pill">27 Headings</span>
+    <span class="stat-pill">1 Table</span>
+    <span class="stat-pill">0 Described Graphics</span>
+    <span class="stat-pill">18 Links</span>
+    <span class="stat-pill">3 Landmarks</span>
+  </div>
+</header>
+<main id="comparison-main">
+  <p>This preview uses extracted text and HTML structure. Actual announcements vary by reader and settings. Test the files with assistive technology before sharing.</p>
+  <section class="delta-card" aria-label="Before to after semantic delta summary">
+    <span><strong>Source preview:</strong> readable (13 lines)</span>
+    <span><strong>Remediated cues:</strong> 199 structured announcements (27 headings, 1 table, 3 landmarks)</span>
+    
+  </section>
+  <div class="grid">
+    <section class="panel before" aria-labelledby="before-h">
+      <span class="badge">Original Document (Before)</span>
+      <h2 id="before-h">Original text preview</h2>
+      <ul class="transcript">
+        <li>[Reported findings] Baseline veraPDF 1.30.2 PDF/UA-2 failed 537 check(s) across 23 ISO 14289-2 rule(s).</li>
+        <li>[Source text] ACTIVE SHOOTER</li>
+        <li>[Source text] HOW TO RESPOND</li>
+        <li>[Source text] October 2008</li>
+        <li>[Source text] Emergency Numbers</li>
+        <li>[Source text] EMERGENCY SERVICES:    9 -1 -1</li>
+        <li>[Source text] LOCAL EMERGENCY INFORMATION LINE:</li>
+        <li>[Source text] LOCAL POLICE DEPARTMENT:</li>
+        <li>[Source text] LOCAL FIRE DEPARTMENT:</li>
+        <li>[Source text] LOCAL HOSPITAL:</li>
+        <li>[Source text] LOCAL FBI FIELD OFFICE:</li>
+        <li>[Source text] FACILITY SECURITY:</li>
+        <li>[Preview truncated] 4 additional line(s) omitted (showing first 11 of 15).</li>
+      </ul>
+    </section>
+    <section class="panel after" aria-labelledby="after-h">
+      <span class="badge unverified">PDF/UA-2: 0 failed checks (50,676 passed; baseline 537 failed)</span>
+      <h2 id="after-h">Simulated reading after remediation</h2>
+      <div class="chip-tools">
+        <label for="after-search" style="font-size:0.84rem;font-weight:700">Search:</label>
+        <input id="after-search" type="search" placeholder="Filter announcements..." autocomplete="off">
+        <button type="button" class="chip-btn" id="copy-transcript-btn">Copy Transcript</button>
+      </div>
+      <div class="chip-bar" role="group" aria-label="Filter remediated announcements by element type">
+        <button type="button" class="chip-btn" data-kind="all" aria-pressed="true">All (199)</button>
+        <button type="button" class="chip-btn" data-kind="heading" aria-pressed="false">Headings (27)</button>
+        <button type="button" class="chip-btn" data-kind="table" aria-pressed="false">Tables (1)</button>
+        <button type="button" class="chip-btn" data-kind="link" aria-pressed="false">Links (18)</button>
+        <button type="button" class="chip-btn" data-kind="landmark" aria-pressed="false">Landmarks (3)</button>
+        <span id="after-filter-status" class="chip-status" role="status" aria-live="polite">Showing 199 of 199</span>
+      </div>
+      <ul class="transcript" id="after-transcript">
+        <li data-kind="landmark">[Landmark: Banner]</li>
+        <li data-kind="text">[Paragraph] U.S. Department of Homeland Security (October 2008) · Hosted by USM Public Safety · AlloFlow Accessible Rebuild (Unsigned Draft)</li>
+        <li data-kind="heading">[Heading Level 1] Active Shooter: How to Respond (DHS Handbook)</li>
+        <li data-kind="text">[Paragraph] 20-Page Federal Emergency Preparedness Handbook for Active Shooter Response, Training, and Workplace Violence Prevention</li>
+        <li data-kind="landmark">[Landmark: Navigation — Table of contents]</li>
+        <li data-kind="heading">[Heading Level 2] Contents</li>
+        <li data-kind="list">[List item] 1. Booklet Overview and Emergency Numbers Reference Card</li>
+        <li data-kind="link">[Link] 1. Booklet Overview and Emergency Numbers Reference Card</li>
+        <li data-kind="list">[List item] 2. Profile of an Active Shooter and Good Practices</li>
+        <li data-kind="link">[Link] 2. Profile of an Active Shooter and Good Practices</li>
+        <li data-kind="list">[List item] 3. How to Respond When an Active Shooter Is in Your Vicinity</li>
+        <li data-kind="link">[Link] 3. How to Respond When an Active Shooter Is in Your Vicinity</li>
+        <li data-kind="list">[List item] 4. How to Respond When Law Enforcement Arrives on the Scene</li>
+        <li data-kind="link">[Link] 4. How to Respond When Law Enforcement Arrives on the Scene</li>
+        <li data-kind="list">[List item] 5. Training Your Staff for an Active Shooter Situation</li>
+        <li data-kind="link">[Link] 5. Training Your Staff for an Active Shooter Situation</li>
+        <li data-kind="list">[List item] 6. Preparing For and Managing an Active Shooter Situation</li>
+        <li data-kind="link">[Link] 6. Preparing For and Managing an Active Shooter Situation</li>
+        <li data-kind="list">[List item] 7. Recognizing Potential Workplace Violence</li>
+        <li data-kind="link">[Link] 7. Recognizing Potential Workplace Violence</li>
+        <li data-kind="list">[List item] 8. Managing Consequences and Lessons Learned</li>
+        <li data-kind="link">[Link] 8. Managing Consequences and Lessons Learned</li>
+        <li data-kind="list">[List item] 9. References and DHS Contact Information</li>
+        <li data-kind="link">[Link] 9. References and DHS Contact Information</li>
+        <li data-kind="landmark">[Landmark: Main Content]</li>
+        <li data-kind="heading">[Heading Level 2] 1. Booklet Overview and Emergency Numbers Reference Card</li>
+        <li data-kind="text">[Paragraph] Active Shooter: How to Respond (U.S. Department of Homeland Security, October 2008; hosted by University of Southern Maine Public Safety) provides gui</li>
+        <li data-kind="table">[Table &quot;Table 1. Emergency numbers and facility location reference card (Page 3).&quot;: 9 rows, headers: Emergency Contact / Location Field | Number / Facility Entry | Emergency Services | Local Emergency Information Line | Local Police Department | Local Fire Department]</li>
+        <li data-kind="table">[Table header] Emergency Contact / Location Field</li>
+        <li data-kind="table">[Table header] Number / Facility Entry</li>
+        <li data-kind="table">[Table header] Emergency Services</li>
+        <li data-kind="table">[Table cell] 911</li>
+        <li data-kind="link">[Link] 911</li>
+        <li data-kind="table">[Table header] Local Emergency Information Line</li>
+        <li data-kind="table">[Table cell] Record local emergency line</li>
+        <li data-kind="table">[Table header] Local Police Department</li>
+        <li data-kind="table">[Table cell] Record local police non-emergency / campus police number</li>
+        <li data-kind="table">[Table header] Local Fire Department</li>
+        <li data-kind="table">[Table cell] Record local fire department number</li>
+        <li data-kind="table">[Table header] Local Hospital</li>
+        <li data-kind="table">[Table cell] Record nearest hospital name and phone</li>
+        <li data-kind="table">[Table header] Local Federal Bureau of Investigation (FBI) Field Office</li>
+        <li data-kind="table">[Table cell] Record regional FBI field office number</li>
+        <li data-kind="table">[Table header] Facility Security</li>
+        <li data-kind="table">[Table cell] Record building or campus security number</li>
+        <li data-kind="table">[Table header] Facility Address</li>
+        <li data-kind="table">[Table cell] Building street address, floor, suite or room, office number, and extension</li>
+        <li data-kind="heading">[Heading Level 2] 2. Profile of an Active Shooter and Good Practices</li>
+        <li data-kind="text">[Paragraph] An Active Shooter is an individual actively engaged in killing or attempting to kill people in a confined and populated area; in most cases, active sh</li>
+        <li data-kind="text">[Paragraph] Active shooter situations are unpredictable and evolve quickly. Typically, the immediate deployment of law enforcement is required to stop the shootin</li>
+        <li data-kind="heading">[Heading Level 3] Good Practices for Coping with an Active Shooter Situation</li>
+        <li data-kind="list">[List item] Be aware of your environment and any possible dangers.</li>
+        <li data-kind="list">[List item] Take note of the two nearest exits in any facility you visit.</li>
+        <li data-kind="list">[List item] If you are in an office, stay there and secure the door.</li>
+        <li data-kind="list">[List item] If you are in a hallway, get into a room and secure the door.</li>
+        <li data-kind="list">[List item] As a last resort, attempt to take the active shooter down. When the shooter is at close range and you cannot flee, your chance of </li>
+        <li data-kind="text">[Paragraph] Call 911 when it is safe to do so.</li>
+        <li data-kind="link">[Link] 911</li>
+        <li data-kind="heading">[Heading Level 2] 3. How to Respond When an Active Shooter Is in Your Vicinity</li>
+        <li data-kind="text">[Paragraph] Quickly determine the most reasonable way to protect your own life. Remember that customers and clients are likely to follow the lead of employees and</li>
+        <li data-kind="heading">[Heading Level 3] 1. Evacuate</li>
+        <li data-kind="text">[Paragraph] If there is an accessible escape path, attempt to evacuate the premises. Be sure to:</li>
+        <li data-kind="list">[List item] Have an escape route and plan in mind.</li>
+        <li data-kind="list">[List item] Evacuate regardless of whether others agree to follow.</li>
+        <li data-kind="list">[List item] Leave your belongings behind.</li>
+        <li data-kind="list">[List item] Help others escape, if possible.</li>
+        <li data-kind="list">[List item] Prevent individuals from entering an area where the active shooter may be.</li>
+        <li data-kind="list">[List item] Keep your hands visible.</li>
+        <li data-kind="list">[List item] Follow the instructions of any police officers.</li>
+        <li data-kind="list">[List item] Do not attempt to move wounded people.</li>
+        <li data-kind="list">[List item] Call 911 when you are safe.</li>
+        <li data-kind="link">[Link] 911</li>
+        <li data-kind="heading">[Heading Level 3] 2. Hide Out</li>
+        <li data-kind="text">[Paragraph] If evacuation is not possible, find a place to hide where the active shooter is less likely to find you. Your hiding place should:</li>
+        <li data-kind="list">[List item] Be out of the active shooter&#39;s view.</li>
+        <li data-kind="list">[List item] Provide protection if shots are fired in your direction (for example, an office with a closed and locked door).</li>
+        <li data-kind="list">[List item] Not trap you or restrict your options for movement.</li>
+        <li data-kind="text">[Paragraph] To prevent an active shooter from entering your hiding place, lock the door and blockade the door with heavy furniture. If the active shooter is nearb</li>
+        <li data-kind="list">[List item] Lock the door.</li>
+        <li data-kind="list">[List item] Silence your cell phone and/or pager.</li>
+        <li data-kind="list">[List item] Turn off any source of noise (for example, radios or televisions).</li>
+        <li data-kind="list">[List item] Hide behind large items (for example, cabinets or desks).</li>
+        <li data-kind="list">[List item] Remain quiet.</li>
+        <li data-kind="text">[Paragraph] If evacuation and hiding out are not possible: remain calm, dial 911 if possible to alert police to the active shooter&#39;s location, and if you cannot s</li>
+        <li data-kind="link">[Link] 911</li>
+        <li data-kind="heading">[Heading Level 3] 3. Take Action Against the Active Shooter</li>
+        <li data-kind="text">[Paragraph] As a last resort, and only when your life is in imminent danger, attempt to disrupt and/or incapacitate the active shooter by:</li>
+        <li data-kind="list">[List item] Acting as aggressively as possible against them.</li>
+        <li data-kind="list">[List item] Throwing items and improvising weapons.</li>
+        <li data-kind="list">[List item] Yelling.</li>
+        <li data-kind="list">[List item] Committing to your actions.</li>
+        <li data-kind="heading">[Heading Level 2] 4. How to Respond When Law Enforcement Arrives on the Scene</li>
+        <li data-kind="text">[Paragraph] Law enforcement&#39;s purpose is to stop the active shooter as soon as possible. Officers will proceed directly to the area in which the last shots were h</li>
+        <li data-kind="list">[List item] Officers usually arrive in teams of four (4).</li>
+        <li data-kind="list">[List item] Officers may wear regular patrol uniforms or external bulletproof vests, Kevlar helmets, and other tactical equipment.</li>
+        <li data-kind="list">[List item] Officers may be armed with rifles, shotguns, and handguns.</li>
+        <li data-kind="list">[List item] Officers may use pepper spray or tear gas to control the situation.</li>
+        <li data-kind="list">[List item] Officers may shout commands and may push individuals to the ground for their safety.</li>
+        <li data-kind="heading">[Heading Level 3] How to React When Law Enforcement Arrives</li>
+        <li data-kind="list">[List item] Remain calm and follow officers&#39; instructions.</li>
+        <li data-kind="list">[List item] Put down any items in your hands (for example, bags or jackets).</li>
+        <li data-kind="list">[List item] Immediately raise hands and spread fingers.</li>
+        <li data-kind="list">[List item] Keep hands visible at all times.</li>
+        <li data-kind="list">[List item] Avoid making quick movements toward officers, such as attempting to hold on to them for safety.</li>
+        <li data-kind="list">[List item] Avoid pointing, screaming, and/or yelling.</li>
+        <li data-kind="list">[List item] Do not stop to ask officers for help or direction when evacuating; proceed in the direction from which officers are entering the p</li>
+        <li data-kind="heading">[Heading Level 3] Information to Provide to Law Enforcement or 911 Operator</li>
+        <li data-kind="list">[List item] Location of the active shooter.</li>
+        <li data-kind="list">[List item] Number of shooters, if more than one.</li>
+        <li data-kind="list">[List item] Physical description of shooter(s).</li>
+        <li data-kind="list">[List item] Number and type of weapons held by the shooter(s).</li>
+        <li data-kind="list">[List item] Number of potential victims at the location.</li>
+        <li data-kind="text">[Paragraph] The first officers to arrive at the scene will not stop to help injured persons. Expect rescue teams comprised of additional officers and emergency me</li>
+        <li data-kind="text">[Paragraph] Once you have reached a safe location or an assembly point, you will likely be held in that area by law enforcement until the situation is under contr</li>
+        <li data-kind="heading">[Heading Level 2] 5. Training Your Staff for an Active Shooter Situation</li>
+        <li data-kind="text">[Paragraph] To best prepare your staff for an active shooter situation, create an Emergency Action Plan (EAP) and conduct training exercises. Together, the EAP an</li>
+        <li data-kind="heading">[Heading Level 3] Components of an Emergency Action Plan (EAP)</li>
+        <li data-kind="text">[Paragraph] Create the EAP with input from several stakeholders, including your human resources department, your training department (if one exists), facility own</li>
+        <li data-kind="list">[List item] A preferred method for reporting fires and other emergencies.</li>
+        <li data-kind="list">[List item] An evacuation policy and procedure.</li>
+        <li data-kind="list">[List item] Emergency escape procedures and route assignments (for example, floor plans and safe areas).</li>
+        <li data-kind="list">[List item] Contact information for, and responsibilities of, individuals to be contacted under the EAP.</li>
+        <li data-kind="list">[List item] Information concerning local area hospitals (name, telephone number, and distance from your location).</li>
+        <li data-kind="list">[List item] An emergency notification system to alert various parties of an emergency, including individuals at remote locations within the pr</li>
+        <li data-kind="heading">[Heading Level 3] Components of Training Exercises</li>
+        <li data-kind="text">[Paragraph] The most effective way to train your staff to respond to an active shooter situation is to conduct mock active shooter training exercises. Local law e</li>
+        <li data-kind="list">[List item] Recognizing the sound of gunshots.</li>
+        <li data-kind="list">[List item] Reacting quickly when gunshots are heard and/or when a shooting is witnessed: evacuating the area, hiding out, or acting against t</li>
+        <li data-kind="list">[List item] Calling 911 .</li>
+        <li data-kind="link">[Link] 911</li>
+        <li data-kind="list">[List item] Reacting when law enforcement arrives.</li>
+        <li data-kind="list">[List item] Adopting the survival mindset during times of crisis.</li>
+        <li data-kind="heading">[Heading Level 3] Additional Ways to Prepare For and Prevent an Active Shooter Situation</li>
+        <li data-kind="list">[List item] Preparedness: Ensure that your facility has at least two evacuation routes; post evacuation routes in conspicuous locations throug</li>
+        <li data-kind="list">[List item] Prevention: Foster a respectful workplace, and be aware of indications of workplace violence and take remedial actions accordingly</li>
+        <li data-kind="text">[Paragraph] For more information on creating an EAP, contact the U.S. Department of Labor Occupational Safety and Health Administration (OSHA) .</li>
+        <li data-kind="link">[Link] U.S. Department of Labor Occupational Safety and Health Administration (OSHA)</li>
+        <li data-kind="heading">[Heading Level 2] 6. Preparing For and Managing an Active Shooter Situation</li>
+        <li data-kind="text">[Paragraph] Your human resources department and facility managers should engage in planning for emergency situations, including an active shooter scenario, to mit</li>
+        <li data-kind="heading">[Heading Level 3] Human Resources Responsibilities</li>
+        <li data-kind="list">[List item] Conduct effective employee screening and background checks.</li>
+        <li data-kind="list">[List item] Create a system for reporting signs of potentially violent behavior.</li>
+        <li data-kind="list">[List item] Make counseling services available to employees.</li>
+        <li data-kind="list">[List item] Develop an EAP that includes policies and procedures for dealing with an active shooter situation, as well as after-action plannin</li>
+        <li data-kind="heading">[Heading Level 3] Facility Manager Responsibilities</li>
+        <li data-kind="list">[List item] Institute access controls (for example, keys and security system passcodes).</li>
+        <li data-kind="list">[List item] Distribute critical items to appropriate managers and employees, including floor plans, keys, and facility personnel lists and tel</li>
+        <li data-kind="list">[List item] Coordinate with the facility&#39;s security department to ensure the physical security of the location.</li>
+        <li data-kind="list">[List item] Assemble crisis kits containing radios, floor plans, staff roster and staff emergency contact numbers, first aid kits, and flashli</li>
+        <li data-kind="list">[List item] Place removable floor plans near entrances and exits for emergency responders.</li>
+        <li data-kind="list">[List item] Activate the emergency notification system when an emergency situation occurs.</li>
+        <li data-kind="heading">[Heading Level 3] Reactions of Managers During an Active Shooter Situation</li>
+        <li data-kind="text">[Paragraph] Employees and customers are likely to follow the lead of managers during an emergency situation. Managers should be familiar with their EAP and be pre</li>
+        <li data-kind="heading">[Heading Level 3] Assisting Individuals with Special Needs and/or Disabilities</li>
+        <li data-kind="list">[List item] Ensure that EAPs, evacuation instructions, and any other relevant information address individuals with special needs and/or disabi</li>
+        <li data-kind="list">[List item] Your building should be accessible in compliance with Americans with Disabilities Act (ADA) requirements.</li>
+        <li data-kind="heading">[Heading Level 2] 7. Recognizing Potential Workplace Violence</li>
+        <li data-kind="text">[Paragraph] An active shooter in your workplace may be a current or former employee, or an acquaintance of a current or former employee. Intuitive managers and co</li>
+        <li data-kind="heading">[Heading Level 3] Indicators of Potential Violence by an Employee</li>
+        <li data-kind="text">[Paragraph] Employees typically do not just &quot;snap,&quot; but display indicators of potentially violent behavior over time. If these behaviors are recognized, they can </li>
+        <li data-kind="list">[List item] Increased use of alcohol and/or illegal drugs.</li>
+        <li data-kind="list">[List item] Unexplained increase in absenteeism; vague physical complaints.</li>
+        <li data-kind="list">[List item] Noticeable decrease in attention to appearance and hygiene.</li>
+        <li data-kind="list">[List item] Depression or withdrawal.</li>
+        <li data-kind="list">[List item] Resistance and overreaction to changes in policy and procedures.</li>
+        <li data-kind="list">[List item] Repeated violations of company policies.</li>
+        <li data-kind="list">[List item] Increased severe mood swings.</li>
+        <li data-kind="list">[List item] Noticeably unstable, emotional responses.</li>
+        <li data-kind="list">[List item] Explosive outbursts of anger or rage without provocation.</li>
+        <li data-kind="list">[List item] Suicidal behavior or comments about &quot;putting things in order.&quot;</li>
+        <li data-kind="list">[List item] Behavior suspect of paranoia (&quot;everybody is against me&quot;).</li>
+        <li data-kind="list">[List item] Increasingly talks of problems at home.</li>
+        <li data-kind="list">[List item] Escalation of domestic problems into the workplace; talk of severe financial problems.</li>
+        <li data-kind="list">[List item] Talk of previous incidents of violence.</li>
+        <li data-kind="list">[List item] Empathy with individuals committing violence.</li>
+        <li data-kind="list">[List item] Increase in unsolicited comments about firearms, other dangerous weapons, and violent crimes.</li>
+        <li data-kind="heading">[Heading Level 2] 8. Managing Consequences and Lessons Learned</li>
+        <li data-kind="heading">[Heading Level 3] Post-Event Assessments and Activities</li>
+        <li data-kind="text">[Paragraph] After the active shooter has been incapacitated and is no longer a threat, human resources and/or management should engage in post-event assessments a</li>
+        <li data-kind="list">[List item] An accounting of all individuals at a designated assembly point to determine who, if anyone, is missing and potentially injured.</li>
+        <li data-kind="list">[List item] Determining a method for notifying families of individuals affected by the active shooter, including notification of any casualtie</li>
+        <li data-kind="list">[List item] Assessing the psychological state of individuals at the scene, and referring them to health care specialists accordingly.</li>
+        <li data-kind="list">[List item] Identifying and filling any critical personnel or operational gaps left in the organization as a result of the active shooter.</li>
+        <li data-kind="heading">[Heading Level 3] Lessons Learned (After Action Report)</li>
+        <li data-kind="text">[Paragraph] To facilitate effective planning for future emergencies, analyze the active shooter situation and create an after-action report. This report is useful</li>
+        <li data-kind="list">[List item] Serving as documentation for response activities.</li>
+        <li data-kind="list">[List item] Identifying successes and failures that occurred during the event.</li>
+        <li data-kind="list">[List item] Providing an analysis of the effectiveness of the existing EAP.</li>
+        <li data-kind="list">[List item] Describing and defining a plan for making improvements to the EAP.</li>
+        <li data-kind="heading">[Heading Level 2] 9. References and DHS Contact Information</li>
+        <li data-kind="list">[List item] Safety Guidelines for Armed Subjects, Active Shooter Situations , Indiana University Police Department, April 2007.</li>
+        <li data-kind="list">[List item] Safety Tips and Guidelines Regarding Potential &quot;Active Shooter&quot; Incidents Occurring on Campus , University of California Police.</li>
+        <li data-kind="list">[List item] Shots Fired, When Lightning Strikes (DVD), Center for Personal Protection and Safety, 2007.</li>
+        <li data-kind="list">[List item] Workplace Violence Desk Reference , Security Management Group International .</li>
+        <li data-kind="link">[Link] Security Management Group International</li>
+        <li data-kind="list">[List item] How to Plan for Workplace Emergencies and Evacuations , U.S. Department of Labor, Occupational Safety and Health Administration, O</li>
+        <li data-kind="text">[Paragraph] Publisher Contact: U.S. Department of Homeland Security (DHS), Washington, DC 20528 · Email: cfsteam@hq.dhs.gov · Website: U.S. Department of Homeland</li>
+        <li data-kind="link">[Link] cfsteam@hq.dhs.gov</li>
+        <li data-kind="link">[Link] U.S. Department of Homeland Security</li>
+      </ul>
+    </section>
+  </div>
+</main>
+<script>
+(function () {
+  var btns = Array.prototype.slice.call(document.querySelectorAll('.chip-btn[data-kind]'));
+  var items = Array.prototype.slice.call(document.querySelectorAll('#after-transcript li'));
+  var searchEl = document.getElementById('after-search');
+  var copyBtn = document.getElementById('copy-transcript-btn');
+  var status = document.getElementById('after-filter-status');
+  var activeKind = 'all';
+  var activeLabel = 'total';
+  function applyFilter() {
+    var q = (searchEl ? searchEl.value : '').trim().toLowerCase();
+    var shown = 0;
+    items.forEach(function (li) {
+      var kindOk = activeKind === 'all' || li.getAttribute('data-kind') === activeKind;
+      var qOk = !q || (li.textContent || '').toLowerCase().indexOf(q) !== -1;
+      var vis = kindOk && qOk;
+      li.hidden = !vis;
+      if (vis) shown += 1;
+    });
+    if (status) {
+      status.textContent = 'Showing ' + shown + ' ' + (activeKind === 'all' ? 'total' : activeLabel.toLowerCase()) + ' of ' + items.length + ' announcements' + (q ? ' matching "' + q + '"' : '');
+    }
+  }
+  btns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      activeKind = btn.getAttribute('data-kind') || 'all';
+      activeLabel = (btn.textContent || activeKind).replace(/\s*\(\d+\)\s*$/, '').trim();
+      btns.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+      applyFilter();
+    });
+  });
+  if (searchEl) {
+    searchEl.addEventListener('input', applyFilter);
+    searchEl.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && !ev.isComposing && searchEl.value) {
+        searchEl.value = '';
+        applyFilter();
+      }
+    });
+  }
+  if (copyBtn) {
+    copyBtn.addEventListener('click', function () {
+      var text = items.filter(function (li) { return !li.hidden; }).map(function (li) { return li.textContent || ''; }).join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          if (status) status.textContent = 'Copied ' + items.filter(function (li) { return !li.hidden; }).length + ' visible announcement(s) to clipboard.';
+        }).catch(function () {
+          if (status) status.textContent = 'Clipboard unavailable in this browser context.';
+        });
+      } else if (status) {
+        status.textContent = 'Clipboard API unavailable; select and copy from the transcript list.';
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

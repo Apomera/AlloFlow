@@ -40,7 +40,7 @@
     "after": {
       "isCompliant": true,
       "compliant": true,
-      "passedChecks": 40330,
+      "passedChecks": 37470,
       "failedChecks": 0,
       "passedRules": 1727,
       "failedRules": 0,
@@ -49,12 +49,15 @@
   },
   "axeCoreWcag22Aa320px": {
     "violations": 0,
-    "passes": 35
+    "passes": 20
   },
   "overflow320px": 0,
   "comprehensiveQa": {
     "stage1Fails": [],
     "stage1Warns": [],
     "stage2Findings": []
-  }
+  },
+  "generatedAt": "2026-12-26T16:03:23.095Z",
+  "humanReviewed": false,
+  "unsignedReviewDraft": true
 }

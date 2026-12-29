@@ -395,12 +395,18 @@ async function sanitizePdfActiveContent(pdfBytes, opts = {}) {
       }
     }
 
-    // If this indirect object itself is a standalone disallowed action or annotation dict, neutralize it
-    if (ownRef && (isDisallowedActionDict(dict, ctx, PDFLib, allowHighRisk) || isDisallowedAnnotDict(dict, PDFLib, allowHighRisk))) {
+    // If this object (indirect OR direct inline dict) itself is a disallowed action or annotation dict, neutralize it
+    const disallowedAction = isDisallowedActionDict(dict, ctx, PDFLib, allowHighRisk);
+    const disallowedAnnot = !disallowedAction && isDisallowedAnnotDict(dict, PDFLib, allowHighRisk);
+    if (disallowedAction || disallowedAnnot) {
+      const tagName = disallowedAction
+        ? `Action.${pdfNameString(dict.get(PDFName.of('S'))) || 'Direct'}`
+        : `Annot.${pdfNameString(dict.get(PDFName.of('Subtype'))) || 'Direct'}`;
       for (const k of neutralizeKeys) {
         if (dict.has(PDFName.of(k))) dict.delete(PDFName.of(k));
       }
-      refsToDelete.add(ownRef);
+      recordStrip(tagName);
+      if (ownRef) refsToDelete.add(ownRef);
     }
 
     // Recurse into remaining direct PDFDict and PDFArray values (skipping PDFRef).

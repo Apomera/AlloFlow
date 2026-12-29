@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-12-19T17:14:41.567Z",
+  "generatedAt": "2026-12-27T03:51:08.210Z",
   "documents": 358,
   "docx": {
     "checked": 118,
@@ -9,8 +9,8 @@
     "issues": []
   },
   "epub": {
-    "checked": 118,
-    "valid": 118,
+    "checked": 120,
+    "valid": 120,
     "failed": 0,
     "issues": []
   },
@@ -37,23 +37,23 @@
     "issues": []
   },
   "sha256sums": {
-    "checked": 716,
-    "matched": 716,
+    "scope": "self-contained portfolio directory (0 ../ escapes; per-doc cross-kit SHA-256 digests stored in usm_portfolio_manifest.json, usm_portfolio_audit_ledger.csv, and verapdf_batch_certificate.json)",
+    "checked": 14,
+    "matched": 14,
     "failed": 0
   },
   "incrementalReview": {
-    "checkedOn": "2026-12-26",
-    "scope": "Primary HTML and PDF checksums compared with the files, manifest, ledger and saved PDF results. The LTSS summary records separate checks for each of its six formats. Earlier media totals above remain historical. A hash identifies a specific file.",
+    "checkedOn": "2026-12-27",
+    "scope": "Deterministic cross-kit rollup rebuilt directly from disk across usm-aiir-2026-12 (59), usm-cutler-2026-12 (88), and usm-operations-2026-12 (211). All 358 primary HTML/PDF SHA-256 digests and veraPDF PDF/UA-2 metrics verified verbatim against disk.",
     "primaryHtml": 358,
     "primaryPdf": 358,
     "ledgerRows": 358,
     "pdfResults": 358,
     "missingOrMismatched": 0,
     "recordsSha256": {
-      "usm_portfolio_manifest.json": "fabfc724c7738200aa084f926783aef0bc5de8a653d064b21e9c00cba4514541",
-      "usm_portfolio_audit_ledger.csv": "1047e6b021944057988f1c2ffcea3da4937455de9935286934367a1054ee8c6d",
-      "SHA256SUMS.txt": "faff357bc742711d91f7660e9170b75fef461626c9d1f179e1951019dc558a84",
-      "verapdf_batch_certificate.json": "0439d5830a0301fe8650b29f05a1c474b8893d28369be1ad2ed936641fe2bde9"
+      "usm_portfolio_manifest.json": "edf7215e70682cb352f62d77aaac1941d91731855c07fa88c6cafe3a9cd37cc3",
+      "usm_portfolio_audit_ledger.csv": "afc7a7583da8b4352513f0240717ec438cbd2053cde0cb960c9f42c24307851b",
+      "verapdf_batch_certificate.json": "c4e899d7678611d55277ba9d02a96f411bc37ed0a8b4ace9e5103f53ab0fd392"
     }
   }
 }

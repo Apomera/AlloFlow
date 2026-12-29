@@ -315,6 +315,33 @@
     return placeKey(it, 'guidedChoices', 'guidedAnswer', position('guidedChoices'));
   }
 
+  function orderWordChainOptions(it) {
+    if (!it || it.itemType !== 'word_chain_swap' || !Array.isArray(it.chain) || !it.chain.length) return it;
+    var changed = false;
+    var nextChain = it.chain.map(function (rung, idx) {
+      if (!rung || !Array.isArray(rung.options) || rung.options.length < 2) return rung;
+      var canonical = rung.options.slice().sort(function (a, b) {
+        var sa = String(a);
+        var sb = String(b);
+        return sa < sb ? -1 : (sa > sb ? 1 : 0);
+      });
+      var seed = String(it.id || 'chain') + ':rung:' + idx;
+      for (var j = canonical.length - 1; j > 0; j -= 1) {
+        var draw = Math.floor(positionSeed(seed + ':' + j) * (j + 1) / 4294967296);
+        var tmp = canonical[j];
+        canonical[j] = canonical[draw];
+        canonical[draw] = tmp;
+      }
+      var same = canonical.length === rung.options.length && canonical.every(function (v, k) {
+        return v === rung.options[k];
+      });
+      if (same) return rung;
+      changed = true;
+      return Object.assign({}, rung, { options: canonical });
+    });
+    return changed ? Object.assign({}, it, { chain: nextChain }) : it;
+  }
+
   // Keep answer positions stable across redraws, narration, retries and printable windows.
   // Never mutate a shared bank entry or change the word that earns credit.
   function preparePracticeItem(it) {
@@ -341,6 +368,7 @@
       if (letters && letters === String(it.choices[it.answer]).toLowerCase()) it = Object.assign({}, it, { guidedPreview: true });
     }
     it = orderPracticeChoices(it);
+    it = orderWordChainOptions(it);
     if (checks) it = checks.prepare(it);
     var lesson = it && it.microLesson;
     if (!lesson || !Array.isArray(lesson.checkChoices) || lesson.checkChoices.length !== 2) return it;
@@ -360,6 +388,7 @@
       step: cfg.step,
       strand: cfg.strand,
       skillCode: cfg.skillCode,
+      skillGroup: cfg.skillGroup || '',
       skillName: cfg.skillName,
       prompt: cfg.prompt,
       stimulus: cfg.stimulus,
@@ -369,6 +398,7 @@
       guidedAnswer: cfg.guidedAnswer,
       visualCue: cfg.visualCue,
       guidedHint: cfg.guidedHint,
+      guidedPreview: !!cfg.guidedPreview,
       microLesson: cfg.microLesson,
       targetWord: cfg.targetWord || '',
     });
@@ -382,7 +412,7 @@
       prompt: 'Which word rhymes with SUN?', stimulus: 'sun',
       choices: ['fun', 'sit', 'cup', 'dog'], answer: 0,
       guidedChoices: ['fun', 'sit'], guidedAnswer: 0,
-      visualCue: 's-[un]  ->  f-[un]',
+      visualCue: 'Listen for the same ending sound: -un.',
       guidedHint: 'Rhyming words share the same ending sound: -un.',
       microLesson: {
         ruleTitle: 'Rhymes Match at the End',
@@ -400,7 +430,7 @@
       prompt: 'Which word rhymes with CAKE?', stimulus: 'cake',
       choices: ['cone', 'lake', 'cup', 'kite'], answer: 1,
       guidedChoices: ['lake', 'cone'], guidedAnswer: 0,
-      visualCue: 'c-[ake]  ->  l-[ake]',
+      visualCue: 'Match the ending chunk -ake, not the starting sound.',
       guidedHint: 'Listen for the ending -ake, not the starting letter c.',
       microLesson: {
         ruleTitle: 'Ignore the First Sound for Rhymes',
@@ -418,7 +448,7 @@
       prompt: 'Which word does NOT rhyme with the others?', stimulus: 'bug · rug · mug · bag',
       choices: ['bug', 'rug', 'mug', 'bag'], answer: 3,
       guidedChoices: ['mug', 'bag'], guidedAnswer: 1,
-      visualCue: 'b-[ug], r-[ug], m-[ug]  vs  b-[ag]',
+      visualCue: 'Compare the vowel + ending sound in each word to spot the one that shifts.',
       guidedHint: 'Three words end with -ug. Find the one with a different middle vowel.',
       microLesson: {
         ruleTitle: 'Spot the Different Ending',
@@ -433,10 +463,10 @@
     }),
     item({
       id: 's1_04', step: 1, strand: 'phonological', skillCode: 'syllable_count', skillName: 'Syllable beats', targetWord: 'basket',
-      prompt: 'How many syllable beats are in BASKET?', stimulus: 'bas · ket',
+      prompt: 'How many syllable beats are in BASKET?', stimulus: 'basket',
       choices: ['1 beat', '2 beats', '3 beats', '4 beats'], answer: 1,
       guidedChoices: ['2 beats', '3 beats'], guidedAnswer: 0,
-      visualCue: '[bas] · [ket] = 2',
+      visualCue: 'Hold a hand under your chin and count each vowel beat.',
       guidedHint: 'Place your hand under your chin and say basket. Count how many times your chin drops.',
       microLesson: {
         ruleTitle: 'Count Beats with Chin Drops',
@@ -445,17 +475,17 @@
           { word: 'tiger', breakdown: '[ti] · [ger]', cue: '2 beats.' },
           { word: 'sun', breakdown: '[sun]', cue: '1 beat.' },
         ],
-        checkPrompt: 'How many beats are in WINDOW?', checkStimulus: 'win · dow',
+        checkPrompt: 'How many beats are in WINDOW?', checkStimulus: 'window',
         checkChoices: ['1 beat', '2 beats'], checkAnswer: 1,
       },
     }),
     item({
       id: 's1_05', step: 1, strand: 'phonological', skillCode: 'syllable_count', skillName: 'Syllable beats', targetWord: 'umbrella',
-      prompt: 'How many syllable beats are in UMBRELLA?', stimulus: 'um · brel · la',
+      prompt: 'How many syllable beats are in UMBRELLA?', stimulus: 'umbrella',
       choices: ['1 beat', '2 beats', '3 beats', '4 beats'], answer: 2,
       guidedChoices: ['2 beats', '3 beats'], guidedAnswer: 1,
-      visualCue: '[um] · [brel] · [la] = 3',
-      guidedHint: 'Clap slowly as you say um - brel - la.',
+      visualCue: 'Clap once for every vowel sound as you say the word slowly.',
+      guidedHint: 'Place your hand under your chin and count each time your mouth opens for a vowel beat.',
       microLesson: {
         ruleTitle: 'Clap Each Vowel Beat',
         ruleBody: 'Stretch longer words into steady drumbeats: one clap for each chunk.',
@@ -463,7 +493,7 @@
           { word: 'banana', breakdown: '[ba] · [na] · [na]', cue: '3 beats.' },
           { word: 'pencil', breakdown: '[pen] · [cil]', cue: '2 beats.' },
         ],
-        checkPrompt: 'How many beats are in ELEPHANT?', checkStimulus: 'el · e · phant',
+        checkPrompt: 'How many beats are in ELEPHANT?', checkStimulus: 'elephant',
         checkChoices: ['3 beats', '2 beats'], checkAnswer: 0,
       },
     }),
@@ -472,7 +502,7 @@
       prompt: 'Put these two word parts together: PAN + CAKE.', stimulus: 'pan  +  cake',
       choices: ['cupcake', 'pancake', 'paintcan', 'panhandle'], answer: 1,
       guidedChoices: ['pancake', 'cupcake'], guidedAnswer: 0,
-      visualCue: '[pan] + [cake] -> pancake',
+      visualCue: 'Keep both smaller words in the exact same order without dropping letters.',
       guidedHint: 'Keep the first part pan and slide cake right behind it.',
       microLesson: {
         ruleTitle: 'Slide Two Parts Together',
@@ -490,7 +520,7 @@
       prompt: 'Which word starts with the same first sound as MOON?', stimulus: 'moon  (/m/)',
       choices: ['noon', 'map', 'sun', 'boat'], answer: 1,
       guidedChoices: ['map', 'noon'], guidedAnswer: 0,
-      visualCue: '[m]-oon  and  [m]-ap',
+      visualCue: 'Listen to the very first humming sound with your lips closed.',
       guidedHint: 'Press your lips together for /m/. Which word starts with /m/?',
       microLesson: {
         ruleTitle: 'Feel the Very First Sound',
@@ -508,7 +538,7 @@
       prompt: 'Which word starts with the same first sound as TIGER?', stimulus: 'tiger  (/t/)',
       choices: ['table', 'dog', 'kite', 'pan'], answer: 0,
       guidedChoices: ['table', 'dog'], guidedAnswer: 0,
-      visualCue: '[t]-iger  and  [t]-able',
+      visualCue: 'Compare the quiet /t/ puff at the start against voiced /d/.',
       guidedHint: 'Listen for the crisp /t/ tap at the very start.',
       microLesson: {
         ruleTitle: 'Compare Quiet vs Voiced Taps',
@@ -526,7 +556,7 @@
       prompt: 'Which word belongs in the same group as APPLE and BANANA?', stimulus: 'apple · banana · ___',
       choices: ['hammer', 'pear', 'jacket', 'pillow'], answer: 1,
       guidedChoices: ['pear', 'jacket'], guidedAnswer: 0,
-      visualCue: 'Category: foods that are fruits',
+      visualCue: 'Think of the shared category: foods that grow as fruits.',
       guidedHint: 'Apples and bananas are fruits we eat.',
       microLesson: {
         ruleTitle: 'Group Words by Meaning',
@@ -540,11 +570,11 @@
       },
     }),
     item({
-      id: 's1_10', step: 1, strand: 'vocabulary', skillCode: 'opposites', skillName: 'Opposite meanings', targetWord: 'tall',
+      id: 's1_10', step: 1, strand: 'vocabulary', skillCode: 'opposites', skillName: 'Opposite meanings', targetWord: 'quiet',
       prompt: 'Which word means the opposite of LOUD?', stimulus: 'loud  <->  ___',
       choices: ['fast', 'quiet', 'bright', 'tall'], answer: 1,
       guidedChoices: ['quiet', 'fast'], guidedAnswer: 0,
-      visualCue: 'loud (lots of sound) <-> quiet (little sound)',
+      visualCue: 'Compare sound level: lots of noise <-> very little noise.',
       guidedHint: 'Think about a library voice instead of a playground voice.',
       microLesson: {
         ruleTitle: 'Opposites Tell Both Ends',
@@ -564,8 +594,8 @@
       prompt: 'Blend these three sounds into a word: /m/ · /a/ · /p/.', stimulus: '/m/  ·  /a/  ·  /p/',
       choices: ['mop', 'map', 'mat', 'nap'], answer: 1,
       guidedChoices: ['map', 'mop'], guidedAnswer: 0,
-      visualCue: '[m] -> [a as in apple] -> [p]',
-      guidedHint: 'Stretch /mmm-aaa-p/ smoothly without stopping between sounds.',
+      visualCue: 'Slide the first humming sound into short /a/ (as in apple), then close with /p/.',
+      guidedHint: 'Stretch the three sounds smoothly without pausing between them.',
       microLesson: {
         ruleTitle: 'Connect Sounds Without Pausing',
         ruleBody: 'Hold the first sound right into the middle vowel so your brain hears the whole word.',
@@ -574,7 +604,7 @@
           { word: '/m/ /a/ /n/', breakdown: 'mmm-aaa-n', cue: 'man' },
         ],
         checkPrompt: 'Blend /s/ · /u/ · /n/.', checkStimulus: '/s/ · /u/ · /n/',
-        checkChoices: ['sun', 'son'], checkAnswer: 0,
+        checkChoices: ['sun', 'sat'], checkAnswer: 0,
       },
     }),
     item({
@@ -582,7 +612,7 @@
       prompt: 'Blend these three sounds: /s/ · /i/ · /t/.', stimulus: '/s/  ·  /i/  ·  /t/',
       choices: ['sat', 'set', 'sit', 'sip'], answer: 2,
       guidedChoices: ['sit', 'sat'], guidedAnswer: 0,
-      visualCue: '[s] · [i as in igloo] · [t]',
+      visualCue: 'Hold the first sound into short /i/ (as in igloo), then check the final consonant.',
       guidedHint: 'Check the middle short /i/ sound and the final /t/.',
       microLesson: {
         ruleTitle: 'Check Both Middle and End Sounds',
@@ -597,11 +627,11 @@
     }),
     item({
       id: 's2_03', step: 2, strand: 'phonological', skillCode: 'final_sound', skillName: 'Last sound isolation', targetWord: 'bug',
-      prompt: 'What is the LAST sound in the word BUG?', stimulus: 'bu[g]',
+      prompt: 'What is the LAST sound in the word BUG?', stimulus: 'bug',
       choices: ['/b/', '/u/', '/g/', '/k/'], answer: 2,
       guidedChoices: ['/g/', '/b/'], guidedAnswer: 0,
-      visualCue: 'b · u · [/g/]',
-      guidedHint: 'Say bug slowly and notice the sound at the very end.',
+      visualCue: 'Slide left to right and listen past the middle vowel for the very last sound.',
+      guidedHint: 'Say bug slowly and notice the voiced sound at the very end.',
       microLesson: {
         ruleTitle: 'Listen for the Final Sound',
         ruleBody: 'Slide your finger from left to right as you say a word. The last tap is the ending sound.',
@@ -609,17 +639,17 @@
           { word: 'cup', breakdown: 'c · u · [/p/]', cue: 'Ends with /p/.' },
           { word: 'hat', breakdown: 'h · a · [/t/]', cue: 'Ends with /t/.' },
         ],
-        checkPrompt: 'What is the LAST sound in NET?', checkStimulus: 'ne[t]',
+        checkPrompt: 'What is the LAST sound in NET?', checkStimulus: 'net',
         checkChoices: ['/n/', '/t/'], checkAnswer: 1,
       },
     }),
     item({
       id: 's2_04', step: 2, strand: 'phonological', skillCode: 'segment_count', skillName: 'Sound counting', targetWord: 'dog',
-      prompt: 'How many individual sounds are in the word DOG?', stimulus: 'd · o · g',
+      prompt: 'How many individual sounds are in the word DOG?', stimulus: 'dog',
       choices: ['2 sounds', '3 sounds', '4 sounds', '5 sounds'], answer: 1,
       guidedChoices: ['3 sounds', '4 sounds'], guidedAnswer: 0,
-      visualCue: '[d] [o] [g] = 3',
-      guidedHint: 'Tap one finger for each sound: /d/ - /o/ - /g/.',
+      visualCue: 'Tap one finger for each separate sound from start to finish.',
+      guidedHint: 'Say the word slowly and hold up one finger for each sound you hear.',
       microLesson: {
         ruleTitle: 'Tap One Finger Per Sound',
         ruleBody: 'Break the word into single sounds from start to finish and count your fingers.',
@@ -627,7 +657,7 @@
           { word: 'hat', breakdown: '/h/ /a/ /t/', cue: '3 sounds.' },
           { word: 'up', breakdown: '/u/ /p/', cue: '2 sounds.' },
         ],
-        checkPrompt: 'How many sounds are in CUP?', checkStimulus: 'c · u · p',
+        checkPrompt: 'How many sounds are in CUP?', checkStimulus: 'cup',
         checkChoices: ['2 sounds', '3 sounds'], checkAnswer: 1,
       },
     }),
@@ -636,7 +666,7 @@
       prompt: 'Which word has the short /a/ sound (like APPLE)?', stimulus: 'short /a/',
       choices: ['fin', 'fan', 'fun', 'fog'], answer: 1,
       guidedChoices: ['fan', 'fin'], guidedAnswer: 0,
-      visualCue: 'f-[a]-n  (a as in apple)',
+      visualCue: 'Check the middle vowel letter for the open short /a/ sound (like apple).',
       guidedHint: 'Short a opens your mouth wide like apple and ant.',
       microLesson: {
         ruleTitle: 'Short a Says /a/ as in Apple',
@@ -654,7 +684,7 @@
       prompt: 'Which word has the short /e/ sound (like EDGE)?', stimulus: 'short /e/',
       choices: ['pig', 'peg', 'pug', 'pat'], answer: 1,
       guidedChoices: ['peg', 'pig'], guidedAnswer: 0,
-      visualCue: 'p-[e]-g  (e as in edge)',
+      visualCue: 'Check the middle vowel letter for short /e/ (like edge).',
       guidedHint: 'Compare short e (edge, net) with short i (igloo, pig).',
       microLesson: {
         ruleTitle: 'Tell Short e and Short i Apart',
@@ -672,8 +702,8 @@
       prompt: 'Which word has the short /o/ sound (like OCTOPUS)?', stimulus: 'short /o/',
       choices: ['leg', 'lug', 'log', 'lip'], answer: 2,
       guidedChoices: ['log', 'lug'], guidedAnswer: 0,
-      visualCue: 'l-[o]-g  (o as in octopus)',
-      guidedHint: 'Your mouth makes a round O shape for short /o/ in log and hot.',
+      visualCue: 'Look for the middle vowel that makes a round O shape (like octopus).',
+      guidedHint: 'Your mouth makes a round O shape for short /o/ as in hot and mop.',
       microLesson: {
         ruleTitle: 'Short o Says /o/ as in Octopus',
         ruleBody: 'Hear the open /o/ sound in hot, mop, and log.',
@@ -690,7 +720,7 @@
       prompt: 'Which word has the short /u/ sound (like UP)?', stimulus: 'short /u/',
       choices: ['mad', 'mud', 'mid', 'mop'], answer: 1,
       guidedChoices: ['mud', 'mad'], guidedAnswer: 0,
-      visualCue: 'm-[u]-d  (u as in up)',
+      visualCue: 'Look for the relaxed short /u/ vowel in the middle (like up).',
       guidedHint: 'Short u sounds like the first sound in up and umbrella.',
       microLesson: {
         ruleTitle: 'Short u Says /u/ as in Up',
@@ -708,8 +738,8 @@
       prompt: 'Which letter spells the first sound in VAN?', stimulus: '___an',
       choices: ['f', 'v', 'b', 'w'], answer: 1,
       guidedChoices: ['v', 'f'], guidedAnswer: 0,
-      visualCue: '[v]-an  (voiced buzz on lower lip)',
-      guidedHint: 'Put your hand on your throat: /v/ buzzes, while /f/ is quiet.',
+      visualCue: 'Compare quiet air vs voiced vibration on your lower lip.',
+      guidedHint: 'Put your hand on your throat: one sound buzzes, while the other is quiet air.',
       microLesson: {
         ruleTitle: 'Voiced /v/ vs Quiet /f/',
         ruleBody: 'Both /f/ and /v/ use your top teeth on your bottom lip, but /v/ turns your voice on.',
@@ -726,7 +756,7 @@
       prompt: 'Start with CAT. Change /c/ to /h/. What is the new word?', stimulus: 'cat  ->  /h/ + at',
       choices: ['hot', 'hat', 'hit', 'had'], answer: 1,
       guidedChoices: ['hat', 'hot'], guidedAnswer: 0,
-      visualCue: '[c]-at  ->  [h]-at',
+      visualCue: 'Keep the -at ending steady; swap only the first sound.',
       guidedHint: 'Keep the -at ending the same; swap only the first sound.',
       microLesson: {
         ruleTitle: 'Keep the Ending, Swap the Start',
@@ -742,11 +772,11 @@
 
     // ==================== STEP 3: SHORT VOWEL CVC (CAT TIER 1) ====================
     item({
-      id: 's3_01', step: 3, strand: 'phonics', skillCode: 'cvc_spell', skillName: 'Spell CVC words', targetWord: 'hop',
-      prompt: 'Choose the right spelling for the word meaning to jump on one foot.', stimulus: 'h · o · p',
+      id: 's3_01', step: 3, strand: 'phonics', skillCode: 'cvc_spell', skillName: 'Spell CVC words', targetWord: 'hop', guidedPreview: true,
+      prompt: 'Choose the right spelling for the word meaning to jump on one foot.', stimulus: '3 sounds: consonant + short /o/ + consonant',
       choices: ['hap', 'hop', 'hip', 'hub'], answer: 1,
       guidedChoices: ['hop', 'hap'], guidedAnswer: 0,
-      visualCue: '[h]-[o]-[p]',
+      visualCue: 'Check all three sounds left to right: start consonant, short /o/, end consonant.',
       guidedHint: 'Listen for the middle short /o/ sound like octopus.',
       microLesson: {
         ruleTitle: 'Map Each CVC Sound Left to Right',
@@ -761,11 +791,11 @@
     }),
     item({
       id: 's3_02', step: 3, strand: 'phonics', skillCode: 'cvc_vowel_swap', skillName: 'CVC vowel swap', targetWord: 'pin',
-      prompt: 'Start with PAN. Change the vowel /a/ to /i/. What word do you get?', stimulus: 'p [a -> i] n',
+      prompt: 'Start with PAN. Change the vowel /a/ to /i/. What word do you get?', stimulus: 'pan (swap middle vowel /a/ -> /i/)',
       choices: ['pen', 'pin', 'pun', 'pit'], answer: 1,
       guidedChoices: ['pin', 'pen'], guidedAnswer: 0,
-      visualCue: 'p-[i]-n',
-      guidedHint: 'Keep p and n; put short i in the middle.',
+      visualCue: 'Keep the first and last consonants steady; swap only the middle vowel.',
+      guidedHint: 'Keep p and n steady; put short i (like igloo) in the middle.',
       microLesson: {
         ruleTitle: 'Changing One Vowel Changes the Word',
         ruleBody: 'Keep the start and end consonants steady while switching just the middle vowel.',
@@ -773,7 +803,7 @@
           { word: 'pan -> pin', breakdown: 'p-[a]-n -> p-[i]-n', cue: 'Only the vowel moved.' },
           { word: 'bug -> bag', breakdown: 'b-[u]-g -> b-[a]-g', cue: 'Only the vowel moved.' },
         ],
-        checkPrompt: 'Change /o/ in HOT to /a/.', checkStimulus: 'h [o -> a] t',
+        checkPrompt: 'Change /o/ in HOT to /a/.', checkStimulus: 'hot (swap /o/ -> /a/)',
         checkChoices: ['hat', 'hit'], checkAnswer: 0,
       },
     }),
@@ -782,8 +812,8 @@
       prompt: 'Which word names a young bear?', stimulus: 'Choose the matching CVC word',
       choices: ['cab', 'cob', 'cub', 'cup'], answer: 2,
       guidedChoices: ['cub', 'cup'], guidedAnswer: 0,
-      visualCue: 'c-[u]-[b]',
-      guidedHint: 'Sound out both the middle vowel /u/ and the last letter /b/.',
+      visualCue: 'Read all the way through the middle vowel and the final consonant.',
+      guidedHint: 'Sound out both the middle vowel /u/ and the last letter carefully.',
       microLesson: {
         ruleTitle: 'Read All the Way to the Last Letter',
         ruleBody: 'Guessing from the first two letters mixes up cub and cup. Check the ending letter every time.',
@@ -791,7 +821,7 @@
           { word: 'cub', breakdown: 'c · u · [b]', cue: 'Ends in /b/: young bear.' },
           { word: 'cup', breakdown: 'c · u · [p]', cue: 'Ends in /p/: holds water.' },
         ],
-        checkPrompt: 'Which word names a small bed?', checkStimulus: 'c · o · t',
+        checkPrompt: 'Which word names a small bed?', checkStimulus: 'A small folding bed (short /o/)',
         checkChoices: ['cot', 'cod'], checkAnswer: 0,
       },
     }),
@@ -800,7 +830,7 @@
       prompt: 'Which word has the sounds /w/ · /e/ · /b/?', stimulus: '/w/ · /e/ · /b/',
       choices: ['wet', 'web', 'wig', 'wag'], answer: 1,
       guidedChoices: ['web', 'wet'], guidedAnswer: 0,
-      visualCue: '[w]-[e]-[b]',
+      visualCue: 'Match box 1, box 2 (short /e/), and box 3 (voiced final consonant).',
       guidedHint: 'Check the ending sound /b/ (not /t/).',
       microLesson: {
         ruleTitle: 'Check Every Sound Box',
@@ -814,12 +844,12 @@
       },
     }),
     item({
-      id: 's3_05', step: 3, strand: 'phonics', skillCode: 'cvc_bd_check', skillName: 'b and d clarity', targetWord: 'bed',
-      prompt: 'Which word starts with /b/ and ends with /d/?', stimulus: 'b · e · d',
+      id: 's3_05', step: 3, strand: 'phonics', skillCode: 'cvc_bd_check', skillName: 'b and d clarity', targetWord: 'bed', guidedPreview: true,
+      prompt: 'Which word starts with /b/ and ends with /d/?', stimulus: 'Starts with /b/, short /e/ in the middle, ends with /d/.',
       choices: ['deb', 'bed', 'bad', 'dad'], answer: 1,
       guidedChoices: ['bed', 'bad'], guidedAnswer: 0,
-      visualCue: '[b]-e-[d] (short /e/)',
-      guidedHint: 'Look at the middle vowel /e/ in bed.',
+      visualCue: 'Check the direction of b at the start, short /e/ in the middle, and d at the end.',
+      guidedHint: 'Check both the letter directions (b left, d right) and the middle short /e/ vowel.',
       microLesson: {
         ruleTitle: 'Spot b at the Start and d at the End',
         ruleBody: 'The word bed looks like a little bed: b is the headboard on the left and d is the footboard on the right.',
@@ -827,7 +857,7 @@
           { word: 'bed', breakdown: '[b] · [e] · [d]', cue: 'Starts with b, ends with d.' },
           { word: 'bud', breakdown: '[b] · [u] · [d]', cue: 'Starts with b, ends with d.' },
         ],
-        checkPrompt: 'Which word means a small flower opening?', checkStimulus: 'b · u · d',
+        checkPrompt: 'Which word means a small flower opening?', checkStimulus: 'Starts with /b/, short /u/ in the middle, ends with /d/.',
         checkChoices: ['bud', 'dub'], checkAnswer: 0,
       },
     }),
@@ -836,7 +866,7 @@
       prompt: 'Which phrase makes sense for a trip to the park?', stimulus: 'We rode in the ___.',
       choices: ['big red van', 'wet tin pot', 'sad mud bug', 'hot fan lid'], answer: 0,
       guidedChoices: ['big red van', 'wet tin pot'], guidedAnswer: 0,
-      visualCue: 'rode in -> needs a vehicle (van)',
+      visualCue: 'The action "rode in" needs a phrase naming a vehicle.',
       guidedHint: 'Read each phrase smoothly and ask which one you can ride in.',
       microLesson: {
         ruleTitle: 'Scoop Short Words into Phrases',
@@ -854,7 +884,7 @@
       prompt: 'Pick the word that completes the sentence accurately.', stimulus: 'The tired cat took a long ___ in the sun.',
       choices: ['map', 'nap', 'tap', 'cap'], answer: 1,
       guidedChoices: ['nap', 'map'], guidedAnswer: 0,
-      visualCue: 'tired cat -> [n]-a-p',
+      visualCue: 'Match the meaning clue ("tired cat") with the starting consonant sound.',
       guidedHint: 'Check both the beginning sound and the meaning of the sentence.',
       microLesson: {
         ruleTitle: 'Decode First, Then Check Meaning',
@@ -872,7 +902,7 @@
       prompt: 'Where did the tan dog sit?', stimulus: 'Sam has a tan dog. The dog ran to a big log and sat in the sun.',
       choices: ['In a tub', 'On a big log', 'In a red van', 'By a mud pit'], answer: 1,
       guidedChoices: ['On a big log', 'In a red van'], guidedAnswer: 0,
-      visualCue: 'ran to a [big log] and sat',
+      visualCue: 'Re-read sentence 2 to find the exact spot where the dog sat.',
       guidedHint: 'Look back at the second sentence to find where the dog stopped.',
       microLesson: {
         ruleTitle: 'Point Back to the Text',
@@ -889,7 +919,7 @@
       prompt: 'What happened FIRST in this mini-story?', stimulus: 'Meg got wet in the mud. Next, she got in a warm tub. Then she put on a dry hat.',
       choices: ['Meg put on a dry hat.', 'Meg got in a warm tub.', 'Meg got wet in the mud.', 'Meg ran to a bus.'], answer: 2,
       guidedChoices: ['Meg got wet in the mud.', 'Meg got in a warm tub.'], guidedAnswer: 0,
-      visualCue: 'Sentence 1 = first event',
+      visualCue: 'Check the very first sentence before the order word "Next".',
       guidedHint: 'Read the very first sentence before the word Next.',
       microLesson: {
         ruleTitle: 'Follow Order Words (First, Next, Then)',
@@ -907,7 +937,7 @@
       prompt: 'What does DIM mean in this sentence?', stimulus: 'The room was dim until Dad turned on the lamp.',
       choices: ['Very loud', 'Low on light', 'Full of water', 'Too hot'], answer: 1,
       guidedChoices: ['Low on light', 'Too hot'], guidedAnswer: 0,
-      visualCue: 'clue: "until Dad turned on the lamp"',
+      visualCue: 'Use the context clue after "until": what does turning on a lamp change?',
       guidedHint: 'Think about why Dad needed to turn on a lamp.',
       microLesson: {
         ruleTitle: 'Use Neighboring Clues',
@@ -926,8 +956,8 @@
       prompt: 'Which word starts with the /sh/ sound (two letters, one sound)?', stimulus: '/sh/ · /i/ · /p/',
       choices: ['chip', 'ship', 'sip', 'skip'], answer: 1,
       guidedChoices: ['ship', 'chip'], guidedAnswer: 0,
-      visualCue: '[sh]-i-p  (quiet blowing sound)',
-      guidedHint: 'sh makes a smooth /sh/ sound; ch makes a short /ch/ sneeze sound.',
+      visualCue: 'Two letters team up for the quiet /sh/ blowing sound at the start.',
+      guidedHint: 'sh makes a smooth /sh/ sound; ch makes a short /ch/ burst sound.',
       microLesson: {
         ruleTitle: 'Two Letters Make One Sound',
         ruleBody: 'In a consonant digraph (sh, ch, th, wh), two letters team up to spell ONE single sound in one box.',
@@ -940,11 +970,11 @@
       },
     }),
     item({
-      id: 's4_02', step: 4, strand: 'phonics', skillCode: 'digraph_th', skillName: 'th digraph', targetWord: 'path',
-      prompt: 'Which word ends with the /th/ digraph?', stimulus: 'p · a · [th]',
+      id: 's4_02', step: 4, strand: 'phonics', skillCode: 'digraph_th', skillName: 'th digraph', targetWord: 'path', guidedPreview: true,
+      prompt: 'Which word ends with the /th/ digraph?', stimulus: 'Find the word ending with two letters making /th/.',
       choices: ['pat', 'pass', 'path', 'pack'], answer: 2,
       guidedChoices: ['path', 'pass'], guidedAnswer: 0,
-      visualCue: 'p-a-[th]',
+      visualCue: 'Check the last two letters teaming up for one /th/ sound.',
       guidedHint: 'Look for the two letters t and h teaming up at the end.',
       microLesson: {
         ruleTitle: 'Spot th at the Start or End',
@@ -959,10 +989,10 @@
     }),
     item({
       id: 's4_03', step: 4, strand: 'phonics', skillCode: 'digraph_ck', skillName: 'ck after short vowel', targetWord: 'duck',
-      prompt: 'Spell the name of a bird that quacks. What spells /k/ after the short vowel?', stimulus: 'd · u · /k/',
+      prompt: 'Spell the name of a bird that quacks. What spells /k/ after the short vowel?', stimulus: 'A bird that quacks (short vowel + /k/ ending)',
       choices: ['duk', 'duck', 'duc', 'dukk'], answer: 1,
       guidedChoices: ['duck', 'duk'], guidedAnswer: 0,
-      visualCue: 'd-[u]-[ck]',
+      visualCue: 'Right after one short vowel at the end of a short word, two letters spell /k/.',
       guidedHint: 'Right after one short vowel at the end of a one-syllable word, use -ck.',
       microLesson: {
         ruleTitle: 'The -ck Rule After One Short Vowel',
@@ -971,17 +1001,17 @@
           { word: 'back', breakdown: 'b-[a]-[ck]', cue: 'Short a -> ck.' },
           { word: 'rock', breakdown: 'r-[o]-[ck]', cue: 'Short o -> ck.' },
         ],
-        checkPrompt: 'Choose the right spelling for /s/ · /o/ · /k/.', checkStimulus: 's · o · /k/',
+        checkPrompt: 'Choose the right spelling for /s/ · /o/ · /k/.', checkStimulus: 'Worn on your foot (short /o/ + /k/)',
         checkChoices: ['sock', 'sok'], checkAnswer: 0,
       },
     }),
     item({
-      id: 's4_04', step: 4, strand: 'phonics', skillCode: 'digraph_ng', skillName: 'ng ending sound', targetWord: 'ring',
-      prompt: 'Which word ends with the /ng/ team?', stimulus: 'r · i · [ng]',
+      id: 's4_04', step: 4, strand: 'phonics', skillCode: 'digraph_ng', skillName: 'ng ending sound', targetWord: 'ring', guidedPreview: true,
+      prompt: 'Which word ends with the /ng/ team?', stimulus: 'Find the word with a welded /ng/ ending.',
       choices: ['rip', 'rin', 'ring', 'rig'], answer: 2,
       guidedChoices: ['ring', 'rig'], guidedAnswer: 0,
-      visualCue: 'r-i-[ng]',
-      guidedHint: 'Listen for the humming nasal /ng/ at the end of ring, song, and lung.',
+      visualCue: 'Listen for the humming nasal two-letter team at the very end.',
+      guidedHint: 'Listen for the humming nasal /ng/ at the end, as in song and lung.',
       microLesson: {
         ruleTitle: 'The Welded -ng Team',
         ruleBody: 'The letters ng work together at the end of syllables (ring, king, song, long, hung).',
@@ -995,11 +1025,11 @@
     }),
     item({
       id: 's4_05', step: 4, strand: 'phonics', skillCode: 'floss_rule', skillName: 'Doubled endings ff, ll, ss', targetWord: 'bell',
-      prompt: 'Which spelling follows the doubled-ending rule after a short vowel?', stimulus: 'b · e · /l/',
+      prompt: 'Which spelling follows the doubled-ending rule after a short vowel?', stimulus: 'Short-vowel one-syllable word ending in /l/',
       choices: ['bel', 'bell', 'ble', 'beel'], answer: 1,
       guidedChoices: ['bell', 'bel'], guidedAnswer: 0,
-      visualCue: 'b-[e]-[ll]  (ff, ll, ss after 1 short vowel)',
-      guidedHint: 'One-syllable words with one short vowel double final f, l, or s (puff, bell, moss).',
+      visualCue: 'In short one-syllable words, double final f, l, or s right after one short vowel.',
+      guidedHint: 'One-syllable words with one short vowel double final f, l, or s (like puff, hill, moss).',
       microLesson: {
         ruleTitle: 'Double f, l, s After a Short Vowel',
         ruleBody: 'In a short one-syllable word ending in /f/, /l/, or /s/ right after one short vowel, double the last letter.',
@@ -1007,17 +1037,17 @@
           { word: 'bell / hill', breakdown: 'short vowel + [ll]', cue: 'Doubled l.' },
           { word: 'puff / moss', breakdown: 'short vowel + [ff]/[ss]', cue: 'Doubled f or s.' },
         ],
-        checkPrompt: 'Choose the right spelling for green plant on rocks.', checkStimulus: 'm · o · /s/',
+        checkPrompt: 'Choose the right spelling for green plant on rocks.', checkStimulus: 'Soft green plant on rocks (short /o/ + /s/)',
         checkChoices: ['moss', 'mos'], checkAnswer: 0,
       },
     }),
     item({
-      id: 's4_06', step: 4, strand: 'phonics', skillCode: 'digraph_wh', skillName: 'wh digraph', targetWord: 'whip',
-      prompt: 'Which word uses the wh digraph at the start?', stimulus: '[wh] · i · p',
+      id: 's4_06', step: 4, strand: 'phonics', skillCode: 'digraph_wh', skillName: 'wh digraph', targetWord: 'whip', guidedPreview: true,
+      prompt: 'Which word uses the wh digraph at the start?', stimulus: 'Find the word opening with the two-letter wh team.',
       choices: ['wip', 'whip', 'hip', 'chip'], answer: 1,
       guidedChoices: ['whip', 'wip'], guidedAnswer: 0,
-      visualCue: '[wh]-i-p',
-      guidedHint: 'Question words (when, what) and words like whip and whisk start with wh.',
+      visualCue: 'Check the first two letters for the wh consonant team.',
+      guidedHint: 'Question words (when, what) and kitchen tools like whisk open with wh.',
       microLesson: {
         ruleTitle: 'The wh Team Opens Words',
         ruleBody: 'The digraph wh appears at the start of words like when, which, whip, and whisk.',
@@ -1025,16 +1055,16 @@
           { word: 'when', breakdown: '[wh] · e · n', cue: 'Starts with wh.' },
           { word: 'whisk', breakdown: '[wh] · i · s · k', cue: 'Starts with wh.' },
         ],
-        checkPrompt: 'Which spelling is a kitchen mixing tool?', checkStimulus: '[wh] · i · s · k',
+        checkPrompt: 'Which spelling is a kitchen mixing tool?', checkStimulus: 'Kitchen tool starting with wh',
         checkChoices: ['whisk', 'wisk'], checkAnswer: 0,
       },
     }),
     item({
       id: 's4_07', step: 4, strand: 'structural', skillCode: 'sound_count_digraph', skillName: 'Count sounds with digraphs', targetWord: 'fish',
-      prompt: 'How many SOUNDS (not letters) are in FISH?', stimulus: 'f · i · sh',
+      prompt: 'How many SOUNDS (not letters) are in FISH?', stimulus: 'fish',
       choices: ['2 sounds', '3 sounds', '4 sounds', '5 sounds'], answer: 1,
       guidedChoices: ['3 sounds', '4 sounds'], guidedAnswer: 0,
-      visualCue: '[f] [i] [sh] = 3 sounds',
+      visualCue: 'Two letters in a digraph share ONE sound box, so count sounds rather than letters.',
       guidedHint: 'Remember: s and h make ONE sound together, not two.',
       microLesson: {
         ruleTitle: 'Count Sounds, Not Just Letters',
@@ -1043,7 +1073,7 @@
           { word: 'fish', breakdown: '[f] [i] [sh]', cue: '4 letters, 3 sounds.' },
           { word: 'back', breakdown: '[b] [a] [ck]', cue: '4 letters, 3 sounds.' },
         ],
-        checkPrompt: 'How many sounds are in SHOP?', checkStimulus: 'sh · o · p',
+        checkPrompt: 'How many sounds are in SHOP?', checkStimulus: 'shop',
         checkChoices: ['3 sounds', '4 sounds'], checkAnswer: 0,
       },
     }),
@@ -1052,7 +1082,7 @@
       prompt: 'One dish, two ___. Which ending adds a clear syllable after sh?', stimulus: 'dish + ___',
       choices: ['dishs', 'dishes', 'dishss', 'dishing'], answer: 1,
       guidedChoices: ['dishes', 'dishs'], guidedAnswer: 0,
-      visualCue: 'dish + [es] -> dish-es',
+      visualCue: 'Words ending in sh, ch, ss, x, or z add a full -es plural syllable.',
       guidedHint: 'After sh, ch, ss, x, or z, add -es so you can hear the plural ending.',
       microLesson: {
         ruleTitle: 'Add -es After Hissing Endings',
@@ -1070,7 +1100,7 @@
       prompt: 'What is a DOCK in this sentence?', stimulus: 'Beth tied the rowboat to the wooden dock by the lake.',
       choices: ['A water bird', 'A platform where boats tie up', 'A round timepiece', 'A tall hill'], answer: 1,
       guidedChoices: ['A platform where boats tie up', 'A water bird'], guidedAnswer: 0,
-      visualCue: 'clue: "tied the rowboat to the wooden dock"',
+      visualCue: 'Notice the action clue ("tied the rowboat") and place clue ("by the lake").',
       guidedHint: 'Look at what Beth tied to the wooden dock.',
       microLesson: {
         ruleTitle: 'Connect the Action to the Noun',
@@ -1087,7 +1117,7 @@
       prompt: 'Which word fits the sentence best?', stimulus: 'Please ___ the crisp carrots into small pieces.',
       choices: ['shop', 'chop', 'chip', 'chin'], answer: 1,
       guidedChoices: ['chop', 'shop'], guidedAnswer: 0,
-      visualCue: 'cut into pieces -> [ch]-o-p',
+      visualCue: 'Match the cutting action with the right opening digraph and middle vowel.',
       guidedHint: 'Check both the beginning digraph (ch vs sh) and the vowel (o vs i).',
       microLesson: {
         ruleTitle: 'One Letter Changes the Meaning',
@@ -1106,7 +1136,7 @@
       prompt: 'Which word keeps BOTH starting sounds /f/ and /r/?', stimulus: '/f/ · /r/ · /o/ · /g/',
       choices: ['fog', 'frog', 'log', 'from'], answer: 1,
       guidedChoices: ['frog', 'fog'], guidedAnswer: 0,
-      visualCue: '[f][r]-o-g  (4 distinct sounds)',
+      visualCue: 'Keep BOTH opening consonant sounds clear (4 distinct sounds total).',
       guidedHint: 'In a blend, each consonant still says its own sound: /f/ then /r/.',
       microLesson: {
         ruleTitle: 'Blends Keep Every Sound',
@@ -1120,11 +1150,11 @@
       },
     }),
     item({
-      id: 's5_02', step: 5, strand: 'phonics', skillCode: 'final_blend', skillName: 'Ending blends', targetWord: 'lamp',
-      prompt: 'Choose the right spelling for /l/ · /a/ · /m/ · /p/.', stimulus: 'l · a · [m][p]',
+      id: 's5_02', step: 5, strand: 'phonics', skillCode: 'final_blend', skillName: 'Ending blends', targetWord: 'lamp', guidedPreview: true,
+      prompt: 'Choose the right spelling for /l/ · /a/ · /m/ · /p/.', stimulus: '4 sounds: /l/ · /a/ · /m/ · /p/',
       choices: ['lap', 'lamp', 'limp', 'lump'], answer: 1,
       guidedChoices: ['lamp', 'lap'], guidedAnswer: 0,
-      visualCue: 'l-a-[m]-[p]',
+      visualCue: 'Keep BOTH consonants in the ending blend after the short /a/ vowel.',
       guidedHint: 'Do not drop the /m/ before /p/ — listen carefully for both ending sounds.',
       microLesson: {
         ruleTitle: 'Catch the Hidden Sound in Ending Blends',
@@ -1133,17 +1163,17 @@
           { word: 'lamp', breakdown: 'l · a · [m] · [p]', cue: 'Both m and p.' },
           { word: 'tent', breakdown: 't · e · [n] · [t]', cue: 'Both n and t.' },
         ],
-        checkPrompt: 'Spell /h/ · /a/ · /n/ · /d/.', checkStimulus: 'h · a · [n][d]',
+        checkPrompt: 'Spell /h/ · /a/ · /n/ · /d/.', checkStimulus: '4 sounds: /h/ · /a/ · /n/ · /d/',
         checkChoices: ['hand', 'had'], checkAnswer: 0,
       },
     }),
     item({
-      id: 's5_03', step: 5, strand: 'phonics', skillCode: 'both_blends', skillName: 'Start & end blends', targetWord: 'plant',
-      prompt: 'Which word has a blend at the START and at the END?', stimulus: '[p][l] · a · [n][t]',
+      id: 's5_03', step: 5, strand: 'phonics', skillCode: 'both_blends', skillName: 'Start & end blends', targetWord: 'plant', guidedPreview: true,
+      prompt: 'Which word has a blend at the START and at the END?', stimulus: 'Look for two consonants before the vowel AND two after it.',
       choices: ['plan', 'pant', 'plant', 'plate'], answer: 2,
       guidedChoices: ['plant', 'plan'], guidedAnswer: 0,
-      visualCue: '[pl]-a-[nt]  (5 sounds)',
-      guidedHint: 'Hear pl- at the start AND -nt at the end.',
+      visualCue: 'Count 5 distinct sounds: two consonants before the vowel and two after it.',
+      guidedHint: 'Check both sides of the vowel: an opening blend at the start AND a closing blend at the end.',
       microLesson: {
         ruleTitle: 'Five-Sound Blend Words',
         ruleBody: 'Slide through all five sounds smoothly: /p/-/l/-/a/-/n/-/t/ -> plant.',
@@ -1151,16 +1181,16 @@
           { word: 'plant', breakdown: '[p][l] · a · [n][t]', cue: '5 sounds.' },
           { word: 'crisp', breakdown: '[c][r] · i · [s][p]', cue: '5 sounds.' },
         ],
-        checkPrompt: 'Which word has 5 sounds: /s/ /t/ /a/ /m/ /p/?', checkStimulus: '[st]-a-[mp]',
+        checkPrompt: 'Which word has 5 sounds: /s/ /t/ /a/ /m/ /p/?', checkStimulus: '5 sounds with short /a/',
         checkChoices: ['stamp', 'stump'], checkAnswer: 0,
       },
     }),
     item({
-      id: 's5_04', step: 5, strand: 'phonics', skillCode: 'three_letter_blend', skillName: '3-letter blends', targetWord: 'strap',
-      prompt: 'Which word starts with the three-letter blend STR-?', stimulus: '[s][t][r] · a · p',
+      id: 's5_04', step: 5, strand: 'phonics', skillCode: 'three_letter_blend', skillName: '3-letter blends', targetWord: 'strap', guidedPreview: true,
+      prompt: 'Which word starts with the three-letter blend STR-?', stimulus: 'Check all three starting consonants and the short /a/ vowel.',
       choices: ['trap', 'step', 'strap', 'strip'], answer: 2,
       guidedChoices: ['strap', 'strip'], guidedAnswer: 0,
-      visualCue: '[str]-[a]-p',
+      visualCue: 'Read all three opening consonants in order, then check the middle short /a/ vowel.',
       guidedHint: 'Check all three start letters (s-t-r) and the short /a/ vowel.',
       microLesson: {
         ruleTitle: 'Three-Letter Start Blends',
@@ -1169,16 +1199,16 @@
           { word: 'strap', breakdown: '[s][t][r] · a · p', cue: 'Hear s, t, and r.' },
           { word: 'split', breakdown: '[s][p][l] · i · t', cue: 'Hear s, p, and l.' },
         ],
-        checkPrompt: 'Which word means to splash water gently with a quick drop?', checkStimulus: '[sp][l] · i · t vs [sp][l] · a · sh',
+        checkPrompt: 'Which word means to scatter water drops with a quick plop?', checkStimulus: 'Starts with a 3-letter blend and ends with /sh/.',
         checkChoices: ['splash', 'slap'], checkAnswer: 0,
       },
     }),
     item({
-      id: 's5_05', step: 5, strand: 'phonics', skillCode: 'blend_vs_digraph', skillName: 'Blend with digraph', targetWord: 'bench',
-      prompt: 'Which word ends with an /n/ + /ch/ pattern?', stimulus: 'b · e · [n][ch]',
+      id: 's5_05', step: 5, strand: 'phonics', skillCode: 'blend_vs_digraph', skillName: 'Blend with digraph', targetWord: 'bench', guidedPreview: true,
+      prompt: 'Which word ends with an /n/ + /ch/ pattern?', stimulus: 'Check the short /e/ vowel and the final blend + digraph.',
       choices: ['bent', 'bench', 'bunch', 'belt'], answer: 1,
       guidedChoices: ['bench', 'bunch'], guidedAnswer: 0,
-      visualCue: 'b-[e]-[n][ch]',
+      visualCue: 'Check both the middle short /e/ vowel and the nasal + digraph ending.',
       guidedHint: 'Check the short /e/ vowel and the -nch ending.',
       microLesson: {
         ruleTitle: 'Blends Can Team Up with Digraphs',
@@ -1187,7 +1217,7 @@
           { word: 'bench', breakdown: 'b · e · n · [ch]', cue: '4 sounds.' },
           { word: 'lunch', breakdown: 'l · u · n · [ch]', cue: '4 sounds.' },
         ],
-        checkPrompt: 'Which word names a noon meal?', checkStimulus: 'l · u · n · [ch]',
+        checkPrompt: 'Which word names a noon meal?', checkStimulus: 'Noon meal ending in /n/ + /ch/',
         checkChoices: ['lunch', 'lump'], checkAnswer: 0,
       },
     }),
@@ -1196,8 +1226,8 @@
       prompt: 'Choose the sentence that reads clearly with the right blend word.', stimulus: 'The ___ wind bent the tall grass.',
       choices: ['crib', 'crisp', 'clip', 'clasp'], answer: 1,
       guidedChoices: ['crisp', 'clip'], guidedAnswer: 0,
-      visualCue: 'crisp = cool and fresh',
-      guidedHint: 'Cool autumn air or wind is often described as crisp.',
+      visualCue: 'Read all five sounds in order to find the word meaning cool and fresh.',
+      guidedHint: 'Cool autumn air or wind uses a 5-sound word with blends at both ends.',
       microLesson: {
         ruleTitle: 'Read Every Consonant, Then Check Flow',
         ruleBody: 'Slow down just enough to pronounce every blend clearly, then re-read the phrase smoothly.',
@@ -1213,8 +1243,8 @@
       prompt: 'Which word completes the warning accurately?', stimulus: 'Walk carefully so you do not ___ on the wet step.',
       choices: ['sip', 'slip', 'slap', 'ship'], answer: 1,
       guidedChoices: ['slip', 'sip'], guidedAnswer: 0,
-      visualCue: '[sl]-i-p  (slide by accident)',
-      guidedHint: 'Notice the l right after s: sip is to drink, slip is to slide.',
+      visualCue: 'Read BOTH opening consonants carefully — dropping one letter changes the meaning.',
+      guidedHint: 'Keep the second consonant right after s so the word means slide by accident, not drink.',
       microLesson: {
         ruleTitle: 'Do Not Skip the Second Letter in a Blend',
         ruleBody: 'Dropping one letter turns slip into sip or clap into cap. Eyes on every letter!',
@@ -1230,7 +1260,7 @@
       prompt: 'Why did Grant turn on the camp lamp?', stimulus: 'Dusk fell fast at camp. Because the trail grew dark, Grant lit his small lamp and checked his map.',
       choices: ['Because he lost his tent', 'Because the trail grew dark', 'Because the wind stopped', 'Because a frog jumped'], answer: 1,
       guidedChoices: ['Because the trail grew dark', 'Because he lost his tent'], guidedAnswer: 0,
-      visualCue: 'signal word: "Because the trail grew dark"',
+      visualCue: 'Spot the cause signal word ("Because") in sentence 2 to find the reason.',
       guidedHint: 'Look right after the word "Because" to find the cause.',
       microLesson: {
         ruleTitle: 'Spot Cause Words Like Because',
@@ -1247,7 +1277,7 @@
       prompt: 'Where did the green frog rest?', stimulus: 'A swift frog swam across the pond and hopped onto a flat stump beside a tall fern.',
       choices: ['Inside a tent', 'On a flat stump', 'Under a desk', 'On a red sled'], answer: 1,
       guidedChoices: ['On a flat stump', 'Inside a tent'], guidedAnswer: 0,
-      visualCue: 'hopped onto a [flat stump]',
+      visualCue: 'Re-read the second half of the sentence to see where the frog landed.',
       guidedHint: 'Look back at where the frog landed after swimming.',
       microLesson: {
         ruleTitle: 'Picture the Scene as You Read',
@@ -1264,7 +1294,7 @@
       prompt: 'What does SWIFT mean in this sentence?', stimulus: 'The swift fox dashed past the brush before anyone could blink.',
       choices: ['Very slow', 'Moving very fast', 'Heavy and loud', 'Sleepy'], answer: 1,
       guidedChoices: ['Moving very fast', 'Very slow'], guidedAnswer: 0,
-      visualCue: 'clue: "dashed ... before anyone could blink"',
+      visualCue: 'Use the speed clues: "dashed" and "before anyone could blink".',
       guidedHint: 'If the fox moved before anyone could blink, how fast was it?',
       microLesson: {
         ruleTitle: 'Use Action Clues to Define Describing Words',
@@ -1283,7 +1313,7 @@
       prompt: 'Add a silent e to CAP. What is the new word?', stimulus: 'cap + e  ->  ___',
       choices: ['clap', 'cape', 'cope', 'caps'], answer: 1,
       guidedChoices: ['cape', 'cope'], guidedAnswer: 0,
-      visualCue: 'c-[a]-p-[e]  (long /a/ says its name)',
+      visualCue: 'Keep the same base consonants and vowel, and add silent e at the end.',
       guidedHint: 'Final silent e stays quiet and makes the vowel a say its own name: /ay/.',
       microLesson: {
         ruleTitle: 'Silent e Makes the Vowel Say Its Name',
@@ -1297,11 +1327,11 @@
       },
     }),
     item({
-      id: 's6_02', step: 6, strand: 'phonics', skillCode: 'vce_i', skillName: 'Silent-e long i', targetWord: 'kite',
-      prompt: 'Which word has the long /i/ sound signaled by silent e?', stimulus: 'k · i · t · e',
+      id: 's6_02', step: 6, strand: 'phonics', skillCode: 'vce_i', skillName: 'Silent-e long i', targetWord: 'kite', guidedPreview: true,
+      prompt: 'Which word has the long /i/ sound signaled by silent e?', stimulus: 'Find the VCe word with long /i/.',
       choices: ['kit', 'kite', 'knit', 'kitten'], answer: 1,
       guidedChoices: ['kite', 'kit'], guidedAnswer: 0,
-      visualCue: 'k-[i]-t-[e]',
+      visualCue: 'Look for one vowel, one consonant, and a final silent e.',
       guidedHint: 'Look for the final silent e right after the single consonant t.',
       microLesson: {
         ruleTitle: 'Spot the V-C-e Pattern',
@@ -1315,12 +1345,12 @@
       },
     }),
     item({
-      id: 's6_03', step: 6, strand: 'phonics', skillCode: 'vce_o', skillName: 'Silent-e long o', targetWord: 'hope',
-      prompt: 'Which spelling matches the long /o/ word in "We ___ it is sunny"?', stimulus: 'h · o · p · e',
+      id: 's6_03', step: 6, strand: 'phonics', skillCode: 'vce_o', skillName: 'Silent-e long o', targetWord: 'hope', guidedPreview: true,
+      prompt: 'Which spelling matches the long /o/ word in "We ___ it is sunny"?', stimulus: 'We ___ it is sunny.',
       choices: ['hop', 'hope', 'hoop', 'hops'], answer: 1,
       guidedChoices: ['hope', 'hop'], guidedAnswer: 0,
-      visualCue: 'h-[o]-p-[e]',
-      guidedHint: 'hop has short /o/; adding silent e makes hope with long /o/.',
+      visualCue: 'Compare short CVC vs long VCe: final silent e makes /o/ say its name.',
+      guidedHint: 'Add final silent e to turn the short-vowel jump word into the long-vowel word that fits.',
       microLesson: {
         ruleTitle: 'Compare Short o and Long o-e',
         ruleBody: 'Check the end of the word before you read: no e = short vowel; final e = long vowel.',
@@ -1328,17 +1358,17 @@
           { word: 'hop vs hope', breakdown: 'short o vs long o', cue: 'Final e changes sound and meaning.' },
           { word: 'not vs note', breakdown: 'short o vs long o', cue: 'Final e changes sound and meaning.' },
         ],
-        checkPrompt: 'Choose the word meaning a written message.', checkStimulus: 'n · o · t · e',
+        checkPrompt: 'Choose the word meaning a written message.', checkStimulus: 'A short written message (long /o/ + silent e)',
         checkChoices: ['note', 'not'], checkAnswer: 0,
       },
     }),
     item({
-      id: 's6_04', step: 6, strand: 'phonics', skillCode: 'vce_u', skillName: 'Silent-e long u', targetWord: 'cube',
-      prompt: 'Which word has a silent e making long /u/?', stimulus: 'c · u · b · e',
+      id: 's6_04', step: 6, strand: 'phonics', skillCode: 'vce_u', skillName: 'Silent-e long u', targetWord: 'cube', guidedPreview: true,
+      prompt: 'Which word has a silent e making long /u/?', stimulus: 'Find the VCe word with long /u/.',
       choices: ['cub', 'cube', 'club', 'cup'], answer: 1,
       guidedChoices: ['cube', 'cub'], guidedAnswer: 0,
-      visualCue: 'c-[u]-b-[e]',
-      guidedHint: 'A cube is a 3D square box — spelled with silent e.',
+      visualCue: 'Look for the V-C-e pattern (one vowel, one consonant, then final silent e).',
+      guidedHint: 'A 3D square box uses final silent e to signal the long /u/ sound.',
       microLesson: {
         ruleTitle: 'Long u with Silent e',
         ruleBody: 'Long u-e can say /yoo/ (cube, mule) or /oo/ (flute, June).',
@@ -1346,16 +1376,16 @@
           { word: 'cub -> cube', breakdown: 'short u -> long u', cue: 'Silent e at the end.' },
           { word: 'tub -> tube', breakdown: 'short u -> long u', cue: 'Silent e at the end.' },
         ],
-        checkPrompt: 'Which word names a musical instrument?', checkStimulus: 'fl · u · t · e',
+        checkPrompt: 'Which word names a musical instrument?', checkStimulus: 'Wind instrument with blend + silent e',
         checkChoices: ['flute', 'flub'], checkAnswer: 0,
       },
     }),
     item({
-      id: 's6_05', step: 6, strand: 'phonics', skillCode: 'vce_blend', skillName: 'Blends + silent e', targetWord: 'stone',
-      prompt: 'Choose the word that starts with a blend AND ends with silent e.', stimulus: '[st] · o · n · e',
+      id: 's6_05', step: 6, strand: 'phonics', skillCode: 'vce_blend', skillName: 'Blends + silent e', targetWord: 'stone', guidedPreview: true,
+      prompt: 'Choose the word that starts with a blend AND ends with silent e.', stimulus: 'Check both the opening blend and the final silent e.',
       choices: ['stop', 'stone', 'tone', 'stood'], answer: 1,
       guidedChoices: ['stone', 'tone'], guidedAnswer: 0,
-      visualCue: '[st]-[o]-n-[e]',
+      visualCue: 'Verify both ends: two consonants blending at the start AND silent e at the end.',
       guidedHint: 'Look for st- at the beginning and -e at the end.',
       microLesson: {
         ruleTitle: 'Combine Blends with Silent e',
@@ -1364,7 +1394,7 @@
           { word: 'stone', breakdown: '[st] · [o] · n · [e]', cue: 'st + long o + n.' },
           { word: 'slide', breakdown: '[sl] · [i] · d · [e]', cue: 'sl + long i + d.' },
         ],
-        checkPrompt: 'Which word means a tall fire light?', checkStimulus: '[fl] · a · m · e',
+        checkPrompt: 'Which word means a tall fire light?', checkStimulus: 'Fire light with opening blend + silent e',
         checkChoices: ['flame', 'flat'], checkAnswer: 0,
       },
     }),
@@ -1373,7 +1403,7 @@
       prompt: 'When you add -ING to MAKE, what happens to the silent e?', stimulus: 'make + ing  ->  ___',
       choices: ['makeing', 'making', 'makking', 'mackin'], answer: 1,
       guidedChoices: ['making', 'makeing'], guidedAnswer: 0,
-      visualCue: 'mak[e] + ing -> making',
+      visualCue: 'Drop the final silent e before attaching a suffix that starts with a vowel.',
       guidedHint: 'Drop the silent e before adding a vowel suffix like -ing or -ed.',
       microLesson: {
         ruleTitle: 'Drop Silent e Before Vowel Endings',
@@ -1391,8 +1421,8 @@
       prompt: 'Which word fits this sentence?', stimulus: 'The lion shook its thick golden ___.',
       choices: ['man', 'mane', 'mine', 'main'], answer: 1,
       guidedChoices: ['mane', 'man'], guidedAnswer: 0,
-      visualCue: 'm-[a]-n-[e] = long hair around a lion\'s neck',
-      guidedHint: 'A lion\'s neck hair is a mane (long a with silent e).',
+      visualCue: 'Match the meaning (lion\'s neck hair) to the silent-e long /a/ spelling.',
+      guidedHint: 'The word for a lion\'s neck hair uses the long /a/ silent-e spelling.',
       microLesson: {
         ruleTitle: 'Spelling Locks in Meaning',
         ruleBody: 'man (person), mane (lion hair), and main (most important) all have distinct spellings and meanings.',
@@ -1408,7 +1438,7 @@
       prompt: 'What does GLIDE mean in this sentence?', stimulus: 'The paper plane began to glide smoothly across the gym without flapping.',
       choices: ['Crash loudly', 'Move smoothly through the air', 'Spin in mud', 'Stop right away'], answer: 1,
       guidedChoices: ['Move smoothly through the air', 'Stop right away'], guidedAnswer: 0,
-      visualCue: 'clue: "smoothly across the gym"',
+      visualCue: 'Read the describing clues beside the verb ("smoothly" and "without flapping").',
       guidedHint: 'Look at the word "smoothly" right after glide.',
       microLesson: {
         ruleTitle: 'Read the Adverb Right Beside the Verb',
@@ -1425,7 +1455,7 @@
       prompt: 'What is this short paragraph mostly about?', stimulus: 'Kate made a wide kite from thin sticks and bright paper. She tied a long string to the frame. When a steady breeze rose, the kite sailed high over the lake.',
       choices: ['How to swim in a lake', 'Making and flying a paper kite', 'Fixing a broken bike', 'Baking a cake at home'], answer: 1,
       guidedChoices: ['Making and flying a paper kite', 'Baking a cake at home'], guidedAnswer: 0,
-      visualCue: 'All 3 sentences focus on the kite',
+      visualCue: 'Look for the single project that connects sentences 1, 2, and 3.',
       guidedHint: 'Ask what all three sentences talk about together.',
       microLesson: {
         ruleTitle: 'Find the Thread Connecting Every Sentence',
@@ -1442,7 +1472,7 @@
       prompt: 'Why did Luke sit under the pine tree?', stimulus: 'After biking three miles in the hot sun, Luke wiped his face and rested in the cool shade of a pine tree.',
       choices: ['He wanted to cool off and rest.', 'He was looking for a kite.', 'He forgot his helmet.', 'It started to snow.'], answer: 0,
       guidedChoices: ['He wanted to cool off and rest.', 'It started to snow.'], guidedAnswer: 0,
-      visualCue: 'clues: "hot sun" + "wiped his face" + "cool shade"',
+      visualCue: 'Combine the heat clue ("hot sun") with where Luke sat ("cool shade").',
       guidedHint: 'Put the clues "hot sun" and "cool shade" together.',
       microLesson: {
         ruleTitle: 'Combine Text Clues with What You Know',
@@ -1457,12 +1487,12 @@
 
     // ==================== STEP 7: VOWEL TEAMS & R-CONTROLLED (CAT TIER 5) ====================
     item({
-      id: 's7_01', step: 7, strand: 'phonics', skillCode: 'vt_ai_ay', skillName: 'Vowel team ai vs ay', targetWord: 'rain',
-      prompt: 'Which spelling uses AI inside a word for the long /a/ sound?', stimulus: 'r · [ai] · n',
+      id: 's7_01', step: 7, strand: 'phonics', skillCode: 'vt_ai_ay', skillName: 'Vowel team ai vs ay', targetWord: 'rain', guidedPreview: true,
+      prompt: 'Which spelling uses AI inside a word for the long /a/ sound?', stimulus: 'Water falling from clouds (long /a/ inside the syllable)',
       choices: ['ran', 'rain', 'rayn', 'rane'], answer: 1,
       guidedChoices: ['rain', 'rayn'], guidedAnswer: 0,
-      visualCue: 'ai in the middle (r-[ai]-n)  ·  ay at the end (pl-[ay])',
-      guidedHint: 'Use ai in the middle of a syllable (rain, train) and ay at the end (play, day).',
+      visualCue: 'Position rule: use ai inside a syllable before a consonant; use ay at the end.',
+      guidedHint: 'Use ai in the middle of a syllable (like train, wait) and ay at the end (like play, day).',
       microLesson: {
         ruleTitle: 'Position Guides ai vs ay',
         ruleBody: 'Both ai and ay spell long /a/. Use ai when a consonant follows it (rain, wait) and ay at the end of a base word (play, stay).',
@@ -1470,16 +1500,16 @@
           { word: 'rain / train', breakdown: '[ai] before n', cue: 'Middle of syllable.' },
           { word: 'play / stay', breakdown: '[ay] at the end', cue: 'End of base word.' },
         ],
-        checkPrompt: 'Spell the word for moving on a track: /t/ /r/ /ay/ /n/.', checkStimulus: 'tr · [ai] · n',
+        checkPrompt: 'Spell the word for moving on a track: /t/ /r/ /ay/ /n/.', checkStimulus: 'Moves on a track (long /a/ inside the syllable)',
         checkChoices: ['train', 'trayn'], checkAnswer: 0,
       },
     }),
     item({
-      id: 's7_02', step: 7, strand: 'phonics', skillCode: 'vt_ee_ea', skillName: 'Vowel team ee / ea', targetWord: 'leaf',
-      prompt: 'Which word has a vowel team making the long /e/ sound?', stimulus: 'l · [ea] · f',
+      id: 's7_02', step: 7, strand: 'phonics', skillCode: 'vt_ee_ea', skillName: 'Vowel team ee / ea', targetWord: 'leaf', guidedPreview: true,
+      prompt: 'Which word has a vowel team making the long /e/ sound?', stimulus: 'Find the word with a two-letter long /e/ vowel team.',
       choices: ['left', 'leaf', 'loft', 'laugh'], answer: 1,
       guidedChoices: ['leaf', 'left'], guidedAnswer: 0,
-      visualCue: 'l-[ea]-f  (ea = long /ee/)',
+      visualCue: 'Spot two vowels sitting side by side to make one long /e/ sound.',
       guidedHint: 'Look for the two-letter vowel team ea inside the word.',
       microLesson: {
         ruleTitle: 'ee and ea Often Spell Long /e/',
@@ -1493,12 +1523,12 @@
       },
     }),
     item({
-      id: 's7_03', step: 7, strand: 'phonics', skillCode: 'vt_oa_ow', skillName: 'Vowel team oa', targetWord: 'boat',
-      prompt: 'Choose the right spelling for a craft that floats on water.', stimulus: 'b · [oa] · t',
+      id: 's7_03', step: 7, strand: 'phonics', skillCode: 'vt_oa_ow', skillName: 'Vowel team oa', targetWord: 'boat', guidedPreview: true,
+      prompt: 'Choose the right spelling for a craft that floats on water.', stimulus: 'Craft that floats on water (long /o/ vowel team)',
       choices: ['bot', 'boat', 'boot', 'bat'], answer: 1,
       guidedChoices: ['boat', 'boot'], guidedAnswer: 0,
-      visualCue: 'b-[oa]-t  (oa = long /o/)',
-      guidedHint: 'oa says long /o/ (boat, coat, road), while oo says /oo/ (boot, moon).',
+      visualCue: 'Check the second vowel in the team: oa spells long /o/, while oo spells /oo/.',
+      guidedHint: 'oa says long /o/ (like coat and road), while oo says /oo/ (like boot and moon).',
       microLesson: {
         ruleTitle: 'Compare oa (/o/) and oo (/oo/)',
         ruleBody: 'Check the second vowel in the team carefully: oa spells long /o/; oo spells /oo/.',
@@ -1506,17 +1536,17 @@
           { word: 'boat / road', breakdown: '[oa] = long /o/', cue: 'Hear /o/.' },
           { word: 'moon / boot', breakdown: '[oo] = /oo/', cue: 'Hear /oo/.' },
         ],
-        checkPrompt: 'Which word names a warm winter jacket?', checkStimulus: 'c · [oa] · t',
+        checkPrompt: 'Which word names a warm winter jacket?', checkStimulus: 'Warm winter jacket (long /o/ vowel team)',
         checkChoices: ['coat', 'coot'], checkAnswer: 0,
       },
     }),
     item({
-      id: 's7_04', step: 7, strand: 'phonics', skillCode: 'r_ctrl_ar', skillName: 'R-controlled ar', targetWord: 'star',
-      prompt: 'Which word contains the r-controlled /ar/ chunk (like CAR)?', stimulus: 'st · [ar]',
+      id: 's7_04', step: 7, strand: 'phonics', skillCode: 'r_ctrl_ar', skillName: 'R-controlled ar', targetWord: 'star', guidedPreview: true,
+      prompt: 'Which word contains the r-controlled /ar/ chunk (like CAR)?', stimulus: 'Find the word with the /ar/ vowel-r chunk.',
       choices: ['stay', 'star', 'stir', 'store'], answer: 1,
       guidedChoices: ['star', 'stir'], guidedAnswer: 0,
-      visualCue: 'st-[ar]',
-      guidedHint: 'When r follows a, they team up to make /ar/ as in star, park, and barn.',
+      visualCue: 'Keep a + r glued together as one /ar/ sound unit.',
+      guidedHint: 'When r follows a, they team up to make /ar/ as in car, park, and barn.',
       microLesson: {
         ruleTitle: 'R Changes the Vowel Sound',
         ruleBody: 'Keep the vowel and r glued together as one unit: ar (/ar/), or (/or/), er/ir/ur (/er/).',
@@ -1529,11 +1559,11 @@
       },
     }),
     item({
-      id: 's7_05', step: 7, strand: 'phonics', skillCode: 'r_ctrl_or', skillName: 'R-controlled or', targetWord: 'horn',
-      prompt: 'Which word has the /or/ sound (like FORK)?', stimulus: 'h · [or] · n',
+      id: 's7_05', step: 7, strand: 'phonics', skillCode: 'r_ctrl_or', skillName: 'R-controlled or', targetWord: 'horn', guidedPreview: true,
+      prompt: 'Which word has the /or/ sound (like FORK)?', stimulus: 'Find the word with the /or/ vowel-r chunk.',
       choices: ['hard', 'horn', 'herd', 'hurt'], answer: 1,
       guidedChoices: ['horn', 'herd'], guidedAnswer: 0,
-      visualCue: 'h-[or]-n',
+      visualCue: 'Look for the vowel o paired directly with r for /or/.',
       guidedHint: 'Look for o + r teamed together.',
       microLesson: {
         ruleTitle: 'Spot the -or Team',
@@ -1551,7 +1581,7 @@
       prompt: 'Which three vowel-r teams share the SAME /er/ sound?', stimulus: 'fern · bird · turn',
       choices: ['ar, or, er', 'er, ir, ur', 'ai, ea, oa', 'sh, ch, th'], answer: 1,
       guidedChoices: ['er, ir, ur', 'ar, or, er'], guidedAnswer: 0,
-      visualCue: 'f-[er]-n  ·  b-[ir]-d  ·  t-[ur]-n  ->  all say /er/',
+      visualCue: 'Look at the vowel + r inside each of the three example words.',
       guidedHint: 'Say fern, bird, and turn aloud — listen to the identical middle sound.',
       microLesson: {
         ruleTitle: 'Three Ways to Spell /er/',
@@ -1568,8 +1598,8 @@
       prompt: 'Which word completes the sentence with the right vowel team?', stimulus: 'At noon we heard a loud boat ___ near the shore.',
       choices: ['harm', 'horn', 'herd', 'hour'], answer: 1,
       guidedChoices: ['horn', 'harm'], guidedAnswer: 0,
-      visualCue: 'loud boat [horn]',
-      guidedHint: 'Check the vowel-r team: a boat sounds a horn, not harm.',
+      visualCue: 'Match both the vowel-r sound and the sentence clue ("loud boat ___").',
+      guidedHint: 'Check the vowel-r team carefully: ar, or, and er spell different words.',
       microLesson: {
         ruleTitle: 'Underline the Vowel Team in Your Head',
         ruleBody: 'Spotting ar vs or right away keeps reading smooth and accurate.',
@@ -1585,7 +1615,7 @@
       prompt: 'What does GLEAM mean in this sentence?', stimulus: 'After the rain stopped, sunlight made the wet oak leaves gleam.',
       choices: ['Fall off quickly', 'Shine softly with reflected light', 'Turn completely dry', 'Make a loud snap'], answer: 1,
       guidedChoices: ['Shine softly with reflected light', 'Make a loud snap'], guidedAnswer: 0,
-      visualCue: 'clues: "sunlight" + "wet leaves"',
+      visualCue: 'Combine the light clue ("sunlight") with the surface clue ("wet leaves").',
       guidedHint: 'Think about what wet leaves do when sunlight hits them.',
       microLesson: {
         ruleTitle: 'Combine Light and Surface Clues',
@@ -1598,11 +1628,11 @@
       },
     }),
     item({
-      id: 's7_09', step: 7, strand: 'comprehension', skillCode: 'vt_cause', skillName: 'Cause and effect', targetWord: 'shore',
+      id: 's7_09', step: 7, strand: 'comprehension', skillCode: 'vt_cause', skillName: 'Cause and effect', targetWord: 'storm',
       prompt: 'Why did the rowers wait under the porch roof?', stimulus: 'Dark storm clouds rolled in from the north. Because rain began to pour, the rowers waited under the porch roof until the sky cleared.',
       choices: ['Their boat was missing an oar.', 'Rain began to pour from the storm.', 'They wanted to see a star.', 'The lake was frozen.'], answer: 1,
       guidedChoices: ['Rain began to pour from the storm.', 'The lake was frozen.'], guidedAnswer: 0,
-      visualCue: '"Because rain began to pour"',
+      visualCue: 'Find the cause signal word ("Because") in sentence 2 to trace why they stopped.',
       guidedHint: 'Look for the cause right after the word Because.',
       microLesson: {
         ruleTitle: 'Trace Weather Clues to Actions',
@@ -1619,8 +1649,8 @@
       prompt: 'What detail tells us the boat is sturdy?', stimulus: 'Grandpa built the boat from thick oak planks and painted a bright green stripe along each side.',
       choices: ['It has a green stripe.', 'It is built from thick oak planks.', 'It floats near ferns.', 'It has a brass horn.'], answer: 1,
       guidedChoices: ['It is built from thick oak planks.', 'It has a green stripe.'], guidedAnswer: 0,
-      visualCue: 'sturdy = strong -> "thick oak planks"',
-      guidedHint: 'Paint color changes how something looks, while thick oak wood makes it strong.',
+      visualCue: 'Separate details about appearance (paint) from details about building strength.',
+      guidedHint: 'Paint color changes how something looks, while sturdy materials make a boat strong.',
       microLesson: {
         ruleTitle: 'Match the Question to the Right Detail',
         ruleBody: 'Check which detail actually answers the question (strength vs appearance).',
@@ -1634,12 +1664,12 @@
 
     // ==================== STEP 8: COMPLEX SPELLINGS & SOFT C/G (CAT TIER 6) ====================
     item({
-      id: 's8_01', step: 8, strand: 'phonics', skillCode: 'diphthong_ou_ow', skillName: 'Diphthongs ou / ow', targetWord: 'cloud',
-      prompt: 'Which word uses OU for the /ow/ sound inside a syllable?', stimulus: 'cl · [ou] · d',
+      id: 's8_01', step: 8, strand: 'phonics', skillCode: 'diphthong_ou_ow', skillName: 'Diphthongs ou / ow', targetWord: 'cloud', guidedPreview: true,
+      prompt: 'Which word uses OU for the /ow/ sound inside a syllable?', stimulus: 'Find the word using OU inside the syllable for /ow/.',
       choices: ['cold', 'cloud', 'clown', 'clad'], answer: 1,
       guidedChoices: ['cloud', 'cold'], guidedAnswer: 0,
-      visualCue: 'cl-[ou]-d  (ou = /ow/)',
-      guidedHint: 'ou spells /ow/ inside words like cloud, house, and round.',
+      visualCue: 'Look for the two-letter diphthong ou gliding through /ow/ inside the word.',
+      guidedHint: 'ou spells /ow/ inside words like house, shout, and round.',
       microLesson: {
         ruleTitle: 'Diphthongs Glide Between Two Vowel Sounds',
         ruleBody: 'In ou (cloud, loud) and ow (cow, town), your mouth glides smoothly to make /ow/.',
@@ -1652,12 +1682,12 @@
       },
     }),
     item({
-      id: 's8_02', step: 8, strand: 'phonics', skillCode: 'diphthong_oi_oy', skillName: 'Diphthongs oi / oy', targetWord: 'coin',
-      prompt: 'Which word uses OI inside the syllable for /oy/?', stimulus: 'c · [oi] · n',
+      id: 's8_02', step: 8, strand: 'phonics', skillCode: 'diphthong_oi_oy', skillName: 'Diphthongs oi / oy', targetWord: 'coin', guidedPreview: true,
+      prompt: 'Which word uses OI inside the syllable for /oy/?', stimulus: 'Find the word using OI inside the syllable for /oy/.',
       choices: ['cone', 'coin', 'coyn', 'corn'], answer: 1,
       guidedChoices: ['coin', 'cone'], guidedAnswer: 0,
-      visualCue: 'oi inside (c-[oi]-n)  ·  oy at end (j-[oy])',
-      guidedHint: 'Use oi in the middle (coin, soil, boil) and oy at the end (joy, boy, toy).',
+      visualCue: 'Position rule: oi goes inside a syllable before a consonant; oy goes at the end.',
+      guidedHint: 'Use oi in the middle (like soil and boil) and oy at the end (like joy, boy, toy).',
       microLesson: {
         ruleTitle: 'Position Guides oi vs oy',
         ruleBody: 'Just like ai/ay, oi goes inside a syllable (coin, point) and oy goes at the end (joy, enjoy).',
@@ -1665,17 +1695,17 @@
           { word: 'coin / soil', breakdown: '[oi] before a consonant', cue: 'Middle of syllable.' },
           { word: 'joy / toy', breakdown: '[oy] at the end', cue: 'End of syllable.' },
         ],
-        checkPrompt: 'Spell the dirt where plants grow: /s/ /oy/ /l/.', checkStimulus: 's · [oi] · l',
+        checkPrompt: 'Spell the dirt where plants grow: /s/ /oy/ /l/.', checkStimulus: 'Dirt where plants grow (/oy/ inside the syllable)',
         checkChoices: ['soil', 'soyl'], checkAnswer: 0,
       },
     }),
     item({
       id: 's8_03', step: 8, strand: 'phonics', skillCode: 'pattern_igh', skillName: 'Three-letter igh', targetWord: 'light',
-      prompt: 'Which three-letter team spells long /i/ in LIGHT?', stimulus: 'l · [igh] · t',
+      prompt: 'Which three-letter team spells long /i/ in LIGHT?', stimulus: 'light',
       choices: ['ig', 'igh', 'ght', 'ie'], answer: 1,
       guidedChoices: ['igh', 'ght'], guidedAnswer: 0,
-      visualCue: 'l-[igh]-t  (igh = long /i/)',
-      guidedHint: 'i-g-h work as one team to spell long /i/ in light, night, high, and bright.',
+      visualCue: 'Find the three-letter team in the middle where two letters stay silent for long /i/.',
+      guidedHint: 'Three letters work together as one single unit for long /i/ in words like night, high, and bright.',
       microLesson: {
         ruleTitle: 'Box igh as One Sound',
         ruleBody: 'The letters g and h stay silent inside igh, so l-igh-t has only 3 sounds: /l/-/igh/-/t/.',
@@ -1689,11 +1719,11 @@
     }),
     item({
       id: 's8_04', step: 8, strand: 'phonics', skillCode: 'dge_tch', skillName: '-dge and -tch after short vowels', targetWord: 'bridge',
-      prompt: 'Spell the word for a structure that carries a road over a river. Which ending spells /j/?', stimulus: 'br · [i] · /j/',
+      prompt: 'Spell the word for a structure that carries a road over a river. Which ending spells /j/?', stimulus: 'Structure carrying a road over a river (short vowel + /j/ ending)',
       choices: ['brige', 'bridge', 'brij', 'bridg'], answer: 1,
       guidedChoices: ['bridge', 'brige'], guidedAnswer: 0,
-      visualCue: 'br-[i]-[dge]  (d protects the short vowel)',
-      guidedHint: 'Right after one short vowel, use -dge (bridge, badge, edge) and -tch (catch, match).',
+      visualCue: 'Right after one short vowel, a protector letter keeps the vowel short before /j/.',
+      guidedHint: 'Right after one short vowel, use -dge (as in badge and edge) to spell /j/.',
       microLesson: {
         ruleTitle: 'The Protector Letter in -dge and -tch',
         ruleBody: 'After one short vowel, d in -dge and t in -tch protect the short vowel from silent e.',
@@ -1701,17 +1731,17 @@
           { word: 'bridge / ledge', breakdown: 'short vowel + [dge]', cue: 'Says /j/.' },
           { word: 'catch / sketch', breakdown: 'short vowel + [tch]', cue: 'Says /ch/.' },
         ],
-        checkPrompt: 'Spell /m/ · /a/ · /ch/ (a pair that goes together).', checkStimulus: 'm · a · /ch/',
+        checkPrompt: 'Spell /m/ · /a/ · /ch/ (a pair that goes together).', checkStimulus: 'A pair that goes together (short vowel + /ch/)',
         checkChoices: ['match', 'mach'], checkAnswer: 0,
       },
     }),
     item({
-      id: 's8_05', step: 8, strand: 'phonics', skillCode: 'silent_kn_wr', skillName: 'Silent kn- and wr-', targetWord: 'knot',
-      prompt: 'Which word has a silent first letter before /n/?', stimulus: '[kn] · o · t',
+      id: 's8_05', step: 8, strand: 'phonics', skillCode: 'silent_kn_wr', skillName: 'Silent kn- and wr-', targetWord: 'knot', guidedPreview: true,
+      prompt: 'Which word has a silent first letter before /n/?', stimulus: 'Find the word with a silent consonant before /n/.',
       choices: ['not', 'knot', 'note', 'knob'], answer: 1,
       guidedChoices: ['knot', 'not'], guidedAnswer: 0,
-      visualCue: '[kn]-o-t  (k is silent -> /n/)',
-      guidedHint: 'In kn- (knot, knee, know) the k is silent; in wr- (write, wrap) the w is silent.',
+      visualCue: 'Check the beginning for a silent consonant paired right before n.',
+      guidedHint: 'In words like knee and know, the opening k stays silent while n makes /n/.',
       microLesson: {
         ruleTitle: 'Silent Starters: kn- and wr-',
         ruleBody: 'When k comes before n at the start of a word, say only /n/. When w comes before r, say only /r/.',
@@ -1719,17 +1749,17 @@
           { word: 'knot / knee', breakdown: '[kn] = /n/', cue: 'Silent k.' },
           { word: 'write / wrist', breakdown: '[wr] = /r/', cue: 'Silent w.' },
         ],
-        checkPrompt: 'Which word starts with a silent w?', checkStimulus: '[wr] = /r/',
+        checkPrompt: 'Which word starts with a silent w?', checkStimulus: 'Silent consonant before /r/',
         checkChoices: ['write', 'white'], checkAnswer: 0,
       },
     }),
     item({
       id: 's8_06', step: 8, strand: 'phonics', skillCode: 'soft_c_g', skillName: 'Soft c and soft g', targetWord: 'city',
-      prompt: 'Why does the C in CITY say /s/ instead of /k/?', stimulus: '[c] + [i] -> /s/',
+      prompt: 'Why does the C in CITY say /s/ instead of /k/?', stimulus: 'city',
       choices: ['Because c is followed by i', 'Because it ends in t', 'Because it has two syllables', 'Because c always says /s/'], answer: 0,
       guidedChoices: ['Because c is followed by i', 'Because c always says /s/'], guidedAnswer: 0,
-      visualCue: 'c/g + [e, i, or y] -> soft (/s/ or /j/)',
-      guidedHint: 'Check the letter right after c or g: e, i, or y makes it soft (city, cent, gem, giant).',
+      visualCue: 'Look directly at the single vowel sitting right after c or g.',
+      guidedHint: 'Check the letter right after c or g: e, i, or y triggers the soft sound (as in cent, gem, giant).',
       microLesson: {
         ruleTitle: 'Look Right After c and g',
         ruleBody: 'When e, i, or y comes right after c, it says /s/ (cent, city, cycle). When e, i, or y follows g, it often says /j/ (gem, giant, gym).',
@@ -1737,17 +1767,17 @@
           { word: 'city / cent', breakdown: 'c + [i/e] -> /s/', cue: 'Soft c.' },
           { word: 'gem / gentle', breakdown: 'g + [e] -> /j/', cue: 'Soft g.' },
         ],
-        checkPrompt: 'In which word does g make the soft /j/ sound?', checkStimulus: 'g + e, i, or y',
+        checkPrompt: 'In which word does g make the soft /j/ sound?', checkStimulus: 'Check the vowel right after g',
         checkChoices: ['gentle', 'garden'], checkAnswer: 0,
       },
     }),
     item({
-      id: 's8_07', step: 8, strand: 'phonics', skillCode: 'diphthong_aw_au', skillName: 'Vowel team aw / au', targetWord: 'hawk',
-      prompt: 'Which word uses AW to spell the /aw/ sound?', stimulus: 'h · [aw] · k',
+      id: 's8_07', step: 8, strand: 'phonics', skillCode: 'diphthong_aw_au', skillName: 'Vowel team aw / au', targetWord: 'hawk', guidedPreview: true,
+      prompt: 'Which word uses AW to spell the /aw/ sound?', stimulus: 'Find the word using the AW vowel team for /aw/.',
       choices: ['hack', 'hawk', 'hook', 'hike'], answer: 1,
       guidedChoices: ['hawk', 'hook'], guidedAnswer: 0,
-      visualCue: 'h-[aw]-k',
-      guidedHint: 'aw (hawk, draw, lawn) and au (launch, pause) both spell the /aw/ sound.',
+      visualCue: 'Spot the two-letter vowel team aw spelling the /aw/ sound.',
+      guidedHint: 'aw (as in draw and lawn) and au (as in launch and pause) both spell the /aw/ sound.',
       microLesson: {
         ruleTitle: 'The /aw/ Pair: aw and au',
         ruleBody: 'Use au inside a word (launch, cause) and aw at the end or before n/l/k (draw, lawn, hawk).',
@@ -1764,7 +1794,7 @@
       prompt: 'What does CAUTIOUS mean in this sentence?', stimulus: 'Because the stone ledge was icy, the hikers took cautious, slow steps.',
       choices: ['Careless and rushed', 'Careful to avoid danger', 'Loud and joyful', 'Tired from running'], answer: 1,
       guidedChoices: ['Careful to avoid danger', 'Careless and rushed'], guidedAnswer: 0,
-      visualCue: 'clues: "icy ledge" + "slow steps"',
+      visualCue: 'Combine the hazard clue ("icy ledge") with the movement clue ("slow steps").',
       guidedHint: 'How do people walk when a rock ledge is covered in ice?',
       microLesson: {
         ruleTitle: 'Link Situation + Action Clues',
@@ -1781,7 +1811,7 @@
       prompt: 'Which detail explains why the city turned on the bridge lights early?', stimulus: 'A thick gray cloud bank drifted over the harbor at four o\'clock. Since fog hid the water below, workers switched on the bright bridge lights an hour early.',
       choices: ['A parade was starting.', 'Fog hid the harbor and water below.', 'The sun was too bright.', 'A hawk perched on the tower.'], answer: 1,
       guidedChoices: ['Fog hid the harbor and water below.', 'A parade was starting.'], guidedAnswer: 0,
-      visualCue: 'signal word: "Since fog hid the water below"',
+      visualCue: 'Find the cause signal word ("Since") in sentence 2 to locate the reason.',
       guidedHint: 'Look at the clause starting with "Since".',
       microLesson: {
         ruleTitle: 'Notice Cause Words Beyond Because',
@@ -1798,7 +1828,7 @@
       prompt: 'Which sentence best sums up this paragraph?', stimulus: 'Sailors tie different knots for different jobs. A square knot joins two ropes of the same width, while a bowline makes a sturdy loop that will not slip under weight.',
       choices: ['Ropes should always be kept dry.', 'Sailors pick specific knots to match each job.', 'Only one knot works on a boat.', 'A bowline is the easiest knot for shoes.'], answer: 1,
       guidedChoices: ['Sailors pick specific knots to match each job.', 'Only one knot works on a boat.'], guidedAnswer: 0,
-      visualCue: 'Topic sentence + two examples (square knot, bowline)',
+      visualCue: 'Combine the opening topic sentence with BOTH examples (square knot and bowline).',
       guidedHint: 'Look for the sentence that covers BOTH examples, not just one detail.',
       microLesson: {
         ruleTitle: 'A Good Summary Covers All Examples',
@@ -1814,10 +1844,10 @@
     // ==================== STEP 9: TWO-SYLLABLE WORDS (CAT TIER 7) ====================
     item({
       id: 's9_01', step: 9, strand: 'structural', skillCode: 'syllable_vccv', skillName: 'VCCV syllable split', targetWord: 'rabbit',
-      prompt: 'Where should we split RABBIT into two closed syllables?', stimulus: 'r a b b i t',
+      prompt: 'Where should we split RABBIT into two closed syllables?', stimulus: 'rabbit',
       choices: ['ra · bbit', 'rab · bit', 'rabb · it', 'r · abbit'], answer: 1,
       guidedChoices: ['rab · bit', 'ra · bbit'], guidedAnswer: 0,
-      visualCue: 'V-[C | C]-V  ->  rab | bit',
+      visualCue: 'Find the two vowels, then divide right between the twin middle consonants (VC | CV).',
       guidedHint: 'When two consonants sit between two vowels, split right between the consonants.',
       microLesson: {
         ruleTitle: 'Split Between Twin or Paired Consonants (VC|CV)',
@@ -1826,17 +1856,17 @@
           { word: 'rabbit', breakdown: '[rab] | [bit]', cue: 'Both syllables are closed (short vowels).' },
           { word: 'basket', breakdown: '[bas] | [ket]', cue: 'Split between s and k.' },
         ],
-        checkPrompt: 'How do we split MAGNET?', checkStimulus: 'm a g n e t',
+        checkPrompt: 'How do we split MAGNET?', checkStimulus: 'magnet',
         checkChoices: ['mag · net', 'ma · gnet'], checkAnswer: 0,
       },
     }),
     item({
       id: 's9_02', step: 9, strand: 'structural', skillCode: 'syllable_open', skillName: 'Open first syllable (V|CV)', targetWord: 'tiger',
-      prompt: 'How does the first syllable in TIGER sound?', stimulus: 'ti · ger',
+      prompt: 'How does the first syllable in TIGER sound?', stimulus: 'tiger',
       choices: ['Short /i/ (tig-er)', 'Long /i/ (ti-ger)', 'Short /e/ (teg-er)', 'R-controlled (tar-ger)'], answer: 1,
       guidedChoices: ['Long /i/ (ti-ger)', 'Short /i/ (tig-er)'], guidedAnswer: 0,
-      visualCue: '[ti] | [ger]  (open syllable ends in vowel -> long)',
-      guidedHint: 'When one consonant sits between vowels, try splitting BEFORE it first (V|CV): an open syllable makes the vowel long.',
+      visualCue: 'When one consonant sits between two vowels, try an open first syllable (V | CV) first.',
+      guidedHint: 'Split BEFORE the single middle consonant first: an open syllable ends in a vowel and says its name.',
       microLesson: {
         ruleTitle: 'Open Syllables End with a Long Vowel',
         ruleBody: 'Try V|CV first: ti|ger, ro|bot, mu|sic. The first syllable ends in a vowel, so it stays open and long!',
@@ -1844,16 +1874,16 @@
           { word: 'tiger', breakdown: '[ti] | [ger]', cue: 'Open ti -> long /i/.' },
           { word: 'robot', breakdown: '[ro] | [bot]', cue: 'Open ro -> long /o/.' },
         ],
-        checkPrompt: 'Where do we split ROBOT?', checkStimulus: 'r o b o t',
+        checkPrompt: 'Where do we split ROBOT?', checkStimulus: 'robot',
         checkChoices: ['ro · bot', 'rob · ot'], checkAnswer: 0,
       },
     }),
     item({
       id: 's9_03', step: 9, strand: 'structural', skillCode: 'syllable_cle', skillName: 'Consonant-le endings', targetWord: 'candle',
-      prompt: 'How do we split CANDLE using the consonant-le rule?', stimulus: 'c a n d l e',
+      prompt: 'How do we split CANDLE using the consonant-le rule?', stimulus: 'candle',
       choices: ['cand · le', 'can · dle', 'ca · ndle', 'c · andle'], answer: 1,
       guidedChoices: ['can · dle', 'cand · le'], guidedAnswer: 0,
-      visualCue: 'Count back 3 from the end -> can | [dle]',
+      visualCue: 'Count back three letters from the end so the final consonant stays glued to -le.',
       guidedHint: 'When a word ends in consonant + le, count back three letters from the end and split there.',
       microLesson: {
         ruleTitle: 'Count Back Three for Consonant-le',
@@ -1862,17 +1892,17 @@
           { word: 'candle', breakdown: '[can] | [dle]', cue: 'Closed can + dle.' },
           { word: 'maple', breakdown: '[ma] | [ple]', cue: 'Open ma (long a) + ple.' },
         ],
-        checkPrompt: 'How do we split TURTLE?', checkStimulus: 't u r t l e',
+        checkPrompt: 'How do we split TURTLE?', checkStimulus: 'turtle',
         checkChoices: ['tur · tle', 'turt · le'], checkAnswer: 0,
       },
     }),
     item({
       id: 's9_04', step: 9, strand: 'structural', skillCode: 'syllable_flex', skillName: 'Flex V|CV to VC|V', targetWord: 'cabin',
-      prompt: 'If CA-BIN (long a) does not sound like a real word, how should we flex it?', stimulus: 'c a b i n',
+      prompt: 'If CA-BIN (long a) does not sound like a real word, how should we flex it?', stimulus: 'cabin',
       choices: ['cab · in (short a)', 'ca · bin (long a)', 'cabi · n', 'cab · ine'], answer: 0,
       guidedChoices: ['cab · in (short a)', 'ca · bin (long a)'], guidedAnswer: 0,
-      visualCue: 'Try ca|bin -> flex to [cab]|[in]',
-      guidedHint: 'If the long vowel does not make a real word you recognize, close the first syllable and try short /a/.',
+      visualCue: 'If an open first syllable (V | CV) does not sound right, close it after the consonant (VC | V).',
+      guidedHint: 'If the long vowel does not make a real word you recognize, close the first syllable and test the short vowel.',
       microLesson: {
         ruleTitle: 'Flex Between Open and Closed',
         ruleBody: 'When one consonant sits in the middle, try open (V|CV) first. If that is not a real word, flex to closed (VC|V): cab|in, rob|in, lem|on.',
@@ -1880,17 +1910,17 @@
           { word: 'cabin', breakdown: '[cab] | [in]', cue: 'Closed first syllable -> short a.' },
           { word: 'lemon', breakdown: '[lem] | [on]', cue: 'Closed first syllable -> short e.' },
         ],
-        checkPrompt: 'Which split matches the real word ROBIN?', checkStimulus: 'r o b i n',
+        checkPrompt: 'Which split matches the real word ROBIN?', checkStimulus: 'robin',
         checkChoices: ['rob · in', 'ro · bin'], checkAnswer: 0,
       },
     }),
     item({
-      id: 's9_05', step: 9, strand: 'structural', skillCode: 'syllable_vce_compound', skillName: 'Two-syllable VCe', targetWord: 'cupcake',
-      prompt: 'What are the two syllables in SUNRISE?', stimulus: 's u n r i s e',
+      id: 's9_05', step: 9, strand: 'structural', skillCode: 'syllable_vce_compound', skillName: 'Two-syllable VCe', targetWord: 'sunrise',
+      prompt: 'What are the two syllables in SUNRISE?', stimulus: 'sunrise',
       choices: ['su · nrise', 'sun · rise', 'sunr · ise', 'sun · ris · e'], answer: 1,
       guidedChoices: ['sun · rise', 'su · nrise'], guidedAnswer: 0,
-      visualCue: '[sun] (closed) | [rise] (silent-e)',
-      guidedHint: 'Split right between the two smaller base words: sun and rise.',
+      visualCue: 'Spot the two smaller base words sitting side by side (closed syllable + silent-e syllable).',
+      guidedHint: 'Divide cleanly between the two smaller base words that form the compound word.',
       microLesson: {
         ruleTitle: 'Spot Closed + Silent-e Pairs',
         ruleBody: 'Many two-syllable words pair a closed syllable with a silent-e syllable: sun|rise, rep|tile, mis|take.',
@@ -1898,16 +1928,16 @@
           { word: 'reptile', breakdown: '[rep] | [tile]', cue: 'Short e + long i.' },
           { word: 'mistake', breakdown: '[mis] | [take]', cue: 'Short i + long a.' },
         ],
-        checkPrompt: 'Split REPTILE into two syllables.', checkStimulus: 'r e p t i l e',
+        checkPrompt: 'Split REPTILE into two syllables.', checkStimulus: 'reptile',
         checkChoices: ['rep · tile', 're · ptile'], checkAnswer: 0,
       },
     }),
     item({
       id: 's9_06', step: 9, strand: 'structural', skillCode: 'syllable_r_controlled', skillName: 'R-controlled syllables', targetWord: 'garden',
-      prompt: 'Which word has an r-controlled first syllable?', stimulus: 'gar · den',
+      prompt: 'Which word has an r-controlled first syllable?', stimulus: 'Check the first syllable of each choice for a vowel + r team.',
       choices: ['magnet', 'garden', 'candle', 'robot'], answer: 1,
       guidedChoices: ['garden', 'magnet'], guidedAnswer: 0,
-      visualCue: '[gar] | [den]  (ar team stays together)',
+      visualCue: 'Look for a vowel + r team (ar, or, er, ir, ur) kept intact in the first syllable.',
       guidedHint: 'Keep ar, or, er, ir, or ur together inside one syllable.',
       microLesson: {
         ruleTitle: 'Never Split a Vowel from Its Bossy r',
@@ -1916,7 +1946,7 @@
           { word: 'garden', breakdown: '[gar] | [den]', cue: 'ar stays intact.' },
           { word: 'harbor', breakdown: '[har] | [bor]', cue: 'Two r-controlled syllables.' },
         ],
-        checkPrompt: 'Split MARKET cleanly.', checkStimulus: 'm a r k e t',
+        checkPrompt: 'Split MARKET cleanly.', checkStimulus: 'market',
         checkChoices: ['mar · ket', 'ma · rket'], checkAnswer: 0,
       },
     }),
@@ -1925,7 +1955,7 @@
       prompt: 'Choose the word that completes this science note accurately.', stimulus: 'The iron paper clips clung to the bar ___.',
       choices: ['maple', 'magnet', 'muffin', 'market'], answer: 1,
       guidedChoices: ['magnet', 'market'], guidedAnswer: 0,
-      visualCue: 'iron paper clips clung -> [mag]-[net]',
+      visualCue: 'Use the science clue ("iron paper clips clung") and check both closed syllables.',
       guidedHint: 'Read both syllables cleanly and pick the object that pulls iron.',
       microLesson: {
         ruleTitle: 'Scoop Syllables into Smooth Words',
@@ -1942,7 +1972,7 @@
       prompt: 'What does SHELTER mean in this sentence?', stimulus: 'During the sudden hailstorm, hikers found shelter inside a dry wooden cabin.',
       choices: ['A loud storm', 'A place that protects from weather', 'A steep trail', 'A heavy backpack'], answer: 1,
       guidedChoices: ['A place that protects from weather', 'A steep trail'], guidedAnswer: 0,
-      visualCue: 'clues: "hailstorm" + "inside a dry wooden cabin"',
+      visualCue: 'Use the weather clue ("hailstorm") and example clue ("dry wooden cabin").',
       guidedHint: 'Think about what a dry cabin gives hikers during a hailstorm.',
       microLesson: {
         ruleTitle: 'Use Example Clues Inside the Sentence',
@@ -1959,7 +1989,7 @@
       prompt: 'How are maple trees and pine trees DIFFERENT in this passage?', stimulus: 'Both maple trees and pine trees grow tall in Maine forests. However, maple trees drop their wide leaves each autumn, while pine trees keep their green needles all winter.',
       choices: ['Only maple trees grow in Maine.', 'Maple trees lose leaves in autumn, while pines keep needles all winter.', 'Pine trees are always shorter than maples.', 'Neither tree grows in winter.'], answer: 1,
       guidedChoices: ['Maple trees lose leaves in autumn, while pines keep needles all winter.', 'Only maple trees grow in Maine.'], guidedAnswer: 0,
-      visualCue: 'contrast signals: "However" ... "while"',
+      visualCue: 'Spot the contrast words ("However" and "while") in sentence 2.',
       guidedHint: 'Look at the sentence starting with "However" to spot the difference.',
       microLesson: {
         ruleTitle: 'Contrast Signal Words',
@@ -1976,7 +2006,7 @@
       prompt: 'What is the main point of this lab note?', stimulus: 'Maya tested six classroom items with a bar magnet. The magnet pulled steel paper clips and iron nails, but it did not pull plastic rulers, wooden pencils, or brass keys.',
       choices: ['Magnets pull only certain metals like iron and steel.', 'Plastic rulers are heavier than iron nails.', 'All shiny objects stick to magnets.', 'Maya lost her brass keys.'], answer: 0,
       guidedChoices: ['Magnets pull only certain metals like iron and steel.', 'All shiny objects stick to magnets.'], guidedAnswer: 0,
-      visualCue: 'pulled iron/steel vs did not pull plastic/wood/brass',
+      visualCue: 'Compare the materials that stuck against the ones (including brass) that did not.',
       guidedHint: 'Notice which materials stuck and which ones (including brass!) did not.',
       microLesson: {
         ruleTitle: 'Synthesize Both Halves of an Experiment',
@@ -1992,10 +2022,10 @@
     // ==================== STEP 10: MULTISYLLABIC & AFFIXES (CAT TIER 8 -> SECONDARY BRIDGE) ====================
     item({
       id: 's10_01', step: 10, strand: 'structural', skillCode: 'prefix_un_re', skillName: 'Prefixes re- and un-', targetWord: 'replay',
-      prompt: 'What does the prefix RE- add to the base word in REPLAY?', stimulus: '[re] + play',
+      prompt: 'What does the prefix RE- add to the base word in REPLAY?', stimulus: 'replay',
       choices: ['Not', 'Again', 'Before', 'Without'], answer: 1,
       guidedChoices: ['Again', 'Before'], guidedAnswer: 0,
-      visualCue: '[re]- = again  ->  play again',
+      visualCue: 'Peel the front prefix off the base word and compare it with reread and rewrite.',
       guidedHint: 'Think about re-read, re-write, and re-play: you do the action one more time.',
       microLesson: {
         ruleTitle: 'Peel Prefixes Off the Front',
@@ -2004,16 +2034,16 @@
           { word: 'replay', breakdown: '[re] (again) + play', cue: 'Play again.' },
           { word: 'unfair', breakdown: '[un] (not) + fair', cue: 'Not fair.' },
         ],
-        checkPrompt: 'What does PREVIEW mean?', checkStimulus: '[pre] + view',
+        checkPrompt: 'What does PREVIEW mean?', checkStimulus: 'preview',
         checkChoices: ['look at before', 'look at never'], checkAnswer: 0,
       },
     }),
     item({
       id: 's10_02', step: 10, strand: 'structural', skillCode: 'prefix_dis_pre', skillName: 'Prefix dis-', targetWord: 'disagree',
-      prompt: 'Peel the prefix off DISAGREE. What does the whole word mean?', stimulus: '[dis] + agree',
+      prompt: 'Peel the prefix off DISAGREE. What does the whole word mean?', stimulus: 'disagree',
       choices: ['Agree before', 'Not agree / hold a different view', 'Agree quickly', 'Agree twice'], answer: 1,
       guidedChoices: ['Not agree / hold a different view', 'Agree before'], guidedAnswer: 0,
-      visualCue: '[dis]- (not/opposite) + agree',
+      visualCue: 'Peel the opening prefix off the base word and notice how it flips the meaning.',
       guidedHint: 'dis- reverses the base word, just like disconnect and disappear.',
       microLesson: {
         ruleTitle: 'dis- Signals Opposite or Not',
@@ -2022,17 +2052,17 @@
           { word: 'disconnect', breakdown: '[dis] + connect', cue: 'Undo a connection.' },
           { word: 'disagree', breakdown: '[dis] + agree', cue: 'Do not agree.' },
         ],
-        checkPrompt: 'What does DISAPPEAR mean?', checkStimulus: '[dis] + appear',
+        checkPrompt: 'What does DISAPPEAR mean?', checkStimulus: 'disappear',
         checkChoices: ['go out of sight', 'show up early'], checkAnswer: 0,
       },
     }),
     item({
       id: 's10_03', step: 10, strand: 'structural', skillCode: 'suffix_ful_less', skillName: 'Suffixes -ful and -less', targetWord: 'careless',
-      prompt: 'How does changing -FUL to -LESS change CAREFUL -> CARELESS?', stimulus: 'care + [ful]  vs  care + [less]',
+      prompt: 'How does changing -FUL to -LESS change CAREFUL -> CARELESS?', stimulus: 'careful  vs  careless',
       choices: ['From full of care to without care', 'From past to future', 'From one to many', 'From small to giant'], answer: 0,
       guidedChoices: ['From full of care to without care', 'From one to many'], guidedAnswer: 0,
-      visualCue: '-ful = full of  ·  -less = without',
-      guidedHint: '-ful means full of (helpful, hopeful); -less means without (helpless, careless).',
+      visualCue: 'Compare the two opposite endings on the same base word (like helpful vs helpless).',
+      guidedHint: 'Think of helpful vs helpless: the two endings show opposite amounts of the base word.',
       microLesson: {
         ruleTitle: 'Opposite Suffix Pairs: -ful and -less',
         ruleBody: 'Spot the ending right away: -ful adds "full of," while -less adds "without."',
@@ -2046,10 +2076,10 @@
     }),
     item({
       id: 's10_04', step: 10, strand: 'structural', skillCode: 'suffix_tion_ment', skillName: 'Noun endings -tion and -ment', targetWord: 'invention',
-      prompt: 'What is the base verb inside the word INVENTION?', stimulus: 'invent + [ion]',
+      prompt: 'What is the base verb inside the word INVENTION?', stimulus: 'invention',
       choices: ['vent', 'invent', 'inven', 'mention'], answer: 1,
       guidedChoices: ['invent', 'vent'], guidedAnswer: 0,
-      visualCue: '[invent] + ion -> something invented',
+      visualCue: 'Peel off the noun-making suffix at the end to reveal the base action word.',
       guidedHint: 'Peel off the -ion / -tion ending to uncover the action word.',
       microLesson: {
         ruleTitle: '-tion and -ment Turn Actions into Things',
@@ -2058,17 +2088,17 @@
           { word: 'invention', breakdown: '[invent] + ion', cue: 'Thing invented.' },
           { word: 'movement', breakdown: '[move] + ment', cue: 'Act of moving.' },
         ],
-        checkPrompt: 'What is the base word inside ENJOYMENT?', checkStimulus: 'enjoy + [ment]',
+        checkPrompt: 'What is the base word inside ENJOYMENT?', checkStimulus: 'enjoyment',
         checkChoices: ['enjoy', 'joyment'], checkAnswer: 0,
       },
     }),
     item({
       id: 's10_05', step: 10, strand: 'structural', skillCode: 'peel_three_parts', skillName: 'Peel prefix + base + suffix', targetWord: 'unhelpful',
-      prompt: 'Break UNHELPFUL into its three meaningful parts.', stimulus: 'u n h e l p f u l',
+      prompt: 'Break UNHELPFUL into its three meaningful parts.', stimulus: 'unhelpful',
       choices: ['un · help · ful', 'unh · elp · ful', 'un · hel · pful', 'unhelp · f · ul'], answer: 0,
       guidedChoices: ['un · help · ful', 'un · hel · pful'], guidedAnswer: 0,
-      visualCue: '[un] + [help] + [ful]',
-      guidedHint: 'Peel the prefix off the front (un-), peel the suffix off the back (-ful), and read the base word in the middle.',
+      visualCue: 'Peel the prefix off the front and the suffix off the back so the base word stays whole.',
+      guidedHint: 'Spot a 2-letter front prefix and a 3-letter ending suffix surrounding the middle base word.',
       microLesson: {
         ruleTitle: 'Peel Front, Peel Back, Read the Middle',
         ruleBody: 'Even a 9-letter word becomes easy when you peel the prefix and suffix off the base word.',
@@ -2076,17 +2106,17 @@
           { word: 'unhelpful', breakdown: '[un] + [help] + [ful]', cue: 'Not full of help.' },
           { word: 'reusable', breakdown: '[re] + [use] + [able]', cue: 'Able to use again.' },
         ],
-        checkPrompt: 'Peel REUSABLE into parts.', checkStimulus: 're + us(e) + able',
+        checkPrompt: 'Peel REUSABLE into parts.', checkStimulus: 'reusable',
         checkChoices: ['re · us(e) · able', 'reu · sa · ble'], checkAnswer: 0,
       },
     }),
     item({
       id: 's10_06', step: 10, strand: 'structural', skillCode: 'three_syllable_decode', skillName: '3-syllable division', targetWord: 'important',
-      prompt: 'How many syllables are in IMPORTANT?', stimulus: 'im · por · tant',
+      prompt: 'How many syllables are in IMPORTANT?', stimulus: 'important',
       choices: ['2 syllables', '3 syllables', '4 syllables', '5 syllables'], answer: 1,
       guidedChoices: ['3 syllables', '4 syllables'], guidedAnswer: 0,
-      visualCue: '[im] · [por] · [tant] = 3',
-      guidedHint: 'Count the three vowel chunks: im - por - tant.',
+      visualCue: 'Hold a hand under your chin and count each separate vowel beat.',
+      guidedHint: 'Say the word slowly and count each distinct vowel beat from start to finish.',
       microLesson: {
         ruleTitle: 'Find Each Vowel Chunk in 3+ Syllable Words',
         ruleBody: 'Every syllable centers on one vowel sound. Scoop im | por | tant and blend smoothly.',
@@ -2094,17 +2124,17 @@
           { word: 'important', breakdown: '[im] | [por] | [tant]', cue: '3 syllables.' },
           { word: 'adventure', breakdown: '[ad] | [ven] | [ture]', cue: '3 syllables.' },
         ],
-        checkPrompt: 'How many syllables are in ADVENTURE?', checkStimulus: 'ad · ven · ture',
+        checkPrompt: 'How many syllables are in ADVENTURE?', checkStimulus: 'adventure',
         checkChoices: ['3 syllables', '2 syllables'], checkAnswer: 0,
       },
     }),
     item({
       id: 's10_07', step: 10, strand: 'vocabulary', skillCode: 'root_port_spect', skillName: 'Latin root clues', targetWord: 'transport',
-      prompt: 'The root PORT means "carry." What does TRANSPORT mean?', stimulus: 'trans (across) + [port] (carry)',
+      prompt: 'The root PORT means "carry." What does TRANSPORT mean?', stimulus: 'transport',
       choices: ['Look closely at something', 'Carry across from one place to another', 'Write a story', 'Build a wall'], answer: 1,
       guidedChoices: ['Carry across from one place to another', 'Look closely at something'], guidedAnswer: 0,
-      visualCue: '[trans] (across) + [port] (carry)',
-      guidedHint: 'Put "across" + "carry" together: trucks and ferries transport goods.',
+      visualCue: 'Combine the front prefix (trans- = across) with the root meaning given in the question.',
+      guidedHint: 'Think about what trucks and ferries do when they move goods across a distance.',
       microLesson: {
         ruleTitle: 'Word Roots Unlock Whole Word Families',
         ruleBody: 'Learning one root unlocks dozens of academic words: port (carry) appears in transport, portable, export, and import.',
@@ -2112,7 +2142,7 @@
           { word: 'portable', breakdown: '[port] (carry) + able', cue: 'Able to be carried.' },
           { word: 'transport', breakdown: 'trans (across) + [port]', cue: 'Carry across.' },
         ],
-        checkPrompt: 'What does PORTABLE mean?', checkStimulus: '[port] (carry) + able',
+        checkPrompt: 'What does PORTABLE mean?', checkStimulus: 'portable',
         checkChoices: ['easy to carry', 'too big to move'], checkAnswer: 0,
       },
     }),
@@ -2121,7 +2151,7 @@
       prompt: 'What does CONSERVE mean in this sentence?', stimulus: 'During the dry summer, towns asked families to conserve water by taking shorter showers.',
       choices: ['Use carefully so it is not wasted', 'Boil quickly', 'Pour onto sidewalks', 'Measure in liters'], answer: 0,
       guidedChoices: ['Use carefully so it is not wasted', 'Measure in liters'], guidedAnswer: 0,
-      visualCue: 'clues: "dry summer" + "shorter showers"',
+      visualCue: 'Pair the shortage clue ("dry summer") with the action clue ("shorter showers").',
       guidedHint: 'Shorter showers during a dry summer help save water.',
       microLesson: {
         ruleTitle: 'Pair Problem + Action to Unlock Academic Verbs',
@@ -2129,16 +2159,16 @@
         workedExamples: [
           { word: 'conserve water', breakdown: 'save during drought', cue: 'Use without wasting.' },
         ],
-        checkPrompt: 'What does PREDICTABLE mean: Because the tide follows the moon, high tide is predictable.', checkStimulus: 'pre (before) + dict (say) + able',
+        checkPrompt: 'What does PREDICTABLE mean: Because the tide follows the moon, high tide is predictable.', checkStimulus: 'pre + dict + able',
         checkChoices: ['able to be told ahead of time', 'impossible to measure'], checkAnswer: 0,
       },
     }),
     item({
-      id: 's10_09', step: 10, strand: 'comprehension', skillCode: 'multi_evidence', skillName: 'Evidence-based claim', targetWord: 'invention',
+      id: 's10_09', step: 10, strand: 'comprehension', skillCode: 'multi_evidence', skillName: 'Evidence-based claim', targetWord: 'reusable',
       prompt: 'Which detail from the passage best supports the claim that reusable solar lanterns help rural clinics?', stimulus: 'Solar lanterns store daytime sunlight in small batteries. Clinics without steady power lines use them for evening care without buying kerosene fuel each week.',
       choices: ['Sunlight feels warm in summer.', 'Clinics use them for evening care without buying kerosene each week.', 'Batteries come in many colors.', 'Lanterns are smaller than trucks.'], answer: 1,
       guidedChoices: ['Clinics use them for evening care without buying kerosene each week.', 'Batteries come in many colors.'], guidedAnswer: 0,
-      visualCue: 'Direct link: evening care + no weekly fuel cost',
+      visualCue: 'Find the exact sentence showing HOW clinics benefit directly.',
       guidedHint: 'Pick the sentence that directly shows HOW clinics benefit.',
       microLesson: {
         ruleTitle: 'Match Claim to Specific Evidence',
@@ -2151,11 +2181,11 @@
       },
     }),
     item({
-      id: 's10_10', step: 10, strand: 'comprehension', skillCode: 'multi_structure', skillName: 'Problem and solution', targetWord: 'discover',
+      id: 's10_10', step: 10, strand: 'comprehension', skillCode: 'multi_structure', skillName: 'Problem and solution', targetWord: 'sidewalks',
       prompt: 'How is this short passage organized?', stimulus: 'City sidewalks heat up rapidly in July because dark pavement absorbs sunlight. Planting shade trees along busy blocks lowers street temperatures and cools waiting riders.',
       choices: ['Problem and solution', 'Step-by-step recipe', 'Chronological biography', 'Poem with rhyme'], answer: 0,
       guidedChoices: ['Problem and solution', 'Step-by-step recipe'], guidedAnswer: 0,
-      visualCue: 'Sentence 1 = problem (hot sidewalks) · Sentence 2 = solution (shade trees)',
+      visualCue: 'Check the job of each sentence: Sentence 1 names an issue; Sentence 2 presents a fix.',
       guidedHint: 'Notice how Sentence 1 names an issue and Sentence 2 explains a fix.',
       microLesson: {
         ruleTitle: 'Spot Problem -> Solution Text Structure',
@@ -2173,24 +2203,24 @@
   var PLACEMENT_ITEMS = [
     { id: 'pl_1a', step: 1, strand: 'phonological', prompt: 'Which word rhymes with SUN?', stimulus: 'sun', choices: ['fun', 'sit', 'cup', 'dog'], answer: 0 },
     { id: 'pl_1b', step: 1, strand: 'phonological', prompt: 'How many syllable beats are in TIGER?', stimulus: 'tiger', choices: ['1 beat', '2 beats', '3 beats', '4 beats'], answer: 1 },
-    { id: 'pl_2a', step: 2, strand: 'phonological', prompt: 'Blend /m/ · /a/ · /p/.', stimulus: '/m/ · /a/ · /p/', choices: ['mop', 'map', 'mat', 'nap'], answer: 1 },
+    { id: 'pl_2a', step: 2, strand: 'phonological', prompt: 'Which word rhymes with CAP and starts with the same sound as MOON?', stimulus: 'Check the starting sound and ending rhyme.', choices: ['mop', 'map', 'mat', 'nap'], answer: 1 },
     { id: 'pl_2b', step: 2, strand: 'phonics', prompt: 'Which word has the short /e/ sound (like EDGE)?', stimulus: 'short /e/', choices: ['pig', 'peg', 'pug', 'pat'], answer: 1 },
-    { id: 'pl_3a', step: 3, strand: 'phonics', prompt: 'Choose the right spelling for /h/ · /o/ · /p/.', stimulus: 'The frog can ___.', choices: ['hap', 'hop', 'hip', 'hub'], answer: 1 },
+    { id: 'pl_3a', step: 3, strand: 'phonics', prompt: 'Choose the short-vowel word that completes the sentence.', stimulus: 'The frog can ___ over the wet log.', choices: ['hap', 'hop', 'hip', 'hub'], answer: 1 },
     { id: 'pl_3b', step: 3, strand: 'comprehension', prompt: 'Which word completes the sentence?', stimulus: 'The tired cat took a long ___.', choices: ['map', 'nap', 'tap', 'cap'], answer: 1 },
-    { id: 'pl_4a', step: 4, strand: 'phonics', prompt: 'Choose the right spelling for /d/ · /u/ · /k/ after a short vowel.', stimulus: 'd · u · /k/', choices: ['duk', 'duck', 'duc', 'dukk'], answer: 1 },
+    { id: 'pl_4a', step: 4, strand: 'phonics', prompt: 'Choose the right spelling for the water bird that quacks (short vowel + /k/ ending).', stimulus: 'The ___ swam across the pond.', choices: ['duk', 'duck', 'duc', 'dukk'], answer: 1 },
     { id: 'pl_4b', step: 4, strand: 'phonics', prompt: 'Which word starts with the /sh/ digraph?', stimulus: 'Listen for the first sound.', choices: ['chip', 'ship', 'sip', 'skip'], answer: 1 },
-    { id: 'pl_5a', step: 5, strand: 'phonics', prompt: 'Choose the right spelling for /p/ · /l/ · /a/ · /n/ · /t/.', stimulus: 'Water the ___.', choices: ['plan', 'pant', 'plant', 'plate'], answer: 2 },
-    { id: 'pl_5b', step: 5, strand: 'phonics', prompt: 'Choose the right spelling for /l/ · /a/ · /m/ · /p/.', stimulus: 'Turn on the ___.', choices: ['lap', 'lamp', 'limp', 'lump'], answer: 1 },
+    { id: 'pl_5a', step: 5, strand: 'phonics', prompt: 'Choose the word with BOTH a beginning blend and an ending blend that fits the sentence.', stimulus: 'Water the green ___ on the sunny sill.', choices: ['plan', 'pant', 'plant', 'plate'], answer: 2 },
+    { id: 'pl_5b', step: 5, strand: 'phonics', prompt: 'Choose the ending-blend word that fits the sentence.', stimulus: 'Turn on the bright ___ so we can read.', choices: ['lap', 'lamp', 'limp', 'lump'], answer: 1 },
     { id: 'pl_6a', step: 6, strand: 'phonics', prompt: 'Add silent e to CAP to spell the long /a/ word.', stimulus: 'cap + e', choices: ['clap', 'cape', 'cope', 'caps'], answer: 1 },
     { id: 'pl_6b', step: 6, strand: 'phonics', prompt: 'Combine MAKE + ING cleanly.', stimulus: 'make + ing', choices: ['makeing', 'making', 'makking', 'mackin'], answer: 1 },
-    { id: 'pl_7a', step: 7, strand: 'phonics', prompt: 'Spell the word for water falling from clouds: /r/ · /ay/ · /n/.', stimulus: 'The ___ fell from the clouds.', choices: ['ran', 'rain', 'rayn', 'rane'], answer: 1 },
+    { id: 'pl_7a', step: 7, strand: 'phonics', prompt: 'Choose the right vowel-team spelling for water falling from clouds.', stimulus: 'The ___ fell from the dark clouds.', choices: ['ran', 'rain', 'rayn', 'rane'], answer: 1 },
     { id: 'pl_7b', step: 7, strand: 'phonics', prompt: 'Which word has the r-controlled /or/ sound?', stimulus: 'Listen for the vowel sound.', choices: ['hard', 'horn', 'herd', 'hurt'], answer: 1 },
-    { id: 'pl_8a', step: 8, strand: 'phonics', prompt: 'Choose the right spelling for /b/ · /r/ · /i/ · /j/.', stimulus: 'br · i · /j/', choices: ['brige', 'bridge', 'brij', 'bridg'], answer: 1 },
+    { id: 'pl_8a', step: 8, strand: 'phonics', prompt: 'Choose the right spelling for the structure that carries a road over a river.', stimulus: 'Cars crossed the steel ___ over the river.', choices: ['brige', 'bridge', 'brij', 'bridg'], answer: 1 },
     { id: 'pl_8b', step: 8, strand: 'phonics', prompt: 'In which word does C make the soft /s/ sound?', stimulus: 'Say the first sound in each word.', choices: ['cabin', 'city', 'cup', 'cold'], answer: 1 },
-    { id: 'pl_9a', step: 9, strand: 'structural', prompt: 'How do we split CANDLE using the consonant-le rule?', stimulus: 'c a n d l e', choices: ['cand · le', 'can · dle', 'ca · ndle', 'c · andle'], answer: 1 },
-    { id: 'pl_9b', step: 9, strand: 'structural', prompt: 'Where should we split RABBIT into two closed syllables?', stimulus: 'r a b b i t', choices: ['ra · bbit', 'rab · bit', 'rabb · it', 'r · abbit'], answer: 1 },
+    { id: 'pl_9a', step: 9, strand: 'structural', prompt: 'How do we split CANDLE using the consonant-le rule?', stimulus: 'candle', choices: ['cand · le', 'can · dle', 'ca · ndle', 'c · andle'], answer: 1 },
+    { id: 'pl_9b', step: 9, strand: 'structural', prompt: 'Where should we split RABBIT into two closed syllables?', stimulus: 'rabbit', choices: ['ra · bbit', 'rab · bit', 'rabb · it', 'r · abbit'], answer: 1 },
     { id: 'pl_10a', step: 10, strand: 'structural', prompt: 'Break UNHELPFUL into prefix + base + suffix.', stimulus: 'unhelpful', choices: ['un · help · ful', 'unh · elp · ful', 'un · hel · pful', 'unhelp · f · ul'], answer: 0 },
-    { id: 'pl_10b', step: 10, strand: 'vocabulary', prompt: 'The root PORT means "carry." What does TRANSPORT mean?', stimulus: 'trans + port', choices: ['Look closely', 'Carry across from one place to another', 'Write a report', 'Build a bridge'], answer: 1 },
+    { id: 'pl_10b', step: 10, strand: 'vocabulary', prompt: 'The root PORT means "carry." What does TRANSPORT mean?', stimulus: 'transport', choices: ['Look closely', 'Carry across from one place to another', 'Write a report', 'Build a bridge'], answer: 1 },
   ].map(function (question, i) {
     var slot = blockPosition('placement/' + Math.floor(i / 4), i % 4, 4, 4, 0);
     return placeKey(question, 'choices', 'answer', slot);
@@ -2215,6 +2245,15 @@
 
   function getPlacementItemsForStep(step) {
     var n = Math.round(Number(step) || 1);
+    if (n >= 11) {
+      var pu = root && root.AlloReadingPathwayPowerUp;
+      if (!pu && typeof require === 'function') {
+        try { pu = require('./packets_pathway_powerup.js'); } catch (_) {}
+      }
+      if (pu && typeof pu.getPlacementItemsForStep === 'function') {
+        return pu.getPlacementItemsForStep(n);
+      }
+    }
     return PLACEMENT_ITEMS.filter(function (it) { return it.step === n; });
   }
 
@@ -2312,25 +2351,29 @@
       'Say “sun, fun, sit.” Which two end the same way?',
       'Say “top, mop.” Change the first sound in top to /h/. Does it still rhyme?',
       'Listen to “log, leg, dog.” Point or say which two rhyme. Say the matching part.',
-      'Log and dog share the ending /og/. Accept a local pronunciation or substitute a familiar rhyming pair.'),
+      'Log and dog share the ending /og/. Accept a local pronunciation or substitute a familiar rhyming pair.',
+      'sun fun cat hat mop top log dog'),
     beats: lesson('sounds', 'Hear the beats in a spoken word.',
       'Say “rainbow.” Move one counter for rain and one for bow. I hear two beats.',
       'Say “sunshine” and slide a counter for each beat. Join the parts again.',
       'Compare “fish” and “banana.” Which needs more counters?',
       'Say “picnic.” Show each beat with a counter. Join the beats to say the whole word.',
-      'Two counters, one for pic and one for nic.'),
+      'Two counters, one for pic and one for nic.',
+      'rainbow sunshine basket window tiger pencil picnic banana'),
     firstSound: lesson('sounds', 'Match a spoken sound to a letter.',
       'Stretch the first sound in “moon.” I hear /m/. I can show that sound with m.',
       'Listen to “sun” and “sock.” Find the letter for the sound they start with.',
       'Say “map” and “mat” slowly. Point to the letter for their shared first sound.',
       'Listen to “fan, fish, van.” Which two start alike? Show the letter for that sound.',
-      'Fan and fish begin with /f/, spelled f.'),
+      'Fan and fish begin with /f/, spelled f.',
+      'moon map mat sun sock fan fish top'),
     soundMap: lesson('sounds', 'Pull a word apart into sounds, then blend it again.',
       'Say “mat.” Move three counters as you say /m/ /ă/ /t/. Slide them together and say mat.',
       'Map the sounds in “sun.” Touch the first and last counters as you say their sounds.',
       'Change the first sound of “sun” to /r/. Blend the new word.',
       'Map the sounds of “lip.” Then change the last sound to /d/. Say the new word.',
-      'Three sounds. Changing /p/ to /d/ makes lid.'),
+      'Three sounds. Changing /p/ to /d/ makes lid.',
+      'map sit peg hot cup fan fin log'),
     short: lesson('chain', 'Read the middle vowel when one sound changes.',
       'Read “map.” Point to the middle letter. Change a to o and blend “mop.” The first and last sounds stay in place.',
       'Build “sat.” Swap a for i. Slide through all three sounds.',
@@ -2415,6 +2458,13 @@
       'A label says “refillable.” Explain which parts tell you what can happen to the bottle.',
       'Re- means again, fill is the base, and -able means it can be done. The bottle can be filled again.',
       'reuse reusable helpful unhelpful careful careless refill refillable'),
+    powerupAffixes: lesson('morphology', 'Decode academic prefixes and suffixes and connect them inside a complete clause.',
+      'In “reconstruct,” re- (again) + con- (together) + struct (build) means build back together. Then link it in a clause: “Although storms eroded the seawall, crews will reconstruct it.”',
+      'Peel apart “dependable” and “treeless.” How does each suffix change the base word’s meaning and role?',
+      'Start a sentence with “Because” and use “reconstruct” or “unsteady” inside the main clause.',
+      'Break “unpredictable” into prefix, base, and suffix, then use it in a complete sentence opening with “Although.”',
+      'Un- (not) + predict (tell ahead) + -able (able to be) = not predictable ahead of time. Check for a comma after the opening Although clause and a complete main clause.',
+      'reconstruct dependable treeless unsteady unpredictable transport disrupt illegible'),
     roots: lesson('morphology', 'Use a shared root and context to infer word meaning.',
       'Compare “transport” and “portable.” I see port in both. Transport carries things across a distance. A portable radio can be carried.',
       'Spot graph in “autograph” and “biography.” How does writing connect the two?',
@@ -2473,7 +2523,8 @@
       'Read “The results of the study (show / shows) a trend.” Cover the phrase and choose the verb.',
       'Change results to result. What changes in the verb? Explain why.',
       'Choose and explain the verb in “The list of deadlines (is / are) on the wall.”',
-      'Is agrees with the singular subject list. Of deadlines describes the list.'),
+      'Is agrees with the singular subject list. Of deadlines describes the list.',
+      'collection reveals results show list is each transmits'),
     cause: lesson('sentence', 'Connect a reason with its result.',
       '“Because the trail flooded, we took the road.” I put because before the cause. Taking the road is what followed.',
       'Name the cause and effect in “The paper curled because it got wet.”',
@@ -2503,7 +2554,8 @@
       'Read “The road closed; therefore, we turned back.” Cover the transition and check each clause.',
       'Try a period in place of the semicolon. What else changes?',
       'Join “The gate was locked” and “we waited outside” in one sentence using therefore.',
-      '“The gate was locked; therefore, we waited outside.” Check the semicolon and the comma after therefore.'),
+      '“The gate was locked; therefore, we waited outside.” Check the semicolon and the comma after therefore.',
+      'however therefore consequently nevertheless moreover conversely'),
     colon: lesson('sentence', 'Introduce a list or explanation after a complete thought.',
       '“I packed three things: a map, a pen and water.” The words before the colon form a full sentence. The list explains three things.',
       'Does “We need” stand alone before a list? Add “two supplies” to complete the thought.',
@@ -2599,7 +2651,8 @@
       'A timetable shows an early bus. A rider says it is crowded. What can each source tell us?',
       'Would one rider’s report justify a claim about every bus? Frame a more precise statement.',
       'A survey says most students want longer library hours. A budget lists funds for one extra afternoon. Propose a change and explain how both sources support it.',
-      'A trial of one extra afternoon responds to student interest and stays within the available funds. Look for both sources.'),
+      'A trial of one extra afternoon responds to student interest and stays within the available funds. Look for both sources.',
+      'corroborate qualify synthesize contrast evidence scope criteria converge'),
   };
 
   var api = {

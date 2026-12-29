@@ -560,7 +560,7 @@ describe('Wave 5A — #5 Static, CSP, A11y, US English, Contrast & siteBuild.pla
 
     for (const spec of pageSpecs) {
       const html = fs.readFileSync(path.join(ROOT, spec.file), 'utf8');
-      expect(html, `${spec.file} CSP`).toContain("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'");
+      expect(html, `${spec.file} CSP`).toContain("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'");
       expect(html, `${spec.file} British`).not.toMatch(BRITISH);
       expect(html, `${spec.file} Check a file`).not.toMatch(/Check a file/i);
       expect(html, `${spec.file} inline style/script/handlers`).not.toMatch(/<script(?![^>]*\bsrc=)|<style\b|\son[a-z]+\s*=|\sstyle\s*=|<form\b/i);

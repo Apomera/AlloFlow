@@ -3,10 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';">
 <title>Transfer Map: SMCC AAS Hospitality Management to USM BA Tourism and Hospitality</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
-  html, body { max-width: 100%; overflow-x: clip; }
+  html, body { max-width: 100%;  }
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 54rem; padding: 2rem 1.25rem 3rem; line-height: 1.62; overflow-wrap: break-word; }
   a { color: #1e3a8a; text-underline-offset: 2px; }
   .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #fff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
@@ -32,10 +34,13 @@
     table { page-break-inside: auto; }
     tr { page-break-inside: avoid; }
   }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) { a:focus-visible { outline: 3px solid Highlight; } th, td { border: 1px solid CanvasText; } }
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 <header class="paper-header">
   <p class="kicker">University of Southern Maine · Office of Transfer Affairs · July 2024 · AlloFlow Accessible Rebuild (Unsigned Draft)</p>
   <h1>Transfer Map: SMCC AAS Hospitality Management to USM BA Tourism and Hospitality</h1>
@@ -59,7 +64,7 @@
 
   <section id="sec-gened" aria-labelledby="h-gened">
     <h2 id="h-gened">2. SMCC AAS General Education Requirements (22 Credits)</h2>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="SMCC General Education Equivalencies Table">
+    <div class="table-wrap" tabindex="0">
       <table id="tab-gened">
         <caption><strong>Table 1.</strong> SMCC AAS General Education requirements and USM equivalencies (22 credits accepted).</caption>
         <thead>
@@ -81,7 +86,7 @@
 
   <section id="sec-major" aria-labelledby="h-major">
     <h2 id="h-major">3. SMCC AAS Major Requirements (40 Credits; 62 Total SMCC Credits)</h2>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="SMCC Major Equivalencies Table">
+    <div class="table-wrap" tabindex="0">
       <table id="tab-major">
         <caption><strong>Table 2.</strong> SMCC AAS Hospitality Management major courses and USM equivalencies (40 major credits; 62 total SMCC credits accepted).</caption>
         <thead>
@@ -111,7 +116,7 @@
 
   <section id="sec-usm" aria-labelledby="h-usm">
     <h2 id="h-usm">4. Remaining USM BA Tourism &amp; Hospitality Requirements (Years 3 &amp; 4)</h2>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="Remaining USM Coursework Years 3 and 4">
+    <div class="table-wrap" tabindex="0">
       <table id="tab-rem">
         <caption><strong>Table 3.</strong> Remaining USM courses for Years 3 and 4 (58-64 USM credits; 121-126 total degree credits).</caption>
         <thead>

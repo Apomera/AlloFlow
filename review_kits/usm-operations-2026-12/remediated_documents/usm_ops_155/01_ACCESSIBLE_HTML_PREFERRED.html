@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';">
   <title>MSW Curriculum Guide: One-Year Advanced Standing Cohort</title>
   <style>
   :root {
@@ -15,7 +17,7 @@
     --row-alt: #f8fafc;
   }
   *, *::before, *::after { box-sizing: border-box; }
-  html { font-size: 16px; max-width: 100%; overflow-x: clip; }
+  html { font-size: 16px; max-width: 100%;  }
   body {
     font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
     color: var(--ink);
@@ -123,10 +125,13 @@
     tr, .callout { break-inside: avoid; }
     h2, h3 { break-after: avoid; }
   }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) { a:focus-visible { outline: 3px solid Highlight; } th, td { border: 1px solid CanvasText; } }
 </style>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
   <header class="doc-header">
     <p class="eyebrow">University of Southern Maine | School of Social Work (MSW Program)</p>
     <h1>MSW Curriculum Guide: One-Year Advanced Standing Cohort</h1>
@@ -144,7 +149,7 @@
       
     <section aria-labelledby="yr-1">
       <h2 id="yr-1">Year One</h2>
-      <div class="table-wrap" role="region" tabindex="0" aria-label="Year One Fall and Spring Courses (One-Year Advanced Standing MSW Cohort)">
+      <div class="table-wrap" tabindex="0">
   <table>
     <caption>Year One Fall and Spring Courses (One-Year Advanced Standing MSW Cohort)</caption>
     <thead><tr><th scope="col">Fall Semester</th><th scope="col">Spring Semester</th></tr></thead>

@@ -2,7 +2,7 @@
   "checkedOn": "2026-12-26",
   "scope": "Portland guide and two-page print version. Contact channels, class duration, schedule, FFY 2023 program rows and specified disclosures. Excludes the full 51-page conversion, service availability and eligibility. See pilotBrief for the separate proposal.",
   "sourceSha256": "09d4d768897d106e9f01625ce5df3174aacb88e093a8eae31a1c108bffe346b0",
-  "htmlSha256": "ac57d38ee645f92a7d270a25cbdee2de970c894e41b00839334a7c0f5cbbf6ba",
+  "htmlSha256": "3694a0c24adc28b30a1a621bda5e906624753868210a13394ceed24e80962b77",
   "pdfSha256": "8b8e25d0edbe384ae6d5b60521b052b900068ebc8093d05594b3139212a97f04",
   "veraPDF": {
     "version": "1.30.2",
@@ -45,7 +45,7 @@
   },
   "pilotBrief": {
     "scope": "First page of the proposed pilot only. The full protocol, budget, update exercise and handoff sheet are in caregiver-pilot.html.",
-    "htmlSha256": "31c1d57669c02148245a1f7df643668953c4307b88619b292f29bcfe20903579",
+    "htmlSha256": "c87435106e0edaab47d1957cad23a0d46f657e6f55f157149f1bae4f3a0940ac",
     "pdfSha256": "1a11ae1cb5b8d7aefb596d394a9b4a8ef35ca29700fe90adb2b68bfe8e003b27",
     "veraPDF": {
       "version": "1.30.2",
@@ -113,7 +113,7 @@
   },
   "fieldGuide": {
     "scope": "Six fictional scoring cases for facilitators. Three printable pages and an editable offline text template. No participant results. The first-attempt sequences, prompts and discussion thresholds are checked against the pilot.",
-    "htmlSha256": "bb3f5a787749a61de57d57da8750419511b9c93fd72df18d7ea93b765f0398ea",
+    "htmlSha256": "e80945bc54ee74508c4cd30a66a19f658a453bf1d8f79cafac34c7b1bb42787f",
     "pdfSha256": "98a18300e8a5ccdfe09feeac3efd8542f628c917964f64be70de20c32e6ec305",
     "textSha256": "fd2ee7f45b871dd8eaa50a68dd84c8c4e9f5a1fb8c7d199727db34b0c868c536",
     "veraPDF": {

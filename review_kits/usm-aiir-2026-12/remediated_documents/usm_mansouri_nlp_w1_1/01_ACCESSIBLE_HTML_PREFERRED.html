@@ -1,6 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
+<html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Natural Language Processing: Session 1, Introduction</title>
@@ -32,14 +31,18 @@
   code { font-family: ui-monospace, Consolas, monospace; font-size: 0.86em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
   pre code { background: transparent; padding: 0; }
   .callout { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0f766e; border-radius: 6px; padding: 0.85rem 1rem; margin: 1rem 0; font-size: 0.92rem; }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+
+  @media (forced-colors: active) { a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px; } table, th, td, aside, nav { border-color: CanvasText; } }
 </style>
-</head>
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; connect-src 'none'; form-action 'none'; object-src 'none';"></head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 <header class="paper-header">
-  <p class="kicker">University of Southern Maine &middot; Department of Computer Science &middot; Natural Language Processing (Spring 2023) &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
+  <p class="kicker">University of Southern Maine · Department of Computer Science · Natural Language Processing (Spring 2023) · AlloFlow Accessible Rebuild (Unsigned Draft)</p>
   <h1>Natural Language Processing: Session 1, Introduction</h1>
-  <p class="meta"><strong>Instructor:</strong> Behrooz Mansouri &middot; Department of Computer Science, University of Southern Maine</p>
+  <p class="meta"><strong>Instructor:</strong> Behrooz Mansouri · Department of Computer Science, University of Southern Maine</p>
   <p class="meta"><strong>Public Source:</strong> <a href="https://cs.usm.maine.edu/~behrooz.mansouri/courses/Slides_NLP_23/Natural%20Language%20Processing%20--%20Session%201%20-%20Introduction.pdf">USM NLP Session 1 Slides PDF</a> (USM Natural Language Processing (Spring 2023, Session 1, 55 slides))</p>
 </header>
 <nav class="toc" aria-label="Table of contents">
@@ -53,21 +56,24 @@
   </ol>
 </nav>
 <main id="main-content">
+  <aside class="callout scope-notice" data-allo-scope-disclosure="1" aria-label="Document scope disclosure">
+    <p><strong>Condensed Study Guide Edition (55 Original Slides):</strong> This accessible HTML and PDF/UA-2 rebuild synthesizes the key concepts, definitions, formulas, and summary tables from Dr. Mansouri’s 55-slide lecture deck rather than reproducing every visual slide verbatim. Consult the complete original slide deck in <a href="00_ORIGINAL_SOURCE.pdf"><code>00_ORIGINAL_SOURCE.pdf</code></a> alongside this study guide during human accessibility review.</p>
+  </aside>
 
   <section id="sec-1" aria-labelledby="sec-1-h">
-    <h2 id="sec-1-h">1. Course Overview, Organization, and Schedule (Slides 1&ndash;12)</h2>
+    <h2 id="sec-1-h">1. Course Overview, Organization, and Schedule (Slides 1–12)</h2>
     <p>This course introduces computational linguistics, also known as Natural Language Processing (NLP), providing theoretical foundations and hands-on lab practice in computational approaches to human language text using Python. Core topics include machine learning for NLP, language modeling, part-of-speech tagging, parsing, information extraction, machine translation, text generation, and automatic summarization.</p>
     <h3>Learning Outcomes and Course Policies</h3>
     <ul>
       <li>Describe fundamental concepts and techniques of NLP, analyze system performance with appropriate evaluation measures, design real-world NLP applications, and analyze large-volume text data.</li>
       <li><strong>Project-Based Format:</strong> No final exam. Course work consists of 5 Python assignments plus a team project (proposal after Spring break, report and presentation on the final exam date).</li>
-      <li><strong>Student Hours and Communication:</strong> Mondays 15:30&ndash;16:30 and Tuesdays 11:00&ndash;12:00. Emails must use the subject prefix <code>NLP-Main Message</code>. Questions on assignments/projects should be asked at least 24 hours before the deadline.</li>
-      <li><strong>Late Policy:</strong> Late submissions are accepted up to 48 hours after the deadline with a <span class="eq-inline" role="math" aria-label="20 percent sign" data-allo-latex="20\%" data-allo-spoken="20 percent sign"><math aria-label="20 percent sign" alttext="20 percent sign"><mrow><mn>20</mn><mi>%</mi></mrow></math></span> penalty. Grade disputes must be raised within one week. See the <a href="https://cs.usm.maine.edu/~behrooz.mansouri/courses/NLP2023.html">USM NLP Spring 2023 Course Page</a>.</li>
+      <li><strong>Student Hours and Communication:</strong> Mondays 15:30–16:30 and Tuesdays 11:00–12:00. Emails must use the subject prefix <code>NLP-Main Message</code>. Questions on assignments/projects should be asked at least 24 hours before the deadline.</li>
+      <li><strong>Late Policy:</strong> Late submissions are accepted up to 48 hours after the deadline with a 20% penalty. Grade disputes must be raised within one week. See the <a href="https://cs.usm.maine.edu/~behrooz.mansouri/courses/NLP2023.html">USM NLP Spring 2023 Course Page</a>.</li>
     </ul>
 
-    <div class="table-wrap" role="region" tabindex="0" aria-label="Table 1. Spring 2023 NLP Course Schedule (Sessions 1&amp;ndash;14, Slide 11).">
+    <div class="table-wrap">
       <table id="tab-schedule">
-        <caption><strong>Table 1.</strong> Spring 2023 NLP Course Schedule (Sessions 1&ndash;14, Slide 11).</caption>
+        <caption><strong>Table 1.</strong> Spring 2023 NLP Course Schedule (Sessions 1–14, Slide 11).</caption>
         <thead><tr><th scope="col">Session</th><th scope="col">Topic</th><th scope="col">Session</th><th scope="col">Topic</th></tr></thead>
         <tbody>
           <tr><th scope="row">1</th><td>Introduction</td><th scope="row">8</th><td>Vector Semantics</td></tr>
@@ -91,7 +97,7 @@
   </section>
 
   <section id="sec-2" aria-labelledby="sec-2-h">
-    <h2 id="sec-2-h">2. What Is Natural Language Processing? (Slides 14&ndash;21)</h2>
+    <h2 id="sec-2-h">2. What Is Natural Language Processing? (Slides 14–21)</h2>
     <p>NLP is the set of methods for making human language accessible to computers (Jacob Eisenstein), at the intersection of Computer Science (Artificial Intelligence) and linguistics (Christopher Manning), enabling computers to perform human language tasks such as machine translation, summarization, and question answering (Behrooz Mansouri).</p>
     <ul>
       <li><strong>Data Processing vs. Language Processing:</strong> The Unix <code>wc</code> utility performs ordinary data processing when counting bytes or lines, but becomes a language processing system when counting words because it must define what constitutes a word.</li>
@@ -101,10 +107,10 @@
   </section>
 
   <section id="sec-3" aria-labelledby="sec-3-h">
-    <h2 id="sec-3-h">3. Levels of Linguistic Knowledge and Disambiguation (Slides 22&ndash;37)</h2>
-    <div class="table-wrap" role="region" tabindex="0" aria-label="Table 2. Six Levels of Linguistic Knowledge Required for NLP Systems (Slides 24&amp;ndash;30).">
+    <h2 id="sec-3-h">3. Levels of Linguistic Knowledge and Disambiguation (Slides 22–37)</h2>
+    <div class="table-wrap">
       <table id="tab-levels">
-        <caption><strong>Table 2.</strong> Six Levels of Linguistic Knowledge Required for NLP Systems (Slides 24&ndash;30).</caption>
+        <caption><strong>Table 2.</strong> Six Levels of Linguistic Knowledge Required for NLP Systems (Slides 24–30).</caption>
         <thead><tr><th scope="col">Level</th><th scope="col">Scope</th><th scope="col">Course Example</th></tr></thead>
         <tbody>
           <tr><th scope="row">Phonetics and Phonology</th><td>Physical speech sounds and discrete sound systems</td><td>Syllable pronunciation of "disconnect"</td></tr>
@@ -121,19 +127,19 @@
   </section>
 
   <section id="sec-4" aria-labelledby="sec-4-h">
-    <h2 id="sec-4-h">4. History of NLP (Slides 38&ndash;43)</h2>
+    <h2 id="sec-4-h">4. History of NLP (Slides 38–43)</h2>
     <ul>
-      <li><strong>1950 (Turing Test):</strong> Alan Turing's <em>"Computing Machinery and Intelligence"</em> (Mind, Vol. 59, No. 236, pp. 433&ndash;460) introduced the imitation game to test machine intelligence through text conversation.</li>
+      <li><strong>1950 (Turing Test):</strong> Alan Turing's <em>"Computing Machinery and Intelligence"</em> (Mind, Vol. 59, No. 236, pp. 433–460) introduced the imitation game to test machine intelligence through text conversation.</li>
       <li><strong>1960s (ELIZA and Early Rules):</strong> Early rule-based conversational systems (ELIZA) and hand-coded machine translation efforts led to initial hype followed by a "dark era" (mid-1960s to mid-1970s) when hand-coded MT fell short.</li>
-      <li><strong>1970s&ndash;1990s (Statistical Revolution):</strong> Increased computing power enabled data-driven statistical models to outperform complex hand-coded rules.</li>
-      <li><strong>2000s&ndash;2010s (Neural Embeddings and LLMs):</strong> Richer linguistic insights combined with statistical learning, followed by deep neural representations including Word2Vec, GloVe, fastText, ELMo, BERT, ColBERT, and GPT-1 through GPT-3.5 (with GPT-4 anticipated in Spring 2023).</li>
+      <li><strong>1970s–1990s (Statistical Revolution):</strong> Increased computing power enabled data-driven statistical models to outperform complex hand-coded rules.</li>
+      <li><strong>2000s–2010s (Neural Embeddings and LLMs):</strong> Richer linguistic insights combined with statistical learning, followed by deep neural representations including Word2Vec, GloVe, fastText, ELMo, BERT, ColBERT, and GPT-1 through GPT-3.5 (with GPT-4 anticipated in Spring 2023).</li>
     </ul>
   </section>
 
   <section id="sec-5" aria-labelledby="sec-5-h">
-    <h2 id="sec-5-h">5. Core NLP Tasks, Venues, and Next Session (Slides 44&ndash;55)</h2>
-    <p>Core NLP applications include spell checking, keyword search, part-of-speech tagging, knowledge graph and information extraction, sentiment analysis (positive, negative, neutral), machine translation across <span class="eq-inline" role="math" aria-label="6,800" data-allo-latex="6{,}800" data-allo-spoken="6,800"><math aria-label="6,800" alttext="6,800"><mn>6,800</mn></math></span> living languages (only 600 with a written tradition, and 100 spoken by <span class="eq-inline" role="math" aria-label="95 percent sign" data-allo-latex="95\%" data-allo-spoken="95 percent sign"><math aria-label="95 percent sign" alttext="95 percent sign"><mrow><mn>95</mn><mi>%</mi></mrow></math></span> of the world's population), complex question answering (e.g., IBM Watson on Jeopardy!), and spoken dialog systems.</p>
-    <div class="table-wrap" role="region" tabindex="0" aria-label="Table 3. Major NLP Research Conferences and Evaluation Venues (Slide 51).">
+    <h2 id="sec-5-h">5. Core NLP Tasks, Venues, and Next Session (Slides 44–55)</h2>
+    <p>Core NLP applications include spell checking, keyword search, part-of-speech tagging, knowledge graph and information extraction, sentiment analysis (positive, negative, neutral), machine translation across 6,800 living languages (only 600 with a written tradition, and 100 spoken by 95% of the world's population), complex question answering (e.g., IBM Watson on Jeopardy!), and spoken dialog systems.</p>
+    <div class="table-wrap">
       <table id="tab-venues">
         <caption><strong>Table 3.</strong> Major NLP Research Conferences and Evaluation Venues (Slide 51).</caption>
         <thead><tr><th scope="col">Venue</th><th scope="col">Full Name and Link</th></tr></thead>
@@ -152,5 +158,5 @@
   </section>
 
 </main>
-</body>
-</html>
+
+</body></html>

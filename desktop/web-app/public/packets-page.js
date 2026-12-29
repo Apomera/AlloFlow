@@ -30,25 +30,32 @@
       progress: subjects('Check progress', 'What would you like to check?', '#reading-checks', 'packets-check.html', ['Check quick naming', 'packets-symbol-runner.html#check-mode']),
       teach: subjects('Teach together', 'What are you teaching?', '#reading-together', '#math-together', ['More tools (AAC, Focus, Quiz, Pictures, Voice, RTI)', '#more-tools']),
       reading: { parent: 'practice', title: 'What should students work on?', choices: [
-        ['Letter sounds, rhyming or spelling', 'packets-make.html#help=standard'],
-        ['Vocabulary', 'packets-vocab.html#practice-mode'],
-        ['Listen and read along', 'packets-read-along.html'],
-        ['Choose missing words in a passage', 'packets-maze.html#practice-mode'],
+        ['Guided Reading Pathway (K–12 adaptive)', 'packets-pathway.html'],
+        ['Letter sounds, Heart Words, word chains or spelling', 'packets-make.html#help=standard'],
+        ['Vocabulary & deep word meanings', 'packets-vocab.html#practice-mode'],
+        ['Choose missing words in a passage (Maze)', 'packets-maze.html#practice-mode'],
         ['Name letters or sounds quickly', 'packets-symbol-runner.html#mode=letter_sounds']
-      ], shortcut: ['Middle & High School readers, Grades 6–12 (Morphology, Comprehension, Grammar, 6-Week Pathways)', '#reading-hs'] },
-      'reading-hs': { parent: 'reading', title: 'Which Middle or High School reading skill?', choices: [
-        ['Multisyllabic words & morphology', 'packets-morphology.html'],
-        ['Guided reading comprehension', 'packets-comprehension.html'],
-        ['Grammar & academic syntax', 'packets-grammar.html'],
+      ], shortcut: ['Elementary (K–5) & 6–12 Comprehension, Morphology, Grammar, Writing & Pathways', '#reading-hs'] },
+      'reading-hs': { parent: 'reading', title: 'Comprehension, Morphology, Grammar, Writing & Pathways (Grades 2–12)', choices: [
+        ['Guided reading comprehension (Elementary & 6–12)', 'packets-comprehension.html#zone=elem'],
+        ['Word parts, syllables & morphology (Elementary & 6–12)', 'packets-morphology.html#zone=elem'],
+        ['Grammar & academic syntax (Elementary & 6–12)', 'packets-grammar.html#zone=elem'],
+        ['K–12 Structured Writing Studio & choice boards', 'packets-choice.html#mode=writing'],
+        ['Listen and read along', 'packets-read-along.html'],
+        ['Elementary Reading Pathway (Grades 2–5 · 3 tracks)', 'packets-packs.html#path=path_25_reading'],
         ['Middle School Reading Pathway (Grades 6–8 · 3 tracks)', 'packets-packs.html#path=path_68_reading'],
         ['High School Reading Pathway (Grades 9–12 · 3 tracks)', 'packets-packs.html#path=path_912_reading']
       ] },
       'math-practice': { parent: 'practice', title: 'Which math skill?', choices: [
-        ['Guided Math Pathway (K–8 visual CRA)', 'packets-math-pathway.html'],
+        ['Guided Math Pathway (K–12 visual CRA, Steps 1–17)', 'packets-math-pathway.html'],
         ['Practice math facts', 'packets-math-practice.html'],
         ['Build with visual math manipulatives', 'packets-manipulatives.html'],
         ['Find the number that makes 10', 'packets-symbol-runner.html#mode=math_make_10'],
-        ['Explore STEM math quick checks', 'packets-stem-lab.html'],
+        ['Explore STEM math quick checks', 'packets-stem-lab.html']
+      ], shortcut: ['Grades 6–12 math & life skills (Placement, Secondary Studio, Money & Schedules)', '#math-practice-more'] },
+      'math-practice-more': { parent: 'math-practice', title: 'Grades 6–12 math & life skills', choices: [
+        ['Math Practice-Track Check (Grades 6–12)', 'packets-math-placement.html'],
+        ['Secondary Math Practice Maker (Grades 6–12)', 'packets-math-secondary.html'],
         ['Practice money, schedules and life skills', 'packets-life-skills.html']
       ] },
       'math-together': { parent: 'teach', title: 'What math skill are you teaching?', choices: [
@@ -57,7 +64,7 @@
         ['Model with visual math manipulatives', 'packets-manipulatives.html'],
         ['Open Math Intervention Studio (18 lessons)', 'packets-math-studio.html'],
         ['Run a timed small-group lesson block', 'packets-lesson-block.html']
-      ], shortcut: ['More math studios (Place Value, Area Models, Word Problems, Fractions, Time, Equations, Number Lines, Rotations)', '#math-together-more'] },
+      ], shortcut: ['More math studios (Place Value, Area Models, Word Problems, Fractions, Time, Equations, Number Lines, Ratios, Coordinates, Geometry, Data, Rotations)', '#math-together-more'] },
       'math-together-more': { parent: 'math-together', title: 'More live math teaching studios', choices: [
         ['Teach math facts with a teacher script', 'packets-math-practice.html#script=1'],
         ['Teach place value & regrouping (on screen)', 'packets-place-value-teach.html'],
@@ -67,6 +74,10 @@
         ['Teach analog clocks & elapsed time (on screen)', 'packets-time-teach.html'],
         ['Teach balance-scale equations (on screen)', 'packets-balance-teach.html'],
         ['Teach open number lines, integers & decimals (on screen)', 'packets-number-line-teach.html'],
+        ['Teach coordinate plane, slope & linear functions (on screen)', 'packets-coord-teach.html'],
+        ['Teach ratios, proportions & double number lines (on screen)', 'packets-ratio-teach.html'],
+        ['Teach geometry, angles, Pythagorean theorem & volume (on screen)', 'packets-geom-teach.html'],
+        ['Teach data, statistics, IQR & probability (on screen)', 'packets-data-teach.html'],
         ['Plan Mon–Fri small-group rotations', 'packets-week-planner.html'],
         ['Warm up make-10 or number sense', 'packets-symbol-runner.html#mode=math_make_10'],
         ['Model a STEM quick check lab', 'packets-stem-lab.html'],
@@ -77,12 +88,13 @@
         ['Reading word patterns', 'packets-cat.html'],
         ['Vocabulary', 'packets-vocab.html#check-mode'],
         ['Reading fluently or naming letters quickly', 'packets-literacy-cbm.html'],
-        ['Understanding a passage', 'packets-maze.html#check-mode']
-      ], shortcut: ['Middle & High School reading checks, Grades 6–12 (Morphology, Comprehension, Grammar, Placement)', '#reading-checks-hs'] },
-      'reading-checks-hs': { parent: 'reading-checks', title: 'Which Middle or High School reading check?', choices: [
-        ['Multisyllabic words & morphology', 'packets-morphology.html'],
-        ['Guided reading comprehension', 'packets-comprehension.html'],
-        ['Grammar & academic syntax', 'packets-grammar.html'],
+        ['Understanding a passage (Maze)', 'packets-maze.html#check-mode']
+      ], shortcut: ['Elementary (K–5) & 6–12 Comprehension, Morphology, Grammar & Pathways', '#reading-checks-hs'] },
+      'reading-checks-hs': { parent: 'reading-checks', title: 'Comprehension, Morphology, Grammar & Pathways (Grades 2–12)', choices: [
+        ['Elementary Reading Pathway (Grades 2–5 · 3 tracks)', 'packets-packs.html#path=path_25_reading'],
+        ['Guided reading comprehension (Elementary & 6–12)', 'packets-comprehension.html#zone=elem'],
+        ['Multisyllabic words & morphology (Elementary & 6–12)', 'packets-morphology.html#zone=elem'],
+        ['Grammar & academic syntax (Elementary & 6–12)', 'packets-grammar.html#zone=elem'],
         ['3-Strand Reading Placement Check (Grades 6–12)', 'packets-packs.html#path=path_912_reading']
       ] },
       'reading-together': { parent: 'teach', title: 'What would help your class?', choices: [
@@ -121,17 +133,58 @@
   var guide = document.getElementById('start');
   if (guide && guide.classList.contains('home-guide')) {
     var tools = document.getElementById('tools'), results = document.getElementById('results');
+    var porch = document.getElementById('front-porch');
     var question = guide.querySelector('h2'), shortcut = guide.querySelector('.guide-shortcut');
     var first = guide.querySelector('.guide-choices'), next = guide.querySelector('.guide-next');
     var back = guide.querySelector('.guide-back'), links = guide.querySelector('.guide-links');
     var homeTitle = question.textContent, steps = guideSteps();
+    var directoryExpanded = false;
+    var dirToggleWrap = document.getElementById('directory-toggle-wrap');
+    var dirToggleBtn = null;
+    if (tools && !dirToggleWrap) {
+      dirToggleWrap = document.createElement('div');
+      dirToggleWrap.id = 'directory-toggle-wrap';
+      dirToggleWrap.className = 'directory-toggle-wrap';
+      dirToggleBtn = document.createElement('button');
+      dirToggleBtn.type = 'button';
+      dirToggleBtn.id = 'directory-toggle-btn';
+      dirToggleBtn.className = 'btn directory-toggle-btn';
+      dirToggleBtn.setAttribute('aria-expanded', 'false');
+      dirToggleBtn.setAttribute('aria-controls', 'tools');
+      dirToggleBtn.textContent = 'Show All Tools Directory (49 tools & makers)';
+      dirToggleBtn.addEventListener('click', function () {
+        directoryExpanded = !directoryExpanded;
+        dirToggleBtn.setAttribute('aria-expanded', directoryExpanded ? 'true' : 'false');
+        dirToggleBtn.textContent = directoryExpanded
+          ? 'Hide All Tools Directory'
+          : 'Show All Tools Directory (49 tools & makers)';
+        tools.hidden = !directoryExpanded;
+        if (directoryExpanded) {
+          var searchInp = document.getElementById('hub-search');
+          if (searchInp && searchInp.focus) searchInp.focus({ preventScroll: true });
+        }
+      });
+      dirToggleWrap.appendChild(dirToggleBtn);
+      tools.parentNode.insertBefore(dirToggleWrap, tools);
+    }
     var showPath = function (event) {
       var id = (at.hash || '').slice(1), target = id && document.getElementById(id);
       var step = Object.prototype.hasOwnProperty.call(steps, id) ? steps[id] : null;
       var all = !!target && tools.contains(target), scores = !!target && results.contains(target);
       var home = !step && !all && !scores;
+      if (all) directoryExpanded = true;
+      if (porch) porch.hidden = !home;
       document.querySelector('.student-door').hidden = !home;
-      tools.hidden = !all;
+      if (dirToggleWrap) {
+        dirToggleWrap.hidden = !home;
+        if (dirToggleBtn) {
+          dirToggleBtn.setAttribute('aria-expanded', directoryExpanded ? 'true' : 'false');
+          dirToggleBtn.textContent = directoryExpanded
+            ? 'Hide All Tools Directory'
+            : 'Show All Tools Directory (49 tools & makers)';
+        }
+      }
+      tools.hidden = !(all || (home && directoryExpanded));
       results.hidden = !scores && !all;
       first.hidden = !home;
       links.hidden = !home;
@@ -216,6 +269,7 @@
         ['packets-spelling-teach.html', 'Teach Spelling & Dictation'],
         ['packets-sentence-teach.html', 'Teach Sentence Building'],
         ['packets-choice.html', 'Choice, Sort & Write'],
+        ['packets-typing.html', 'Accessible Typing Practice'],
         ['packets-present-export.html', 'Present & print'],
       ],
     },
@@ -233,9 +287,26 @@
         ['packets-time-teach.html', 'Teach Clocks & Elapsed Time'],
         ['packets-balance-teach.html', 'Teach Balance-Scale Equations'],
         ['packets-number-line-teach.html', 'Teach Open Number Lines & Integers'],
+        ['packets-coord-teach.html', 'Coordinate Plane & Linear Studio'],
+        ['packets-ratio-teach.html', 'Ratios & Double Number Line Studio'],
+        ['packets-geom-teach.html', 'Geometry, Angles & Volume Studio'],
+        ['packets-data-teach.html', 'Data, Statistics & Probability Studio'],
         ['packets-check.html', 'Math Check'],
         ['packets-manipulatives.html', 'Visual Math Manipulatives'],
         ['packets-math-studio.html', 'Math Intervention Studio'],
+        ['packets-math-placement.html', '6\u201312 Math Placement'],
+        ['packets-math-secondary.html', 'Secondary Math Studio (6\u201312)'],
+        ['packets-stem-suite.html', '10-Lab NGSS STEM Suite Hub'],
+        ['packets-graphcalc.html', 'Accessible Graphing Calculator'],
+        ['packets-algebra.html', 'Algebra & Equation Lab'],
+        ['packets-stats.html', 'Statistics & Data Lab'],
+        ['packets-calculus.html', 'Calculus & Riemann Sums Lab'],
+        ['packets-optics.html', 'Optics & Wave Physics Lab'],
+        ['packets-magnetism.html', 'Magnetism & Electromagnetism Lab'],
+        ['packets-physics.html', 'Physics Mechanics & Projectile Lab'],
+        ['packets-chemistry.html', 'Chemistry & Equation Balancing Lab'],
+        ['packets-genetics.html', 'Genetics & Punnett Square Lab'],
+        ['packets-dna.html', 'DNA & CRISPR Lab'],
         ['packets-stem-lab.html', 'STEM Quick Checks'],
       ],
     },
@@ -251,6 +322,7 @@
       label: 'Packs & playlists',
       links: [
         ['packets-class.html', 'Make for my class'],
+        ['packets-desk-cards.html', 'Multi-Tool QR Desk Cards'],
         ['packets-lesson-block.html', 'Small-Group Lesson Block'],
         ['packets-week-planner.html', 'Weekly Rotation Planner'],
         ['packets-quiz-export.html', 'Offline Quiz & Paper Exit Ticket'],
@@ -263,10 +335,21 @@
       label: 'Results',
       links: [
         ['packets-results.html', 'Add up results'],
-        ['packets-my-progress.html', 'My Reading Progress (Students)'],
+        ['packets-my-progress.html', 'My Reading & Math Progress (Students)'],
         ['packets-district-console.html', 'District Progress Console'],
         ['packets-rti.html', 'RTI studies and local norms'],
         ['packets-qr.html', 'Collect results by QR code'],
+      ],
+    },
+    {
+      label: 'Zero-AI District & Pilot Suite',
+      links: [
+        ['packets-typing.html', 'Accessible Typing Practice (K–12)'],
+        ['packets-stem-suite.html', '10-Lab NGSS STEM Hub (Grades 6–12)'],
+        ['packets-projector.html', 'Classroom Projector Launch Wall'],
+        ['packets-desk-cards.html', 'Multi-Tool QR Desk Cards'],
+        ['packets-pilot-kit.html', '6-Week District Pilot-in-a-Box'],
+        ['packets-vpat.html', 'WCAG 2.1 AA VPAT & IT Brief'],
       ],
     },
   ];
@@ -833,11 +916,11 @@
       var hrefs = Array.prototype.map.call(el.querySelectorAll('a[href]'), function (a) { return String(a.getAttribute('href') || '').toLowerCase(); }).join(' ');
       var txt = (String(el.textContent || '') + ' ' + hrefs).toLowerCase();
       var t = { all: true };
-      if (/packets-(?:make|sound-check|cat|literacy-cbm|symbol-runner|story-trail|chain-teach|spelling-teach|fluency-teach|read-along|vocab|maze)/.test(hrefs)) t.k5 = true;
-      if (/packets-(?:comprehension|morphology|grammar|my-progress|vocab|maze|choice|playlist|packs|sentence-teach|morphology-teach|fluency-teach)/.test(hrefs) || /6–12|6-12|secondary|high school|multisyllabic|syntax|morphology|comprehension/.test(txt)) t['612'] = true;
-      if (/packets-(?:math|check|manipulatives|stem|place-value|area-model|word-problem|fraction|time|balance|number-line)/.test(hrefs)) t.math = true;
-      if (/packets-(?:life-skills|aac|sel|choice|read-along|present-export|pictures)/.test(hrefs) || /udl|aac|calm|life skills|focus|switch/.test(txt)) t.sped = true;
-      if (/packets-(?:class|lesson-block|week-planner|quiz-export|packs|playlist|compile|results|rti|qr|it|verify|district-setup|voice|present-export|pictures)|-teach\.html/.test(hrefs)) t.teacher = true;
+      if (/packets-(?:make|sound-check|cat|literacy-cbm|symbol-runner|story-trail|chain-teach|spelling-teach|fluency-teach|read-along|vocab|maze|pathway|math-pathway|comprehension|morphology|grammar|choice|my-progress|packs|sentence-teach)\b/.test(hrefs)) t.k5 = true;
+      if (/packets-(?:comprehension|morphology|grammar|my-progress|vocab|maze|choice|playlist|packs|sentence-teach|morphology-teach|fluency-teach|pathway|math-pathway|math-placement|math-secondary|coord-teach|ratio-teach|geom-teach|data-teach)\b/.test(hrefs) || /6–12|6-12|secondary|high school|multisyllabic|syntax|morphology|comprehension/.test(txt)) t['612'] = true;
+      if (/packets-(?:math|check|manipulatives|stem|place-value|area-model|word-problem|fraction|time|balance|number-line|coord|ratio|geom|data)\b/.test(hrefs)) t.math = true;
+      if (/packets-(?:life-skills|aac|sel|choice|read-along|present-export|pictures)\b/.test(hrefs) || /udl|aac|calm|life skills|focus|switch/.test(txt)) t.sped = true;
+      if (/packets-(?:class|lesson-block|week-planner|quiz-export|packs|playlist|compile|results|rti|qr|it|verify|district-setup|district-console|voice|present-export|pictures)|-teach\.html/.test(hrefs)) t.teacher = true;
       return t;
     }
 
@@ -890,9 +973,371 @@
     input.addEventListener('input', applyFilter);
   })();
 
+  // 2026-12-28: Shared Cross-Packets Display & Focus Supports (Focus View #zen=1, 1/3/5-line reading ruler #ruler=1,
+  // low-glare themes #theme=..., spaced accessible typography, local Lexend / Atkinson Hyperlegible fonts when
+  // page CSP allows font-src 'self', and zero-PII sessionStorage persistence across Packets pages).
+  var displayApi = (function initPacketsDisplaySupports() {
+    var DISPLAY_SESSION_KEY = 'alloflow-packets-display/1';
+    var VALID_THEMES = { default: 1, warm: 1, sepia: 1, dim: 1, dark: 1, contrast: 1 };
+    var VALID_RULER_SIZES = { '1': 1, '3': 1, '5': 1 };
+    var pageName = String(currentFile || '').toLowerCase();
+    var supportsLocalFonts = /font-src[^;]*'self'/i.test(String(rule || ''));
+    var focusOn = false;
+    var rulerOn = false;
+    var rulerSize = '3';
+    var rulerBand = 4;
+    var activeFont = 'default';
+    var activeTheme = 'default';
+    var displayMenu = null;
+    var focusBtn = null;
+    var rulerBtn = null;
+    var rulerSizeBtns = [];
+    var exitFocusBtn = null;
+    var fontSel = null;
+    var themeSel = null;
+    var rulerTop = null;
+    var rulerBottom = null;
+
+    function readDisplayPrefs() {
+      try {
+        if (!window.sessionStorage) return null;
+        var raw = window.sessionStorage.getItem(DISPLAY_SESSION_KEY);
+        if (!raw) return null;
+        var parsed = JSON.parse(raw);
+        return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function saveDisplayPrefs() {
+      try {
+        if (!window.sessionStorage) return;
+        var isDefault = !focusOn && !rulerOn && rulerSize === '3' && activeFont === 'default' && activeTheme === 'default';
+        if (isDefault) {
+          window.sessionStorage.removeItem(DISPLAY_SESSION_KEY);
+        } else {
+          window.sessionStorage.setItem(DISPLAY_SESSION_KEY, JSON.stringify({
+            focus: focusOn,
+            ruler: rulerOn,
+            rulerSize: rulerSize,
+            font: activeFont,
+            theme: activeTheme,
+          }));
+        }
+      } catch (_) {}
+    }
+
+    function ensureLocalFontsLink() {
+      if (!supportsLocalFonts) return;
+      if (document.querySelector('link[href="packets-fonts.css"]')) return;
+      var link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = 'packets-fonts.css';
+      if (document.head) document.head.appendChild(link);
+    }
+
+    function setFocusView(on, opts) {
+      focusOn = !!on;
+      if (document.body) document.body.classList.toggle('packets-focus-mode', focusOn);
+      if (focusBtn) focusBtn.setAttribute('aria-pressed', focusOn ? 'true' : 'false');
+      if (exitFocusBtn) exitFocusBtn.hidden = !focusOn;
+      if (!opts || opts.persist !== false) saveDisplayPrefs();
+    }
+
+    function setRulerBand(band) {
+      var next = Math.max(0, Math.min(12, Math.round(Number(band))));
+      if (!isFinite(next)) next = 4;
+      rulerBand = next;
+      document.documentElement.setAttribute('data-packets-ruler-band', String(rulerBand));
+    }
+
+    function updateRulerY(y) {
+      if (!rulerOn) return;
+      var vh = (window.innerHeight || 768);
+      var pct = Math.max(14, Math.min(86, Math.round(((Number(y) || (vh * 0.38)) / vh) * 100)));
+      setRulerBand(Math.round((pct - 14) / 6));
+    }
+
+    function syncRulerSizeUI() {
+      if (rulerBtn) rulerBtn.textContent = rulerSize + '-line reading ruler';
+      rulerSizeBtns.forEach(function (btn) {
+        btn.setAttribute('aria-pressed', btn.getAttribute('data-packets-ruler-size-btn') === rulerSize ? 'true' : 'false');
+      });
+    }
+
+    function setRulerSize(size, opts) {
+      var next = String(size || '3').trim();
+      if (!Object.prototype.hasOwnProperty.call(VALID_RULER_SIZES, next)) next = '3';
+      rulerSize = next;
+      document.documentElement.setAttribute('data-packets-ruler-size', rulerSize);
+      syncRulerSizeUI();
+      if (!opts || opts.persist !== false) saveDisplayPrefs();
+    }
+
+    function setReadingRuler(on, opts) {
+      rulerOn = !!on;
+      if (rulerBtn) rulerBtn.setAttribute('aria-pressed', rulerOn ? 'true' : 'false');
+      if (rulerOn) {
+        if (!rulerTop && document.body) {
+          rulerTop = document.createElement('div');
+          rulerTop.id = 'packets-reading-ruler-top';
+          rulerTop.className = 'packets-reading-ruler-shade';
+          rulerTop.setAttribute('aria-hidden', 'true');
+          rulerBottom = document.createElement('div');
+          rulerBottom.id = 'packets-reading-ruler-bottom';
+          rulerBottom.className = 'packets-reading-ruler-shade';
+          rulerBottom.setAttribute('aria-hidden', 'true');
+          document.body.append(rulerTop, rulerBottom);
+        }
+        if (rulerTop) rulerTop.hidden = false;
+        if (rulerBottom) rulerBottom.hidden = false;
+        document.documentElement.setAttribute('data-packets-ruler-size', rulerSize);
+        setRulerBand(rulerBand);
+      } else {
+        if (rulerTop) rulerTop.hidden = true;
+        if (rulerBottom) rulerBottom.hidden = true;
+      }
+      if (!opts || opts.persist !== false) saveDisplayPrefs();
+    }
+
+    function setReadingFont(fontId, opts) {
+      var next = String(fontId || 'default').toLowerCase();
+      if ((next === 'lexend' || next === 'atkinson') && !supportsLocalFonts) next = 'spaced';
+      if (next !== 'lexend' && next !== 'atkinson' && next !== 'spaced') next = 'default';
+      activeFont = next;
+      if (next === 'lexend' || next === 'atkinson') ensureLocalFontsLink();
+      if (next === 'default') document.documentElement.removeAttribute('data-packets-font');
+      else document.documentElement.setAttribute('data-packets-font', next);
+      if (fontSel && fontSel.value !== next) fontSel.value = next;
+      if (!opts || opts.persist !== false) saveDisplayPrefs();
+    }
+
+    function setReadingTheme(themeId, opts) {
+      var raw = String(themeId || 'default').toLowerCase().trim();
+      if (raw === 'highcontrast' || raw === 'high-contrast') raw = 'contrast';
+      var next = Object.prototype.hasOwnProperty.call(VALID_THEMES, raw) ? raw : 'default';
+      activeTheme = next;
+      if (next === 'default') document.documentElement.removeAttribute('data-theme');
+      else document.documentElement.setAttribute('data-theme', next);
+      if (themeSel && themeSel.value !== next) themeSel.value = next;
+      if (!opts || opts.persist !== false) saveDisplayPrefs();
+    }
+
+    document.addEventListener('mousemove', function (e) {
+      if (rulerOn && e) updateRulerY(e.clientY);
+    }, { passive: true });
+    document.addEventListener('touchstart', function (e) {
+      if (rulerOn && e && e.touches && e.touches.length === 1) updateRulerY(e.touches[0].clientY);
+    }, { passive: true });
+    document.addEventListener('touchmove', function (e) {
+      if (rulerOn && e && e.touches && e.touches.length === 1) updateRulerY(e.touches[0].clientY);
+    }, { passive: true });
+    document.addEventListener('focusin', function (e) {
+      if (!rulerOn || !e || !e.target || typeof e.target.getBoundingClientRect !== 'function') return;
+      var rect = e.target.getBoundingClientRect();
+      if (rect && rect.height > 0) updateRulerY(rect.top + rect.height / 2);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!e || e.isComposing || e.keyCode === 229) return;
+      if (rulerOn && e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+        if (typeof e.preventDefault === 'function') e.preventDefault();
+        setRulerBand(rulerBand + (e.key === 'ArrowUp' ? -1 : 1));
+        return;
+      }
+      if (e.key === 'Escape' || e.key === 'Esc') {
+        if (displayMenu && displayMenu.open) {
+          var sum = displayMenu.querySelector('summary');
+          var inside = displayMenu.contains(document.activeElement);
+          displayMenu.open = false;
+          if (inside && sum && typeof sum.focus === 'function') sum.focus();
+          if (typeof e.preventDefault === 'function') e.preventDefault();
+          return;
+        }
+        if (rulerOn) setReadingRuler(false);
+      }
+    });
+    document.addEventListener('click', function (e) {
+      if (displayMenu && displayMenu.open && e && !displayMenu.contains(e.target)) {
+        displayMenu.open = false;
+      }
+    });
+
+    // Mount compact Display & Focus control in .top-row on standard Packets pages (skip Typing which has its own bar and Open sandbox).
+    var topRow = document.querySelector('header.top .top-row');
+    if (topRow && pageName !== 'packets-typing.html' && pageName !== 'packets-open.html' && !document.getElementById('packets-display-menu')) {
+      displayMenu = document.createElement('details');
+      displayMenu.id = 'packets-display-menu';
+      displayMenu.className = 'packets-display-menu no-print';
+      var summary = document.createElement('summary');
+      summary.textContent = 'Display & focus';
+      var panel = document.createElement('div');
+      panel.className = 'packets-display-panel';
+      panel.setAttribute('role', 'region');
+      panel.setAttribute('aria-label', 'Display and focus supports');
+
+      var heading = document.createElement('p');
+      heading.className = 'packets-display-panel-title';
+      heading.textContent = 'Reading & focus supports';
+
+      focusBtn = document.createElement('button');
+      focusBtn.type = 'button';
+      focusBtn.id = 'packets-focus-toggle';
+      focusBtn.className = 'packets-display-btn';
+      focusBtn.setAttribute('aria-pressed', 'false');
+      focusBtn.textContent = 'Focus view (hide extra chrome)';
+      focusBtn.addEventListener('click', function () { setFocusView(!focusOn); });
+
+      rulerBtn = document.createElement('button');
+      rulerBtn.type = 'button';
+      rulerBtn.id = 'packets-ruler-toggle';
+      rulerBtn.className = 'packets-display-btn';
+      rulerBtn.setAttribute('aria-pressed', 'false');
+      rulerBtn.textContent = '3-line reading ruler';
+      rulerBtn.addEventListener('click', function () { setReadingRuler(!rulerOn); });
+
+      var rulerSizeWrap = document.createElement('div');
+      rulerSizeWrap.className = 'packets-display-ruler-row';
+      var rulerSizeLabel = document.createElement('span');
+      rulerSizeLabel.id = 'packets-ruler-size-label';
+      rulerSizeLabel.className = 'packets-display-label';
+      rulerSizeLabel.textContent = 'Reading ruler height';
+      var rulerSizeGroup = document.createElement('div');
+      rulerSizeGroup.id = 'packets-ruler-size-group';
+      rulerSizeGroup.className = 'packets-display-size-group';
+      rulerSizeGroup.setAttribute('role', 'group');
+      rulerSizeGroup.setAttribute('aria-labelledby', 'packets-ruler-size-label');
+      [['1', '1 line'], ['3', '3 lines'], ['5', '5 lines']].forEach(function (pair) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'packets-display-size-btn';
+        b.setAttribute('data-packets-ruler-size-btn', pair[0]);
+        b.setAttribute('aria-pressed', pair[0] === rulerSize ? 'true' : 'false');
+        b.textContent = pair[1];
+        b.addEventListener('click', function () {
+          setRulerSize(pair[0]);
+          if (!rulerOn) setReadingRuler(true);
+        });
+        rulerSizeBtns.push(b);
+        rulerSizeGroup.appendChild(b);
+      });
+      var rulerHint = document.createElement('p');
+      rulerHint.className = 'packets-display-hint';
+      rulerHint.textContent = 'Move ruler with pointer, touch drag, or Alt+Up/Down. Esc turns off.';
+      rulerSizeWrap.append(rulerSizeLabel, rulerSizeGroup, rulerHint);
+
+      var fontLabel = document.createElement('label');
+      fontLabel.className = 'packets-display-label';
+      fontLabel.setAttribute('for', 'packets-font-select');
+      fontLabel.textContent = 'Reading text style';
+
+      fontSel = document.createElement('select');
+      fontSel.id = 'packets-font-select';
+      fontSel.className = 'packets-display-select';
+      var fontOptions = [['default', 'Default system font'], ['spaced', 'Spaced reading text (WCAG 1.4.12)']];
+      if (supportsLocalFonts) {
+        fontOptions.push(['lexend', 'Lexend (local dyslexia-friendly)']);
+        fontOptions.push(['atkinson', 'Atkinson Hyperlegible (local low-vision)']);
+      }
+      fontOptions.forEach(function (pair) {
+        var opt = document.createElement('option');
+        opt.value = pair[0];
+        opt.textContent = pair[1];
+        fontSel.appendChild(opt);
+      });
+      fontSel.addEventListener('change', function () { setReadingFont(fontSel.value); });
+      fontLabel.appendChild(fontSel);
+
+      var themeLabel = document.createElement('label');
+      themeLabel.className = 'packets-display-label';
+      themeLabel.setAttribute('for', 'packets-theme-select');
+      themeLabel.textContent = 'Page color & glare';
+
+      themeSel = document.createElement('select');
+      themeSel.id = 'packets-theme-select';
+      themeSel.className = 'packets-display-select';
+      [
+        ['default', 'Default page colors'],
+        ['warm', 'Warm cream (low glare)'],
+        ['sepia', 'Sepia paper'],
+        ['dim', 'Dim gray (soft contrast)'],
+        ['dark', 'Dark mode'],
+        ['contrast', 'High contrast (black / yellow)'],
+      ].forEach(function (pair) {
+        var opt = document.createElement('option');
+        opt.value = pair[0];
+        opt.textContent = pair[1];
+        themeSel.appendChild(opt);
+      });
+      themeSel.addEventListener('change', function () { setReadingTheme(themeSel.value); });
+      themeLabel.appendChild(themeSel);
+
+      panel.append(heading, focusBtn, rulerBtn, rulerSizeWrap, fontLabel, themeLabel);
+      displayMenu.append(summary, panel);
+
+      exitFocusBtn = document.createElement('button');
+      exitFocusBtn.type = 'button';
+      exitFocusBtn.id = 'packets-focus-exit';
+      exitFocusBtn.className = 'packets-focus-exit no-print';
+      exitFocusBtn.hidden = true;
+      exitFocusBtn.textContent = 'Exit focus view';
+      exitFocusBtn.addEventListener('click', function () { setFocusView(false); });
+
+      topRow.append(displayMenu, exitFocusBtn);
+    }
+
+    // Restore tab-scoped preferences from sessionStorage without writing when empty.
+    var savedPrefs = readDisplayPrefs();
+    if (savedPrefs) {
+      if (savedPrefs.theme) setReadingTheme(savedPrefs.theme, { persist: false });
+      if (savedPrefs.font) setReadingFont(savedPrefs.font, { persist: false });
+      if (savedPrefs.rulerSize) setRulerSize(savedPrefs.rulerSize, { persist: false });
+      if (savedPrefs.ruler) setReadingRuler(true, { persist: false });
+      if (savedPrefs.focus) setFocusView(true, { persist: false });
+    }
+
+    // Apply URL hash parameters (#zen=1, #ruler=1, #rulerSize=1|3|5, #font=lexend|atkinson|spaced, #theme=warm|sepia|dim|dark|contrast) non-destructively.
+    var rawHash = String((window.location && window.location.hash) || '').replace(/^#/, '');
+    if (rawHash) {
+      if (/(?:^|&)zen=1(?:&|$)/i.test(rawHash)) setFocusView(true);
+      var rulerSizeMatch = rawHash.match(/(?:^|&)rulerSize=(1|3|5)(?:&|$)/i);
+      if (rulerSizeMatch) setRulerSize(rulerSizeMatch[1]);
+      if (/(?:^|&)ruler=1(?:&|$)/i.test(rawHash)) setReadingRuler(true);
+      var fontMatch = rawHash.match(/(?:^|&)font=(lexend|atkinson|spaced)(?:&|$)/i);
+      if (fontMatch) setReadingFont(fontMatch[1]);
+      var themeMatch = rawHash.match(/(?:^|&)theme=(default|warm|sepia|dim|dark|contrast|highcontrast|high-contrast)(?:&|$)/i);
+      if (themeMatch) setReadingTheme(themeMatch[1]);
+    }
+
+    return {
+      setFocusView: setFocusView,
+      setReadingRuler: setReadingRuler,
+      setRulerSize: setRulerSize,
+      setReadingFont: setReadingFont,
+      setReadingTheme: setReadingTheme,
+      getDisplayState: function () {
+        return {
+          focus: focusOn,
+          ruler: rulerOn,
+          rulerSize: rulerSize,
+          rulerBand: rulerBand,
+          font: activeFont,
+          theme: activeTheme,
+          supportsLocalFonts: supportsLocalFonts,
+        };
+      },
+    };
+  })();
+
   window.AlloPacketPage = {
     isOfflineOnly: function () { return isOfflineOnly; },
     rewriteOfflineHref: rewriteOfflineHref,
     applyOfflineOnlyPrune: applyOfflineOnlyPrune,
+    setFocusView: displayApi.setFocusView,
+    setReadingRuler: displayApi.setReadingRuler,
+    setRulerSize: displayApi.setRulerSize,
+    setReadingFont: displayApi.setReadingFont,
+    setReadingTheme: displayApi.setReadingTheme,
+    getDisplayState: displayApi.getDisplayState,
   };
 })();

@@ -6,7 +6,7 @@
  * Generates a single self-contained, zero-egress, offline-first HTML app
  * (`WORKBENCH.html`) that works on both `file://` and `https://` under a
  * strict Content Security Policy (`default-src 'none'; script-src 'unsafe-inline';
- * style-src 'unsafe-inline'; img-src data:; frame-src 'self'`).
+ * style-src 'unsafe-inline'; img-src data:; frame-src 'self'; base-uri 'none'; form-action 'none'`).
  *
  * Zero external npm dependencies, zero Chromium, zero network calls.
  *
@@ -27,7 +27,7 @@ try {
 
 const WORKBENCH_SCHEMA = 'alloflow.review_workbench.v1';
 const QUEUE_SCHEMA = 'alloflow.day2_intake_queue.v1';
-const WORKBENCH_CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; frame-src 'self'";
+const WORKBENCH_CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; frame-src 'self'; base-uri 'none'; form-action 'none'";
 const MAX_IMPORT_BYTES = 25 * 1024 * 1024;
 
 const REVIEWER_ROLES = Object.freeze([
@@ -96,6 +96,37 @@ const QUEUE_TABS = Object.freeze([
   Object.freeze({ id: 'stale', label: 'Stale (Needs Rebuild)' }),
   Object.freeze({ id: 'blocked', label: 'Blocked' }),
 ]);
+
+const HOTSPOT_CATEGORIES = Object.freeze([
+  Object.freeze({ id: 'all', label: 'All Hotspots' }),
+  Object.freeze({ id: 'math', label: 'Math' }),
+  Object.freeze({ id: 'tables', label: 'Tables' }),
+  Object.freeze({ id: 'images', label: 'Images' }),
+  Object.freeze({ id: 'forms', label: 'Forms' }),
+  Object.freeze({ id: 'headings', label: 'Headings' }),
+]);
+
+function matchesHotspotCategory(item, categoryId) {
+  if (!categoryId || categoryId === 'all') return true;
+  if (!item || typeof item !== 'object') return false;
+  const cat = String(categoryId).toLowerCase();
+  const explicit = Array.isArray(item.hotspotCategories)
+    ? item.hotspotCategories.map((x) => String(x || '').toLowerCase())
+    : [];
+  if (explicit.includes(cat)) return true;
+  const haystack = [
+    Array.isArray(item.reasons) ? item.reasons.join(' ') : '',
+    Array.isArray(item.hotspots) ? item.hotspots.map((h) => (typeof h === 'string' ? h : (h && (h.category || h.type || h.label || h.message)) || '')).join(' ') : '',
+    String(item.title || ''),
+    String(item.notes || ''),
+  ].join(' ').toLowerCase();
+  if (cat === 'math') return /\b(?:math|mathml|latex|temml|katex|equation|formula|nemeth)\b/.test(haystack);
+  if (cat === 'tables') return /\b(?:table|tables|header|headers|colspan|rowspan|th|caption|kerning)\b/.test(haystack);
+  if (cat === 'images') return /\b(?:image|images|alt|figure|graphic|diagram|chart|svg|ocr|scan)\b/.test(haystack);
+  if (cat === 'forms') return /\b(?:form|forms|acroform|widget|radio|checkbox|input|fillable|field)\b/.test(haystack);
+  if (cat === 'headings') return /\b(?:heading|headings|outline|reading[_ ]order|landmark|skip[_ ]link|toc|h[1-6])\b/.test(haystack);
+  return true;
+}
 
 const CSV_HEADERS = Object.freeze([
   'ID',
@@ -523,6 +554,8 @@ function buildClientScript() {
   };
   var decisionsById = Object.create(null);
   var activeTab = 'all';
+  var activeHotspot = 'all';
+  var HOTSPOT_IDS = ['all', 'math', 'tables', 'images', 'forms', 'headings'];
   var selectedId = '';
   var rightPaneMode = 'remediated';
   var dirtyCount = 0;
@@ -541,6 +574,9 @@ function buildClientScript() {
     queueList: document.getElementById('queue-list'),
     queueCount: document.getElementById('queue-count-label'),
     tabBtns: Array.prototype.slice.call(document.querySelectorAll('.tab-btn[data-tab]')),
+    hotspotBtns: Array.prototype.slice.call(document.querySelectorAll('.hotspot-btn[data-hotspot]') || []),
+    prevDocBtn: document.getElementById('wb-prev-doc-btn'),
+    nextDocBtn: document.getElementById('wb-next-doc-btn'),
     inspectorEmpty: document.getElementById('inspector-empty'),
     inspectorBody: document.getElementById('inspector-body'),
     docTitle: document.getElementById('doc-title'),
@@ -779,6 +815,31 @@ function buildClientScript() {
     return true;
   }
 
+  function matchesHotspotCategory(item, catId) {
+    if (!catId || catId === 'all') return true;
+    if (!item || typeof item !== 'object') return false;
+    var cat = String(catId).toLowerCase();
+    if (Array.isArray(item.hotspotCategories)) {
+      for (var hc = 0; hc < item.hotspotCategories.length; hc++) {
+        if (String(item.hotspotCategories[hc] || '').toLowerCase() === cat) return true;
+      }
+    }
+    var hsText = '';
+    if (Array.isArray(item.hotspots)) {
+      for (var hi = 0; hi < item.hotspots.length; hi++) {
+        var h = item.hotspots[hi];
+        hsText += ' ' + (typeof h === 'string' ? h : ((h && (h.category || h.type || h.label || h.message)) || ''));
+      }
+    }
+    var hay = [(Array.isArray(item.reasons) ? item.reasons.join(' ') : ''), hsText, String(item.title || ''), String(item.notes || '')].join(' ').toLowerCase();
+    if (cat === 'math') return /\\b(?:math|mathml|latex|temml|katex|equation|formula|nemeth)\\b/.test(hay);
+    if (cat === 'tables') return /\\b(?:table|tables|header|headers|colspan|rowspan|th|caption|kerning)\\b/.test(hay);
+    if (cat === 'images') return /\\b(?:image|images|alt|figure|graphic|diagram|chart|svg|ocr|scan)\\b/.test(hay);
+    if (cat === 'forms') return /\\b(?:form|forms|acroform|widget|radio|checkbox|input|fillable|field)\\b/.test(hay);
+    if (cat === 'headings') return /\\b(?:heading|headings|outline|reading[_ ]order|landmark|skip[_ ]link|toc|h[1-6])\\b/.test(hay);
+    return true;
+  }
+
   function normalizeRubric(raw) {
     var src = raw && typeof raw === 'object' ? raw : {};
     return {
@@ -821,6 +882,8 @@ function buildClientScript() {
       triageTier: String(it.triageTier || 'UNCLASSIFIED'),
       qualityGate: String(it.qualityGate || 'NEEDS_HUMAN_QA'),
       reasons: Array.isArray(it.reasons) ? it.reasons.map(function (r) { return String(r); }) : [],
+      hotspotCategories: Array.isArray(it.hotspotCategories) ? it.hotspotCategories.map(function (c) { return String(c); }) : [],
+      hotspots: Array.isArray(it.hotspots) ? it.hotspots.slice(0, 60) : [],
       needsHumanReview: it.needsHumanReview !== false,
       complianceClaim: false,
       assignedRole: typeof it.assignedRole === 'string' ? it.assignedRole.trim().toLowerCase() : '',
@@ -928,6 +991,7 @@ function buildClientScript() {
     var term = dom.searchInput ? String(dom.searchInput.value || '').toLowerCase().trim() : '';
     return state.items.filter(function (it) {
       if (!matchesQueueTab(it, activeTab)) return false;
+      if (!matchesHotspotCategory(it, activeHotspot)) return false;
       if (!term) return true;
       var rec = hasOwn(decisionsById, it.id) ? decisionsById[it.id] : null;
       var hay = [
@@ -936,6 +1000,24 @@ function buildClientScript() {
       ].join(' ').toLowerCase();
       return hay.indexOf(term) !== -1;
     });
+  }
+
+  function stepVisibleSelection(delta) {
+    var vis = getVisibleItems();
+    if (!vis.length) {
+      announce('No visible documents to jump to.');
+      return null;
+    }
+    var curIdx = -1;
+    for (var i = 0; i < vis.length; i++) {
+      if (vis[i].id === selectedId) { curIdx = i; break; }
+    }
+    var nextIdx = curIdx === -1 ? 0 : (curIdx + delta + vis.length) % vis.length;
+    selectedId = vis[nextIdx].id;
+    renderQueueList();
+    renderInspector();
+    announce('Selected ' + (nextIdx + 1) + ' of ' + vis.length + ': ' + vis[nextIdx].title + ' (' + vis[nextIdx].qualityGate + ').');
+    return vis[nextIdx];
   }
 
   function renderCountsAndTabs() {
@@ -957,13 +1039,18 @@ function buildClientScript() {
         btn.textContent = baseLabel + ' (' + counts[tid] + ')';
       }
     }
+    for (var h = 0; h < dom.hotspotBtns.length; h++) {
+      var hBtn = dom.hotspotBtns[h];
+      var hid = hBtn.getAttribute('data-hotspot') || 'all';
+      hBtn.setAttribute('aria-pressed', hid === activeHotspot ? 'true' : 'false');
+    }
   }
 
   function renderQueueList() {
     if (!dom.queueList) return;
     var vis = getVisibleItems();
     var term = dom.searchInput ? String(dom.searchInput.value || '').trim() : '';
-    if (dom.resetFilterBtn) dom.resetFilterBtn.hidden = (activeTab === 'all' && !term);
+    if (dom.resetFilterBtn) dom.resetFilterBtn.hidden = (activeTab === 'all' && activeHotspot === 'all' && !term);
     if (dom.queueCount) dom.queueCount.textContent = 'Showing ' + vis.length + ' of ' + state.items.length;
 
     clearChildren(dom.queueList);
@@ -1428,11 +1515,40 @@ function buildClientScript() {
   if (dom.resetFilterBtn) {
     dom.resetFilterBtn.addEventListener('click', function () {
       activeTab = 'all';
+      activeHotspot = 'all';
       if (dom.searchInput) dom.searchInput.value = '';
       renderCountsAndTabs();
       renderQueueList();
       if (dom.searchInput) dom.searchInput.focus();
       announce('Filters reset. Showing all ' + state.items.length + ' document(s).');
+    });
+  }
+
+  for (var hb = 0; hb < dom.hotspotBtns.length; hb++) {
+    (function (btn) {
+      btn.addEventListener('click', function () {
+        var hid = btn.getAttribute('data-hotspot') || 'all';
+        if (HOTSPOT_IDS.indexOf(hid) === -1) return;
+        activeHotspot = hid;
+        renderCountsAndTabs();
+        renderQueueList();
+        announce('Filtered hotspots to ' + (btn.textContent || hid) + ': ' + getVisibleItems().length + ' document(s).');
+      });
+    })(dom.hotspotBtns[hb]);
+  }
+  if (dom.prevDocBtn) dom.prevDocBtn.addEventListener('click', function () { stepVisibleSelection(-1); });
+  if (dom.nextDocBtn) dom.nextDocBtn.addEventListener('click', function () { stepVisibleSelection(1); });
+
+  if (typeof window.addEventListener === 'function') {
+    window.addEventListener('keydown', function (ev) {
+      if (!ev || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing) return;
+      var k = String(ev.key || '').toLowerCase();
+      if (k !== 'j' && k !== 'k') return;
+      var t = ev.target;
+      var tag = t && t.tagName ? String(t.tagName).toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && (t.isContentEditable || (typeof t.getAttribute === 'function' && t.getAttribute('contenteditable') === 'true')))) return;
+      ev.preventDefault();
+      stepVisibleSelection(k === 'j' ? 1 : -1);
     });
   }
 
@@ -1538,6 +1654,13 @@ function buildClientScript() {
         isItemBlocked: isItemBlocked,
         getLegalApproveBlockReasons: getLegalApproveBlockReasons,
         matchesQueueTab: matchesQueueTab,
+        matchesHotspotCategory: matchesHotspotCategory,
+        setHotspotCategory: function (cat) {
+          activeHotspot = HOTSPOT_IDS.indexOf(cat) !== -1 ? cat : 'all';
+          renderCountsAndTabs();
+          renderQueueList();
+        },
+        stepVisibleSelection: stepVisibleSelection,
         buildExportBundle: buildExportBundle,
         buildAuditCsvString: buildAuditCsvString,
         loadStateObject: loadStateObject,
@@ -1593,6 +1716,10 @@ function buildReviewWorkbenchHtml(queueState, options) {
 
   const tabsHtml = QUEUE_TABS.map((tab, idx) => (
     `<button type="button" class="tab-btn" data-tab="${escapeHtml(tab.id)}" data-label="${escapeHtml(tab.label)}" aria-pressed="${idx === 0 ? 'true' : 'false'}">${escapeHtml(tab.label)} (${counts[tab.id]})</button>`
+  )).join('\n      ');
+
+  const hotspotHtml = HOTSPOT_CATEGORIES.map((cat, idx) => (
+    `<button type="button" class="hotspot-btn" data-hotspot="${escapeHtml(cat.id)}" aria-pressed="${idx === 0 ? 'true' : 'false'}">${escapeHtml(cat.label)}</button>`
   )).join('\n      ');
 
   const rubricHtml = RUBRIC_ITEMS.map((item) => (
@@ -1752,12 +1879,35 @@ function buildReviewWorkbenchHtml(queueState, options) {
     gap: 8px;
     margin-bottom: 10px;
   }
-  .btn, .tab-btn, .pane-btn, .file-input {
+  .btn, .tab-btn, .hotspot-btn, .pane-btn, .file-input {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     min-height: 36px;
     padding: 6px 12px;
+  }
+  .hotspot-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .hotspot-btn {
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .hotspot-btn[aria-pressed="true"] {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #fff;
+  }
     border-radius: 6px;
     border: 1px solid var(--border);
     background: #fff;
@@ -2068,6 +2218,13 @@ function buildReviewWorkbenchHtml(queueState, options) {
       </div>
     </nav>
 
+    <div class="hotspot-row" role="group" aria-label="Hotspot category quick-jump filters">
+      <span style="font-size:0.84rem;font-weight:700;color:var(--navy);">Hotspots:</span>
+      ${hotspotHtml}
+      <button type="button" id="wb-prev-doc-btn" class="btn" title="Previous document (shortcut: k)">&larr; Prev (k)</button>
+      <button type="button" id="wb-next-doc-btn" class="btn" title="Next document (shortcut: j)">Next (j) &rarr;</button>
+    </div>
+
     <div class="toolbar-row">
       <label for="queue-search"><strong>Search:</strong></label>
       <input id="queue-search" class="search-input" type="search" placeholder="Title, ID, path, gate, tier, reviewer, notes...">
@@ -2211,6 +2368,7 @@ module.exports = {
   BLOCKED_GATES,
   RUBRIC_ITEMS,
   QUEUE_TABS,
+  HOTSPOT_CATEGORIES,
   CSV_HEADERS,
   escapeHtml,
   safeJsonForScript,
@@ -2222,6 +2380,7 @@ module.exports = {
   isItemBlocked,
   getLegalApproveBlockReasons,
   matchesQueueTab,
+  matchesHotspotCategory,
   normalizeRubric,
   countRubricCompleted,
   normalizeQueueState,

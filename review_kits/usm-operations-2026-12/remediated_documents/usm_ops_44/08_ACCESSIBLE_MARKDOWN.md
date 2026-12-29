@@ -1,23 +1,12 @@
 # USM President Jacqueline Edmondson Direct Reports Organizational Chart
 
-University of Southern Maine | Office of the President & Human Resources
-
-# USM President Jacqueline Edmondson Direct Reports Organizational Chart
-
-Accessible hierarchical directory of executive leadership, 9 direct-report divisions, and 67 reporting unit leaders (Version 1, January 30, 2026).
-
-**Version:** V1 (Effective January 30, 2026)
-
-**President:** Dr. Jacqueline Edmondson
-
-**Structure:** 1 President, 2 Executive/Affiliated Officers, 9 Direct-Report Divisions, 67 Unit Leaders (79 total named positions)
-
 ## Executive Leadership Overview
 
-> **[Accessible Figure Description]:** Organizational chart overview for USM President Dr. Jacqueline Edmondson showing 2 executive and affiliated officers and 9 direct-report divisions encompassing 67 unit leaders
-> **President:** Dr. Jacqueline Edmondson, President of the University of Southern Maine.
-> **Office of the President Administration:** Laura Anderson, Director, Administration and Planning. **Affiliated Foundation Leadership:** Corey Hascall, President and CEO, USM Foundation. **Nine Direct-Report Divisions:** Commercialization (1 report); Enrollment Management, Marketing & Student Retention (12 reports); Academic Affairs (8 reports); Student Affairs (4 reports); Public Safety (2 reports); Human Resources and Workforce Development (8 reports); Finance and Administration (13 reports); Osher Map Library & University Historian (6 reports); Intercollegiate Athletics and Recreation (13 reports).
-> Structured text equivalent of the single-page visual organizational chart (V1 01.30.2026), preserving every reporting line in linear, screen-reader-navigable order.
+**President:** Dr. Jacqueline Edmondson, President of the University of Southern Maine.
+
+- **Office of the President Administration:** Laura Anderson, Director, Administration and Planning.
+- **Affiliated Foundation Leadership:** Corey Hascall, President and CEO, USM Foundation.
+- **Nine Direct-Report Divisions:** Commercialization (1 report); Enrollment Management, Marketing & Student Retention (12 reports); Academic Affairs (8 reports); Student Affairs (4 reports); Public Safety (2 reports); Human Resources and Workforce Development (8 reports); Finance and Administration (13 reports); Osher Map Library & University Historian (6 reports); Intercollegiate Athletics and Recreation (13 reports).
 
 ## 1. Commercialization
 
@@ -166,5 +155,7 @@ Accessible hierarchical directory of executive leadership, 9 direct-report divis
 | Sarah Jamo | Softball Coach and Lecturer |
 | John Lauziere | Women's Hockey Coach & Game Management Coordinator |
 | Matt Pinchevsky | Men's Hockey Coach and Lecturer |
+
+---
 
 Source: University of Southern Maine, Campus Human Resource Services (V1 01.30.2026). Remediated from a 4,433-violation visual diagram PDF into WCAG 2.2 AA HTML and PDF/UA-2 via the AlloFlow remediation pipeline.

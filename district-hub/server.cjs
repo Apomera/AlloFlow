@@ -56,6 +56,13 @@ function readJsonBody(req) {
   });
 }
 
+function cleanCodeParam(value) {
+  return String(value == null ? '' : value)
+    .replace(/[^\w.-]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 48);
+}
+
 function resolveAllowedOrigin(reqOrigin, allowedOrigins) {
   if (!reqOrigin) return '';
   if (!Array.isArray(allowedOrigins) || !allowedOrigins.length) return '';
@@ -64,13 +71,14 @@ function resolveAllowedOrigin(reqOrigin, allowedOrigins) {
 }
 
 function createDistrictHubServer(options = {}) {
+  const districtName = String(options.districtName || 'District Reading Hub');
   const store = options.store || new DistrictHubStore(options.dbPath || ':memory:', {
     pseudonymousOnly: Boolean(options.pseudonymousOnly),
+    districtName,
   });
   const allowedOrigins = Array.isArray(options.allowedOrigins) ? options.allowedOrigins : [];
   // Map of bearer token -> { id, role: 'student'|'teacher'|'specialist'|'principal'|'district_admin', schoolId?, classIds?, studentCode? }
   const tokenMap = options.tokens && typeof options.tokens === 'object' ? options.tokens : {};
-  const districtName = String(options.districtName || 'District Reading Hub');
   const rateLimitWindowMs = Math.max(1000, Number(options.rateLimitWindowMs) || 60000);
   const rateLimitMax = Math.max(5, Number(options.rateLimitMax) || 120);
   const authFailMax = Math.max(3, Number(options.authFailMax) || 30);
@@ -121,18 +129,136 @@ function createDistrictHubServer(options = {}) {
   function canAccessClass(actor, cls) {
     if (!actor || !cls) return false;
     if (actor.role === 'district_admin') return true;
-    if (actor.role === 'principal') return actor.schoolId === cls.school_id;
+    if (actor.role === 'principal') return Boolean(actor.schoolId && cleanCodeParam(actor.schoolId) === cleanCodeParam(cls.school_id));
     if (actor.role === 'teacher' || actor.role === 'specialist') {
-      if (Array.isArray(actor.classIds) && actor.classIds.includes(cls.id)) return true;
+      if (Array.isArray(actor.classIds) && actor.classIds.map(cleanCodeParam).includes(cleanCodeParam(cls.id))) return true;
       return Boolean(cls.teacher_id && cls.teacher_id === actor.id);
     }
     return false;
   }
 
+  function resolveEducatorClassIds(actor) {
+    const ids = new Set();
+    if (Array.isArray(actor && actor.classIds)) {
+      for (const cid of actor.classIds) {
+        const clean = cleanCodeParam(cid);
+        if (clean) ids.add(clean);
+      }
+    }
+    for (const c of store.listClasses({})) {
+      if (canAccessClass(actor, c) && c.id) ids.add(cleanCodeParam(c.id));
+    }
+    return [...ids];
+  }
+
+  function resolveEducatorSchoolIds(actor) {
+    const schools = new Set();
+    for (const c of store.listClasses({})) {
+      if (canAccessClass(actor, c) && c.school_id) schools.add(cleanCodeParam(c.school_id));
+    }
+    return schools;
+  }
+
+  function resolveGrowthOrRtiScope(actor, urlObj) {
+    if (!actor || actor.role === 'student' || actor.role === 'student_ingest') {
+      return { ok: false, status: 403, error: 'Educator role required.' };
+    }
+    const reqSchool = cleanCodeParam(urlObj.searchParams.get('schoolId') || '');
+    const reqClass = cleanCodeParam(urlObj.searchParams.get('classId') || '');
+    if (actor.role === 'district_admin') {
+      const scope = {};
+      if (reqSchool) scope.schoolId = reqSchool;
+      if (reqClass) scope.classId = reqClass;
+      return { ok: true, scope };
+    }
+    if (actor.role === 'principal') {
+      const actorSchool = cleanCodeParam(actor.schoolId || '');
+      if (!actorSchool) return { ok: false, status: 403, error: 'Principal account is not scoped to a school.' };
+      if (reqSchool && reqSchool !== actorSchool) {
+        return { ok: false, status: 403, error: 'Not authorized for this school.' };
+      }
+      if (reqClass) {
+        const cls = store.getClassById(reqClass);
+        if (!cls || !canAccessClass(actor, cls)) {
+          return { ok: false, status: 403, error: 'Not authorized for this class.' };
+        }
+        return { ok: true, scope: { schoolId: actorSchool, classId: cls.id } };
+      }
+      return { ok: true, scope: { schoolId: actorSchool } };
+    }
+    if (actor.role === 'teacher' || actor.role === 'specialist') {
+      const allowedClassIds = resolveEducatorClassIds(actor);
+      if (reqSchool) {
+        const allowedSchools = resolveEducatorSchoolIds(actor);
+        const actorSchool = cleanCodeParam(actor.schoolId || '');
+        if (!allowedSchools.has(reqSchool) && (!actorSchool || actorSchool !== reqSchool)) {
+          return { ok: false, status: 403, error: 'Not authorized for this school.' };
+        }
+      }
+      if (reqClass) {
+        const cls = store.getClassById(reqClass);
+        const permitted = cls ? canAccessClass(actor, cls) : allowedClassIds.includes(reqClass);
+        if (!permitted) {
+          return { ok: false, status: 403, error: 'Not authorized for this class.' };
+        }
+        return { ok: true, scope: { classId: cls ? cls.id : reqClass } };
+      }
+      return { ok: true, scope: { classIds: allowedClassIds } };
+    }
+    return { ok: false, status: 403, error: 'Educator role required.' };
+  }
+
+  function resolveMtssSchoolScope(actor, requestedSchoolRaw) {
+    if (!actor || actor.role === 'student' || actor.role === 'student_ingest') {
+      return { ok: false, status: 403, error: 'Educator role required.' };
+    }
+    const reqSchool = cleanCodeParam(requestedSchoolRaw || '');
+    if (actor.role === 'district_admin') {
+      return { ok: true, schoolId: reqSchool };
+    }
+    if (actor.role === 'principal') {
+      const actorSchool = cleanCodeParam(actor.schoolId || '');
+      if (!actorSchool) return { ok: false, status: 403, error: 'Principal account is not scoped to a school.' };
+      if (reqSchool && reqSchool !== actorSchool) {
+        return { ok: false, status: 403, error: 'Not authorized for this school MTSS packet.' };
+      }
+      return { ok: true, schoolId: actorSchool };
+    }
+    if (actor.role === 'specialist') {
+      const allowedSchools = resolveEducatorSchoolIds(actor);
+      if (!allowedSchools.size) {
+        return { ok: false, status: 403, error: 'Not authorized for any school MTSS packet.' };
+      }
+      if (reqSchool) {
+        if (!allowedSchools.has(reqSchool)) {
+          return { ok: false, status: 403, error: 'Not authorized for this school MTSS packet.' };
+        }
+        return { ok: true, schoolId: reqSchool };
+      }
+      const actorSchool = cleanCodeParam(actor.schoolId || '');
+      const target = (actorSchool && allowedSchools.has(actorSchool))
+        ? actorSchool
+        : [...allowedSchools].sort()[0];
+      return { ok: true, schoolId: target };
+    }
+    if (actor.role === 'teacher') {
+      const actorSchool = cleanCodeParam(actor.schoolId || '');
+      const allowedSchools = resolveEducatorSchoolIds(actor);
+      if (!actorSchool || !allowedSchools.has(actorSchool)) {
+        return { ok: false, status: 403, error: 'Not authorized for this school MTSS packet.' };
+      }
+      if (reqSchool && reqSchool !== actorSchool) {
+        return { ok: false, status: 403, error: 'Not authorized for this school MTSS packet.' };
+      }
+      return { ok: true, schoolId: actorSchool };
+    }
+    return { ok: false, status: 403, error: 'Not authorized for this school MTSS packet.' };
+  }
+
   function canAccessStudent(actor, studentCode) {
     if (!actor) return false;
     if (actor.role === 'district_admin') return true;
-    if (actor.role === 'student') return actor.studentCode === studentCode;
+    if (actor.role === 'student' || actor.role === 'student_ingest') return Boolean(actor.studentCode && actor.studentCode === studentCode);
     const st = store.getStudent(studentCode);
     if (!st) return actor.role === 'teacher' || actor.role === 'specialist';
     if (actor.role === 'principal') return actor.schoolId === st.school_id;
@@ -198,9 +324,26 @@ function createDistrictHubServer(options = {}) {
         return sendJson(res, 401, { error: 'District authentication required.' }, corsOrigin);
       }
 
-      // Ingest-only student QR sync tokens may ONLY POST /api/v1/sessions for their own code
-      if (actor.role === 'student_ingest' && !(req.method === 'POST' && path === '/api/v1/sessions')) {
-        return sendJson(res, 403, { error: 'Ingest-only student sync token cannot access this route.' }, corsOrigin);
+      // Ingest-only student QR sync tokens are strictly write-only: ONLY POST /api/v1/sessions or POST their own backpack
+      if (actor.role === 'student_ingest') {
+        const isSessionPost = req.method === 'POST' && path === '/api/v1/sessions';
+        const bpGuardMatch = req.method === 'POST'
+          ? /^\/api\/v1\/student\/([^/]+)\/backpack$/.exec(path)
+          : null;
+        let isOwnBackpackPost = false;
+        if (bpGuardMatch) {
+          try {
+            isOwnBackpackPost = Boolean(actor.studentCode && cleanCodeParam(decodeURIComponent(bpGuardMatch[1])) === cleanCodeParam(actor.studentCode));
+          } catch (_) {
+            isOwnBackpackPost = false;
+          }
+        }
+        if (!isSessionPost && !isOwnBackpackPost) {
+          const isBackpackGet = req.method === 'GET' && /^\/api\/v1\/student\/([^/]+)\/backpack$/.test(path);
+          return sendJson(res, 403, {
+            error: isBackpackGet ? 'Student QR sync tokens are write-only.' : 'Ingest-only student sync token cannot access this route.',
+          }, corsOrigin);
+        }
       }
 
       // POST /api/v1/roster/import (district_admin or principal)
@@ -253,15 +396,66 @@ function createDistrictHubServer(options = {}) {
       if (req.method === 'POST' && path === '/api/v1/sessions') {
         const body = await readJsonBody(req);
         const sessionObj = body.session || body;
-        const code = String(sessionObj.learner || sessionObj.learnerName || body.studentCode || '').trim();
-        if ((actor.role === 'student' || actor.role === 'student_ingest') && (!actor.studentCode || actor.studentCode !== code)) {
+        const code = cleanCodeParam(sessionObj.learner || sessionObj.learnerName || body.studentCode || '');
+        if ((actor.role === 'student' || actor.role === 'student_ingest') && (!actor.studentCode || cleanCodeParam(actor.studentCode) !== code)) {
           return sendJson(res, 403, { error: 'Students may only submit their own reading sessions.' }, corsOrigin);
+        }
+        let sessionSchoolId = body.schoolId || actor.schoolId || '';
+        let sessionClassId = body.classId || (Array.isArray(actor.classIds) ? actor.classIds[0] : '') || '';
+        if (actor.role === 'teacher' || actor.role === 'specialist' || actor.role === 'principal') {
+          const existingSt = code ? store.getStudent(code) : null;
+          if (existingSt) {
+            if (!canAccessStudent(actor, code)) {
+              return sendJson(res, 403, { error: 'Not authorized to submit sessions for this student.' }, corsOrigin);
+            }
+            sessionSchoolId = existingSt.school_id;
+            sessionClassId = existingSt.class_id;
+          } else {
+            const reqSchool = cleanCodeParam(body.schoolId || '');
+            const reqClass = cleanCodeParam(body.classId || '');
+            if (actor.role === 'principal') {
+              const actorSchool = cleanCodeParam(actor.schoolId || '');
+              if (!actorSchool) {
+                return sendJson(res, 403, { error: 'Principal account is not scoped to a school.' }, corsOrigin);
+              }
+              if (reqSchool && reqSchool !== actorSchool) {
+                return sendJson(res, 403, { error: 'Not authorized to submit sessions for another school.' }, corsOrigin);
+              }
+              if (reqClass) {
+                const targetCls = store.getClassById(reqClass);
+                if (targetCls && cleanCodeParam(targetCls.school_id) !== actorSchool) {
+                  return sendJson(res, 403, { error: 'Not authorized to submit sessions for another school.' }, corsOrigin);
+                }
+              }
+              sessionSchoolId = actorSchool;
+              sessionClassId = reqClass || 'default_class';
+            } else {
+              const allowedClassIds = resolveEducatorClassIds(actor);
+              const targetClassId = reqClass || (Array.isArray(actor.classIds) ? cleanCodeParam(actor.classIds[0]) : '') || allowedClassIds[0] || '';
+              if (!targetClassId) {
+                return sendJson(res, 403, { error: 'Not authorized to submit sessions outside your assigned classes.' }, corsOrigin);
+              }
+              const targetCls = store.getClassById(targetClassId);
+              const permittedCls = targetCls ? canAccessClass(actor, targetCls) : allowedClassIds.includes(targetClassId);
+              if (!permittedCls) {
+                return sendJson(res, 403, { error: 'Not authorized to submit sessions for this class.' }, corsOrigin);
+              }
+              const expectedSchool = (targetCls && cleanCodeParam(targetCls.school_id)) || cleanCodeParam(actor.schoolId || '');
+              if (reqSchool && expectedSchool && reqSchool !== expectedSchool) {
+                return sendJson(res, 403, { error: 'Not authorized to submit sessions for another school.' }, corsOrigin);
+              }
+              sessionSchoolId = expectedSchool || reqSchool || 'default_school';
+              sessionClassId = targetCls ? targetCls.id : targetClassId;
+            }
+          }
         }
         const out = store.upsertSession(sessionObj, {
           studentCode: code,
-          schoolId: body.schoolId || actor.schoolId || '',
-          classId: body.classId || (Array.isArray(actor.classIds) ? actor.classIds[0] : '') || '',
+          schoolId: sessionSchoolId,
+          classId: sessionClassId,
           backpack: body.backpack || null,
+          domain: body.domain || '',
+          appliedOverrideIds: Array.isArray(body.appliedOverrideIds) ? body.appliedOverrideIds : null,
         }, actor);
         return sendJson(res, 200, out, corsOrigin);
       }
@@ -274,11 +468,20 @@ function createDistrictHubServer(options = {}) {
           return sendJson(res, 403, { error: 'Not authorized for this student record.' }, corsOrigin);
         }
         if (req.method === 'GET') {
-          return sendJson(res, 200, { ok: true, ...store.getBackpack(code) }, corsOrigin);
+          if (actor.role === 'student_ingest') {
+            return sendJson(res, 403, { error: 'Student QR sync tokens are write-only.' }, corsOrigin);
+          }
+          const domain = url.searchParams.get('domain') || '';
+          return sendJson(res, 200, { ok: true, ...store.getBackpack(code, { domain }) }, corsOrigin);
         }
         if (req.method === 'POST') {
           const body = await readJsonBody(req);
-          const out = store.saveBackpack(code, body.backpack || body, actor);
+          const bpPayload = body.backpack || body;
+          const domain = body.domain || url.searchParams.get('domain') || (bpPayload && bpPayload.kind === 'alloflow-math-pathway-backpack' ? 'math' : '');
+          const out = store.saveBackpack(code, bpPayload, actor, {
+            appliedOverrideIds: body.appliedOverrideIds,
+            domain,
+          });
           return sendJson(res, 200, out, corsOrigin);
         }
       }
@@ -379,35 +582,23 @@ function createDistrictHubServer(options = {}) {
 
       // GET /api/v1/dashboard/growth (longitudinal growth velocity + instructional support grouping)
       if (req.method === 'GET' && path === '/api/v1/dashboard/growth') {
-        if (actor.role === 'student') return sendJson(res, 403, { error: 'Educator role required.' }, corsOrigin);
-        const scope = {};
-        if (actor.role === 'principal') scope.schoolId = actor.schoolId;
-        else if (actor.role === 'teacher' || actor.role === 'specialist') {
-          scope.classId = url.searchParams.get('classId') || (Array.isArray(actor.classIds) ? actor.classIds[0] : '');
-        } else {
-          if (url.searchParams.get('schoolId')) scope.schoolId = url.searchParams.get('schoolId');
-          if (url.searchParams.get('classId')) scope.classId = url.searchParams.get('classId');
-        }
-        return sendJson(res, 200, { ok: true, growth: store.getGrowthDashboard(scope) }, corsOrigin);
+        const resolved = resolveGrowthOrRtiScope(actor, url);
+        if (!resolved.ok) return sendJson(res, resolved.status, { error: resolved.error }, corsOrigin);
+        return sendJson(res, 200, { ok: true, growth: store.getGrowthDashboard(resolved.scope) }, corsOrigin);
       }
 
       // GET /api/v1/report/mtss-packet (executive 1-page MTSS data-team brief)
       if (req.method === 'GET' && path === '/api/v1/report/mtss-packet') {
-        if (actor.role === 'student') return sendJson(res, 403, { error: 'Educator role required.' }, corsOrigin);
-        const requestedSchool = url.searchParams.get('schoolId') || '';
-        const scopeSchool = actor.role === 'district_admin' ? requestedSchool : (actor.schoolId || requestedSchool);
-        return sendJson(res, 200, { ok: true, packet: store.buildMtssDataPacket(scopeSchool) }, corsOrigin);
+        const resolved = resolveMtssSchoolScope(actor, url.searchParams.get('schoolId') || '');
+        if (!resolved.ok) return sendJson(res, resolved.status, { error: resolved.error }, corsOrigin);
+        return sendJson(res, 200, { ok: true, packet: store.buildMtssDataPacket(resolved.schoolId) }, corsOrigin);
       }
 
       // GET /api/v1/export/rti (CSV export ready for packets-rti.html)
       if (req.method === 'GET' && path === '/api/v1/export/rti') {
-        if (actor.role === 'student') return sendJson(res, 403, { error: 'Educator role required.' }, corsOrigin);
-        const scope = actor.role === 'principal'
-          ? { schoolId: actor.schoolId }
-          : ((actor.role === 'teacher' || actor.role === 'specialist')
-            ? { classId: url.searchParams.get('classId') || (Array.isArray(actor.classIds) ? actor.classIds[0] : '') }
-            : {});
-        const csv = store.exportRtiCsv(scope);
+        const resolved = resolveGrowthOrRtiScope(actor, url);
+        if (!resolved.ok) return sendJson(res, resolved.status, { error: resolved.error }, corsOrigin);
+        const csv = store.exportRtiCsv(resolved.scope);
         const headers = {
           'Content-Type': 'text/csv; charset=utf-8',
           'Cache-Control': 'no-store',

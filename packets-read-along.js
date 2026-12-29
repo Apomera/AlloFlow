@@ -370,11 +370,21 @@
     show('pos-customizer', on);
     show('pos-custom-colors', on && posScheme() === 'custom');
   }
-  function useDict() { return (isEnglish() || isSpanish()) && !!($('f-dict') && $('f-dict').checked); }
+  function isFrench() { return /^fr(?:-|$)/i.test(passageLang()); }
+  function isPortuguese() { return /^pt(?:-|$)/i.test(passageLang()); }
+  function isRomanceGlossLang() { return isSpanish() || isFrench() || isPortuguese(); }
+  function glossLang() {
+    var sel = $('f-gloss-lang');
+    var v = sel && sel.value ? String(sel.value).trim().toLowerCase() : '';
+    if (v === 'es' || v === 'fr' || v === 'pt') return v;
+    return isFrench() ? 'fr' : (isPortuguese() ? 'pt' : 'es');
+  }
+  function useDict() { return (isEnglish() || isRomanceGlossLang()) && !!($('f-dict') && $('f-dict').checked); }
   function useNarrateGlossary() { return isEnglish() && useDict() && !!($('f-narrate-glossary') && $('f-narrate-glossary').checked); }
   function useDictPics() { return isEnglish() && !!($('f-dict-pics') && $('f-dict-pics').checked); }
   function useSimpleBar() { return !!($('f-simple-bar') && $('f-simple-bar').checked); }
   function useEchoRead() { return !!($('f-echo-read') && $('f-echo-read').checked); }
+  function usePhraseCues() { return isEnglish() && !!($('f-phrase-cues') && $('f-phrase-cues').checked); }
   function useFluencyPath() { return !isReadAlongCheckMode() && !!($('f-fluency-path') && $('f-fluency-path').checked); }
   function useGistFrame() { return !isReadAlongCheckMode() && !!($('f-gist-frame') && $('f-gist-frame').checked); }
   function previewWordsPayload() {
@@ -389,6 +399,7 @@
     var pws = previewWordsPayload();
     if (pws.length) out.push(pws.length + ' preview ' + (pws.length === 1 ? 'word' : 'words'));
     if (useGistFrame()) out.push('gist frame');
+    if (usePhraseCues()) out.push('phrase scoops (/)');
     if (useFluencyPath()) out.push('3-step fluency on');
     setText('fluency-comprehension-now', isReadAlongCheckMode() ? 'Off in Check mode' : (out.length ? out.join(' · ') : 'None selected'));
     if (typeof syncReadAlongPreteachLinks === 'function') syncReadAlongPreteachLinks();
@@ -886,10 +897,14 @@
     syncVoiceUi();
     var en = isEnglish();
     var es = isSpanish();
+    var fr = isFrench();
+    var pt = isPortuguese();
+    var romance = es || fr || pt;
     var rtl = typeof builder.isRtlLang === 'function' && builder.isRtlLang(passageLang());
     if ($('f-text')) $('f-text').setAttribute('dir', rtl ? 'rtl' : 'ltr');
     if ($('f-pos')) $('f-pos').disabled = !en;
-    if ($('f-dict')) $('f-dict').disabled = !(en || es);
+    if ($('f-dict')) $('f-dict').disabled = !(en || romance);
+    if ($('f-gloss-lang') && romance) $('f-gloss-lang').value = fr ? 'fr' : (pt ? 'pt' : 'es');
     if ($('f-dict-pics')) $('f-dict-pics').disabled = !en;
     var showNarrate = en && !!($('f-dict') && $('f-dict').checked);
     show('f-narrate-glossary-wrap', showNarrate);
@@ -3030,6 +3045,8 @@
     show('download-script', false);
     if ($('ra-preteach-links')) $('ra-preteach-links').hidden = true;
     show('download-talk-sheet', false);
+    show('download-family-echo-slip', false);
+    show('download-fluency-bookmark', false);
     show('download-docx', false);
     show('download-cornell', false);
     show('download-cornell-docx', false);
@@ -3201,6 +3218,8 @@
     show('preview-script', !isReadAlongCheckMode());
     show('download-script', !isReadAlongCheckMode());
     show('download-talk-sheet', !isReadAlongCheckMode() && state.sentences.length > 0);
+    show('download-family-echo-slip', !isReadAlongCheckMode() && state.sentences.length > 0);
+    show('download-fluency-bookmark', !isReadAlongCheckMode() && state.sentences.length > 0);
     syncReadAlongPreteachLinks();
     show('download-docx', true);
     show('download-cornell', true);
@@ -5697,6 +5716,8 @@
     show('download-script', false);
     if ($('ra-preteach-links')) $('ra-preteach-links').hidden = true;
     show('download-talk-sheet', false);
+    show('download-family-echo-slip', false);
+    show('download-fluency-bookmark', false);
     show('download-docx', false);
     show('download-cornell', false);
     show('download-cornell-docx', false);
@@ -5736,9 +5757,12 @@
       if (clip && clip.voice && voices.indexOf(clip.voice) < 0) voices.push(clip.voice);
     });
     var bankReady = !!(win.AlloVocabBank && typeof win.AlloVocabBank.ready === 'function' && win.AlloVocabBank.ready());
-    var esDictReady = isSpanish() && useDict() && typeof builder.esGlossFor === 'function';
-    var dictReady = (isEnglish() && useDict() && bankReady) || esDictReady;
-    var activeDictLookup = esDictReady ? builder.esGlossFor : (dictReady ? dictLookup : null);
+    var activeGlossLang = glossLang();
+    var romanceDictReady = isRomanceGlossLang() && useDict() && (typeof builder.glossForLang === 'function' || typeof builder.esGlossFor === 'function');
+    var dictReady = (isEnglish() && useDict() && bankReady) || romanceDictReady;
+    var activeDictLookup = romanceDictReady
+      ? (typeof builder.glossForLang === 'function' ? function (w) { return builder.glossForLang(w, activeGlossLang); } : builder.esGlossFor)
+      : (dictReady ? dictLookup : null);
     var picsReady = useDictPics() && !!(symbolBank || getPictureMatcher() || Object.keys(myPics).length);
     var customSupportsPayload = activeCustomSupports().map(function (sup) {
       var clip = supportClipOf(sup);
@@ -5768,7 +5792,7 @@
     }
     var made, result;
     try {
-      made = builder.lessonFromReadAlong({ loader: loader, title: $('f-title').value, sentences: state.sentences, clips: clips, clipSources: clipSources, timings: timings, customSupports: customSupportsPayload, glossaryAudio: glossaryAudioPayload, questionClips: state.questionClips, voice: voices.join(', '), lang: passageLang(), syllables: table ? syllablesOf : null, syllableSource: tableSource(), pageMode: pageMode(), partsOfSpeech: usePos(), posExtended: usePosExtended(), posScheme: posScheme(), posStyle: posStyle(), posPalette: posPalette(), defaultTools: defaultTools(), questions: (state.questions || []).slice(), helpPlan: readAlongHelpPlan(), phase: readAlongPhase(), posLookup: (usePos() && bankReady) ? posLookup : null, dictionary: activeDictLookup, pictures: picsReady ? picLookup : null, studentMic: useStudentMic(), deviceVoice: useDeviceVoice(), simpleBar: useSimpleBar(), echoRead: useEchoRead(), fluencyPath: useFluencyPath(), gistFrame: useGistFrame(), previewWords: previewWordsPayload(), bilingualGlossary: cleanGlossaryObj(state.bilingualGlossary) });
+      made = builder.lessonFromReadAlong({ loader: loader, title: $('f-title').value, sentences: state.sentences, clips: clips, clipSources: clipSources, timings: timings, customSupports: customSupportsPayload, glossaryAudio: glossaryAudioPayload, questionClips: state.questionClips, voice: voices.join(', '), lang: passageLang(), glossLang: isRomanceGlossLang() ? activeGlossLang : '', syllables: table ? syllablesOf : null, syllableSource: tableSource(), pageMode: pageMode(), partsOfSpeech: usePos(), posExtended: usePosExtended(), posScheme: posScheme(), posStyle: posStyle(), posPalette: posPalette(), defaultTools: defaultTools(), questions: (state.questions || []).slice(), helpPlan: readAlongHelpPlan(), phase: readAlongPhase(), posLookup: (usePos() && bankReady) ? posLookup : null, dictionary: activeDictLookup, pictures: picsReady ? picLookup : null, studentMic: useStudentMic(), deviceVoice: useDeviceVoice(), simpleBar: useSimpleBar(), echoRead: useEchoRead(), phraseCues: usePhraseCues(), fluencyPath: useFluencyPath(), gistFrame: useGistFrame(), previewWords: previewWordsPayload(), bilingualGlossary: cleanGlossaryObj(state.bilingualGlossary) });
       syncFluencySummary();
       var activeLoader = autoQrCtrl ? autoQrCtrl.wrapLoader(loader) : loader;
       var buildOpts = { made: made, loader: activeLoader };
@@ -5914,6 +5938,7 @@
     if ($('f-dict-pics')) $('f-dict-pics').checked = !!back.pictures;
     if ($('f-simple-bar')) $('f-simple-bar').checked = !!back.simpleBar;
     if ($('f-echo-read')) $('f-echo-read').checked = !!back.echoRead;
+    if ($('f-phrase-cues')) $('f-phrase-cues').checked = !!back.phraseCues;
     if ($('f-fluency-path')) $('f-fluency-path').checked = !!back.fluencyPath;
     if ($('f-gist-frame')) $('f-gist-frame').checked = !!back.gistPrompt;
     if ($('f-preview-words')) {
@@ -6036,6 +6061,7 @@
     });
     if ($('f-page-mode')) $('f-page-mode').addEventListener('change', function () { state.unsaved = true; readPassage(); draw(); refreshFile(); });
     if ($('f-lang')) $('f-lang').addEventListener('change', function () { state.unsaved = true; syncLangUi(); syncSupportCards(); updateSyllablePreview(state.sentences); updateReadability(state.sentences); draw(); refreshFile(); });
+    if ($('f-gloss-lang')) $('f-gloss-lang').addEventListener('change', function () { state.unsaved = true; syncSupportCards(); refreshFile(); });
     if ($('f-pos')) $('f-pos').addEventListener('change', function () {
       state.unsaved = true;
       syncPosCustomizerUi();
@@ -6219,8 +6245,87 @@
     if ($('download-cornell')) $('download-cornell').addEventListener('click', function () { downloadReadAlongCornellHtml(); });
     if ($('download-cornell-docx')) $('download-cornell-docx').addEventListener('click', function () { downloadReadAlongCornellDocx(); });
     if ($('download-talk-sheet')) $('download-talk-sheet').addEventListener('click', downloadTalkAboutItSheet);
+    if ($('download-family-echo-slip')) $('download-family-echo-slip').addEventListener('click', function () {
+      var btn = $('download-family-echo-slip');
+      btn.disabled = true;
+      var ensureFn = function () {
+        if (win.AlloPacketFamilyNote && typeof win.AlloPacketFamilyNote.buildFamilyPracticeNoteHtml === 'function') return Promise.resolve(win.AlloPacketFamilyNote);
+        return new Promise(function (resolve, reject) {
+          var s = doc.createElement('script');
+          s.src = 'packets_family_note.js';
+          s.async = true;
+          s.onload = function () {
+            if (win.AlloPacketFamilyNote && typeof win.AlloPacketFamilyNote.buildFamilyPracticeNoteHtml === 'function') resolve(win.AlloPacketFamilyNote);
+            else reject(new Error('Family note builder did not load.'));
+          };
+          s.onerror = function () { reject(new Error('Could not load packets_family_note.js')); };
+          (doc.head || doc.body || doc.documentElement).appendChild(s);
+        });
+      };
+      ensureFn().then(function (fnApi) {
+        var title = String(($('f-title') && $('f-title').value) || 'Read-Along Fluency').trim();
+        var sents = Array.isArray(state.sentences) ? state.sentences.slice(0, 4) : [];
+        var items = sents.map(function (s, idx) {
+          var raw = typeof s === 'string' ? s : String((s && s.text) || '');
+          var cued = (RA && typeof RA.phraseCueText === 'function') ? RA.phraseCueText(raw) : raw;
+          return { primary: 'Sentence ' + (idx + 1), secondary: cued };
+        });
+        var firstLang = (Array.isArray(state.homeLanguages) && state.homeLanguages[0]) || 'en';
+        var html = fnApi.buildFamilyPracticeNoteHtml({
+          title: title,
+          studioLabel: 'AlloFlow Read-Along Fluency',
+          homeLang: firstLang,
+          literacySkill: 'phrase_fluency',
+          items: items,
+          stationBilingual: win.AlloPacketStationBilingual,
+        });
+        var slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'read-along';
+        var fname = slug + '__family-echo-slip.html';
+        var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = doc.createElement('a');
+        a.href = url; a.download = fname;
+        doc.body.appendChild(a); a.click(); doc.body.removeChild(a);
+        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+        setText('file-said', 'Downloaded ' + fname + ' (2-up zero-script Family Echo-Reading Slip).');
+      }).catch(function (err) {
+        setText('file-problem', 'Could not build Family Echo-Reading Slip: ' + String((err && err.message) || err));
+      }).finally(function () { btn.disabled = false; });
+    });
+    if ($('download-fluency-bookmark')) $('download-fluency-bookmark').addEventListener('click', function () {
+      var btn = $('download-fluency-bookmark');
+      btn.disabled = true;
+      var ensureDc = function () {
+        if (win.AlloPacketLiteracyDeskCards && typeof win.AlloPacketLiteracyDeskCards.buildFluencyProsodyBookmarkHtml === 'function') return Promise.resolve(win.AlloPacketLiteracyDeskCards);
+        return new Promise(function (resolve, reject) {
+          var s = doc.createElement('script');
+          s.src = 'packets_literacy_desk_cards.js';
+          s.async = true;
+          s.onload = function () {
+            if (win.AlloPacketLiteracyDeskCards && typeof win.AlloPacketLiteracyDeskCards.buildFluencyProsodyBookmarkHtml === 'function') resolve(win.AlloPacketLiteracyDeskCards);
+            else reject(new Error('Desk card builder did not load.'));
+          };
+          s.onerror = function () { reject(new Error('Could not load packets_literacy_desk_cards.js')); };
+          (doc.head || doc.body || doc.documentElement).appendChild(s);
+        });
+      };
+      ensureDc().then(function (dcApi) {
+        var title = String(($('f-title') && $('f-title').value) || '').trim();
+        var res = dcApi.buildFluencyProsodyBookmarkHtml({ focusPassage: title });
+        var blob = new Blob([res.html], { type: 'text/html;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = doc.createElement('a');
+        a.href = url; a.download = res.fileName;
+        doc.body.appendChild(a); a.click(); doc.body.removeChild(a);
+        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+        setText('file-said', 'Downloaded ' + res.fileName + ' (3-up printable Fluency & Prosody Bookmarks).');
+      }).catch(function (err) {
+        setText('file-problem', 'Could not build Fluency Bookmarks: ' + String((err && err.message) || err));
+      }).finally(function () { btn.disabled = false; });
+    });
     if ($('f-preview-words')) $('f-preview-words').addEventListener('input', function () { state.unsaved = true; syncFluencySummary(); refreshSoon(); });
     if ($('f-gist-frame')) $('f-gist-frame').addEventListener('change', function () { state.unsaved = true; syncFluencySummary(); refreshFile(); });
+    if ($('f-phrase-cues')) $('f-phrase-cues').addEventListener('change', function () { state.unsaved = true; syncFluencySummary(); refreshFile(); });
     if ($('f-fluency-path')) $('f-fluency-path').addEventListener('change', function () { state.unsaved = true; syncFluencySummary(); refreshFile(); });
     if ($('worksheet-audio')) $('worksheet-audio').addEventListener('click', openReadAlongAudioPlayer);
     if ($('download-bundle')) $('download-bundle').addEventListener('click', downloadClassroomBundle);
@@ -6858,6 +6963,76 @@
       },
       text: 'Nuestra clase cuida un pequeño jardín detrás de la escuela. Cada martes regamos las plantas de tomate y revisamos si hay hojas nuevas.\n\nCuando salen los primeros tomates rojos, los compartimos con las familias y escribimos notas sobre cómo crecieron con sol y agua.',
     },
+    {
+      id: 'ra_k1_decodable_ship_shop',
+      label: 'Grades K–1 · Decodable Digraphs: Chip at the Ship Shop',
+      title: 'Chip at the Ship Shop',
+      lang: 'en',
+      suggestedGlossary: {
+        ship: { es: 'barco', ar: '\u0633\u0641\u064a\u0646\u0629' },
+        shop: { es: 'tienda', ar: '\u0645\u062a\u062c\u0631' },
+        shell: { es: 'concha', ar: '\u0635\u062f\u0641\u0629' },
+        dish: { es: 'plato', ar: '\u0637\u0628\u0642' },
+        path: { es: 'camino', ar: '\u0645\u0633\u0627\u0631' },
+      },
+      text: 'Chip ran down the path to the ship shop by the dock. He saw a red ship and a shiny shell on the top shelf.\n\nBeth put the shell in a small dish for Chip. Chip said thanks and went back up the path with a big grin.',
+    },
+    {
+      id: 'ra_g23_vowel_teams_rain',
+      label: 'Grades 2–3 · Vowel Teams Fluency: Rain on the Boat Trail',
+      title: 'Rain on the Boat Trail',
+      lang: 'en',
+      suggestedGlossary: {
+        rain: { es: 'lluvia', ar: '\u0645\u0637\u0631' },
+        trail: { es: 'sendero', ar: '\u0645\u0633\u0627\u0631' },
+        boat: { es: 'bote', ar: '\u0642\u0627\u0631\u0628' },
+        coast: { es: 'costa', ar: '\u0633\u0627\u062d\u0644' },
+        rainbow: { es: 'arco\u00edris', ar: '\u0642\u0648\u0633 \u0642\u0632\u062d' },
+      },
+      text: 'Gray clouds drifted over the coast as soft rain began to tap on our green raincoats. We walked along the muddy trail and waited under a tall oak tree beside the wooden boat.\n\nTen minutes later, bright sunbeams broke through the mist. A wide rainbow curved above the bay while two small frogs hopped across the wet stones.',
+    },
+    {
+      id: 'ra_g23_science_bees',
+      label: 'Grades 2–3 · Informational Science: How Honeybees Share a Map',
+      title: 'How Honeybees Share a Map',
+      lang: 'en',
+      suggestedGlossary: {
+        nectar: { es: 'n\u00e9ctar', ar: '\u0631\u062d\u064a\u0642' },
+        hive: { es: 'colmena', ar: '\u062e\u0644\u064a\u0629 \u0646\u062d\u0644' },
+        pollen: { es: 'polen', ar: '\u062d\u0628\u0648\u0628 \u0627\u0644\u0644\u0642\u0627\u062d' },
+        direction: { es: 'direcci\u00f3n', ar: '\u0627\u062a\u062c\u0627\u0647' },
+        distance: { es: 'distancia', ar: '\u0645\u0633\u0627\u0641\u0629' },
+      },
+      text: 'When a scout honeybee discovers a meadow full of sweet nectar, she flies straight back to the hive to tell the other workers. Instead of using words, she moves in a careful figure-eight pattern called a waggle dance.\n\nThe angle of her dance points toward the exact direction of the flowers, and the length of her waggle signals the distance. Soon, dozens of bees fly out together to gather pollen and nectar.',
+    },
+    {
+      id: 'ra_g45_science_volcanoes',
+      label: 'Grades 4–5 · Science & Cognates: Inside an Active Volcano',
+      title: 'Inside an Active Volcano',
+      lang: 'en',
+      suggestedGlossary: {
+        volcano: { es: 'volc\u00e1n', ar: '\u0628\u0631\u0643\u00e1\u0646' },
+        energy: { es: 'energ\u00eda', ar: '\u0637\u0627\u0642\u0629' },
+        pressure: { es: 'presi\u00f3n', ar: '\u0636\u063a\u0637' },
+        observe: { es: 'observar', ar: '\u064a\u0644\u0627\u062d\u0638' },
+        evidence: { es: 'evidencia', ar: '\u062f\u0644\u064a\u0644' },
+      },
+      text: 'Deep beneath Earth’s solid crust, intense heat melts rock into glowing liquid magma. As gases expand inside underground chambers, pressure builds slowly until energy pushes magma upward through cracks in the surface.\n\nScientists observe small earthquakes, rising steam, and temperature changes around every active volcano. By analyzing this evidence early, geologists help nearby communities stay informed and prepared.',
+    },
+    {
+      id: 'ra_g45_civics_bridges',
+      label: 'Grades 4–5 · Informational: How Bridges Hold Heavy Loads',
+      title: 'How Bridges Hold Heavy Loads',
+      lang: 'en',
+      suggestedGlossary: {
+        structure: { es: 'estructura', ar: '\u0647\u064a\u0643\u0644' },
+        engineer: { es: 'ingeniero', ar: '\u0645\u0647\u0646\u062f\u0633' },
+        balance: { es: 'equilibrio', ar: '\u062a\u0648\u0627\u0632\u0646' },
+        material: { es: 'material', ar: '\u0645\u0627\u062f\u0629' },
+        support: { es: 'soporte', ar: '\u062f\u0639\u0645' },
+      },
+      text: 'Every bridge must safely carry the combined weight of cars, trains, wind, and its own steel or concrete structure. Engineers study how pushing and pulling forces move through arches, beams, and strong triangular frames.\n\nBy spreading heavy loads evenly into deep stone or steel supports, a well-designed bridge stays in balance across wide rivers and busy valleys for decades.',
+    },
   ];
 
   function populateStarterPassages() {
@@ -6955,38 +7130,121 @@
     else step1.appendChild(wrap);
   }
 
+  var RA_FROM_MAP = {
+    console: { label: 'District Console', href: 'packets-district-console.html' },
+    'district-console': { label: 'District Console', href: 'packets-district-console.html' },
+    'week-planner': { label: 'Weekly Rotation Planner', href: 'packets-week-planner.html' },
+    week: { label: 'Weekly Rotation Planner', href: 'packets-week-planner.html' },
+    'lesson-block': { label: 'Small-Group Lesson Block', href: 'packets-lesson-block.html' },
+    block: { label: 'Small-Group Lesson Block', href: 'packets-lesson-block.html' },
+    results: { label: 'Add up results', href: 'packets-results.html' },
+    progress: { label: 'My Reading & Math Progress', href: 'packets-my-progress.html' },
+    alloflow: { label: 'AlloFlow', href: 'packets.html' },
+  };
+
   function applyReadAlongHash() {
     var raw = (win.location && win.location.hash) ? String(win.location.hash) : '';
-    if (!raw || raw.charAt(0) !== '#') return false;
-    var parts = {};
+    if (!raw || raw.charAt(0) !== '#' || raw === '#import-draft' || raw === '#open-file' || raw === '#class-passage') return false;
+    var parts = Object.create(null);
     raw.slice(1).split('&').forEach(function (seg) {
       var eq = seg.indexOf('=');
       if (eq <= 0) return;
       var k = seg.slice(0, eq).trim().toLowerCase();
+      if (!k || k === '__proto__' || k === 'constructor' || k === 'prototype') return;
       var v = seg.slice(eq + 1);
       try { v = decodeURIComponent(v.replace(/\+/g, ' ')); } catch (_) {}
-      if (k) parts[k] = v;
+      parts[k] = v;
     });
     var passage = String(parts.passage || parts.text || '').trim();
-    if (!passage) return false;
-    if ($('f-title') && parts.title) $('f-title').value = String(parts.title).trim().slice(0, 120);
-    if ($('f-text')) $('f-text').value = passage.slice(0, 12000);
-    if ($('f-lang') && parts.lang) {
-      var cleanL = String(parts.lang).trim().toLowerCase().slice(0, 12);
-      var optExists = Array.prototype.some.call($('f-lang').options || [], function (o) { return o.value === cleanL; });
-      if (optExists) {
-        $('f-lang').value = cleanL;
-        $('f-lang').dispatchEvent(new win.Event('change', { bubbles: true }));
+    var learnersRaw = String(parts.learners || parts.learner || '').trim();
+    var wordsRaw = String(parts.words || '').trim();
+    var fromKey = String(parts.from || '').trim().toLowerCase().slice(0, 40);
+    var carriedLearners = [];
+    if (learnersRaw) {
+      var seenL = Object.create(null);
+      learnersRaw.split(/[\r\n,;]+/).forEach(function (tok) {
+        var clean = String(tok || '').replace(/[^\w .-]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
+        if (!clean || /^smallgroup$/i.test(clean) || seenL[clean.toLowerCase()] || carriedLearners.length >= 40) return;
+        seenL[clean.toLowerCase()] = true;
+        carriedLearners.push(clean);
+      });
+      if (carriedLearners.length && $('f-batch-names')) {
+        $('f-batch-names').value = carriedLearners.join('\n');
+        if ($('batch')) $('batch').open = true;
       }
     }
-    state.unsaved = true;
-    readPassage();
-    draw();
-    refreshFile();
-    if ($('ra-quick-recipes-status')) {
-      $('ra-quick-recipes-status').textContent = parts.from === 'alloflow'
-        ? 'Loaded passage from AlloFlow. Add voice recordings or download your offline Read-Along file below.'
-        : 'Loaded passage from link. Add voice recordings or download your offline Read-Along file below.';
+    var carriedWords = [];
+    if (wordsRaw) {
+      var seenW = Object.create(null);
+      wordsRaw.split(/[\r\n,;]+/).forEach(function (tok) {
+        var cw = String(tok || '').replace(/[^A-Za-z0-9' -]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 48);
+        if (!cw || seenW[cw.toLowerCase()] || carriedWords.length >= 16) return;
+        seenW[cw.toLowerCase()] = true;
+        carriedWords.push(cw);
+      });
+    }
+    var hasAny = !!(passage || carriedLearners.length || carriedWords.length || fromKey || parts.title || parts.lang);
+    if (!hasAny) return false;
+    if (passage) {
+      if ($('f-title') && parts.title) $('f-title').value = String(parts.title).trim().slice(0, 120);
+      if ($('f-text')) $('f-text').value = passage.slice(0, 12000);
+      if ($('f-lang') && parts.lang) {
+        var cleanL = String(parts.lang).trim().toLowerCase().slice(0, 12);
+        var optExists = Array.prototype.some.call($('f-lang').options || [], function (o) { return o.value === cleanL; });
+        if (optExists) {
+          $('f-lang').value = cleanL;
+          $('f-lang').dispatchEvent(new win.Event('change', { bubbles: true }));
+        }
+      }
+      state.unsaved = true;
+      readPassage();
+      draw();
+      refreshFile();
+      if ($('ra-quick-recipes-status')) {
+        $('ra-quick-recipes-status').textContent = fromKey === 'alloflow'
+          ? 'Loaded passage from AlloFlow. Add voice recordings or download your offline Read-Along file below.'
+          : 'Loaded passage from link. Add voice recordings or download your offline Read-Along file below.';
+      }
+    }
+    if (fromKey || carriedLearners.length || carriedWords.length) {
+      var fromCtx = Object.prototype.hasOwnProperty.call(RA_FROM_MAP, fromKey) ? RA_FROM_MAP[fromKey] : null;
+      var step1 = $('step-1');
+      if (step1) {
+        var banner = $('ra-handoff-banner');
+        if (!banner) {
+          banner = doc.createElement('div');
+          banner.className = 'note';
+          banner.id = 'ra-handoff-banner';
+          banner.setAttribute('data-handoff-banner', '');
+          banner.setAttribute('role', 'status');
+          banner.setAttribute('aria-live', 'polite');
+          var anc = $('step-1-title');
+          if (anc && anc.parentNode === step1 && anc.nextSibling) step1.insertBefore(banner, anc.nextSibling);
+          else step1.appendChild(banner);
+        }
+        banner.textContent = '';
+        var msg = [];
+        if (fromCtx) msg.push('Launched from ' + fromCtx.label + (carriedLearners.length ? (' for ' + carriedLearners.join(', ')) : '') + '.');
+        else if (carriedLearners.length) msg.push('Loaded code name' + (carriedLearners.length === 1 ? '' : 's') + ': ' + carriedLearners.join(', ') + '.');
+        if (carriedWords.length) msg.push('Focus words: ' + carriedWords.join(', ') + '.');
+        if (msg.length) {
+          var p = doc.createElement('p');
+          p.textContent = msg.join(' ');
+          banner.appendChild(p);
+        }
+        if (fromCtx) {
+          var row = doc.createElement('div');
+          row.className = 'actions';
+          var link = doc.createElement('a');
+          link.className = 'btn btn-small';
+          link.href = fromCtx.href;
+          link.setAttribute('data-return-context-link', fromKey);
+          link.textContent = 'Return to ' + fromCtx.label;
+          row.appendChild(link);
+          banner.appendChild(row);
+        }
+        banner.hidden = false;
+      }
     }
     try { if (win.history && typeof win.history.replaceState === 'function') win.history.replaceState(null, '', win.location.pathname + (win.location.search || '')); } catch (_) {}
     return true;

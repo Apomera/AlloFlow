@@ -201,20 +201,16 @@
     },
     "brf": {
       "file": "06_BRAILLE_GRADE1.brf",
-      "bytes": 16668,
-      "sha256": "bf2db2a25d80a874b3cf01626ca3feeb863df03b0f646db068031bfecb178654",
+      "bytes": 16738,
+      "sha256": "9c656ab8800ebb86eba3d0ef858839ddf6d887addf99fa6493aa25608f2c3b61",
       "standard": "UEB-Grade-1",
       "engine": "fallback-nabcc",
-      "droppedCharacters": 33,
-      "droppedSample": [
-        "*",
-        "[",
-        "]"
-      ],
+      "droppedCharacters": 0,
+      "droppedSample": [],
       "diacriticsSimplified": 0,
       "reviewRequired": true,
       "warnings": [
-        "Fallback Grade 1 NABCC Braille dropped 33 unsupported character(s) (sample: * [ ]). Human braille review required.",
+        "Fallback Grade 1 NABCC Braille encoded all characters cleanly (uncontracted Grade 1). Human braille review required.",
         "Fallback NABCC encoder outputs uncontracted UEB Grade 1 only (no Grade 2 contractions, Nemeth math, or table formatting); human braille review required."
       ]
     },
@@ -223,6 +219,28 @@
       "bytes": 15424,
       "sha256": "79231f6830d7c08f095606941b46d0241f58f4f49075ca0ad671efb8b35378b0",
       "generator": "jsdom-semantic-html-to-gfm"
+    },
+    "beforeAfter": {
+      "file": "04_BEFORE_AFTER_TRANSCRIPT.html",
+      "bytes": 43268,
+      "sha256": "4b2a63e80d25d1ad022b41cdedceae91767005f2197d4cfc5eeb0ff22ff1207b"
+    },
+    "epub": {
+      "file": "08_EBOOK_EPUB3.epub",
+      "bytes": 11961,
+      "sha256": "bae2b38f301d4f2a481079925d7e09b2042aa43294dabd04fe47afd0698782ae",
+      "standard": "EPUB-3.3-Reflowable",
+      "engine": "alloflow-node-exporters",
+      "selfCheckedValid": true,
+      "reviewRequired": true
+    },
+    "docx": {
+      "file": "09_WORD_EDITION.docx",
+      "bytes": 9079,
+      "sha256": "3cd499cd9f68005f0b9d3c12d0540b1e94702207f05b21d7b9d14e32ccf4a939",
+      "standard": "OOXML-Accessible-DOCX",
+      "engine": "alloflow-node-exporters",
+      "reviewRequired": true
     }
   }
 }

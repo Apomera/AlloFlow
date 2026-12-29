@@ -39,6 +39,18 @@ const SINGULARS={
  sv:{listOne:'Lista med ett objekt',numberedOne:'Numrerad lista med ett objekt',rowsOne:'en rad',columnsOne:'en kolumn',playerAccessible:'Tillgänglig uppläsning',playerNatural:'Naturlig uppläsning',complete:'hela dokumentet'},
 };
 for(const [language,values] of Object.entries(SINGULARS))Object.assign(LABELS[language],values);
+// Localized structural announcements for additional languages supported via cloud TTS
+// (Gemini) that do not currently have local Piper voice models. Kept separate from
+// LABELS so local Piper catalog tests remain strictly aligned with PIPER_VOICE_MAP.
+const CLOUD_LABELS = {
+  he: {heading:'כותרת רמה {n}',codeBlock:'בלוק קוד',list:'רשימה של {n} פריטים',numbered:'רשימה ממוספרת של {n} פריטים',bullet:'תבליט',item:'פריט {n}',listEnd:'סוף הרשימה',table:'טבלה',rows:'{n} שורות',columns:'{n} עמודות',row:'שורה {n}',tableEnd:'סוף הטבלה',image:'תמונה',disclosure:'סעיף ניתן להרחבה',listOne:'רשימה של פריט אחד',numberedOne:'רשימה ממוספרת של פריט אחד',rowsOne:'שורה אחת',columnsOne:'עמודה אחת',playerAccessible:'קריינות נגישה',playerNatural:'קריינות טבעית',complete:'מסמך מלא'},
+  ja: {heading:'見出しレベル {n}',codeBlock:'コードブロック',list:'{n}項目のリスト',numbered:'{n}項目の番号付きリスト',bullet:'箇条書き',item:'項目 {n}',listEnd:'リスト終了',table:'表',rows:'{n}行',columns:'{n}列',row:'{n}行目',tableEnd:'表の終了',image:'画像',disclosure:'展開可能なセクション',listOne:'1項目のリスト',numberedOne:'1項目の番号付きリスト',rowsOne:'1行',columnsOne:'1列',playerAccessible:'アクセシブルな読み上げ',playerNatural:'自然な読み上げ',complete:'文書全体'},
+  ko: {heading:'제목 수준 {n}',codeBlock:'코드 블록',list:'{n}개 항목 목록',numbered:'{n}개 항목 번호 목록',bullet:'글머리 기호',item:'항목 {n}',listEnd:'목록 끝',table:'표',rows:'{n}행',columns:'{n}열',row:'{n}행',tableEnd:'표 끝',image:'이미지',disclosure:'펼치기 섹션',listOne:'1개 항목 목록',numberedOne:'1개 항목 번호 목록',rowsOne:'1행',columnsOne:'1열',playerAccessible:'접근성 내레이션',playerNatural:'자연스러운 내레이션',complete:'전체 문서'},
+  so: {heading:'Cinwaanka heerka {n}',codeBlock:'Qaybta koodhka',list:'Liiska {n} shay',numbered:'Liiska lambaraysan ee {n} shay',bullet:'Dhibic',item:'Shayga {n}',listEnd:'Dhammaadka liiska',table:'Shaxda',rows:'{n} saf',columns:'{n} tiir',row:'Safka {n}',tableEnd:'Dhammaadka shaxda',image:'Sawir',disclosure:'Qayb la furi karo',listOne:'Liiska hal shay',numberedOne:'Liiska lambaraysan ee hal shay',rowsOne:'hal saf',columnsOne:'hal tiir',playerAccessible:'Akhriye la heli karo',playerNatural:'Akhriye dabiici ah',complete:'dukominti dhan'},
+  km: {heading:'ចំណងជើងកម្រិត {n}',codeBlock:'ប្លុកកូដ',list:'បញ្ជីមាន {n} ធាតុ',numbered:'បញ្ជីមានលេខរៀង {n} ធាតុ',bullet:'ចំណុច',item:'ធាតុទី {n}',listEnd:'ចុងបញ្ចប់នៃបញ្ជី',table:'តារាង',rows:'{n} ជួរដេក',columns:'{n} ជួរឈរ',row:'ជួរដេកទី {n}',tableEnd:'ចុងបញ្ចប់នៃតារាង',image:'រូបភាព',disclosure:'ផ្នែកដែលអាចពង្រីកបាន',listOne:'បញ្ជីមាន 1 ធាតុ',numberedOne:'បញ្ជីមានលេខរៀង 1 ធាតុ',rowsOne:'1 ជួរដេក',columnsOne:'1 ជួរឈរ',playerAccessible:'ការអានសម្រាប់ភាពងាយស្រួល',playerNatural:'ការអានធម្មជាតិ',complete:'ឯកសារទាំងមូល'},
+  ur: {heading:'سرخی درجہ {n}',codeBlock:'کوڈ بلاک',list:'{n} آئٹمز کی فہرست',numbered:'{n} آئٹمز کی نمبر والی فہرست',bullet:'نقطہ',item:'آئٹم {n}',listEnd:'فہرست کا اختتام',table:'جدول',rows:'{n} قطاریں',columns:'{n} کالم',row:'قطار {n}',tableEnd:'جدول کا اختتام',image:'تصویر',disclosure:'قابلِ توسیع حصہ',listOne:'ایک آئٹم کی فہرست',numberedOne:'ایک آئٹم کی نمبر والی فہرست',rowsOne:'ایک قطار',columnsOne:'ایک کالم',playerAccessible:'قابلِ رسائی بیان',playerNatural:'قدرتی بیان',complete:'مکمل دستاویز'},
+};
+const ALL_LABELS = Object.assign({}, CLOUD_LABELS, LABELS);
 function normalizeLanguage(value) {
   if (value === undefined || value === 'auto') return 'auto';
   if (typeof value !== 'string' || !value.trim() || value.length > 64) throw Error('Use a BCP-47 narration language such as es, fr-CA or en-US');
@@ -79,7 +91,8 @@ function selectVoice({language,provider='auto',voice='auto',mode='accessible'}, 
   const base=lang.split('-')[0];
   if(!['auto','kokoro','piper','gemini'].includes(provider))throw Error('narration_provider must be auto, kokoro, piper or gemini');
   if(!['accessible','natural'].includes(mode))throw Error('Choose accessible or natural narration');
-  if(mode==='accessible'&&!Object.hasOwn(LABELS,base)&&provider!=='gemini')throw Error('Accessible structural announcements are not localized for '+lang+'. Use natural narration or a supported accessible language: '+Object.keys(LABELS).join(', '));
+  const hasLocalizedLabels = Object.hasOwn(LABELS,base) || (provider==='gemini' && Object.hasOwn(CLOUD_LABELS,base));
+  if(mode==='accessible'&&!hasLocalizedLabels)throw Error('Accessible structural announcements are not localized for '+lang+'. Use natural narration or a supported accessible language: '+(provider==='gemini'?Object.keys(ALL_LABELS):Object.keys(LABELS)).join(', '));
   if(provider==='gemini'){
     return {provider:'gemini',language:lang,voice:voice==='auto'?'Kore':String(voice).trim()};
   }
@@ -127,14 +140,29 @@ function planDocument({html,mode,language='auto',labels={},repeatTableHeaders=fa
     if(node.matches('[hidden],[aria-hidden="true"]')||node.style?.display==='none'||node.style?.visibility==='hidden')return 'hidden_content';
     return null;
   };
+  const resolveLabelledBy=node=>{
+    const raw=(node.getAttribute('aria-labelledby')||'').trim();
+    if(!raw)return '';
+    return raw.split(/\s+/).map(id=>{const ref=doc.getElementById(id);return ref?(ref.textContent||'').replace(/\s+/g,' ').trim():'';}).filter(Boolean).join(' ').trim();
+  };
+  const isMathParseErrorText=t=>/\b(?:Temml|KaTeX)?\s*ParseError\s*:/i.test(String(t||''));
   const inventory=(node,units,targetId,skipNotes)=>{
-    if(node.nodeType===3){if(normalize(node.textContent))units.push({kind:'text',text:node.textContent});return;}
+    if(node.nodeType===3){
+      if(isMathParseErrorText(node.textContent)){contentCoverage.unresolvedVisuals++;issue({code:'math_parse_error',targetId,kind:'math'});return;}
+      if(normalize(node.textContent))units.push({kind:'text',text:node.textContent});return;
+    }
     if(node.nodeType!==1)return;
     if(skipNotes&&node.matches('[data-allo-translation-note],[data-allo-plain-note]'))return;
+    if(node.matches('.temml-error,.katex-error,.mjx-merror,merror')){
+      contentCoverage.unresolvedVisuals++;
+      issue({code:'math_parse_error',targetId,kind:'math'});
+      return;
+    }
     const reason=excluded(node);if(reason){contentCoverage.excluded[reason]=(contentCoverage.excluded[reason]||0)+1;return;}
     const tag=node.tagName.toLowerCase();
     if(tag==='img'){
-      const alt=(node.getAttribute('alt')||'').trim(),decorative=['presentation','none'].includes(node.getAttribute('role'))||node.hasAttribute('alt')&&!alt;
+      const alt=(node.getAttribute('alt')||'').trim()||(node.getAttribute('aria-label')||'').trim()||resolveLabelledBy(node);
+      const decorative=['presentation','none'].includes(node.getAttribute('role'))||(node.hasAttribute('alt')&&!alt);
       if(decorative){contentCoverage.excluded.decorative_images=(contentCoverage.excluded.decorative_images||0)+1;return;}
       const figcapText=(node.closest('figure')?.querySelector('figcaption')?.textContent||'').trim();
       if(mode==='natural'&&figcapText)return; // naturalText reads figcaption in place of img alt
@@ -147,7 +175,12 @@ function planDocument({html,mode,language='auto',labels={},repeatTableHeaders=fa
         contentCoverage.excluded.decorative_images=(contentCoverage.excluded.decorative_images||0)+1;
         return;
       }
-      const description=(node.getAttribute('aria-label')||'').trim()||(node.getAttribute('alttext')||'').trim()||(tag==='svg'?Array.from(node.querySelectorAll('title,desc')).map(el=>el.textContent.trim()).filter(Boolean).join('. '):'');
+      if(tag==='math'&&(node.querySelector('merror,.temml-error,.katex-error,.mjx-merror')||isMathParseErrorText(node.textContent)||isMathParseErrorText(node.getAttribute('aria-label'))||isMathParseErrorText(node.getAttribute('alttext')))){
+        contentCoverage.unresolvedVisuals++;
+        issue({code:'math_parse_error',targetId,kind:'math'});
+        return;
+      }
+      const description=(node.getAttribute('aria-label')||'').trim()||resolveLabelledBy(node)||(node.getAttribute('alttext')||'').trim()||(tag==='svg'?Array.from(node.querySelectorAll('title,desc')).map(el=>el.textContent.trim()).filter(Boolean).join('. '):'');
       if(description)units.push({kind:tag+'_description',text:description});
       else{contentCoverage.unresolvedVisuals++;issue({code:'spoken_description_required',targetId,kind:tag});}
       return;
@@ -1519,11 +1552,17 @@ function buildSsmlSnippet(segments, { lang = 'en-US', lexicon = null, pauseMs = 
   if (lang && lang !== 'auto') {
     safeLang = normalizeLanguage(lang);
   }
-  const resolvedLexicon = lexicon === 'edu-stem'
-    ? Object.entries(getStarterEduStemLexicon(safeLang)).map(([term, alias]) => ({ term, alias, caseSensitive: true }))
-    : (lexicon === 'maine-k12-ada'
-      ? Object.entries(getDefaultAcronymAndPlaceLexicon(safeLang)).map(([term, alias]) => ({ term, alias, caseSensitive: /^[A-Z/]+$/.test(term) }))
-      : lexicon);
+  const presetLexCache = new Map();
+  const resolveLexiconForLang = (segLang) => {
+    if (lexicon !== 'edu-stem' && lexicon !== 'maine-k12-ada') return lexicon;
+    const key = String(segLang || safeLang).toLowerCase();
+    if (presetLexCache.has(key)) return presetLexCache.get(key);
+    const resolved = lexicon === 'edu-stem'
+      ? Object.entries(getStarterEduStemLexicon(segLang)).map(([term, alias]) => ({ term, alias, caseSensitive: true }))
+      : Object.entries(getDefaultAcronymAndPlaceLexicon(segLang)).map(([term, alias]) => ({ term, alias, caseSensitive: /^[A-Z/]+$/.test(term) }));
+    presetLexCache.set(key, resolved);
+    return resolved;
+  };
   const clampedPause = Math.max(0, Math.min(3000, Math.round(Number(pauseMs) || 0)));
   const body = (Array.isArray(segments) ? segments : [])
     .filter((s) => s && String(s.text || '').trim())
@@ -1537,7 +1576,8 @@ function buildSsmlSnippet(segments, { lang = 'en-US', lexicon = null, pauseMs = 
           segLang = safeLang;
         }
       }
-      const applied = applyPronunciationLexicon(String(s.text).trim(), resolvedLexicon, { mode: 'ssml' });
+      const segLexicon = resolveLexiconForLang(segLang);
+      const applied = applyPronunciationLexicon(String(s.text).trim(), segLexicon, { mode: 'ssml' });
       const langOpen = segLang && segLang !== safeLang ? `<lang xml:lang="${xmlEscapeSsml(segLang)}">` : '';
       const langClose = langOpen ? '</lang>' : '';
       const pause = clampedPause > 0 ? `<break time="${clampedPause}ms"/>` : '';
@@ -1547,4 +1587,4 @@ function buildSsmlSnippet(segments, { lang = 'en-US', lexicon = null, pauseMs = 
   return `<?xml version="1.0" encoding="UTF-8"?>\n<speak version="1.1" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${xmlEscapeSsml(safeLang)}">\n${body}\n</speak>\n`;
 }
 
-module.exports={assessSourceCoverage,LABELS,normalizeLanguage,voiceCatalog,selectVoice,planDocument,routePlan,kokoroVoiceIds,sanitizePiperVoiceConfigJson,getStarterEduStemLexicon,getDefaultAcronymAndPlaceLexicon,applyPronunciationLexicon,buildSsmlSnippet};
+module.exports={assessSourceCoverage,LABELS,CLOUD_LABELS,ALL_LABELS,normalizeLanguage,voiceCatalog,selectVoice,planDocument,routePlan,kokoroVoiceIds,sanitizePiperVoiceConfigJson,getStarterEduStemLexicon,getDefaultAcronymAndPlaceLexicon,applyPronunciationLexicon,buildSsmlSnippet};

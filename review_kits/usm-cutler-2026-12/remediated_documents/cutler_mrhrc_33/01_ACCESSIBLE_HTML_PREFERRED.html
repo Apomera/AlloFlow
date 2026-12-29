@@ -3,233 +3,358 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; connect-src 'none'; form-action 'none'; object-src 'none';">
   <title>EHR Capabilities and Interoperability in Critical Access Hospitals</title>
   <style>
-  :root {
-    --ink: #111827;
-    --muted: #374151;
-    --accent: #003366;
-    --accent-soft: #eff6ff;
-    --border: #cbd5e1;
-    --bg: #ffffff;
-    --row-alt: #f8fafc;
-  }
-  *, *::before, *::after { box-sizing: border-box; }
-  html { font-size: 16px; max-width: 100%; overflow-x: clip; }
-  body {
-    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
-    color: var(--ink);
-    background: var(--bg);
-    line-height: 1.55;
-    max-width: 58rem;
-    margin: 0 auto;
-    padding: 1.5rem 1rem 2.5rem;
-    overflow-wrap: break-word;
-    word-wrap: break-word;
-  }
-  a.skip-link {
-    position: absolute;
-    left: -9999px;
-    top: 0;
-    background: var(--accent);
-    color: #ffffff;
-    padding: 0.5rem 0.9rem;
-    font-weight: 600;
-    text-decoration: none;
-  }
-  a.skip-link:focus { left: 0.75rem; top: 0.75rem; z-index: 100; }
-  a { color: #004488; text-decoration: underline; overflow-wrap: anywhere; }
-  a:focus { outline: 3px solid #1d4ed8; outline-offset: 2px; }
-  header.doc-header {
-    border-bottom: 3px solid var(--accent);
-    padding-bottom: 1rem;
-    margin-bottom: 1.5rem;
-  }
-  .eyebrow {
-    font-size: 0.875rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--accent);
-    margin: 0 0 0.35rem;
-  }
-  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 0.5rem; color: var(--accent); }
-  h2 { font-size: 1.3rem; line-height: 1.3; margin: 1.75rem 0 0.65rem; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 0.25rem; }
-  h3 { font-size: 1.08rem; line-height: 1.35; margin: 1.2rem 0 0.45rem; color: #1e3a5f; }
-  p { margin: 0 0 0.85rem; }
-  ul, ol { margin: 0 0 0.95rem 1.35rem; padding: 0; }
-  li { margin-bottom: 0.35rem; }
-  .meta-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-    gap: 0.5rem 1.1rem;
-    background: var(--accent-soft);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 0.85rem 1rem;
-    margin-top: 0.75rem;
-    font-size: 0.94rem;
-  }
-  .meta-grid p { margin: 0; }
-  .callout {
-    background: var(--accent-soft);
-    border-left: 4px solid var(--accent);
-    padding: 0.85rem 1rem;
-    margin: 1rem 0 1.25rem;
-    border-radius: 0 4px 4px 0;
-  }
-  .callout p:last-child { margin-bottom: 0; }
-  .table-wrap {
-    width: 100%;
-    max-width: 100%;
-    overflow-x: auto;
-    margin: 0.85rem 0 1.35rem;
-  }
-  .table-wrap:focus { outline: 3px solid #1d4ed8; outline-offset: 2px; }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.93rem;
-  }
-  caption {
-    text-align: left;
-    font-weight: 700;
-    color: var(--accent);
-    margin-bottom: 0.4rem;
-  }
-  th, td {
-    border: 1px solid var(--border);
-    padding: 0.45rem 0.6rem;
-    text-align: left;
-    vertical-align: top;
-  }
-  thead th {
-    background: var(--accent);
-    color: #ffffff;
-    font-weight: 600;
-  }
-  tbody tr:nth-child(even) { background: var(--row-alt); }
-  footer.doc-footer {
-    margin-top: 2rem;
-    padding-top: 0.9rem;
-    border-top: 1px solid var(--border);
-    font-size: 0.88rem;
-    color: var(--muted);
-  }
-  @media print {
-    body { padding: 0; margin: 0; max-width: none; }
-    a.skip-link { display: none; }
-    .table-wrap { overflow: visible; }
-    tr, .callout { break-inside: avoid; }
-    h2, h3 { break-after: avoid; }
-  }
-</style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { max-width: 100%; overflow-x: hidden; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 58rem; padding: 1.5rem 1.25rem 3rem; line-height: 1.65; overflow-wrap: break-word; word-wrap: break-word; }
+    a { color: #1e3a8a; text-underline-offset: 2px; }
+    a:focus-visible, [tabindex]:focus-visible { outline: 3px solid #0b2545; outline-offset: 2px; }
+    nav.skip-nav { margin: 0; padding: 0; }
+    .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #ffffff; padding: 10px 14px; font-weight: 700; text-decoration: none; border-radius: 4px; }
+    .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+    .doc-header { border-bottom: 3px solid #103947; padding-bottom: 1rem; margin-bottom: 1.4rem; }
+    .kicker { font-size: 0.85rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+    h1 { font-size: 1.7rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.6rem; }
+    .doc-meta, .doc-authors { font-size: 0.94rem; color: #334155; margin: 0.25rem 0; }
+    nav.toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #103947; border-radius: 6px; padding: 0.9rem 1.15rem; margin: 1.25rem 0 1.6rem; }
+    nav.toc h2 { margin: 0 0 0.5rem; font-size: 1.05rem; color: #0b2545; border: none; padding: 0; }
+    nav.toc ol { margin: 0; padding-left: 1.35rem; columns: 2; column-gap: 2rem; }
+    nav.toc li { margin: 0.25rem 0; break-inside: avoid; }
+    @media (max-width: 40rem) { nav.toc ol { columns: 1; } }
+    main h2 { font-size: 1.32rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin: 1.85rem 0 0.7rem; }
+    main h3 { font-size: 1.1rem; color: #103947; margin: 1.35rem 0 0.5rem; }
+    p { margin: 0.65rem 0; }
+    ul { margin: 0.65rem 0; padding-left: 1.45rem; }
+    li { margin: 0.35rem 0; }
+    .table-wrap { margin: 1.25rem 0; max-width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    caption { text-align: left; font-weight: 700; color: #0b2545; margin-bottom: 0.45rem; font-size: 0.98rem; }
+    th, td { border: 1px solid #94a3b8; padding: 0.5rem 0.6rem; text-align: left; vertical-align: top; }
+    thead th { background: #f1f5f9; color: #0b2545; font-weight: 700; }
+    tbody th { background: #f8fafc; font-weight: 600; color: #111827; }
+    .table-note { font-size: 0.88rem; color: #334155; margin-top: 0.35rem; }
+    footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid #cbd5e1; font-size: 0.88rem; color: #334155; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+    @media (forced-colors: active) { a:focus-visible, [tabindex]:focus-visible { outline: 3px solid Highlight !important; } table, th, td, nav.toc { border-color: CanvasText; } }
+    @media print { @page { margin: 0.65in; } nav.skip-nav { display: none; } body { max-width: none; padding: 0; font-size: 10.5pt; } h1, h2, h3, caption { break-after: avoid; } tr { break-inside: avoid; } }
+  </style>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
   <header class="doc-header">
-    <p class="eyebrow">Flex Monitoring Team | Policy Brief | January 2024</p>
+    <p class="kicker">Maine Rural Health Research Center · Flex Monitoring Team Policy Brief</p>
     <h1>EHR Capabilities and Interoperability in Critical Access Hospitals</h1>
-    <p>National analysis of 696 Critical Access Hospitals and 1,957 non-CAH hospitals evaluating comprehensive EHR adoption, interoperability domains, and the mitigating role of health system affiliation.</p>
-    
-        <div class="meta-grid">
-          <p><strong>Authors:</strong> Madeleine Pick, MPH; Alyssa Furukawa, MPH; Megan Lahr, MPH; Dori Cross, PhD</p>
-          <p><strong>Consortium:</strong> Universities of Minnesota, North Carolina at Chapel Hill, and Southern Maine</p>
-          <p><strong>Publication Date:</strong> January 2024 (8 pages; 2019 AHA IT Supplement data)</p>
-          <p><strong>Funding:</strong> Federal Office of Rural Health Policy, HRSA, HHS (PHS Grant No. U27RH01080)</p>
-        </div>
+    <p class="doc-authors"><strong>Authors:</strong> Madeleine Pick, MPH, Alyssa Furukawa, MPH, Megan Lahr, MPH, Dori Cross, PHD</p>
+    <p class="doc-meta">Flex Monitoring Team (University of Minnesota, University of North Carolina at Chapel Hill, University of Southern Maine) · JANUARY 2024 · 8 pages · Full Verbatim Accessible Edition</p>
   </header>
+  <nav id="doc-toc" class="toc" aria-label="Document outline">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#key-findings">Key Findings</a></li>
+      <li><a href="#purpose">Purpose</a></li>
+      <li><a href="#background">Background</a></li>
+      <li><a href="#approach">Approach</a></li>
+      <li><a href="#results">Results</a></li>
+      <li><a href="#discussion">Discussion</a></li>
+      <li><a href="#conclusion">Conclusion</a></li>
+      <li><a href="#references">References</a></li>
+    </ol>
+  </nav>
   <main id="main-content">
-    
-        <section aria-labelledby="key-findings">
-          <h2 id="key-findings">Key Findings</h2>
-          <div class="callout">
-            <ul>
-              <li>Across 696 surveyed CAHs (320 independent, 376 system-affiliated) and 1,957 non-CAHs, CAHs were less likely to operate a comprehensive EHR than non-CAHs, with a substantial lag among independent CAHs (40%) compared to system-affiliated CAHs (74%) and non-CAHs (80%).</li>
-              <li>This independent-CAH gap persisted across all four interoperability domains (send, receive, query, and integrate).</li>
-              <li>When intermittent ("sometimes") electronic sending via intermediaries was included alongside "often," the gap between system-affiliated CAHs (87%) and non-CAHs (90%) closed (p = 0.12), while independent CAHs still lagged at 64%.</li>
-            </ul>
-          </div>
-        </section>
-
-        <section aria-labelledby="approach">
-          <h2 id="approach">Purpose and Methodology</h2>
-          <p>Although nearly 100 percent of U.S. hospitals have adopted an Electronic Health Record (EHR), concerns remain that small rural hospitals lag in advanced clinical analytics and electronic health information exchange (HIE). Merging the 2019 American Hospital Association Information Technology Supplement (AHAIT) with Flex Monitoring Team CAH designations (1,351 CAHs as of December 31, 2019), this study compares non-CAHs, system-affiliated CAHs, and independent CAHs on basic (9 foundational functions) vs. comprehensive (9 basic + 14 additional functions) EHR capability, all four interoperability domains, and electronic send methods (with vs. without intermediaries).</p>
-        </section>
-
-        <section aria-labelledby="results">
-          <h2 id="results">Quantitative Results (Tables 1 to 4)</h2>
-          <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table 1: EHR Capabilities by CAH Status and System Affiliation">
-            <table>
-              <caption>Table 1. EHR Capabilities by CAH Status and System Affiliation, 2019</caption>
-              <thead>
-                <tr>
-                  <th scope="col">EHR Capability Tier</th>
-                  <th scope="col">Non-CAH n (%)</th>
-                  <th scope="col">System-Affiliated CAHs n (%)</th>
-                  <th scope="col">Independent CAHs n (%)</th>
-                  <th scope="col">p-value (Non-CAH vs. System CAH)</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><th scope="row">Comprehensive</th><td>1,566 (80%)</td><td>277 (74%)</td><td>128 (40%)</td><td>0.006</td></tr>
-                <tr><th scope="row">Basic</th><td>293 (15%)</td><td>81 (22%)</td><td>116 (36%)</td><td>0.002</td></tr>
-                <tr><th scope="row">Less Than Basic</th><td>97 (5%)</td><td>18 (5%)</td><td>76 (24%)</td><td>0.99</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p>Across the 0 to 4 interoperability domains (Figure 1), 45 percent of CAHs used 0 or 1 electronic domains (25% used 0; 20% used 1) compared to 21 percent of non-CAHs (9% used 0; 12% used 1), while 21 percent of CAHs used all four domains compared to 39 percent of non-CAHs.</p>
-          <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table 2: Interoperability Domains by CAH Status">
-            <table>
-              <caption>Table 2. Use of Electronic Methods Across Interoperability Domains, 2019</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Interoperability Domain</th>
-                  <th scope="col">Non-CAH n (%)</th>
-                  <th scope="col">System-Affiliated CAHs n (%)</th>
-                  <th scope="col">Independent CAHs n (%)</th>
-                  <th scope="col">p-value (Non-CAH vs. System CAH)</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><th scope="row">Send</th><td>1,653 (84%)</td><td>283 (75%)</td><td>152 (48%)</td><td>&lt; 0.001</td></tr>
-                <tr><th scope="row">Receive</th><td>1,295 (66%)</td><td>228 (61%)</td><td>95 (30%)</td><td>0.04</td></tr>
-                <tr><th scope="row">Query</th><td>1,413 (72%)</td><td>224 (60%)</td><td>87 (27%)</td><td>&lt; 0.001</td></tr>
-                <tr><th scope="row">Integrate</th><td>971 (50%)</td><td>184 (49%)</td><td>57 (18%)</td><td>0.84</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table 3: Electronic Send Methods (Often vs Often/Sometimes)">
-            <table>
-              <caption>Table 3. Electronic Send Methods by Frequency and Intermediary Use, 2019 (Source Tables 3 and 4)</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Send Method and Frequency</th>
-                  <th scope="col">Non-CAH n (%)</th>
-                  <th scope="col">System-Affiliated CAHs n (%)</th>
-                  <th scope="col">Independent CAHs n (%)</th>
-                  <th scope="col">p-value (Non-CAH vs. System CAH)</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><th scope="row">Often: With Intermediaries (HISP/HIE/Vendor)</th><td>1,519 (78%)</td><td>259 (69%)</td><td>125 (39%)</td><td>&lt; 0.001</td></tr>
-                <tr><th scope="row">Often: No Intermediaries (Portal/Direct)</th><td>1,183 (60%)</td><td>205 (54%)</td><td>72 (22%)</td><td>0.04</td></tr>
-                <tr><th scope="row">Often or Sometimes: With Intermediaries</th><td>1,762 (90%)</td><td>328 (87%)</td><td>205 (64%)</td><td>0.12</td></tr>
-                <tr><th scope="row">Often or Sometimes: No Intermediaries</th><td>1,597 (82%)</td><td>287 (76%)</td><td>166 (52%)</td><td>0.02</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section aria-labelledby="discussion">
-          <h2 id="discussion">Discussion and Policy Implications</h2>
-          <p>Rapid electronic information exchange is critical for CAHs because of their high rate of outbound high-acuity transfers (reflected in the MBQIP EDTC measure). While system affiliation narrows digital capability gaps through shared IT infrastructure and workflows, independent CAHs that wish to remain independent can pursue lower-cost direct/portal links with high-volume referral partners, join regional HIEs, leverage the nationwide HHS/ONC health data exchange launched in December 2023, or adopt rural-tailored shared EHR options such as OCHIN's Epic offering. State Flex Programs can also use EHR vendor data from the National CAH Quality Inventory to organize peer learning cohorts among CAHs sharing the same EHR vendor.</p>
-          <p>Contact Madeleine Pick at <a href="mailto:pickx016@umn.edu">pickx016@umn.edu</a> or visit the <a href="https://www.flexmonitoring.org/">Flex Monitoring Team Website</a>.</p>
-        </section>
-      
+    <h2 id="key-findings">Key Findings</h2>
+    <ul>
+      <li>National data of nearly 700 Critical Access Hospitals (CAHs) show that CAHs were less likely to use a comprehensive Electronic Health Record (EHR) than their non-CAH counterparts, with a more substantial lag for independent CAHs compared to systemaffiliated CAHs. This finding persists when we consider each of the four domains of interoperability.</li>
+      <li>CAHs are less likely to use electronic methods to send data, though system affiliation again mitigates this difference as a higher proportion of system-affiliated CAHs reported “often” using electronic methods to send data compared to independent CAHs.</li>
+    </ul>
+    <h2 id="purpose">Purpose</h2>
+    <h3>U.S. hospitals, including Critical Access Hospitals</h3>
+    <p>(CAHs), have widely adopted electronic health records (EHRs) over the past decade through federal incentive programs. Despite challenges such as high implementation costs and limited information technology (IT) resources, nearly all hospitals, including CAHs, now utilize EHRs. The current focus is on leveraging advanced EHR capabilities for improved efficiency and patient outcomes. However, concerns remain that CAHs may not fully maximize these technologies, particularly in advanced clinical data analytics and interoperability. This study uses national survey data to understand CAH EHR capabilities and organizational characteristics, such as system affiliation, that help explain variation in information sharing in the CAH context.</p>
+    <h2 id="background">Background</h2>
+    <h3>U.S. hospitals have participated in over a decade of in-</h3>
+    <p>centivized federal programming to adopt and meaningfully use EHRs, motivated by the improvements in efficiency, quality, and patient/provider experience that digitization may offer.1,2 As a result, nearly 100% of hospitals now use an EHR.3 This includes CAHs, which is an important achievement given that these organizations often face barriers such as high implementation costs, fewer trained and experienced IT staff, and a lack of digital infrastructure (i.e., broadband upload speeds and number of internet service providers).4,5 EHRs are one important component of what is broadly referred to as Health information technology (HIT), which also includes telehealth, patient health portals, electronic prescribing, and other components.</p>
+    <p>Now that nearly all hospitals, including CAHs, have an EHR, the focus has shifted to more advanced EHR capabilities to continue improving hospital processes and patient outcomes. There is some concern that CAHs may not be maximizing use of these technologies in the same way as other hospitals. In recent research, CAHs have been less likely to report using advanced clinical data analytics in their EHR compared to non‐CAHs.3 This includes functions such as measuring clinical guideline adherence, using data to support continuous process improvement efforts, and monitoring patient safety. There is also some concern that small, rural hospitals lag in interoperability; that is, the ability to access and exchange health information within and across health systems.6 Interoperability is an important priority for continuing progress toward digital transformation of the U.S. health care system, as reflected in regulatory changes at the Centers for Medicare and Medicaid Services (CMS), the U.S.</p>
+    <p>Department of Health and Human Services (HHS), and The Office of the National Coordinator for Health Information Technology (ONC).7–10 The Medicare Promoting Interoperability Program requires hospitals (including CAHs) to report select quality measures related to interoperability and health information exchange; otherwise, they may be subject to a down-ward payment adjustment.10 Organizations need to be able to send and receive information, but also search for and integrate data from outside sources to create complete records for patient- and population-level data-informed care. Without these capabilities, CAHs may be struggling to realize value from digital investments.11</p>
+    <h3>For policymakers to best support the efforts of CAHs</h3>
+    <p>to build advanced digital infrastructure, particularly around interoperability, it is important to understand the factors driving variation among CAHs’ existing capabilities. Specifically, system affiliation has been found in other contexts to support information sharing capabilities in less resourced settings but has not been examined in CAHs.12 The way that information sharing activity is measured and reported also may not fully represent the status of interoperability in the</p>
+    <h3>CAH context; these hospitals may have unique ways</h3>
+    <p>of exchanging information given the large geographic referral region for their patients. Therefore, using national survey data that includes nearly 700 CAHs as respondents, we compare CAHs to other hospitals and to each other in terms of progress toward both advanced EHR use and interoperable health information exchange, with a focus on identifying organizational characteristics associated with more advanced capability.</p>
+    <h2 id="approach">Approach</h2>
+    <p>Data for this project comes from the 2019 American Hospital Association Information Technology Supplement (AHAIT). To identify CAHs in this data, we merged in a list of hospitals designated as critical access as of December 31, 2019, from lists maintained by the Flex Monitoring Team (FMT).13 Survey data from 2019 was used as the most recent year for which all variables of interest for this analysis were available. To describe general IT capabilities in CAH and non-CAH settings, we used previously defined categorizations of “basic” EHR use (nine foundational EHR functions) and “comprehensive” EHR use (all basic functions as well as 14 additional functions).3 Hospitals without the nine foundational EHR functions are categorized as having “less than basic” EHR use. We then compared rates of comprehensive EHR use in CAHs with and without system affiliations, based on the American Hospital Association (AHA) Annual Survey.</p>
+    <p>The AHA designates hospitals as “system members” if they belong “to a corporate body that owns and/or manages health provider facilities or health-related subsidiaries”.</p>
+    <h3>The AHAIT survey asks respondents to report how of-</h3>
+    <p>ten they use various methods to send, receive, query, and integrate patient health information from other sources by selecting one category from “often”, “sometimes”, “rarely”, and “never”. To analyze interoperability progress, we first coded for each hospital whether they reported “often” sending, receiving, querying, and/or integrating health information using at least one electronic method. We also created a summary index of these same four capabilities and compared progress between CAHs versus non-CAHs. We next looked only at electronic sending capability (as it was the most prevalent functionality) and compared the frequency of use of each electronic send method between CAHs and non-CAHs. Electronic send methods include ways a hospital sends a patient summary of care record outside of their organization when a patient transfers to a different care setting. We do this first by only counting use of a method as affirmative if a respondent hospital reports “often” using it.</p>
+    <p>We then repeat the analysis by considering a response affirmative if the hospital either “sometimes” or “often” uses it. We combined the specific send methods into two main categories: electronic with intermediaries and electronic without intermediaries. The “with inter-mediaries” category includes health information service providers (HISPs), health information exchanges (HIEs), EHR vendors, and national exchanges.</p>
+    <p>The “no intermediaries” category includes provider portals, interface, and direct access. We use chi-square tests throughout our analyses to detect significant differences in both overall interoperability progress and use of different methods of electronic send functionality. We report comparison between CAHs and non-CAHs as well as comparison of system-affiliated CAHs to independent CAHs.</p>
+    <h2 id="results">Results</h2>
+    <h3>General Health Information Technology Capabilities</h3>
+    <h3>The survey included responses from 696 CAHs (of</h3>
+    <p>1,351 designated CAHs in 2019) and 1,957 non-CAHs. Of the CAHs in the survey sample, 320 (46%) were independent and 376 (54%) were system-affiliated. In 2019, CAHs had lower rates of comprehensive EHR capability (74% of system-affiliated CAHs and 40% of independent CAHs compared to 80% of non- CAHs, Table 1). CAHs were also significantly more likely to have only a basic EHR, with 28% of CAHs overall (22% of system-affiliated CAHs and 36% of independent CAHs) having a basic EHR compared to 15% of non-CAHs. For both of these categories, the proportion of system-affiliated CAHs was closer to that of non-CAHs than independent CAHs, though there was still a statistically significant difference between these groups. Independent CAHs were also more likely to have a less than basic EHR, but there was not a difference between system-affiliated CAHs and non-CAHs in this category (24% of independent CAHs compared to 5% of system-affiliated CAHs or non-CAHs). These are mutually exclusive categories as described in the approach.</p>
+    <div class="table-wrap">
+      <table>
+        <caption>TABLE 1: EHR Capabilities by CAH Status and System Affiliation (2019)</caption>
+        <thead>
+          <tr>
+            <th scope="col">CAH EHR</th>
+            <th scope="col">Non-CAH</th>
+            <th scope="col">System-affiliated</th>
+            <th scope="col">Independent</th>
+            <th scope="col">p-value comparing</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Capabilities</th>
+            <td>n (%)</td>
+            <td>CAHs n (%)</td>
+            <td>CAHs n (%)</td>
+            <td>Non-CAHs and System-affiliated CAHs</td>
+          </tr>
+          <tr>
+            <th scope="row">Comprehensive</th>
+            <td>1,566 (80%)</td>
+            <td>277 (74%)</td>
+            <td>128 (40%)</td>
+            <td>0.006*</td>
+          </tr>
+          <tr>
+            <th scope="row">Basic</th>
+            <td>293 (15%)</td>
+            <td>81 (22%)</td>
+            <td>116 (36%)</td>
+            <td>0.002*</td>
+          </tr>
+          <tr>
+            <th scope="row">Less than basic</th>
+            <td>97 (5%)</td>
+            <td>18 (5%)</td>
+            <td>76 (24%)</td>
+            <td>0.99</td>
+          </tr>
+          <tr>
+            <th scope="row">*indicates the difference between Non-CAHs and System-affiliated CAHs is statistically significant with a p-value of 0.05 or less</th>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>Interoperability</h3>
+    <h3>We also looked at the reported use of electronic meth-</h3>
+    <p>ods for sending, receiving, querying, and integrating data (often referred to as interoperability domains) in independent CAHs, system-affiliated CAHs, and non-CAHs. Figure 1 shows the number of domains (0-4) for which CAHs and non-CAHs reported using electronic methods. Though a higher proportion of CAHs reported that they use 0 or 1 electronic domains compared to non-CAHs (45% of CAHs compared to 21% of non-CAHs), a majority of CAHs indicated using at least 2 domains (54%). A higher proportion of non-CAHs reported using electronic methods for all four domains compared to CAHs (39% of non-CAHs compared to 21% of CAHs).</p>
+    <p>FIGURE 1:</p>
+    <p>CAH 25% 20%</p>
+    <p>Hospital Type Non-CAH 9% 12% 16%</p>
+    <p>0% 20% 40%</p>
+    <ul>
+      <li>0 ■ 1</li>
+    </ul>
+    <p>Table 2 displays frequencies and percentages of non- CAHs, system-affiliated CAHs, and independent CAHs in each of the four interoperability domains. Overall, a higher proportion of non-CAHs reported using electronic methods compared to both system-affiliated and independent CAHs in each of these four domains, regardless of system affiliation. These differences were considerably smaller between system-affiliated CAHs and non-CAHs; however, they were significant for the send, receive, and query domains.</p>
+    <p>Number of Interoperability Domains Utilizing Electronic Methods, by CAH Status (2019)</p>
+    <p>17% 16% 21%</p>
+    <p>25% 39%</p>
+    <p>60% 80% 100% Percent of Hospitals Reporting Electronic Methods</p>
+    <ul>
+      <li>2 ■ 3 ■ 4</li>
+    </ul>
+    <div class="table-wrap">
+      <table>
+        <caption>TABLE 2: Use of Electronic Methods for Interoperability Domains by CAH Status and System Affiliation (2019)</caption>
+        <thead>
+          <tr>
+            <th scope="col">Domain</th>
+            <th scope="col">Non-CAH n (%)</th>
+            <th scope="col">System-affiliated CAHs n (%)</th>
+            <th scope="col">Independent CAHs n (%)</th>
+            <th scope="col">p-value comparing Non-CAHs and System-affiliated</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">—</th>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>CAHs</td>
+          </tr>
+          <tr>
+            <th scope="row">Send</th>
+            <td>1,653 (84%)</td>
+            <td>283 (75%)</td>
+            <td>152 (48%)</td>
+            <td>&lt;0.001*</td>
+          </tr>
+          <tr>
+            <th scope="row">Receive</th>
+            <td>1,295 (66%)</td>
+            <td>228 (61%)</td>
+            <td>95 (30%)</td>
+            <td>0.04*</td>
+          </tr>
+          <tr>
+            <th scope="row">Query</th>
+            <td>1,413 (72%)</td>
+            <td>224 (60%)</td>
+            <td>87 (27%)</td>
+            <td>&lt;0.001*</td>
+          </tr>
+          <tr>
+            <th scope="row">Integrate</th>
+            <td>971 (50%)</td>
+            <td>184 (49%)</td>
+            <td>57 (18%)</td>
+            <td>0.84</td>
+          </tr>
+          <tr>
+            <th scope="row">*indicates the difference between Non-CAHs and System-affiliated CAHs is statistically significant with a p-value of 0.05 or less</th>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <caption>TABLE 3: Number and Percent of System-Affiliated CAHs, Independent CAHs, and Non-CAHs that Report “Often” Using Electronic Methods to Send Data (2019)</caption>
+        <thead>
+          <tr>
+            <th scope="col">Methods</th>
+            <th scope="col">Non-CAH n (%)</th>
+            <th scope="col">System-affiliated CAHs n (%)</th>
+            <th scope="col">Independent CAHs n (%)</th>
+            <th scope="col">p-value comparing Non-CAHs and System-affiliated</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">—</th>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>CAHs</td>
+          </tr>
+          <tr>
+            <th scope="row">Electronic, Intermediaries</th>
+            <td>1,519 (78%)</td>
+            <td>259 (69%)</td>
+            <td>125 (39%)</td>
+            <td>&lt;0.001*</td>
+          </tr>
+          <tr>
+            <th scope="row">Electronic, No Intermediaries</th>
+            <td>1,183 (60%)</td>
+            <td>205 (54%)</td>
+            <td>72 (22%)</td>
+            <td>0.04*</td>
+          </tr>
+          <tr>
+            <th scope="row">*indicates the difference between Non-CAHs and System-affiliated CAHs is statistically significant with a p-value of 0.05 or less</th>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">TABLE 4: Number and Percent of System-Affiliated CAHs, Independent CAHs, and Non-CAHs that Report</th>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">“Often” or “Sometimes” Using Electronic Methods to Send Data (2019)</th>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Methods</th>
+            <td>Non-CAH n (%)</td>
+            <td>System-affiliated CAHs n (%)</td>
+            <td>Independent CAHs n (%)</td>
+            <td>p-value comparing Non-CAHs and System-affiliated CAHs</td>
+          </tr>
+          <tr>
+            <th scope="row">Electronic, Intermediaries</th>
+            <td>1,762 (90%)</td>
+            <td>328 (87%)</td>
+            <td>205 (64%)</td>
+            <td>0.12</td>
+          </tr>
+          <tr>
+            <th scope="row">Electronic, No Intermediaries</th>
+            <td>1,597 (82%)</td>
+            <td>287 (76%)</td>
+            <td>166 (52%)</td>
+            <td>0.02*</td>
+          </tr>
+          <tr>
+            <th scope="row">*indicates the difference between Non-CAHs and System-affiliated CAHs is statistically significant with a p-value of 0.05 or less</th>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>To further assess the specific interoperability capabil-</h3>
+    <p>ities of CAHs, we compared the rate of the different send methods between system-affiliated CAHs, in-dependent CAHs, and non-CAHs as seen in Table 3. These differences included hospitals that selected they “often” use each method to send a patient summary of care electronically when a patient is transferred to a different facility. The various methods were combined into two groups: electronic with intermediary support (such as HISPs, HIEs, and EHR vendors) and electronic without intermediary support. We found significant differences between the three types of hospitals in both types of electronic send method, with a higher pro-portion of non-CAHs reporting they “often” use each method. These differences were again smaller between non-CAHs and system-affiliated CAHs.</p>
+    <h3>We also completed this analysis using a different defi-</h3>
+    <p>nition of use, by including responses for “often” and “sometimes”, as shown in Table 4. When we considered intermittent and consistent use in this way, the relative difference in reported use shrunk between CAHs and non-CAHs, particularly for methods that include intermediaries. By this definition, 87% of system-affiliated CAHs and 90% of non-CAHs reported using electronic methods with intermediaries to send data, compared to 69% and 78% respectively for only “often” using these methods. Thus, adding in inter-mittent use appears to close the gap between systemaffiliated CAHs and non-CAHs in this domain.</p>
+    <h2 id="discussion">Discussion</h2>
+    <h3>Using a national survey dataset with nearly 700 CAH</h3>
+    <p>respondents, we find that CAHs lag in robustness of HIT capabilities compared to non-CAHs. However, system affiliation is associated with a narrowing of this gap. Developing advanced digital capabilities in all health care environments, including CAHs, is essential for enabling any true technology-enabled transformation of care. To ensure that all CAHs have access to these improvements, we need to understand more about how system-based support is best optimized for this setting and what options are available for helping independent CAHs to build their digital infrastructure.</p>
+    <h3>This is especially true when thinking about electronic</h3>
+    <p>information sharing to support safe and coordinated care across settings. CAHs manage a high rate of out-bound transfers for high-acuity patients who require specialty care that is outside the scope or capacity of a CAH.14 During these transfers, CAHs must provide information and also access records of that subsequent care upon patients’ return to the community.14 Quick and accurate exchange of information during these patient transfers is critical for patient safety.15 This is re-flected by the inclusion of the Emergency Department Transfer Community (EDTC) measure in the Medicare Beneficiary Quality Improvement Program that is the quality reporting program for CAHs as a part of the Medicare Rural Hospital Flexibility (Flex) Pro-gram, and was established because of these known issues and the impact that fast and accurate information flow has on patient outcomes.15 We found evidence of CAHs reporting less robust capability with respect to interoperability, with system affiliation again mitigating these differences.</p>
+    <p>This suggests that system re-sources may be providing essential support for adoption and implementation of tools and processes (e.g., training, workflow design, etc.). This could also be related to system-affiliated CAHs transferring patients to other hospitals within their system, and thus having more seamless interoperability capabilities with those hospitals. Additional analysis of transfer data may offer further insights on this.</p>
+    <p>By investing in EHRs and receiving adequate support, CAHs can leverage HIT to achieve several crucial objectives. First, they should aim to enhance patient care and safety by efficiently managing EHRs, ensuring accurate medication tracking, and reducing medical errors through digital systems. Many of the functions included in our definition of a comprehensive EHR (e.g., ability to view diagnostic test images, clinical guidelines, and drug interactions) are designed to re-duce errors, and CAHs without these capabilities may want to consider prioritizing utilizing these functions.</p>
+    <h3>Additionally, CAHs should prioritize interoperabili-</h3>
+    <p>ty, enabling seamless data exchange with larger health care networks as well as local facilities (e.g., nursing homes, home health agencies) to facilitate coordinated care and informed decision-making, particularly given the relatively large volume of outbound transfers initiated by CAHs. Ideally, CAHs’ investment in interoperable HIT solutions, comprehensive training for staff to ensure proficient system utilization, and partnerships with larger health care entities to facilitate data sharing and resource allocation will contribute to more seamless data exchange, ultimately enhancing patient care and safety. In practice, CAH leaders must make difficult decisions about what to prioritize within the constraints of their specific scale and resources available. One possible approach may be for a CAH to pursue lower cost non-intermediary health information exchange options (such as direct access or portal access) with their highest-volume referral partners.</p>
+    <p>This would establish a foundation for streamlined communication and data exchange while the CAH pursues building capacity for long-term advanced HIT solutions. Additionally, in December 2023, HHS and ONC launched a nationwide health data exchange, which may be an option for CAHs to explore in the future.9</p>
+    <h3>Fostering relationships with other organizations may</h3>
+    <p>also provide access to more advanced EHRs and/or technical assistance, and there are many different affiliation structures that CAHs may consider with health care systems that could include access to their EHRs.16</p>
+    <h3>These relationships may not be attractive or feasible</h3>
+    <p>for all independent CAHs, and can come with significant financial costs or giving up some control over de-cision-making.17 Some alternatives include establishing a health information exchange or other alliance to share health care data and access needed big data analytics.17 Organizations beyond hospital systems may provide additional options; for example, Oregon Community Health Information Network (OCHIN) recently launched tailored access to Epic specifically for rural hospitals nationally as a new product.18 Through OCHIN, CAHs and other rural hospitals can access a version of epic that is tailored specifically to their needs without going through a larger health system.</p>
+    <h3>There are several ways to support CAHs in these en-</h3>
+    <p>deavors at the state and federal levels. Continued attention to the specific needs and capabilities of CAHs in terms of interoperability and health information exchange is critical to narrowing the gaps we found in electronic means of interoperability. We found some evidence that CAHs are more likely than their non- CAH counterparts to use these electronic methods more sporadically, particularly among independent CAHs. Thus, CAHs may benefit from workflows and managerial best practices that target consistent use of these electronic methods. Advanced EHR functions are also important for public health reporting, as has been demonstrated throughout the COVID-19 pandemic.19 To that end, CAHs may need support with advancing their current EHRs or exploring using a different EHR vendor. In 2024, State Flex Programs (SFPs) will receive details about their CAHs’ EHR vendors as part of the National CAH Quality Inventory and Assessment.</p>
+    <p>This information could be used by SFPs to encourage collaboration between CAHs that use the same EHR to share best practices and processes at it relates to their EHR’s functions and interoperability methods. Previous work from the Colorado and Illinois SFPs may serve as examples of how to support CAHs address interoperability challenges during care transitions.20</p>
+    <h3>There are some limitations of this study and the use</h3>
+    <p>of survey data. First, these data are cross-sectional, with responses taken at just one moment in time and may not reflect more recent changes to HIT development and advances in CAHs since the data were collected in 2019. Second, there are some limitations with the response rate as only about half of CAHs participated in the AHA IT survey. While this is a fairly robust response rate, responses may not be reflective of all CAHs, and data may underestimate or overestimate the true nature of HIT capabilities in CAHs.</p>
+    <h2 id="conclusion">Conclusion</h2>
+    <h3>This analysis found that CAHs generally lag behind</h3>
+    <p>non-CAHs in HIT capabilities, however, the gap is narrower for CAHs affiliated with systems. To facilitate a technology-driven transformation in health care, especially in information sharing for patient safety during transfers, efforts should be made to enhance digital capabilities in all health care settings, with a focus on CAHs. Investing in advanced EHRs for CAHs has the potential to improve patient care, track medications, reduce errors, and promote inter-operability for coordinated care.</p>
+    <p>For more information on this report, please contact Madeleine Pick, <a href="mailto:pickx016@umn.edu">pickx016@umn.edu</a>. This report was completed by the Flex Monitoring Team with funding from the Federal Office of Rural Health Policy (FORHP), Health Resources and Services Administration (HRSA), U.S. Department of Health and Human Services (HHS), under PHS Grant No. U27RH01080. The information, conclusions and opinions expressed in this document are those of the authors and no endorsement by FORHP, HRSA, or HHS is intended or should be inferred.</p>
+    <h2 id="references">References</h2>
+    <p>1. Adler-Milstein J, Everson J, Lee SYD. EHR Adoption and Hospital Performance: Time-Related Effects. Health Serv Res. 2015;50(6):1751-1771. doi:10.1111/1475-6773.12406</p>
+    <p>2. Lin SC, Jha AK, Adler-Milstein J. Electronic health records associated with lower hospital mortality after systems have time to mature. Health Aff. 2018;37(7):1128-1135. doi:10.1377/hlthaff.2017.1658</p>
+    <p>3. Apathy NC, Holmgren AJ, Adler-Milstein J. A decade post- HITECH: Critical access hospitals have electronic health records but struggle to keep up with other advanced functions. J Am Med Informatics Assoc. 2021;28(9):1947- 1954. doi:10.1093/jamia/ocab102</p>
+    <p>4. Kim J, Ohsfeldt RL, Gamm LD, Radcliff TA, Jiang L. Hospital Characteristics are Associated With Readiness to Attain Stage 2 Meaningful Use of Electronic Health Records. J Rural Heal. 2017;33(3):275-283. doi:10.1111/jrh.12193</p>
+    <p>5. Craven CK, Sievert MC, Hicks LL, Alexander GL, Hearne LB, Holmes JH. CAH to CAH: EHR implementation advice to critical access hospitals from peer experts and other key informants. Appl Clin Inform. 2014;5(1):92-117. doi:10.4338/ ACI-2013-08-RA-0066</p>
+    <p>6. Gordon L. Electronic Health Information Exchange: Use Has Increased, but Is Lower for Small and Rural Providers.; 2023. Accessed October 4, 2023. <a href="https://www.gao.gov/products/">gao.gov (products)</a> gao-23-105540</p>
+    <p>7. U.S. Centers for Medicare and Medicaid Services. CMS Interoperability and Patient Access Final Rule (CMS-9115-F). Published 2020. Accessed January 12, 2023. <a href="https://www">www resource</a>. cms.gov/priorities/key-initiatives/burden-reduction/ policies-and-regulations/cms-interoperability-and-patient-access-final-rule-cms-9115-f</p>
+    <p>8. The Office of the National Coordinator for Health Information Technology. Health Interoperability Outcomes 2030. Published 2021. <a href="https://www.healthit.gov/topic/">healthit.gov (topic)</a> interoperability/health-interoperability-outcomes-2030</p>
+    <p>9. U.S. Department of Health and Human Services. HHS Marks Major Milestone for Nationwide Health Data Exchange. Published 2023. Accessed January 4, 2024. <a href="https://www.hhs">hhs resource</a>. gov/about/news/2023/12/12/hhs-marks-major-milestonenationwide-health-data-exchange.html</p>
+    <p>10. U.S. Centers for Medicare and Medicaid Services. Medicare Promoting Interoperability Program Objectives &amp; Measures for Calendar Year (CY) 2023. Published 2023. Accessed April 1, 2024. <a href="https://www.cms.gov/files/document/pi-programobjective-overview-05-2023.pdf">cms.gov (pi programobjective overview 05 2023)</a></p>
+    <p>11. Federal Register: Medicare and Medicaid Programs; Patient Protection and Affordable Care Act; Interoperability and Patient Access for Medicare Advantage Organization and Medicaid Managed Care Plans, State Medicaid Agencies, CHIP Agencies and CHIP Managed Care Entities, Issuers of Qualified Health Plans on the Federally-Facilitated Exchanges, and Health Care Providers. Accessed June 13, 2023. <a href="https://www">www resource</a>. federalregister.gov/documents/2020/05/01/2020-05050/ medicare and medicaid programs patient protection andaffordable care act interoperability and</p>
+    <p>12. Cross DA, Stevens MA, Spivack SB, Murray GF, Rodriguez HP, Lewis VA. Survey of Information Exchange and Advanced Use of Other Health Information Technology in Primary Care Settings Capabilities In and Outside of the Safety Net. Med Care. 2022;60(2):140-148. doi:10.1097/ MLR.0000000000001673</p>
+    <p>13. Flex Monitoring Team. Historical CAH Data. Accessed January 9, 2023. <a href="https://www.flexmonitoring.org/historicalcah-data-0">flexmonitoring.org (historicalcah data 0)</a></p>
+    <p>14. Greenwood-Ericksen M, Kamdar N, Lin P, et al. Association of RuralandCriticalAccessHospitalStatusWithPatientOutcomes After Emergency Department Visits Among Medicare Beneficiaries. JAMA Netw Open. 2021;4(11):2134980. doi:10.1001/JAMANETWORKOPEN.2021.34980</p>
+    <p>15. Klingner J, Moscovice I, Casey M, McEllistrem Evenson A. Implementation of Emergency Department Transfer Communication Measures in Minnesota Critical Access Hospitals. J Rural Heal. 2015;31(2):121-125. doi:10.1111/ jrh.12090</p>
+    <p>16. Oyeka O, Ullrich F, Mackinney BAC, Lupica J, Mueller KJ. The Rural Hospital and Health System Affiliation Landscape-A Brief Review.; 2018. Accessed June 24, 2021. <a href="http://www">www resource #2</a>. public-health.uiowa.edu/rupri</p>
+    <p>17. Burgdorfer R, Simnick J. Responding to the HIT Imperative a Guide for Independent Hospitals. hfm Mag. 2016;(February). <a href="http://juniperadvisory.com/wp-content/uploads/2016/02/">juniperadvisory.com (02)</a> Responding to the HIT Imperative February 2016.pdf 18. 18. OCHIN launches new EHR service for rural hospitals nationwide. OCHIN. Published 2023. Accessed June 10, 2023. <a href="https://ochin.org/news/new-ehr-service-rural-hospitalsnationwide/">ochin.org (new ehr service rural hospitalsnationwide)</a></p>
+    <p>19. Richwine C. Progress and Ongoing Challenges to Electronic Public Health Reporting Among Non-Federal Acute Care Hospitals.; 2023.</p>
+    <p>20. Gale JA, Kahn-Troster S, Coburn A. Implementation and Early Results of the Flex Program’s Innovative Models Program Area. Published online 2019. Accessed November 30, 2023. <a href="https://www.flexmonitoring.org/publication/">flexmonitoring.org (publication)</a> implementation and early results flex programs innovativemodels program area briefing</p>
   </main>
-  <footer class="doc-footer">
-    <p>Accessible HTML edition remediated from the Flex Monitoring Team Policy Brief on EHR Capabilities and Interoperability in CAHs (January 2024, 8 pages). Original PDF preserved as <code>00_ORIGINAL_SOURCE.pdf</code>.</p>
+  <footer>
+    <p><strong>Accessibility &amp; Review Notice:</strong> Full verbatim WCAG 2.2 AA accessible HTML edition extracted directly from the archived original source PDF (<a href="00_ORIGINAL_SOURCE.pdf">00_ORIGINAL_SOURCE.pdf</a>). Automated structural checks complete; held unsigned pending independent human review.</p>
   </footer>
 </body>
 </html>

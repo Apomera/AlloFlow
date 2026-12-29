@@ -39,6 +39,8 @@ const VERTEX_VOICE = 'Kore';
 const VERTEX_STYLE = 'Read in a warm, clear, calm K-12 classroom teacher voice with crisp pronunciation and gentle pacing for students.';
 const DEFAULT_TTS_CACHE_DIR = path.join(os.homedir(), '.alloflow', 'tts-cache');
 const ACTIVITIES = ['quantity_discrimination', 'missing_number', 'math_computation'];
+// 2026-12-27 (Round 2): Waves 2-14 K-12 Literacy check adapters (the 4 vocab_* deep adapters are already picked up by /^vocab_/).
+const LITERACY_WAVE_ACTIVITIES = ['heart_words', 'word_chain', 'sound_box_dictation', 'contrast_warmup', 'decodable_transfer', 'cognate_match'];
 // 2026-12-25 (Wave 4): 5-minute (300s) custom preset duration offered in packets-check.js TIME_CHOICES.
 // Generated dynamically from loader labels (never hardcoded) when --extended-lines or --include-5min is passed.
 const OPTIONAL_TIME_LIMITS = [300];
@@ -84,6 +86,11 @@ function lines(opts) {
   // question (its other two lines, untimed and one try, are above), and the Adaptive Word Reading Check's printed
   // instruction lines (packet_cat_builder.js INSTRUCTION_LINES).
   Object.keys(loader.CHECK_ADAPTERS).filter((id) => /^vocab_/.test(id)).sort().forEach((id) => out.push(loader.CHECK_ADAPTERS[id].labels[id + '_directions']));
+  LITERACY_WAVE_ACTIVITIES.forEach((id) => {
+    const adapter = loader.CHECK_ADAPTERS[id];
+    const lbl = adapter && adapter.labels ? (adapter.labels[id + '_directions'] || adapter.labels[id + '_intro']) : '';
+    if (lbl) out.push(lbl);
+  });
   const cat = require(path.join(ROOT, 'packet_cat_builder.js'));
   Object.keys(cat.INSTRUCTION_LINES).forEach((k) => out.push(cat.INSTRUCTION_LINES[k]));
   if (out.some((t) => typeof t !== 'string' || !t.trim())) throw new Error('A line of the Get ready screen is missing from the labels.');
@@ -309,7 +316,7 @@ function write(clips, voiceLabel) {
   const todo = list.filter((t) => !kept[t]);
   if (!todo.length) { console.log('Every line already has a recording (' + list.length + ' lines). Nothing to record; --all records them again.'); return; }
   console.log('Recording ' + todo.length + ' line(s); keeping ' + Object.keys(kept).length + '.');
-  const made = useVertex ? await recordVertex(todo, { concurrency: 3 }) : await record(todo);
+  const made = useVertex ? await recordVertex(todo, { concurrency: 2 }) : await record(todo);
   const voiceLabel = useVertex ? ('Vertex AI ' + VERTEX_MODEL + ' (voice ' + VERTEX_VOICE + '), a machine voice') : undefined;
   const clips = {};
   list.forEach((t) => { clips[t] = kept[t] || made[t]; });

@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';">
   <title>USM Electric Vehicle Charging Policy</title>
   <style>
   :root {
@@ -134,10 +136,13 @@ pre, .eq-block, .eq-display, .math-block, .equation, .equation-block, .formula-b
 math { max-width: 100%; overflow-x: auto; }
 math[display="block"] { display: block; max-width: 100%; overflow-x: auto; }
 p code, li code, td code, th code { overflow-wrap: anywhere; word-break: break-word; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) { a:focus-visible { outline: 3px solid Highlight; } th, td { border: 1px solid CanvasText; } }
 </style>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
   <header class="doc-header">
     <p class="eyebrow">University of Southern Maine | Parking and Transportation Services</p>
     <h1>USM Electric Vehicle Charging Policy</h1>
@@ -160,7 +165,7 @@ p code, li code, td code, th code { overflow-wrap: anywhere; word-break: break-w
 
         <section aria-labelledby="campus-summary">
           <h2 id="campus-summary">Campus EV Charging Comparison</h2>
-          <div class="table-wrap" role="region" tabindex="0" aria-label="Summary of EV Charging Rules by USM Campus">
+          <div class="table-wrap" tabindex="0">
 <table>
             <caption>Summary of EV Charging Rules by USM Campus</caption>
             <thead>

@@ -5,29 +5,36 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<title>Before &amp; After Screen-Reader Comparison — Portland Water District — 2025 Annual Water Quality Report</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Simulated reading preview — Portland Water District — 2025 Annual Water Quality Report</title>
 <style>
-  :root{--navy:#0f2942;--red:#991b1b;--red-bg:#fef2f2;--green:#166534;--green-bg:#f0fdf4;--border:#cbd5e1;--bg:#f8fafc;--text:#0f172a;--focus:#0b57d0}
+  :root{--navy:#0f2942;--red:#991b1b;--red-bg:#fef2f2;--green:#166534;--green-bg:#f0fdf4;--warn:#78350f;--warn-bg:#fef3c7;--border:#cbd5e1;--bg:#f8fafc;--text:#0f172a;--focus:#0b57d0}
   *{box-sizing:border-box}
   body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:var(--bg);color:var(--text);line-height:1.55}
+  nav.skip-nav{position:relative}
   .skip-link{position:absolute;left:-9999px;top:0;background:#fff;color:var(--navy);padding:0.6rem 1rem;font-weight:700;z-index:10}
   .skip-link:focus{left:0.5rem;top:0.5rem;outline:3px solid var(--focus);outline-offset:2px}
-  a:focus-visible,button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  .delta-card{display:flex;flex-wrap:wrap;gap:0.5rem 1.25rem;align-items:center;background:#fff;border:1px solid var(--border);border-radius:10px;padding:0.75rem 1rem;margin:0 0 1.1rem;font-size:0.88rem}
+  .delta-card strong{color:var(--navy)}
+  .delta-warn{color:var(--warn);background:var(--warn-bg);border:1px solid #d97706;padding:0.15rem 0.55rem;border-radius:999px;font-weight:700;font-size:0.8rem}
   .chip-bar{display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center;margin:0 0 0.9rem}
-  .chip-btn{padding:0.3rem 0.7rem;border-radius:999px;border:1px solid #64748b;background:#fff;color:var(--text);font-size:0.82rem;font-weight:600;cursor:pointer}
+  .chip-btn{padding:0.3rem 0.75rem;min-height:26px;border-radius:999px;border:1px solid #64748b;background:#fff;color:var(--text);font-size:0.82rem;font-weight:600;cursor:pointer}
   .chip-btn[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
-  .chip-status{font-size:0.82rem;color:#475569;margin-left:auto}
+  .chip-tools{display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;margin:0 0 0.75rem}
+  .chip-tools input[type="search"]{flex:1 1 180px;min-width:0;max-width:100%;min-height:34px;padding:0.3rem 0.65rem;border:1px solid #64748b;border-radius:8px;font-size:0.86rem;background:#fff;color:var(--text)}
+  .chip-status{font-size:0.82rem;color:#475569;margin-inline-start:auto}
   ul.transcript li[hidden]{display:none}
+  ul.transcript li[data-kind="warning"]{background:var(--warn-bg);border-color:#d97706;color:var(--warn);font-weight:600}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
-  @media (forced-colors:active){.panel,.badge,.chip-btn,ul.transcript li{border:1px solid CanvasText}a:focus-visible,button:focus-visible,.skip-link:focus{outline:3px solid Highlight}}
-  @media print{body{background:#fff}.skip-link,.chip-bar{display:none!important}.panel{break-inside:avoid;border-color:#000}header{background:#fff;color:#000;border-bottom:2px solid #000}.stat-pill{background:#f1f5f9;color:#000;border:1px solid #94a3b8}}
+  @media (forced-colors:active){.panel,.badge,.chip-btn,.delta-card,ul.transcript li{border:1px solid CanvasText}a:focus-visible,button:focus-visible,input:focus-visible,.skip-link:focus{outline:3px solid Highlight}}
+  @media print{body{background:#fff}.skip-nav,.chip-bar,.chip-tools{display:none!important}.panel{break-inside:avoid;border-color:#000}header{background:#fff;color:#000;border-bottom:2px solid #000}.stat-pill{background:#f1f5f9;color:#000;border:1px solid #94a3b8}}
   header{background:var(--navy);color:#fff;padding:1.5rem 1.25rem}
   main{max-width:1100px;margin:1.5rem auto 2.5rem;padding:0 1.25rem}
   .stats{display:flex;flex-wrap:wrap;gap:0.45rem;margin-top:0.75rem}
   .stat-pill{display:inline-block;padding:0.18rem 0.6rem;border-radius:999px;background:rgba(255,255,255,0.16);color:#fff;font-size:0.8rem;font-weight:600}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.25rem}
-  .panel{background:#fff;border:1px solid var(--border);border-radius:10px;padding:1.25rem}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1.25rem}
+  .panel{background:#fff;border:1px solid var(--border);border-radius:10px;padding:1.25rem;min-width:0}
   .panel.before{border-top:5px solid var(--red)}
   .panel.after{border-top:5px solid var(--green)}
   h1{margin:0 0 0.25rem;font-size:1.5rem}
@@ -36,7 +43,7 @@
   .before .badge{background:var(--red-bg);color:var(--red)}
   .after .badge.pass{background:var(--green-bg);color:var(--green)}
   .after .badge.fail{background:var(--red-bg);color:var(--red)}
-  .after .badge.unverified{background:#fef3c7;color:#78350f;border:1px solid #b45309}
+  .after .badge.unverified{background:var(--warn-bg);color:var(--warn);border:1px solid #b45309}
   ul.transcript{list-style:none;padding:0;margin:0;font-family:ui-monospace,Consolas,monospace;font-size:0.86rem}
   ul.transcript li{padding:0.45rem 0.65rem;margin-bottom:0.4rem;border-radius:6px;background:#f8fafc;border:1px solid #e2e8f0;word-break:break-word}
   .after ul.transcript li{background:var(--green-bg);border-color:#bbf7d0}
@@ -44,56 +51,491 @@
 </style>
 </head>
 <body>
-<a class="skip-link" href="#comparison-main">Skip to comparison</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#comparison-main">Skip to comparison</a></nav>
 <header>
-  <h1>Before &amp; After Screen-Reader Comparison</h1>
+  <h1>Before and after · Simulated reading preview</h1>
   <p style="margin:0;opacity:0.9">Portland Water District — 2025 Annual Water Quality Report</p>
   <div class="stats" aria-label="Remediated semantic structure counts">
-    <span class="stat-pill">0 Headings</span>
-    <span class="stat-pill">0 Tables</span>
-    <span class="stat-pill">0 Described Graphics</span>
+    <span class="stat-pill">31 Headings</span>
+    <span class="stat-pill">3 Tables</span>
+    <span class="stat-pill">4 Described Graphics</span>
+    <span class="stat-pill">32 Links</span>
+    <span class="stat-pill">4 Landmarks</span>
+    <span class="stat-pill">3 Structure Cues</span>
   </div>
 </header>
 <main id="comparison-main">
+  <p>This preview uses extracted text and HTML structure. Actual announcements vary by reader and settings. Test the files with assistive technology before sharing.</p>
+  <section class="delta-card" aria-label="Before to after semantic delta summary">
+    <span><strong>Source preview:</strong> readable (7 lines)</span>
+    <span><strong>Remediated cues:</strong> 374 structured announcements (31 headings, 3 tables, 4 landmarks)</span>
+    
+  </section>
   <div class="grid">
     <section class="panel before" aria-labelledby="before-h">
       <span class="badge">Original Document (Before)</span>
-      <h2 id="before-h">What NVDA / VoiceOver Hears Before Remediation</h2>
+      <h2 id="before-h">Original text preview</h2>
       <ul class="transcript">
-        <li>[Document Warning] Untagged or flat text layer — no heading navigation, table headers, or reading landmarks.</li>
-        <li>[Blank / Image-Only Page] Screen reader announces: &quot;Empty page&quot; or &quot;Graphic, unlabelled&quot;.</li>
+        <li>[Reported findings] Original PDF failed 148 automated veraPDF PDF/UA-2 &amp; WTPDF 1.0 checks prior to remediation.</li>
+        <li>[Source text] Page 1: Published May 2025 2024 water quality data PWSID: ME 0091300 and ME 0091302 Annual Water Quality Report 2025</li>
+        <li>[Source text] Page 2: Page 2 The Annual Water Quality Report empowers consumers with important information about their drinking water. It includes data re</li>
+        <li>[Source text] Page 3: We take great pride in serving water sourced from Sebago Lake, Maine’s second-largest and deepest lake. Surrounded by forests, the l</li>
+        <li>[Source text] Page 4: Page 4 Lowering the Risk of Contamination Portland Water District employs multiple approaches to lower the risk, including: • Extens</li>
+        <li>[Source text] Page 5: Water Treatment and Disinfection The Sebago Lake Water Treatment Facility is staffed by certified operators 24/7 to ensure safe, hig</li>
+        <li>[Source text] Page 6: in plumbing components in your home. You can identify and remove lead materials within your home plumbing and take steps to reduce y</li>
       </ul>
     </section>
     <section class="panel after" aria-labelledby="after-h">
       <span class="badge unverified">Accessible Semantic HTML (Unverified — Human Review Required)</span>
-      <h2 id="after-h">What NVDA / VoiceOver Hears After AlloFlow</h2>
-      
+      <h2 id="after-h">Simulated reading after remediation</h2>
+      <div class="chip-tools">
+        <label for="after-search" style="font-size:0.84rem;font-weight:700">Search:</label>
+        <input id="after-search" type="search" placeholder="Filter announcements..." autocomplete="off">
+        <button type="button" class="chip-btn" id="copy-transcript-btn">Copy Transcript</button>
+      </div>
+      <div class="chip-bar" role="group" aria-label="Filter remediated announcements by element type">
+        <button type="button" class="chip-btn" data-kind="all" aria-pressed="true">All (374)</button>
+        <button type="button" class="chip-btn" data-kind="heading" aria-pressed="false">Headings (31)</button>
+        <button type="button" class="chip-btn" data-kind="table" aria-pressed="false">Tables (3)</button>
+        <button type="button" class="chip-btn" data-kind="graphic" aria-pressed="false">Graphics (4)</button>
+        <button type="button" class="chip-btn" data-kind="link" aria-pressed="false">Links (32)</button>
+        <button type="button" class="chip-btn" data-kind="landmark" aria-pressed="false">Landmarks (4)</button>
+        <button type="button" class="chip-btn" data-kind="structure" aria-pressed="false">Structure (3)</button>
+        <span id="after-filter-status" class="chip-status" role="status" aria-live="polite">Showing 374 of 374</span>
+      </div>
       <ul class="transcript" id="after-transcript">
-        
+        <li data-kind="landmark">[Landmark: Banner]</li>
+        <li data-kind="heading">[Heading Level 1] 2025 Annual Water Quality Report</li>
+        <li data-kind="text">[Paragraph] Portland Water District · Published May 2025</li>
+        <li data-kind="text">[Paragraph] 2024 water quality data · PWSID: ME 0091300 and ME 0091302</li>
+        <li data-kind="graphic">[Graphic] Portland Water District logo featuring a horse-and-carriage weathervane with west and east markers</li>
+        <li data-kind="landmark">[Landmark: Navigation — Report sections]</li>
+        <li data-kind="link">[Link] Water Source</li>
+        <li data-kind="link">[Link] Treatment &amp; Disinfection</li>
+        <li data-kind="link">[Link] Lead Service Lines</li>
+        <li data-kind="link">[Link] Water Quality Analysis</li>
+        <li data-kind="link">[Link] Minerals &amp; Definitions</li>
+        <li data-kind="link">[Link] Health Notice</li>
+        <li data-kind="link">[Link] Steep Falls</li>
+        <li data-kind="link">[Link] More Information</li>
+        <li data-kind="landmark">[Landmark: Main Content]</li>
+        <li data-kind="heading">[Heading Level 2] About This Report</li>
+        <li data-kind="text">[Paragraph] The Annual Water Quality Report empowers consumers with important information about their drinking water. It includes data required by the U.S. Enviro</li>
+        <li data-kind="heading">[Heading Level 3] Inside this report</li>
+        <li data-kind="list">[List item] The Water Source</li>
+        <li data-kind="link">[Link] The Water Source</li>
+        <li data-kind="list">[List item] Ensuring Water Quality: Water Treatment and Disinfection</li>
+        <li data-kind="link">[Link] Ensuring Water Quality: Water Treatment and Disinfection</li>
+        <li data-kind="list">[List item] Water Quality Analysis</li>
+        <li data-kind="link">[Link] Water Quality Analysis</li>
+        <li data-kind="list">[List item] Health Notices</li>
+        <li data-kind="link">[Link] Health Notices</li>
+        <li data-kind="list">[List item] Steep Falls Supplemental Information</li>
+        <li data-kind="link">[Link] Steep Falls Supplemental Information</li>
+        <li data-kind="heading">[Heading Level 2] Water Source</li>
+        <li data-kind="text">[Paragraph] Your source of drinking water is Sebago Lake, Maine’s deepest and second-largest lake. The quality of water in Sebago Lake is exceptional. Having a cl</li>
+        <li data-kind="list">[List item] Tastes better because filtration uses additional chemicals and alters the natural mineral composition,</li>
+        <li data-kind="list">[List item] Is less expensive; filtration could cost upwards of $200 million to install and several million more to operate per year, and</li>
+        <li data-kind="list">[List item] Is safer, since keeping contaminants out of the water source is more effective than trying to remove them.</li>
+        <li data-kind="text">[Paragraph] We take great pride in serving water sourced from Sebago Lake, Maine’s second-largest and deepest lake. Surrounded by forests, the lake is exceptional</li>
+        <li data-kind="graphic">[Graphic] Aerial view of Sebago Lake surrounded by dense green forest under a partly cloudy sky</li>
+        <li data-kind="structure">[Figure Caption] Sebago Lake, surrounded by forested watershed land.</li>
+        <li data-kind="heading">[Heading Level 3] A Moderate Risk of Contamination</li>
+        <li data-kind="text">[Paragraph] As water travels over the land or through the ground, it dissolves naturally occurring minerals and radioactive material, and can pick up substances r</li>
+        <li data-kind="text">[Paragraph] The most significant risks to the long-term quality of Sebago Lake, according to state officials, are boating and ice fishing in Lower Bay, and develo</li>
+        <li data-kind="link">[Link] (207) 761-8310</li>
+        <li data-kind="link">[Link] (207) 287-2070</li>
+        <li data-kind="heading">[Heading Level 3] Forests Provide the Best Filtration</li>
+        <li data-kind="text">[Paragraph] Keeping the land surrounding Sebago Lake forested is one key to protecting water quality since forests naturally clean water by acting as a natural fi</li>
+        <li data-kind="heading">[Heading Level 3] Lowering the Risk of Contamination</li>
+        <li data-kind="text">[Paragraph] Portland Water District employs multiple approaches to lower the risk, including:</li>
+        <li data-kind="list">[List item] Extensive water quality monitoring</li>
+        <li data-kind="list">[List item] Land and water use protection measures</li>
+        <li data-kind="list">[List item] Shoreland zone inspections and pollution prevention</li>
+        <li data-kind="list">[List item] Environmental education and outreach</li>
+        <li data-kind="list">[List item] Land acquisition, conservation measures and easements, and forestry management</li>
+        <li data-kind="heading">[Heading Level 3] A Shared Responsibility</li>
+        <li data-kind="text">[Paragraph] At the Portland Water District, we are committed to protecting this extraordinary resource. In 2023 alone, we collaborated with more than 100 organiza</li>
+        <li data-kind="text">[Paragraph] Through these strong partnerships, we continue to ensure that Sebago Lake remains clean, healthy, and accessible for generations to come.</li>
+        <li data-kind="heading">[Heading Level 2] Ensuring Water Quality: Water Treatment and Disinfection</li>
+        <li data-kind="text">[Paragraph] The Sebago Lake Water Treatment Facility is staffed by certified operators 24/7 to ensure safe, high-quality drinking water for our customers. Thanks </li>
+        <li data-kind="text">[Paragraph] Water is drawn from the lake through two large intake pipes equipped with screens that prevent fish and debris from entering the system. Once inside t</li>
+        <li data-kind="text">[Paragraph] First, ozone gas is bubbled through the water. Ozone is a powerful disinfectant that destroys disease-causing organisms by breaking them apart at the </li>
+        <li data-kind="text">[Paragraph] Before the water enters the distribution system, we add a small dose of chloramines (a combination of chlorine and ammonia) to maintain a disinfectant</li>
+        <li data-kind="text">[Paragraph] To protect public health and infrastructure, the pH is adjusted using sodium hydroxide, making the water less corrosive. Zinc orthophosphate is also a</li>
+        <li data-kind="graphic">[Graphic] Treatment process diagram: water flows from Sebago Lake inlets through intake screens, into ozonation, ultraviolet light treatment, and disi</li>
+        <li data-kind="structure">[Figure Caption] Multi-barrier treatment diagram at Sebago Lake Water Treatment Facility: Inlets, Intake Screens, Ozonation, Ultraviolet Light Treatment, Disinfectant,</li>
+        <li data-kind="heading">[Heading Level 2] PWD Confirmed No Lead Service Lines in both the Greater Portland and Steep Falls Water Systems</li>
+        <li data-kind="text">[Paragraph] In 2024, PWD completed a comprehensive inventory of its water system and confirmed that no lead service lines or mains exist within the system. This w</li>
+        <li data-kind="text">[Paragraph] Over nearly a two-year period, PWD reviewed records for more than 56,000 privately owned service lines and performed inspections as needed. During the</li>
+        <li data-kind="text">[Paragraph] This achievement reflects our ongoing dedication to water quality and public health. The full certification and additional details can be found here: </li>
+        <li data-kind="link">[Link] pwd.org/protecting-public-health-minimizing-lead-exposure</li>
+        <li data-kind="text">[Paragraph] Lead can cause serious health problems, especially for pregnant women and young children. Lead in drinking water is primarily from materials and compo</li>
+        <li data-kind="text">[Paragraph] Public water systems are responsible for providing high quality drinking water and removing lead pipes, but cannot control the variety of materials us</li>
+        <li data-kind="link">[Link] http://www.epa.gov/safewater/lead</li>
+        <li data-kind="heading">[Heading Level 3] Chemistry for Corrosion Control</li>
+        <li data-kind="text">[Paragraph] To protect the public from the potential of lead leaching from pipes and fixtures, the Portland Water District carefully adjusts the water’s chemistry</li>
+        <li data-kind="graphic">[Graphic] Cross-section illustration of a metal water pipe with a protective blue interior layer preventing pipe corrosion.</li>
+        <li data-kind="structure">[Figure Caption] Balanced Water Chemistry provides a protective layer to prevent pipe corrosion.</li>
+        <li data-kind="heading">[Heading Level 2] Water Quality Analysis</li>
+        <li data-kind="text">[Paragraph] The Portland Water District’s mission is to protect public health and provide high-quality water. Water quality professionals perform over 15,000 anal</li>
+        <li data-kind="heading">[Heading Level 3] Detected Regulated Substances</li>
+        <li data-kind="table">[Table &quot;Detected Regulated Substances — Greater Portland Water System (2024 data unless &quot;: 20 rows, headers: Regulated Substance | Detected in Portland&#39;s Drinking Water | EPA Standard | Sources | Violation | Amount Detected in 2024 (unless otherwise noted)]</li>
+        <li data-kind="table">[Table header] Regulated Substance</li>
+        <li data-kind="table">[Table header] Detected in Portland&#39;s Drinking Water</li>
+        <li data-kind="table">[Table header] EPA Standard</li>
+        <li data-kind="table">[Table header] Sources</li>
+        <li data-kind="table">[Table header] Violation</li>
+        <li data-kind="table">[Table header] Amount Detected in 2024 (unless otherwise noted)</li>
+        <li data-kind="table">[Table header] Ideal Goal MCLG</li>
+        <li data-kind="table">[Table header] Highest Level Allowed MCL</li>
+        <li data-kind="table">[Table header] Regulated at the treatment facility</li>
+        <li data-kind="table">[Table header] Turbidity (NTU)</li>
+        <li data-kind="table">[Table cell] No</li>
+        <li data-kind="table">[Table cell] Average: 0.28 Range: 0.17 - 0.41</li>
+        <li data-kind="table">[Table cell] None</li>
+        <li data-kind="table">[Table cell] 5</li>
+        <li data-kind="table">[Table cell] Soil runoff</li>
+        <li data-kind="table">[Table header] Barium (mg/L)</li>
+        <li data-kind="table">[Table cell] No</li>
+        <li data-kind="table">[Table cell] 0.004</li>
+        <li data-kind="table">[Table cell] 2</li>
+        <li data-kind="table">[Table cell] 2</li>
+        <li data-kind="table">[Table cell] Erosion of natural deposits</li>
+        <li data-kind="table">[Table header] Chloramine (mg/L)</li>
+        <li data-kind="table">[Table cell] No</li>
+        <li data-kind="table">[Table cell] Average: 2.19 Range: 1.10 - 2.60</li>
+        <li data-kind="table">[Table cell] MRDLG=4</li>
+        <li data-kind="table">[Table cell] MRDL=4</li>
+        <li data-kind="table">[Table cell] A water additive used to control microbes</li>
+        <li data-kind="table">[Table header] Regulated in the distribution system</li>
+        <li data-kind="table">[Table header] Fluoride (mg/L)</li>
+        <li data-kind="table">[Table cell] No</li>
+        <li data-kind="table">[Table cell] Average: 0.65 Range: 0.58 - 0.80</li>
+        <li data-kind="table">[Table cell] 4</li>
+        <li data-kind="table">[Table cell] 4</li>
+        <li data-kind="table">[Table cell] Water additive which promotes strong teeth; erosion of natural deposits</li>
+        <li data-kind="table">[Table header] Total coliform bacteria*</li>
+        <li data-kind="table">[Table cell] No</li>
+        <li data-kind="table">[Table cell] Highest % detected: 1.45% in the month of October Monthly Range: 0.0% - 1.45%</li>
+        <li data-kind="table">[Table cell] 0% of monthly samples</li>
+        <li data-kind="table">[Table cell] No more than 5% of monthly samples</li>
+        <li data-kind="table">[Table cell] Naturally present in environment</li>
+        <li data-kind="table">[Table header] Total Trihalomethanes TTHM (μg/L)</li>
+        <li data-kind="table">[Table header] Duck Pond Variety</li>
+        <li data-kind="table">[Table cell] No</li>
+        <li data-kind="table">[Table cell] Average: 0.6</li>
+        <li data-kind="table">[Table cell] Range: 0.0 - 1.0</li>
+        <li data-kind="table">[Table cell] 0</li>
+        <li data-kind="table">[Table cell] 80</li>
+        <li data-kind="table">[Table cell] By-product of drinking water disinfection</li>
+        <li data-kind="table">[Table header] South Windham Post</li>
+        <li data-kind="table">[Table cell] Average: 0.6</li>
+        <li data-kind="table">[Table cell] Range: 0.0 - 1.0</li>
+        <li data-kind="table">[Table header] Cumberland Town Hall</li>
+        <li data-kind="table">[Table cell] Average: 1.0</li>
+        <li data-kind="table">[Table cell] Range: 0.7 - 1.4</li>
+        <li data-kind="table">[Table header] Mackworth Booster Station</li>
+        <li data-kind="table">[Table cell] Average: 0.8</li>
+        <li data-kind="table">[Table cell] Range: 0.6 - 0.9</li>
+        <li data-kind="table">[Table header] Total Haloacetic Acids THAA (μg/L)</li>
+        <li data-kind="table">[Table header] Duck Pond Variety</li>
+        <li data-kind="table">[Table cell] No</li>
+        <li data-kind="table">[Table cell] Average: 8.1</li>
+        <li data-kind="table">[Table cell] Range: 5.1 - 11.0</li>
+        <li data-kind="table">[Table cell] 0</li>
+        <li data-kind="table">[Table cell] 60</li>
+        <li data-kind="table">[Table cell] By-product of drinking water disinfection</li>
+        <li data-kind="table">[Table header] South Windham Post</li>
+        <li data-kind="table">[Table cell] Average: 8.6</li>
+        <li data-kind="table">[Table cell] Range: 7.0 - 11.0</li>
+        <li data-kind="table">[Table header] Cumberland Town Hall</li>
+        <li data-kind="table">[Table cell] Average: 8.9</li>
+        <li data-kind="table">[Table cell] Range: 5.9 - 12.0</li>
+        <li data-kind="table">[Table header] Mackworth Booster Station</li>
+        <li data-kind="table">[Table cell] Average: 9</li>
+        <li data-kind="table">[Table cell] Range: 6.7 - 11.0</li>
+        <li data-kind="table">[Table header] Regulated at the customer&#39;s tap</li>
+        <li data-kind="table">[Table header] Copper (mg/L), 2023</li>
+        <li data-kind="table">[Table cell] 90th Percentile**</li>
+        <li data-kind="table">[Table cell] No</li>
+        <li data-kind="table">[Table cell] 0.3939*** Range (0.033 - 0.532 mg/L)</li>
+        <li data-kind="table">[Table cell] 1.3</li>
+        <li data-kind="table">[Table cell] AL = 1.3</li>
+        <li data-kind="table">[Table cell] Corrosion of household plumbing systems; erosion of natural deposits</li>
+        <li data-kind="table">[Table header] Lead (μg/L), 2023****</li>
+        <li data-kind="table">[Table cell] 90th Percentile**</li>
+        <li data-kind="table">[Table cell] No</li>
+        <li data-kind="table">[Table cell] 1.98*** Range (0 - 3.8 μg/L)</li>
+        <li data-kind="table">[Table cell] 0</li>
+        <li data-kind="table">[Table cell] AL = 15</li>
+        <li data-kind="table">[Table cell] Corrosion of household plumbing systems</li>
+        <li data-kind="text">[Paragraph] Footnotes:</li>
+        <li data-kind="text">[Paragraph] *Annual detection - 3 in 1610 samples; monthly detection - September (1 in 139 samples or 0.72%); October (2 in 138 samples or 1.45%).</li>
+        <li data-kind="text">[Paragraph] ** 90th Percentile: 90 percent of the samples were less than the value shown.</li>
+        <li data-kind="text">[Paragraph] ***Number of sites exceeding the action level: 0</li>
+        <li data-kind="text">[Paragraph] ****Complete lead tap sampling data are available upon request</li>
+        <li data-kind="heading">[Heading Level 3] Undetected Contaminant List</li>
+        <li data-kind="text">[Paragraph] The following is a list of contaminants that were tested for in 2024 and were not detected in Greater Portland’s drinking water.</li>
+        <li data-kind="text">[Paragraph] INORGANIC CONTAMINANTS: Bromate; Nitrite; Nitrate; Antimony; Arsenic; Beryllium; Cadmium; Chromium; Cyanide; Iron; Mercury; Nickel; Selenium; Silver; </li>
+        <li data-kind="heading">[Heading Level 3] Unregulated Substances, Ongoing research for new regulations</li>
+        <li data-kind="text">[Paragraph] No PFAS compounds or lithium were detected.</li>
+        <li data-kind="text">[Paragraph] In 2024, under the EPA’s 5th Unregulated Contaminant Monitoring Rule (UCMR5), the treated drinking water was tested quarterly for 29 PFAS compounds an</li>
+        <li data-kind="text">[Paragraph] Unregulated Substances are those that don’t yet have a drinking water standard set by the USEPA. The purpose of monitoring for these contaminants is t</li>
+        <li data-kind="heading">[Heading Level 3] Notes</li>
+        <li data-kind="text">[Paragraph] Turbidity: Turbidity has no health effects. However, turbidity can interfere with disinfection and provide a medium for microbial growth. Turbidity ma</li>
+        <li data-kind="text">[Paragraph] Total Coliform Bacteria: Reported as the highest monthly percentage of positive samples for water systems that take more than 40 samples per month.</li>
+        <li data-kind="text">[Paragraph] E. coli: E. coli are bacteria whose presence indicates that the water may be contaminated with human or animal wastes. Human pathogens in these wastes</li>
+        <li data-kind="text">[Paragraph] Lead/Copper: Action levels (AL) are measured at consumer’s tap. 90% of the tests must be equal to or below the action level.</li>
+        <li data-kind="text">[Paragraph] Fluoride: For those systems that fluoridate, fluoride levels must be maintained between 0.5 to 1.2 ppm. The optimum level is 0.7 ppm.</li>
+        <li data-kind="text">[Paragraph] TTHM/HAA5: Total Trihalomethanes and Haloacetic Acids (TTHM and HAA5) are formed as a by-product of drinking water chlorination. This chemical reactio</li>
+        <li data-kind="heading">[Heading Level 2] Mineral Content and Secondary Standards</li>
+        <li data-kind="table">[Table &quot;Mineral Content and Secondary Standards (2024)&quot;: 11 rows, headers: Substance | Maine Recommended Limit | Result | Likely Source | Chloride (mg/L) | Color (CPU)]</li>
+        <li data-kind="table">[Table header] Substance</li>
+        <li data-kind="table">[Table header] Maine Recommended Limit</li>
+        <li data-kind="table">[Table header] Result</li>
+        <li data-kind="table">[Table header] Likely Source</li>
+        <li data-kind="table">[Table header] Chloride (mg/L)</li>
+        <li data-kind="table">[Table cell] 250</li>
+        <li data-kind="table">[Table cell] 10</li>
+        <li data-kind="table">[Table cell] Natural mineral, road salt</li>
+        <li data-kind="table">[Table header] Color (CPU)</li>
+        <li data-kind="table">[Table cell] 15</li>
+        <li data-kind="table">[Table cell] &lt;5</li>
+        <li data-kind="table">[Table cell] Natural characteristic</li>
+        <li data-kind="table">[Table header] Hardness (mg/L as CaCO3)</li>
+        <li data-kind="table">[Table cell] 150</li>
+        <li data-kind="table">[Table cell] 7.2</li>
+        <li data-kind="table">[Table cell] Natural mineral</li>
+        <li data-kind="table">[Table header] Iron (mg/L)</li>
+        <li data-kind="table">[Table cell] 0.3</li>
+        <li data-kind="table">[Table cell] 0.063</li>
+        <li data-kind="table">[Table cell] Natural mineral</li>
+        <li data-kind="table">[Table header] Manganese (mg/L)</li>
+        <li data-kind="table">[Table cell] 0.05</li>
+        <li data-kind="table">[Table cell] 0.0036</li>
+        <li data-kind="table">[Table cell] Natural mineral</li>
+        <li data-kind="table">[Table header] Sodium (mg/L)</li>
+        <li data-kind="table">[Table cell] 100</li>
+        <li data-kind="table">[Table cell] 10.2</li>
+        <li data-kind="table">[Table cell] Natural mineral, road salt</li>
+        <li data-kind="table">[Table header] Sulfate (mg/L)</li>
+        <li data-kind="table">[Table cell] 250</li>
+        <li data-kind="table">[Table cell] 2</li>
+        <li data-kind="table">[Table cell] Naturally occurring</li>
+        <li data-kind="table">[Table header] Magnesium (mg/L)</li>
+        <li data-kind="table">[Table cell] --</li>
+        <li data-kind="table">[Table cell] &lt;1</li>
+        <li data-kind="table">[Table cell] Natural mineral</li>
+        <li data-kind="table">[Table header] Calcium (mg/L)</li>
+        <li data-kind="table">[Table cell] 500</li>
+        <li data-kind="table">[Table cell] 2.9</li>
+        <li data-kind="table">[Table cell] Natural mineral</li>
+        <li data-kind="table">[Table header] Zinc (mg/L)</li>
+        <li data-kind="table">[Table cell] 5</li>
+        <li data-kind="table">[Table cell] 0.115</li>
+        <li data-kind="table">[Table cell] Natural mineral, corrosion control additive</li>
+        <li data-kind="heading">[Heading Level 3] Definitions</li>
+        <li data-kind="text">[Paragraph] MCL: Maximum Contaminant Level. The highest level of a contaminant that is allowed in drinking water.</li>
+        <li data-kind="text">[Paragraph] MCLG: Maximum Contaminant Level Goal. The level of a contaminant in drinking water below which there is no known or expected risk to health.</li>
+        <li data-kind="text">[Paragraph] MRDL: Maximum Residual Disinfectant Level. The highest level of a disinfectant allowed in drinking water.</li>
+        <li data-kind="text">[Paragraph] MRDLG: Maximum Residual Disinfection Level Goal. The level of a drinking water disinfectant below which there is no known or expected risk to health. </li>
+        <li data-kind="text">[Paragraph] LRAA: Locational Running Annual Average. An annual average calculated at each monitoring site.</li>
+        <li data-kind="text">[Paragraph] Variances and Exemptions: State permission not to meet MCL or a treatment technique under certain conditions.</li>
+        <li data-kind="text">[Paragraph] AL = Action Level: The concentration of a contaminant that, if exceeded, triggers treatment or other requirements that a water system must follow. Act</li>
+        <li data-kind="text">[Paragraph] Turbidity: The measurement of cloudiness or suspended colloidal matter (silt). As you can see from the table, all of the samples taken of our water sy</li>
+        <li data-kind="heading">[Heading Level 3] Units</li>
+        <li data-kind="list">[List item] ppm = parts per million or milligrams per liter (mg/L) — one drop in a large tub</li>
+        <li data-kind="list">[List item] ppb = parts per billion or micrograms per liter (μg/L) — one drop in four swimming pools</li>
+        <li data-kind="list">[List item] ppt = parts per trillion or nanograms per liter (ng/L) – one drop in a small lake</li>
+        <li data-kind="list">[List item] pCi/L = picocuries per liter (a measure of radioactivity)</li>
+        <li data-kind="list">[List item] NTU = Nephelometric Turbidity Units</li>
+        <li data-kind="heading">[Heading Level 2] EPA Health Notice</li>
+        <li data-kind="text">[Paragraph] Drinking water, including bottled water, may reasonably be expected to contain impurities or contaminants. However, these contaminants do not necessar</li>
+        <li data-kind="text">[Paragraph] Microbial contaminants, such as viruses and bacteria, which may come from sewage treatment plants, septic systems, agricultural livestock operations, </li>
+        <li data-kind="text">[Paragraph] Inorganic contaminants, such as salts and metals, which can be naturally occurring or result from urban stormwater runoff, industrial or domestic wast</li>
+        <li data-kind="text">[Paragraph] Pesticides and herbicides, which may come from a variety of sources such as agriculture, urban stormwater runoff, and residential uses.</li>
+        <li data-kind="text">[Paragraph] Organic chemical contaminants, including synthetic and volatile organic chemicals, which are by-products of industrial processes and petroleum product</li>
+        <li data-kind="text">[Paragraph] Radioactive Contaminants, which can be naturally-occurring or be the result of oil and gas production and mining activities.</li>
+        <li data-kind="text">[Paragraph] Some people may be more vulnerable to contaminants in drinking water than the general population. Immunocompromised persons such as persons with cance</li>
+        <li data-kind="link">[Link] 800-426-4791</li>
+        <li data-kind="link">[Link] www.epa.gov/ccr/forms/contact-us-about-consumer-confidence-reports</li>
+        <li data-kind="heading">[Heading Level 2] Steep Falls Water System</li>
+        <li data-kind="text">[Paragraph] The Steep Falls water system is separate from the Greater Portland water system and serves a small number of customers. Some components of the Water Q</li>
+        <li data-kind="heading">[Heading Level 3] Your Source of Water and Ensuring Water Quality</li>
+        <li data-kind="text">[Paragraph] The Steep Falls well system in Standish supplies approximately 300 people with drinking water. Treatment includes sodium hypochlorite (chlorine) for d</li>
+        <li data-kind="text">[Paragraph] The Maine Drinking Water Program is transitioning Portland Water District to a new waiver process for synthetic organic compounds (pesticide, herbicid</li>
+        <li data-kind="heading">[Heading Level 3] Detected Regulated Substances — Steep Falls</li>
+        <li data-kind="table">[Table &quot;Detected Regulated Substances — Steep Falls Water System (2024 data unless other&quot;: 15 rows, headers: Regulated Substance | Detected in Steep Falls Drinking Water | EPA Standard | Source | Violation | Amount Detected in 2024 (unless otherwise noted)]</li>
+        <li data-kind="table">[Table header] Regulated Substance</li>
+        <li data-kind="table">[Table header] Detected in Steep Falls Drinking Water</li>
+        <li data-kind="table">[Table header] EPA Standard</li>
+        <li data-kind="table">[Table header] Source</li>
+        <li data-kind="table">[Table header] Violation</li>
+        <li data-kind="table">[Table header] Amount Detected in 2024 (unless otherwise noted)</li>
+        <li data-kind="table">[Table header] Ideal Goal MCLG</li>
+        <li data-kind="table">[Table header] Highest Level Allowed MCL</li>
+        <li data-kind="table">[Table header] Regulated at the treatment facility</li>
+        <li data-kind="table">[Table header] Barium (mg/L), 2023</li>
+        <li data-kind="table">[Table cell] No</li>
+        <li data-kind="table">[Table cell] 0.0049</li>
+        <li data-kind="table">[Table cell] 2</li>
+        <li data-kind="table">[Table cell] 2</li>
+        <li data-kind="table">[Table cell] Erosion of natural deposits.</li>
+        <li data-kind="table">[Table header] Radon (pCi/L)</li>
+        <li data-kind="table">[Table cell] No</li>
+        <li data-kind="table">[Table cell] 2,938</li>
+        <li data-kind="table">[Table cell] 4000</li>
+        <li data-kind="table">[Table cell] 4000</li>
+        <li data-kind="table">[Table cell] Erosion of natural deposits.</li>
+        <li data-kind="table">[Table header] Uranium (mg/L), 2023</li>
+        <li data-kind="table">[Table cell] No</li>
+        <li data-kind="table">[Table cell] 3.5</li>
+        <li data-kind="table">[Table cell] 0</li>
+        <li data-kind="table">[Table cell] 30</li>
+        <li data-kind="table">[Table cell] Erosion of natural deposits.</li>
+        <li data-kind="table">[Table header] Nitrate - nitrogen (mg/L)</li>
+        <li data-kind="table">[Table cell] No</li>
+        <li data-kind="table">[Table cell] 0.78</li>
+        <li data-kind="table">[Table cell] 10</li>
+        <li data-kind="table">[Table cell] 10</li>
+        <li data-kind="table">[Table cell] Erosion of natural deposits.</li>
+        <li data-kind="table">[Table header] Chlorine (mg/L)</li>
+        <li data-kind="table">[Table cell] No</li>
+        <li data-kind="table">[Table cell] Average 1.48 Range 1.05 - 1.79</li>
+        <li data-kind="table">[Table cell] MRDL=4</li>
+        <li data-kind="table">[Table cell] MRDL=4</li>
+        <li data-kind="table">[Table cell] A water additive used to control microbes.</li>
+        <li data-kind="table">[Table header] Regulated in the distribution system</li>
+        <li data-kind="table">[Table header] Total coliform bacteria</li>
+        <li data-kind="table">[Table cell] No</li>
+        <li data-kind="table">[Table cell] 0</li>
+        <li data-kind="table">[Table cell] 0</li>
+        <li data-kind="table">[Table cell] 1 pos/month</li>
+        <li data-kind="table">[Table cell] Naturally present in the environment</li>
+        <li data-kind="table">[Table header] Fluoride (mg/L)</li>
+        <li data-kind="table">[Table cell] No</li>
+        <li data-kind="table">[Table cell] Average 0.68 Range 0.55 - 0.77</li>
+        <li data-kind="table">[Table cell] 4</li>
+        <li data-kind="table">[Table cell] 4</li>
+        <li data-kind="table">[Table cell] Erosion of natural deposits. Water additive which promotes strong teeth.</li>
+        <li data-kind="table">[Table header] Total Trihalomethanes TTHM (μg/L), 2022</li>
+        <li data-kind="table">[Table cell] No</li>
+        <li data-kind="table">[Table cell] 3.1</li>
+        <li data-kind="table">[Table cell] 0</li>
+        <li data-kind="table">[Table cell] 80</li>
+        <li data-kind="table">[Table cell] By-product of drinking water disinfection.</li>
+        <li data-kind="table">[Table header] Regulated at the customer&#39;s tap</li>
+        <li data-kind="table">[Table header] Lead (μg/L)***</li>
+        <li data-kind="table">[Table cell] 90th Percentile*</li>
+        <li data-kind="table">[Table cell] No</li>
+        <li data-kind="table">[Table cell] 0**</li>
+        <li data-kind="table">[Table cell] 0</li>
+        <li data-kind="table">[Table cell] AL =15</li>
+        <li data-kind="table">[Table cell] Corrosion of household plumbing systems.</li>
+        <li data-kind="table">[Table header] Copper (mg/L)</li>
+        <li data-kind="table">[Table cell] 90th Percentile*</li>
+        <li data-kind="table">[Table cell] No</li>
+        <li data-kind="table">[Table cell] 0.085** Range 0.005-0.122</li>
+        <li data-kind="table">[Table cell] 1.3</li>
+        <li data-kind="table">[Table cell] AL = 1.3</li>
+        <li data-kind="table">[Table cell] Corrosion of household plumbing systems.</li>
+        <li data-kind="text">[Paragraph] Footnotes:</li>
+        <li data-kind="text">[Paragraph] *90th percentile: i.e., 90 percent of the samples were less than the value shown.</li>
+        <li data-kind="text">[Paragraph] **Number of sites exceeding the action level: 0</li>
+        <li data-kind="text">[Paragraph] ***Complete lead tap sampling data are available upon request.</li>
+        <li data-kind="text">[Paragraph] Please refer to the Mineral Content and Definitions section (page 9 of the original booklet) for definitions.</li>
+        <li data-kind="link">[Link] Mineral Content and Definitions</li>
+        <li data-kind="heading">[Heading Level 3] Undetected Contaminant List</li>
+        <li data-kind="text">[Paragraph] The following is a list of contaminants, regulated and non-regulated, that were tested for in 2024 and not detected in the drinking water treated at t</li>
+        <li data-kind="heading">[Heading Level 3] Notes</li>
+        <li data-kind="text">[Paragraph] Radon: Maine adopted a Maximum Exposure Guideline (MEG) for Radon in drinking water at 4000 pCi/L, effective 1/1/07. If Radon exceeds the MEG in water</li>
+        <li data-kind="text">[Paragraph] Nitrate: Nitrate in drinking water at levels above 10 ppm is a health risk for infants of less than six months of age. High nitrate levels in drinking</li>
+        <li data-kind="heading">[Heading Level 2] More Information</li>
+        <li data-kind="text">[Paragraph] The Portland Water District’s Board of Trustees meets twice a month. The public is encouraged to attend in person. Meetings are also live-streamed and</li>
+        <li data-kind="link">[Link] www.pwd.org/trustee-meetings</li>
+        <li data-kind="text">[Paragraph] Please share this information with anyone who drinks this water (or their guardians), especially those who may not receive this report directly (for e</li>
+        <li data-kind="heading">[Heading Level 3] Environmental Protection Agency</li>
+        <li data-kind="text">[Paragraph] 800.426.4791 www.epa.gov/safewater/</li>
+        <li data-kind="link">[Link] 800.426.4791</li>
+        <li data-kind="link">[Link] www.epa.gov/safewater/</li>
+        <li data-kind="heading">[Heading Level 3] National Centers for Disease Control</li>
+        <li data-kind="text">[Paragraph] 404.639.3311 • www.cdc.gov</li>
+        <li data-kind="link">[Link] 404.639.3311</li>
+        <li data-kind="link">[Link] www.cdc.gov</li>
+        <li data-kind="heading">[Heading Level 3] American Water Works Association</li>
+        <li data-kind="text">[Paragraph] 303.794.7711 • www.awwa.org</li>
+        <li data-kind="link">[Link] 303.794.7711</li>
+        <li data-kind="link">[Link] www.awwa.org</li>
+        <li data-kind="heading">[Heading Level 3] Maine Drinking Water Program</li>
+        <li data-kind="text">[Paragraph] 207.287.2070 • www.maine.gov</li>
+        <li data-kind="link">[Link] 207.287.2070</li>
+        <li data-kind="link">[Link] www.maine.gov</li>
+        <li data-kind="heading">[Heading Level 3] Contact Us — Portland Water District</li>
+        <li data-kind="text">[Paragraph] From Sebago Lake to Casco Bay www.pwd.org • 207.761.8310 (Monday through Friday between 8:00 a.m. and 4:30 p.m.) Customerservice@pwd.org</li>
+        <li data-kind="link">[Link] www.pwd.org</li>
+        <li data-kind="link">[Link] 207.761.8310</li>
+        <li data-kind="link">[Link] Customerservice@pwd.org</li>
+        <li data-kind="landmark">[Landmark: Footer]</li>
+        <li data-kind="text">[Paragraph] Remediated locally with AlloFlow from the original 12-page public PDF. Source values are preserved verbatim (including source printings MBTE, 1,2 Dich</li>
       </ul>
     </section>
   </div>
 </main>
 <script>
 (function () {
-  var btns = Array.prototype.slice.call(document.querySelectorAll('.chip-btn'));
+  var btns = Array.prototype.slice.call(document.querySelectorAll('.chip-btn[data-kind]'));
   var items = Array.prototype.slice.call(document.querySelectorAll('#after-transcript li'));
+  var searchEl = document.getElementById('after-search');
+  var copyBtn = document.getElementById('copy-transcript-btn');
   var status = document.getElementById('after-filter-status');
-  if (!btns.length || !items.length) return;
+  var activeKind = 'all';
+  var activeLabel = 'total';
+  function applyFilter() {
+    var q = (searchEl ? searchEl.value : '').trim().toLowerCase();
+    var shown = 0;
+    items.forEach(function (li) {
+      var kindOk = activeKind === 'all' || li.getAttribute('data-kind') === activeKind;
+      var qOk = !q || (li.textContent || '').toLowerCase().indexOf(q) !== -1;
+      var vis = kindOk && qOk;
+      li.hidden = !vis;
+      if (vis) shown += 1;
+    });
+    if (status) {
+      status.textContent = 'Showing ' + shown + ' ' + (activeKind === 'all' ? 'total' : activeLabel.toLowerCase()) + ' of ' + items.length + ' announcements' + (q ? ' matching "' + q + '"' : '');
+    }
+  }
   btns.forEach(function (btn) {
     btn.addEventListener('click', function () {
-      var kind = btn.getAttribute('data-kind') || 'all';
-      var kindLabel = (btn.textContent || kind).replace(/s*(d+)s*$/, '').trim();
+      activeKind = btn.getAttribute('data-kind') || 'all';
+      activeLabel = (btn.textContent || activeKind).replace(/\s*\(\d+\)\s*$/, '').trim();
       btns.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
-      var shown = 0;
-      items.forEach(function (li) {
-        var vis = kind === 'all' || li.getAttribute('data-kind') === kind;
-        li.hidden = !vis;
-        if (vis) shown += 1;
-      });
-      if (status) status.textContent = 'Showing ' + shown + ' ' + (kind === 'all' ? 'total' : kindLabel.toLowerCase()) + ' of ' + items.length + ' announcements';
+      applyFilter();
     });
   });
+  if (searchEl) {
+    searchEl.addEventListener('input', applyFilter);
+    searchEl.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && !ev.isComposing && searchEl.value) {
+        searchEl.value = '';
+        applyFilter();
+      }
+    });
+  }
+  if (copyBtn) {
+    copyBtn.addEventListener('click', function () {
+      var text = items.filter(function (li) { return !li.hidden; }).map(function (li) { return li.textContent || ''; }).join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          if (status) status.textContent = 'Copied ' + items.filter(function (li) { return !li.hidden; }).length + ' visible announcement(s) to clipboard.';
+        }).catch(function () {
+          if (status) status.textContent = 'Clipboard unavailable in this browser context.';
+        });
+      } else if (status) {
+        status.textContent = 'Clipboard API unavailable; select and copy from the transcript list.';
+      }
+    });
+  }
 })();
 </script>
 </body>

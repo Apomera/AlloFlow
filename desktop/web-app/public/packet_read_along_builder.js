@@ -326,6 +326,231 @@
     return null;
   }
 
+  // Compact curated offline French-to-English high-frequency K-12 cognate & gloss dictionary (zero AI).
+  var FRENCH_GLOSSES = {
+    eau: { word: 'eau', pos: 'noun', def: 'water' },
+    air: { word: 'air', pos: 'noun', def: 'air' },
+    ami: { word: 'ami', pos: 'noun', def: 'friend' },
+    amie: { word: 'amie', pos: 'noun', def: 'friend' },
+    animal: { word: 'animal', pos: 'noun', def: 'animal' },
+    arbre: { word: 'arbre', pos: 'noun', def: 'tree' },
+    'forêt': { word: 'forêt', pos: 'noun', def: 'forest; woods' },
+    chemin: { word: 'chemin', pos: 'noun', def: 'path; road; way' },
+    champ: { word: 'champ', pos: 'noun', def: 'field; countryside' },
+    maison: { word: 'maison', pos: 'noun', def: 'house; home' },
+    ciel: { word: 'ciel', pos: 'noun', def: 'sky; heaven' },
+    science: { word: 'science', pos: 'noun', def: 'science' },
+    ville: { word: 'ville', pos: 'noun', def: 'city; town' },
+    classe: { word: 'classe', pos: 'noun', def: 'class; classroom' },
+    couleur: { word: 'couleur', pos: 'noun', def: 'color' },
+    manger: { word: 'manger', pos: 'verb', def: 'to eat' },
+    courir: { word: 'courir', pos: 'verb', def: 'to run' },
+    corps: { word: 'corps', pos: 'noun', def: 'body' },
+    jour: { word: 'jour', pos: 'noun', def: 'day' },
+    'énergie': { word: 'énergie', pos: 'noun', def: 'energy' },
+    'école': { word: 'école', pos: 'noun', def: 'school' },
+    'étoile': { word: 'étoile', pos: 'noun', def: 'star' },
+    'élève': { word: 'élève', pos: 'noun', def: 'student; pupil' },
+    'étudiant': { word: 'étudiant', pos: 'noun', def: 'student' },
+    'étudiante': { word: 'étudiante', pos: 'noun', def: 'student' },
+    famille: { word: 'famille', pos: 'noun', def: 'family' },
+    fleur: { word: 'fleur', pos: 'noun', def: 'flower' },
+    feu: { word: 'feu', pos: 'noun', def: 'fire' },
+    chat: { word: 'chat', pos: 'noun', def: 'cat' },
+    grand: { word: 'grand', pos: 'adjective', def: 'big; large; tall' },
+    grande: { word: 'grande', pos: 'adjective', def: 'big; large; tall' },
+    histoire: { word: 'histoire', pos: 'noun', def: 'story; history' },
+    feuille: { word: 'feuille', pos: 'noun', def: 'leaf; sheet of paper' },
+    'île': { word: 'île', pos: 'noun', def: 'island' },
+    jardin: { word: 'jardin', pos: 'noun', def: 'garden' },
+    lac: { word: 'lac', pos: 'noun', def: 'lake' },
+    lire: { word: 'lire', pos: 'verb', def: 'to read' },
+    livre: { word: 'livre', pos: 'noun', def: 'book' },
+    pluie: { word: 'pluie', pos: 'noun', def: 'rain' },
+    lune: { word: 'lune', pos: 'noun', def: 'moon' },
+    'lumière': { word: 'lumière', pos: 'noun', def: 'light' },
+    'mère': { word: 'mère', pos: 'noun', def: 'mother' },
+    professeur: { word: 'professeur', pos: 'noun', def: 'teacher' },
+    'maître': { word: 'maître', pos: 'noun', def: 'teacher' },
+    'maîtresse': { word: 'maîtresse', pos: 'noun', def: 'teacher' },
+    mer: { word: 'mer', pos: 'noun', def: 'sea' },
+    montagne: { word: 'montagne', pos: 'noun', def: 'mountain' },
+    monde: { word: 'monde', pos: 'noun', def: 'world' },
+    nature: { word: 'nature', pos: 'noun', def: 'nature' },
+    neige: { word: 'neige', pos: 'noun', def: 'snow' },
+    enfant: { word: 'enfant', pos: 'noun', def: 'child' },
+    'garçon': { word: 'garçon', pos: 'noun', def: 'boy' },
+    fille: { word: 'fille', pos: 'noun', def: 'girl' },
+    nuit: { word: 'nuit', pos: 'noun', def: 'night' },
+    nuage: { word: 'nuage', pos: 'noun', def: 'cloud' },
+    'océan': { word: 'océan', pos: 'noun', def: 'ocean' },
+    'père': { word: 'père', pos: 'noun', def: 'father' },
+    oiseau: { word: 'oiseau', pos: 'noun', def: 'bird' },
+    mot: { word: 'mot', pos: 'noun', def: 'word' },
+    petit: { word: 'petit', pos: 'adjective', def: 'small; little' },
+    petite: { word: 'petite', pos: 'adjective', def: 'small; little' },
+    chien: { word: 'chien', pos: 'noun', def: 'dog' },
+    poisson: { word: 'poisson', pos: 'noun', def: 'fish' },
+    'planète': { word: 'planète', pos: 'noun', def: 'planet' },
+    plante: { word: 'plante', pos: 'noun', def: 'plant' },
+    village: { word: 'village', pos: 'noun', def: 'village; town' },
+    pont: { word: 'pont', pos: 'noun', def: 'bridge' },
+    'rivière': { word: 'rivière', pos: 'noun', def: 'river' },
+    roche: { word: 'roche', pos: 'noun', def: 'rock' },
+    graine: { word: 'graine', pos: 'noun', def: 'seed' },
+    'système': { word: 'système', pos: 'noun', def: 'system' },
+    soleil: { word: 'soleil', pos: 'noun', def: 'sun' },
+    son: { word: 'son', pos: 'noun', def: 'sound' },
+    temps: { word: 'temps', pos: 'noun', def: 'time; weather' },
+    terre: { word: 'terre', pos: 'noun', def: 'earth; land; soil' },
+    vent: { word: 'vent', pos: 'noun', def: 'wind' },
+    vie: { word: 'vie', pos: 'noun', def: 'life' },
+    volcan: { word: 'volcan', pos: 'noun', def: 'volcano' },
+    renard: { word: 'renard', pos: 'noun', def: 'fox' },
+  };
+
+  // Compact curated offline Portuguese-to-English high-frequency K-12 cognate & gloss dictionary (zero AI).
+  var PORTUGUESE_GLOSSES = {
+    'água': { word: 'água', pos: 'noun', def: 'water' },
+    ar: { word: 'ar', pos: 'noun', def: 'air' },
+    amigo: { word: 'amigo', pos: 'noun', def: 'friend' },
+    amiga: { word: 'amiga', pos: 'noun', def: 'friend' },
+    animal: { word: 'animal', pos: 'noun', def: 'animal' },
+    'árvore': { word: 'árvore', pos: 'noun', def: 'tree' },
+    floresta: { word: 'floresta', pos: 'noun', def: 'forest; woods' },
+    caminho: { word: 'caminho', pos: 'noun', def: 'path; road; way' },
+    campo: { word: 'campo', pos: 'noun', def: 'field; countryside' },
+    casa: { word: 'casa', pos: 'noun', def: 'house; home' },
+    'céu': { word: 'céu', pos: 'noun', def: 'sky; heaven' },
+    'ciência': { word: 'ciência', pos: 'noun', def: 'science' },
+    cidade: { word: 'cidade', pos: 'noun', def: 'city' },
+    classe: { word: 'classe', pos: 'noun', def: 'class; classroom' },
+    cor: { word: 'cor', pos: 'noun', def: 'color' },
+    comer: { word: 'comer', pos: 'verb', def: 'to eat' },
+    correr: { word: 'correr', pos: 'verb', def: 'to run' },
+    corpo: { word: 'corpo', pos: 'noun', def: 'body' },
+    dia: { word: 'dia', pos: 'noun', def: 'day' },
+    energia: { word: 'energia', pos: 'noun', def: 'energy' },
+    escola: { word: 'escola', pos: 'noun', def: 'school' },
+    estrela: { word: 'estrela', pos: 'noun', def: 'star' },
+    estudante: { word: 'estudante', pos: 'noun', def: 'student' },
+    aluno: { word: 'aluno', pos: 'noun', def: 'student' },
+    aluna: { word: 'aluna', pos: 'noun', def: 'student' },
+    'família': { word: 'família', pos: 'noun', def: 'family' },
+    flor: { word: 'flor', pos: 'noun', def: 'flower' },
+    fogo: { word: 'fogo', pos: 'noun', def: 'fire' },
+    gato: { word: 'gato', pos: 'noun', def: 'cat' },
+    grande: { word: 'grande', pos: 'adjective', def: 'big; large; great' },
+    'história': { word: 'história', pos: 'noun', def: 'story; history' },
+    folha: { word: 'folha', pos: 'noun', def: 'leaf; sheet of paper' },
+    ilha: { word: 'ilha', pos: 'noun', def: 'island' },
+    jardim: { word: 'jardim', pos: 'noun', def: 'garden' },
+    lago: { word: 'lago', pos: 'noun', def: 'lake' },
+    ler: { word: 'ler', pos: 'verb', def: 'to read' },
+    livro: { word: 'livro', pos: 'noun', def: 'book' },
+    chuva: { word: 'chuva', pos: 'noun', def: 'rain' },
+    lua: { word: 'lua', pos: 'noun', def: 'moon' },
+    luz: { word: 'luz', pos: 'noun', def: 'light' },
+    'mãe': { word: 'mãe', pos: 'noun', def: 'mother' },
+    professor: { word: 'professor', pos: 'noun', def: 'teacher' },
+    professora: { word: 'professora', pos: 'noun', def: 'teacher' },
+    mar: { word: 'mar', pos: 'noun', def: 'sea' },
+    montanha: { word: 'montanha', pos: 'noun', def: 'mountain' },
+    mundo: { word: 'mundo', pos: 'noun', def: 'world' },
+    natureza: { word: 'natureza', pos: 'noun', def: 'nature' },
+    neve: { word: 'neve', pos: 'noun', def: 'snow' },
+    menino: { word: 'menino', pos: 'noun', def: 'boy' },
+    menina: { word: 'menina', pos: 'noun', def: 'girl' },
+    'criança': { word: 'criança', pos: 'noun', def: 'child' },
+    noite: { word: 'noite', pos: 'noun', def: 'night' },
+    nuvem: { word: 'nuvem', pos: 'noun', def: 'cloud' },
+    oceano: { word: 'oceano', pos: 'noun', def: 'ocean' },
+    pai: { word: 'pai', pos: 'noun', def: 'father' },
+    'pássaro': { word: 'pássaro', pos: 'noun', def: 'bird' },
+    palavra: { word: 'palavra', pos: 'noun', def: 'word' },
+    pequeno: { word: 'pequeno', pos: 'adjective', def: 'small; little' },
+    pequena: { word: 'pequena', pos: 'adjective', def: 'small; little' },
+    cachorro: { word: 'cachorro', pos: 'noun', def: 'dog' },
+    peixe: { word: 'peixe', pos: 'noun', def: 'fish' },
+    planeta: { word: 'planeta', pos: 'noun', def: 'planet' },
+    planta: { word: 'planta', pos: 'noun', def: 'plant' },
+    vila: { word: 'vila', pos: 'noun', def: 'town; village' },
+    ponte: { word: 'ponte', pos: 'noun', def: 'bridge' },
+    rio: { word: 'rio', pos: 'noun', def: 'river' },
+    rocha: { word: 'rocha', pos: 'noun', def: 'rock' },
+    semente: { word: 'semente', pos: 'noun', def: 'seed' },
+    sistema: { word: 'sistema', pos: 'noun', def: 'system' },
+    sol: { word: 'sol', pos: 'noun', def: 'sun' },
+    som: { word: 'som', pos: 'noun', def: 'sound' },
+    tempo: { word: 'tempo', pos: 'noun', def: 'time; weather' },
+    terra: { word: 'terra', pos: 'noun', def: 'earth; land; soil' },
+    vento: { word: 'vento', pos: 'noun', def: 'wind' },
+    vida: { word: 'vida', pos: 'noun', def: 'life' },
+    'vulcão': { word: 'vulcão', pos: 'noun', def: 'volcano' },
+    raposa: { word: 'raposa', pos: 'noun', def: 'fox' },
+  };
+
+  function _foldRomance(s) {
+    return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  }
+  var _FR_GLOSS_FOLDED = Object.create(null);
+  Object.keys(FRENCH_GLOSSES).forEach(function (k) {
+    _FR_GLOSS_FOLDED[_foldRomance(k)] = FRENCH_GLOSSES[k];
+  });
+  var _PT_GLOSS_FOLDED = Object.create(null);
+  Object.keys(PORTUGUESE_GLOSSES).forEach(function (k) {
+    _PT_GLOSS_FOLDED[_foldRomance(k)] = PORTUGUESE_GLOSSES[k];
+  });
+
+  function _romanceGlossLookup(raw, bank, folded, langCode) {
+    if (typeof raw !== 'string') return null;
+    var w = raw.normalize ? raw.normalize('NFC').toLowerCase().trim() : raw.toLowerCase().trim();
+    w = w.replace(/^[^a-z\u00C0-\u024F]+|[^a-z\u00C0-\u024F]+$/g, '');
+    if (!w) return null;
+    if (Object.prototype.hasOwnProperty.call(bank, w)) return bank[w];
+    var f = _foldRomance(w);
+    if (folded[f]) return folded[f];
+    if (langCode === 'fr' && w.length > 4 && /x$/.test(w)) {
+      var stemX = _foldRomance(w.slice(0, -1));
+      if (folded[stemX]) return folded[stemX];
+    }
+    if (langCode === 'fr' && w.length > 5 && /aux$/.test(w)) {
+      var stemAl = _foldRomance(w.slice(0, -3) + 'al');
+      if (folded[stemAl]) return folded[stemAl];
+    }
+    if (langCode === 'pt' && w.length > 4 && /es$/.test(w)) {
+      var stemPtEs = _foldRomance(w.slice(0, -2));
+      if (folded[stemPtEs]) return folded[stemPtEs];
+    }
+    if (langCode === 'pt' && w.length > 4 && /ns$/.test(w)) {
+      var stemPtM = _foldRomance(w.slice(0, -2) + 'm');
+      if (folded[stemPtM]) return folded[stemPtM];
+    }
+    if (w.length > 3 && /s$/.test(w)) {
+      var stemS = _foldRomance(w.slice(0, -1));
+      if (folded[stemS]) return folded[stemS];
+    }
+    return null;
+  }
+
+  function frGlossFor(raw) { return _romanceGlossLookup(raw, FRENCH_GLOSSES, _FR_GLOSS_FOLDED, 'fr'); }
+  function ptGlossFor(raw) { return _romanceGlossLookup(raw, PORTUGUESE_GLOSSES, _PT_GLOSS_FOLDED, 'pt'); }
+
+  var GLOSS_BANKS = { es: SPANISH_GLOSSES, fr: FRENCH_GLOSSES, pt: PORTUGUESE_GLOSSES };
+  function normalizeGlossLang(lang) {
+    var s = String(lang || '').trim().toLowerCase();
+    if (/^fr(?:-|$)/.test(s)) return 'fr';
+    if (/^pt(?:-|$)/.test(s)) return 'pt';
+    if (/^es(?:-|$)/.test(s)) return 'es';
+    return '';
+  }
+  function glossForLang(raw, lang) {
+    var code = normalizeGlossLang(lang) || 'es';
+    if (code === 'fr') return frGlossFor(raw);
+    if (code === 'pt') return ptGlossFor(raw);
+    return esGlossFor(raw);
+  }
+
   function syllableText(sentence, lookup, opts) {
     var plain = clipKey(sentence), split = 0;
     var langOpt = (opts && typeof opts === 'object' && typeof opts.lang === 'string') ? opts.lang : (typeof opts === 'string' ? opts : '');
@@ -361,6 +586,43 @@
       return syllableText(sentence, /^es(?:-|$)/i.test(lookupOrLang) ? syllabifySpanish : null, { lang: lookupOrLang });
     }
     return syllableText(sentence, lookupOrLang, opts);
+  }
+
+  // Deterministic, zero-AI English phrase-boundary cueing (Rasinski / WWC Rec 2 phrase-cued reading).
+  // Inserts " / " at natural clause/prepositional phrase pauses and " //" at sentence end while guaranteeing
+  // cues.replace(/ \/\/$/, '').split(' / ').join(' ') === clipKey(sentence).
+  var PHRASE_BREAK_STARTERS = {
+    'in': 1, 'on': 1, 'at': 1, 'to': 1, 'for': 1, 'with': 1, 'from': 1, 'into': 1, 'onto': 1,
+    'over': 1, 'under': 1, 'through': 1, 'across': 1, 'around': 1, 'between': 1, 'behind': 1,
+    'before': 1, 'after': 1, 'during': 1, 'because': 1, 'while': 1, 'when': 1, 'although': 1,
+    'though': 1, 'since': 1, 'until': 1, 'where': 1, 'which': 1, 'that': 1, 'and': 1, 'but': 1, 'or': 1, 'so': 1,
+  };
+  function phraseCueText(sentence) {
+    var plain = clipKey(sentence);
+    if (!plain || plain.indexOf(' / ') >= 0 || plain.indexOf(' //') >= 0) return '';
+    var tokens = plain.split(' ');
+    if (tokens.length < 4) return plain + ' //';
+    var out = [];
+    var sinceBreak = 0;
+    for (var i = 0; i < tokens.length; i++) {
+      var tok = tokens[i];
+      var remaining = tokens.length - i;
+      var low = tok.toLowerCase().replace(/^[^a-z]+|[^a-z]+$/g, '');
+      if (i > 0 && sinceBreak >= 3 && remaining >= 3 && PHRASE_BREAK_STARTERS[low]) {
+        out.push('/');
+        sinceBreak = 0;
+      }
+      out.push(tok);
+      sinceBreak++;
+      var endsClause = /[,;:—–]$/.test(tok) || /[,;:]["'\u201d\u2019)]$/.test(tok);
+      if (endsClause && i < tokens.length - 1 && (tokens.length - i - 1) >= 2 && sinceBreak >= 2) {
+        out.push('/');
+        sinceBreak = 0;
+      }
+    }
+    var cued = out.join(' ') + ' //';
+    if (cued.replace(/ \/\/$/, '').split(' / ').join(' ') !== plain) return '';
+    return cued;
   }
 
   // Deterministic, zero-AI English Parts of Speech tagger for content words:
@@ -817,7 +1079,7 @@
     var hasDict = typeof lookup === 'function';
     var hasPic = typeof picLookup === 'function' && typeof addImage === 'function';
     if ((!hasDict && !hasPic) || !Array.isArray(rows)) return null;
-    var allowUnicode = !!(opts && opts.spanish);
+    var allowUnicode = !!(opts && (opts.spanish || opts.unicode));
     var out = {}, count = 0;
     var hasOwn = Object.prototype.hasOwnProperty;
     var addPhraseEntry = function (phrase) {
@@ -964,6 +1226,10 @@
     var lang = cleanLang(o.lang || 'en');
     var isEn = /^en(?:-|$)/i.test(lang);
     var isEs = /^es(?:-|$)/i.test(lang);
+    var isFr = /^fr(?:-|$)/i.test(lang);
+    var isPt = /^pt(?:-|$)/i.test(lang);
+    var glossLangOpt = normalizeGlossLang(o.glossLang || (o.frGloss === true ? 'fr' : (o.ptGloss === true ? 'pt' : (o.esGloss === true ? 'es' : ''))));
+    var romanceLang = isEs ? 'es' : (isFr ? 'fr' : (isPt ? 'pt' : glossLangOpt));
     var pageMode = cleanPageMode(o.pageMode);
     var posExtended = isEn && o.posExtended === true;
     var posScheme = cleanPosScheme(o.posScheme);
@@ -976,12 +1242,18 @@
     var questionClipsIn = o.questionClips && typeof o.questionClips === 'object' ? o.questionClips : {};
     var posLookup = isEn && typeof o.posLookup === 'function' ? o.posLookup : null;
     var posFn = !isEn ? null : (typeof o.partsOfSpeech === 'function' ? o.partsOfSpeech : (o.partsOfSpeech === true ? function (s) { return posText(s, posLookup, { extended: posExtended }); } : null));
-    var dictFn = isEn && typeof o.dictionary === 'function' ? o.dictionary : (isEs && (typeof o.dictionary === 'function' ? o.dictionary : (o.dictionary === true || o.esGloss === true ? esGlossFor : null)));
+    var romanceGlossFn = romanceLang === 'fr' ? frGlossFor : (romanceLang === 'pt' ? ptGlossFor : (romanceLang === 'es' ? esGlossFor : null));
+    var wantRomanceGloss = !!(romanceGlossFn && (o.dictionary === true || o.esGloss === true || o.frGloss === true || o.ptGloss === true || !!glossLangOpt));
+    var dictFn = isEn && typeof o.dictionary === 'function' ? o.dictionary
+      : (romanceLang && typeof o.dictionary === 'function' ? o.dictionary
+        : (wantRomanceGloss ? romanceGlossFn : null));
+    var glossOpts = romanceLang ? { spanish: isEs, unicode: true } : null;
     var picFn = isEn && typeof o.pictures === 'function' ? o.pictures : null;
     var studentMic = o.studentMic === true;
     var deviceVoice = o.deviceVoice === true;
     var simpleBar = o.simpleBar === true;
     var echoRead = o.echoRead === true;
+    var phraseCues = isEn && o.phraseCues === true;
     var isCheckMode = !!(helpPlan && helpPlan.mode === 'check');
     var fluencyPath = !isCheckMode && o.fluencyPath === true;
     var gistPrompt = !isCheckMode ? (o.gistFrame === true ? 'This part is mostly about...' : (typeof o.gistFrame === 'string' ? clipKey(o.gistFrame).slice(0, 180) : (typeof o.gistPrompt === 'string' ? clipKey(o.gistPrompt).slice(0, 180) : ''))) : '';
@@ -989,7 +1261,7 @@
     var clips = o.clips && typeof o.clips === 'object' ? o.clips : {};
     var timingsIn = o.timings && typeof o.timings === 'object' ? o.timings : {};
     var sourcesIn = o.clipSources && typeof o.clipSources === 'object' ? o.clipSources : {};
-    var audio = {}, images = {}, picIdOf = Object.create(null), picNext = 0, wordPicCount = 0, picSets = Object.create(null), picCredits = [], idOf = Object.create(null), teacherClips = [], recorded = 0, teacherRecorded = 0, computerRecorded = 0, next = 0, lookup = isEn && typeof o.syllables === 'function' ? o.syllables : (isEs && o.syllables !== false ? syllabifySpanish : null), sylOpts = isEs ? { spanish: true } : null, split = 0, example = '', posCount = 0, dictSeen = Object.create(null), timedCount = 0;
+    var audio = {}, images = {}, picIdOf = Object.create(null), picNext = 0, wordPicCount = 0, picSets = Object.create(null), picCredits = [], idOf = Object.create(null), teacherClips = [], recorded = 0, teacherRecorded = 0, computerRecorded = 0, next = 0, lookup = isEn && typeof o.syllables === 'function' ? o.syllables : (isEs && o.syllables !== false ? syllabifySpanish : null), sylOpts = isEs ? { spanish: true } : null, split = 0, example = '', posCount = 0, cueCount = 0, dictSeen = Object.create(null), timedCount = 0;
     var supIdOf = Object.create(null), supNext = 0, supTeacherClips = [], supCount = 0, supRecorded = 0, supTeacherRecorded = 0, supComputerRecorded = 0;
     var glossaryAudioIn = o.glossaryAudio && typeof o.glossaryAudio === 'object' ? o.glossaryAudio : {};
     var customSupportsIn = Array.isArray(o.customSupports) ? o.customSupports : [];
@@ -1104,6 +1376,10 @@
         }
         var line = { text: row.text, audio: got.id }, syl = lookup ? syllableText(row.text, lookup, sylOpts) : '';
         if (syl) { line.syl = syl; split++; if (!example) example = (/[A-Za-z\u00C0-\u024F]+(?:\u00b7[A-Za-z\u00C0-\u024F]+)+/.exec(syl) || [''])[0]; }
+        if (phraseCues) {
+          var cues = phraseCueText(row.text);
+          if (cues) { line.cues = cues; cueCount++; }
+        }
         if (posFn) {
           var tagged = '';
           try { tagged = String(posFn(row.text) || ''); } catch (_) { tagged = ''; }
@@ -1131,7 +1407,7 @@
       }
       if (pageOffsets[i] > 0) raw.lineOffset = pageOffsets[i];
       if (questionsByPage[i] && questionsByPage[i].length) raw.questions = questionsByPage[i];
-      var pageGloss = (dictFn || picFn) ? glossaryFor(page, dictFn, picFn, addImage, dictSeen, sylOpts) : null;
+      var pageGloss = (dictFn || picFn) ? glossaryFor(page, dictFn, picFn, addImage, dictSeen, glossOpts || sylOpts) : null;
       var pageSups = normalizedSupportsByPage[i];
       if (pageSups && pageSups.length) {
         raw.supports = pageSups;
@@ -1209,6 +1485,7 @@
     lesson.activityTitles[ACTIVITY] = adapter.title;
     var revExtras = [];
     if (fluencyPath) revExtras.push('fl:1');
+    if (phraseCues && cueCount) revExtras.push('cues:1');
     if (gistPrompt) revExtras.push('gist:' + gistPrompt);
     if (previewWords.length) revExtras.push(previewWords);
     var revArr = [lesson.title, lesson.blocks, Object.keys(audio).map(function (id) { return audio[id].length; }), Object.keys(images).map(function (id) { return images[id].length; }), studentMic ? 1 : 0, deviceVoice ? 1 : 0, simpleBar ? 1 : 0, lang, defaultTools || null, posScheme, posStyle, posPalette || null, posExtended ? 1 : 0, questions.length ? questions : null, helpPlan || null, phase || ''];
@@ -1238,6 +1515,7 @@
       deviceVoice: deviceVoice,
       simpleBar: simpleBar,
       echoRead: echoRead,
+      phraseCues: cueCount ? { sentences: cueCount } : null,
       fluencyPath: fluencyPath,
       gistPrompt: gistPrompt,
       previewWords: previewWords };
@@ -1547,6 +1825,7 @@
       deviceVoice: Boolean(lesson.deviceVoice === true || raMeta.deviceVoice === true),
       simpleBar: Boolean(raMeta.simpleBar === true || items.some(function (it) { return it && it.simpleBar === true; })),
       echoRead: Boolean(raMeta.echoRead === true || items.some(function (it) { return it && it.echoRead === true; })),
+      phraseCues: Boolean(items.some(function (it) { return it && Array.isArray(it.lines) && it.lines.some(function (ln) { return !!(ln && ln.cues); }); })),
       fluencyPath: Boolean(raMeta.fluencyPath === true || items.some(function (it) { return it && it.fluencyPath === true; })),
       gistPrompt: (function () {
         for (var gi = items.length - 1; gi >= 0; gi--) {
@@ -1628,9 +1907,10 @@
 
   var api = { VERSION: VERSION, ACTIVITY: ACTIVITY, MAX_CHARS: MAX_CHARS, MAX_SENTENCES: MAX_SENTENCES, MAX_SENTENCE_CHARS: MAX_SENTENCE_CHARS, PAGE_SENTENCES: PAGE_SENTENCES, PAGE_CHARS: PAGE_CHARS, MAX_CLIP_CHARS: MAX_CLIP_CHARS, MAX_QUESTIONS: MAX_QUESTIONS,
     QUESTION_SKILLS: QUESTION_SKILLS, QUESTION_STARTERS: QUESTION_STARTERS,
-    SPANISH_GLOSSES: SPANISH_GLOSSES, esGlossFor: esGlossFor,
+    SPANISH_GLOSSES: SPANISH_GLOSSES, FRENCH_GLOSSES: FRENCH_GLOSSES, PORTUGUESE_GLOSSES: PORTUGUESE_GLOSSES, GLOSS_BANKS: GLOSS_BANKS,
+    esGlossFor: esGlossFor, frGlossFor: frGlossFor, ptGlossFor: ptGlossFor, glossForLang: glossForLang,
     cleanPageMode: cleanPageMode, cleanLang: cleanLang, isRtlLang: isRtlLang, cleanPosScheme: cleanPosScheme, cleanPosStyle: cleanPosStyle, cleanPosPalette: cleanPosPalette, cleanDefaultTools: cleanDefaultTools, cleanQuestions: cleanQuestions, cleanSkill: cleanSkill, cleanReadAlongHelpPlan: cleanReadAlongHelpPlan, cleanPreviewWords: cleanPreviewWords,
-    splitPassage: splitPassage, sentenceCount: sentenceCount, syllabifySpanish: syllabifySpanish, syllabifyLine: syllabifyLine, syllableText: syllableText, posText: posText, computeWordTimings: computeWordTimings, glossaryFor: glossaryFor, pagesOf: pagesOf, clipKey: clipKey, supportSpeechText: supportSpeechText, lessonFromReadAlong: lessonFromReadAlong, buildReadAlongPacket: buildReadAlongPacket, readBack: readBack, codeName: codeName, withCodeName: withCodeName };
+    splitPassage: splitPassage, sentenceCount: sentenceCount, syllabifySpanish: syllabifySpanish, syllabifyLine: syllabifyLine, syllableText: syllableText, phraseCueText: phraseCueText, posText: posText, computeWordTimings: computeWordTimings, glossaryFor: glossaryFor, pagesOf: pagesOf, clipKey: clipKey, supportSpeechText: supportSpeechText, lessonFromReadAlong: lessonFromReadAlong, buildReadAlongPacket: buildReadAlongPacket, readBack: readBack, codeName: codeName, withCodeName: withCodeName };
   root.AlloPacketReadAlong = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -2,15 +2,32 @@ document.body.className='teacher groups';
 document.title='Small group · AlloFlow Math';
 const ev=MathEvidence,groups=createGroupEngine(data,groupBank,ev);
 const mixed=createMixPlanner(mixBank,MathMix,ev),stories=createStoryRecords(storyIndex,ev);
-const letters='ABCDEF',seatName=i=>'Seat '+letters[i],slipName=(s,i)=>letters[groups.slip(s,i)];
+const letters='ABCDEF';
 const lesson=id=>data.find(l=>l.id===id);
-const opening=lesson(location.hash.slice(1))||lesson('bridge');
+const hashParts=String(location.hash||'').replace(/^#/,'').split('&').filter(Boolean);
+let hashSkill='',hashLearners=[];
+for(const part of hashParts){
+ const eq=part.indexOf('=');
+ if(eq<0){if(!hashSkill)hashSkill=decodeURIComponent(part);}
+ else{
+  const k=part.slice(0,eq).toLowerCase(),v=decodeURIComponent(part.slice(eq+1));
+  if((k==='skill'||k==='id')&&!hashSkill)hashSkill=v;
+  else if(k==='learners'||k==='students'){
+   hashLearners=v.split(',').map(s=>s.replace(/[<>&"'`]/g,'').trim().slice(0,32)).filter(Boolean).slice(0,6);
+  }
+ }
+}
+if(hashLearners.length&&typeof history!=='undefined'&&typeof history.replaceState==='function'){
+ try{history.replaceState(null,'',location.pathname+location.search+(hashSkill?'#'+encodeURIComponent(hashSkill):''));}catch(_){}
+}
+const seatName=i=>'Seat '+letters[i]+(hashLearners[i]?' ('+hashLearners[i]+')':''),slipName=(s,i)=>letters[groups.slip(s,i)];
+const opening=lesson(hashSkill)||lesson('bridge');
 const openLink=(href,label,primary=false)=>'<a class="link'+(primary?' main':'')+'" href="'+href+'" target="_blank" rel="noopener">'+label+' ↗</a>';
 const title2=text=>'<h2 tabindex="-1">'+text+'</h2>';
 const fileInput=(id,chg,arg='')=>'<input hidden id="'+id+'" type="file" accept=".json" data-chg="'+chg+'"'+(arg!==''?' data-arg="'+arg+'"':'')+'>';
 const fileButton=(id,label)=>button(label,'gt-file',false,id);
 const choices=(items,current)=>items.map(([id,label])=>'<option value="'+id+'" '+(id===current?'selected':'')+'>'+label+'</option>').join('');
-let skill=opening,focusPath=0,records=Array(3).fill(null),offset=0,demo=false,session=null,stamp=0;
+let skill=opening,focusPath=0,records=Array(Math.max(3,Math.min(6,hashLearners.length||3))).fill(null),offset=0,demo=false,session=null,stamp=0;
 function say(text){
  el('live').textContent=text;
  if(text)el('live').scrollIntoView({block:'nearest'});

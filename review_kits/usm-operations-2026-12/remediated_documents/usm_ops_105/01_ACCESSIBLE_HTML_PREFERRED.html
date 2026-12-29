@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';">
   <title>USM Early College: Art Pathway</title>
   <style>
   :root {
@@ -15,7 +17,7 @@
     --row-alt: #f8fafc;
   }
   *, *::before, *::after { box-sizing: border-box; }
-  html { font-size: 16px; max-width: 100%; overflow-x: clip; }
+  html { font-size: 16px; max-width: 100%;  }
   body {
     font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
     color: var(--ink);
@@ -135,10 +137,13 @@
     tr, .callout, figure { break-inside: avoid; }
     h2, h3 { break-after: avoid; }
   }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) { a:focus-visible { outline: 3px solid Highlight; } th, td { border: 1px solid CanvasText; } }
 </style>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
   <header class="doc-header">
     <p class="eyebrow">University of Southern Maine | Early College & Department of Art</p>
     <h1>USM Early College: Art Pathway</h1>
@@ -154,7 +159,7 @@
     
         <section aria-labelledby="art-core">
           <h2 id="art-core">Suggested Core Courses (Choose 2 Courses)</h2>
-          <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table 1">
+          <div class="table-wrap" tabindex="0">
             <table>
               <caption>Suggested Art Pathway Core Courses</caption>
               <thead><tr><th scope="col">Course Code</th><th scope="col">Course Title</th><th scope="col">Credits</th></tr></thead>
@@ -171,7 +176,7 @@
 
         <section aria-labelledby="art-electives">
           <h2 id="art-electives">Elective Possibilities (Choose 2 Courses to Fulfill Core Requirements)</h2>
-          <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table 2">
+          <div class="table-wrap" tabindex="0">
             <table>
               <caption>Recommended Art Pathway Core Electives</caption>
               <thead><tr><th scope="col">Course Code</th><th scope="col">Course Title</th><th scope="col">Credits</th></tr></thead>
